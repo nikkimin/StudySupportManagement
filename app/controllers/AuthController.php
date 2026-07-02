@@ -26,14 +26,9 @@ class AuthController extends Controller
             $this->redirectByRole($this->session->get('user_role'));
         }
 
-        // Gọi BillboardModel để lấy danh sách ảnh slider chạy nền/bên cạnh trang login
-        $billboardModel = new BillboardModel();
-        $billboards = $billboardModel->getAllSorted();
-
         $this->view('auth/login', [//hiển thị form đăng nhập
             'title'      => 'Đăng nhập',
             'csrf_token' => $this->session->generateCsrf(),//tạo token CSRF mới cho form
-            'billboards' => $billboards, // Truyền biến này sang giao diện view login
         ], 'auth');
     }
 

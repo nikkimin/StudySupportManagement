@@ -8,7 +8,7 @@ define('APP_NAME', 'Anh Ngữ Phương Liên');
 define('APP_VERSION', '1.0.0');
 
 // URL gốc (thay đổi theo môi trường)
-define('BASE_URL', 'http://localhost/DoAn/public');
+define('BASE_URL', 'http://localhost/EnglishDoAn/public');
 
 // Môi trường: 'development' | 'production'
 define('APP_ENV', 'development');

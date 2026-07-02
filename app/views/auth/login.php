@@ -111,8 +111,7 @@ $lockoutInfo = $lockoutInfo ?? [];
 
 <!-- Ghi chú cuối -->
 <p class="text-center text-secondary fw-medium lh-base mb-0" style="font-size:0.9rem;">
-    Không có tính năng đăng ký tự do. Nếu bạn là học viên mới hoặc giáo viên,
-    vui lòng liên hệ <strong>Ban tuyển sinh / Admin</strong> để được cấp tài khoản.
+    Bạn không thể đăng ký tự do, trừ khi bạn là giáo viên hoặc admin, vui lòng liên hệ <strong>Quản lý / Admin</strong> để được cấp tài khoản.
 </p>
 
 <script>

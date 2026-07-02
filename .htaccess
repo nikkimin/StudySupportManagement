@@ -2,5 +2,5 @@ Options -Indexes
 RewriteEngine On
 
 # Chuyển hướng tất cả request về public/
-RewriteCond %{REQUEST_URI} !^/DoAn/public/
+RewriteCond %{REQUEST_URI} !^/EnglishDoAn/public/
 RewriteRule ^(.*)$ public/$1 [L]

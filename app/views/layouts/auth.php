@@ -145,52 +145,9 @@
 
         <?php else: ?>
             
-            <div class="container p-0">
-                <div class="card main-card flex-md-row">
-                    
-                    <div class="col-lg-6 d-none d-lg-block position-relative p-0 overflow-hidden" style="background: #e9ecef;">
-                        <div id="authBackgroundCarousel" class="carousel slide carousel-fade h-100" data-bs-ride="carousel" data-bs-interval="3500">
-                            <?php if (!empty($billboards)): ?>
-                                <div class="carousel-indicators" style="z-index: 5;">
-                                    <?php foreach ($billboards as $index => $bb): ?>
-                                        <button type="button" 
-                                                data-bs-target="#authBackgroundCarousel" 
-                                                data-bs-slide-to="<?= $index ?>" 
-                                                class="<?= $index === 0 ? 'active' : '' ?>"></button>
-                                    <?php endforeach; ?>
-                                </div>
-
-                                <div class="carousel-inner h-100">
-                                    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: rgba(0,0,0,0.1); z-index: 2;"></div>
-                                    <?php foreach ($billboards as $index => $bb): ?>
-                                        <div class="carousel-item <?= $index === 0 ? 'active' : '' ?> h-100">
-                                            <img src="<?= url($bb['image_path']) ?>" class="d-block w-100 h-100 object-fit-cover" alt="<?= e($bb['title'] ?? 'Student') ?>">
-                                        </div>
-                                    <?php endforeach; ?>
-                                </div>
-                            <?php else: ?>
-                                <div class="carousel-indicators" style="z-index: 5;">
-                                    <button type="button" data-bs-target="#authBackgroundCarousel" data-bs-slide-to="0" class="active"></button>
-                                    <button type="button" data-bs-target="#authBackgroundCarousel" data-bs-slide-to="1"></button>
-                                    <button type="button" data-bs-target="#authBackgroundCarousel" data-bs-slide-to="2"></button>
-                                </div>
-                                <div class="carousel-inner h-100">
-                                    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: rgba(0,0,0,0.1); z-index: 2;"></div>
-                                    <div class="carousel-item active h-100">
-                                        <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=1000" class="d-block w-100 h-100 object-fit-cover" alt="Student 1">
-                                    </div>
-                                    <div class="carousel-item h-100">
-                                        <img src="https://images.unsplash.com/photo-1543269865-cbf427effbad?q=80&w=1000" class="d-block w-100 h-100 object-fit-cover" alt="Student 2">
-                                    </div>
-                                    <div class="carousel-item h-100">
-                                        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1000" class="d-block w-100 h-100 object-fit-cover" alt="Student 3">
-                                    </div>
-                                </div>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-lg-6 d-flex flex-column justify-content-center p-4 p-md-5">
+            <div class="container p-0" style="max-width: 550px;">
+                <div class="card main-card">
+                    <div class="card-body p-4 p-md-5 d-flex flex-column justify-content-center">
                         <div class="w-100 mx-auto" style="max-width: 450px;">
                             <div class="mb-3">
                                 <?= flashMessage() ?>
@@ -198,7 +155,6 @@
                             <?= $content ?>
                         </div>
                     </div>
-
                 </div>
             </div>
 
