@@ -42,7 +42,7 @@
             
             <div class="col-md-3">
                 <div class="d-flex align-items-end mb-4" style="height: 65px;">
-                    <img src="/DoAn/public/images/logo.png" alt="Logo" class="img-fluid" style="max-height: 65px; background: #111; padding: 6px 10px; border-radius: 10px;">
+                    <img src="/EnglishDoAn/public/images/logo.png" alt="Logo" class="img-fluid" style="max-height: 65px; background: #111; padding: 6px 10px; border-radius: 10px;">
                 </div>
                 <h5>GIỚI THIỆU</h5>
                 <p style="max-width: 300px; margin-bottom: 0;">

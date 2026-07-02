@@ -13,8 +13,8 @@
 ### Các bước cài đặt
 
 **Bước 1: Clone/Copy dự án**
-Đặt thư mục dự án (ví dụ `DoAn`) vào bên trong thư mục `htdocs` của XAMPP.
-Đường dẫn dự kiến: `C:\xampp\htdocs\DoAn\` hoặc `D:\xampp\htdocs\DoAn\`.
+Đặt thư mục dự án (ví dụ `EnglishDoAn`) vào bên trong thư mục `htdocs` của XAMPP.
+Đường dẫn dự kiến: `C:\xampp\htdocs\EnglishDoAn\` hoặc `D:\xampp\htdocs\EnglishDoAn\`.
 
 **Bước 2: Cài đặt Database**
 1. Mở phpMyAdmin (thường là `http://localhost/phpmyadmin/`).
@@ -24,14 +24,14 @@
 **Bước 3: Cấu hình ứng dụng**
 Mở file `config/app.php` và kiểm tra lại thông số:
 ```php
-define('BASE_URL', 'http://localhost/DoAn/public');  // Thay 'DoAn' bằng tên thư mục thực tế của bạn
+define('BASE_URL', 'http://localhost/EnglishDoAn/public');  // Thay 'EnglishDoAn' bằng tên thư mục thực tế của bạn
 define('DB_HOST', 'localhost');
 define('DB_NAME', 'englishcenter_db');
 define('DB_USER', 'root');
 define('DB_PASS', '');                              
 
 **Bước 4: Trải nghiệm hệ thống**
-1. Mở trình duyệt: `http://localhost/DoAn/public`
+1. Mở trình duyệt: `http://localhost/EnglishDoAn/public`
 2. Sử dụng các tài khoản dùng thử bên dưới để đăng nhập.
 
 ---
@@ -53,7 +53,7 @@ define('DB_PASS', '');
 Toàn bộ hệ thống quản lý các request bằng cơ chế Front-Controller đi qua `public/index.php`.
 
 ```text
-DoAn/
+EnglishDoAn/
 │
 ├── .htaccess                 # Cấu hình Apache, tự động redirect URL về folder public/
 ├── README.md                 # Tài liệu hướng dẫn sử dụng (file bạn đang đọc)
