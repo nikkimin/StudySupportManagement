@@ -20,6 +20,8 @@ SET time_zone = "+00:00";
 --
 -- Cơ sở dữ liệu: `englishcenter_db`
 --
+CREATE DATABASE IF NOT EXISTS `englishcenter_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `englishcenter_db`;
 
 -- --------------------------------------------------------
 
@@ -348,6 +350,121 @@ CREATE TABLE `billboards` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `notifications`
+--
+
+CREATE TABLE `notifications` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL COMMENT 'Người nhận thông báo',
+  `type` enum('new_lesson','new_quiz','new_assignment','assignment_submitted','quiz_submitted','quiz_graded') NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `message` text DEFAULT NULL,
+  `link` varchar(500) DEFAULT NULL COMMENT 'URL redirect khi click vào thông báo',
+  `is_read` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `quizzes`
+--
+
+CREATE TABLE `quizzes` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `class_id` int(10) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
+  `pass_score` decimal(4,1) NOT NULL DEFAULT 5.0 COMMENT 'Điểm đạt, thang 10',
+  `time_limit` smallint(5) UNSIGNED DEFAULT NULL COMMENT 'Phút làm bài, NULL = không giới hạn',
+  `max_attempts` tinyint(3) UNSIGNED NOT NULL DEFAULT 1 COMMENT '0 = không giới hạn',
+  `is_active` tinyint(1) NOT NULL DEFAULT 0,
+  `due_date` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `quiz_questions`
+--
+
+CREATE TABLE `quiz_questions` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `quiz_id` int(10) UNSIGNED NOT NULL,
+  `question_text` text NOT NULL,
+  `question_type` enum('mcq','writing') NOT NULL DEFAULT 'mcq',
+  `image_url` varchar(500) DEFAULT NULL,
+  `min_words` smallint(6) NOT NULL DEFAULT 0,
+  `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `quiz_options`
+--
+
+CREATE TABLE `quiz_options` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `question_id` int(10) UNSIGNED NOT NULL,
+  `option_text` text NOT NULL,
+  `is_correct` tinyint(1) NOT NULL DEFAULT 0,
+  `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `quiz_attempts`
+--
+
+CREATE TABLE `quiz_attempts` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `quiz_id` int(10) UNSIGNED NOT NULL,
+  `student_id` int(10) UNSIGNED NOT NULL,
+  `total_questions` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
+  `correct_count` smallint(5) UNSIGNED DEFAULT NULL,
+  `score` decimal(4,1) DEFAULT NULL COMMENT 'Thang 10',
+  `started_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `submitted_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `quiz_attempt_answers`
+--
+
+CREATE TABLE `quiz_attempt_answers` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `attempt_id` int(10) UNSIGNED NOT NULL,
+  `question_id` int(10) UNSIGNED NOT NULL,
+  `selected_option_id` int(10) UNSIGNED DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Cấu trúc bảng cho bảng `writing_submissions`
+--
+
+CREATE TABLE `writing_submissions` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `attempt_id` int(10) UNSIGNED NOT NULL,
+  `question_id` int(10) UNSIGNED NOT NULL,
+  `answer_text` longtext NOT NULL,
+  `word_count` smallint(6) NOT NULL DEFAULT 0,
+  `score` decimal(4,2) DEFAULT NULL,
+  `feedback` text DEFAULT NULL,
+  `graded_at` datetime DEFAULT NULL,
+  `submitted_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 --
 -- Chỉ mục cho các bảng đã đổ
 --
@@ -443,7 +560,8 @@ ALTER TABLE `materials`
 -- Chỉ mục cho bảng `news`
 --
 ALTER TABLE `news`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `slug` (`slug`);
 
 --
 -- Chỉ mục cho bảng `submissions`
@@ -467,6 +585,59 @@ ALTER TABLE `users`
 --
 ALTER TABLE `billboards`
   ADD PRIMARY KEY (`id`);
+
+--
+-- Chỉ mục cho bảng `notifications`
+--
+ALTER TABLE `notifications`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_user_read` (`user_id`,`is_read`),
+  ADD KEY `idx_user_created` (`user_id`,`created_at`);
+
+--
+-- Chỉ mục cho bảng `quizzes`
+--
+ALTER TABLE `quizzes`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_class` (`class_id`);
+
+--
+-- Chỉ mục cho bảng `quiz_questions`
+--
+ALTER TABLE `quiz_questions`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_quiz` (`quiz_id`);
+
+--
+-- Chỉ mục cho bảng `quiz_options`
+--
+ALTER TABLE `quiz_options`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_question` (`question_id`);
+
+--
+-- Chỉ mục cho bảng `quiz_attempts`
+--
+ALTER TABLE `quiz_attempts`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_quiz_student` (`quiz_id`,`student_id`);
+
+--
+-- Chỉ mục cho bảng `quiz_attempt_answers`
+--
+ALTER TABLE `quiz_attempt_answers`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_attempt_question` (`attempt_id`,`question_id`),
+  ADD KEY `question_id` (`question_id`),
+  ADD KEY `selected_option_id` (`selected_option_id`);
+
+--
+-- Chỉ mục cho bảng `writing_submissions`
+--
+ALTER TABLE `writing_submissions`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_writing_attempt_question` (`attempt_id`,`question_id`),
+  ADD KEY `question_id` (`question_id`);
 
 --
 -- AUTO_INCREMENT cho các bảng đã đổ
@@ -563,6 +734,48 @@ ALTER TABLE `billboards`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
+-- AUTO_INCREMENT cho bảng `notifications`
+--
+ALTER TABLE `notifications`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT cho bảng `quizzes`
+--
+ALTER TABLE `quizzes`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT cho bảng `quiz_questions`
+--
+ALTER TABLE `quiz_questions`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT cho bảng `quiz_options`
+--
+ALTER TABLE `quiz_options`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT cho bảng `quiz_attempts`
+--
+ALTER TABLE `quiz_attempts`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT cho bảng `quiz_attempt_answers`
+--
+ALTER TABLE `quiz_attempt_answers`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT cho bảng `writing_submissions`
+--
+ALTER TABLE `writing_submissions`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- Các ràng buộc cho các bảng đã đổ
 --
 
@@ -641,6 +854,53 @@ ALTER TABLE `materials`
 ALTER TABLE `submissions`
   ADD CONSTRAINT `submissions_ibfk_1` FOREIGN KEY (`assignment_id`) REFERENCES `assignments` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `submissions_ibfk_2` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Các ràng buộc cho bảng `notifications`
+--
+ALTER TABLE `notifications`
+  ADD CONSTRAINT `notifications_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Các ràng buộc cho bảng `quizzes`
+--
+ALTER TABLE `quizzes`
+  ADD CONSTRAINT `quizzes_ibfk_1` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE;
+
+--
+-- Các ràng buộc cho bảng `quiz_questions`
+--
+ALTER TABLE `quiz_questions`
+  ADD CONSTRAINT `quiz_questions_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`id`) ON DELETE CASCADE;
+
+--
+-- Các ràng buộc cho bảng `quiz_options`
+--
+ALTER TABLE `quiz_options`
+  ADD CONSTRAINT `quiz_options_ibfk_1` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`id`) ON DELETE CASCADE;
+
+--
+-- Các ràng buộc cho bảng `quiz_attempts`
+--
+ALTER TABLE `quiz_attempts`
+  ADD CONSTRAINT `quiz_attempts_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `quiz_attempts_ibfk_2` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Các ràng buộc cho bảng `quiz_attempt_answers`
+--
+ALTER TABLE `quiz_attempt_answers`
+  ADD CONSTRAINT `quiz_attempt_answers_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `quiz_attempt_answers_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `quiz_attempt_answers_ibfk_3` FOREIGN KEY (`selected_option_id`) REFERENCES `quiz_options` (`id`) ON DELETE SET NULL;
+
+--
+-- Các ràng buộc cho bảng `writing_submissions`
+--
+ALTER TABLE `writing_submissions`
+  ADD CONSTRAINT `writing_submissions_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `writing_submissions_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`id`) ON DELETE CASCADE;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
