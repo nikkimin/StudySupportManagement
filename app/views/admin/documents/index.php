@@ -11,110 +11,14 @@
             <span class="material-symbols-outlined fs-5">upload_file</span> Thêm Tài liệu
         </a>
     </div>
-
-    <?php if (Session::hasFlash('success')): ?>
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <?php echo Session::getFlash('success'); ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    <?php endif; ?>
-
-    <div class="card mb-4 border-0" style="background-color: #ffffff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-        <div class="card-body p-4">
-            <form action="<?php echo url('admin/documents'); ?>" method="GET" class="row g-3">
-                <div class="col-md-4">
-                    <label class="form-label text-secondary small fw-bold">Tìm kiếm</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
-                        <input type="text" name="keyword" class="form-control border-start-0" placeholder="Nhập từ khóa..." value="<?php echo htmlspecialchars($keyword ?? ''); ?>">
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label text-secondary small fw-bold">Danh Mục</label>
-                    <select name="category" class="form-select">
-                        <option value="">Tất cả</option>
-                        <option value="tai-lieu" <?php echo ($category == 'tai-lieu') ? 'selected' : ''; ?>>Tài Liệu</option>
-                        <option value="video" <?php echo ($category == 'video') ? 'selected' : ''; ?>>Video</option>
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label text-secondary small fw-bold">Trạng Thái</label>
-                    <select name="status" class="form-select">
-                        <option value="">Tất cả</option>
-                        <option value="published" <?php echo ($status == 'published') ? 'selected' : ''; ?>>Chính thức</option>
-                        <option value="draft" <?php echo ($status == 'draft') ? 'selected' : ''; ?>>Nháp</option>
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label text-secondary small fw-bold">Ngày Tạo</label>
-                    <input type="date" name="date" class="form-control" value="<?php echo htmlspecialchars($date ?? ''); ?>">
-                </div>
-                <div class="col-md-4 d-flex align-items-end">
-                    <button type="submit" class="btn text-white w-100 fw-bold" style="background-color: #198754; height: 40px; border-radius: 6px;">
-                        <i class="fas fa-filter"></i> Áp dụng
-                    </button>
-                </div>
-                <div class="col-md-4 d-flex align-items-end">
-                    <a href="<?php echo url('admin/documents'); ?>" class="btn text-white w-100 fw-bold" style="background-color: #6c757d; height: 40px; border-radius: 6px;">
-                        <i class="fas fa-times"></i> Xóa lọc
-                    </a>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <?php if (!empty($documents)): ?>
-        <div class="table-responsive bg-white p-2" style="border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-            <table class="table table-hover align-middle mb-0">
-                <thead style="background-color: #f8f9fa; border-bottom: 2px solid #edf2f7;">
-                    <tr>
-                        <th class="text-secondary small fw-bold py-3" style="width: 60px;">ID</th>
-                        <th class="text-secondary small fw-bold py-3">TIÊU ĐỀ</th>
-                        <th class="text-secondary small fw-bold py-3">DANH MỤC</th>
-                        <th class="text-secondary small fw-bold py-3">TRẠNG THÁI</th>
-                        <th class="text-secondary small fw-bold py-3">NGÀY TẠO</th>
-                        <th class="text-secondary small fw-bold py-3" style="width: 180px;">HÀNH ĐỘNG</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($documents as $doc): ?>
-                        <tr style="border-bottom: 1px solid #f1f3f5;">
-                            <td class="fw-bold text-secondary"><?php echo $doc['id']; ?></td>
-                            <td class="fw-bold text-dark"><?php echo htmlspecialchars($doc['title']); ?></td>
-                            <td>
-                                <?php 
-                                    $catLabels = [
-                                        'tai-lieu' => 'Tài Liệu',
-                                        'video' => 'Video'
-                                    ];
-                                    echo $catLabels[$doc['category']] ?? 'Không xác định';
-                                ?>
-                            </td>
-                            <td>
-                                <span class="badge py-2 px-2 rounded" style="background-color: <?php echo $doc['status'] === 'published' ? '#198754' : '#dc3545'; ?>;">
-                                    <?php echo $doc['status'] === 'published' ? 'Chính thức' : 'Nháp'; ?>
-                                </span>
-                            </td>
-                            <td class="text-muted"><?php echo date('d/m/Y H:i', strtotime($doc['created_at'])); ?></td>
-                            <td>
-                                <a href="<?php echo url('admin/documents/edit/' . $doc['id']); ?>" class="btn btn-sm text-dark fw-bold btn-warning me-1" style="background-color: #ffc107; border: none; border-radius: 4px;">
-                                    <i class="fas fa-edit"></i> Sửa
-                                </a>
-                                <button class="btn btn-sm text-white fw-bold btn-danger" style="background-color: #dc3545; border: none; border-radius: 4px;" onclick="deleteDocument(<?php echo $doc['id']; ?>)">
-                                    <i class="fas fa-trash"></i> Xóa
-                                </button>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php else: ?>
-        <div class="alert alert-info text-center" style="border-radius: 12px;">
-            <i class="fas fa-info-circle"></i> Không tìm thấy tài liệu nào khớp với điều kiện lọc.
-        </div>
-    <?php endif; ?>
 </div>
+
+<?php if (Session::hasFlash('success')): ?>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <?php echo Session::getFlash('success'); ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+<?php endif; ?>
 
 <div class="card-custom p-0 overflow-hidden border-0">
     <!-- Filter -->
@@ -128,7 +32,7 @@
                 </div>
             </div>
             
-            <div class="col-12 col-md-3 col-lg-3">
+            <div class="col-12 col-md-3 col-lg-2">
                 <select name="category" class="form-select form-control-custom rounded-pill shadow-sm" onchange="this.form.submit()">
                     <option value="">Tất cả danh mục</option>
                     <option value="tai-lieu" <?= ($category ?? '') == 'tai-lieu' ? 'selected' : '' ?>>Tài Liệu</option>
@@ -138,12 +42,16 @@
                 </select>
             </div>
 
-            <div class="col-12 col-md-3 col-lg-3">
+            <div class="col-12 col-md-3 col-lg-2">
                 <select name="status" class="form-select form-control-custom rounded-pill shadow-sm" onchange="this.form.submit()">
                     <option value="">Tất cả trạng thái</option>
                     <option value="published" <?= ($status ?? '') == 'published' ? 'selected' : '' ?>>Chính thức</option>
                     <option value="draft" <?= ($status ?? '') == 'draft' ? 'selected' : '' ?>>Nháp</option>
                 </select>
+            </div>
+
+            <div class="col-12 col-md-3 col-lg-2">
+                <input type="date" name="date" class="form-control form-control-custom rounded-pill shadow-sm px-3" value="<?= e($date ?? '') ?>" onchange="this.form.submit()">
             </div>
 
             <div class="col-12 col-md-2 col-lg-3 d-flex justify-content-md-end gap-2">
