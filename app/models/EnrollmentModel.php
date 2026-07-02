@@ -1,0 +1,53 @@
+<?php
+class EnrollmentModel extends Model
+// EnrollmentModel - Quản lý đăng ký học
+{
+    protected string $table = 'enrollments';
+
+    public function getCoursesWithClass(int $studentId): array
+    {
+        return $this->db->query(
+            "SELECT e.id as enrollment_id, e.enrolled_at, e.status as enroll_status,
+                    c.id as course_id, c.name as course_name, c.description, c.thumbnail,
+                    c.level, c.start_date, c.end_date,
+                    cl.id as class_id, cl.name as class_name, cl.schedule, cl.room,
+                    u.full_name as teacher_name
+             FROM enrollments e
+             JOIN courses c  ON e.course_id = c.id
+             LEFT JOIN classes cl ON e.class_id = cl.id
+             LEFT JOIN users u   ON cl.teacher_id = u.id
+             WHERE e.student_id = ? AND e.status = 'active'
+             ORDER BY e.enrolled_at DESC",
+            [$studentId]
+        );
+    }
+
+    public function countActive(int $studentId): int
+    {
+        $row = $this->db->queryOne(
+            "SELECT COUNT(*) as total FROM enrollments WHERE student_id = ? AND status = 'active'",
+            [$studentId]
+        );
+        return (int)($row['total'] ?? 0);
+    }
+
+    public function getCourseDetail(int $studentId, int $classId): array|false
+    {
+        return $this->db->queryOne(
+            "SELECT e.id as enrollment_id, e.enrolled_at, e.status as enroll_status,
+                    c.id as course_id, c.name as course_name, c.description, c.level,
+                    c.price, c.duration,
+                    cl.id as class_id, cl.name as class_name, cl.schedule, cl.room,
+                    cl.max_students, cl.status as class_status,
+                    u.full_name as teacher_name, u.email as teacher_email, u.phone as teacher_phone
+             FROM enrollments e
+             JOIN courses c  ON e.course_id = c.id
+             LEFT JOIN classes cl ON e.class_id = cl.id
+             LEFT JOIN users u   ON cl.teacher_id = u.id
+             WHERE e.student_id = ? AND e.class_id = ? AND e.status = 'active'
+             LIMIT 1",
+            [$studentId, $classId]
+        );
+    }
+
+}

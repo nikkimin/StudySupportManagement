@@ -1,0 +1,236 @@
+<?php
+class CourseController extends Controller
+{
+    private const PER_PAGE      = 12;
+    private const VALID_LEVELS  = ['beginner', 'intermediate', 'advanced'];
+    private const VALID_STATUS  = ['draft', 'active', 'inactive'];
+
+    private CourseModel $courseModel;
+    private UserModel   $userModel;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireRole(ROLE_ADMIN);
+        $this->courseModel = new CourseModel();
+        $this->userModel   = new UserModel();
+    }
+
+
+    public function index(): void
+    {
+        $keyword = trim($_GET['search'] ?? '');
+        $level   = $_GET['level']  ?? '';
+        $status  = $_GET['status'] ?? '';
+        $sort    = $_GET['sort']   ?? 'newest';
+        $page    = max(1, (int) ($_GET['page'] ?? 1));
+
+        $allCourses = $this->courseModel->getFiltered($keyword, $level, $status, $sort);
+
+        foreach ($allCourses as &$c) {
+            $c['student_count'] = $this->courseModel->countStudents((int) $c['id']);
+        }
+        unset($c);
+
+        $total      = count($allCourses);
+        $perPage    = self::PER_PAGE;
+        $totalPages = (int) ceil($total / $perPage);
+        $courses    = array_slice($allCourses, ($page - 1) * $perPage, $perPage);
+
+        $stats = $this->courseModel->getStats();
+
+        $this->view('admin/courses/index', [
+            'title'       => 'Chương trình Khóa học',
+            'currentUser' => $this->session->currentUser(),
+            'courses'     => $courses,
+            'stats'       => $stats,
+            'keyword'     => $keyword,
+            'level'       => $level,
+            'status'      => $status,
+            'sort'        => $sort,
+            'page'        => $page,
+            'perPage'     => $perPage,
+            'total'       => $total,
+            'totalPages'  => $totalPages,
+        ], 'admin');
+    }
+
+
+    public function create(): void
+    {
+        $this->view('admin/courses/create', [
+            'title'       => 'Thêm khóa học',
+            'currentUser' => $this->session->currentUser(),
+            'teachers'    => $this->userModel->getTeachers(),
+            'old'         => $_SESSION['_old_input'] ?? [],
+            'errors'      => $_SESSION['_errors']    ?? [],
+        ], 'admin');
+        unset($_SESSION['_old_input'], $_SESSION['_errors']);
+    }
+
+    public function store(): void
+    {
+        $data   = $this->collectFormData();
+        $errors = $this->validateCourse($data);
+
+        if (!empty($errors)) {
+            $this->flashErrors($errors);
+            $_SESSION['_errors']    = $errors;
+            $_SESSION['_old_input'] = $data;
+            $this->redirect('admin/courses/create');
+            return;
+        }
+
+        $this->courseModel->create([
+            'name'        => $data['name'],
+            'description' => $data['description'] ?: null,
+            'level'       => $data['level'],
+            'price'       => $data['price'],
+            'duration'    => $data['duration'] ?: null,
+            'start_date'  => $data['start_date'] ?: null,
+            'end_date'    => $data['end_date']   ?: null,
+            'teacher_id'  => $data['teacher_id'] ?: null,
+            'status'      => $data['status'],
+            'created_at'  => date('Y-m-d H:i:s'),
+        ]);
+
+        $this->session->flash('success', 'Đã tạo khóa học "' . e($data['name']) . '" thành công!');
+        $this->redirect('admin/courses');
+    }
+
+
+    public function edit(string $id): void
+    {
+        $course = $this->findOr404((int) $id);
+
+        $this->view('admin/courses/create', [
+            'title'       => 'Sửa khóa học',
+            'currentUser' => $this->session->currentUser(),
+            'course'      => $course,
+            'teachers'    => $this->userModel->getTeachers(),
+            'old'         => $_SESSION['_old_input'] ?? $course,
+            'errors'      => $_SESSION['_errors']    ?? [],
+        ], 'admin');
+        unset($_SESSION['_old_input'], $_SESSION['_errors']);
+    }
+
+    public function update(string $id): void
+    {
+        $course = $this->findOr404((int) $id);
+        $data   = $this->collectFormData();
+        $errors = $this->validateCourse($data);
+
+        if (!empty($errors)) {
+            $this->flashErrors($errors);
+            $_SESSION['_errors']    = $errors;
+            $_SESSION['_old_input'] = $data;
+            $this->redirect('admin/courses/edit/' . $id);
+            return;
+        }
+
+        $this->courseModel->update((int) $id, [
+            'name'        => $data['name'],
+            'description' => $data['description'] ?: null,
+            'level'       => $data['level'],
+            'price'       => $data['price'],
+            'duration'    => $data['duration'] ?: null,
+            'start_date'  => $data['start_date'] ?: null,
+            'end_date'    => $data['end_date']   ?: null,
+            'teacher_id'  => $data['teacher_id'] ?: null,
+            'status'      => $data['status'],
+            'updated_at'  => date('Y-m-d H:i:s'),
+        ]);
+
+        $this->session->flash('success', 'Đã cập nhật khóa học "' . e($data['name']) . '".');
+        $this->redirect('admin/courses');
+    }
+
+
+    public function destroy(string $id): void
+    {
+        $course = $this->findOr404((int) $id);
+
+        $studentCount = $this->courseModel->countStudents((int) $id);
+        if ($studentCount > 0) {
+            $this->session->flash('error',
+                'Không thể xóa khóa học "' . e($course['name']) . '" vì đang có ' . $studentCount . ' học viên đăng ký.'
+            );
+            $this->redirect('admin/courses');
+            return;
+        }
+
+        $this->courseModel->delete((int) $id);
+        $this->session->flash('success', 'Đã xóa khóa học "' . e($course['name']) . '".');
+        $this->redirect('admin/courses');
+    }
+
+
+    private function collectFormData(): array
+    {
+        return [
+            'name'        => trim($this->input('name', '')),
+            'description' => trim($this->input('description', '')),
+            'level'       => $this->input('level', 'beginner'),
+            'price'       => (float) str_replace(',', '', $this->input('price', '0')),
+            'duration'    => (int) $this->input('duration', '0'),
+            'start_date'  => $this->input('start_date', ''),
+            'end_date'    => $this->input('end_date', ''),
+            'teacher_id'  => (int) $this->input('teacher_id', '0'),
+            'status'      => $this->input('status', 'draft'),
+        ];
+    }
+
+    private function validateCourse(array $data): array
+    {
+        $errors = [];
+
+        if (mb_strlen($data['name']) < 3) {
+            $errors['name'] = 'Tên khóa học phải có ít nhất 3 ký tự.';
+        }
+
+        if (!in_array($data['level'], self::VALID_LEVELS, true)) {
+            $errors['level'] = 'Trình độ không hợp lệ.';
+        }
+
+        if ($data['price'] < 0) {
+            $errors['price'] = 'Học phí không được âm.';
+        }
+
+        if ($data['duration'] < 0) {
+            $errors['duration'] = 'Số buổi học không được âm.';
+        }
+
+        if (!in_array($data['status'], self::VALID_STATUS, true)) {
+            $errors['status'] = 'Trạng thái không hợp lệ.';
+        }
+
+        if ($data['start_date'] && $data['end_date']) {
+            if ($data['end_date'] < $data['start_date']) {
+                $errors['end_date'] = 'Ngày kết thúc phải sau ngày bắt đầu.';
+            }
+        }
+
+        return $errors;
+    }
+
+    private function flashErrors(array $errors): void
+    {
+        $list = '<ul class="mb-0 ps-3 mt-1">';
+        foreach ($errors as $err) {
+            $list .= '<li>' . htmlspecialchars($err, ENT_QUOTES, 'UTF-8') . '</li>';
+        }
+        $list .= '</ul>';
+        $this->session->flash('error', 'Vui lòng kiểm tra lại thông tin:' . $list);
+    }
+
+    private function findOr404(int $id): array
+    {
+        $course = $this->courseModel->find($id);
+        if (!$course) {
+            $this->session->flash('error', 'Khóa học không tồn tại.');
+            $this->redirect('admin/courses');
+            exit;
+        }
+        return $course;
+    }
+}

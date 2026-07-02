@@ -1,0 +1,679 @@
+<?php
+/**
+ * Layout: Student
+ * Converted from HocVienDashBoard.html (Tailwind) → Bootstrap 5 + Custom CSS
+ */
+?>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title><?= e($title ?? APP_NAME) ?></title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Fonts & Material Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <style>
+        /* ─── Design Tokens (giống HocVienDashBoard) ─── */
+        :root {
+            --primary:               #486800;
+            --primary-container:     #9bd32c;
+            --on-primary:            #ffffff;
+            --on-primary-container:  #131f00;
+            --secondary:             #3c6934;
+            --secondary-container:   #baedab;
+            --on-secondary:          #ffffff;
+            --on-secondary-container:#406d38;
+            --tertiary:              #715c00;
+            --tertiary-container:    #e2bf34;
+            --on-tertiary-container: #5f4e00;
+            --surface:               #f8fbe9;
+            --surface-container-low: #f2f5e3;
+            --surface-container:     #edf0de;
+            --surface-container-high:#e7ead8;
+            --surface-container-lowest:#ffffff;
+            --on-surface:            #191d12;
+            --on-surface-variant:    #434936;
+            --outline:               #737a64;
+            --outline-variant:       #c3c9b0;
+            --error:                 #ba1a1a;
+            --error-container:       #ffdad6;
+            --on-error-container:    #93000a;
+
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--surface);
+            color: var(--on-surface);
+            overflow-x: hidden;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+            line-height: 1;
+        }
+
+        /* ─── Sidebar ─── */
+        .student-sidebar {
+            position: fixed;
+            top: 0; left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background-color: var(--surface-container-low);
+            border-right: 1px solid rgba(195,201,176,.3);
+            display: flex;
+            flex-direction: column;
+            padding: 28px 18px;
+            z-index: 1040;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+        .sidebar-brand-sub {
+            font-size: 0.62rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--on-surface-variant);
+            opacity: .7;
+            margin-top: 2px;
+        }
+
+        .s-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 18px;
+            border-radius: 50px;
+            color: var(--on-surface-variant);
+            font-weight: 500;
+            font-size: 0.92rem;
+            text-decoration: none;
+            transition: all .2s;
+            margin-bottom: 4px;
+        }
+        .s-nav-link:hover {
+            background: rgba(255,255,255,.6);
+            color: var(--primary);
+            transform: translateX(4px);
+        }
+        .s-nav-link.active {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(72,104,0,.25);
+        }
+        .s-nav-link.active .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;
+        }
+        .s-nav-category {
+            font-size: 0.62rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--outline);
+            margin: 18px 10px 6px;
+        }
+
+        /* CTA Button ở cuối Sidebar */
+        .sidebar-cta {
+            display: block;
+            width: 100%;
+            background: linear-gradient(45deg, #486800 0%, #3c6934 100%);
+            color: white;
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            padding: 14px;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: 0 4px 20px rgba(72,104,0,.3);
+            transition: filter .2s, transform .15s;
+        }
+        .sidebar-cta:hover {
+            filter: brightness(1.1);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* ─── Main Wrapper ─── */
+        .student-main-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ─── Topbar ─── */
+        .student-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            height: 72px;
+            background: rgba(248,251,233,.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(195,201,176,.25);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 36px;
+            gap: 20px;
+        }
+
+        .topbar-icon-btn {
+            background: none;
+            border: none;
+            color: var(--on-surface-variant);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .2s, color .2s;
+        }
+        .topbar-icon-btn:hover {
+            background: var(--surface-container-high);
+            color: var(--primary);
+        }
+
+        .topbar-divider {
+            width: 1px;
+            height: 36px;
+            background: rgba(195,201,176,.4);
+        }
+
+        .topbar-user-name {
+            font-size: .9rem;
+            font-weight: 700;
+            color: var(--on-surface);
+            line-height: 1.2;
+        }
+        .topbar-user-role {
+            font-size: .65rem;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            font-weight: 700;
+            color: var(--outline);
+        }
+
+        /* ─── Main Content ─── */
+        .student-content {
+            flex: 1;
+            padding: 36px 40px;
+        }
+
+        /* Forest gradient hero */
+        .forest-gradient {
+            background: linear-gradient(45deg, #486800 0%, #3c6934 100%);
+        }
+
+        /* ─── Cards ─── */
+        .stat-card {
+            background: var(--surface-container-lowest);
+            border-radius: 20px;
+            border: 1px solid rgba(195,201,176,.15);
+            box-shadow: 0 4px 24px rgba(25,29,18,.05);
+            padding: 24px;
+        }
+
+        .event-card {
+            background: var(--surface-container-lowest);
+            border-radius: 16px;
+            border: 1px solid rgba(195,201,176,.2);
+            box-shadow: 0 2px 12px rgba(25,29,18,.04);
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform .2s;
+        }
+        .event-card:hover { transform: translateY(-2px); }
+
+        .event-time-badge {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* FAB */
+        .student-fab {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #486800, #3c6934);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 30px rgba(72,104,0,.35);
+            z-index: 1050;
+            transition: transform .2s;
+        }
+        .student-fab:hover { transform: scale(1.1); }
+
+        /* Footer */
+        .student-footer {
+            border-top: 1px solid rgba(195,201,176,.3);
+            background: var(--surface-container-lowest);
+            text-align: center;
+            padding: 16px;
+            font-size: .82rem;
+            color: var(--outline);
+        }
+
+        @media (max-width: 991px) {
+            .student-sidebar {
+                transform: translateX(-100%);
+                transition: transform .3s cubic-bezier(.4,0,.2,1);
+            }
+            .student-sidebar.sidebar-open { transform: translateX(0); }
+            .student-main-wrapper { margin-left: 0; }
+        }
+
+        /* Sidebar collapse trên Desktop */
+        .student-sidebar {
+            transition: transform .3s cubic-bezier(.4,0,.2,1), width .3s cubic-bezier(.4,0,.2,1);
+            overflow-x: hidden;
+        }
+        .student-sidebar.sidebar-collapsed {
+            width: 72px;
+            padding-left: 8px;
+            padding-right: 8px;
+        }
+        /* Ẩn toàn bộ text label khi collapsed */
+        .student-sidebar.sidebar-collapsed .nav-label,
+        .student-sidebar.sidebar-collapsed .sidebar-brand-title,
+        .student-sidebar.sidebar-collapsed .sidebar-brand-sub,
+        .student-sidebar.sidebar-collapsed .s-nav-category,
+        .student-sidebar.sidebar-collapsed .sidebar-cta {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        /* Icon căn giữa khi collapsed */
+        .student-sidebar.sidebar-collapsed .s-nav-link {
+            justify-content: center;
+            padding: 12px;
+            border-radius: 16px;
+            gap: 0;
+        }
+        /* Tooltip khi hover icon lúc collapsed */
+        .student-sidebar.sidebar-collapsed .s-nav-link {
+            position: relative;
+        }
+        .student-sidebar.sidebar-collapsed .s-nav-link::after {
+            content: attr(data-label);
+            position: absolute;
+            left: calc(100% + 12px);
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--on-surface);
+            color: var(--surface);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: .8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .15s;
+            z-index: 9999;
+        }
+        .student-sidebar.sidebar-collapsed .s-nav-link:hover::after {
+            opacity: 1;
+        }
+        /* Ẩn phần CTA+logout khi collapsed */
+        .student-sidebar.sidebar-collapsed .sidebar-bottom-section > a.sidebar-cta {
+            display: none !important;
+        }
+        .student-sidebar.sidebar-collapsed .sidebar-bottom-section > .s-nav-link .nav-label {
+            display: none !important;
+        }
+        .student-main-wrapper {
+            transition: margin-left .3s cubic-bezier(.4,0,.2,1);
+        }
+        .student-main-wrapper.main-collapsed { margin-left: 72px; }
+
+        /* Toggle button */
+        .topbar-toggle-btn {
+            background: none;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--on-surface-variant);
+            transition: background .2s, color .2s;
+            flex-shrink: 0;
+        }
+        .topbar-toggle-btn:hover {
+            background: var(--surface-container-high);
+            color: var(--primary);
+        }
+
+        /* Mobile overlay */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(25,29,18,.35);
+            backdrop-filter: blur(2px);
+            z-index: 1039;
+        }
+        .sidebar-overlay.show { display: block; }
+    </style>
+</head>
+<body>
+
+    <!-- ═══ Sidebar ═══ -->
+    <aside class="student-sidebar" id="studentSidebar">
+        <!-- Brand -->
+        <div class="mb-4 px-2">
+            <a href="<?= url('student/dashboard') ?>" class="text-decoration-none">
+                <img src="<?= url('images/logo.png') ?>" alt="<?= APP_NAME ?>" style="max-width:150px;height:auto;" class="sidebar-brand-title d-block">
+            </a>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-grow-1 d-flex flex-column mt-2">
+            <a href="<?= url('student/dashboard') ?>" class="s-nav-link <?= activeGroup('student/dashboard') ? 'active' : '' ?>" data-label="Tổng quan">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="nav-label">Tổng quan</span>
+            </a>
+
+            <div class="s-nav-category">Học tập</div>
+            <a href="<?= url('student/schedule') ?>" class="s-nav-link <?= activeGroup('student/schedule') ? 'active' : '' ?>" data-label="Lịch học">
+                <span class="material-symbols-outlined">calendar_month</span>
+                <span class="nav-label">Lịch học</span>
+            </a>
+            <a href="<?= url('student/courses') ?>" class="s-nav-link <?= activeGroup('student/courses') ? 'active' : '' ?>" data-label="Lớp học">
+                <span class="material-symbols-outlined">menu_book</span>
+                <span class="nav-label">Lớp học của tôi</span>
+            </a>
+            <a href="<?= url('student/quizzes') ?>" class="s-nav-link <?= activeGroup('student/quizzes') ? 'active' : '' ?>" data-label="Bài tập">
+                <span class="material-symbols-outlined">quiz</span>
+                <span class="nav-label">Bài tập</span>
+            </a>
+
+            <div class="s-nav-category">Kết quả</div>
+            <a href="<?= url('student/grades') ?>" class="s-nav-link <?= activeGroup('student/grades') ? 'active' : '' ?>" data-label="Kết quả">
+                <span class="material-symbols-outlined">grade</span>
+                <span class="nav-label">Kết quả học tập</span>
+            </a>
+
+            <div class="s-nav-category">Cá nhân</div>
+            <a href="<?= url('profile') ?>" class="s-nav-link <?= activeGroup('profile') ? 'active' : '' ?>" data-label="Hồ sơ">
+                <span class="material-symbols-outlined">person</span>
+                <span class="nav-label">Hồ sơ cá nhân</span>
+            </a>
+        </nav>
+
+        <!-- CTA -->
+        <div class="mt-auto pt-3 sidebar-bottom-section" style="border-top: 1px solid rgba(195,201,176,.3);">
+            <a href="<?= url('student/courses') ?>" class="sidebar-cta mb-3">
+                🎯 Vào lớp học ngay
+            </a>
+            <a href="<?= url('auth/logout') ?>" class="s-nav-link text-danger mt-2" data-label="Đăng xuất">
+                <span class="material-symbols-outlined">logout</span>
+                <span class="nav-label">Đăng xuất</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- ═══ Main Wrapper ═══ -->
+    <div class="student-main-wrapper" id="studentMainWrapper">
+
+        <!-- Topbar -->
+        <header class="student-topbar" style="justify-content: space-between;">
+            <!-- Nút Toggle Sidebar (trái) -->
+            <button class="topbar-toggle-btn" id="sidebarToggleBtn" title="Đóng/Mở menu">
+                <span class="material-symbols-outlined" id="sidebarToggleIcon">menu</span>
+            </button>
+
+            <!-- Phải: Notif + User -->
+            <div class="d-flex align-items-center gap-3">
+                <!-- Notification Bell -->
+                <div class="position-relative" id="notifWrapper">
+                    <button class="topbar-icon-btn position-relative" id="notifBellBtn" title="Thông báo">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span id="notifBadge"
+                              class="position-absolute"
+                              style="top:2px;right:2px;background:var(--error);color:#fff;font-size:0.55rem;font-weight:800;
+                                     min-width:16px;height:16px;border-radius:50px;display:none;align-items:center;
+                                     justify-content:center;padding:0 3px;border:2px solid white;line-height:1;">0</span>
+                    </button>
+
+                    <!-- Dropdown Panel -->
+                    <div id="notifDropdown"
+                         style="display:none;position:absolute;top:calc(100% + 10px);right:-10px;width:340px;
+                                background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.12);
+                                border:1px solid rgba(195,201,176,0.3);z-index:9999;overflow:hidden;">
+                        <div style="padding:14px 18px 10px;border-bottom:1px solid rgba(195,201,176,0.3);display:flex;align-items:center;justify-content:space-between;">
+                            <span style="font-weight:700;font-size:0.9rem;color:var(--on-surface);">Thông báo</span>
+                            <button onclick="markAllReadNotif()" id="markAllReadBtn"
+                                    style="background:none;border:none;font-size:0.75rem;font-weight:600;color:var(--primary);cursor:pointer;padding:4px 8px;border-radius:8px;transition:background .15s;"
+                                    onmouseover="this.style.background='var(--surface-container-low)'"
+                                    onmouseout="this.style.background='none'">
+                                Đánh dấu tất cả đã đọc
+                            </button>
+                        </div>
+                        <div id="notifList" style="max-height:360px;overflow-y:auto;"></div>
+                        <div id="notifEmpty" style="display:none;padding:32px;text-align:center;color:var(--outline);">
+                            <span class="material-symbols-outlined" style="font-size:2.5rem;opacity:.4;display:block;margin-bottom:8px;">notifications_none</span>
+                            <span style="font-size:0.85rem;">Không có thông báo mới</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="topbar-divider"></div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <div class="text-end">
+                        <div class="topbar-user-name"><?= e($currentUser['full_name'] ?? $currentUser['name'] ?? 'Học viên') ?></div>
+                        <div class="topbar-user-role">Học viên</div>
+                    </div>
+                    <a href="<?= url('profile') ?>">
+                        <?= renderAvatar($currentUser['avatar'] ?? null, $currentUser['full_name'] ?? $currentUser['name'] ?? 'Học viên', 40, '0.85rem') ?>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="student-content">
+            <?= flashMessage() ?>
+            <?= $content ?>
+        </main>
+
+        <footer class="student-footer">
+            Design and Develop by <strong style="color:var(--primary);">Team3</strong> - Version 0.1
+        </footer>
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- FAB -->
+    <button class="student-fab" title="Nhắn tin hỗ trợ">
+        <span class="material-symbols-outlined" style="font-size:1.6rem;">chat_bubble</span>
+    </button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const sidebar     = document.getElementById('studentSidebar');
+        const mainWrapper = document.getElementById('studentMainWrapper');
+        const toggleBtn   = document.getElementById('sidebarToggleBtn');
+        const toggleIcon  = document.getElementById('sidebarToggleIcon');
+        const overlay     = document.getElementById('sidebarOverlay');
+        const isMobile    = () => window.innerWidth <= 991;
+
+        toggleBtn.addEventListener('click', () => {
+            if (isMobile()) {
+                sidebar.classList.toggle('sidebar-open');
+                overlay.classList.toggle('show');
+                toggleIcon.textContent = sidebar.classList.contains('sidebar-open') ? 'close' : 'menu';
+            } else {
+                sidebar.classList.toggle('sidebar-collapsed');
+                mainWrapper.classList.toggle('main-collapsed');
+                toggleIcon.textContent = sidebar.classList.contains('sidebar-collapsed') ? 'menu_open' : 'menu';
+            }
+        });
+
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('sidebar-open');
+            overlay.classList.remove('show');
+            toggleIcon.textContent = 'menu';
+        });
+
+        // Tự động thu gọn trên mobile khi load
+        if (isMobile()) {
+            mainWrapper.style.marginLeft = '0';
+        }
+    </script>
+
+    <script>
+    // ═══════════════════════════════════════════════
+    // NOTIFICATION SYSTEM
+    // ═══════════════════════════════════════════════
+    const NOTIF_API = '<?= url('api/notifications') ?>';
+    let notifOpen = false;
+
+    document.getElementById('notifBellBtn').addEventListener('click', function(e) {
+        e.stopPropagation();
+        notifOpen = !notifOpen;
+        document.getElementById('notifDropdown').style.display = notifOpen ? 'block' : 'none';
+        if (notifOpen) fetchNotifications();
+    });
+
+    document.addEventListener('click', function(e) {
+        if (notifOpen && !document.getElementById('notifWrapper').contains(e.target)) {
+            notifOpen = false;
+            document.getElementById('notifDropdown').style.display = 'none';
+        }
+    });
+
+    function notifIcon(type) {
+        const icons = {
+            new_lesson:           'menu_book',
+            new_quiz:             'quiz',
+            new_assignment:       'assignment',
+            assignment_submitted: 'assignment_turned_in',
+            quiz_submitted:       'edit_note',
+            quiz_graded:          'grade',
+        };
+        return icons[type] || 'notifications';
+    }
+
+    function renderNotifications(notifications) {
+        const list  = document.getElementById('notifList');
+        const empty = document.getElementById('notifEmpty');
+        if (!notifications || notifications.length === 0) {
+            list.innerHTML = '';
+            empty.style.display = 'block';
+            return;
+        }
+        empty.style.display = 'none';
+        list.innerHTML = notifications.map(n => `
+            <div onclick="handleNotifClick(${n.id}, '${n.link || ''}')"
+                 style="padding:12px 18px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;
+                        transition:background .15s;background:${n.is_read == 1 ? '#fff' : 'rgba(155,211,44,0.06)'};"
+                 onmouseover="this.style.background='var(--surface-container-low)'"
+                 onmouseout="this.style.background='${n.is_read == 1 ? '#fff' : 'rgba(155,211,44,0.06)'}'">
+                <div style="width:36px;height:36px;border-radius:50%;background:${n.is_read == 1 ? 'var(--surface-container-high)' : 'var(--secondary-container)'};
+                            display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;color:${n.is_read == 1 ? 'var(--outline)' : 'var(--secondary)'};">
+                        ${notifIcon(n.type)}
+                    </span>
+                </div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:0.82rem;font-weight:${n.is_read == 1 ? '500' : '700'};color:var(--on-surface);
+                                line-height:1.3;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                        ${n.title}
+                    </div>
+                    <div style="font-size:0.75rem;color:var(--outline);line-height:1.3;display:-webkit-box;
+                                -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+                        ${n.message || ''}
+                    </div>
+                    <div style="font-size:0.68rem;color:var(--outline);margin-top:4px;opacity:.7;">${n.time_ago}</div>
+                </div>
+                ${n.is_read == 0 ? '<div style="width:7px;height:7px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:5px;"></div>' : ''}
+            </div>
+        `).join('<hr style="margin:0;border-color:rgba(195,201,176,0.2);">');
+    }
+
+    function handleNotifClick(id, link) {
+        fetch('<?= url('api/notifications/read') ?>', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: 'id=' + id
+        })
+        .then(r => r.json())
+        .then(data => {
+            updateBadge(data.unread_count);
+            if (link) window.location.href = link;
+            else fetchNotifications();
+        });
+    }
+
+    function markAllReadNotif() {
+        fetch('<?= url('api/notifications/read-all') ?>', { method: 'POST' })
+        .then(r => r.json())
+        .then(() => { updateBadge(0); fetchNotifications(); });
+    }
+
+    function updateBadge(count) {
+        const badge = document.getElementById('notifBadge');
+        if (count > 0) {
+            badge.textContent = count > 99 ? '99+' : count;
+            badge.style.display = 'flex';
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+
+    function fetchNotifications() {
+        fetch(NOTIF_API)
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                updateBadge(data.unread_count);
+                renderNotifications(data.notifications);
+            }
+        })
+        .catch(() => {});
+    }
+
+    fetchNotifications();
+    setInterval(fetchNotifications, 30000);
+    </script>
+</body>
+</html>

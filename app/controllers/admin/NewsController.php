@@ -1,0 +1,326 @@
+<?php
+/**
+ * Admin\NewsController - Quản lý tin tức từ admin
+ */
+class NewsController extends Controller
+{
+    private const PER_PAGE = 15;
+    private NewsModel $newsModel;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireRole(ROLE_ADMIN);
+        $this->newsModel = new NewsModel();
+    }
+
+    // ── Danh sách ────────────────────────────────────────────────
+
+    public function index(): void
+    {
+        $keyword  = trim($_GET['search'] ?? '');
+        $category = $_GET['category'] ?? '';
+        $status   = $_GET['status'] ?? '';
+        $date     = $_GET['date'] ?? '';
+        $page     = max(1, (int) ($_GET['page'] ?? 1));
+
+        $news = $this->newsModel->getFilteredNewsForAdmin($keyword, $status, $category, $date);
+        $total = count($news);
+
+        // Simple pagination
+        $perPage = self::PER_PAGE;
+        $news = array_slice($news, ($page - 1) * $perPage, $perPage);
+
+        $this->view('admin/news/index', [
+            'title'       => 'Quản lý Tin tức',
+            'currentUser' => $this->session->currentUser(),
+            'news'        => $news,
+            'keyword'     => $keyword,
+            'category'    => $category,
+            'status'      => $status,
+            'date'        => $date,
+            'page'        => $page,
+            'perPage'     => $perPage,
+            'total'       => $total,
+            'totalPages'  => (int) ceil($total / $perPage),
+        ], 'admin');
+    }
+
+    // ── Tạo mới ──────────────────────────────────────────────────
+
+    public function create(): void
+    {
+        $this->view('admin/news/create', [
+            'title'       => 'Thêm Tin Tức',
+            'currentUser' => $this->session->currentUser(),
+            'old'         => $_SESSION['_old_input'] ?? [],
+            'errors'      => $_SESSION['_errors'] ?? [],
+        ], 'admin');
+        unset($_SESSION['_old_input'], $_SESSION['_errors']);
+    }
+
+    public function store(): void
+    {
+        $data = $this->collectFormData();
+        $errors = $this->validateNews($data);
+
+        if (!empty($errors)) {
+            $_SESSION['_errors']    = $errors;
+            $_SESSION['_old_input'] = $data;
+            $this->redirect('admin/news/create');
+            return;
+        }
+
+        // Xử lý upload ảnh từ form nếu có
+        if (!empty($_FILES['thumbnail_file']['name'])) {
+            $data['thumbnail'] = $this->handleThumbnailUpload($_FILES['thumbnail_file']);
+            if (!$data['thumbnail']) {
+                $errors['thumbnail_file'] = 'Upload ảnh thất bại.';
+                $_SESSION['_errors']    = $errors;
+                $_SESSION['_old_input'] = $data;
+                $this->redirect('admin/news/create');
+                return;
+            }
+        }
+
+        $slug = $this->generateSlug($data['title']);
+        
+        $this->newsModel->create([
+            'title'     => $data['title'],
+            'slug'      => $slug,
+            'summary'   => $data['summary'],
+            'content'   => $data['content'],
+            'thumbnail' => $data['thumbnail'],
+            'category'  => $data['category'],
+            'status'    => $data['status'],
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+
+        $this->session->flash('success', 'Đã tạo tin tức "' . e($data['title']) . '" thành công!');
+        $this->redirect('admin/news');
+    }
+
+    // ── Chỉnh sửa ────────────────────────────────────────────────
+
+    public function edit(string $id): void
+    {
+        $article = $this->newsModel->find((int) $id);
+        if (!$article) {
+            $this->session->flash('error', 'Không tìm thấy bài viết.');
+            $this->redirect('admin/news');
+            return;
+        }
+
+        $this->view('admin/news/edit', [
+            'title'       => 'Sửa Tin Tức',
+            'currentUser' => $this->session->currentUser(),
+            'article'     => $article,
+            'old'         => $_SESSION['_old_input'] ?? $article,
+            'errors'      => $_SESSION['_errors'] ?? [],
+        ], 'admin');
+        unset($_SESSION['_old_input'], $_SESSION['_errors']);
+    }
+
+    public function update(string $id): void
+    {
+        $article = $this->newsModel->find((int) $id);
+        if (!$article) {
+            $this->session->flash('error', 'Không tìm thấy bài viết.');
+            $this->redirect('admin/news');
+            return;
+        }
+
+        $data = $this->collectFormData();
+        $errors = $this->validateNews($data);
+
+        if (!empty($errors)) {
+            $_SESSION['_errors']    = $errors;
+            $_SESSION['_old_input'] = $data;
+            $this->redirect('admin/news/edit/' . $id);
+            return;
+        }
+
+        // Xử lý upload ảnh từ form nếu có
+        if (!empty($_FILES['thumbnail_file']['name'])) {
+            $data['thumbnail'] = $this->handleThumbnailUpload($_FILES['thumbnail_file']);
+            if (!$data['thumbnail']) {
+                $errors['thumbnail_file'] = 'Upload ảnh thất bại.';
+                $_SESSION['_errors']    = $errors;
+                $_SESSION['_old_input'] = $data;
+                $this->redirect('admin/news/edit/' . $id);
+                return;
+            }
+        }
+
+        $updateData = [
+            'title'      => $data['title'],
+            'summary'    => $data['summary'],
+            'content'    => $data['content'],
+            'category'   => $data['category'],
+            'status'     => $data['status'],
+            'updated_at' => date('Y-m-d H:i:s'),
+        ];
+
+        if (!empty($data['thumbnail'])) {
+            $updateData['thumbnail'] = $data['thumbnail'];
+        }
+
+        $this->newsModel->update((int) $id, $updateData);
+        $this->session->flash('success', 'Đã cập nhật tin tức "' . e($data['title']) . '".');
+        $this->redirect('admin/news');
+    }
+
+    // ── Xóa ──────────────────────────────────────────────────────
+
+    public function destroy(string $id): void
+    {
+        $article = $this->newsModel->find((int) $id);
+        if (!$article) {
+            // Kiểm tra xem có phải AJAX request không
+            if ($this->isAjaxRequest()) {
+                header('Content-Type: application/json');
+                http_response_code(404);
+                echo json_encode(['success' => false, 'message' => 'Không tìm thấy bài viết.']);
+                exit;
+            }
+            $this->session->flash('error', 'Không tìm thấy bài viết.');
+            $this->redirect('admin/news');
+            return;
+        }
+
+        $this->newsModel->delete((int) $id);
+        
+        // Kiểm tra xem có phải AJAX request không
+        if ($this->isAjaxRequest()) {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true, 'message' => 'Đã xóa tin tức "' . e($article['title']) . '".']);
+            exit;
+        }
+        
+        $this->session->flash('success', 'Đã xóa tin tức "' . e($article['title']) . '".');
+        $this->redirect('admin/news');
+    }
+
+    // ── Upload ảnh ───────────────────────────────────────────────
+
+    public function uploadImage(): void
+    {
+        header('Content-Type: application/json');
+
+        if (empty($_FILES['image']) || $_FILES['image']['error'] !== UPLOAD_ERR_OK) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Upload ảnh thất bại']);
+            exit;
+        }
+
+        $file = $_FILES['image'];
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Chỉ hỗ trợ ảnh JPG, PNG, GIF, WebP']);
+            exit;
+        }
+
+        if ($file['size'] > 5 * 1024 * 1024) { // 5MB
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Ảnh không được vượt quá 5MB']);
+            exit;
+        }
+
+        $uploadDir = PUBLIC_PATH . '/uploads/news/';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $filename = uniqid('news_') . '.' . $ext;
+        $filepath = $uploadDir . $filename;
+
+        if (move_uploaded_file($file['tmp_name'], $filepath)) {
+            echo json_encode([
+                'success' => true,
+                'url'     => url('uploads/news/' . $filename)
+            ]);
+        } else {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Lưu ảnh thất bại']);
+        }
+        exit;
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────
+
+    private function collectFormData(): array
+    {
+        return [
+            'title'     => trim($this->input('title', '')),
+            'summary'   => trim($this->input('summary', '')),
+            'content'   => trim($_POST['content'] ?? ''),
+            'thumbnail' => trim($this->input('thumbnail', '')),
+            'category'  => $this->input('category', 'Tin tức'),
+            'status'    => $this->input('status', 'draft'),
+        ];
+    }
+
+    private function handleThumbnailUpload(array $file): ?string
+    {
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            return null;
+        }
+
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
+            return null;
+        }
+
+        if ($file['size'] > 5 * 1024 * 1024) { // 5MB
+            return null;
+        }
+
+        $uploadDir = PUBLIC_PATH . '/uploads/news/';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $filename = uniqid('news_') . '.' . $ext;
+        $filepath = $uploadDir . $filename;
+
+        if (move_uploaded_file($file['tmp_name'], $filepath)) {
+            return 'uploads/news/' . $filename;
+        }
+
+        return null;
+    }
+
+    private function validateNews(array $data): array
+    {
+        $errors = [];
+
+        if (mb_strlen($data['title']) < 3) {
+            $errors['title'] = 'Tiêu đề phải có ít nhất 3 ký tự.';
+        }
+
+        if (mb_strlen($data['summary']) < 10) {
+            $errors['summary'] = 'Tóm tắt phải có ít nhất 10 ký tự.';
+        }
+
+        if (mb_strlen($data['content']) < 20) {
+            $errors['content'] = 'Nội dung phải có ít nhất 20 ký tự.';
+        }
+
+        if (!in_array($data['category'], ['Tin tức', 'IELTS', 'Sự kiện', 'Khác'])) {
+            $errors['category'] = 'Danh mục không hợp lệ.';
+        }
+
+        if (!in_array($data['status'], ['draft', 'published'])) {
+            $errors['status'] = 'Trạng thái không hợp lệ.';
+        }
+
+        return $errors;
+    }
+
+    private function generateSlug(string $title): string
+    {
+        return slugify($title);
+    }
+}

@@ -1,0 +1,254 @@
+<?php
+/**
+ * views/admin/courses/create.php
+ * Dùng chung cho cả tạo mới và chỉnh sửa.
+ * Khi sửa: $course có giá trị, $old = $course.
+ * Khi tạo: $course = null, $old = [] hoặc giá trị cũ khi có lỗi.
+ */
+$isEdit   = isset($course) && !empty($course);
+$old      = $old ?? ($course ?? []);
+$errors   = $errors ?? [];
+$teachers = $teachers ?? [];
+
+$formAction = $isEdit
+    ? url('admin/courses/edit/' . ($course['id'] ?? ''))
+    : url('admin/courses/create');
+?>
+
+<!-- Header -->
+<div class="d-flex align-items-center gap-3 mb-5">
+    <a href="<?= url('admin/courses') ?>"
+       class="btn p-2 rounded-circle hover-bg-surface text-on-surface-variant border-0"
+       style="background:var(--surface-container-high);" title="Quay lại">
+        <span class="material-symbols-outlined fs-5">arrow_back</span>
+    </a>
+    <div>
+        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:2rem;letter-spacing:-0.5px;">
+            <?= $isEdit ? 'Chỉnh sửa khóa học' : 'Thêm khóa học mới' ?>
+        </h2>
+        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.95rem;">
+            <?= $isEdit ? 'Cập nhật thông tin chương trình đào tạo.' : 'Tạo chương trình đào tạo mới cho trung tâm.' ?>
+        </p>
+    </div>
+</div>
+
+<form action="<?= $formAction ?>" method="POST" id="courseForm" novalidate>
+
+    <div class="row g-4">
+
+        <!-- CỘT TRÁI: Thông tin chính -->
+        <div class="col-12 col-lg-8">
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-custom">menu_book</span>
+                    Thông tin khóa học
+                </h5>
+
+                <!-- Tên khóa học -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
+                        Tên khóa học <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" name="name"
+                           class="form-control form-control-custom shadow-sm <?= isset($errors['name']) ? 'is-invalid' : '' ?>"
+                           placeholder="VD: Tiếng Anh giao tiếp B2"
+                           value="<?= e($old['name'] ?? '') ?>"
+                           required>
+                    <?php if (isset($errors['name'])): ?>
+                        <div class="invalid-feedback"><?= e($errors['name']) ?></div>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Mô tả -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Mô tả khóa học</label>
+                    <textarea name="description" rows="4"
+                              class="form-control form-control-custom shadow-sm"
+                              placeholder="Mô tả nội dung, mục tiêu và đối tượng học viên..."><?= e($old['description'] ?? '') ?></textarea>
+                </div>
+
+                <!-- Trình độ + Số buổi -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
+                            Trình độ <span class="text-danger">*</span>
+                        </label>
+                        <select name="level"
+                                class="form-select form-control-custom shadow-sm <?= isset($errors['level']) ? 'is-invalid' : '' ?>">
+                            <?php foreach (['beginner' => 'Sơ cấp (Beginner)', 'intermediate' => 'Trung cấp (Intermediate)', 'advanced' => 'Nâng cao (Advanced)'] as $val => $lbl): ?>
+                            <option value="<?= $val ?>" <?= ($old['level'] ?? 'beginner') === $val ? 'selected' : '' ?>>
+                                <?= $lbl ?>
+                            </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <?php if (isset($errors['level'])): ?>
+                            <div class="invalid-feedback"><?= e($errors['level']) ?></div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Số buổi học</label>
+                        <div class="input-group">
+                            <input type="number" name="duration" min="0"
+                                   class="form-control form-control-custom shadow-sm <?= isset($errors['duration']) ? 'is-invalid' : '' ?>"
+                                   placeholder="VD: 24"
+                                   value="<?= e($old['duration'] ?? '') ?>">
+                            <span class="input-group-text" style="background:var(--surface-container-high);border-color:var(--outline-variant);font-size:0.85rem;">buổi</span>
+                        </div>
+                        <?php if (isset($errors['duration'])): ?>
+                            <div class="invalid-feedback d-block"><?= e($errors['duration']) ?></div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <!-- Ngày bắt đầu + kết thúc -->
+                <div class="row g-3">
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ngày khai giảng</label>
+                        <input type="date" name="start_date"
+                               class="form-control form-control-custom shadow-sm"
+                               value="<?= e($old['start_date'] ?? '') ?>">
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ngày kết thúc (dự kiến)</label>
+                        <input type="date" name="end_date"
+                               class="form-control form-control-custom shadow-sm <?= isset($errors['end_date']) ? 'is-invalid' : '' ?>"
+                               value="<?= e($old['end_date'] ?? '') ?>">
+                        <?php if (isset($errors['end_date'])): ?>
+                            <div class="invalid-feedback"><?= e($errors['end_date']) ?></div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: Cài đặt -->
+        <div class="col-12 col-lg-4">
+
+            <!-- Trạng thái -->
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-custom">toggle_on</span>
+                    Trạng thái
+                </h5>
+                <?php
+                $statuses = ['draft' => ['Nháp', '#9E9E9E'], 'active' => ['Đang mở', '#2E7D32'], 'inactive' => ['Tạm đóng', '#E65100']];
+                $curStatus = $old['status'] ?? 'draft';
+                ?>
+                <div class="d-flex flex-column gap-2">
+                    <?php foreach ($statuses as $val => [$lbl, $color]): ?>
+                    <label class="d-flex align-items-center gap-3 p-3 rounded-3 cursor-pointer"
+                           style="border:1.5px solid <?= $curStatus === $val ? $color : 'var(--outline-variant)' ?>;background:<?= $curStatus === $val ? 'rgba(0,0,0,0.03)' : 'transparent' ?>;cursor:pointer;transition:all .2s;"
+                           onclick="document.querySelectorAll('.status-option').forEach(el=>el.style.border='1.5px solid var(--outline-variant)');this.style.border='1.5px solid <?= $color ?>';">
+                        <input type="radio" name="status" value="<?= $val ?>"
+                               <?= $curStatus === $val ? 'checked' : '' ?>
+                               class="form-check-input status-option mt-0" style="border-color:<?= $color ?>;accent-color:<?= $color ?>;">
+                        <div class="rounded-circle" style="width:8px;height:8px;background:<?= $color ?>;flex-shrink:0;"></div>
+                        <span class="fw-bold" style="font-size:0.9rem;color:<?= $color ?>;"><?= $lbl ?></span>
+                    </label>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <!-- Giáo viên phụ trách -->
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-custom">person</span>
+                    Giáo viên phụ trách
+                </h5>
+                <select name="teacher_id" class="form-select form-control-custom shadow-sm">
+                    <option value="">— Chưa phân công —</option>
+                    <?php foreach ($teachers as $t): ?>
+                    <option value="<?= $t['id'] ?>"
+                            <?= ((int)($old['teacher_id'] ?? 0)) === (int)$t['id'] ? 'selected' : '' ?>>
+                        <?= e($t['full_name']) ?>
+                    </option>
+                    <?php endforeach; ?>
+                </select>
+                <p class="text-outline fw-medium mt-2 mb-0" style="font-size:0.8rem;">
+                    <span class="material-symbols-outlined align-middle" style="font-size:0.9rem;">info</span>
+                    Có thể phân công sau khi tạo khóa học.
+                </p>
+            </div>
+
+            <!-- Học phí -->
+            <div class="card-custom p-4">
+                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-custom">payments</span>
+                    Học phí
+                </h5>
+                <div class="input-group">
+                    <input type="number" name="price" min="0" step="50000"
+                           class="form-control form-control-custom shadow-sm <?= isset($errors['price']) ? 'is-invalid' : '' ?>"
+                           placeholder="0"
+                           value="<?= e($old['price'] ?? '0') ?>">
+                    <span class="input-group-text" style="background:var(--surface-container-high);border-color:var(--outline-variant);font-size:0.85rem;">VNĐ</span>
+                </div>
+                <?php if (isset($errors['price'])): ?>
+                    <div class="text-danger mt-1" style="font-size:0.82rem;"><?= e($errors['price']) ?></div>
+                <?php endif; ?>
+                <p class="text-outline fw-medium mt-2 mb-0" style="font-size:0.8rem;">Nhập 0 nếu miễn phí.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="d-flex gap-3 justify-content-end mt-4 pt-4" style="border-top:1px solid var(--outline-variant);">
+        <a href="<?= url('admin/courses') ?>"
+           class="btn px-4 py-2 fw-bold rounded-pill"
+           style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;">
+            Hủy bỏ
+        </a>
+        <button type="submit" id="submitBtn"
+                class="btn px-5 py-2 fw-bold rounded-pill text-white"
+                style="background-color:var(--primary);box-shadow:0 4px 15px rgba(72,104,0,0.2);border:none;">
+            <span id="submitText">
+                <span class="material-symbols-outlined fs-6 align-middle me-1"><?= $isEdit ? 'save' : 'add_circle' ?></span>
+                <?= $isEdit ? 'Lưu thay đổi' : 'Tạo khóa học' ?>
+            </span>
+            <span id="submitSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+        </button>
+    </div>
+
+</form>
+
+<style>
+.form-control-custom, .form-select {
+    border-radius: 12px !important;
+    border: 1px solid var(--outline-variant) !important;
+    padding: 10px 14px !important;
+    transition: border-color .2s, box-shadow .2s !important;
+}
+.form-control-custom:focus, .form-select:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(72,104,0,0.1) !important;
+}
+.form-control-custom.is-invalid { border-color: #dc3545 !important; }
+.hover-bg-surface:hover { background-color: rgba(231,234,216,0.5); }
+</style>
+
+<script>
+document.getElementById('courseForm').addEventListener('submit', function () {
+    const btn     = document.getElementById('submitBtn');
+    const txt     = document.getElementById('submitText');
+    const spinner = document.getElementById('submitSpinner');
+    btn.disabled  = true;
+    txt.style.opacity = '0.7';
+    spinner.classList.remove('d-none');
+});
+
+// Validate ngày kết thúc > ngày bắt đầu phía client
+const startDate = document.querySelector('[name="start_date"]');
+const endDate   = document.querySelector('[name="end_date"]');
+if (startDate && endDate) {
+    endDate.addEventListener('change', function () {
+        if (startDate.value && this.value && this.value < startDate.value) {
+            this.setCustomValidity('Ngày kết thúc phải sau ngày bắt đầu');
+            this.classList.add('is-invalid');
+        } else {
+            this.setCustomValidity('');
+            this.classList.remove('is-invalid');
+        }
+    });
+}
+</script>

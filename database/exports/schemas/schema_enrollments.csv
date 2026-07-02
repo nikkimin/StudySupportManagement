@@ -1,0 +1,7 @@
+﻿"Tên cột","Kiểu dữ liệu","Cho phép NULL",Khóa,"Mặc định","Mô tả"
+id,"int(10) unsigned",NO,PRI,,"Khóa chính, tự động tăng"
+student_id,"int(10) unsigned",NO,MUL,,"Khóa ngoại liên kết tới bảng users (học viên)"
+course_id,"int(10) unsigned",NO,MUL,,"Khóa ngoại liên kết tới bảng courses"
+class_id,"int(10) unsigned",YES,MUL,,"Khóa ngoại liên kết tới bảng classes"
+enrolled_at,datetime,NO,,current_timestamp(),"Thời điểm đăng ký học"
+status,"enum('active','pending','cancelled')",NO,,pending,"Trạng thái hoạt động"

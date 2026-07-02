@@ -1,0 +1,210 @@
+<?php
+/**
+ * routes/web.php - Khai báo tất cả các route của ứng dụng
+ * Biến $router đã được inject từ App::run()
+ *
+ * @var Router $router
+ */
+
+// ==========================================
+// TRANG CHỦ
+// ==========================================
+$router->get('', 'HomeController', 'index');
+$router->get('home', 'HomeController', 'index');
+
+// ==========================================
+// XÁC THỰC - AUTH
+// ==========================================
+$router->get('auth/login',        'AuthController', 'loginForm');
+$router->post('auth/login',       'AuthController', 'login');
+$router->get('auth/register',     'AuthController', 'registerForm');
+$router->post('auth/register',    'AuthController', 'register');
+$router->get('auth/logout',       'AuthController', 'logout');
+$router->get('auth/forgot',       'AuthController', 'forgotForm');
+$router->post('auth/forgot',      'AuthController', 'forgot');
+
+// ==========================================
+// TIN TỨC - PUBLIC
+// ==========================================
+$router->get('tin-tuc', 'NewsController', 'index');
+$router->get('news/{slug}', 'NewsController', 'detail');
+
+// ==========================================
+// TÀI LIỆU HỌC TẬP - PUBLIC (Học viên xem)
+// ==========================================
+$router->get('tai-lieu', 'DocumentController', 'index');
+$router->get('tai-lieu/{slug}', 'DocumentController', 'detail');
+
+// ==========================================
+// ADMIN - Quản trị viên
+// ==========================================
+$router->get('admin',                       'AdminController', 'dashboard');
+$router->get('admin/dashboard',             'AdminController', 'dashboard');
+
+// Quản lý người dùng
+$router->get('admin/users',                 'Admin\UserController', 'index');
+$router->get('admin/users/create',          'Admin\UserController', 'create');
+$router->post('admin/users/create',         'Admin\UserController', 'store');
+$router->get('admin/users/edit/{id}',       'Admin\UserController', 'edit');
+$router->post('admin/users/edit/{id}',      'Admin\UserController', 'update');
+$router->post('admin/users/delete/{id}',    'Admin\UserController', 'destroy');
+
+// Quản lý khóa học
+$router->get('admin/courses',               'Admin\CourseController', 'index');
+$router->get('admin/courses/create',        'Admin\CourseController', 'create');
+$router->post('admin/courses/create',       'Admin\CourseController', 'store');
+$router->get('admin/courses/edit/{id}',     'Admin\CourseController', 'edit');
+$router->post('admin/courses/edit/{id}',    'Admin\CourseController', 'update');
+$router->post('admin/courses/delete/{id}',  'Admin\CourseController', 'destroy');
+
+// ── Quản lý lớp học ───────────────────────────────────────────────
+$router->get('admin/classes',                             'Admin\\ClassController', 'index');
+$router->get('admin/classes/create',                      'Admin\\ClassController', 'create');
+$router->post('admin/classes/create',                     'Admin\\ClassController', 'store');
+$router->get('admin/classes/edit/{id}',                   'Admin\\ClassController', 'edit');
+$router->post('admin/classes/edit/{id}',                  'Admin\\ClassController', 'update');
+$router->post('admin/classes/delete/{id}',                'Admin\\ClassController', 'destroy');   // THÊM MỚI
+$router->get('admin/classes/{id}',                        'Admin\\ClassController', 'show');       // THÊM MỚI
+$router->post('admin/classes/{id}/students/add',          'Admin\\ClassController', 'addStudent'); // THÊM MỚI
+$router->post('admin/classes/{id}/students/remove',       'Admin\\ClassController', 'removeStudent'); // THÊM MỚI
+
+// Quản lý học viên – lớp học
+$router->get('admin/enrollments',           'Admin\EnrollmentController', 'index');
+$router->post('admin/enrollments/assign',   'Admin\EnrollmentController', 'assign');
+$router->post('admin/enrollments/remove',   'Admin\EnrollmentController', 'remove');
+
+// Quản lý Billboard (Ảnh slider đăng nhập)
+$router->get('admin/billboards',             'Admin\BillboardController', 'index');
+$router->get('admin/billboards/create',      'Admin\BillboardController', 'create');
+$router->post('admin/billboards/store',       'Admin\BillboardController', 'store');
+$router->get('admin/billboards/edit/{id}',    'Admin\BillboardController', 'edit');
+$router->post('admin/billboards/update/{id}', 'Admin\BillboardController', 'update');
+$router->post('admin/billboards/delete/{id}', 'Admin\BillboardController', 'destroy');
+
+// Quản lý tin tức
+$router->get('admin/news', 'Admin\NewsController', 'index');
+$router->get('admin/news/create', 'Admin\NewsController', 'create');
+$router->post('admin/news/store', 'Admin\NewsController', 'store');
+$router->post('admin/news/upload-image',    'Admin\NewsController', 'uploadImage');
+$router->get('admin/news/edit/{id}', 'Admin\NewsController', 'edit');
+$router->post('admin/news/update/{id}', 'Admin\NewsController', 'update');
+$router->post('admin/news/delete/{id}', 'Admin\NewsController', 'destroy');
+
+// Quản lý tài liệu học tập
+$router->get('admin/documents',             'Admin\DocumentController', 'index');
+$router->get('admin/documents/create',      'Admin\DocumentController', 'create');
+$router->post('admin/documents/store',       'Admin\DocumentController', 'store');
+$router->post('admin/documents/upload-image', 'Admin\DocumentController', 'uploadImage');
+$router->get('admin/documents/edit/{id}',    'Admin\DocumentController', 'edit');
+$router->post('admin/documents/update/{id}', 'Admin\DocumentController', 'update');
+$router->post('admin/documents/delete/{id}', 'Admin\DocumentController', 'destroy');
+
+// Báo cáo thống kê
+$router->get('admin/reports',               'Admin\ReportController', 'index');
+$router->get('admin/reports/revenue',       'Admin\ReportController', 'revenue');
+$router->get('admin/reports/students',      'Admin\ReportController', 'students');
+
+// ==========================================
+// TEACHER - Giáo viên
+// ==========================================
+$router->get('teacher',                         'TeacherController', 'dashboard');
+$router->get('teacher/dashboard',               'TeacherController', 'dashboard');
+
+// Lớp học của tôi
+$router->get('teacher/classes',                 'Teacher\ClassController', 'index');
+$router->get('teacher/classes/{id}',            'Teacher\ClassController', 'show');
+
+// Lịch dạy
+$router->get('teacher/schedule',                'Teacher\ScheduleController', 'index');
+
+// Bài học / Tài liệu
+$router->get('teacher/lessons',                 'Teacher\LessonController', 'index');
+$router->get('teacher/lessons/create',          'Teacher\LessonController', 'create');
+$router->post('teacher/lessons/create',         'Teacher\LessonController', 'store');
+$router->get('teacher/lessons/{id}',            'Teacher\LessonController', 'show');
+$router->get('teacher/lessons/edit/{id}',       'Teacher\LessonController', 'edit');
+$router->post('teacher/lessons/edit/{id}',      'Teacher\LessonController', 'update');
+$router->post('teacher/lessons/delete/{id}',    'Teacher\LessonController', 'destroy');
+
+// Điểm danh
+$router->get('teacher/attendance',                       'Teacher\AttendanceController', 'selectClass');
+$router->post('teacher/attendance/save',                 'Teacher\AttendanceController', 'save');
+$router->get('teacher/attendance/{classId}/report',      'Teacher\AttendanceController', 'report');
+$router->get('teacher/attendance/{classId}',             'Teacher\AttendanceController', 'index');
+
+// Bài tập
+$router->get('teacher/assignments',             'Teacher\AssignmentController', 'index');
+$router->get('teacher/assignments/create',      'Teacher\AssignmentController', 'create');
+$router->post('teacher/assignments/create',     'Teacher\AssignmentController', 'store');
+$router->get('teacher/assignments/{id}/submissions', 'Teacher\AssignmentController', 'submissions');
+$router->post('teacher/assignments/grade',      'Teacher\AssignmentController', 'grade');
+
+// Bảng điểm
+$router->get('teacher/grades',                  'Teacher\GradeController', 'overview');
+$router->get('teacher/grades/{classId}',        'Teacher\GradeController', 'index');
+$router->post('teacher/grades/save',            'Teacher\GradeController', 'save');
+
+// Bài kiểm tra trắc nghiệm
+$router->get('teacher/quizzes',                 'Teacher\QuizController', 'index');
+$router->get('teacher/quizzes/create',          'Teacher\QuizController', 'create');
+$router->post('teacher/quizzes/create',         'Teacher\QuizController', 'store');
+$router->get('teacher/quizzes/edit/{id}',           'Teacher\QuizController', 'edit');
+$router->post('teacher/quizzes/update/{id}',        'Teacher\QuizController', 'update');
+$router->get('teacher/quizzes/pending-writing',      'Teacher\QuizController', 'pendingWriting');
+$router->get('teacher/quizzes/grade-writing/{id}',   'Teacher\QuizController', 'showGradeWriting');
+$router->post('teacher/quizzes/grade-writing',        'Teacher\QuizController', 'gradeWriting');
+$router->get('teacher/quizzes/{id}',                 'Teacher\QuizController', 'show');
+$router->post('teacher/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggle');
+$router->post('teacher/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
+$router->get('teacher/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
+$router->get('teacher/quizzes/review/{id}',     'Teacher\QuizController', 'review');
+
+// ==========================================
+// STUDENT - Học viên
+// ==========================================
+$router->get('student',                         'StudentController', 'dashboard');
+$router->get('student/dashboard',               'StudentController', 'dashboard');
+
+// Lịch học
+$router->get('student/schedule',                'Student\ScheduleController', 'index');
+
+// Khóa học của tôi
+$router->get('student/courses',                 'Student\CourseController', 'index');
+$router->get('student/courses/{id}',            'Student\CourseController', 'show');
+
+// Bài học
+$router->get('student/lessons/{id}',            'Student\LessonController', 'show');
+
+// Bài tập
+$router->get('student/assignments',             'Student\AssignmentController', 'index');
+$router->get('student/assignments/{id}',        'Student\AssignmentController', 'show');
+$router->post('student/assignments/{id}/submit','Student\AssignmentController', 'submit');
+
+// Kết quả học tập
+$router->get('student/grades',                  'Student\GradeController', 'index');
+$router->get('student/attendance',              'Student\AttendanceController', 'index');
+
+// Bài kiểm tra trắc nghiệm
+$router->get('student/quizzes',                 'Student\QuizController', 'index');
+$router->get('student/quizzes/{id}',            'Student\QuizController', 'show');
+$router->post('student/quizzes/{id}/submit',    'Student\QuizController', 'submit');
+$router->get('student/quizzes/result/{id}',     'Student\QuizController', 'result');
+
+// Điểm danh & kết quả (học sinh xem)
+$router->get('student/attendance', 'Student\AttendanceController', 'index');
+$router->get('student/grades',     'Student\GradeController',      'index');
+
+// Lịch học
+$router->get('student/schedule',               'Student\ScheduleController', 'index');
+
+// Hồ sơ cá nhân
+$router->get('profile',                         'ProfileController', 'index');
+$router->post('profile/update',                 'ProfileController', 'update');
+$router->post('profile/password',               'ProfileController', 'changePassword');
+
+// ==========================================
+// API - Thông báo (Notifications)
+// ==========================================
+$router->get('api/notifications',               'NotificationController', 'index');
+$router->post('api/notifications/read',         'NotificationController', 'markRead');
+$router->post('api/notifications/read-all',     'NotificationController', 'markAllRead');

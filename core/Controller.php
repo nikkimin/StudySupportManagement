@@ -1,0 +1,104 @@
+<?php
+/**
+ * Controller - Base Controller
+ * Lớp cha của tất cả các Controller trong hệ thống
+ */
+abstract class Controller
+{
+    protected Session $session;
+
+    public function __construct()
+    {
+        $this->session = new Session();
+    }
+
+    /**
+
+     * @param string $view  Đường dẫn dạng 'admin/dashboard' hoặc 'auth/login'
+     * @param array  $data  Dữ liệu truyền vào view
+     * @param string $layout Layout wrapper: 'admin', 'teacher', 'student', 'auth', 'none'
+     */
+    protected function view(string $view, array $data = [], string $layout = 'none'): void
+    {
+        // Trích xuất biến để dùng trong view
+        extract($data);
+
+        $viewFile = APP_PATH . "/views/{$view}.php";
+
+        if (!file_exists($viewFile)) {
+            $this->abort(404, "View không tồn tại: {$view}");
+        }
+
+        if ($layout === 'none') {
+            require_once $viewFile;
+        } else {
+            $layoutFile = APP_PATH . "/views/layouts/{$layout}.php";
+            if (!file_exists($layoutFile)) {
+                $this->abort(500, "Layout không tồn tại: {$layout}");
+            }
+            ob_start();
+            require_once $viewFile;
+            $content = ob_get_clean();
+            require_once $layoutFile;
+        }
+    }
+
+    protected function redirect(string $url): void
+    {
+        header("Location: " . BASE_URL . '/' . ltrim($url, '/'));
+        exit;
+    }
+
+    protected function json(mixed $data, int $statusCode = 200): void
+    {
+        http_response_code($statusCode);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($data, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    protected function abort(int $code, string $message = ''): void
+    {
+        http_response_code($code);
+        $errorView = APP_PATH . "/views/errors/{$code}.php";
+        if (file_exists($errorView)) {
+            require_once $errorView;
+        } else {
+            echo "<h1>Lỗi {$code}</h1><p>{$message}</p>";
+        }
+        exit;
+    }
+
+    protected function requireLogin(): void
+    {
+        if (!$this->session->get('user_id')) {
+            $this->redirect('auth/login');
+        }
+    }
+
+    protected function requireRole(string ...$roles): void
+    {
+        $this->requireLogin();
+        $userRole = $this->session->get('user_role');
+        if (!in_array($userRole, $roles)) {
+            $this->abort(403, 'Bạn không có quyền truy cập trang này.');
+        }
+    }
+
+    protected function input(string $key, mixed $default = null): mixed
+    {
+        $value = $_POST[$key] ?? $_GET[$key] ?? $default;
+        return is_string($value) ? htmlspecialchars(trim($value), ENT_QUOTES, 'UTF-8') : $value;
+    }
+
+    protected function isAjaxRequest(): bool
+    {
+        return isset($_SERVER['HTTP_X_REQUESTED_WITH']) && 
+               strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+    }
+
+    protected function isPost(): bool
+    {
+        return $_SERVER['REQUEST_METHOD'] === 'POST';
+    }
+}

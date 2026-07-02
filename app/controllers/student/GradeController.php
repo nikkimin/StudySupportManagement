@@ -1,0 +1,91 @@
+<?php
+/**
+ * GradeController - Kết quả học tập của học viên
+ */
+class GradeController extends Controller
+{
+    private QuizModel       $quizModel;
+    private AttendanceModel $attendanceModel;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireRole(ROLE_STUDENT, ROLE_ADMIN);
+        $this->quizModel       = new QuizModel();
+        $this->attendanceModel = new AttendanceModel();
+    }
+
+    public function index(): void
+    {
+        $currentUser = $this->session->currentUser();
+        $studentId   = (int) $currentUser['id'];
+
+        // ── Lịch sử bài tập (quiz attempts) ──────────────────────
+        $attempts = $this->quizModel->getStudentAttempts($studentId);
+
+        // Chuẩn hoá thành $grades để view xử lý thống nhất
+        $grades = [];
+        foreach ($attempts as $a) {
+            $submitted = !empty($a['submitted_at']);
+            $score     = $submitted ? (float) $a['score'] : null;
+            $passScore = (float) $a['pass_score'];
+
+            // Kiểm tra có writing đang chờ chấm không
+            $hasPendingWriting = false;
+            if ($submitted && $score !== null) {
+                $writings = $this->quizModel->getWritingSubmissionsByAttempt((int) $a['id']);
+                $hasPendingWriting = !empty($writings) && count(array_filter($writings, fn($w) => $w['score'] === null)) > 0;
+            }
+
+            if (!$submitted) {
+                $status = 'doing';
+            } elseif ($hasPendingWriting) {
+                $status = 'pending';
+            } else {
+                $status = ($score !== null && $score >= $passScore) ? 'pass' : 'fail';
+            }
+
+            $grades[] = [
+                'id'         => $a['id'],
+                'title'      => $a['quiz_title'],
+                'class_name' => $a['class_name'],
+                'score'      => $score,
+                'pass_score' => $passScore,
+                'status'     => $status,
+                'date'       => $submitted ? $a['submitted_at'] : null,
+                'has_result' => $submitted,
+            ];
+        }
+
+        // ── Thống kê điểm ────────────────────────────────────────
+        $submittedGrades = array_filter($grades, fn($g) => $g['status'] !== 'doing');
+        $gradedGrades    = array_filter($submittedGrades, fn($g) => $g['status'] !== 'pending' && $g['score'] !== null);
+        $passCount       = count(array_filter($gradedGrades, fn($g) => $g['status'] === 'pass'));
+        $totalGrades     = count($submittedGrades);
+        $avgScore = !empty($gradedGrades)
+            ? round(array_sum(array_column(array_values($gradedGrades), 'score')) / count($gradedGrades), 1)
+            : 0;
+
+        // ── Điểm danh ────────────────────────────────────────────
+        $attendanceLog  = $this->attendanceModel->getByStudent($studentId);
+        $attendanceStat = $this->attendanceModel->getStudentSummary($studentId);
+
+        $totalAtt   = (int) $attendanceStat['total'];
+        $presentCnt = (int) $attendanceStat['present_count'];
+        $attendancePct = $totalAtt > 0 ? round($presentCnt / $totalAtt * 100) : 0;
+
+        $this->view('student/grades', [
+            'title'         => 'Kết quả học tập',
+            'currentUser'   => $currentUser,
+            'grades'        => $grades,
+            'attendanceLog' => $attendanceLog,
+            'avgScore'      => $avgScore,
+            'passCount'     => $passCount,
+            'totalGrades'   => $totalGrades,
+            'attendancePct' => $attendancePct,
+            'presentCount'  => $presentCnt,
+            'absentCount'   => (int) $attendanceStat['absent_count'],
+            'lateCount'     => (int) $attendanceStat['late_count'],
+        ], 'student');
+    }
+}

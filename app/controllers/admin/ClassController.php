@@ -1,0 +1,344 @@
+<?php
+
+class ClassController extends Controller
+{
+    private const PER_PAGE = 12;
+    private ClassModel  $classModel;
+    private CourseModel $courseModel;
+    private UserModel   $userModel;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireRole(ROLE_ADMIN);
+        $this->classModel  = new ClassModel();
+        $this->courseModel = new CourseModel();
+        $this->userModel   = new UserModel();
+    }
+
+    // ── Danh sách lớp ────────────────────────────────────────────
+
+    public function index(): void
+    {
+        $keyword      = trim($_GET['q'] ?? '');
+        $filterStatus = $_GET['status']    ?? '';
+        $courseId     = (int)($_GET['course_id'] ?? 0);
+        $sort         = $_GET['sort']      ?? 'newest';
+        $page         = max(1, (int) ($_GET['page'] ?? 1));
+
+        $allClasses = $this->classModel->getFiltered($keyword, $filterStatus, $sort);
+
+        $stats = ['total' => 0, 'active' => 0, 'inactive' => 0, 'completed' => 0];
+        foreach ($this->classModel->countByStatus() as $row) {
+            $stats[$row['status']] = (int) $row['total'];
+        }
+        $stats['total'] = array_sum(array_diff_key($stats, ['total' => 0]));
+
+        $total      = count($allClasses);
+        $perPage    = self::PER_PAGE;
+        $totalPages = (int) ceil($total / $perPage);
+        $classes    = array_slice($allClasses, ($page - 1) * $perPage, $perPage);
+
+        $this->view('admin/classes/index', [
+            'title'        => 'Quản lý lớp học',
+            'currentUser'  => $this->session->currentUser(),
+            'classes'      => $classes,
+            'stats'        => $stats,
+            'courses'      => $this->courseModel->getActive(),
+            'keyword'      => $keyword,
+            'filterStatus' => $filterStatus,
+            'courseId'     => $courseId,
+            'sort'         => $sort,
+            'page'         => $page,
+            'perPage'      => $perPage,
+            'total'        => $total,
+            'totalPages'   => $totalPages,
+        ], 'admin');
+    }
+
+    // ── Chi tiết lớp + quản lý học viên ──────────────────────────
+
+    public function show(string $id): void
+    {
+        $class = $this->classModel->getDetail((int) $id);
+        if (!$class) {
+            $this->session->flash('error', 'Lớp học không tồn tại.');
+            $this->redirect('admin/classes');
+            return;
+        }
+
+        // Học viên đang trong lớp
+        $students = $this->classModel->getStudents((int) $id);
+
+        // Học viên có thể thêm vào (chưa trong lớp, role = student)
+        $allStudents     = $this->userModel->getStudents();
+        $enrolledIds     = array_column($students, 'id');
+        $availableStudents = array_filter(
+            $allStudents,
+            fn($s) => !in_array($s['id'], $enrolledIds)
+        );
+
+        $this->view('admin/classes/show', [
+            'title'             => 'Chi tiết lớp: ' . $class['name'],
+            'currentUser'       => $this->session->currentUser(),
+            'class'             => $class,
+            'students'          => $students,
+            'availableStudents' => array_values($availableStudents),
+        ], 'admin');
+    }
+
+    // ── Thêm học viên vào lớp ────────────────────────────────────
+
+    public function addStudent(string $id): void
+    {
+        $class      = $this->findOr404((int) $id);
+        $studentIds = $_POST['student_ids'] ?? [];
+
+        // Hỗ trợ cả student_id (cũ) và student_ids[] (mới)
+        if (empty($studentIds) && !empty($_POST['student_id'])) {
+            $studentIds = [(int) $_POST['student_id']];
+        }
+
+        if (empty($studentIds)) {
+            $this->session->flash('error', 'Vui lòng chọn ít nhất 1 học viên.');
+            $this->redirect('admin/classes/' . $id);
+            return;
+        }
+
+        // Kiểm tra sĩ số trước
+        $current = $this->classModel->countStudents((int) $id);
+        $maxLeft  = (int) $class['max_students'] - $current;
+
+        if ($maxLeft <= 0) {
+            $this->session->flash('error', "Lớp đã đủ sĩ số ({$class['max_students']} học viên).");
+            $this->redirect('admin/classes/' . $id);
+            return;
+        }
+
+        $added   = 0;
+        $skipped = 0;
+        $names   = [];
+
+        foreach ($studentIds as $studentId) {
+            $studentId = (int) $studentId;
+            if (!$studentId) continue;
+
+            // Bỏ qua nếu đã trong lớp
+            if ($this->classModel->isStudentEnrolled((int) $id, $studentId)) {
+                $skipped++;
+                continue;
+            }
+
+            // Bỏ qua nếu hết chỗ
+            if ($added >= $maxLeft) {
+                $skipped++;
+                continue;
+            }
+
+            $ok = $this->classModel->addStudent((int) $id, $studentId, (int) $class['course_id']);
+            if ($ok) {
+                $student = $this->userModel->find($studentId);
+                $names[] = e($student['full_name'] ?? "ID#{$studentId}");
+                $added++;
+            }
+        }
+
+        if ($added > 0) {
+            $nameList = implode(', ', array_slice($names, 0, 3));
+            $more     = count($names) > 3 ? ' và ' . (count($names) - 3) . ' người khác' : '';
+            $msg      = "Đã thêm {$added} học viên vào lớp: {$nameList}{$more}.";
+            if ($skipped > 0) $msg .= " ({$skipped} người bỏ qua do đã có trong lớp hoặc lớp đầy)";
+            $this->session->flash('success', $msg);
+        } else {
+            $this->session->flash('error', 'Không thể thêm học viên. Có thể họ đã có trong lớp hoặc lớp đã đầy.');
+        }
+
+        $this->redirect('admin/classes/' . $id);
+    }
+
+    // ── Xóa học viên khỏi lớp ────────────────────────────────────
+
+    public function removeStudent(string $id): void
+    {
+        $this->findOr404((int) $id); // Kiểm tra lớp tồn tại
+
+        $enrollmentId = (int) ($_POST['enrollment_id'] ?? 0);
+        if (!$enrollmentId) {
+            $this->session->flash('error', 'Dữ liệu không hợp lệ.');
+            $this->redirect('admin/classes/' . $id);
+            return;
+        }
+
+        $this->classModel->removeStudent($enrollmentId);
+        $this->session->flash('success', 'Đã xóa học viên khỏi lớp.');
+        $this->redirect('admin/classes/' . $id);
+    }
+
+    // ── Tạo lớp mới ──────────────────────────────────────────────
+
+    public function create(): void
+    {
+        $this->view('admin/classes/create', [
+            'title'       => 'Thêm lớp học',
+            'currentUser' => $this->session->currentUser(),
+            'courses'     => $this->courseModel->getActive(),
+            'teachers'    => $this->userModel->getTeachers(),
+            'old'         => $_SESSION['_old_input'] ?? [],
+            'errors'      => $_SESSION['_errors']    ?? [],
+        ], 'admin');
+        unset($_SESSION['_old_input'], $_SESSION['_errors']);
+    }
+
+    public function store(): void
+    {
+        $data   = $this->collectFormData();
+        $errors = $this->validateClass($data);
+
+        if (!empty($errors)) {
+            $this->flashErrors($errors);
+            $_SESSION['_errors']    = $errors;
+            $_SESSION['_old_input'] = $data;
+            $this->redirect('admin/classes/create');
+            return;
+        }
+
+        $this->classModel->create([
+            'name'        => $data['name'],
+            'course_id'   => $data['course_id'],
+            'teacher_id'  => $data['teacher_id'] ?: null,
+            'room'        => $data['room'] ?: null,
+            'schedule'    => $data['schedule'] ?: null,
+            'max_students'=> $data['max_students'],
+            'status'      => $data['status'],
+            'created_at'  => date('Y-m-d H:i:s'),
+        ]);
+
+        $this->session->flash('success', 'Đã tạo lớp "' . e($data['name']) . '" thành công!');
+        $this->redirect('admin/classes');
+    }
+
+    // ── Sửa lớp ──────────────────────────────────────────────────
+
+    public function edit(string $id): void
+    {
+        $class = $this->findOr404((int) $id);
+
+        $this->view('admin/classes/edit', [
+            'title'       => 'Sửa lớp học',
+            'currentUser' => $this->session->currentUser(),
+            'class'       => $class,
+            'courses'     => $this->courseModel->getActive(),
+            'teachers'    => $this->userModel->getTeachers(),
+            'old'         => $_SESSION['_old_input'] ?? $class,
+            'errors'      => $_SESSION['_errors']    ?? [],
+        ], 'admin');
+        unset($_SESSION['_old_input'], $_SESSION['_errors']);
+    }
+
+    public function update(string $id): void
+    {
+        $class  = $this->findOr404((int) $id);
+        $data   = $this->collectFormData();
+        $errors = $this->validateClass($data);
+
+        if (!empty($errors)) {
+            $this->flashErrors($errors);
+            $_SESSION['_errors']    = $errors;
+            $_SESSION['_old_input'] = $data;
+            $this->redirect('admin/classes/edit/' . $id);
+            return;
+        }
+
+        $this->classModel->update((int) $id, [
+            'name'         => $data['name'],
+            'course_id'    => $data['course_id'],
+            'teacher_id'   => $data['teacher_id'] ?: null,
+            'room'         => $data['room'] ?: null,
+            'schedule'     => $data['schedule'] ?: null,
+            'max_students' => $data['max_students'],
+            'status'       => $data['status'],
+        ]);
+
+        $this->session->flash('success', 'Đã cập nhật lớp "' . e($data['name']) . '".');
+        $this->redirect('admin/classes');
+    }
+
+    // ── Xóa lớp ──────────────────────────────────────────────────
+
+    public function destroy(string $id): void
+    {
+        $class        = $this->findOr404((int) $id);
+        $studentCount = $this->classModel->countStudents((int) $id);
+
+        if ($studentCount > 0) {
+            $this->session->flash('error',
+                'Không thể xóa lớp "' . e($class['name']) . '" vì đang có ' . $studentCount . ' học viên.'
+            );
+            $this->redirect('admin/classes');
+            return;
+        }
+
+        $this->classModel->delete((int) $id);
+        $this->session->flash('success', 'Đã xóa lớp "' . e($class['name']) . '".');
+        $this->redirect('admin/classes');
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────
+
+    private function collectFormData(): array
+    {
+        return [
+            'name'         => trim($this->input('name', '')),
+            'course_id'    => (int) $this->input('course_id', '0'),
+            'teacher_id'   => (int) $this->input('teacher_id', '0'),
+            'room'         => trim($this->input('room', '')),
+            'schedule'     => trim($this->input('schedule', '')),
+            'max_students' => max(1, (int) $this->input('max_students', '30')),
+            'status'       => $this->input('status', 'active'),
+        ];
+    }
+
+    private function validateClass(array $data): array
+    {
+        $errors = [];
+
+        if (mb_strlen($data['name']) < 2) {
+            $errors['name'] = 'Tên lớp phải có ít nhất 2 ký tự.';
+        }
+
+        if (!$data['course_id']) {
+            $errors['course_id'] = 'Vui lòng chọn chương trình khóa học.';
+        }
+
+        if ($data['max_students'] < 1 || $data['max_students'] > 100) {
+            $errors['max_students'] = 'Sĩ số tối đa từ 1 đến 100.';
+        }
+
+        if (!in_array($data['status'], ['active', 'inactive', 'completed'], true)) {
+            $errors['status'] = 'Trạng thái không hợp lệ.';
+        }
+
+        return $errors;
+    }
+
+    private function flashErrors(array $errors): void
+    {
+        $list = '<ul class="mb-0 ps-3 mt-1">';
+        foreach ($errors as $err) {
+            $list .= '<li>' . htmlspecialchars($err, ENT_QUOTES, 'UTF-8') . '</li>';
+        }
+        $list .= '</ul>';
+        $this->session->flash('error', 'Vui lòng kiểm tra lại:' . $list);
+    }
+
+    private function findOr404(int $id): array
+    {
+        $class = $this->classModel->find($id);
+        if (!$class) {
+            $this->session->flash('error', 'Lớp học không tồn tại.');
+            $this->redirect('admin/classes');
+            exit;
+        }
+        return $class;
+    }
+}

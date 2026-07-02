@@ -1,0 +1,110 @@
+<?php
+class Session
+{
+    public static function start(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            ini_set('session.gc_maxlifetime', SESSION_LIFETIME);
+            session_set_cookie_params([
+                'lifetime' => SESSION_LIFETIME,
+                'path'     => '/',
+                'secure'   => false,
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+            session_start();
+        }
+    }
+
+    public static function set(string $key, mixed $value): void
+    {
+        $_SESSION[$key] = $value;
+    }
+
+    public static function get(string $key, mixed $default = null): mixed
+    {
+        return $_SESSION[$key] ?? $default;
+    }
+
+    public static function has(string $key): bool
+    {
+        return isset($_SESSION[$key]);
+    }
+
+    public static function remove(string $key): void
+    {
+        unset($_SESSION[$key]);
+    }
+
+    public static function destroy(): void
+    {
+        session_unset();
+        session_destroy();
+    }
+
+    public static function flash(string $key, string $message): void
+    {
+        $_SESSION['_flash'][$key] = $message;
+    }
+
+    public static function getFlash(string $key): ?string
+    {
+        $msg = $_SESSION['_flash'][$key] ?? null;
+        unset($_SESSION['_flash'][$key]);
+        return $msg;
+    }
+
+    public static function hasFlash(string $key): bool
+    {
+        return isset($_SESSION['_flash'][$key]);
+    }
+
+    public static function flashOld(array $data): void
+    {
+        $_SESSION['_old_input'] = $data;
+    }
+
+    public static function generateCsrf(): string
+    {
+        $token = bin2hex(random_bytes(32));
+        $_SESSION[CSRF_TOKEN_NAME] = $token;
+        return $token;
+    }
+
+    public static function verifyCsrf(string $token): bool
+    {
+        $stored = $_SESSION[CSRF_TOKEN_NAME] ?? '';
+        return hash_equals($stored, $token);
+    }
+
+    public static function login(array $user): void
+    {
+        session_regenerate_id(true);
+        self::set('user_id',     $user['id']);
+        self::set('user_name',   $user['full_name']);
+        self::set('user_email',  $user['email']);
+        self::set('user_role',   $user['role']);
+        self::set('user_avatar', $user['avatar'] ?? null);
+    }
+
+    public static function logout(): void
+    {
+        self::destroy();
+    }
+
+    public static function isLoggedIn(): bool
+    {
+        return self::has('user_id');
+    }
+
+    public static function currentUser(): array
+    {
+        return [
+            'id'     => self::get('user_id'),
+            'name'   => self::get('user_name'),
+            'email'  => self::get('user_email'),
+            'role'   => self::get('user_role'),
+            'avatar' => self::get('user_avatar'),
+        ];
+    }
+}

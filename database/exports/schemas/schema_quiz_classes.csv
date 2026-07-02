@@ -1,0 +1,3 @@
+﻿"Tên cột","Kiểu dữ liệu","Cho phép NULL",Khóa,"Mặc định","Mô tả"
+quiz_id,"int(10) unsigned",NO,PRI,,"Khóa ngoại liên kết tới bảng quizzes"
+class_id,"int(10) unsigned",NO,PRI,,"Khóa ngoại liên kết tới bảng classes"

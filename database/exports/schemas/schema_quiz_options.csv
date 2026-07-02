@@ -1,0 +1,7 @@
+﻿Tên cột,Kiểu dữ liệu,Cho phép NULL,Khóa,Mặc định,Mô tả,,,,
+id,int(10) unsigned,NO,PRI,,"Khóa chính, tự động tăng",,,,
+question_id,int(10) unsigned,NO,MUL,,Khóa ngoại liên kết tới bảng quiz_questions,,,,
+option_text,varchar(500),NO,,,Nội dung phương án lựa chọn,,,,
+is_correct,tinyint(1),NO,,0,"Đánh dấu đáp án đúng (1 = đúng, 0 = sai)",,,,
+order_num,tinyint(4),NO,,1,Thứ tự hiển thị,,,,
+,,,,,,,,,

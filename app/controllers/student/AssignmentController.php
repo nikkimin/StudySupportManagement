@@ -1,0 +1,182 @@
+<?php
+/**
+ * AssignmentController - Bài tập của học viên
+ */
+class AssignmentController extends Controller
+{
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireRole(ROLE_STUDENT, ROLE_ADMIN);
+    }
+
+    public function index(): void
+    {
+        $currentUser = $this->session->currentUser();
+
+        // ═══════════════════════════════════════════════════
+        // MOCK DATA - Thay bằng query DB khi có Model
+        // ═══════════════════════════════════════════════════
+        $assignments = [
+            // ── Đang chờ nộp (pending) ──
+            [
+                'id'          => 1,
+                'title'       => 'Writing Task 2: Argumentative Essay',
+                'course'      => 'IELTS Advanced',
+                'teacher'     => 'Ms. Sarah Bennett',
+                'description' => 'Viết 1 bài luận argumentative (250-300 từ) về chủ đề: "Technology has made people more isolated than ever before." Discuss both views and give your own opinion.',
+                'deadline'    => date('Y-m-d H:i', strtotime('+2 days')),
+                'status'      => 'pending',
+                'type'        => 'essay',
+                'max_score'   => 100,
+                'score'       => null,
+                'submitted_at'=> null,
+                'feedback'    => null,
+            ],
+            [
+                'id'          => 2,
+                'title'       => 'Business Email Writing Practice',
+                'course'      => 'Business English',
+                'teacher'     => 'Mr. David Nguyen',
+                'description' => 'Soạn 2 email business: (1) Xin lỗi khách hàng về sự chậm trễ đơn hàng; (2) Đề xuất họp trực tuyến với đối tác nước ngoài. Mỗi email 150-200 từ.',
+                'deadline'    => date('Y-m-d H:i', strtotime('+5 days')),
+                'status'      => 'pending',
+                'type'        => 'writing',
+                'max_score'   => 100,
+                'score'       => null,
+                'submitted_at'=> null,
+                'feedback'    => null,
+            ],
+            [
+                'id'          => 3,
+                'title'       => 'IELTS Listening Practice Test #3',
+                'course'      => 'IELTS Advanced',
+                'teacher'     => 'Ms. Sarah Bennett',
+                'description' => 'Hoàn thành bài nghe Section 1 & 2 (Cambridge IELTS 15, Test 3). Điền đáp án vào form trực tuyến. Thời gian làm bài tối đa 30 phút.',
+                'deadline'    => date('Y-m-d H:i', strtotime('+1 day')),
+                'status'      => 'pending',
+                'type'        => 'quiz',
+                'max_score'   => 100,
+                'score'       => null,
+                'submitted_at'=> null,
+                'feedback'    => null,
+            ],
+
+            // ── Đã nộp, chờ chấm (submitted) ──
+            [
+                'id'          => 4,
+                'title'       => 'Reading: True/False/Not Given',
+                'course'      => 'IELTS Advanced',
+                'teacher'     => 'Ms. Sarah Bennett',
+                'description' => 'Đọc passage về "Renewable Energy" và trả lời 13 câu True/False/Not Given.',
+                'deadline'    => date('Y-m-d H:i', strtotime('-1 day')),
+                'status'      => 'submitted',
+                'type'        => 'quiz',
+                'max_score'   => 100,
+                'score'       => null,
+                'submitted_at'=> date('Y-m-d H:i', strtotime('-2 days')),
+                'feedback'    => null,
+            ],
+            [
+                'id'          => 5,
+                'title'       => 'Business Presentation Outline',
+                'course'      => 'Business English',
+                'teacher'     => 'Mr. David Nguyen',
+                'description' => 'Lập outline và slide cho bài thuyết trình về chiến lược marketing của công ty (tối thiểu 10 slide).',
+                'deadline'    => date('Y-m-d H:i', strtotime('-3 days')),
+                'status'      => 'submitted',
+                'type'        => 'project',
+                'max_score'   => 100,
+                'score'       => null,
+                'submitted_at'=> date('Y-m-d H:i', strtotime('-3 days 1 hour')),
+                'feedback'    => null,
+            ],
+
+            // ── Đã chấm (graded) ──
+            [
+                'id'          => 6,
+                'title'       => 'IELTS Speaking Part 2 Recording',
+                'course'      => 'IELTS Advanced',
+                'teacher'     => 'Ms. Sarah Bennett',
+                'description' => 'Ghi âm bài nói 2 phút về chủ đề "Describe a book you have read recently". Nộp file MP3/MP4.',
+                'deadline'    => date('Y-m-d H:i', strtotime('-7 days')),
+                'status'      => 'graded',
+                'type'        => 'speaking',
+                'max_score'   => 100,
+                'score'       => 88,
+                'submitted_at'=> date('Y-m-d H:i', strtotime('-8 days')),
+                'feedback'    => 'Phát âm tốt, cấu trúc câu rõ ràng. Cần cải thiện vocabulary để tự nhiên hơn.',
+            ],
+            [
+                'id'          => 7,
+                'title'       => 'Grammar: Conditional Sentences',
+                'course'      => 'IELTS Advanced',
+                'teacher'     => 'Ms. Sarah Bennett',
+                'description' => 'Hoàn thành 30 câu bài tập về các loại câu điều kiện (0, 1, 2, 3 và mixed).',
+                'deadline'    => date('Y-m-d H:i', strtotime('-10 days')),
+                'status'      => 'graded',
+                'type'        => 'quiz',
+                'max_score'   => 100,
+                'score'       => 76,
+                'submitted_at'=> date('Y-m-d H:i', strtotime('-11 days')),
+                'feedback'    => 'Nắm khá tốt Type 1 và 2. Cần ôn lại Mixed Conditional.',
+            ],
+            [
+                'id'          => 8,
+                'title'       => 'Vocabulary: Business Idioms Quiz',
+                'course'      => 'Business English',
+                'teacher'     => 'Mr. David Nguyen',
+                'description' => 'Bài quiz 20 câu về Business Idioms thông dụng trong môi trường văn phòng.',
+                'deadline'    => date('Y-m-d H:i', strtotime('-14 days')),
+                'status'      => 'graded',
+                'type'        => 'quiz',
+                'max_score'   => 100,
+                'score'       => 95,
+                'submitted_at'=> date('Y-m-d H:i', strtotime('-14 days 2 hours')),
+                'feedback'    => 'Xuất sắc! Nắm vững hầu hết idioms. Tiếp tục duy trì.',
+            ],
+        ];
+
+        // Thống kê
+        $total     = count($assignments);
+        $pending   = count(array_filter($assignments, fn($a) => $a['status'] === 'pending'));
+        $submitted = count(array_filter($assignments, fn($a) => $a['status'] === 'submitted'));
+        $graded    = count(array_filter($assignments, fn($a) => $a['status'] === 'graded'));
+
+        $gradedItems  = array_filter($assignments, fn($a) => $a['status'] === 'graded' && $a['score'] !== null);
+        $avgScore     = count($gradedItems) > 0
+            ? round(array_sum(array_column(array_values($gradedItems), 'score')) / count($gradedItems) / 10, 1)
+            : null;
+
+        // Lọc tab từ query string
+        $activeTab = $_GET['tab'] ?? 'pending';
+        if (!in_array($activeTab, ['pending', 'submitted', 'graded'])) {
+            $activeTab = 'pending';
+        }
+
+        $this->view('student/assignments', [
+            'title'       => 'Bài tập | Học viên',
+            'currentUser' => $currentUser,
+            'assignments' => $assignments,
+            'total'       => $total,
+            'pending'     => $pending,
+            'submitted'   => $submitted,
+            'graded'      => $graded,
+            'avgScore'    => $avgScore,
+            'activeTab'   => $activeTab,
+        ], 'student');
+    }
+
+    public function show(int $id): void
+    {
+        // TODO: Hiển thị chi tiết bài tập
+        $this->view('student/assignments', [], 'student');
+    }
+
+    public function submit(int $id): void
+    {
+        // TODO: Xử lý nộp bài (POST)
+        header('Location: ' . url('student/assignments'));
+        exit;
+    }
+}

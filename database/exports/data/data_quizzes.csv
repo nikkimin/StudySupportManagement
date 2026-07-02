@@ -1,0 +1,10 @@
+﻿id,class_id,title,description,quiz_type,max_plays,duration_minutes,max_attempts,pass_score,is_active,show_result,due_date,created_at
+11,1,"Super test standard",,standard,0,30,5,5.0,1,1,,"2026-05-18 21:46:26"
+12,1,"Super test Nghe",,listening,0,30,3,5.0,1,1,,"2026-05-18 21:47:30"
+13,1,"Super test đọc",,reading,0,30,3,5.0,1,1,,"2026-05-18 21:48:54"
+16,1,dddds,,,0,30,5,5.0,1,1,,"2026-05-26 09:00:54"
+17,1,"Kiểm tra",,,0,30,3,5.0,1,0,,"2026-05-26 09:06:14"
+18,3,"KIểm tra",,listening,0,30,1,5.0,1,0,,"2026-05-26 09:09:14"
+19,4,"aaaaaa k06",,listening,0,30,1,5.0,1,0,,"2026-05-26 09:10:25"
+20,1,aaaaaaaaaa,,,0,30,3,5.0,1,1,,"2026-05-26 09:16:41"
+21,1,"Kiểm tra writting",,standard,0,30,4,5.0,1,0,,"2026-05-28 21:32:26"

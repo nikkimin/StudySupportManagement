@@ -1,0 +1,179 @@
+<?php
+/**
+ * ClassModel - Quản lý lớp học
+ */
+class ClassModel extends Model
+{
+    protected string $table = 'classes';
+
+    // ── Danh sách có filter ───────────────────────────────────────
+
+    public function getFiltered(
+        string $keyword = '',
+        string $status  = '',
+        string $sort    = 'newest'
+    ): array {
+        $sql = "SELECT cl.*,
+                       c.name  AS course_name,
+                       c.level AS course_level,
+                       u.full_name AS teacher_name,
+                       COUNT(e.id) AS student_count
+                FROM `classes` cl
+                LEFT JOIN `courses`     c ON cl.course_id  = c.id
+                LEFT JOIN `users`       u ON cl.teacher_id = u.id
+                LEFT JOIN `enrollments` e ON e.class_id    = cl.id
+                                         AND e.status = 'active'
+                WHERE 1=1";
+        $params = [];
+
+        if ($keyword !== '') {
+            $sql     .= " AND (cl.`name` LIKE ? OR c.`name` LIKE ? OR u.`full_name` LIKE ?)";
+            $kw       = "%{$keyword}%";
+            $params[] = $kw;
+            $params[] = $kw;
+            $params[] = $kw;
+        }
+
+        if ($status !== '') {
+            $sql     .= " AND cl.`status` = ?";
+            $params[] = $status;
+        }
+
+        $sql .= " GROUP BY cl.id";
+
+        $orderBy = match ($sort) {
+            'oldest'     => 'cl.`created_at` ASC',
+            'name_asc'   => 'cl.`name` ASC',
+            'name_desc'  => 'cl.`name` DESC',
+            default      => 'cl.`created_at` DESC',
+        };
+
+        return $this->db->query("{$sql} ORDER BY {$orderBy}", $params);
+    }
+
+    // ── Chi tiết lớp (kèm thông tin liên quan) ───────────────────
+
+    public function getDetail(int $id): array|false
+    {
+        return $this->db->queryOne(
+            "SELECT cl.*,
+                    c.name  AS course_name,
+                    c.level AS course_level,
+                    c.price AS course_price,
+                    u.full_name  AS teacher_name,
+                    u.email      AS teacher_email,
+                    u.phone      AS teacher_phone
+             FROM `classes` cl
+             LEFT JOIN `courses` c ON cl.course_id  = c.id 
+             LEFT JOIN `users`   u ON cl.teacher_id = u.id
+             WHERE cl.id = ?",
+            [$id]
+        );
+    }
+
+    // ── Danh sách học viên trong lớp ─────────────────────────────
+
+    public function getStudents(int $classId): array
+    {
+        return $this->db->query(
+            "SELECT u.id, u.full_name, u.email, u.phone, u.avatar, u.status,
+                    e.id AS enrollment_id,
+                    e.enrolled_at,
+                    e.status AS enrollment_status
+             FROM `enrollments` e
+             JOIN `users` u ON e.student_id = u.id
+             WHERE e.class_id = ?
+             ORDER BY e.enrolled_at DESC",
+            [$classId]
+        );
+    }
+
+    // ── Kiểm tra học viên đã trong lớp chưa ──────────────────────
+
+    public function isStudentEnrolled(int $classId, int $studentId): bool
+    {
+        $row = $this->db->queryOne(
+            "SELECT id FROM `enrollments`
+             WHERE class_id = ? AND student_id = ?
+             LIMIT 1",
+            [$classId, $studentId]
+        );
+        return (bool) $row;
+    }
+
+    // ── Thêm học viên vào lớp ────────────────────────────────────
+
+    public function addStudent(int $classId, int $studentId, int $courseId): bool
+    {
+        // Kiểm tra sĩ số
+        $class = $this->find($classId);
+        if (!$class) return false;
+
+        $current = count($this->getStudents($classId));
+        if ($current >= (int) $class['max_students']) return false;
+
+        $this->db->execute(
+            "INSERT INTO `enrollments` (student_id, course_id, class_id, status, enrolled_at)
+             VALUES (?, ?, ?, 'active', NOW())
+             ON DUPLICATE KEY UPDATE status = 'active', enrolled_at = NOW()",
+            [$studentId, $courseId, $classId]
+        );
+        return true;
+    }
+
+    // ── Xóa học viên khỏi lớp ────────────────────────────────────
+
+    public function removeStudent(int $enrollmentId): void
+    {
+        $this->db->execute(
+            "DELETE FROM `enrollments` WHERE id = ?",
+            [$enrollmentId]
+        );
+    }
+
+    // ── Đổi trạng thái enrollment ─────────────────────────────────
+
+    public function updateEnrollmentStatus(int $enrollmentId, string $status): void
+    {
+        $this->db->execute(
+            "UPDATE `enrollments` SET `status` = ? WHERE `id` = ?",
+            [$status, $enrollmentId]
+        );
+    }
+
+    // ── Đếm lớp theo trạng thái ──────────────────────────────────
+
+    public function countByStatus(): array
+    {
+        return $this->db->query(
+            "SELECT `status`, COUNT(*) AS total FROM `classes` GROUP BY `status`"
+        );
+    }
+
+    // ── Đếm học viên ─────────────────────────────────────────────
+
+    public function countStudents(int $classId): int
+    {
+        $row = $this->db->queryOne(
+            "SELECT COUNT(*) as total FROM `enrollments`
+             WHERE class_id = ? AND status = 'active'",
+            [$classId]
+        );
+        return (int) ($row['total'] ?? 0);
+    }
+
+    // ── Lấy lớp theo giáo viên ────────────────────────────────────
+
+    public function getByTeacher(int $teacherId): array
+    {
+        return $this->db->query(
+            "SELECT cl.*, c.name AS course_name
+             FROM `classes` cl
+             JOIN `courses` c ON cl.course_id = c.id
+             WHERE cl.teacher_id = ? AND cl.status = 'active'
+             ORDER BY cl.name ASC",
+            [$teacherId]
+        );
+    }
+
+}

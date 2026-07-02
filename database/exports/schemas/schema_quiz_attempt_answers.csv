@@ -1,0 +1,5 @@
+﻿Tên cột,Kiểu dữ liệu,Cho phép NULL,Khóa,Mặc định,Mô tả,,,
+id,int(10) unsigned,NO,PRI,,"Khóa chính, tự động tăng",,,
+attempt_id,int(10) unsigned,NO,MUL,,Khóa ngoại liên kết tới bảng quiz_attempts,,,
+question_id,int(10) unsigned,NO,MUL,,Khóa ngoại liên kết tới bảng quiz_questions,,,
+selected_option_id,int(10) unsigned,YES,MUL,,Lựa chọn đáp án học viên chọn,,,

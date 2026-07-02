@@ -1,0 +1,179 @@
+<?php
+/**
+ * Admin\BillboardController - Quản lý ảnh billboard từ admin
+ */
+class BillboardController extends Controller
+{
+    private BillboardModel $billboardModel;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireRole(ROLE_ADMIN);
+        $this->billboardModel = new BillboardModel();
+    }
+
+    // ── Danh sách ────────────────────────────────────────────────
+    public function index(): void
+    {
+        $billboards = $this->billboardModel->getAllSorted();
+
+        $this->view('admin/billboards/index', [
+            'title'       => 'Quản lý Billboard',
+            'currentUser' => $this->session->currentUser(),
+            'billboards'  => $billboards
+        ], 'admin');
+    }
+
+    // ── Tạo mới ──────────────────────────────────────────────────
+    public function create(): void
+    {
+        $this->view('admin/billboards/create', [
+            'title'       => 'Thêm Billboard',
+            'currentUser' => $this->session->currentUser(),
+            'old'         => $_SESSION['_old_input'] ?? [],
+            'errors'      => $_SESSION['_errors'] ?? [],
+        ], 'admin');
+        unset($_SESSION['_old_input'], $_SESSION['_errors']);
+    }
+
+    public function store(): void
+    {
+        $title      = trim($this->input('title', ''));
+        $sort_order = (int) $this->input('sort_order', 0);
+        $image_path = '';
+
+        // Validate bắt buộc phải chọn file ảnh khi thêm mới
+        if (empty($_FILES['image_file']['name'])) {
+            $_SESSION['_errors'] = ['image_file' => 'Vui lòng chọn hình ảnh cho Billboard.'];
+            $_SESSION['_old_input'] = ['title' => $title, 'sort_order' => $sort_order];
+            $this->redirect('admin/billboards/create');
+            return;
+        }
+
+        // Xử lý upload ảnh
+        $uploadedPath = $this->handleFileUpload($_FILES['image_file'], 'billboards', 'bb_');
+        if ($uploadedPath) {
+            $image_path = $uploadedPath;
+        }
+
+        $this->billboardModel->create([
+            'image_path' => $image_path,
+            'title'      => $title,
+            'sort_order' => $sort_order,
+            'created_at' => date('Y-m-d H:i:s')
+        ]);
+
+        $this->session->flash('success', 'Đã thêm ảnh mới vào Slider thành công!');
+        $this->redirect('admin/billboards');
+    }
+
+    // ── Chỉnh sửa ────────────────────────────────────────────────
+    public function edit(string $id): void
+    {
+        $billboard = $this->billboardModel->find((int) $id);
+        if (!$billboard) {
+            $this->session->flash('error', 'Không tìm thấy dữ liệu billboard.');
+            $this->redirect('admin/billboards');
+            return;
+        }
+
+        $this->view('admin/billboards/edit', [
+            'title'       => 'Sửa Billboard',
+            'currentUser' => $this->session->currentUser(),
+            'billboard'   => $billboard,
+            'old'         => $_SESSION['_old_input'] ?? $billboard,
+            'errors'      => $_SESSION['_errors'] ?? [],
+        ], 'admin');
+        unset($_SESSION['_old_input'], $_SESSION['_errors']);
+    }
+
+    public function update(string $id): void
+    {
+        $billboard = $this->billboardModel->find((int) $id);
+        if (!$billboard) {
+            $this->session->flash('error', 'Không tìm thấy dữ liệu billboard.');
+            $this->redirect('admin/billboards');
+            return;
+        }
+
+        $title      = trim($this->input('title', ''));
+        $sort_order = (int) $this->input('sort_order', 0);
+        $image_path = $billboard['image_path']; // Giữ lại ảnh cũ mặc định
+
+        // Nếu người dùng chọn file ảnh mới
+        if (!empty($_FILES['image_file']['name'])) {
+            $uploadedPath = $this->handleFileUpload($_FILES['image_file'], 'billboards', 'bb_');
+            if ($uploadedPath) {
+                $image_path = $uploadedPath;
+
+                // Tiến hành xóa file vật lý cũ trên server để dọn rác dung lượng
+                $oldPhysicalPath = PUBLIC_PATH . '/' . $billboard['image_path'];
+                if (file_exists($oldPhysicalPath) && is_file($oldPhysicalPath)) {
+                    unlink($oldPhysicalPath);
+                }
+            }
+        }
+
+        $this->billboardModel->update((int) $id, [
+            'image_path' => $image_path,
+            'title'      => $title,
+            'sort_order' => $sort_order
+        ]);
+
+        $this->session->flash('success', 'Cập nhật ảnh Billboard thành công.');
+        $this->redirect('admin/billboards');
+    }
+
+    // ── Xóa ──────────────────────────────────────────────────────
+    public function destroy(string $id): void
+    {
+        $billboard = $this->billboardModel->find((int) $id);
+        if (!$billboard) {
+            if ($this->isAjaxRequest()) {
+                header('Content-Type: application/json');
+                http_response_code(404);
+                echo json_encode(['success' => false, 'message' => 'Không tìm thấy ảnh billboard.']);
+                exit;
+            }
+            $this->session->flash('error', 'Không tìm thấy ảnh billboard.');
+            $this->redirect('admin/billboards');
+            return;
+        }
+
+        // Xóa file vật lý trước khi xóa bản ghi DB
+        $physicalPath = PUBLIC_PATH . '/' . $billboard['image_path'];
+        if (file_exists($physicalPath) && is_file($physicalPath)) {
+            unlink($physicalPath);
+        }
+
+        $this->billboardModel->delete((int) $id);
+
+        if ($this->isAjaxRequest()) {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true, 'message' => 'Đã xóa ảnh billboard thành công.']);
+            exit;
+        }
+
+        $this->session->flash('success', 'Đã xóa ảnh billboard thành công.');
+        $this->redirect('admin/billboards');
+    }
+
+    // ── File Upload Helper ───────────────────────────────────────
+    private function handleFileUpload(array $file, string $subFolder, string $prefix): ?string
+    {
+        if ($file['error'] !== UPLOAD_ERR_OK) return null;
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        
+        $uploadDir = PUBLIC_PATH . "/uploads/{$subFolder}/";
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $filename = uniqid($prefix) . '.' . $ext;
+        if (move_uploaded_file($file['tmp_name'], $uploadDir . $filename)) {
+            return "uploads/{$subFolder}/" . $filename; // Trả về text tương đối lưu vào DB
+        }
+        return null;
+    }
+}

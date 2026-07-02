@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Luminous Scholar - Grades &amp; Attendance</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "background": "#f8fbe9",
+                    "inverse-surface": "#2e3226",
+                    "surface": "#f8fbe9",
+                    "primary": "#486800",
+                    "surface-container-lowest": "#ffffff",
+                    "primary-fixed-dim": "#9fd831",
+                    "secondary-fixed-dim": "#a1d493",
+                    "secondary": "#3c6934",
+                    "on-secondary-container": "#406d38",
+                    "on-error": "#ffffff",
+                    "secondary-fixed": "#bdf0ad",
+                    "outline": "#737a64",
+                    "surface-dim": "#d9dcca",
+                    "primary-container": "#9bd32c",
+                    "error-container": "#ffdad6",
+                    "secondary-container": "#baedab",
+                    "surface-container-low": "#f2f5e3",
+                    "on-primary-container": "#3c5800",
+                    "on-primary": "#ffffff",
+                    "surface-bright": "#f8fbe9",
+                    "on-error-container": "#93000a",
+                    "on-tertiary-fixed": "#231b00",
+                    "surface-tint": "#486800",
+                    "surface-variant": "#e1e4d3",
+                    "on-secondary": "#ffffff",
+                    "tertiary-container": "#e2bf34",
+                    "surface-container-high": "#e7ead8",
+                    "primary-fixed": "#baf54d",
+                    "on-secondary-fixed": "#002201",
+                    "on-primary-fixed-variant": "#354e00",
+                    "tertiary": "#715c00",
+                    "outline-variant": "#c3c9b0",
+                    "surface-container": "#edf0de",
+                    "surface-container-highest": "#e1e4d3",
+                    "on-tertiary-fixed-variant": "#554500",
+                    "on-surface": "#191d12",
+                    "tertiary-fixed": "#ffe179",
+                    "inverse-on-surface": "#eff2e0",
+                    "tertiary-fixed-dim": "#e7c438",
+                    "on-primary-fixed": "#131f00",
+                    "on-background": "#191d12",
+                    "on-tertiary-container": "#5f4e00",
+                    "on-surface-variant": "#434936",
+                    "on-tertiary": "#ffffff",
+                    "error": "#ba1a1a",
+                    "inverse-primary": "#9fd831",
+                    "on-secondary-fixed-variant": "#24501e"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Plus Jakarta Sans"],
+                    "body": ["Plus Jakarta Sans"],
+                    "label": ["Plus Jakarta Sans"]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+        }
+        .forest-gradient {
+            background: linear-gradient(45deg, #486800, #3c6934);
+        }
+        .tonal-shift-bg-surface-container-low {
+            background-color: #f2f5e3;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen">
+<!-- SideNavBar (Shared Component) -->
+<aside class="h-screen w-64 fixed left-0 top-0 border-r-0 bg-[#f2f5e3] dark:bg-slate-900 flex flex-col p-6 z-50">
+<div class="mb-10 px-4">
+<h1 class="text-xl font-bold text-[#486800] dark:text-[#9BD32C]">Luminous Scholar</h1>
+<p class="text-xs text-on-surface-variant tracking-wider font-medium opacity-70">Academic Excellence</p>
+</div>
+<nav class="flex flex-col gap-2 flex-grow">
+<!-- Dashboard -->
+<a class="flex items-center gap-3 px-4 py-3 text-[#434936] dark:text-slate-400 hover:text-[#486800] hover:bg-[#ffffff]/50 dark:hover:bg-slate-800/50 transition-all duration-300 rounded-full" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-medium tracking-tight">Dashboard</span>
+</a>
+<!-- Schedule -->
+<a class="flex items-center gap-3 px-4 py-3 text-[#434936] dark:text-slate-400 hover:text-[#486800] hover:bg-[#ffffff]/50 dark:hover:bg-slate-800/50 transition-all duration-300 rounded-full" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="font-medium tracking-tight">Schedule</span>
+</a>
+<!-- Courses -->
+<a class="flex items-center gap-3 px-4 py-3 text-[#434936] dark:text-slate-400 hover:text-[#486800] hover:bg-[#ffffff]/50 dark:hover:bg-slate-800/50 transition-all duration-300 rounded-full" href="#">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="font-medium tracking-tight">Courses</span>
+</a>
+<!-- Assignments -->
+<a class="flex items-center gap-3 px-4 py-3 text-[#434936] dark:text-slate-400 hover:text-[#486800] hover:bg-[#ffffff]/50 dark:hover:bg-slate-800/50 transition-all duration-300 rounded-full" href="#">
+<span class="material-symbols-outlined" data-icon="assignment">assignment</span>
+<span class="font-medium tracking-tight">Assignments</span>
+</a>
+<!-- Grades (ACTIVE) -->
+<a class="flex items-center gap-3 px-4 py-3 bg-[#ffffff] dark:bg-slate-800 text-[#486800] dark:text-[#9BD32C] rounded-full shadow-sm" href="#">
+<span class="material-symbols-outlined" data-icon="grade" style="font-variation-settings: 'FILL' 1;">grade</span>
+<span class="font-bold tracking-tight">Grades</span>
+</a>
+<!-- Profile -->
+<a class="flex items-center gap-3 px-4 py-3 text-[#434936] dark:text-slate-400 hover:text-[#486800] hover:bg-[#ffffff]/50 dark:hover:bg-slate-800/50 transition-all duration-300 rounded-full" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-medium tracking-tight">Profile</span>
+</a>
+</nav>
+<button class="mt-auto forest-gradient text-white py-4 px-6 rounded-full flex items-center justify-center gap-2 shadow-lg scale-95 active:scale-90 transition-all font-semibold">
+<span class="material-symbols-outlined">add_circle</span>
+            Start New Lesson
+        </button>
+</aside>
+<!-- TopNavBar (Shared Component) -->
+<header class="fixed top-0 right-0 left-64 h-20 bg-transparent backdrop-blur-xl z-40 flex justify-between items-center px-8 w-full">
+<div class="flex items-center gap-4 bg-surface-container rounded-full px-5 py-2 w-96">
+<span class="material-symbols-outlined text-on-surface-variant">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm font-medium w-full" placeholder="Search grades or semesters..." type="text"/>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex gap-4">
+<button class="p-2 text-[#434936] hover:text-[#9BD32C] transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 text-[#434936] hover:text-[#9BD32C] transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+<div class="flex items-center gap-3">
+<div class="text-right">
+<p class="text-sm font-bold text-on-surface leading-tight">Julian Sterling</p>
+<p class="text-xs text-on-surface-variant">Lvl 4 Scholar</p>
+</div>
+<img alt="Student Profile Photo" class="w-10 h-10 rounded-full border-2 border-primary-container object-cover" data-alt="Portrait of a young male student with kind eyes and short dark hair in a brightly lit modern library setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCD0XBj6Ju56d_PJYC8TdPI2pFPrHIsx3-ya7Jjpzlj1M2nZcdbr-8CwcGQBz5hPIUk3xoF-kybBfP-SgWMKSJ12fbQeianCWvGJVghm3GrIHsB5e939wfLoZCjDsND2AchCSi80L8p_0W_HWdPOGxYMMYh0FOCo9wkvAnoA16sinJ1oVDnZVkPkglynMAgg-dSe1QsvH6RV0utXombOAal63kFygYwbs87roMXKL_0mBqsXh_AfWT1U6pZISJGYXyBvHCS8W90WouC"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pl-64 pt-20 min-h-screen">
+<div class="p-8 max-w-7xl mx-auto">
+<!-- Header Editorial Section -->
+<section class="mb-10 grid grid-cols-1 lg:grid-cols-3 gap-8 items-end">
+<div class="lg:col-span-2">
+<h2 class="text-5xl font-extrabold tracking-tighter text-primary mb-2">Performance Audit</h2>
+<p class="text-on-surface-variant text-lg max-w-xl">Curated tracking of your academic evolution. Analyze your strengths and identify growth opportunities in your linguistics journey.</p>
+</div>
+<div class="flex justify-end">
+<div class="relative w-32 h-32">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<circle class="text-surface-container-high stroke-current" cx="50" cy="50" fill="transparent" r="40" stroke-width="8"></circle>
+<circle class="text-primary stroke-current" cx="50" cy="50" fill="transparent" r="40" stroke-dasharray="251.2" stroke-dashoffset="30.14" stroke-linecap="round" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-2xl font-bold text-primary">88%</span>
+<span class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">GPA Avg</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Navigation Tabs -->
+<div class="flex items-center gap-4 mb-8 bg-surface-container-low p-1.5 rounded-full w-fit">
+<button class="px-8 py-3 bg-surface-container-lowest text-primary rounded-full shadow-sm font-bold text-sm transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">fact_check</span>
+                    Detailed Grades
+                </button>
+<button class="px-8 py-3 text-on-surface-variant hover:text-primary rounded-full font-semibold text-sm transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-lg">calendar_today</span>
+                    Attendance History
+                </button>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-12 gap-6">
+<!-- Main Grades Table Container -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container-lowest rounded-xl shadow-sm p-8 overflow-hidden">
+<div class="flex items-center justify-between mb-8">
+<div>
+<h3 class="text-2xl font-bold text-on-surface tracking-tight">Recent Evaluations</h3>
+<p class="text-sm text-on-surface-variant">Linguistic Proficiency Quarter 3</p>
+</div>
+<button class="text-primary font-bold text-sm flex items-center gap-1 hover:underline">
+                            Export Transcript <span class="material-symbols-outlined text-sm">download</span>
+</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="text-on-surface-variant text-xs uppercase tracking-widest font-bold">
+<th class="pb-6 px-4">Test Name</th>
+<th class="pb-6 px-4">Score</th>
+<th class="pb-6 px-4">Status</th>
+<th class="pb-6 px-4">Submit Time</th>
+<th class="pb-6 px-4">Teacher Comment</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<tr class="group hover:bg-surface-container-low/50 transition-colors">
+<td class="py-6 px-4">
+<p class="font-bold text-on-surface">Advanced Syntax Mastery</p>
+<p class="text-xs text-on-surface-variant">Unit 4 Exam</p>
+</td>
+<td class="py-6 px-4">
+<span class="text-lg font-extrabold text-primary">94/100</span>
+</td>
+<td class="py-6 px-4">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold">PASS</span>
+</td>
+<td class="py-6 px-4">
+<p class="text-sm text-on-surface-variant">Oct 12, 14:30</p>
+</td>
+<td class="py-6 px-4">
+<p class="text-sm text-on-surface-variant italic truncate max-w-[200px]">"Excellent grasp of complex verb structures."</p>
+</td>
+</tr>
+<tr class="group hover:bg-surface-container-low/50 transition-colors">
+<td class="py-6 px-4">
+<p class="font-bold text-on-surface">Colloquialism &amp; Idioms</p>
+<p class="text-xs text-on-surface-variant">Weekly Quiz</p>
+</td>
+<td class="py-6 px-4">
+<span class="text-lg font-extrabold text-primary">82/100</span>
+</td>
+<td class="py-6 px-4">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold">PASS</span>
+</td>
+<td class="py-6 px-4">
+<p class="text-sm text-on-surface-variant">Oct 05, 09:15</p>
+</td>
+<td class="py-6 px-4">
+<p class="text-sm text-on-surface-variant italic truncate max-w-[200px]">"Work on nuance in formal vs informal."</p>
+</td>
+</tr>
+<tr class="group hover:bg-surface-container-low/50 transition-colors">
+<td class="py-6 px-4">
+<p class="font-bold text-on-surface">Public Speaking Portfolio</p>
+<p class="text-xs text-on-surface-variant">Midterm Project</p>
+</td>
+<td class="py-6 px-4">
+<span class="text-lg font-extrabold text-primary">98/100</span>
+</td>
+<td class="py-6 px-4">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-xs font-bold">PASS</span>
+</td>
+<td class="py-6 px-4">
+<p class="text-sm text-on-surface-variant">Sept 28, 16:45</p>
+</td>
+<td class="py-6 px-4">
+<p class="text-sm text-on-surface-variant italic truncate max-w-[200px]">"Brilliant presentation, extremely articulate."</p>
+</td>
+</tr>
+<tr class="group hover:bg-surface-container-low/50 transition-colors">
+<td class="py-6 px-4">
+<p class="font-bold text-on-surface">Phonetic Transcription</p>
+<p class="text-xs text-on-surface-variant">Practical Test</p>
+</td>
+<td class="py-6 px-4">
+<span class="text-lg font-extrabold text-error">58/100</span>
+</td>
+<td class="py-6 px-4">
+<span class="inline-flex items-center px-3 py-1 rounded-full bg-error-container text-on-error-container text-xs font-bold">FAIL</span>
+</td>
+<td class="py-6 px-4">
+<p class="text-sm text-on-surface-variant">Sept 21, 11:00</p>
+</td>
+<td class="py-6 px-4">
+<p class="text-sm text-on-surface-variant italic truncate max-w-[200px]">"Struggled with IPA vowels. Retake available."</p>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Secondary Content Column -->
+<div class="col-span-12 lg:col-span-4 space-y-6">
+<!-- Attendance Summary Card -->
+<div class="bg-primary text-on-primary rounded-xl p-8 shadow-lg overflow-hidden relative">
+<div class="absolute -right-8 -top-8 w-32 h-32 bg-primary-container opacity-20 rounded-full"></div>
+<h3 class="text-xl font-bold mb-6">Attendance Pulse</h3>
+<div class="flex items-center gap-6 mb-8">
+<span class="text-6xl font-black tracking-tighter">98<span class="text-2xl font-bold opacity-70">%</span></span>
+<div>
+<p class="text-sm font-bold opacity-90">Outstanding Presence</p>
+<p class="text-xs opacity-70">Only 2 sessions missed this year</p>
+</div>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between items-center bg-white/10 p-3 rounded-lg backdrop-blur-md">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-secondary-fixed"></div>
+<span class="text-sm font-medium">Oct 15, 2023</span>
+</div>
+<span class="text-[10px] font-bold tracking-widest bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded">PRESENT</span>
+</div>
+<div class="flex justify-between items-center bg-white/10 p-3 rounded-lg backdrop-blur-md">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-secondary-fixed"></div>
+<span class="text-sm font-medium">Oct 14, 2023</span>
+</div>
+<span class="text-[10px] font-bold tracking-widest bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded">PRESENT</span>
+</div>
+<div class="flex justify-between items-center bg-white/10 p-3 rounded-lg backdrop-blur-md opacity-50">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-error-container"></div>
+<span class="text-sm font-medium">Oct 13, 2023</span>
+</div>
+<span class="text-[10px] font-bold tracking-widest bg-error-container text-on-error-container px-2 py-0.5 rounded">ABSENT</span>
+</div>
+</div>
+</div>
+<!-- Insight Card -->
+<div class="bg-surface-container-low rounded-xl p-8 border-none">
+<div class="flex items-center gap-4 mb-6">
+<div class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined">auto_awesome</span>
+</div>
+<h4 class="font-bold text-on-surface">Smart Insight</h4>
+</div>
+<p class="text-on-surface-variant text-sm leading-relaxed mb-6">
+                            Your grades in <span class="font-bold text-primary">Phonetics</span> are 15% lower than your average. Suggest scheduling a review session with Dr. Aris.
+                        </p>
+<button class="w-full py-3 rounded-full bg-surface-container-highest text-primary font-bold text-sm hover:bg-white transition-all shadow-sm">
+                            Schedule Tutoring
+                        </button>
+</div>
+<!-- Visual Accent Card -->
+<div class="h-48 rounded-xl overflow-hidden relative group">
+<img alt="Editorial Study Space" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" data-alt="Close-up of an aesthetic desk with high-end stationery, a green plant, and soft morning sunlight coming through a window" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1n-8nNT4OJLTKxhOeEHUTbKMJ-4b0uZPERXUCIRtv775TXSM7SzHWowShuvfUAVOPMsOO0RpiSlwU6XKRskQLDusaDap_X-Ge5rJ4YYw55yL8z1_rdAldJqkdv-jYVjQEVfNB8eRWo0GCFgUqGLc2Wd3Vu8nfQR7BeRLLFea_xaxLLEnQSBV4oBKk7BOF7dycryC_MH0IkAqGeSrsuX0a8h9xae9dluMcgwFhJqiuNTJzjsZeFAd7cZ0wwZx7nYYUKj-RodA1TmER"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex items-end p-6">
+<p class="text-white font-bold">"Excellence is not an act, but a habit."</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>
