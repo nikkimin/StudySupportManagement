@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Layout: Student
  * Converted from HocVienDashBoard.html (Tailwind) → Bootstrap 5 + Custom CSS
@@ -22,26 +22,26 @@
     <style>
         /* ─── Design Tokens (giống HocVienDashBoard) ─── */
         :root {
-            --primary:               #486800;
-            --primary-container:     #9bd32c;
+            --primary:               #1A3464;
+            --primary-container:     #F5C800;
             --on-primary:            #ffffff;
-            --on-primary-container:  #131f00;
-            --secondary:             #3c6934;
-            --secondary-container:   #baedab;
-            --on-secondary:          #ffffff;
-            --on-secondary-container:#406d38;
-            --tertiary:              #715c00;
-            --tertiary-container:    #e2bf34;
-            --on-tertiary-container: #5f4e00;
-            --surface:               #f8fbe9;
-            --surface-container-low: #f2f5e3;
-            --surface-container:     #edf0de;
-            --surface-container-high:#e7ead8;
+            --on-primary-container:  #0d1c38;
+            --secondary:             #F5C800;
+            --secondary-container:   #FFF4B3;
+            --on-secondary:          #0d1c38;
+            --on-secondary-container:#1A3464;
+            --tertiary:              #D4A800;
+            --tertiary-container:    #FFF4B3;
+            --on-tertiary-container: #0d1c38;
+            --surface:               #FFFEF5;
+            --surface-container-low: #F5F7FF;
+            --surface-container:     #EEF0FA;
+            --surface-container-high:#E8EBF5;
             --surface-container-lowest:#ffffff;
-            --on-surface:            #191d12;
-            --on-surface-variant:    #434936;
-            --outline:               #737a64;
-            --outline-variant:       #c3c9b0;
+            --on-surface:            #0d1c38;
+            --on-surface-variant:    #2A4070;
+            --outline:               #6B7A99;
+            --outline-variant:       #C5CCE0;
             --error:                 #ba1a1a;
             --error-container:       #ffdad6;
             --on-error-container:    #93000a;
@@ -110,10 +110,10 @@
             transform: translateX(4px);
         }
         .s-nav-link.active {
-            background-color: var(--primary);
-            color: white;
+            background-color: var(--primary-container);
+            color: var(--primary);
             font-weight: 700;
-            box-shadow: 0 4px 15px rgba(72,104,0,.25);
+            box-shadow: 0 4px 15px rgba(245,200,0,.35);
         }
         .s-nav-link.active .material-symbols-outlined {
             font-variation-settings: 'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;
@@ -131,7 +131,7 @@
         .sidebar-cta {
             display: block;
             width: 100%;
-            background: linear-gradient(45deg, #486800 0%, #3c6934 100%);
+            background: linear-gradient(45deg, #1A3464 0%, #2A4E8C 100%);
             color: white;
             font-weight: 700;
             border: none;
@@ -139,7 +139,7 @@
             padding: 14px;
             text-align: center;
             text-decoration: none;
-            box-shadow: 0 4px 20px rgba(72,104,0,.3);
+            box-shadow: 0 4px 20px rgba(26,52,100,.3);
             transition: filter .2s, transform .15s;
         }
         .sidebar-cta:hover {
@@ -217,7 +217,7 @@
 
         /* Forest gradient hero */
         .forest-gradient {
-            background: linear-gradient(45deg, #486800 0%, #3c6934 100%);
+            background: linear-gradient(45deg, #1A3464 0%, #2A4E8C 100%);
         }
 
         /* ─── Cards ─── */
@@ -261,13 +261,13 @@
             width: 60px;
             height: 60px;
             border-radius: 50%;
-            background: linear-gradient(45deg, #486800, #3c6934);
+            background: linear-gradient(45deg, #1A3464, #2A4E8C);
             color: white;
             border: none;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 8px 30px rgba(72,104,0,.35);
+            box-shadow: 0 8px 30px rgba(26,52,100,.35);
             z-index: 1050;
             transition: transform .2s;
         }
@@ -397,7 +397,7 @@
         <!-- Brand -->
         <div class="mb-4 px-2">
             <a href="<?= url('student/dashboard') ?>" class="text-decoration-none">
-                <img src="<?= url('images/logo.png') ?>" alt="<?= APP_NAME ?>" style="max-width:150px;height:auto;" class="sidebar-brand-title d-block">
+                <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="sidebar-brand-title d-block">
             </a>
         </div>
 

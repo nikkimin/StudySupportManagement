@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8">
@@ -14,19 +14,19 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #fafdF2;
-            color: #1a1c18;
+            background-color: #FFFEF5;
+            color: #0d1c38;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
         
         /* Chuyển đổi Color Scheme từ Tailwind sang Bootstrap CSS Custom */
-        .text-primary-custom { color: #486800 !important; }
-        .text-light-green { color: #9BD32C !important; }
-        .bg-primary-custom { background-color: #486800 !important; }
-        .bg-footer { background-color: #e8ebe2; } 
-        .lumina-gradient { background: linear-gradient(135deg, #486800 0%, #344d00 100%); }
+        .text-primary-custom { color: #1A3464 !important; }
+        .text-light-green { color: #F5C800 !important; }
+        .bg-primary-custom { background-color: #1A3464 !important; }
+        .bg-footer { background-color: #EEF0FA; } 
+        .lumina-gradient { background: linear-gradient(135deg, #1A3464 0%, #0d1c38 100%); }
         
         /* Header */
         .header-custom {
@@ -42,13 +42,13 @@
             font-weight: 500;
             transition: color 0.3s;
         }
-        .nav-link-custom:hover { color: #486800; }
+        .nav-link-custom:hover { color: #1A3464; }
         
         /* Card Layout */
         .main-card {
             background-color: #ffffff;
             border-radius: 10px;
-            box-shadow: 0px 24px 48px rgba(72,104,0,0.08);
+            box-shadow: 0px 24px 48px rgba(26,52,100,0.10);
             min-height: 600px; 
             border: none;
             overflow: hidden;
@@ -66,7 +66,7 @@
             border-radius: 50px;
             font-weight: 700;
             transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-            box-shadow: 0 4px 15px rgba(72, 104, 0, 0.2);
+            box-shadow: 0 4px 15px rgba(26, 52, 100, 0.2);
             position: relative;
             overflow: hidden; 
             z-index: 1;
@@ -92,14 +92,14 @@
         .form-control-custom {
             border-radius: 50px;
             padding: 18px 24px;
-            background-color: #f4f7eb;
-            border: 1px solid rgba(198, 201, 182, 0.3);
+            background-color: #F5F7FF;
+            border: 1px solid rgba(197, 204, 224, 0.3);
             color: #1a1c18;
             font-weight: 500;
         }
         .form-control-custom:focus {
-            box-shadow: 0 0 0 4px rgba(155, 211, 44, 0.2);
-            border-color: #486800;
+            box-shadow: 0 0 0 4px rgba(245, 200, 0, 0.2);
+            border-color: #1A3464;
             background-color: #fff;
         }
         
