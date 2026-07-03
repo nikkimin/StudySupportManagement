@@ -94,6 +94,68 @@
             .sidebar.mobile-open { transform:translateX(0); }
             .main-wrapper { margin-left:0!important; }
         }
+
+        /* ══ Dark Mode ══ */
+        [data-theme="dark"] {
+            --primary: #7BA7E0;
+            --primary-container: #1A3464;
+            --on-primary: #0d1c38;
+            --on-primary-container: #D6E3FF;
+            --secondary: #F5C800;
+            --secondary-container: #3a2e00;
+            --on-secondary-container: #F5C800;
+            --tertiary: #F5C800;
+            --tertiary-container: #3a2e00;
+            --surface: #0f1a2e;
+            --on-surface: #E8EEFF;
+            --surface-variant: #1a2a45;
+            --on-surface-variant: #A8BADA;
+            --surface-container-lowest: #0a1220;
+            --surface-container-low: #131e33;
+            --surface-container-high: #223055;
+            --outline: #8899BB;
+            --outline-variant: #2A3D60;
+            --error: #FF8A80;
+        }
+        [data-theme="dark"] .topbar {
+            background: rgba(15, 26, 46, 0.92) !important;
+            border-bottom-color: rgba(122, 167, 224, 0.1) !important;
+        }
+        [data-theme="dark"] #notifDropdown {
+            background: var(--surface-container-low) !important;
+            border-color: var(--outline-variant) !important;
+        }
+        [data-theme="dark"] a[style*="background:white"],
+        [data-theme="dark"] a[style*="background: white"] {
+            background: var(--surface-container) !important;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--on-surface-variant);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background .2s, color .2s;
+            flex-shrink: 0;
+        }
+        .theme-toggle-btn:hover {
+            background: var(--surface-container-high);
+            color: var(--primary);
+        }
+        .theme-toggle-btn .material-symbols-outlined {
+            font-size: 1.3rem;
+            transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+        }
+        .theme-toggle-btn:active .material-symbols-outlined {
+            transform: rotate(30deg) scale(0.9);
+        }
     </style>
 </head>
 <body>
@@ -176,8 +238,6 @@
                                  min-width:16px;height:16px;border-radius:50px;display:none;align-items:center;
                                  justify-content:center;padding:0 3px;border:2px solid white;line-height:1;">0</span>
                 </button>
-
-                <!-- Dropdown Panel -->
                 <div id="notifDropdown"
                      style="display:none;position:absolute;top:calc(100% + 10px);right:-10px;width:340px;
                             background:#fff;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,0.12);
@@ -201,6 +261,11 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Theme Toggle -->
+            <button class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
+                <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
+            </button>
 
             <!-- User info — click vào để vào profile -->
             <a href="<?= url('profile') ?>" class="d-flex align-items-center gap-3 text-decoration-none"
@@ -248,6 +313,27 @@ function closeMobileSidebar() {
     document.getElementById('sidebarOverlay').classList.remove('show');
 }
 window.addEventListener('resize', () => { if (window.innerWidth >= 992) closeMobileSidebar(); });
+
+// ═══ Dark / Light Mode Toggle ═══
+(function () {
+    const btn  = document.getElementById('themeToggleBtn');
+    const icon = document.getElementById('themeToggleIcon');
+    const html = document.documentElement;
+
+    const saved = localStorage.getItem('ielts_theme') || 'light';
+    applyTheme(saved);
+
+    btn.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        localStorage.setItem('ielts_theme', next);
+    });
+
+    function applyTheme(theme) {
+        html.setAttribute('data-theme', theme);
+        icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
+    }
+})();
 
 // ═══════════════════════════════════════════════
 // NOTIFICATION SYSTEM

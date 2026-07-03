@@ -57,6 +57,74 @@
             --sidebar-collapsed-width: 72px;
         }
 
+        /* ══ Dark Mode ══ */
+        [data-theme="dark"] {
+            --primary: #7BA7E0;
+            --primary-light: #9BBFEA;
+            --primary-dark: #4A7ABF;
+            --primary-container: #1A3464;
+            --on-primary: #0d1c38;
+            --on-primary-container: #D6E3FF;
+            --secondary: #F5C800;
+            --secondary-bright: #FFD700;
+            --secondary-container: #3a2e00;
+            --on-secondary: #FFF4B3;
+            --on-secondary-container: #F5C800;
+            --surface: #0f1a2e;
+            --on-surface: #E8EEFF;
+            --surface-variant: #1a2a45;
+            --on-surface-variant: #A8BADA;
+            --surface-container-lowest: #0a1220;
+            --surface-container-low: #131e33;
+            --surface-container: #1a2a45;
+            --surface-container-high: #223055;
+            --outline: #8899BB;
+            --outline-variant: #2A3D60;
+            --error: #FF8A80;
+        }
+        [data-theme="dark"] .topbar {
+            background: rgba(15, 26, 46, 0.92) !important;
+            border-bottom-color: rgba(122, 167, 224, 0.1) !important;
+        }
+        [data-theme="dark"] .search-box {
+            color: var(--on-surface);
+        }
+        [data-theme="dark"] .card-custom,
+        [data-theme="dark"] .bg-white,
+        [data-theme="dark"] [style*="background:#fff"],
+        [data-theme="dark"] [style*="background: #fff"] {
+            background-color: var(--surface-container-low) !important;
+            color: var(--on-surface) !important;
+            border-color: var(--outline-variant) !important;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--on-surface-variant);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background .2s, color .2s, transform .3s;
+            flex-shrink: 0;
+        }
+        .theme-toggle-btn:hover {
+            background: var(--surface-container-high);
+            color: var(--primary);
+        }
+        .theme-toggle-btn .material-symbols-outlined {
+            font-size: 1.3rem;
+            transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+        }
+        .theme-toggle-btn:active .material-symbols-outlined {
+            transform: rotate(30deg) scale(0.9);
+        }
+
         body { 
             font-family: 'Plus Jakarta Sans', sans-serif; 
             background-color: var(--surface);
@@ -412,6 +480,10 @@
                     <span class="material-symbols-outlined fs-5">notifications</span>
                     <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
                 </button>
+                <!-- Theme Toggle -->
+                <button class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
+                    <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
+                </button>
                 <div class="d-flex align-items-center gap-3" style="cursor:pointer;" onclick="window.location.href='<?= url('profile') ?>'">
                     <div class="text-end d-none d-sm-block">
                         <div class="fw-bold" style="font-size:0.9rem; color:var(--on-surface);"><?= e($currentUser['full_name'] ?? $currentUser['name'] ?? 'Admin') ?></div>
@@ -466,6 +538,27 @@
     window.addEventListener('resize', () => {
         if (window.innerWidth >= 992) closeMobileSidebar();
     });
+
+    // ═══ Dark / Light Mode Toggle ═══
+    (function () {
+        const btn  = document.getElementById('themeToggleBtn');
+        const icon = document.getElementById('themeToggleIcon');
+        const html = document.documentElement;
+
+        const saved = localStorage.getItem('ielts_theme') || 'light';
+        applyTheme(saved);
+
+        btn.addEventListener('click', () => {
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            localStorage.setItem('ielts_theme', next);
+        });
+
+        function applyTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
+        }
+    })();
     </script>
 </body>
 </html>
