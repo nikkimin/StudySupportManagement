@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Layout: Student
  * Converted from HocVienDashBoard.html (Tailwind) → Bootstrap 5 + Custom CSS
@@ -223,7 +223,7 @@
         /* ─── Cards ─── */
         .stat-card {
             background: var(--surface-container-lowest);
-            border-radius: 20px;
+            border-radius: 10px;
             border: 1px solid rgba(195,201,176,.15);
             box-shadow: 0 4px 24px rgba(25,29,18,.05);
             padding: 24px;
@@ -231,7 +231,7 @@
 
         .event-card {
             background: var(--surface-container-lowest);
-            border-radius: 16px;
+            border-radius: 8px;
             border: 1px solid rgba(195,201,176,.2);
             box-shadow: 0 2px 12px rgba(25,29,18,.04);
             padding: 20px 24px;
@@ -318,7 +318,7 @@
         .student-sidebar.sidebar-collapsed .s-nav-link {
             justify-content: center;
             padding: 12px;
-            border-radius: 16px;
+            border-radius: 8px;
             gap: 0;
         }
         /* Tooltip khi hover icon lúc collapsed */
@@ -334,7 +334,7 @@
             background: var(--on-surface);
             color: var(--surface);
             padding: 6px 12px;
-            border-radius: 8px;
+            border-radius: 4px;
             font-size: .8rem;
             font-weight: 600;
             white-space: nowrap;
@@ -473,12 +473,12 @@
                     <!-- Dropdown Panel -->
                     <div id="notifDropdown"
                          style="display:none;position:absolute;top:calc(100% + 10px);right:-10px;width:340px;
-                                background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.12);
+                                background:#fff;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,0.12);
                                 border:1px solid rgba(195,201,176,0.3);z-index:9999;overflow:hidden;">
                         <div style="padding:14px 18px 10px;border-bottom:1px solid rgba(195,201,176,0.3);display:flex;align-items:center;justify-content:space-between;">
                             <span style="font-weight:700;font-size:0.9rem;color:var(--on-surface);">Thông báo</span>
                             <button onclick="markAllReadNotif()" id="markAllReadBtn"
-                                    style="background:none;border:none;font-size:0.75rem;font-weight:600;color:var(--primary);cursor:pointer;padding:4px 8px;border-radius:8px;transition:background .15s;"
+                                    style="background:none;border:none;font-size:0.75rem;font-weight:600;color:var(--primary);cursor:pointer;padding:4px 8px;border-radius:4px;transition:background .15s;"
                                     onmouseover="this.style.background='var(--surface-container-low)'"
                                     onmouseout="this.style.background='none'">
                                 Đánh dấu tất cả đã đọc

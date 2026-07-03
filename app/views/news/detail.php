@@ -1,4 +1,4 @@
-<style>
+﻿<style>
     .news-detail-container {
         background-color: #ffffff; /* Đổi thành nền trắng cho sang và thoáng trang */
         min-height: 100vh;
@@ -55,7 +55,7 @@
     .news-detail-body img {
         max-width: 100% !important;
         height: auto !important;
-        border-radius: 4px;
+        border-radius: 2px;
         margin: 25px 0;
         display: block;
     }

@@ -1,10 +1,10 @@
-<style>
+﻿<style>
     /* Bỏ ép nền đen, sử dụng màu nền mặc định của layout hoặc màu sáng nhẹ */
     body { background-color: #fafdF2 !important; color: #1a1c18; }
     
     .news-card {
         background: #ffffff;
-        border-radius: 20px;
+        border-radius: 10px;
         box-shadow: 0px 10px 30px rgba(72, 104, 0, 0.05);
         transition: all 0.3s ease;
         border: 1px solid rgba(198, 201, 182, 0.2) !important;
@@ -34,7 +34,7 @@
         height: 220px;
         object-fit: cover;
         object-position: center;
-        border-radius: 15px 15px 0 0;
+        border-radius: 8px 15px 0 0;
         background: #f4f7eb;
     }
 
@@ -53,7 +53,7 @@
 
 <div class="container my-5">
     <!-- Thanh tìm kiếm -->
-    <div class="search-section p-4 mb-5" style="background: #111; border: 1px solid #222; border-radius: 20px; color: white;">
+    <div class="search-section p-4 mb-5" style="background: #111; border: 1px solid #222; border-radius: 10px; color: white;">
         <form action="<?= url('tin-tuc') ?>" method="GET" class="row g-3 align-items-end">
             <div class="col-md-5">
                 <label class="form-label text-secondary small">Tìm kiếm</label>
@@ -73,7 +73,7 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <button type="submit" class="btn w-100 fw-bold" style="background: #82b440; color: white; height: 45px; border-radius: 10px;">Áp dụng</button>
+                <button type="submit" class="btn w-100 fw-bold" style="background: #82b440; color: white; height: 45px; border-radius: 5px;">Áp dụng</button>
             </div>
         </form>
     </div>

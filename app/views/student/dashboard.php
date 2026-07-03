@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $enrolledClasses = $enrolledClasses ?? [];
 $upcomingEvents = $upcomingEvents ?? [];
 $pendingQuizzes = $pendingQuizzes ?? 0;
@@ -9,7 +9,7 @@ $gpa = $gpa ?? '—';
 <style>
     .card-custom {
         background: var(--surface-container-lowest);
-        border-radius: 20px;
+        border-radius: 10px;
         border: 1px solid rgba(195,201,176,.15);
         box-shadow: 0 4px 24px rgba(25,29,18,.05);
         padding: 24px;

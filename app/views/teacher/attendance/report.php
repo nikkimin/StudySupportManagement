@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Teacher - Báo cáo chuyên cần lớp học
  * @var array  $class
@@ -157,10 +157,10 @@ $avgPct = $totalStudents > 0
             Ma trận điểm danh
         </h6>
         <div class="d-flex gap-3" style="font-size:.72rem;font-weight:700;">
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#C8E6C9;margin-right:4px;"></span>Có mặt</span>
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#FFECB3;margin-right:4px;"></span>Muộn</span>
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#FFCDD2;margin-right:4px;"></span>Vắng</span>
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--surface-container);margin-right:4px;"></span>Chưa ghi</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#C8E6C9;margin-right:4px;"></span>Có mặt</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#FFECB3;margin-right:4px;"></span>Muộn</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#FFCDD2;margin-right:4px;"></span>Vắng</span>
+            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--surface-container);margin-right:4px;"></span>Chưa ghi</span>
         </div>
     </div>
     <div class="table-responsive">

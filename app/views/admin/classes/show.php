@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $levelLabel = ['beginner' => 'Sơ cấp', 'intermediate' => 'Trung cấp', 'advanced' => 'Nâng cao'];
 $statusLabel = ['active' => 'Đang mở', 'inactive' => 'Tạm đóng', 'completed' => 'Hoàn thành'];
 $statusColor = [
@@ -122,8 +122,8 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
                 <span class="fw-bolder" style="font-size:2rem;line-height:1;color:var(--primary);"><?= $studentCount ?></span>
                 <span class="text-outline fw-medium pb-1" style="font-size:0.9rem;">/ <?= $maxStudents ?> học viên</span>
             </div>
-            <div class="progress mb-2" style="height:8px;border-radius:4px;background:var(--surface-container-high);">
-                <div class="progress-bar" style="width:<?= $pctFull ?>%;background:<?= $pctFull >= 90 ? '#E65100' : 'var(--primary)' ?>;border-radius:4px;transition:width .5s;"></div>
+            <div class="progress mb-2" style="height:8px;border-radius:2px;background:var(--surface-container-high);">
+                <div class="progress-bar" style="width:<?= $pctFull ?>%;background:<?= $pctFull >= 90 ? '#E65100' : 'var(--primary)' ?>;border-radius:2px;transition:width .5s;"></div>
             </div>
             <p class="mb-0 fw-medium" style="font-size:0.78rem;color:<?= $pctFull >= 90 ? '#E65100' : 'var(--on-surface-variant)' ?>;">
                 <?php if ($pctFull >= 100): ?>
@@ -262,7 +262,7 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
 <!-- Modal thêm học viên -->
 <div class="modal fade" id="addStudentModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg" style="border-radius:20px;overflow:hidden;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:10px;overflow:hidden;">
             <div class="modal-header border-0 pb-0 px-4 pt-4">
                 <div>
                     <h5 class="fw-bolder mb-0">Thêm học viên vào lớp</h5>
@@ -288,10 +288,10 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
                     <input type="text" id="studentSearch"
                            class="form-control mb-2"
                            placeholder="Tìm tên hoặc email..."
-                           style="border-radius:10px;border-color:var(--outline-variant);"
+                           style="border-radius:5px;border-color:var(--outline-variant);"
                            oninput="filterStudents(this.value)">
 
-                    <div id="studentList" style="max-height:300px;overflow-y:auto;border:1px solid var(--outline-variant);border-radius:12px;">
+                    <div id="studentList" style="max-height:300px;overflow-y:auto;border:1px solid var(--outline-variant);border-radius:6px;">
                         <?php foreach ($availableStudents as $s): ?>
                         <?php
                         $colors = ['#4CAF50','#2196F3','#FF9800','#9C27B0','#F44336'];

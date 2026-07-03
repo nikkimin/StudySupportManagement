@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Teacher - Chấm bài viết (Writing)
  * @var array $submission  Dữ liệu từ getWritingSubmissionById()
@@ -11,14 +11,14 @@ $embedImg = $imageUrl !== '' ? (embedUrl($imageUrl) ?? '') : '';
 .writing-panel {
     background: white;
     border: 1.5px solid var(--outline-variant);
-    border-radius: 16px;
+    border-radius: 8px;
     padding: 24px;
     height: 100%;
 }
 .answer-box {
     background: var(--surface-container-low);
     border: 1.5px solid var(--outline-variant);
-    border-radius: 12px;
+    border-radius: 6px;
     padding: 16px;
     font-size: .9rem;
     line-height: 1.85;
@@ -28,7 +28,7 @@ $embedImg = $imageUrl !== '' ? (embedUrl($imageUrl) ?? '') : '';
 .score-btn {
     width: 40px; height: 36px;
     border: 1.5px solid var(--outline-variant);
-    border-radius: 8px;
+    border-radius: 4px;
     background: white;
     font-size: .78rem; font-weight: 700;
     cursor: pointer; transition: all .15s;

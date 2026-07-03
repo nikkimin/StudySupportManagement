@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8">
@@ -47,7 +47,7 @@
         /* Card Layout */
         .main-card {
             background-color: #ffffff;
-            border-radius: 20px;
+            border-radius: 10px;
             box-shadow: 0px 24px 48px rgba(72,104,0,0.08);
             min-height: 600px; 
             border: none;

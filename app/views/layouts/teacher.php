@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8"/>
@@ -42,14 +42,14 @@
         .bg-primary-custom { background-color:var(--primary)!important; color:white!important; }
 
         /* Card */
-        .card-custom { background-color:var(--surface-container-lowest); border:1px solid rgba(195,201,176,0.2); border-radius:20px; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px; }
+        .card-custom { background-color:var(--surface-container-lowest); border:1px solid rgba(195,201,176,0.2); border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px; }
 
         /* Sidebar */
         .sidebar { width:var(--sidebar-width); background-color:var(--surface-container-low); position:fixed; top:0; left:0; height:100vh; z-index:1040; display:flex; flex-direction:column; border-right:1px solid rgba(195,201,176,0.4); transition:width .3s cubic-bezier(.4,0,.2,1); overflow-x:hidden; }
         .sidebar.sidebar-collapsed { width:var(--sidebar-collapsed-width); padding-left:8px; padding-right:8px; }
         .sidebar.sidebar-collapsed .brand-logo, .sidebar.sidebar-collapsed .nav-label, .sidebar.sidebar-collapsed .nav-category { opacity:0; width:0; overflow:hidden; pointer-events:none; }
-        .sidebar.sidebar-collapsed .sidebar-nav-link { justify-content:center; padding:12px; gap:0; border-radius:16px; }
-        .sidebar.sidebar-collapsed .sidebar-nav-link::after { content:attr(data-label); position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%); background:var(--on-surface); color:var(--surface); padding:6px 12px; border-radius:8px; font-size:.8rem; font-weight:600; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .15s; z-index:9999; }
+        .sidebar.sidebar-collapsed .sidebar-nav-link { justify-content:center; padding:12px; gap:0; border-radius:8px; }
+        .sidebar.sidebar-collapsed .sidebar-nav-link::after { content:attr(data-label); position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%); background:var(--on-surface); color:var(--surface); padding:6px 12px; border-radius:4px; font-size:.8rem; font-weight:600; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .15s; z-index:9999; }
         .sidebar.sidebar-collapsed .sidebar-nav-link:hover::after { opacity:1; }
 
         /* Nav links */
@@ -66,18 +66,18 @@
 
         /* Topbar */
         .topbar { height:70px; background:rgba(255,255,255,0.85); backdrop-filter:blur(16px); border-bottom:1px solid rgba(195,201,176,0.3); position:sticky; top:0; z-index:1030; display:flex; justify-content:space-between; align-items:center; padding:0 30px; }
-        .sidebar-toggle-btn { border:none; background:transparent; color:var(--on-surface-variant); padding:6px; border-radius:12px; cursor:pointer; transition:background .15s; }
+        .sidebar-toggle-btn { border:none; background:transparent; color:var(--on-surface-variant); padding:6px; border-radius:6px; cursor:pointer; transition:background .15s; }
         .sidebar-toggle-btn:hover { background:var(--surface-container-high); }
 
         /* Alerts */
-        .alert { border:none; border-radius:14px; }
+        .alert { border:none; border-radius:7px; }
         .alert-success { background:#ecfdf5; color:#065f46; }
         .alert-danger  { background:#fef2f2; color:#991b1b; }
         .alert-warning { background:#fffbeb; color:#92400e; }
         .alert-info    { background:#eff6ff; color:#1e40af; }
 
         /* Form */
-        .form-control-custom, .form-select-custom { border-radius:12px!important; border:1px solid var(--outline-variant)!important; padding:10px 14px!important; transition:border-color .2s,box-shadow .2s!important; background:#fff!important; font-family:'Plus Jakarta Sans',sans-serif!important; }
+        .form-control-custom, .form-select-custom { border-radius:6px!important; border:1px solid var(--outline-variant)!important; padding:10px 14px!important; transition:border-color .2s,box-shadow .2s!important; background:#fff!important; font-family:'Plus Jakarta Sans',sans-serif!important; }
         .form-control-custom:focus, .form-select-custom:focus { border-color:var(--primary)!important; box-shadow:0 0 0 3px rgba(72,104,0,.1)!important; }
 
         /* Table */
@@ -180,13 +180,13 @@
                 <!-- Dropdown Panel -->
                 <div id="notifDropdown"
                      style="display:none;position:absolute;top:calc(100% + 10px);right:-10px;width:340px;
-                            background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.12);
+                            background:#fff;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,0.12);
                             border:1px solid rgba(195,201,176,0.3);z-index:9999;overflow:hidden;">
                     <!-- Header -->
                     <div style="padding:14px 18px 10px;border-bottom:1px solid rgba(195,201,176,0.3);display:flex;align-items:center;justify-content:space-between;">
                         <span style="font-weight:700;font-size:0.9rem;color:var(--on-surface);">Thông báo</span>
                         <button onclick="markAllReadNotif()" id="markAllReadBtn"
-                                style="background:none;border:none;font-size:0.75rem;font-weight:600;color:var(--primary);cursor:pointer;padding:4px 8px;border-radius:8px;transition:background .15s;"
+                                style="background:none;border:none;font-size:0.75rem;font-weight:600;color:var(--primary);cursor:pointer;padding:4px 8px;border-radius:4px;transition:background .15s;"
                                 onmouseover="this.style.background='var(--surface-container-low)'"
                                 onmouseout="this.style.background='none'">
                             Đánh dấu tất cả đã đọc

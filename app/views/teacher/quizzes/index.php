@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Teacher - Danh sách bài kiểm tra trắc nghiệm
  * UI redesigned to match lessons/index.php design pattern
@@ -26,7 +26,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
     /* ===== Banner Header ===== */
     .quiz-banner {
         background: linear-gradient(135deg, #6dc49cff 0%, #1d7c43ff 50%, #0d3e1bff 100%);
-        border-radius: 24px;
+        border-radius: 12px;
         padding: 36px 40px;
         margin-bottom: 28px;
         position: relative;
@@ -127,7 +127,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
     /* ===== Quiz Cards ===== */
     .quiz-card {
         background: var(--surface-container-lowest);
-        border-radius: 20px;
+        border-radius: 10px;
         border: 1px solid rgba(195,201,176,0.2);
         overflow: hidden;
         transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -253,7 +253,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
         justify-content: center;
         gap: 4px;
         padding: 8px 10px;
-        border-radius: 12px;
+        border-radius: 6px;
         font-size: 0.75rem;
         font-weight: 600;
         border: none;
@@ -318,7 +318,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
     .stat-card {
         background: var(--surface-container-lowest);
         border: 1px solid rgba(195,201,176,0.2);
-        border-radius: 16px;
+        border-radius: 8px;
         padding: 16px 20px;
         flex: 1;
         min-width: 140px;
@@ -331,7 +331,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
     .stat-icon {
         width: 44px;
         height: 44px;
-        border-radius: 14px;
+        border-radius: 7px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -345,7 +345,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
         text-align: center;
         padding: 60px 20px;
         background: var(--surface-container-lowest);
-        border-radius: 24px;
+        border-radius: 12px;
         border: 2px dashed var(--outline-variant);
     }
     .empty-state-icon {
@@ -360,7 +360,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
     }
 
     @media (max-width: 768px) {
-        .quiz-banner { padding: 24px 20px; border-radius: 16px; }
+        .quiz-banner { padding: 24px 20px; border-radius: 8px; }
         .quiz-banner h2 { font-size: 1.4rem; }
         .stats-bar { gap: 10px; }
         .stat-card { padding: 12px 14px; }

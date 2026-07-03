@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Student - Kết quả học tập (dữ liệu thực từ DB)
  * @var array  $grades
@@ -53,7 +53,7 @@ $offset        = $circumference - ($avgScore / 10) * $circumference;
 .stat-mini {
     background: var(--surface-container-lowest);
     border: 1px solid rgba(195,201,176,.2);
-    border-radius: 16px; padding: 20px; text-align: center;
+    border-radius: 8px; padding: 20px; text-align: center;
 }
 .att-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
 </style>

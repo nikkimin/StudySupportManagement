@@ -1,4 +1,4 @@
-<?php 
+﻿<?php 
 $statusLabel = ['upcoming' => 'Sắp dạy', 'taught' => 'Đã dạy', 'cancelled' => 'Đã hủy'];
 $statusStyle = [
     'upcoming'  => ['bg' => '#E3F2FD', 'dot' => '#1565C0', 'txt' => '#1565C0', 'icon' => 'schedule',     'gradient' => 'linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%)'],
@@ -21,7 +21,7 @@ $myClasses ??= [];
     /* ===== Banner Header ===== */
     .lesson-banner { 
         background: linear-gradient(135deg, var(--primary) 0%, #6e921fff 50%, #4e6f0bff 100%);
-        border-radius: 24px;
+        border-radius: 12px;
         padding: 36px 40px;
         margin-bottom: 28px;
         position: relative;
@@ -90,7 +90,7 @@ $myClasses ??= [];
     /* ===== Lesson Cards ===== */
     .lesson-card {
         background: var(--surface-container-lowest);
-        border-radius: 20px;
+        border-radius: 10px;
         border: 1px solid rgba(195,201,176,0.2);
         overflow: hidden;
         transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -208,7 +208,7 @@ $myClasses ??= [];
         justify-content: center;
         gap: 4px;
         padding: 8px 10px;
-        border-radius: 12px;
+        border-radius: 6px;
         font-size: 0.75rem;
         font-weight: 600;
         border: none;
@@ -266,7 +266,7 @@ $myClasses ??= [];
     .stat-card {
         background: var(--surface-container-lowest);
         border: 1px solid rgba(195,201,176,0.2);
-        border-radius: 16px;
+        border-radius: 8px;
         padding: 16px 20px;
         flex: 1;
         min-width: 140px;
@@ -279,7 +279,7 @@ $myClasses ??= [];
     .stat-icon {
         width: 44px;
         height: 44px;
-        border-radius: 14px;
+        border-radius: 7px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -293,7 +293,7 @@ $myClasses ??= [];
         text-align: center;
         padding: 60px 20px;
         background: var(--surface-container-lowest);
-        border-radius: 24px;
+        border-radius: 12px;
         border: 2px dashed var(--outline-variant);
     }
     .empty-state-icon {
@@ -308,7 +308,7 @@ $myClasses ??= [];
     }
 
     @media (max-width: 768px) {
-        .lesson-banner { padding: 24px 20px; border-radius: 16px; }
+        .lesson-banner { padding: 24px 20px; border-radius: 8px; }
         .lesson-banner h2 { font-size: 1.4rem; }
         .stats-bar { gap: 10px; }
         .stat-card { padding: 12px 14px; }

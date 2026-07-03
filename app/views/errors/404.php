@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -11,7 +11,7 @@
         .error-code { font-size:8rem; font-weight:800; color:#4f46e5; line-height:1; }
         .error-title { font-size:2rem; color:#1e293b; margin:.5rem 0; }
         .error-desc { color:#64748b; margin-bottom:2rem; }
-        .btn-home { background:#4f46e5; color:#fff; padding:.75rem 2rem; border-radius:8px; text-decoration:none; font-weight:600; }
+        .btn-home { background:#4f46e5; color:#fff; padding:.75rem 2rem; border-radius:4px; text-decoration:none; font-weight:600; }
         .btn-home:hover { background:#4338ca; }
     </style>
 </head>

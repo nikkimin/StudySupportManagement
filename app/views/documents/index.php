@@ -1,9 +1,9 @@
-<style>
+﻿<style>
     body { background-color: #fafdF2 !important; color: #1a1c18; }
     
     .doc-sidebar {
         background: #ffffff;
-        border-radius: 20px;
+        border-radius: 10px;
         box-shadow: 0px 10px 30px rgba(72, 104, 0, 0.03);
         border: 1px solid rgba(198, 201, 182, 0.2);
     }
@@ -12,7 +12,7 @@
         padding: 14px 20px;
         font-weight: 600;
         color: #444740;
-        border-radius: 12px;
+        border-radius: 6px;
         margin-bottom: 5px;
         transition: all 0.2s ease;
     }
@@ -27,7 +27,7 @@
     
     .doc-card {
         background: #ffffff;
-        border-radius: 20px;
+        border-radius: 10px;
         box-shadow: 0px 10px 30px rgba(72, 104, 0, 0.04);
         transition: all 0.3s ease;
         border: 1px solid rgba(198, 201, 182, 0.2) !important;
@@ -40,7 +40,7 @@
         width: 160px;
         height: 110px;
         object-fit: cover;
-        border-radius: 12px;
+        border-radius: 6px;
         background: #f4f7eb;
     }
     
@@ -59,7 +59,7 @@
         font-weight: bold;
         font-size: 14px;
         padding: 8px 18px;
-        border-radius: 20px;
+        border-radius: 10px;
         text-decoration: none;
         transition: all 0.2s ease;
         box-shadow: 0 4px 12px rgba(130, 180, 64, 0.2);
@@ -89,14 +89,14 @@
         </div>
 
         <div class="col-md-9">
-            <div class="card p-3 mb-4 border-0 shadow-sm" style="border-radius: 15px; background: #fff;">
+            <div class="card p-3 mb-4 border-0 shadow-sm" style="border-radius: 8px; background: #fff;">
                 <form action="<?= url('tai-lieu') ?>" method="GET" class="d-flex gap-2">
                     <input type="hidden" name="category" value="<?= htmlspecialchars($currentCategory) ?>">
                     <div class="input-group">
                         <span class="input-group-text bg-light border-0"><i class="fas fa-search text-muted"></i></span>
                         <input type="text" name="keyword" class="form-control bg-light border-0" placeholder="Tìm kiếm tài liệu học tập..." value="<?= htmlspecialchars($_GET['keyword'] ?? '') ?>">
                     </div>
-                    <button type="submit" class="btn text-white fw-bold px-4" style="background: #82b440; border-radius: 10px;">Lọc</button>
+                    <button type="submit" class="btn text-white fw-bold px-4" style="background: #82b440; border-radius: 5px;">Lọc</button>
                 </form>
             </div>
 

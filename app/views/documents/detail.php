@@ -1,4 +1,4 @@
-<style>
+﻿<style>
     /* Giúp video nhúng lồng nội dung tự co giãn 16:9 trên mobile */
     .video-container {
         position: relative;
@@ -65,7 +65,7 @@
     .doc-embed-wrapper {
         width: 100%;
         margin-bottom: 35px;
-        border-radius: 12px;
+        border-radius: 6px;
         overflow: hidden;
         background-color: #1a1c18;
         border: 1px solid #e2e3dd;
@@ -88,7 +88,7 @@
     .doc-detail-body img {
         max-width: 100%;
         height: auto;
-        border-radius: 8px;
+        border-radius: 4px;
         margin: 20px 0;
     }
     
@@ -105,7 +105,7 @@
     .doc-detail-body .inner-video-youtube iframe {
         position: absolute;
         top: 0; left: 0; width: 100%; height: 100%; border: 0;
-        border-radius: 8px;
+        border-radius: 4px;
     }
     
     .back-link {
