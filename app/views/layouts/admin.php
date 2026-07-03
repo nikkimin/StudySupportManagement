@@ -1,4 +1,4 @@
-﻿<?php $currentUser = $currentUser ?? []; ?>
+<?php $currentUser = $currentUser ?? []; ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -16,24 +16,24 @@
     
     <style>
         :root {
-            --primary: #486800;
-            --primary-container: #9bd32c;
+            --primary: #1A3464;
+            --primary-container: #F5C800;
             --on-primary: #ffffff;
-            --on-primary-container: #131f00;
-            --secondary: #3c6934;
-            --secondary-container: #baedab;
-            --on-secondary-container: #406d38;
-            --tertiary: #715c00;
-            --tertiary-container: #e2bf34;
-            --surface: #f8fbe9;
-            --on-surface: #191d12;
-            --surface-variant: #e1e4d3;
-            --on-surface-variant: #434936;
+            --on-primary-container: #0d1c38;
+            --secondary: #F5C800;
+            --secondary-container: #FFF4B3;
+            --on-secondary-container: #1A3464;
+            --tertiary: #D4A800;
+            --tertiary-container: #FFF4B3;
+            --surface: #FFFEF5;
+            --on-surface: #0d1c38;
+            --surface-variant: #EEF0F5;
+            --on-surface-variant: #2A4070;
             --surface-container-lowest: #ffffff;
-            --surface-container-low: #f2f5e3;
-            --surface-container-high: #e7ead8;
-            --outline: #737a64;
-            --outline-variant: #c3c9b0;
+            --surface-container-low: #F5F7FF;
+            --surface-container-high: #E8EBF5;
+            --outline: #6B7A99;
+            --outline-variant: #C5CCE0;
             --error: #ba1a1a;
             
             --sidebar-width: 280px;
@@ -93,10 +93,10 @@
             transform: translateX(4px);
         }
         .sidebar-nav-link.active {
-            background-color: var(--primary) !important;
-            color: white !important;
+            background-color: var(--primary-container) !important;
+            color: var(--primary) !important;
             font-weight: 700;
-            box-shadow: 0 4px 15px rgba(72,104,0,0.25);
+            box-shadow: 0 4px 15px rgba(245,200,0,0.35);
         }
         .sidebar-nav-link.active:hover { transform: none; }
         .sidebar-nav-link.active .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
@@ -260,27 +260,27 @@
 
         /* ─── Extra variables for new views ─── */
         :root {
-            --secondary-container: #baedab;
-            --on-secondary-container: #406d38;
-            --tertiary-fixed: #fee17f;
-            --on-tertiary-fixed: #231b00;
-            --surface-container: #edf0de;
-            --primary-fixed: #c8f080;
-            --on-primary-fixed: #131f00;
-            --secondary-fixed: #bcf0ad;
-            --on-secondary-fixed: #002201;
-            --secondary-fixed-dim: #a1d493;
-            --inverse-surface: #2e3226;
-            --inverse-on-surface: #eff2e0;
+            --secondary-container: #FFF4B3;
+            --on-secondary-container: #1A3464;
+            --tertiary-fixed: #F5C800;
+            --on-tertiary-fixed: #0d1c38;
+            --surface-container: #EEF0FA;
+            --primary-fixed: #F5C800;
+            --on-primary-fixed: #0d1c38;
+            --secondary-fixed: #FFF4B3;
+            --on-secondary-fixed: #1A3464;
+            --secondary-fixed-dim: #FFE566;
+            --inverse-surface: #1A3464;
+            --inverse-on-surface: #F5F7FF;
             --error-container: #ffdad6;
             --on-error-container: #93000a;
         }
 
         /* Flash alerts */
         .alert { border-radius: 50px !important; border: none !important; }
-        .alert-success { background: #baedab !important; color: #406d38 !important; }
+        .alert-success { background: #d4edda !important; color: #155724 !important; }
         .alert-danger  { background: #ffdad6 !important; color: #93000a !important; }
-        .alert-warning { background: #fee17f !important; color: #231b00 !important; }
+        .alert-warning { background: #FFF4B3 !important; color: #1A3464 !important; }
         .alert-info    { background: var(--surface-container-high) !important; color: var(--on-surface) !important; }
 
         /* Hover effects */
@@ -315,7 +315,7 @@
         <!-- Brand -->
         <div class="px-3 mb-4">
             <a href="<?= url('admin/dashboard') ?>" class="text-decoration-none">
-                <img src="<?= url('images/logo.png') ?>" alt="<?= APP_NAME ?>" style="max-width:160px;height:auto;" class="brand-logo d-block">
+                <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo d-block">
             </a>
         </div>
         

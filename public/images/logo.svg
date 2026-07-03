@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 90" width="280" height="90">
+  <!-- Background -->
+  <rect width="280" height="90" rx="8" fill="transparent"/>
+
+  <!-- M icon box -->
+  <rect x="4" y="4" width="52" height="52" rx="8" fill="#F5C800" stroke="#F5C800" stroke-width="0"/>
+
+  <!-- M symbol inside box -->
+  <!-- Left dot -->
+  <circle cx="19" cy="16" r="5" fill="#1A3464"/>
+  <!-- Right dot -->
+  <circle cx="43" cy="16" r="5" fill="#1A3464"/>
+  <!-- M shape: left leg -->
+  <polygon points="10,54 19,22 30,40 41,22 50,54" fill="#1A3464"/>
+
+  <!-- Text: IELTS MENTOR -->
+  <!-- IELTS -->
+  <text x="64" y="26" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="11" font-weight="800" fill="#1A3464" letter-spacing="1.5">IELTS</text>
+  <!-- MENTOR -->
+  <text x="64" y="42" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="18" font-weight="900" fill="#1A3464" letter-spacing="1">MENTOR</text>
+
+  <!-- Tagline -->
+  <text x="64" y="58" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="8" font-weight="600" fill="#F5C800" letter-spacing="0.5">Có Mentor - Sợ Gì IELTS!</text>
+</svg>

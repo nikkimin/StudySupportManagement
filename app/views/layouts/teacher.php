@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8"/>
@@ -10,24 +10,24 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     <style>
         :root {
-            --primary: #486800;
-            --primary-container: #9bd32c;
+            --primary: #1A3464;
+            --primary-container: #F5C800;
             --on-primary: #ffffff;
-            --on-primary-container: #131f00;
-            --secondary: #3c6934;
-            --secondary-container: #baedab;
-            --on-secondary-container: #406d38;
-            --tertiary: #715c00;
-            --tertiary-container: #e2bf34;
-            --surface: #f8fbe9;
-            --on-surface: #191d12;
-            --surface-variant: #e1e4d3;
-            --on-surface-variant: #434936;
+            --on-primary-container: #0d1c38;
+            --secondary: #F5C800;
+            --secondary-container: #FFF4B3;
+            --on-secondary-container: #1A3464;
+            --tertiary: #D4A800;
+            --tertiary-container: #FFF4B3;
+            --surface: #FFFEF5;
+            --on-surface: #0d1c38;
+            --surface-variant: #EEF0F5;
+            --on-surface-variant: #2A4070;
             --surface-container-lowest: #ffffff;
-            --surface-container-low: #f2f5e3;
-            --surface-container-high: #e7ead8;
-            --outline: #737a64;
-            --outline-variant: #c3c9b0;
+            --surface-container-low: #F5F7FF;
+            --surface-container-high: #E8EBF5;
+            --outline: #6B7A99;
+            --outline-variant: #C5CCE0;
             --error: #ba1a1a;
             --sidebar-width: 280px;
             --sidebar-collapsed-width: 72px;
@@ -55,7 +55,7 @@
         /* Nav links */
         .sidebar-nav-link { display:flex; align-items:center; gap:12px; padding:12px 20px; color:var(--on-surface-variant); font-weight:500; border-radius:50px; text-decoration:none; transition:all .2s; margin-bottom:5px; white-space:nowrap; }
         .sidebar-nav-link:hover { color:var(--primary); transform:translateX(4px); }
-        .sidebar-nav-link.active { background-color:var(--primary)!important; color:white!important; font-weight:700; box-shadow:0 4px 15px rgba(72,104,0,0.25); }
+        .sidebar-nav-link.active { background-color:var(--primary-container)!important; color:var(--primary)!important; font-weight:700; box-shadow:0 4px 15px rgba(245,200,0,0.35); }
         .sidebar-nav-link.active .material-symbols-outlined { font-variation-settings:'FILL' 1; }
         .sidebar-nav-link.active:hover { transform:none; }
         .nav-category { font-size:.65rem; font-weight:800; color:var(--outline); text-transform:uppercase; letter-spacing:1px; margin:20px 20px 8px 20px; white-space:nowrap; }
@@ -104,7 +104,7 @@
 <aside class="sidebar py-4 px-3" id="teacherSidebar">
     <div class="px-3 mb-4">
         <a href="<?= url('teacher/dashboard') ?>" class="text-decoration-none">
-            <img src="<?= url('images/logo.png') ?>" alt="<?= APP_NAME ?>" style="max-width:160px;height:auto;" class="brand-logo d-block">
+    <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo d-block">
         </a>
     </div>
     <nav class="d-flex flex-column flex-grow-1 overflow-auto mt-2">

@@ -1,6 +1,6 @@
-﻿<style>
+<style>
     .bg-footer-custom {
-        background-color: #8cb443; /* Màu xanh lá đặc trưng */
+        background-color: #1A3464; /* IELTS Mentor navy */
     }
     /* Tăng size chữ tiêu đề lên 1.15rem và tạo khoảng cách chuẩn */
     .footer-custom h5, .footer-custom h6 {
@@ -42,7 +42,7 @@
             
             <div class="col-md-3">
                 <div class="d-flex align-items-end mb-4" style="height: 65px;">
-                    <img src="/EnglishDoAn/public/images/logo.png" alt="Logo" class="img-fluid" style="max-height: 65px; background: #111; padding: 6px 10px; border-radius: 5px;">
+                    <img src="/EnglishDoAn/public/images/logo.svg" alt="Logo" class="img-fluid" style="max-height: 65px;">
                 </div>
                 <h5>GIỚI THIỆU</h5>
                 <p style="max-width: 300px; margin-bottom: 0;">
