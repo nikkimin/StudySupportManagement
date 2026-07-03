@@ -307,6 +307,18 @@
         [data-theme="dark"] .list-group-item { background: var(--surface-container-low); border-color: var(--outline-variant); color: var(--on-surface); }
 
         /* ── Bootstrap Table — force full dark ── */
+        /* Override Bootstrap 5 CSS variables so internals respect dark mode */
+        [data-theme="dark"] .table {
+            --bs-table-color:        var(--on-surface);
+            --bs-table-bg:           var(--surface-container-low);
+            --bs-table-border-color: var(--outline-variant);
+            --bs-table-striped-color: var(--on-surface);
+            --bs-table-striped-bg:   var(--surface-container);
+            --bs-table-hover-color:  var(--on-surface);
+            --bs-table-hover-bg:     var(--surface-container-high);
+            --bs-table-active-color: var(--on-surface);
+            --bs-table-active-bg:    var(--surface-container-high);
+        }
         [data-theme="dark"] .table-light,
         [data-theme="dark"] thead.table-light,
         [data-theme="dark"] thead.table-light tr,
@@ -331,6 +343,47 @@
         [data-theme="dark"] .table * { color: var(--on-surface); }
         [data-theme="dark"] .table a:not(.btn) { color: var(--primary); }
         [data-theme="dark"] .table .text-muted { color: var(--outline) !important; }
+
+        /* ── Contrast fix: nền sáng/trắng → chữ tối | nền tối → chữ sáng ── */
+        [data-theme="dark"] .btn-light {
+            background-color: var(--surface-container-high) !important;
+            border-color: var(--outline-variant) !important;
+            color: var(--on-surface) !important;
+        }
+        [data-theme="dark"] .btn-light:hover { filter: brightness(1.15); }
+        /* Inline style dạng background-color:... */
+        [data-theme="dark"] [style*="background-color:#fff"],
+        [data-theme="dark"] [style*="background-color: #fff"],
+        [data-theme="dark"] [style*="background-color:#ffffff"],
+        [data-theme="dark"] [style*="background-color: #ffffff"],
+        [data-theme="dark"] [style*="background-color:white"],
+        [data-theme="dark"] [style*="background-color: white"] {
+            background-color: var(--surface-container-low) !important;
+            color: var(--on-surface) !important;
+        }
+        [data-theme="dark"] [style*="background-color:#fff"] *,
+        [data-theme="dark"] [style*="background-color: #fff"] *,
+        [data-theme="dark"] [style*="background-color:#ffffff"] *,
+        [data-theme="dark"] [style*="background-color: #ffffff"] *,
+        [data-theme="dark"] [style*="background-color:white"] *,
+        [data-theme="dark"] [style*="background-color: white"] * { color: var(--on-surface) !important; }
+        [data-theme="dark"] [style*="background:#fff"] *,
+        [data-theme="dark"] [style*="background: #fff"] *,
+        [data-theme="dark"] [style*="background:white"] *,
+        [data-theme="dark"] [style*="background: white"] * { color: var(--on-surface) !important; }
+        /* Nền sáng Bootstrap còn sót → tối hóa */
+        [data-theme="dark"] .table-secondary > td, [data-theme="dark"] .table-secondary > th,
+        [data-theme="dark"] .table > .table-secondary {
+            background-color: var(--surface-container) !important;
+            color: var(--on-surface-variant) !important;
+            border-color: var(--outline-variant) !important;
+        }
+        [data-theme="dark"] .table-primary > td, [data-theme="dark"] .table-primary > th,
+        [data-theme="dark"] .table > .table-primary {
+            background-color: var(--primary-container) !important;
+            color: var(--on-primary-container) !important;
+            border-color: var(--outline-variant) !important;
+        }
 
         /* ── Bootstrap Card — force full dark ── */
         [data-theme="dark"] .card {
