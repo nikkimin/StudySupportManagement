@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Student - Làm bài kiểm tra
  * @var array $quiz
@@ -33,7 +33,7 @@ $labels = ['A','B','C','D','E','F','G','H'];
     max-height: calc(100vh - 120px); overflow-y: auto;
     background: white;
     border: 1.5px solid var(--outline-variant);
-    border-radius: 14px; padding: 20px;
+    border-radius: 7px; padding: 20px;
     font-size: .9rem; line-height: 1.8;
     color: var(--on-surface);
 }
@@ -42,12 +42,12 @@ $labels = ['A','B','C','D','E','F','G','H'];
 .audio-section {
     background: linear-gradient(135deg,rgba(72,104,0,.06),rgba(60,105,52,.04));
     border: 1.5px solid var(--outline-variant);
-    border-radius: 14px; padding: 16px; margin-bottom: 16px;
+    border-radius: 7px; padding: 16px; margin-bottom: 16px;
 }
 /* Options */
 .option-label {
     display: flex; align-items: center; gap: 12px;
-    padding: 10px 16px; border-radius: 10px;
+    padding: 10px 16px; border-radius: 5px;
     border: 1.5px solid var(--outline-variant);
     cursor: pointer; transition: all .15s; margin-bottom: 8px;
     font-size: .875rem; font-weight: 500;
@@ -68,7 +68,7 @@ $labels = ['A','B','C','D','E','F','G','H'];
 /* Writing question */
 .writing-textarea {
     width: 100%; border: 1.5px solid var(--outline-variant);
-    border-radius: 12px; padding: 14px 16px;
+    border-radius: 6px; padding: 14px 16px;
     font-family: inherit; font-size: .9rem; line-height: 1.8;
     min-height: 300px; resize: vertical;
     transition: border-color .2s;
@@ -83,7 +83,7 @@ $labels = ['A','B','C','D','E','F','G','H'];
 .section-banner {
     display: flex; align-items: center; gap: 14px;
     background: linear-gradient(135deg, var(--primary) 0%, #3c6934 100%);
-    color: white; border-radius: 16px; padding: 14px 20px;
+    color: white; border-radius: 8px; padding: 14px 20px;
     margin-bottom: 20px; box-shadow: 0 4px 16px rgba(72,104,0,.22);
 }
 .section-banner .part-num {

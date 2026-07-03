@@ -1,4 +1,4 @@
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
+﻿<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
     <div>
         <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Thêm Lớp học</h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;">Khởi tạo lớp học mới và thiết lập lộ trình giảng dạy.</p>
@@ -124,14 +124,14 @@
 .day-config-card {
     background: var(--surface-container-low);
     border: 1px solid rgba(195,201,176,.4);
-    border-radius: 12px;
+    border-radius: 6px;
     padding: 16px;
     border-left: 4px solid var(--primary);
 }
 .time-slot-row {
     background: var(--surface-container-lowest);
     border: 1px solid var(--outline-variant);
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 8px 12px;
 }
 </style>

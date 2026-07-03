@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * views/admin/users/create.php
  * Form tạo tài khoản người dùng mới
@@ -212,7 +212,7 @@ $errors = $errors ?? [];
 
 <style>
 .form-control-custom {
-    border-radius: 12px !important;
+    border-radius: 6px !important;
     border: 1px solid var(--outline-variant) !important;
     padding: 10px 14px !important;
     transition: border-color .2s, box-shadow .2s !important;

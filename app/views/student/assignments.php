@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Student Assignments View
  * Bootstrap 5 + Custom CSS
@@ -63,7 +63,7 @@ function timeLeft(string $deadline): string {
 
 .asgn-card {
     background: var(--surface-container-lowest);
-    border-radius: 20px;
+    border-radius: 10px;
     border: 1px solid rgba(195,201,176,.2);
     padding: 24px 28px;
     transition: box-shadow .2s, transform .15s;
@@ -97,7 +97,7 @@ function timeLeft(string $deadline): string {
 
 .stat-mini {
     background: var(--surface-container-lowest);
-    border-radius: 16px;
+    border-radius: 8px;
     border: 1px solid rgba(195,201,176,.2);
     padding: 20px;
     text-align: center;

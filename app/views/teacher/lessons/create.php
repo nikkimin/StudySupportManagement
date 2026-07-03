@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * views/teacher/lessons/create.php
  * Dùng chung cho tạo mới và chỉnh sửa.
@@ -173,7 +173,7 @@ $fileIcons = [
 
             <!-- Upload mới -->
             <div class="upload-zone" id="uploadZone"
-                 style="border:2px dashed var(--outline-variant);border-radius:12px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;"
+                 style="border:2px dashed var(--outline-variant);border-radius:6px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;"
                  ondragover="this.style.borderColor='var(--primary)';this.style.background='rgba(72,104,0,0.04)';event.preventDefault();"
                  ondragleave="this.style.borderColor='var(--outline-variant)';this.style.background='';"
                  ondrop="handleDrop(event)"
@@ -257,7 +257,7 @@ $fileIcons = [
 </form>
 
 <style>
-.form-control-custom { border-radius:12px!important;border:1px solid var(--outline-variant)!important;padding:10px 14px!important;transition:border-color .2s,box-shadow .2s!important; }
+.form-control-custom { border-radius:6px!important;border:1px solid var(--outline-variant)!important;padding:10px 14px!important;transition:border-color .2s,box-shadow .2s!important; }
 .form-control-custom:focus { border-color:var(--primary)!important;box-shadow:0 0 0 3px rgba(72,104,0,0.1)!important; }
 </style>
 

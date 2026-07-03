@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Student - Danh sách bài kiểm tra trắc nghiệm
  * UI redesigned to match the premium teacher quiz list layout
@@ -37,7 +37,7 @@ foreach ($quizzes as $q) {
     /* ===== Banner Header ===== */
     .quiz-banner {
         background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 50%, #0d2310 100%);
-        border-radius: 24px;
+        border-radius: 12px;
         padding: 36px 40px;
         margin-bottom: 28px;
         position: relative;
@@ -112,7 +112,7 @@ foreach ($quizzes as $q) {
     .stat-card {
         background: var(--surface-container-lowest);
         border: 1px solid rgba(195,201,176,0.2);
-        border-radius: 16px;
+        border-radius: 8px;
         padding: 16px 20px;
         flex: 1;
         min-width: 140px;
@@ -125,7 +125,7 @@ foreach ($quizzes as $q) {
     .stat-icon {
         width: 44px;
         height: 44px;
-        border-radius: 14px;
+        border-radius: 7px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -138,7 +138,7 @@ foreach ($quizzes as $q) {
     .filter-bar {
         background: var(--surface-container-lowest);
         border: 1px solid rgba(195,201,176,0.2);
-        border-radius: 20px;
+        border-radius: 10px;
         padding: 20px;
         margin-bottom: 24px;
     }
@@ -146,7 +146,7 @@ foreach ($quizzes as $q) {
     /* ===== Quiz Cards ===== */
     .quiz-card {
         background: var(--surface-container-lowest);
-        border-radius: 20px;
+        border-radius: 10px;
         border: 1px solid rgba(195,201,176,0.2);
         overflow: hidden;
         transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -266,7 +266,7 @@ foreach ($quizzes as $q) {
         justify-content: center;
         gap: 6px;
         padding: 10px 16px;
-        border-radius: 12px;
+        border-radius: 6px;
         font-size: 0.8rem;
         font-weight: 700;
         border: none;
@@ -297,7 +297,7 @@ foreach ($quizzes as $q) {
         text-align: center;
         padding: 60px 20px;
         background: var(--surface-container-lowest);
-        border-radius: 24px;
+        border-radius: 12px;
         border: 2px dashed var(--outline-variant);
     }
     .empty-state-icon {
@@ -312,7 +312,7 @@ foreach ($quizzes as $q) {
     }
 
     @media (max-width: 768px) {
-        .quiz-banner { padding: 24px 20px; border-radius: 16px; }
+        .quiz-banner { padding: 24px 20px; border-radius: 8px; }
         .quiz-banner h2 { font-size: 1.4rem; }
         .stats-bar { gap: 10px; }
         .stat-card { padding: 12px 14px; }

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Teacher - Chỉnh sửa bài kiểm tra
  * @var array $quiz
@@ -12,12 +12,12 @@ $errors           = $_SESSION['_errors'] ?? [];
 unset($_SESSION['_errors']);
 ?>
 <style>
-.section-card { background:white;border:1.5px solid var(--outline-variant);border-radius:16px;padding:20px;margin-bottom:16px;position:relative; }
+.section-card { background:white;border:1.5px solid var(--outline-variant);border-radius:8px;padding:20px;margin-bottom:16px;position:relative; }
 .section-card .section-label { position:absolute;top:-12px;left:16px;background:var(--secondary);color:white;font-weight:800;font-size:.7rem;padding:3px 14px;border-radius:50px;letter-spacing:.5px; }
-.question-card { background:var(--surface-container-low);border:1px solid rgba(195,201,176,.3);border-radius:12px;padding:16px;margin-bottom:10px;position:relative; }
+.question-card { background:var(--surface-container-low);border:1px solid rgba(195,201,176,.3);border-radius:6px;padding:16px;margin-bottom:10px;position:relative; }
 .question-card .q-number { position:absolute;top:-10px;left:14px;background:var(--primary);color:white;font-weight:800;font-size:.65rem;padding:2px 12px;border-radius:50px; }
 .option-row { display:flex;align-items:center;gap:8px;margin-bottom:7px; }
-.option-row input[type="text"] { flex:1;border:1px solid var(--outline-variant);border-radius:8px;padding:7px 12px;font-family:inherit;font-size:.875rem; }
+.option-row input[type="text"] { flex:1;border:1px solid var(--outline-variant);border-radius:4px;padding:7px 12px;font-family:inherit;font-size:.875rem; }
 .correct-radio { accent-color:var(--primary);width:17px;height:17px;cursor:pointer;flex-shrink:0; }
 .remove-btn { width:28px;height:28px;border:none;border-radius:50%;background:rgba(186,26,26,.08);color:var(--error);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s;flex-shrink:0;padding:0; }
 .remove-btn:hover { background:rgba(186,26,26,.18); }

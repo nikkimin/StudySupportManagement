@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * views/admin/courses/create.php
  * Dùng chung cho cả tạo mới và chỉnh sửa.
@@ -214,7 +214,7 @@ $formAction = $isEdit
 
 <style>
 .form-control-custom, .form-select {
-    border-radius: 12px !important;
+    border-radius: 6px !important;
     border: 1px solid var(--outline-variant) !important;
     padding: 10px 14px !important;
     transition: border-color .2s, box-shadow .2s !important;

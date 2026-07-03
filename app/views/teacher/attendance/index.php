@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $students        ??= [];
 $lessons         ??= [];
 $recordMap       ??= [];
@@ -91,8 +91,8 @@ $statusOpts = ['present' => ['Có mặt','#2E7D32','#E8F5E9'], 'late' => ['Muộ
                     </div>
                     <div class="flex-grow-1">
                         <p class="mb-1 fw-medium" style="font-size:0.82rem;"><?= e($s['full_name']) ?></p>
-                        <div class="progress" style="height:4px;border-radius:2px;">
-                            <div class="progress-bar" style="width:<?= $pct ?>%;background:<?= $color ?>;border-radius:2px;"></div>
+                        <div class="progress" style="height:4px;border-radius:1px;">
+                            <div class="progress-bar" style="width:<?= $pct ?>%;background:<?= $color ?>;border-radius:1px;"></div>
                         </div>
                     </div>
                     <span class="fw-bolder" style="font-size:0.82rem;color:<?= $color ?>;min-width:36px;text-align:right;">
@@ -200,7 +200,7 @@ $statusOpts = ['present' => ['Có mặt','#2E7D32','#E8F5E9'], 'late' => ['Muộ
                                 <td class="px-4 py-3">
                                     <input type="text" name="note[<?= $s['id'] ?>]"
                                            class="form-control"
-                                           style="border-radius:8px;border-color:var(--outline-variant);font-size:0.82rem;padding:6px 10px;"
+                                           style="border-radius:4px;border-color:var(--outline-variant);font-size:0.82rem;padding:6px 10px;"
                                            placeholder="Ghi chú..."
                                            value="<?= e($existing['note'] ?? '') ?>">
                                 </td>

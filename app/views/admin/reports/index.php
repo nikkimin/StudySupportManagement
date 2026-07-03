@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Admin Reports - Thống kê báo cáo
  * @var array $stats
@@ -107,8 +107,8 @@ $recentStudents = $recentStudents ?? [];
                     <span class="fw-bold" style="font-size:0.9rem;">Tỷ lệ học viên Đạt (>= 5.0)</span>
                     <span class="fw-bolder" style="color:<?= $passRate >= 50 ? 'var(--secondary)' : 'var(--error)' ?>;"><?= $passRate ?>%</span>
                 </div>
-                <div class="progress" style="height: 8px; border-radius: 4px; background:var(--surface-container-high);">
-                    <div class="progress-bar" role="progressbar" style="width: <?= $passRate ?>%; background: <?= $passRate >= 50 ? 'var(--secondary)' : 'var(--error)' ?>; border-radius: 4px;"></div>
+                <div class="progress" style="height: 8px; border-radius: 2px; background:var(--surface-container-high);">
+                    <div class="progress-bar" role="progressbar" style="width: <?= $passRate ?>%; background: <?= $passRate >= 50 ? 'var(--secondary)' : 'var(--error)' ?>; border-radius: 2px;"></div>
                 </div>
                 <p class="text-outline mt-1 mb-0" style="font-size:0.75rem;">Tính trên tổng số bài Quiz & Tự luận đã chấm.</p>
             </div>
@@ -119,8 +119,8 @@ $recentStudents = $recentStudents ?? [];
                     <span class="fw-bold" style="font-size:0.9rem;">Tỷ lệ Chuyên cần</span>
                     <span class="fw-bolder" style="color:var(--primary);"><?= $attendanceRate ?>%</span>
                 </div>
-                <div class="progress" style="height: 8px; border-radius: 4px; background:var(--surface-container-high);">
-                    <div class="progress-bar" role="progressbar" style="width: <?= $attendanceRate ?>%; background: var(--primary); border-radius: 4px;"></div>
+                <div class="progress" style="height: 8px; border-radius: 2px; background:var(--surface-container-high);">
+                    <div class="progress-bar" role="progressbar" style="width: <?= $attendanceRate ?>%; background: var(--primary); border-radius: 2px;"></div>
                 </div>
                 <p class="text-outline mt-1 mb-0" style="font-size:0.75rem;">Tỷ lệ đi học trên toàn bộ các lớp.</p>
             </div>

@@ -1,4 +1,4 @@
-@ -0,0 +1,380 @@
+﻿@ -0,0 +1,380 @@
 <?php
 /**
  * Teacher Schedule View
@@ -58,7 +58,7 @@ if (empty($upcomingThisMonth)) {
 .cal-header { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; color: var(--outline); }
 .cal-cell {
     min-height: 110px;
-    border-radius: 12px;
+    border-radius: 6px;
     padding: 8px;
     cursor: pointer;
     transition: background .15s;
@@ -77,7 +77,7 @@ if (empty($upcomingThisMonth)) {
 .cal-event-chip {
     font-size: .6rem;
     font-weight: 700;
-    border-radius: 6px;
+    border-radius: 3px;
     padding: 2px 6px;
     margin-top: 4px;
     truncate: true;
@@ -94,7 +94,7 @@ if (empty($upcomingThisMonth)) {
 
 .schedule-event-card {
     background: var(--surface-container-lowest);
-    border-radius: 16px;
+    border-radius: 8px;
     border: 1px solid rgba(195,201,176,.2);
     padding: 16px 20px;
     display: flex;
@@ -108,7 +108,7 @@ if (empty($upcomingThisMonth)) {
 
 .detail-card {
     background: var(--surface-container-lowest);
-    border-radius: 20px;
+    border-radius: 10px;
     border-top: 6px solid var(--primary);
     padding: 28px;
     box-shadow: 0 8px 30px rgba(72,104,0,.08);
@@ -118,7 +118,7 @@ if (empty($upcomingThisMonth)) {
 
 .progress-bar-custom {
     height: 100%;
-    border-radius: 8px 8px 0 0;
+    border-radius: 4px 8px 0 0;
     background: rgba(255,255,255,.7);
     transition: height 1s ease;
 }

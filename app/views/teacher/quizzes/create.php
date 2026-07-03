@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * Teacher - Form tạo bài kiểm tra
  * Hỗ trợ 3 loại: Standard / Listening / Reading
@@ -10,7 +10,7 @@
 .section-card {
     background: white;
     border: 1.5px solid var(--outline-variant);
-    border-radius: 16px;
+    border-radius: 8px;
     padding: 20px;
     margin-bottom: 16px;
     position: relative;
@@ -25,7 +25,7 @@
 .question-card {
     background: var(--surface-container-low);
     border: 1px solid rgba(195,201,176,.3);
-    border-radius: 12px;
+    border-radius: 6px;
     padding: 16px;
     margin-bottom: 10px;
     position: relative;
@@ -38,7 +38,7 @@
 }
 .option-row { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
 .option-row input[type="text"] {
-    flex:1; border:1px solid var(--outline-variant); border-radius:8px;
+    flex:1; border:1px solid var(--outline-variant); border-radius:4px;
     padding:7px 12px; font-family:inherit; font-size:.875rem;
     transition:border-color .2s;
 }

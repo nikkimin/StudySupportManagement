@@ -1,4 +1,4 @@
-<?php $currentUser = $currentUser ?? []; ?>
+﻿<?php $currentUser = $currentUser ?? []; ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -129,7 +129,7 @@
             justify-content: center;
             padding: 12px;
             gap: 0;
-            border-radius: 16px;
+            border-radius: 8px;
             position: relative;
         }
         /* Tooltip on hover when collapsed */
@@ -142,7 +142,7 @@
             background: var(--on-surface);
             color: var(--surface);
             padding: 6px 12px;
-            border-radius: 8px;
+            border-radius: 4px;
             font-size: .8rem;
             font-weight: 600;
             white-space: nowrap;
@@ -212,7 +212,7 @@
             background: transparent;
             color: var(--on-surface-variant);
             padding: 6px;
-            border-radius: 12px;
+            border-radius: 6px;
             cursor: pointer;
             transition: background .15s;
         }
@@ -224,7 +224,7 @@
         .card-custom {
             background-color: var(--surface-container-lowest);
             border: 1px solid rgba(195, 201, 176, 0.2);
-            border-radius: 20px;
+            border-radius: 10px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.02);
             padding: 24px;
         }
@@ -290,7 +290,7 @@
         
         /* Form controls */
         .form-control-custom {
-            border-radius: 12px !important;
+            border-radius: 6px !important;
             border: 1.5px solid var(--outline-variant) !important;
             background: var(--surface-container-low) !important;
             padding: 10px 14px !important;

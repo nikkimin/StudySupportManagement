@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $statusColors = ['active' => 'badge bg-success', 'inactive' => 'badge bg-secondary', 'completed' => 'badge bg-primary'];
 $enrolled     = count($students ?? []);
 ?>
@@ -133,14 +133,14 @@ $enrolled     = count($students ?? []);
 .day-config-card {
     background: var(--surface-container-low);
     border: 1px solid rgba(195,201,176,.4);
-    border-radius: 12px;
+    border-radius: 6px;
     padding: 16px;
     border-left: 4px solid var(--primary);
 }
 .time-slot-row {
     background: var(--surface-container-lowest);
     border: 1px solid var(--outline-variant);
-    border-radius: 8px;
+    border-radius: 4px;
     padding: 8px 12px;
 }
 </style>
