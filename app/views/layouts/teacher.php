@@ -94,6 +94,244 @@
             .sidebar.mobile-open { transform:translateX(0); }
             .main-wrapper { margin-left:0!important; }
         }
+
+        /* ══════════════════════════════════════════
+           DARK MODE — Comprehensive Overrides
+        ══════════════════════════════════════════ */
+        [data-theme="dark"] {
+            /* Primary */
+            --primary:                  #7BAEE8;
+            --primary-container:        #1A3464;
+            --on-primary:               #0d1c38;
+            --on-primary-container:     #D6E3FF;
+            /* Secondary / Accent — gold stays vibrant */
+            --secondary:                #F5C800;
+            --secondary-container:      #3a2e00;
+            --on-secondary-container:   #F5C800;
+            --tertiary:                 #F5C800;
+            --tertiary-container:       #3a2e00;
+            /* Surface */
+            --surface:                  #0d1622;
+            --on-surface:               #E2EAFF;
+            --surface-variant:          #182235;
+            --on-surface-variant:       #A4B8D8;
+            --surface-container-lowest: #080f1a;
+            --surface-container-low:    #111c2f;
+            --surface-container-high:   #1f2d44;
+            /* Outline */
+            --outline:                  #7A93B8;
+            --outline-variant:          #243450;
+            /* States */
+            --error:                    #FF8A80;
+        }
+
+        /* ── Topbar ── */
+        [data-theme="dark"] .topbar {
+            background: rgba(13, 22, 34, 0.95) !important;
+            border-bottom: 1px solid rgba(123, 174, 232, 0.12) !important;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.4) !important;
+        }
+
+        /* ── Body & Text ── */
+        [data-theme="dark"] body { background-color: var(--surface); color: var(--on-surface); }
+        [data-theme="dark"] .text-muted, [data-theme="dark"] .text-secondary { color: var(--outline) !important; }
+        [data-theme="dark"] .text-dark { color: var(--on-surface) !important; }
+        [data-theme="dark"] h1,[data-theme="dark"] h2,[data-theme="dark"] h3,
+        [data-theme="dark"] h4,[data-theme="dark"] h5,[data-theme="dark"] h6 { color: var(--on-surface); }
+
+        /* ── Icons ── */
+        [data-theme="dark"] .material-symbols-outlined { color: inherit; }
+        [data-theme="dark"] .topbar .material-symbols-outlined { color: var(--on-surface-variant); }
+        [data-theme="dark"] .sidebar-toggle-btn { color: var(--on-surface-variant); }
+        [data-theme="dark"] .sidebar-toggle-btn:hover {
+            background: rgba(123,174,232,0.12);
+            color: var(--primary);
+        }
+        [data-theme="dark"] .btn-link.link-secondary { color: var(--on-surface-variant) !important; }
+        [data-theme="dark"] .btn-link.link-secondary:hover { color: var(--primary) !important; }
+
+        /* ── Sidebar (teacher uses light bg — switch to dark) ── */
+        [data-theme="dark"] .sidebar {
+            background-color: #0d1622 !important;
+            border-right-color: rgba(123,174,232,0.1) !important;
+        }
+        [data-theme="dark"] .sidebar-nav-link {
+            color: rgba(180, 205, 240, 0.65);
+        }
+        [data-theme="dark"] .sidebar-nav-link:hover {
+            color: #E2EAFF;
+            background: rgba(123, 174, 232, 0.1);
+        }
+        [data-theme="dark"] .sidebar-nav-link.active {
+            background-color: #F5C800 !important;
+            color: #0d1c38 !important;
+            box-shadow: 0 4px 15px rgba(245,200,0,0.35);
+        }
+        [data-theme="dark"] .sidebar-nav-link.active .material-symbols-outlined {
+            color: #0d1c38;
+        }
+        [data-theme="dark"] .nav-category { color: rgba(164, 184, 216, 0.45); }
+
+        /* ── Cards ── */
+        [data-theme="dark"] .card-custom {
+            background-color: var(--surface-container-low) !important;
+            border-color: var(--outline-variant) !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3) !important;
+        }
+
+        /* ── Generic white/light backgrounds ── */
+        [data-theme="dark"] .bg-white,
+        [data-theme="dark"] [style*="background:#fff"],
+        [data-theme="dark"] [style*="background: #fff"],
+        [data-theme="dark"] [style*="background:white"],
+        [data-theme="dark"] [style*="background: white"] {
+            background-color: var(--surface-container-low) !important;
+            color: var(--on-surface) !important;
+            border-color: var(--outline-variant) !important;
+        }
+        [data-theme="dark"] .bg-light { background-color: var(--surface-container-high) !important; }
+
+        /* ── Profile pill in topbar ── */
+        [data-theme="dark"] a[style*="background:white"],
+        [data-theme="dark"] a[style*="background: white"] {
+            background: var(--surface-container) !important;
+            border-color: var(--outline-variant) !important;
+        }
+        [data-theme="dark"] a[style*="background:white"]:hover,
+        [data-theme="dark"] a[style*="background: white"]:hover {
+            border-color: var(--primary) !important;
+            box-shadow: 0 2px 8px rgba(123,174,232,0.2) !important;
+        }
+
+        /* ── Tables ── */
+        [data-theme="dark"] .table { color: var(--on-surface); border-color: var(--outline-variant); }
+        [data-theme="dark"] .table thead th {
+            background: var(--surface-container) !important;
+            color: var(--on-surface-variant) !important;
+            border-color: var(--outline-variant) !important;
+        }
+        [data-theme="dark"] .table-custom tbody tr:hover { background: var(--surface-container-high) !important; }
+        [data-theme="dark"] .table td, [data-theme="dark"] .table th {
+            border-color: var(--outline-variant) !important;
+            color: var(--on-surface);
+        }
+        [data-theme="dark"] .hover-row:hover { background: var(--surface-container-high) !important; }
+
+        /* ── Forms ── */
+        [data-theme="dark"] .form-control,
+        [data-theme="dark"] .form-select,
+        [data-theme="dark"] .form-control-custom,
+        [data-theme="dark"] .form-select-custom {
+            background: var(--surface-container) !important;
+            border-color: var(--outline-variant) !important;
+            color: var(--on-surface) !important;
+        }
+        [data-theme="dark"] .form-control:focus,
+        [data-theme="dark"] .form-select:focus,
+        [data-theme="dark"] .form-control-custom:focus {
+            background: var(--surface-container-high) !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 0 3px rgba(123,174,232,0.2) !important;
+        }
+        [data-theme="dark"] .form-control::placeholder { color: var(--outline); }
+        [data-theme="dark"] .input-group-text {
+            background: var(--surface-container-high);
+            border-color: var(--outline-variant);
+            color: var(--on-surface-variant);
+        }
+
+        /* ── Buttons ── */
+        [data-theme="dark"] .btn-primary { background-color: var(--primary) !important; border-color: var(--primary) !important; color: #0d1c38 !important; }
+        [data-theme="dark"] .btn-primary:hover { filter: brightness(1.15); }
+        [data-theme="dark"] .btn-outline-primary { color: var(--primary) !important; border-color: var(--primary) !important; }
+        [data-theme="dark"] .btn-outline-primary:hover { background: var(--primary-container) !important; color: var(--on-primary-container) !important; }
+        [data-theme="dark"] .btn-outline-secondary { color: var(--outline) !important; border-color: var(--outline-variant) !important; }
+        [data-theme="dark"] .btn-outline-secondary:hover { background: var(--surface-container-high) !important; color: var(--on-surface) !important; }
+        [data-theme="dark"] .bg-primary-custom { background-color: var(--primary) !important; color: #0d1c38 !important; }
+
+        /* ── Badges ── */
+        [data-theme="dark"] .badge.bg-primary { background-color: var(--primary) !important; color: #0d1c38; }
+        [data-theme="dark"] .badge.bg-success { background-color: #2d6a4f !important; color: #95d5b2 !important; }
+        [data-theme="dark"] .badge.bg-warning { background-color: #3a2e00 !important; color: #F5C800 !important; }
+        [data-theme="dark"] .badge.bg-danger  { background-color: #4a0000 !important; color: #FF8A80 !important; }
+        [data-theme="dark"] .badge.bg-secondary { background-color: var(--surface-container-high) !important; color: var(--on-surface-variant) !important; }
+        [data-theme="dark"] .badge.bg-light { background-color: var(--surface-container-high) !important; color: var(--on-surface) !important; }
+
+        /* ── Alerts ── */
+        [data-theme="dark"] .alert-success { background: #1a3d2b !important; color: #95d5b2 !important; }
+        [data-theme="dark"] .alert-danger  { background: #3d1a1a !important; color: #FFBAB3 !important; }
+        [data-theme="dark"] .alert-warning { background: #3a2e00 !important; color: #F5C800 !important; }
+        [data-theme="dark"] .alert-info    { background: var(--surface-container) !important; color: var(--primary) !important; }
+
+        /* ── Dropdown ── */
+        [data-theme="dark"] .dropdown-menu {
+            background: var(--surface-container-low);
+            border-color: var(--outline-variant);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+        [data-theme="dark"] .dropdown-item { color: var(--on-surface); }
+        [data-theme="dark"] .dropdown-item:hover { background: var(--surface-container-high); color: var(--primary); }
+        [data-theme="dark"] .dropdown-divider { border-color: var(--outline-variant); }
+        [data-theme="dark"] #notifDropdown {
+            background: var(--surface-container-low) !important;
+            border-color: var(--outline-variant) !important;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.5) !important;
+        }
+
+        /* ── Borders & Dividers ── */
+        [data-theme="dark"] .border, [data-theme="dark"] .border-top,
+        [data-theme="dark"] .border-bottom, [data-theme="dark"] .border-start,
+        [data-theme="dark"] .border-end { border-color: var(--outline-variant) !important; }
+        [data-theme="dark"] hr { border-color: var(--outline-variant); opacity: 0.5; }
+
+        /* ── Progress ── */
+        [data-theme="dark"] .progress { background-color: var(--surface-container-high); }
+        [data-theme="dark"] .progress-bar { background-color: var(--primary); }
+
+        /* ── Nav Tabs ── */
+        [data-theme="dark"] .nav-tabs .nav-link { color: var(--on-surface-variant); }
+        [data-theme="dark"] .nav-tabs .nav-link.active { background: var(--surface-container-low); border-color: var(--outline-variant); color: var(--primary); }
+
+        /* ── Footer ── */
+        [data-theme="dark"] footer {
+            background: var(--surface-container-lowest) !important;
+            border-top-color: var(--outline-variant) !important;
+            color: var(--outline);
+        }
+
+        /* ── Modal ── */
+        [data-theme="dark"] .modal-content { background: var(--surface-container-low); border-color: var(--outline-variant); color: var(--on-surface); }
+        [data-theme="dark"] .modal-header, [data-theme="dark"] .modal-footer { border-color: var(--outline-variant); }
+
+        /* ── List group ── */
+        [data-theme="dark"] .list-group-item { background: var(--surface-container-low); border-color: var(--outline-variant); color: var(--on-surface); }
+
+        /* Theme Toggle Button */
+        .theme-toggle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: var(--on-surface-variant);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background .2s, color .2s;
+            flex-shrink: 0;
+        }
+        .theme-toggle-btn:hover {
+            background: var(--surface-container-high);
+            color: var(--primary);
+        }
+        .theme-toggle-btn .material-symbols-outlined {
+            font-size: 1.3rem;
+            transition: transform .4s cubic-bezier(.34,1.56,.64,1);
+        }
+        .theme-toggle-btn:active .material-symbols-outlined {
+            transform: rotate(30deg) scale(0.9);
+        }
     </style>
 </head>
 <body>
@@ -176,8 +414,6 @@
                                  min-width:16px;height:16px;border-radius:50px;display:none;align-items:center;
                                  justify-content:center;padding:0 3px;border:2px solid white;line-height:1;">0</span>
                 </button>
-
-                <!-- Dropdown Panel -->
                 <div id="notifDropdown"
                      style="display:none;position:absolute;top:calc(100% + 10px);right:-10px;width:340px;
                             background:#fff;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,0.12);
@@ -201,6 +437,11 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Theme Toggle -->
+            <button class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
+                <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
+            </button>
 
             <!-- User info — click vào để vào profile -->
             <a href="<?= url('profile') ?>" class="d-flex align-items-center gap-3 text-decoration-none"
@@ -248,6 +489,27 @@ function closeMobileSidebar() {
     document.getElementById('sidebarOverlay').classList.remove('show');
 }
 window.addEventListener('resize', () => { if (window.innerWidth >= 992) closeMobileSidebar(); });
+
+// ═══ Dark / Light Mode Toggle ═══
+(function () {
+    const btn  = document.getElementById('themeToggleBtn');
+    const icon = document.getElementById('themeToggleIcon');
+    const html = document.documentElement;
+
+    const saved = localStorage.getItem('ielts_theme') || 'light';
+    applyTheme(saved);
+
+    btn.addEventListener('click', () => {
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        localStorage.setItem('ielts_theme', next);
+    });
+
+    function applyTheme(theme) {
+        html.setAttribute('data-theme', theme);
+        icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
+    }
+})();
 
 // ═══════════════════════════════════════════════
 // NOTIFICATION SYSTEM
