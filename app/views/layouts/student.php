@@ -66,8 +66,9 @@
             top: 0; left: 0;
             width: var(--sidebar-width);
             height: 100vh;
-            background-color: var(--surface-container-low);
-            border-right: 1px solid rgba(195,201,176,.3);
+            background: linear-gradient(180deg, #0d1c38 0%, #1A3464 60%, #1e3a6e 100%);
+            border-right: none;
+            box-shadow: 4px 0 20px rgba(13,28,56,0.25);
             display: flex;
             flex-direction: column;
             padding: 28px 18px;
@@ -97,7 +98,7 @@
             gap: 12px;
             padding: 11px 18px;
             border-radius: 50px;
-            color: var(--on-surface-variant);
+            color: rgba(255, 255, 255, 0.65);
             font-weight: 500;
             font-size: 0.92rem;
             text-decoration: none;
@@ -105,15 +106,15 @@
             margin-bottom: 4px;
         }
         .s-nav-link:hover {
-            background: rgba(255,255,255,.6);
-            color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
             transform: translateX(4px);
         }
         .s-nav-link.active {
-            background-color: var(--primary-container);
-            color: var(--primary);
+            background: linear-gradient(135deg, #F5C800, #D4A800);
+            color: #0d1c38;
             font-weight: 700;
-            box-shadow: 0 4px 15px rgba(245,200,0,.35);
+            box-shadow: 0 4px 15px rgba(245,200,0,.4);
         }
         .s-nav-link.active .material-symbols-outlined {
             font-variation-settings: 'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;
@@ -122,8 +123,8 @@
             font-size: 0.62rem;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 1.2px;
-            color: var(--outline);
+            letter-spacing: 1.5px;
+            color: rgba(255, 255, 255, 0.35);
             margin: 18px 10px 6px;
         }
 
@@ -454,27 +455,28 @@
         }
         [data-theme="dark"] .topbar-divider { background: rgba(123,174,232,0.2); }
 
-        /* ── Sidebar (student uses light bg — switch to dark) ── */
+        /* ── Sidebar (dark navy always — deeper gradient in dark mode) ── */
         [data-theme="dark"] .student-sidebar {
-            background-color: #0d1622 !important;
-            border-right-color: rgba(123,174,232,0.1) !important;
+            background: linear-gradient(180deg, #060d18 0%, #0d1a30 60%, #0f1e38 100%) !important;
+            border-right: none !important;
+            box-shadow: 4px 0 24px rgba(0,0,0,0.5);
         }
         [data-theme="dark"] .s-nav-link {
-            color: rgba(180, 205, 240, 0.65);
+            color: rgba(200, 220, 255, 0.6);
         }
         [data-theme="dark"] .s-nav-link:hover {
-            background: rgba(123, 174, 232, 0.1) !important;
-            color: #E2EAFF;
+            background: rgba(123, 174, 232, 0.14) !important;
+            color: #ffffff;
         }
         [data-theme="dark"] .s-nav-link.active {
-            background-color: #F5C800 !important;
+            background: linear-gradient(135deg, #F5C800, #D4A800) !important;
             color: #0d1c38 !important;
-            box-shadow: 0 4px 15px rgba(245,200,0,0.3);
+            box-shadow: 0 4px 18px rgba(245,200,0,0.35);
         }
         [data-theme="dark"] .s-nav-link.active .material-symbols-outlined { color: #0d1c38; }
-        [data-theme="dark"] .s-nav-category { color: rgba(164, 184, 216, 0.45); }
-        [data-theme="dark"] .sidebar-brand-title { color: var(--primary); }
-        [data-theme="dark"] .sidebar-brand-sub { color: var(--on-surface-variant); }
+        [data-theme="dark"] .s-nav-category { color: rgba(164, 184, 216, 0.5); }
+        [data-theme="dark"] .sidebar-brand-title { filter: brightness(1.2); }
+        [data-theme="dark"] .sidebar-brand-sub { color: rgba(164, 184, 216, 0.7); }
         /* CTA button in sidebar */
         [data-theme="dark"] .sidebar-cta {
             background: linear-gradient(45deg, #1a3464, #2a4e8c) !important;
@@ -835,7 +837,7 @@
         </nav>
 
         <!-- CTA -->
-        <div class="mt-auto pt-3 sidebar-bottom-section" style="border-top: 1px solid rgba(195,201,176,.3);">
+        <div class="mt-auto pt-3 sidebar-bottom-section" style="border-top: 1px solid rgba(255,255,255,.1);">
             <a href="<?= url('student/courses') ?>" class="sidebar-cta mb-3">
                 🎯 Vào lớp học ngay
             </a>

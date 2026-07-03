@@ -44,21 +44,21 @@
         /* Card */
         .card-custom { background-color:var(--surface-container-lowest); border:1px solid rgba(195,201,176,0.2); border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px; }
 
-        /* Sidebar */
-        .sidebar { width:var(--sidebar-width); background-color:var(--surface-container-low); position:fixed; top:0; left:0; height:100vh; z-index:1040; display:flex; flex-direction:column; border-right:1px solid rgba(195,201,176,0.4); transition:width .3s cubic-bezier(.4,0,.2,1); overflow-x:hidden; }
+        /* Sidebar — dark navy like admin */
+        .sidebar { width:var(--sidebar-width); background:linear-gradient(180deg, #0d1c38 0%, #1A3464 60%, #1e3a6e 100%); position:fixed; top:0; left:0; height:100vh; z-index:1040; display:flex; flex-direction:column; border-right:none; box-shadow:4px 0 20px rgba(13,28,56,0.25); transition:width .3s cubic-bezier(.4,0,.2,1); overflow-x:hidden; }
         .sidebar.sidebar-collapsed { width:var(--sidebar-collapsed-width); padding-left:8px; padding-right:8px; }
         .sidebar.sidebar-collapsed .brand-logo, .sidebar.sidebar-collapsed .nav-label, .sidebar.sidebar-collapsed .nav-category { opacity:0; width:0; overflow:hidden; pointer-events:none; }
         .sidebar.sidebar-collapsed .sidebar-nav-link { justify-content:center; padding:12px; gap:0; border-radius:8px; }
-        .sidebar.sidebar-collapsed .sidebar-nav-link::after { content:attr(data-label); position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%); background:var(--on-surface); color:var(--surface); padding:6px 12px; border-radius:4px; font-size:.8rem; font-weight:600; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .15s; z-index:9999; }
+        .sidebar.sidebar-collapsed .sidebar-nav-link::after { content:attr(data-label); position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%); background:#0d1c38; color:#ffffff; padding:6px 14px; border-radius:6px; font-size:.8rem; font-weight:600; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .15s; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
         .sidebar.sidebar-collapsed .sidebar-nav-link:hover::after { opacity:1; }
 
         /* Nav links */
-        .sidebar-nav-link { display:flex; align-items:center; gap:12px; padding:12px 20px; color:var(--on-surface-variant); font-weight:500; border-radius:50px; text-decoration:none; transition:all .2s; margin-bottom:5px; white-space:nowrap; }
-        .sidebar-nav-link:hover { color:var(--primary); transform:translateX(4px); }
-        .sidebar-nav-link.active { background-color:var(--primary-container)!important; color:var(--primary)!important; font-weight:700; box-shadow:0 4px 15px rgba(245,200,0,0.35); }
+        .sidebar-nav-link { display:flex; align-items:center; gap:12px; padding:12px 20px; color:rgba(255,255,255,0.65); font-weight:500; border-radius:50px; text-decoration:none; transition:all .2s; margin-bottom:5px; white-space:nowrap; }
+        .sidebar-nav-link:hover { color:#ffffff; background:rgba(255,255,255,0.1); transform:translateX(4px); }
+        .sidebar-nav-link.active { background:linear-gradient(135deg, #F5C800, #D4A800)!important; color:#0d1c38!important; font-weight:700; box-shadow:0 4px 15px rgba(245,200,0,0.4); }
         .sidebar-nav-link.active .material-symbols-outlined { font-variation-settings:'FILL' 1; }
         .sidebar-nav-link.active:hover { transform:none; }
-        .nav-category { font-size:.65rem; font-weight:800; color:var(--outline); text-transform:uppercase; letter-spacing:1px; margin:20px 20px 8px 20px; white-space:nowrap; }
+        .nav-category { font-size:.65rem; font-weight:800; color:rgba(255,255,255,0.35); text-transform:uppercase; letter-spacing:1.5px; margin:20px 20px 8px 20px; white-space:nowrap; }
 
         /* Main */
         .main-wrapper { margin-left:var(--sidebar-width); min-height:100vh; display:flex; flex-direction:column; transition:margin-left .3s cubic-bezier(.4,0,.2,1); }
@@ -150,27 +150,27 @@
         [data-theme="dark"] .btn-link.link-secondary { color: var(--on-surface-variant) !important; }
         [data-theme="dark"] .btn-link.link-secondary:hover { color: var(--primary) !important; }
 
-        /* ── Sidebar (teacher uses light bg — switch to dark) ── */
+        /* ── Sidebar (dark navy always — deeper gradient in dark mode) ── */
         [data-theme="dark"] .sidebar {
-            background-color: #0d1622 !important;
-            border-right-color: rgba(123,174,232,0.1) !important;
+            background: linear-gradient(180deg, #060d18 0%, #0d1a30 60%, #0f1e38 100%) !important;
+            box-shadow: 4px 0 24px rgba(0,0,0,0.5);
         }
         [data-theme="dark"] .sidebar-nav-link {
-            color: rgba(180, 205, 240, 0.65);
+            color: rgba(200, 220, 255, 0.6);
         }
         [data-theme="dark"] .sidebar-nav-link:hover {
-            color: #E2EAFF;
-            background: rgba(123, 174, 232, 0.1);
+            color: #ffffff;
+            background: rgba(123, 174, 232, 0.14);
         }
         [data-theme="dark"] .sidebar-nav-link.active {
-            background-color: #F5C800 !important;
+            background: linear-gradient(135deg, #F5C800, #D4A800) !important;
             color: #0d1c38 !important;
-            box-shadow: 0 4px 15px rgba(245,200,0,0.35);
+            box-shadow: 0 4px 18px rgba(245,200,0,0.35);
         }
         [data-theme="dark"] .sidebar-nav-link.active .material-symbols-outlined {
             color: #0d1c38;
         }
-        [data-theme="dark"] .nav-category { color: rgba(164, 184, 216, 0.45); }
+        [data-theme="dark"] .nav-category { color: rgba(164, 184, 216, 0.5); }
 
         /* ── Cards ── */
         [data-theme="dark"] .card-custom {
@@ -525,7 +525,7 @@
         </a>
     </nav>
 
-    <div class="mt-auto border-top pt-3" style="border-color:rgba(195,201,176,0.3)!important;">
+    <div class="mt-auto border-top pt-3" style="border-color:rgba(255,255,255,0.1)!important;">
         <a href="<?= url('auth/logout') ?>" class="sidebar-nav-link text-danger" data-label="Đăng xuất">
             <span class="material-symbols-outlined">logout</span>
             <span class="nav-label">Đăng xuất</span>
