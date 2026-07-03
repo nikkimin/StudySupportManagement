@@ -22,88 +22,99 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
     <p class="mb-0 fw-medium" style="color:var(--on-surface-variant);">Xem và cập nhật thông tin tài khoản của bạn.</p>
 </div>
 
-<div class="row g-4">
+<!-- ===== Card profile ngang (full width) ===== -->
+<div class="card-custom border-0 mb-4">
+    <div class="d-flex flex-column flex-sm-row align-items-center align-items-sm-start gap-4">
 
-    <!-- CỘT TRÁI: Avatar + thông tin nhanh -->
-    <div class="col-12 col-lg-4">
-
-        <!-- Card avatar -->
-        <div class="card-custom border-0 text-center mb-4 p-4">
-            <!-- Avatar -->
+        <!-- Cột trái: Avatar + tên + role -->
+        <div class="text-center flex-shrink-0">
             <div class="position-relative d-inline-block mb-3">
                 <?php if (!empty($user['avatar'])): ?>
                 <img src="<?= url($user['avatar']) ?>" alt="Avatar"
                      class="rounded-circle border border-3"
-                     style="width:100px;height:100px;object-fit:cover;border-color:var(--primary-container)!important;"
+                     style="width:110px;height:110px;object-fit:cover;border-color:var(--primary-container)!important;"
                      id="avatarPreview">
                 <?php else: ?>
                 <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-black mx-auto border border-3"
-                     style="width:100px;height:100px;font-size:2rem;background:<?= $avatarBg ?>;border-color:var(--primary-container)!important;"
+                     style="width:110px;height:110px;font-size:2.2rem;background:<?= $avatarBg ?>;border-color:var(--primary-container)!important;"
                      id="avatarInitials">
                     <?= $initials ?>
                 </div>
                 <img src="" alt="Avatar"
                      class="rounded-circle border border-3 d-none"
-                     style="width:100px;height:100px;object-fit:cover;border-color:var(--primary-container)!important;"
+                     style="width:110px;height:110px;object-fit:cover;border-color:var(--primary-container)!important;"
                      id="avatarPreview">
                 <?php endif; ?>
                 <!-- Upload trigger -->
                 <label for="avatarInput"
                        class="position-absolute bottom-0 end-0 rounded-circle d-flex align-items-center justify-content-center"
-                       style="width:30px;height:30px;background:var(--primary);color:white;cursor:pointer;border:2px solid white;box-shadow:0 2px 8px rgba(72,104,0,0.3);"
+                       style="width:32px;height:32px;background:var(--primary);color:white;cursor:pointer;border:2px solid white;box-shadow:0 2px 8px rgba(72,104,0,0.3);"
                        title="Đổi ảnh đại diện">
                     <span class="material-symbols-outlined" style="font-size:0.9rem;">photo_camera</span>
                 </label>
             </div>
-
-            <h4 class="fw-black mb-1" style="font-size:1.1rem;"><?= e($name) ?></h4>
-            <span class="badge rounded-pill fw-bold mb-3"
+            <h4 class="fw-black mb-1" style="font-size:1.15rem;white-space:nowrap;"><?= e($name) ?></h4>
+            <span class="badge rounded-pill fw-bold"
                   style="background:var(--primary-container);color:var(--on-primary-container);font-size:0.75rem;padding:5px 14px;">
                 <?= $roleLabel[$user['role'] ?? 'student'] ?? 'Người dùng' ?>
             </span>
+        </div>
 
-            <!-- Quick info -->
-            <div class="text-start border-top pt-3 mt-1" style="border-color:var(--outline-variant)!important;">
+        <!-- Divider dọc (chỉ hiện trên sm+) -->
+        <div class="d-none d-sm-block flex-shrink-0"
+             style="width:1px;background:var(--outline-variant);align-self:stretch;margin:0 4px;"></div>
+
+        <!-- Cột phải: thông tin nhanh dạng lưới -->
+        <div class="flex-grow-1 w-100">
+            <div class="row g-3">
                 <?php
                 $infos = [
-                    ['alternate_email', 'Email',        e($user['email'] ?? '—')],
-                    ['call',            'Điện thoại',   e($user['phone'] ?? 'Chưa cập nhật')],
-                    ['calendar_today',  'Ngày tham gia',$joinDate],
+                    ['alternate_email', 'Email',         e($user['email'] ?? '—')],
+                    ['call',            'Điện thoại',    e($user['phone'] ?? 'Chưa cập nhật')],
+                    ['calendar_today',  'Ngày tham gia', $joinDate],
                     ['schedule',        'Đăng nhập cuối',$lastLogin],
                 ];
                 foreach ($infos as [$icon, $label, $val]):
                 ?>
-                <div class="d-flex align-items-start gap-3 mb-3">
-                    <span class="material-symbols-outlined mt-1 flex-shrink-0"
-                          style="font-size:1rem;color:var(--primary);"><?= $icon ?></span>
-                    <div>
-                        <div class="fw-bold text-uppercase"
-                             style="font-size:0.65rem;letter-spacing:0.08em;color:var(--outline);"><?= $label ?></div>
-                        <div class="fw-medium" style="font-size:0.875rem;word-break:break-all;"><?= $val ?></div>
+                <div class="col-12 col-md-6">
+                    <div class="d-flex align-items-start gap-3 p-3 rounded-3"
+                         style="background:var(--surface-container-low);">
+                        <span class="material-symbols-outlined flex-shrink-0"
+                              style="font-size:1.1rem;color:var(--primary);margin-top:2px;"><?= $icon ?></span>
+                        <div>
+                            <div class="fw-bold text-uppercase"
+                                 style="font-size:0.63rem;letter-spacing:0.09em;color:var(--outline);margin-bottom:2px;"><?= $label ?></div>
+                            <div class="fw-semibold" style="font-size:0.875rem;word-break:break-all;"><?= $val ?></div>
+                        </div>
                     </div>
                 </div>
                 <?php endforeach; ?>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- CỘT PHẢI: Form edit + đổi mật khẩu -->
-    <div class="col-12 col-lg-8">
+<!-- ===== Accordion: Thông tin cơ bản ===== -->
+<div class="card-custom border-0 mb-4 profile-accordion" id="accInfo">
+    <!-- Header (nút toggle) -->
+    <button type="button" class="acc-toggle w-100 d-flex align-items-center gap-3"
+            onclick="toggleAccordion('accInfo')"
+            style="background:none;border:none;padding:0;cursor:pointer;text-align:left;">
+        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+             style="width:40px;height:40px;background:var(--primary-container);color:var(--on-primary-container);">
+            <span class="material-symbols-outlined" style="font-size:1.1rem;">manage_accounts</span>
+        </div>
+        <div class="flex-grow-1">
+            <h5 class="fw-black mb-0" style="font-size:1rem;">Thông tin cơ bản</h5>
+            <p class="mb-0 fw-medium" style="font-size:0.78rem;color:var(--outline);">Cập nhật họ tên, số điện thoại và ảnh đại diện.</p>
+        </div>
+        <span class="material-symbols-outlined acc-chevron ms-auto flex-shrink-0"
+              style="font-size:1.3rem;color:var(--outline);transition:transform 0.3s ease;">expand_more</span>
+    </button>
 
-        <!-- Form cập nhật thông tin -->
-        <div class="card-custom border-0 mb-4">
-            <div class="d-flex align-items-center gap-3 mb-4 pb-3"
-                 style="border-bottom:1px solid var(--surface-container-high);">
-                <div class="rounded-circle d-flex align-items-center justify-content-center"
-                     style="width:40px;height:40px;background:var(--primary-container);color:var(--on-primary-container);">
-                    <span class="material-symbols-outlined" style="font-size:1.1rem;">manage_accounts</span>
-                </div>
-                <div>
-                    <h5 class="fw-black mb-0" style="font-size:1rem;">Thông tin cơ bản</h5>
-                    <p class="mb-0 fw-medium" style="font-size:0.78rem;color:var(--outline);">Cập nhật họ tên, số điện thoại và ảnh đại diện.</p>
-                </div>
-            </div>
-
+    <!-- Body (ẩn/hiện) -->
+    <div class="acc-body" style="overflow:hidden;max-height:0;transition:max-height 0.4s ease,opacity 0.3s ease;opacity:0;">
+        <div style="border-top:1px solid var(--surface-container-high);margin-top:1rem;padding-top:1.25rem;">
             <form action="<?= url('profile/update') ?>" method="POST"
                   enctype="multipart/form-data" id="profileForm" novalidate>
                 <!-- File input ẩn -->
@@ -203,24 +214,33 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                 </div>
             </form>
         </div>
+    </div>
+</div>
 
-        <!-- Form đổi mật khẩu -->
-        <div class="card-custom border-0">
-            <div class="d-flex align-items-center gap-3 mb-4 pb-3"
-                 style="border-bottom:1px solid var(--surface-container-high);">
-                <div class="rounded-circle d-flex align-items-center justify-content-center"
-                     style="width:40px;height:40px;background:var(--error-container);color:#93000a;">
-                    <span class="material-symbols-outlined" style="font-size:1.1rem;">lock</span>
-                </div>
-                <div>
-                    <h5 class="fw-black mb-0" style="font-size:1rem;">Đổi mật khẩu</h5>
-                    <p class="mb-0 fw-medium" style="font-size:0.78rem;color:var(--outline);">Mật khẩu phải có ít nhất 6 ký tự.</p>
-                </div>
-            </div>
+<!-- ===== Accordion: Đổi mật khẩu ===== -->
+<div class="card-custom border-0 profile-accordion" id="accPassword">
+    <!-- Header (nút toggle) -->
+    <button type="button" class="acc-toggle w-100 d-flex align-items-center gap-3"
+            onclick="toggleAccordion('accPassword')"
+            style="background:none;border:none;padding:0;cursor:pointer;text-align:left;">
+        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+             style="width:40px;height:40px;background:var(--error-container);color:#93000a;">
+            <span class="material-symbols-outlined" style="font-size:1.1rem;">lock</span>
+        </div>
+        <div class="flex-grow-1">
+            <h5 class="fw-black mb-0" style="font-size:1rem;">Đổi mật khẩu</h5>
+            <p class="mb-0 fw-medium" style="font-size:0.78rem;color:var(--outline);">Mật khẩu phải có ít nhất 6 ký tự.</p>
+        </div>
+        <span class="material-symbols-outlined acc-chevron ms-auto flex-shrink-0"
+              style="font-size:1.3rem;color:var(--outline);transition:transform 0.3s ease;">expand_more</span>
+    </button>
 
+    <!-- Body (ẩn/hiện) -->
+    <div class="acc-body" style="overflow:hidden;max-height:0;transition:max-height 0.4s ease,opacity 0.3s ease;opacity:0;">
+        <div style="border-top:1px solid var(--surface-container-high);margin-top:1rem;padding-top:1.25rem;">
             <form action="<?= url('profile/password') ?>" method="POST" id="pwForm" novalidate>
                 <div class="row g-3">
-                    <div class="col-12">
+                    <div class="col-12 col-md-6 offset-md-3">
                         <label class="fw-bold mb-2 d-block" style="font-size:0.82rem;">
                             Mật khẩu hiện tại <span class="text-danger">*</span>
                         </label>
@@ -293,6 +313,49 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
 </div>
 
 <script>
+// ===== Accordion toggle =====
+function toggleAccordion(id) {
+    const card    = document.getElementById(id);
+    const body    = card.querySelector('.acc-body');
+    const chevron = card.querySelector('.acc-chevron');
+    const isOpen  = card.classList.contains('acc-open');
+
+    if (isOpen) {
+        // Đóng
+        body.style.maxHeight = '0';
+        body.style.opacity   = '0';
+        body.style.paddingTop = '0';
+        chevron.style.transform = 'rotate(0deg)';
+        card.classList.remove('acc-open');
+    } else {
+        // Mở
+        body.style.maxHeight  = body.scrollHeight + 200 + 'px';
+        body.style.opacity    = '1';
+        body.style.paddingTop = '0';
+        chevron.style.transform = 'rotate(180deg)';
+        card.classList.add('acc-open');
+    }
+}
+
+// Auto-expand nếu có lỗi validation
+document.addEventListener('DOMContentLoaded', function () {
+    const hasInfoError = <?= (isset($errors['full_name']) || isset($errors['phone']) || isset($errors['avatar'])) ? 'true' : 'false' ?>;
+    const hasPwError   = <?= (isset($errors['current_password']) || isset($errors['new_password']) || isset($errors['confirm_password'])) ? 'true' : 'false' ?>;
+
+    if (hasInfoError) toggleAccordion('accInfo');
+    if (hasPwError)   toggleAccordion('accPassword');
+
+    // Hover effect cho nút toggle
+    document.querySelectorAll('.acc-toggle').forEach(function(btn) {
+        btn.addEventListener('mouseenter', function() {
+            this.style.opacity = '0.8';
+        });
+        btn.addEventListener('mouseleave', function() {
+            this.style.opacity = '1';
+        });
+    });
+});
+
 // Toggle hiện/ẩn mật khẩu
 function togglePw(inputId, iconId) {
     const inp  = document.getElementById(inputId);
@@ -365,4 +428,4 @@ document.getElementById('pwForm')?.addEventListener('submit', function(e) {
         cfmPw.focus();
     }
 });
-</script>
+</script>
