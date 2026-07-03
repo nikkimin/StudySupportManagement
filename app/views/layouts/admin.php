@@ -16,26 +16,43 @@
     
     <style>
         :root {
+            /* ── Primary: Navy Blue ── */
             --primary: #1A3464;
-            --primary-container: #F5C800;
+            --primary-light: #2A4A7F;
+            --primary-dark: #0d1c38;
+            --primary-container: #D6E3FF;
             --on-primary: #ffffff;
             --on-primary-container: #0d1c38;
-            --secondary: #F5C800;
+
+            /* ── Accent: Gold ── */
+            --secondary: #D4A800;
+            --secondary-bright: #F5C800;
             --secondary-container: #FFF4B3;
+            --on-secondary: #3a2e00;
             --on-secondary-container: #1A3464;
-            --tertiary: #D4A800;
-            --tertiary-container: #FFF4B3;
-            --surface: #FFFEF5;
+
+            /* ── Tertiary ── */
+            --tertiary: #1565C0;
+            --tertiary-container: #E3EDFF;
+
+            /* ── Surface ── */
+            --surface: #F8FAFF;
             --on-surface: #0d1c38;
-            --surface-variant: #EEF0F5;
+            --surface-variant: #EEF1FA;
             --on-surface-variant: #2A4070;
             --surface-container-lowest: #ffffff;
-            --surface-container-low: #F5F7FF;
-            --surface-container-high: #E8EBF5;
+            --surface-container-low: #F0F3FC;
+            --surface-container: #E8ECFA;
+            --surface-container-high: #DDE3F5;
+
+            /* ── Outline ── */
             --outline: #6B7A99;
-            --outline-variant: #C5CCE0;
+            --outline-variant: #B8C4DC;
+
+            /* ── Error ── */
             --error: #ba1a1a;
-            
+
+            /* ── Layout ── */
             --sidebar-width: 280px;
             --sidebar-collapsed-width: 72px;
         }
@@ -62,7 +79,7 @@
         /* ═══ Sidebar ═══ */
         .sidebar {
             width: var(--sidebar-width);
-            background-color: var(--surface-container-low);
+            background: linear-gradient(180deg, #0d1c38 0%, #1A3464 60%, #1e3a6e 100%);
             position: fixed;
             top: 0;
             left: 0;
@@ -70,7 +87,8 @@
             z-index: 1040;
             display: flex;
             flex-direction: column;
-            border-right: 1px solid rgba(195, 201, 176, 0.4);
+            border-right: none;
+            box-shadow: 4px 0 20px rgba(13, 28, 56, 0.25);
             transition: width .3s cubic-bezier(.4,0,.2,1);
             overflow-x: hidden;
         }
@@ -80,23 +98,24 @@
             align-items: center;
             gap: 12px;
             padding: 12px 20px;
-            color: var(--on-surface-variant);
+            color: rgba(255, 255, 255, 0.65);
             font-weight: 500;
             border-radius: 50px;
             text-decoration: none;
             transition: all 0.2s;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
             white-space: nowrap;
         }
         .sidebar-nav-link:hover {
-            color: var(--primary);
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
             transform: translateX(4px);
         }
         .sidebar-nav-link.active {
-            background-color: var(--primary-container) !important;
-            color: var(--primary) !important;
+            background: linear-gradient(135deg, #F5C800, #D4A800) !important;
+            color: #0d1c38 !important;
             font-weight: 700;
-            box-shadow: 0 4px 15px rgba(245,200,0,0.35);
+            box-shadow: 0 4px 15px rgba(245, 200, 0, 0.4);
         }
         .sidebar-nav-link.active:hover { transform: none; }
         .sidebar-nav-link.active .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
@@ -104,9 +123,9 @@
         .nav-category {
             font-size: 0.65rem;
             font-weight: 800;
-            color: var(--outline);
+            color: rgba(255, 255, 255, 0.35);
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 1.5px;
             margin: 20px 20px 8px 20px;
             white-space: nowrap;
         }
@@ -139,10 +158,10 @@
             left: calc(100% + 12px);
             top: 50%;
             transform: translateY(-50%);
-            background: var(--on-surface);
-            color: var(--surface);
-            padding: 6px 12px;
-            border-radius: 4px;
+            background: #0d1c38;
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 6px;
             font-size: .8rem;
             font-weight: 600;
             white-space: nowrap;
@@ -150,6 +169,7 @@
             pointer-events: none;
             transition: opacity .15s;
             z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
         }
         .sidebar.sidebar-collapsed .sidebar-nav-link:hover::after {
             opacity: 1;
@@ -173,9 +193,9 @@
         /* ═══ Topbar ═══ */
         .topbar {
             height: 70px;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(195, 201, 176, 0.3);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(26, 52, 100, 0.1);
             position: sticky;
             top: 0;
             z-index: 1030;
@@ -183,6 +203,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 0 30px;
+            box-shadow: 0 2px 12px rgba(26, 52, 100, 0.06);
         }
         
         .search-box {
@@ -195,8 +216,8 @@
         }
         .search-box:focus {
             outline: none;
-            border-color: rgba(72, 104, 0, 0.3);
-            box-shadow: 0 0 0 3px rgba(155, 211, 44, 0.15);
+            border-color: rgba(26, 52, 100, 0.35);
+            box-shadow: 0 0 0 3px rgba(26, 52, 100, 0.12);
         }
         .search-icon {
             position: absolute;
@@ -223,10 +244,14 @@
         /* Reusable Card */
         .card-custom {
             background-color: var(--surface-container-lowest);
-            border: 1px solid rgba(195, 201, 176, 0.2);
-            border-radius: 10px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            border: 1px solid rgba(26, 52, 100, 0.08);
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(26, 52, 100, 0.06), 0 1px 3px rgba(0,0,0,0.04);
             padding: 24px;
+            transition: box-shadow 0.2s ease;
+        }
+        .card-custom:hover {
+            box-shadow: 0 6px 24px rgba(26, 52, 100, 0.1), 0 2px 6px rgba(0,0,0,0.06);
         }
 
         /* ═══ Mobile ═══ */
@@ -264,8 +289,7 @@
             --on-secondary-container: #1A3464;
             --tertiary-fixed: #F5C800;
             --on-tertiary-fixed: #0d1c38;
-            --surface-container: #EEF0FA;
-            --primary-fixed: #F5C800;
+            --primary-fixed: #D6E3FF;
             --on-primary-fixed: #0d1c38;
             --secondary-fixed: #FFF4B3;
             --on-secondary-fixed: #1A3464;
@@ -298,7 +322,7 @@
         }
         .form-control-custom:focus {
             border-color: var(--primary) !important;
-            box-shadow: 0 0 0 3px rgba(72,104,0,0.1) !important;
+            box-shadow: 0 0 0 3px rgba(26, 52, 100, 0.12) !important;
             background: white !important;
         }
         .form-control-custom.is-invalid { border-color: var(--error) !important; }
@@ -363,8 +387,8 @@
         </nav>
         
         <!-- Bottom Action -->
-        <div class="mt-auto border-top pt-3 sidebar-bottom" style="border-color: rgba(195, 201, 176, 0.3) !important;">
-            <a href="<?= url('auth/logout') ?>" class="sidebar-nav-link text-danger" data-label="Đăng xuất">
+        <div class="mt-auto border-top pt-3 sidebar-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+            <a href="<?= url('auth/logout') ?>" class="sidebar-nav-link" style="color:rgba(255,150,150,0.85);" data-label="Đăng xuất">
                 <span class="material-symbols-outlined">logout</span>
                 <span class="nav-label">Đăng xuất</span>
             </a>
@@ -407,7 +431,7 @@
             <?= $content ?>
         </main>
         
-        <footer class="py-4 text-center border-top" style="border-color: rgba(195, 201, 176, 0.3) !important; background: var(--surface-container-lowest);">
+        <footer class="py-4 text-center border-top" style="border-color: rgba(26, 52, 100, 0.1) !important; background: var(--surface-container-lowest);">
             <p class="text-outline mb-0" style="font-size: 0.85rem;">Design and Develop by <span class="fw-bold" style="color:var(--primary);">Team3</span> - Version 0.1</p>
         </footer>
     </div>

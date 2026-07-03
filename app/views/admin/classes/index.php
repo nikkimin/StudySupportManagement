@@ -15,7 +15,7 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
         <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Quản lý Lớp học</h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;">Quản lý lộ trình học tập và tổ chức lớp học chuyên sâu.</p>
     </div>
-    <a href="<?= url('admin/classes/create') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2" style="background-color: var(--primary); box-shadow: 0 4px 15px rgba(72,104,0,0.2);">
+    <a href="<?= url('admin/classes/create') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2" style="background: linear-gradient(135deg, #1A3464, #1565C0); box-shadow: 0 4px 15px rgba(26,52,100,0.3);">
         <span class="material-symbols-outlined fs-5">add_circle</span> Thêm lớp học
     </a>
 </div>
@@ -34,7 +34,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 <div class="col-6 col-xl-3">
     <div class="card-custom h-100 d-flex flex-column justify-content-between border-0"
          style="transition:transform .2s,box-shadow .2s;"
-         onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(72,104,0,0.12)'"
+         onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(26,52,100,0.12)'"
          onmouseout="this.style.transform='';this.style.boxShadow=''">
         <div class="d-flex justify-content-between align-items-start mb-3">
             <div class="rounded-circle d-flex align-items-center justify-content-center"
@@ -179,7 +179,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 <div class="card-custom p-0 overflow-hidden border-0 mb-5">
     <div class="table-responsive">
         <table class="table mb-0 align-middle" style="border-collapse:collapse;">
-            <thead style="background:rgba(237,240,222,0.5);">
+            <thead style="background: linear-gradient(135deg, #F0F3FC, #E8ECFA);">
                 <tr>
                     <?php foreach (['ID','Lớp học & Khóa học','Giáo viên','Phòng / Lịch học','Sĩ số','Trạng thái',''] as $i => $th): ?>
                     <th class="py-4 fw-black text-uppercase <?= $i===5?'text-center':($i===6?'text-end':'') ?>"
@@ -208,11 +208,11 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     $tName  = $c['teacher_name'] ?? '';
                     $tWords = explode(' ', trim($tName));
                     $tInit  = $tName ? (count($tWords)>=2 ? mb_strtoupper(mb_substr($tWords[0],0,1).mb_substr(end($tWords),0,1)) : mb_strtoupper(mb_substr($tName,0,2))) : '?';
-                    $tColors= ['#486800','#3c6934','#715c00','#1565C0','#9C27B0'];
+                    $tColors= ['#1A3464','#1565C0','#D4A800','#7B1FA2','#0277BD'];
                     $tBg    = $tName ? $tColors[crc32($tName)%count($tColors)] : '#aaa';
                 ?>
                 <tr style="border-bottom:1px solid var(--surface-container-high);transition:background .15s;"
-                    onmouseover="this.style.background='rgba(242,245,227,0.4)'"
+                    onmouseover="this.style.background='rgba(240,243,252,0.5)'"
                     onmouseout="this.style.background=''">
 
                     <td class="py-4 fw-bold" style="padding-left:1.5rem;color:var(--outline);font-size:0.82rem;">
@@ -401,18 +401,18 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 <div class="row g-4">
     <div class="col-12 col-md-8">
         <div class="rounded-4 overflow-hidden position-relative p-5"
-             style="background:linear-gradient(135deg,var(--secondary),var(--primary));min-height:210px;">
+             style="background: linear-gradient(135deg, #0d1c38 0%, #1A3464 55%, #1e3a6e 100%); min-height:210px;">
             <div class="position-absolute rounded-circle"
-                 style="width:280px;height:280px;background:rgba(155,211,44,0.15);filter:blur(40px);top:-80px;right:-40px;"></div>
+                 style="width:280px;height:280px;background:rgba(245,200,0,0.08);filter:blur(50px);top:-80px;right:-40px;"></div>
             <div class="position-absolute rounded-circle"
-                 style="width:200px;height:200px;background:rgba(186,237,171,0.15);filter:blur(40px);bottom:-60px;left:-30px;"></div>
+                 style="width:200px;height:200px;background:rgba(255,255,255,0.04);filter:blur(40px);bottom:-60px;left:-30px;"></div>
             <div class="position-relative" style="z-index:1;">
                 <span class="badge rounded-pill fw-bold mb-3 d-inline-block"
                       style="background:rgba(255,255,255,0.2);color:white;font-size:0.65rem;padding:5px 12px;letter-spacing:0.1em;">
                     THỐNG KÊ ĐÀO TẠO
                 </span>
                 <h3 class="fw-black text-white mb-2" style="font-size:1.5rem;max-width:440px;line-height:1.3;">
-                    Tổng cộng <span style="color:var(--primary-container);"><?= $stats['total']??0 ?> lớp học</span>
+                    Tổng cộng <span style="color:#F5C800;"><?= $stats['total']??0 ?> lớp học</span>
                     đang được vận hành tại trung tâm.
                 </h3>
                 <p class="fw-medium mb-4" style="color:rgba(255,255,255,0.75);font-size:0.875rem;">
@@ -422,7 +422,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                 </p>
                 <a href="<?= url('admin/reports') ?>"
                    class="btn rounded-pill fw-bold px-4 py-2 d-inline-flex align-items-center gap-2"
-                   style="background:white;color:var(--secondary);border:none;font-size:0.875rem;">
+                   style="background: linear-gradient(135deg,#F5C800,#D4A800); color:#0d1c38; border:none; font-size:0.875rem; box-shadow: 0 4px 12px rgba(245,200,0,0.3);">
                     Xem báo cáo chi tiết
                     <span class="material-symbols-outlined" style="font-size:1rem;">arrow_forward</span>
                 </a>
@@ -433,7 +433,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
         <div class="card-custom h-100 border-0">
             <div class="d-flex align-items-center gap-3 mb-4">
                 <div class="rounded-circle d-flex align-items-center justify-content-center"
-                     style="width:42px;height:42px;background:white;color:var(--primary);box-shadow:0 2px 8px rgba(72,104,0,0.15);">
+                     style="width:42px;height:42px;background: linear-gradient(135deg,#F5C800,#D4A800);color:#0d1c38;box-shadow:0 2px 8px rgba(245,200,0,0.3);">
                     <span class="material-symbols-outlined">bolt</span>
                 </div>
                 <h4 class="fw-black mb-0" style="font-size:1rem;">Thao tác nhanh</h4>

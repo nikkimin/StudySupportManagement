@@ -1,4 +1,4 @@
-# Anh Ngữ Phương Liên - Hệ thống Quản lý và Hỗ trợ giảng dạy trực tuyến
+# Ielts Mentor - Hệ thống Quản lý và Hỗ trợ giảng dạy trực tuyến
 
 Đây là Đồ án tốt nghiệp / Bài tập lớn phát triển hệ thống web quản lý Trung tâm Anh ngữ. Mặc dù cấu trúc lấy cảm hứng từ cấu trúc phân nhánh của Laravel, hệ thống này được xây dựng hoàn toàn bằng **PHP thuần (Vanilla PHP) theo kiến trúc MVC tự viết**, kết hợp cùng PDO (cho Database) và Bootstrap 5 (giao diện).
 
