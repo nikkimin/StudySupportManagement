@@ -46,21 +46,21 @@
                 </div>
                 <h5>GIỚI THIỆU</h5>
                 <p style="max-width: 300px; margin-bottom: 0;">
-                    Trung tâm Anh ngữ Phương Liên – Đồng hành cùng bạn trên hành trình chinh phục tri thức và vươn ra thế giới
+                    Ielts Mentor – Có MENTOR sợ gì IELTS
                 </p>
             </div>
             
             <div class="col-md-3" style="margin-top: calc(1.5rem + 85px);">
                 <h5>ĐỊA CHỈ</h5>
-                <p style="margin-bottom: 0;">15/285 Lán Bè, Lê Chân, Hải Phòng, Việt Nam</p>
+                <p style="margin-bottom: 0;">139 Lê Duẩn, Bắc Sơn, Kiến An, Hải Phòng, Hai Phong, Vietnam, 180000</p>
             </div>
             
             <div class="col-md-3" style="margin-top: calc(1.5rem + 85px);">
                 <h5>THÔNG TIN LIÊN HỆ</h5>
                 <div class="d-flex flex-column gap-2">
-                    <div>Hotline: <a href="tel:0934247374">0934247374</a></div>
-                    <div>Email: <a href="mailto:lotusedu0301@gmail.com">lotusedu0301@gmail.com</a></div>
-                    <div>Website: <a href="https://anhnguphuonglien.edu.vn" target="_blank">https://anhnguphuonglien.edu.vn</a></div>
+                    <div>Hotline: <a href="tel:0389510065">0389510065</a></div>
+                    <div>Email: <a href="ieltsmentor40pv@gmail.com">ieltsmentor40pv@gmail.com</a></div>
+                    <div>Website: <a href="ieltsmentor.edu.vn" target="_blank">ieltsmentor.edu.vn</a></div>
                 </div>
             </div>
             
@@ -76,9 +76,9 @@
                     
                     <div class="col-6 d-flex justify-content-end">
                         <div class="social-icons d-flex flex-column gap-3" style="padding-top: 4px;">
-                            <a href="https://mail.google.com" title="Gmail"><i class="fa-solid fa-envelope"></i></a>
-                            <a href="https://www.facebook.com/anhnguphuonglien" target="_blank" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
-                            <a href="https://anhnguphuonglien.edu.vn" target="_blank" title="Google"><i class="fa-brands fa-google"></i></a>
+                            <a href="ieltsmentor40pv@gmail.com" title="Gmail"><i class="fa-solid fa-envelope"></i></a>
+                            <a href="https://www.facebook.com/IeltsMentorDA" target="_blank" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
+                            <a href="https://ieltsmentor.edu.vn/?fbclid=IwY2xjawS0pgZleHRuA2FlbQIxMABicmlkETFEN1ZtSWxSYVdqeTl5TXlEc3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHn930h4ah3Ou4L-wFU28zQltTKZ_yBo0RwivuTWiBlqQGRbqb38F7Nyirl4B_aem_BbeThsDJfxVxlpX-kozsVg" target="_blank" title="Google"><i class="fa-brands fa-google"></i></a>
                         </div>
                     </div>
                 </div>
