@@ -306,6 +306,98 @@
         /* ── List group ── */
         [data-theme="dark"] .list-group-item { background: var(--surface-container-low); border-color: var(--outline-variant); color: var(--on-surface); }
 
+        /* ── Bootstrap Table — force full dark ── */
+        [data-theme="dark"] .table-light,
+        [data-theme="dark"] thead.table-light,
+        [data-theme="dark"] thead.table-light tr,
+        [data-theme="dark"] thead.table-light th {
+            background-color: var(--surface-container) !important;
+            color: var(--on-surface-variant) !important;
+            border-color: var(--outline-variant) !important;
+        }
+        [data-theme="dark"] .table-hover > tbody > tr:hover > * {
+            background-color: var(--surface-container-high) !important;
+            color: var(--on-surface) !important;
+        }
+        [data-theme="dark"] tbody tr {
+            background-color: var(--surface-container-low) !important;
+            color: var(--on-surface) !important;
+        }
+        [data-theme="dark"] tbody tr td,
+        [data-theme="dark"] tbody tr th {
+            color: var(--on-surface) !important;
+            border-color: var(--outline-variant) !important;
+        }
+        [data-theme="dark"] .table * { color: var(--on-surface); }
+        [data-theme="dark"] .table a:not(.btn) { color: var(--primary); }
+        [data-theme="dark"] .table .text-muted { color: var(--outline) !important; }
+
+        /* ── Bootstrap Card — force full dark ── */
+        [data-theme="dark"] .card {
+            background-color: var(--surface-container-low) !important;
+            border-color: var(--outline-variant) !important;
+            color: var(--on-surface) !important;
+        }
+        [data-theme="dark"] .card-header {
+            background-color: var(--surface-container) !important;
+            border-bottom-color: var(--outline-variant) !important;
+            color: var(--on-surface) !important;
+        }
+        [data-theme="dark"] .card-footer {
+            background-color: var(--surface-container) !important;
+            border-top-color: var(--outline-variant) !important;
+        }
+        [data-theme="dark"] .card-body, [data-theme="dark"] .card-title { color: var(--on-surface); }
+        [data-theme="dark"] .card .text-muted { color: var(--outline) !important; }
+
+        /* ── Muted text boost ── */
+        [data-theme="dark"] .text-muted { color: var(--outline) !important; }
+        [data-theme="dark"] small, [data-theme="dark"] .small { color: var(--on-surface-variant); }
+        [data-theme="dark"] [style*="color:rgba(115"],
+        [data-theme="dark"] [style*="color: rgba(115"] { color: var(--outline) !important; }
+        [data-theme="dark"] [style*="color:rgba(195"],
+        [data-theme="dark"] [style*="color: rgba(195"] { color: var(--outline) !important; }
+
+        /* ── Calendar cells ── */
+        [data-theme="dark"] .cal-cell {
+            background-color: var(--surface-container) !important;
+        }
+        [data-theme="dark"] .cal-cell:hover {
+            background-color: var(--surface-container-high) !important;
+        }
+        [data-theme="dark"] .cal-cell.today {
+            background-color: rgba(123,174,232,0.12) !important;
+            border-color: rgba(123,174,232,0.35) !important;
+        }
+        [data-theme="dark"] .cal-cell.today .cal-day-num { color: var(--primary) !important; }
+        [data-theme="dark"] .cal-cell.faded { background-color: transparent !important; }
+        [data-theme="dark"] .cal-cell.faded .cal-day-num { color: var(--outline-variant) !important; }
+        [data-theme="dark"] .cal-day-num { color: var(--on-surface-variant) !important; }
+        [data-theme="dark"] .cal-header { color: var(--outline) !important; }
+        [data-theme="dark"] table.table td.border-0 { border-color: transparent !important; }
+
+        /* ── Schedule / Event cards ── */
+        [data-theme="dark"] .schedule-event-card {
+            background: var(--surface-container-low) !important;
+            border-color: var(--outline-variant) !important;
+        }
+        [data-theme="dark"] .schedule-event-card p { color: var(--on-surface) !important; }
+        [data-theme="dark"] .detail-card {
+            background: var(--surface-container-low) !important;
+            border-top-color: var(--primary) !important;
+        }
+        [data-theme="dark"] .detail-card p,
+        [data-theme="dark"] .detail-card h4 { color: var(--on-surface); }
+
+        /* ── Hardcoded light backgrounds in inline styles ── */
+        [data-theme="dark"] [style*="rgba(242,245,227"] {
+            background: var(--surface-container) !important;
+            border-color: var(--outline-variant) !important;
+        }
+        [data-theme="dark"] [style*="rgba(195,201,176"] {
+            border-color: var(--outline-variant) !important;
+        }
+
         /* Theme Toggle Button */
         .theme-toggle-btn {
             width: 38px;
