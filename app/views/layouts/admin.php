@@ -696,6 +696,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             width: var(--sidebar-collapsed-width);
             padding-left: 8px;
             padding-right: 8px;
+            overflow: visible !important;
+        }
+        .sidebar.sidebar-collapsed nav {
+            overflow: visible !important;
         }
         .sidebar.sidebar-collapsed .brand-logo,
         .sidebar.sidebar-collapsed .nav-label,

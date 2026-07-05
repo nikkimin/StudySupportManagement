@@ -305,6 +305,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             width: 72px;
             padding-left: 8px;
             padding-right: 8px;
+            overflow: visible !important;
+        }
+        .student-sidebar.sidebar-collapsed nav {
+            overflow: visible !important;
         }
         /* Ẩn toàn bộ text label khi collapsed */
         .student-sidebar.sidebar-collapsed .nav-label,

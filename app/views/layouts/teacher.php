@@ -51,9 +51,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
         /* Sidebar — dark navy like admin */
         .sidebar { width:var(--sidebar-width); background:linear-gradient(180deg, #0d1c38 0%, #1A3464 60%, #1e3a6e 100%); position:fixed; top:0; left:0; height:100vh; z-index:1040; display:flex; flex-direction:column; border-right:none; box-shadow:4px 0 20px rgba(13,28,56,0.25); transition:width .3s cubic-bezier(.4,0,.2,1); overflow-x:hidden; }
-        .sidebar.sidebar-collapsed { width:var(--sidebar-collapsed-width); padding-left:8px; padding-right:8px; }
+        .sidebar.sidebar-collapsed { width:var(--sidebar-collapsed-width); padding-left:8px; padding-right:8px; overflow:visible!important; }
+        .sidebar.sidebar-collapsed nav { overflow:visible!important; }
         .sidebar.sidebar-collapsed .brand-logo, .sidebar.sidebar-collapsed .nav-label, .sidebar.sidebar-collapsed .nav-category { opacity:0; width:0; overflow:hidden; pointer-events:none; }
-        .sidebar.sidebar-collapsed .sidebar-nav-link { justify-content:center; padding:12px; gap:0; border-radius:8px; }
+        .sidebar.sidebar-collapsed .sidebar-nav-link { justify-content:center; padding:12px; gap:0; border-radius:8px; position:relative; }
         .sidebar.sidebar-collapsed .sidebar-nav-link::after { content:attr(data-label); position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%); background:#0d1c38; color:#ffffff; padding:6px 14px; border-radius:6px; font-size:.8rem; font-weight:600; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .15s; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
         .sidebar.sidebar-collapsed .sidebar-nav-link:hover::after { opacity:1; }
 
