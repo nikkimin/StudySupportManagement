@@ -138,7 +138,7 @@ if (!empty($lesson['video_url'])) {
                 <a href="<?= url($mat['file_path']) ?>" target="_blank" rel="noopener"
                    class="d-flex align-items-center gap-3 p-3 rounded-3 text-decoration-none"
                    style="background:var(--surface-container-low);border:1px solid var(--outline-variant);transition:all .15s;"
-                   onmouseover="this.style.borderColor='var(--primary)';this.style.background='rgba(72,104,0,.04)'"
+                   onmouseover="this.style.borderColor='var(--primary)';this.style.background='rgba(26,52,100,.04)'"
                    onmouseout="this.style.borderColor='var(--outline-variant)';this.style.background='var(--surface-container-low)'">
                     <span class="material-symbols-outlined flex-shrink-0" style="color:<?= $iconColor ?>;font-size:1.5rem;"><?= $icon ?></span>
                     <div class="flex-grow-1 overflow-hidden">

@@ -28,7 +28,7 @@ $gpa = $gpa ?? '—';
     </div>
     <a href="<?= url('student/courses') ?>"
        class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2"
-       style="background-color:var(--primary);box-shadow:0 4px 15px rgba(72,104,0,0.2);">
+       style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);">
         <span class="material-symbols-outlined fs-5">play_circle</span>Vào học ngay
     </a>
 </div>
@@ -113,7 +113,7 @@ $gpa = $gpa ?? '—';
                 <?php foreach ($enrolledClasses as $cls): ?>
                 <div class="d-flex align-items-center gap-3 p-3 rounded-3 mb-2" style="background:var(--surface-container-low);">
                     <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                         style="width:36px;height:36px;background:rgba(72,104,0,0.15);">
+                         style="width:36px;height:36px;background:rgba(26,52,100,0.15);">
                         <span class="material-symbols-outlined" style="font-size:1.1rem;color:var(--primary);">class</span>
                     </div>
                     <div class="flex-grow-1">

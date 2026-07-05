@@ -201,7 +201,7 @@ $formAction = $isEdit
         </a>
         <button type="submit" id="submitBtn"
                 class="btn px-5 py-2 fw-bold rounded-pill text-white"
-                style="background-color:var(--primary);box-shadow:0 4px 15px rgba(72,104,0,0.2);border:none;">
+                style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);border:none;">
             <span id="submitText">
                 <span class="material-symbols-outlined fs-6 align-middle me-1"><?= $isEdit ? 'save' : 'add_circle' ?></span>
                 <?= $isEdit ? 'Lưu thay đổi' : 'Tạo khóa học' ?>
@@ -221,7 +221,7 @@ $formAction = $isEdit
 }
 .form-control-custom:focus, .form-select:focus {
     border-color: var(--primary) !important;
-    box-shadow: 0 0 0 3px rgba(72,104,0,0.1) !important;
+    box-shadow: 0 0 0 3px rgba(26,52,100,0.1) !important;
 }
 .form-control-custom.is-invalid { border-color: #dc3545 !important; }
 .hover-bg-surface:hover { background-color: rgba(231,234,216,0.5); }

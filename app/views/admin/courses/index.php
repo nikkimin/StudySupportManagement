@@ -21,7 +21,7 @@ $statusColor = [
     </div>
     <a href="<?= url('admin/courses/create') ?>"
        class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2"
-       style="background-color:var(--primary);box-shadow:0 4px 15px rgba(72,104,0,0.2);">
+       style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);">
         <span class="material-symbols-outlined fs-5">add_circle</span> Thêm khóa học
     </a>
 </div>
@@ -40,7 +40,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 <div class="col-6 col-xl-3">
     <div class="card-custom h-100 d-flex flex-column justify-content-between border-0"
          style="transition:transform .2s,box-shadow .2s;"
-         onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(72,104,0,0.12)'"
+         onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(26,52,100,0.12)'"
          onmouseout="this.style.transform='';this.style.boxShadow=''">
         <div class="d-flex justify-content-between align-items-start mb-3">
             <div class="rounded-circle d-flex align-items-center justify-content-center"
@@ -116,7 +116,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                 <div class="dropdown">
                     <button class="btn dropdown-toggle rounded-pill fw-bold d-flex align-items-center gap-2" type="button"
                             data-bs-toggle="dropdown"
-                            style="background-color:rgba(155,211,44,0.15);color:var(--primary);border:1px solid rgba(72,104,0,0.15);padding:8px 16px;font-size:0.85rem;">
+                            style="background-color:rgba(155,211,44,0.15);color:var(--primary);border:1px solid rgba(26,52,100,0.15);padding:8px 16px;font-size:0.85rem;">
                         <span class="material-symbols-outlined" style="font-size:1rem;">sort</span>
                         <?php
                         $sortLabels = ['newest'=>'Mới nhất','oldest'=>'Cũ nhất','name_asc'=>'Tên A–Z','name_desc'=>'Tên Z–A','price_asc'=>'Giá thấp','price_desc'=>'Giá cao'];

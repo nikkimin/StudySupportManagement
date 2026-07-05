@@ -86,7 +86,7 @@ foreach ($pending as $row) {
                 <?php $minW = (int)($sub['min_words'] ?? 0); $wc = (int)$sub['word_count']; ?>
                 <?php if ($minW > 0): ?>
                 <span class="badge rounded-pill px-2 fw-bold"
-                      style="font-size:.7rem;background:<?= $wc >= $minW ? 'rgba(72,104,0,.1)' : 'rgba(186,26,26,.1)' ?>;color:<?= $wc >= $minW ? 'var(--primary)' : 'var(--error)' ?>;">
+                      style="font-size:.7rem;background:<?= $wc >= $minW ? 'rgba(26,52,100,.1)' : 'rgba(186,26,26,.1)' ?>;color:<?= $wc >= $minW ? 'var(--primary)' : 'var(--error)' ?>;">
                     <?= $wc ?>/<?= $minW ?> từ
                 </span>
                 <?php else: ?>
@@ -106,7 +106,7 @@ foreach ($pending as $row) {
         <!-- Nút chấm -->
         <a href="<?= url('teacher/quizzes/grade-writing/' . $sub['submission_id']) ?>"
            class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1 flex-shrink-0"
-           style="background:var(--primary);color:white;font-size:.82rem;box-shadow:0 4px 10px rgba(72,104,0,.2);">
+           style="background:var(--primary);color:white;font-size:.82rem;box-shadow:0 4px 10px rgba(26,52,100,.2);">
             <span class="material-symbols-outlined fs-6">rate_review</span>
             Chấm
         </a>

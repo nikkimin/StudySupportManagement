@@ -37,7 +37,7 @@ $classes = $classes ?? [];
     ?>
     <div class="col-12 col-md-6 col-lg-4">
         <a href="<?= url('teacher/grades/' . $c['class_id']) ?>" class="text-decoration-none">
-            <div class="card-custom h-100 position-relative overflow-hidden" style="transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 24px rgba(72,104,0,0.1)';" onmouseout="this.style.transform='';this.style.boxShadow='';">
+            <div class="card-custom h-100 position-relative overflow-hidden" style="transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 24px rgba(26,52,100,0.1)';" onmouseout="this.style.transform='';this.style.boxShadow='';">
                 
                 <?php if ($isWarning): ?>
                 <div class="position-absolute top-0 end-0 p-3">

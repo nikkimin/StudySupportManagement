@@ -107,7 +107,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
         background: var(--primary);
         color: white;
         border-color: var(--primary);
-        box-shadow: 0 4px 12px rgba(72,104,0,0.25);
+        box-shadow: 0 4px 12px rgba(26,52,100,0.25);
     }
     .filter-pill .pill-count {
         display: inline-flex;
@@ -579,7 +579,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
     </p>
     <a href="<?= url('teacher/quizzes/create') ?>"
        class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2"
-       style="background:var(--primary);border:none;box-shadow:0 4px 15px rgba(72,104,0,0.2);">
+       style="background:var(--primary);border:none;box-shadow:0 4px 15px rgba(26,52,100,0.2);">
         <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài kiểm tra đầu tiên
     </a>
 </div>

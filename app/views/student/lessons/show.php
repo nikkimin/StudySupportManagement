@@ -135,7 +135,7 @@ $fileIcons = [
                 <a href="<?= url($mat['file_path']) ?>" target="_blank" rel="noopener"
                    class="d-flex align-items-center gap-3 p-3 rounded-3 text-decoration-none"
                    style="background:var(--surface-container-low);border:1px solid var(--outline-variant);transition:all .15s;"
-                   onmouseover="this.style.background='rgba(72,104,0,0.05)';this.style.borderColor='var(--primary)';"
+                   onmouseover="this.style.background='rgba(26,52,100,0.05)';this.style.borderColor='var(--primary)';"
                    onmouseout="this.style.background='var(--surface-container-low)';this.style.borderColor='var(--outline-variant)';">
                     <span class="material-symbols-outlined flex-shrink-0" style="color:<?= $iconColor ?>;font-size:1.6rem;"><?= $icon ?></span>
                     <div class="flex-grow-1 overflow-hidden">
@@ -194,7 +194,7 @@ $fileIcons = [
                 ?>
                 <a href="<?= url('student/lessons/' . $l['id']) ?>"
                    class="d-flex align-items-center gap-3 px-4 py-3 text-decoration-none"
-                   style="border-bottom:1px solid var(--outline-variant);background:<?= $isCurrent ? 'rgba(72,104,0,0.06)' : 'transparent' ?>;transition:background .15s;"
+                   style="border-bottom:1px solid var(--outline-variant);background:<?= $isCurrent ? 'rgba(26,52,100,0.06)' : 'transparent' ?>;transition:background .15s;"
                    onmouseover="if(!<?= $isCurrent ? 'true' : 'false' ?>) this.style.background='rgba(242,245,227,0.5)';"
                    onmouseout="if(!<?= $isCurrent ? 'true' : 'false' ?>) this.style.background='transparent';">
 

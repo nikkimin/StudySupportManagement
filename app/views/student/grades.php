@@ -190,7 +190,7 @@ $offset        = $circumference - ($avgScore / 10) * $circumference;
                             <?php if ($g['has_result']): ?>
                             <a href="<?= url('student/quizzes/result/' . $g['id']) ?>"
                                class="btn btn-sm rounded-pill px-3 fw-bold"
-                               style="background:rgba(72,104,0,.08);color:var(--primary);font-size:.75rem;">
+                               style="background:rgba(26,52,100,.08);color:var(--primary);font-size:.75rem;">
                                 Xem
                             </a>
                             <?php endif; ?>

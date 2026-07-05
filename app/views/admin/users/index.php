@@ -3,7 +3,7 @@
         <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Quản lý Người dùng</h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;">Hệ thống quản lý tài khoản thành viên trong nền tảng Luminous Scholar.</p>
     </div>
-    <a href="<?= url('admin/users/create') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2" style="background-color: var(--primary); box-shadow: 0 4px 15px rgba(72,104,0,0.2);">
+    <a href="<?= url('admin/users/create') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2" style="background-color: var(--primary); box-shadow: 0 4px 15px rgba(26,52,100,0.2);">
         <span class="material-symbols-outlined fs-5">person_add</span> Thêm Người Dùng
     </a>
 </div>
@@ -22,7 +22,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 <div class="col-6 col-xl-3">
     <div class="card-custom h-100 d-flex flex-column justify-content-between border-0"
          style="transition:transform .2s,box-shadow .2s;"
-         onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(72,104,0,0.12)'"
+         onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(26,52,100,0.12)'"
          onmouseout="this.style.transform='';this.style.boxShadow=''">
         <div class="d-flex justify-content-between align-items-start mb-3">
             <div class="rounded-circle d-flex align-items-center justify-content-center"
@@ -85,7 +85,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                 <div class="dropdown">
                     <button class="btn dropdown-toggle rounded-pill fw-bold d-flex align-items-center gap-2" type="button"
                             data-bs-toggle="dropdown"
-                            style="background-color: rgba(155,211,44,0.15); color: var(--primary); border: 1px solid rgba(72,104,0,0.15); padding: 8px 20px;">
+                            style="background-color: rgba(155,211,44,0.15); color: var(--primary); border: 1px solid rgba(26,52,100,0.15); padding: 8px 20px;">
                         <span class="material-symbols-outlined fs-6">sort</span>
                         <?php
                         $sortMap = ['id_desc' => 'Mới nhất', 'id_asc' => 'Cũ nhất', 'name_asc' => 'Tên A–Z', 'name_desc' => 'Tên Z–A'];

@@ -19,7 +19,7 @@ $className = $className ?? '';
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
         <div>
             <div class="d-flex align-items-center gap-2 mb-2">
-                <span class="badge rounded-pill px-3 py-1" style="font-size:.7rem;font-weight:700;background:<?= $quiz['is_active'] ? 'rgba(72,104,0,.1)' : 'rgba(186,26,26,.1)' ?>;color:<?= $quiz['is_active'] ? 'var(--primary)' : 'var(--error)' ?>;">
+                <span class="badge rounded-pill px-3 py-1" style="font-size:.7rem;font-weight:700;background:<?= $quiz['is_active'] ? 'rgba(26,52,100,.1)' : 'rgba(186,26,26,.1)' ?>;color:<?= $quiz['is_active'] ? 'var(--primary)' : 'var(--error)' ?>;">
                     <?= $quiz['is_active'] ? '● Đang mở' : '● Tạm ẩn' ?>
                 </span>
                 <span class="text-outline" style="font-size:.8rem;">
@@ -33,7 +33,7 @@ $className = $className ?? '';
             <?php endif; ?>
         </div>
         <div class="d-flex gap-2 flex-shrink-0 flex-wrap">
-            <a href="<?= url("teacher/quizzes/{$quiz['id']}/submissions") ?>" class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1 text-white" style="background:var(--primary);font-size:.85rem;box-shadow:0 4px 12px rgba(72,104,0,.2);">
+            <a href="<?= url("teacher/quizzes/{$quiz['id']}/submissions") ?>" class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1 text-white" style="background:var(--primary);font-size:.85rem;box-shadow:0 4px 12px rgba(26,52,100,.2);">
                 <span class="material-symbols-outlined fs-6">assignment_turned_in</span> Xem kết quả HS
             </a>
             <a href="<?= url('teacher/quizzes/pending-writing') ?>" class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="background:rgba(186,26,26,.1);color:var(--error);font-size:.85rem;">

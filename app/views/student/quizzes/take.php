@@ -40,7 +40,7 @@ $labels = ['A','B','C','D','E','F','G','H'];
 .reading-questions { flex: 1; }
 /* Audio player card */
 .audio-section {
-    background: linear-gradient(135deg,rgba(72,104,0,.06),rgba(60,105,52,.04));
+    background: linear-gradient(135deg,rgba(26,52,100,.06),rgba(60,105,52,.04));
     border: 1.5px solid var(--outline-variant);
     border-radius: 7px; padding: 16px; margin-bottom: 16px;
 }
@@ -52,7 +52,7 @@ $labels = ['A','B','C','D','E','F','G','H'];
     cursor: pointer; transition: all .15s; margin-bottom: 8px;
     font-size: .875rem; font-weight: 500;
 }
-.option-label:hover { border-color: var(--primary); background: rgba(72,104,0,.04); }
+.option-label:hover { border-color: var(--primary); background: rgba(26,52,100,.04); }
 .option-label input[type="radio"] { accent-color: var(--primary); width: 16px; height: 16px; flex-shrink: 0; }
 .option-label.selected { border-color: var(--primary); background: var(--primary-container); }
 /* Timer */
@@ -74,7 +74,7 @@ $labels = ['A','B','C','D','E','F','G','H'];
     transition: border-color .2s;
     background: white;
 }
-.writing-textarea:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(72,104,0,.08); }
+.writing-textarea:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(26,52,100,.08); }
 .word-counter { font-size: .78rem; font-weight: 700; transition: color .2s; }
 .word-counter.ok   { color: var(--primary); }
 .word-counter.warn { color: #d08000; }
@@ -84,7 +84,7 @@ $labels = ['A','B','C','D','E','F','G','H'];
     display: flex; align-items: center; gap: 14px;
     background: linear-gradient(135deg, var(--primary) 0%, #3c6934 100%);
     color: white; border-radius: 8px; padding: 14px 20px;
-    margin-bottom: 20px; box-shadow: 0 4px 16px rgba(72,104,0,.22);
+    margin-bottom: 20px; box-shadow: 0 4px 16px rgba(26,52,100,.22);
 }
 .section-banner .part-num {
     width: 42px; height: 42px; flex-shrink: 0;
@@ -135,7 +135,7 @@ $labels = ['A','B','C','D','E','F','G','H'];
     </div>
     <button type="button" onclick="confirmSubmit()"
             class="btn rounded-pill fw-bold px-4 py-2 text-white d-flex align-items-center gap-2"
-            style="background:var(--primary);box-shadow:0 4px 12px rgba(72,104,0,.25);white-space:nowrap;">
+            style="background:var(--primary);box-shadow:0 4px 12px rgba(26,52,100,.25);white-space:nowrap;">
         <span class="material-symbols-outlined fs-6">send</span> Nộp bài
     </button>
 </div>
@@ -406,7 +406,7 @@ foreach ($sections as $secIdx => $sec):
     </span>
     <button type="button" onclick="confirmSubmit()"
             class="btn rounded-pill fw-bold px-5 py-2 text-white d-flex align-items-center gap-2"
-            style="background:var(--primary);box-shadow:0 4px 12px rgba(72,104,0,.25);">
+            style="background:var(--primary);box-shadow:0 4px 12px rgba(26,52,100,.25);">
         <span class="material-symbols-outlined fs-6">send</span> Nộp bài
     </button>
 </div>

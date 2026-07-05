@@ -144,7 +144,7 @@ unset($_SESSION['_errors']);
        style="background:var(--surface-container-high);color:var(--on-surface-variant);">Huỷ bỏ</a>
     <button type="submit"
             class="btn rounded-pill px-5 py-2 fw-bold text-white d-inline-flex align-items-center gap-2"
-            style="background:var(--primary);box-shadow:0 4px 15px rgba(72,104,0,.25);">
+            style="background:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,.25);">
         <span class="material-symbols-outlined fs-6">save</span> Lưu thay đổi
     </button>
 </div>
@@ -195,7 +195,7 @@ function buildSectionHTML(si) {
         <span class="fw-bold" style="font-size:.8rem;color:var(--outline);">Câu hỏi trong Part này</span>
         <button type="button" onclick="addQuestionToSection(${si})"
                 class="btn btn-sm rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-1"
-                style="background:rgba(72,104,0,.08);color:var(--primary);font-size:.78rem;">
+                style="background:rgba(26,52,100,.08);color:var(--primary);font-size:.78rem;">
             <span class="material-symbols-outlined" style="font-size:.9rem;">add</span> Thêm câu hỏi
         </button>
     </div>
@@ -212,7 +212,7 @@ function setSectionType(si, type) { //cập nhật loại nội dung của secti
 
 function buildSecContent(si, type) {
     if (type === 'audio') return `
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(72,104,0,.04);border:1px dashed var(--outline-variant);">
+        <div class="p-3 rounded-3 mb-2" style="background:rgba(26,52,100,.04);border:1px dashed var(--outline-variant);">
             <p class="fw-bold mb-2" style="font-size:.82rem;"><span class="material-symbols-outlined align-middle me-1" style="font-size:.95rem;color:var(--primary);">headphones</span>Link audio</p>
             <input type="url" name="sections[${si}][audio_url]" class="form-control form-control-custom mb-2" placeholder="https://youtube.com/watch?v=...">
             <div class="d-flex align-items-center gap-3">
@@ -222,7 +222,7 @@ function buildSecContent(si, type) {
             </div>
         </div>`;
     if (type === 'text') return `
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(72,104,0,.04);border:1px dashed var(--outline-variant);">
+        <div class="p-3 rounded-3 mb-2" style="background:rgba(26,52,100,.04);border:1px dashed var(--outline-variant);">
             <p class="fw-bold mb-2" style="font-size:.82rem;"><span class="material-symbols-outlined align-middle me-1" style="font-size:.95rem;color:var(--primary);">article</span>Đoạn văn</p>
             <div class="d-flex gap-2 mb-2 flex-wrap">
                 <button type="button" onclick="insertFormat(${si},'**','**')" class="btn btn-sm rounded-pill px-2 fw-bold" style="background:var(--surface-container-high);font-size:.75rem;"><b>B</b></button>
@@ -287,7 +287,7 @@ function addQuestionToSection(si, prefill = {}) {
             <div id="secopts_${si}_${qi}"></div>
             <button type="button" onclick="addSecOption(${si},${qi})"
                     class="btn btn-sm rounded-pill px-3 py-1 mt-1 fw-medium d-inline-flex align-items-center gap-1"
-                    style="background:rgba(72,104,0,.08);color:var(--primary);font-size:.75rem;">
+                    style="background:rgba(26,52,100,.08);color:var(--primary);font-size:.75rem;">
                 <span class="material-symbols-outlined" style="font-size:.85rem;">add</span> Thêm đáp án
             </button>
         </div>

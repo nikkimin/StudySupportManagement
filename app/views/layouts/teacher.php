@@ -78,7 +78,7 @@
 
         /* Form */
         .form-control-custom, .form-select-custom { border-radius:6px!important; border:1px solid var(--outline-variant)!important; padding:10px 14px!important; transition:border-color .2s,box-shadow .2s!important; background:#fff!important; font-family:'Plus Jakarta Sans',sans-serif!important; }
-        .form-control-custom:focus, .form-select-custom:focus { border-color:var(--primary)!important; box-shadow:0 0 0 3px rgba(72,104,0,.1)!important; }
+        .form-control-custom:focus, .form-select-custom:focus { border-color:var(--primary)!important; box-shadow:0 0 0 3px rgba(26,52,100,.1)!important; }
 
         /* Table */
         .table-custom thead th { background:rgba(242,245,227,0.5); font-size:.72rem; font-weight:800; color:var(--outline); text-transform:uppercase; letter-spacing:.08em; border-color:rgba(195,201,176,0.3)!important; }
@@ -591,7 +591,7 @@
             <!-- User info — click vào để vào profile -->
             <a href="<?= url('profile') ?>" class="d-flex align-items-center gap-3 text-decoration-none"
                style="cursor:pointer;padding:6px 12px 6px 8px;border-radius:50px;border:1px solid var(--outline-variant);background:white;transition:all .18s;"
-               onmouseover="this.style.borderColor='var(--primary-container)';this.style.boxShadow='0 2px 8px rgba(72,104,0,0.1)'"
+               onmouseover="this.style.borderColor='var(--primary-container)';this.style.boxShadow='0 2px 8px rgba(26,52,100,0.1)'"
                onmouseout="this.style.borderColor='var(--outline-variant)';this.style.boxShadow=''">
                 <?php
                 $name = $currentUser['full_name'] ?? $currentUser['name'] ?? 'GV';

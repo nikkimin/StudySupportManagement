@@ -168,7 +168,7 @@ $recentStudents = $recentStudents ?? [];
                         $init = count($words) >= 2 
                             ? mb_strtoupper(mb_substr($words[0],0,1) . mb_substr(end($words),0,1))
                             : mb_strtoupper(mb_substr($name,0,2));
-                        $colors = ['#486800','#3c6934','#715c00','#1565C0','#9C27B0'];
+                        $colors = ['#F5C800','#3c6934','#715c00','#1565C0','#9C27B0'];
                         $bg = $colors[crc32($name) % count($colors)];
                     ?>
                     <tr>
@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // CSS Variables for styling
     const style = getComputedStyle(document.body);
-    const primaryColor = style.getPropertyValue('--primary').trim() || '#486800';
+    const primaryColor = style.getPropertyValue('--primary').trim() || '#F5C800';
     const primaryContainer = style.getPropertyValue('--primary-container').trim() || '#C8F087';
 
     new Chart(ctx, {

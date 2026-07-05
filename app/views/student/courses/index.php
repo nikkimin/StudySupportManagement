@@ -53,7 +53,7 @@ $myCourses ??= [];
                 <!-- Status + lớp -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="badge rounded-pill px-3 py-1 fw-bold"
-                          style="font-size:.7rem;background:rgba(72,104,0,.1);color:var(--primary);">
+                          style="font-size:.7rem;background:rgba(26,52,100,.1);color:var(--primary);">
                         <span class="material-symbols-outlined align-middle" style="font-size:.8rem;">check_circle</span>
                         Đang học
                     </span>
@@ -91,7 +91,7 @@ $myCourses ??= [];
             <div class="px-4 pb-4">
                 <a href="<?= url('student/courses/' . $course['class_id']) ?>"
                    class="btn w-100 rounded-pill fw-bold py-2 d-flex align-items-center justify-content-center gap-2 text-white"
-                   style="background:var(--primary);box-shadow:0 4px 12px rgba(72,104,0,.2);">
+                   style="background:var(--primary);box-shadow:0 4px 12px rgba(26,52,100,.2);">
                     Vào lớp học
                     <span class="material-symbols-outlined fs-6">arrow_forward</span>
                 </a>

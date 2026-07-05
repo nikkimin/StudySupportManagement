@@ -59,7 +59,7 @@ $embedImg = $imageUrl !== '' ? (embedUrl($imageUrl) ?? '') : '';
         </p>
     </div>
     <?php if ($sub['graded_at'] ?? null): ?>
-    <span class="badge rounded-pill px-3 py-2 fw-bold" style="background:rgba(72,104,0,.1);color:var(--primary);font-size:.82rem;">
+    <span class="badge rounded-pill px-3 py-2 fw-bold" style="background:rgba(26,52,100,.1);color:var(--primary);font-size:.82rem;">
         <span class="material-symbols-outlined align-middle" style="font-size:.9rem;">check_circle</span>
         Đã chấm — <?= number_format((float)$sub['score'], 1) ?>/10
     </span>
@@ -120,7 +120,7 @@ $embedImg = $imageUrl !== '' ? (embedUrl($imageUrl) ?? '') : '';
                     <strong><?= (int)$sub['word_count'] ?></strong> từ
                     <?php $minW = (int)($sub['min_words'] ?? 0); if ($minW > 0): ?>
                     <?php $wordOk = (int)$sub['word_count'] >= $minW; ?>
-                    <span class="ms-1 badge rounded-pill" style="font-size:.7rem;background:<?= $wordOk ? 'rgba(72,104,0,.1)' : 'rgba(186,26,26,.1)' ?>;color:<?= $wordOk ? 'var(--primary)' : 'var(--error)' ?>;">
+                    <span class="ms-1 badge rounded-pill" style="font-size:.7rem;background:<?= $wordOk ? 'rgba(26,52,100,.1)' : 'rgba(186,26,26,.1)' ?>;color:<?= $wordOk ? 'var(--primary)' : 'var(--error)' ?>;">
                         <?= $wordOk ? '✓ Đủ từ' : '✗ Thiếu từ' ?>
                     </span>
                     <?php endif; ?>
@@ -177,7 +177,7 @@ $embedImg = $imageUrl !== '' ? (embedUrl($imageUrl) ?? '') : '';
                 <div class="d-grid gap-2">
                     <button type="submit"
                             class="btn rounded-pill fw-bold py-2 text-white d-flex align-items-center justify-content-center gap-2"
-                            style="background:var(--primary);box-shadow:0 4px 12px rgba(72,104,0,.25);">
+                            style="background:var(--primary);box-shadow:0 4px 12px rgba(26,52,100,.25);">
                         <span class="material-symbols-outlined fs-6">save</span> Lưu điểm
                     </button>
                     <a href="<?= url('teacher/quizzes/pending-writing') ?>"

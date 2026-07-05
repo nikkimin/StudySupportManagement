@@ -85,7 +85,7 @@ foreach ($quizzes as $q) {
         background: var(--primary);
         color: white;
         border-color: var(--primary);
-        box-shadow: 0 4px 12px rgba(72,104,0,0.25);
+        box-shadow: 0 4px 12px rgba(26,52,100,0.25);
     }
     .filter-pill .pill-count {
         display: inline-flex;
@@ -227,7 +227,7 @@ foreach ($quizzes as $q) {
         color: var(--outline);
     }
     .meta-chip .material-symbols-outlined { font-size: 0.8rem; }
-    .meta-chip.chip-primary { background: rgba(72,104,0,0.08); color: var(--primary); }
+    .meta-chip.chip-primary { background: rgba(26,52,100,0.08); color: var(--primary); }
     .meta-chip.chip-warning { background: rgba(230,81,0,0.08); color: #E65100; }
     .meta-chip.chip-danger  { background: rgba(198,40,40,0.08); color: #C62828; }
 
@@ -335,7 +335,7 @@ foreach ($quizzes as $q) {
 <!-- ===== Stats Bar ===== -->
 <div class="stats-bar">
     <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(72,104,0,0.1);">
+        <div class="stat-icon" style="background: rgba(26,52,100,0.1);">
             <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.3rem;">assignment</span>
         </div>
         <div>
@@ -421,7 +421,7 @@ foreach ($quizzes as $q) {
             'listening' => ['icon' => 'headphones',    'bg' => 'linear-gradient(135deg, #E65100 0%, #FF8F00 100%)', 'label' => 'Nghe'],
             'reading'   => ['icon' => 'auto_stories',  'bg' => 'linear-gradient(135deg, #1565C0 0%, #42A5F5 100%)', 'label' => 'Đọc'],
             'mixed'     => ['icon' => 'psychology',     'bg' => 'linear-gradient(135deg, #6A1B9A 0%, #AB47BC 100%)', 'label' => 'Tổng hợp'],
-            default     => ['icon' => 'quiz',           'bg' => 'linear-gradient(135deg, #486800 0%, #9bd32c 100%)', 'label' => 'Trắc nghiệm'],
+            default     => ['icon' => 'quiz',           'bg' => 'linear-gradient(135deg, #F5C800 0%, #9bd32c 100%)', 'label' => 'Trắc nghiệm'],
         };
     ?>
     <div class="col-12 col-md-6 col-xl-4 quiz-item"
@@ -502,7 +502,7 @@ foreach ($quizzes as $q) {
                 <div class="quiz-card-actions">
                     <?php if ($canTake && !$isExpired): ?>
                         <a href="<?= url("student/quizzes/{$quiz['id']}") ?>" class="btn-action w-100 py-2 d-flex align-items-center justify-content-center gap-2"
-                           style="background:linear-gradient(45deg, var(--primary) 0%, var(--secondary) 100%);color:white;box-shadow:0 4px 15px rgba(72,104,0,0.25);">
+                           style="background:linear-gradient(45deg, var(--primary) 0%, var(--secondary) 100%);color:white;box-shadow:0 4px 15px rgba(26,52,100,0.25);">
                             <span class="material-symbols-outlined fs-6">play_arrow</span> Làm bài ngay
                         </a>
                     <?php else: ?>
@@ -590,7 +590,7 @@ foreach ($quizzes as $q) {
                     <td class="px-4 py-3 text-end">
                         <?php if ($a['submitted_at']): ?>
                             <a href="<?= url("student/quizzes/result/{$a['id']}") ?>" class="btn btn-sm rounded-pill px-3 fw-bold text-decoration-none"
-                               style="background:rgba(72,104,0,.1);color:var(--primary);font-size:.78rem;transition:all 0.2s;">
+                               style="background:rgba(26,52,100,.1);color:var(--primary);font-size:.78rem;transition:all 0.2s;">
                                 Xem bài
                             </a>
                         <?php else: ?>

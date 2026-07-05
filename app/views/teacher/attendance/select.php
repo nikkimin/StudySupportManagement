@@ -18,7 +18,7 @@
         <a href="<?= url('teacher/attendance/' . $c['id']) ?>" class="text-decoration-none d-block h-100">
             <div class="card-custom h-100 border-0 d-flex flex-column"
                  style="transition:transform .18s,box-shadow .18s;"
-                 onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(72,104,0,0.12)'"
+                 onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(26,52,100,0.12)'"
                  onmouseout="this.style.transform='';this.style.boxShadow=''">
                 <div class="d-flex align-items-center gap-3 mb-3">
                     <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"

@@ -199,7 +199,7 @@ $errors = $errors ?? [];
     </a>
     <button type="submit" id="submitBtn"
             class="btn px-5 py-2 fw-bold rounded-pill text-white"
-            style="background-color:var(--primary);border:none;box-shadow:0 4px 15px rgba(72,104,0,0.2);">
+            style="background-color:var(--primary);border:none;box-shadow:0 4px 15px rgba(26,52,100,0.2);">
         <span id="submitText">
             <span class="material-symbols-outlined fs-6 align-middle me-1">person_add</span>
             Tạo tài khoản
@@ -220,7 +220,7 @@ $errors = $errors ?? [];
 }
 .form-control-custom:focus {
     border-color: var(--primary) !important;
-    box-shadow: 0 0 0 3px rgba(72,104,0,0.1) !important;
+    box-shadow: 0 0 0 3px rgba(26,52,100,0.1) !important;
 }
 .form-control-custom.is-invalid { border-color: #dc3545 !important; }
 </style>

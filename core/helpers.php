@@ -108,7 +108,7 @@ function renderAvatar(?string $avatar, string $fullName, int $size = 36, string 
         ? mb_strtoupper(mb_substr($words[0], 0, 1) . mb_substr(end($words), 0, 1))
         : mb_strtoupper(mb_substr($name, 0, 2));
 
-    $colors = ['#486800', '#3c6934', '#715c00', '#1565C0', '#9C27B0', '#E65100', '#006064'];
+    $colors = ['#F5C800', '#3c6934', '#715c00', '#1565C0', '#9C27B0', '#E65100', '#006064'];
     $bg = $colors[crc32($name) % count($colors)];
 
     return sprintf(
