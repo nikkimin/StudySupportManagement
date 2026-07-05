@@ -77,7 +77,7 @@ foreach ($pending as $row) {
     <div class="d-flex align-items-start gap-3 py-3"
          style="border-bottom:1px solid rgba(195,201,176,.2);">
         <!-- Avatar -->
-        <?= renderAvatar($sub['avatar'] ?? null, $sub['student_name'], 40, '0.85rem') ?>
+        <?= renderAvatar($sub['avatar'] ?? null, $sub['student_name'], 40, '0.85rem', '', 'student') ?>
 
         <!-- Nội dung -->
         <div class="flex-grow-1 min-width-0">

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Admin Reports - Thống kê báo cáo
  * @var array $stats
@@ -174,7 +174,7 @@ $recentStudents = $recentStudents ?? [];
                     <tr>
                         <td class="px-3 py-3">
                             <div class="d-flex align-items-center gap-2">
-                                <?= renderAvatar($u['avatar'] ?? null, $name, 36, '0.8rem') ?>
+                                <?= renderAvatar($u['avatar'] ?? null, $name, 36, '0.8rem', '', $u['role'] ?? 'student') ?>
                                 <span class="fw-bold"><?= e($u['full_name']) ?></span>
                             </div>
                         </td>

@@ -1007,7 +1007,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                         <div class="fw-bold" style="font-size:0.9rem; color:var(--on-surface);"><?= e($currentUser['full_name'] ?? $currentUser['name'] ?? 'Admin') ?></div>
                         <div style="font-size:0.65rem; color:var(--outline); text-transform:uppercase; letter-spacing:0.5px; font-weight:700;">Administrator</div>
                     </div>
-                    <?= renderAvatar($currentUser['avatar'] ?? null, $currentUser['full_name'] ?? $currentUser['name'] ?? 'Admin', 40, '0.75rem') ?>
+                    <?= renderAvatar($currentUser['avatar'] ?? null, $currentUser['full_name'] ?? $currentUser['name'] ?? 'Admin', 40, '0.75rem', '', $currentUser['role'] ?? 'admin') ?>
                 </div>
             </div>
         </header>
@@ -1022,7 +1022,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </main>
         
         <footer class="py-4 text-center border-top" style="border-color: rgba(26, 52, 100, 0.1) !important; background: var(--surface-container-lowest);">
-            <p class="text-outline mb-0" style="font-size: 0.85rem;">Design and Develop by <span class="fw-bold" style="color:var(--primary);">Team3</span> - Version 0.1</p>
+            <p class="text-outline mb-0" style="font-size: 0.85rem;">Website for <b>Ielts mentor</b> - V1.1.1.1</p>
         </footer>
     </div>
     

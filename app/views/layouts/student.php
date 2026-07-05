@@ -225,6 +225,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         }
 
         /* ─── Cards ─── */
+        .card-custom {
+            background-color: var(--surface-container-lowest);
+            border: 1px solid rgba(195,201,176,0.2);
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            padding: 24px;
+        }
         .stat-card {
             background: var(--surface-container-lowest);
             border-radius: 10px;
@@ -936,7 +943,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                         <div class="topbar-user-role">Học viên</div>
                     </div>
                     <a href="<?= url('profile') ?>">
-                        <?= renderAvatar($currentUser['avatar'] ?? null, $currentUser['full_name'] ?? $currentUser['name'] ?? 'Học viên', 40, '0.85rem') ?>
+                        <?= renderAvatar($currentUser['avatar'] ?? null, $currentUser['full_name'] ?? $currentUser['name'] ?? 'Học viên', 40, '0.85rem', '', 'student') ?>
                     </a>
                 </div>
             </div>
@@ -949,7 +956,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </main>
 
         <footer class="student-footer">
-            Design and Develop by <strong style="color:var(--primary);">Team3</strong> - Version 0.1
+            Website for <b>Ielts mentor</b> - V1.1.1.1
         </footer>
     </div>
 

@@ -29,7 +29,14 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
         <!-- Cột trái: Avatar + tên + role -->
         <div class="text-center flex-shrink-0">
             <div class="position-relative d-inline-block mb-3">
-                <img src="<?= get_image($user['avatar'] ?? '') ?>" alt="Avatar"
+                <?php
+                    $role = $user['role'] ?? null;
+                    $defaultAvatar = 'uploads/default.jpg';
+                    if ($role === 'student') $defaultAvatar = 'uploads/student_default.jpg';
+                    if ($role === 'teacher') $defaultAvatar = 'uploads/teacher_default.png';
+                    if ($role === 'admin') $defaultAvatar = 'uploads/admin_default.png';
+                ?>
+                <img src="<?= get_image($user['avatar'] ?? '', $defaultAvatar) ?>" alt="Avatar"
                      class="rounded-circle border border-3"
                      style="width:110px;height:110px;object-fit:cover;border-color:var(--primary-container)!important;"
                      id="avatarPreview">
@@ -212,7 +219,7 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
             onclick="toggleAccordion('accPassword')"
             style="background:none;border:none;padding:0;cursor:pointer;text-align:left;">
         <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-             style="width:40px;height:40px;background:var(--error-container);color:#93000a;">
+             style="width:40px;height:40px;background:var(--secondary-container);color:var(--on-secondary-container);">
             <span class="material-symbols-outlined" style="font-size:1.1rem;">lock</span>
         </div>
         <div class="flex-grow-1">
@@ -289,8 +296,8 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                 <div class="d-flex justify-content-end mt-4 pt-3"
                      style="border-top:1px solid var(--surface-container-high);">
                     <button type="submit"
-                            class="btn rounded-pill fw-bold px-5"
-                            style="background:var(--error-container);color:#93000a;border:none;">
+                            class="btn rounded-pill fw-bold px-5 text-white"
+                            style="background:var(--primary);border:none;box-shadow:0 4px 12px rgba(26,52,100,0.2);">
                         <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">lock_reset</span>
                         Đổi mật khẩu
                     </button>
@@ -378,7 +385,7 @@ function clearAvatar() {
     const fn = document.getElementById('avatarFileName');
     if (fn) fn.style.display = 'none';
     const preview  = document.getElementById('avatarPreview');
-    if (preview)  preview.src = '<?= get_image($user['avatar'] ?? '') ?>';
+    if (preview)  preview.src = '<?= get_image($user['avatar'] ?? '', $defaultAvatar) ?>';
 }
 
 // Spinner khi submit

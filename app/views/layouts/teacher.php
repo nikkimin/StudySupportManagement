@@ -610,7 +610,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                onmouseout="this.style.borderColor='var(--outline-variant)';this.style.boxShadow=''">
                 <?php
                 $name = $currentUser['full_name'] ?? $currentUser['name'] ?? 'GV';
-                echo renderAvatar($currentUser['avatar'] ?? null, $name, 32, '0.72rem');
+                echo renderAvatar($currentUser['avatar'] ?? null, $name, 32, '0.72rem', '', 'teacher');
                 ?>
                 <div class="text-end d-none d-sm-block">
                     <div class="fw-bold" style="font-size:0.82rem;color:var(--on-surface);"><?= e($name) ?></div>

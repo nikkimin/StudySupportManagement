@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Student - Danh sách bài kiểm tra trắc nghiệm
  * UI redesigned to match the premium teacher quiz list layout
@@ -36,7 +36,7 @@ foreach ($quizzes as $q) {
 <style>
     /* ===== Banner Header ===== */
     .quiz-banner {
-        background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 50%, #0d2310 100%);
+        background: linear-gradient(45deg, #1A3464 0%, #2A4E8C 100%);
         border-radius: 12px;
         padding: 36px 40px;
         margin-bottom: 28px;
@@ -50,7 +50,7 @@ foreach ($quizzes as $q) {
         right: -5%;
         width: 280px;
         height: 280px;
-        background: radial-gradient(circle, rgba(129,199,132,0.2) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
         border-radius: 50%;
     }
     .quiz-banner::after {
