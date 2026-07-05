@@ -3,6 +3,9 @@
  * Layout: Student
  * Converted from HocVienDashBoard.html (Tailwind) → Bootstrap 5 + Custom CSS
  */
+$sidebarState = $_COOKIE['student_sidebar_state'] ?? 'expanded';
+$sidebarClass = ($sidebarState === 'collapsed') ? 'sidebar-collapsed' : '';
+$mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -302,17 +305,39 @@
             width: 72px;
             padding-left: 8px;
             padding-right: 8px;
+            overflow: visible !important;
+        }
+        .student-sidebar.sidebar-collapsed nav {
+            overflow: visible !important;
+        }
+        .brand-logo-small {
+            display: none;
+        }
+        .student-sidebar.sidebar-collapsed .brand-logo {
+            display: none !important;
+        }
+        .student-sidebar.sidebar-collapsed .brand-logo-small {
+            display: block !important;
+            margin: 0 auto;
         }
         /* Ẩn toàn bộ text label khi collapsed */
         .student-sidebar.sidebar-collapsed .nav-label,
         .student-sidebar.sidebar-collapsed .sidebar-brand-title,
         .student-sidebar.sidebar-collapsed .sidebar-brand-sub,
-        .student-sidebar.sidebar-collapsed .s-nav-category,
         .student-sidebar.sidebar-collapsed .sidebar-cta {
             opacity: 0;
             width: 0;
             overflow: hidden;
             white-space: nowrap;
+            pointer-events: none;
+        }
+        .student-sidebar.sidebar-collapsed .s-nav-category {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
             pointer-events: none;
         }
         /* Icon căn giữa khi collapsed */
@@ -794,11 +819,11 @@
 <body>
 
     <!-- ═══ Sidebar ═══ -->
-    <aside class="student-sidebar" id="studentSidebar">
-        <!-- Brand -->
-        <div class="mb-4 px-2">
+    <aside class="student-sidebar <?= $sidebarClass ?>" id="studentSidebar">
+        <div class="mb-4 px-2 text-center" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">
             <a href="<?= url('student/dashboard') ?>" class="text-decoration-none">
-                <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="sidebar-brand-title d-block">
+                <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo sidebar-brand-title">
+                <img src="<?= url('images/logo-small.svg') ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
             </a>
         </div>
 
@@ -849,7 +874,7 @@
     </aside>
 
     <!-- ═══ Main Wrapper ═══ -->
-    <div class="student-main-wrapper" id="studentMainWrapper">
+    <div class="student-main-wrapper <?= $mainClass ?>" id="studentMainWrapper">
 
         <!-- Topbar -->
         <header class="student-topbar" style="justify-content: space-between;">
@@ -950,7 +975,9 @@
             } else {
                 sidebar.classList.toggle('sidebar-collapsed');
                 mainWrapper.classList.toggle('main-collapsed');
-                toggleIcon.textContent = sidebar.classList.contains('sidebar-collapsed') ? 'menu_open' : 'menu';
+                const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
+                toggleIcon.textContent = isCollapsed ? 'menu_open' : 'menu';
+                document.cookie = "student_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
             }
         });
 
@@ -963,6 +990,8 @@
         // Tự động thu gọn trên mobile khi load
         if (isMobile()) {
             mainWrapper.style.marginLeft = '0';
+        } else if (document.cookie.includes('student_sidebar_state=collapsed')) {
+            toggleIcon.textContent = 'menu_open';
         }
 
         // ═══ Dark / Light Mode Toggle ═══
