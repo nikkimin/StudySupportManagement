@@ -1,85 +1,205 @@
-﻿<style>
-    body { background-color: #fafdF2 !important; color: #1a1c18; }
-    
+<?php /* views/documents/index.php */ ?>
+<style>
+    /* ── LIGHT MODE ── */
+    body { background-color: #FFFEF5 !important; color: #0d1c38; }
+
     .doc-sidebar {
         background: #ffffff;
-        border-radius: 10px;
-        box-shadow: 0px 10px 30px rgba(72, 104, 0, 0.03);
-        border: 1px solid rgba(198, 201, 182, 0.2);
+        border-radius: 12px;
+        box-shadow: 0px 8px 24px rgba(26, 52, 100, 0.07);
+        border: 1px solid rgba(26, 52, 100, 0.08);
+    }
+    .doc-sidebar h5 {
+        color: #4a5568;
+        font-size: 0.75rem;
+        letter-spacing: 0.8px;
     }
     .doc-sidebar .list-group-item {
         border: none;
-        padding: 14px 20px;
+        padding: 12px 20px;
         font-weight: 600;
-        color: #444740;
-        border-radius: 6px;
-        margin-bottom: 5px;
+        color: #334155;
+        border-radius: 8px;
+        margin-bottom: 4px;
         transition: all 0.2s ease;
+        font-size: 0.95rem;
     }
     .doc-sidebar .list-group-item.active {
-        background-color: #e2f0d3 !important;
-        color: #486800 !important;
+        background-color: #1A3464 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(26,52,100,0.25);
     }
     .doc-sidebar .list-group-item:hover:not(.active) {
-        background-color: #f0f4e8;
-        color: #1a1c18;
+        background-color: #eef2ff;
+        color: #1A3464;
     }
-    
+
     .doc-card {
         background: #ffffff;
-        border-radius: 10px;
-        box-shadow: 0px 10px 30px rgba(72, 104, 0, 0.04);
+        border-radius: 12px;
+        box-shadow: 0px 8px 24px rgba(26, 52, 100, 0.06);
         transition: all 0.3s ease;
-        border: 1px solid rgba(198, 201, 182, 0.2) !important;
+        border: 1px solid rgba(26, 52, 100, 0.08) !important;
     }
     .doc-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0px 15px 35px rgba(72, 104, 0, 0.08);
+        box-shadow: 0px 16px 36px rgba(26, 52, 100, 0.12);
+        border-color: rgba(26, 52, 100, 0.2) !important;
     }
     .doc-thumb {
         width: 160px;
         height: 110px;
         object-fit: cover;
-        border-radius: 6px;
-        background: #f4f7eb;
+        border-radius: 8px;
+        background: #e8eef8;
     }
-    
-    /* Hiệu ứng khi hover vào tiêu đề bài viết */
-    .hover-green {
+
+    /* Tiêu đề tài liệu */
+    .doc-card .doc-title-link {
+        color: #0d1c38;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 17px;
+        line-height: 1.4;
         transition: color 0.2s ease;
     }
-    .hover-green:hover {
-        color: #82b440 !important;
-    }
+    .doc-card .doc-title-link:hover { color: #1A3464; }
 
-    /* CSS cấu trúc nút Vào Học ở bên phải */
+    /* Nút Vào Học */
     .btn-enter-learning {
-        background: #82b440;
-        color: #ffffff;
-        font-weight: bold;
-        font-size: 14px;
-        padding: 8px 18px;
-        border-radius: 10px;
+        background: linear-gradient(135deg, #1A3464, #0d1c38);
+        color: #ffffff !important;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 8px 16px;
+        border-radius: 8px;
         text-decoration: none;
-        transition: all 0.2s ease;
-        box-shadow: 0 4px 12px rgba(130, 180, 64, 0.2);
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 12px rgba(26, 52, 100, 0.25);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
     }
     .btn-enter-learning:hover {
-        background: #6e9b34;
-        color: #ffffff;
+        background: linear-gradient(135deg, #F5C800, #e6b800);
+        color: #0d1c38 !important;
+        box-shadow: 0 4px 12px rgba(245,200,0,0.35);
         transform: scale(1.03);
     }
-    
 
-    .badge-tai-lieu { background-color: #486800; color: white; }
-    .badge-video { background-color: #198754; color: white; }
+    /* Badge */
+    .badge-tai-lieu { background-color: #1A3464; color: white; }
+    .badge-video    { background-color: #0d4a8a; color: white; }
+
+    /* Search bar */
+    .doc-search-bar {
+        background: #ffffff;
+        border-radius: 10px;
+        border: 1px solid rgba(26,52,100,0.1);
+        box-shadow: 0 4px 16px rgba(26,52,100,0.06);
+    }
+
+    /* Nút Lọc */
+    .btn-filter {
+        background: linear-gradient(135deg, #1A3464, #0d1c38);
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 8px 20px;
+        transition: all 0.25s ease;
+    }
+    .btn-filter:hover {
+        background: linear-gradient(135deg, #F5C800, #e6b800);
+        color: #0d1c38;
+        box-shadow: 0 4px 12px rgba(245,200,0,0.35);
+    }
+
+    /* ── DARK MODE ── */
+    [data-theme="dark"] body { background-color: #0d1117 !important; color: #e2e8f0 !important; }
+
+    [data-theme="dark"] .doc-sidebar {
+        background: #161b27 !important;
+        border-color: rgba(255,255,255,0.08) !important;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3) !important;
+    }
+    [data-theme="dark"] .doc-sidebar h5 { color: #94a3b8 !important; }
+    [data-theme="dark"] .doc-sidebar .list-group-item {
+        background-color: transparent !important;
+        color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] .doc-sidebar .list-group-item.active {
+        background-color: #1A3464 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(26,52,100,0.4) !important;
+    }
+    [data-theme="dark"] .doc-sidebar .list-group-item:hover:not(.active) {
+        background-color: rgba(255,255,255,0.06) !important;
+        color: #f1f5f9 !important;
+    }
+
+    [data-theme="dark"] .doc-card {
+        background: #161b27 !important;
+        border-color: rgba(255,255,255,0.08) !important;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3) !important;
+    }
+    [data-theme="dark"] .doc-card .doc-title-link { color: #f1f5f9 !important; }
+    [data-theme="dark"] .doc-card .doc-title-link:hover { color: #F5C800 !important; }
+    [data-theme="dark"] .doc-card p,
+    [data-theme="dark"] .doc-card span { color: #cbd5e1 !important; }
+    [data-theme="dark"] .doc-card .text-muted { color: #94a3b8 !important; }
+
+    [data-theme="dark"] .btn-enter-learning {
+        background: linear-gradient(135deg, #1e2d50, #0d1c38) !important;
+        color: #f1f5f9 !important;
+        border: 1px solid rgba(255,255,255,0.1);
+        box-shadow: none !important;
+    }
+    [data-theme="dark"] .btn-enter-learning:hover {
+        background: linear-gradient(135deg, #F5C800, #e6b800) !important;
+        color: #0d1c38 !important;
+        border-color: transparent !important;
+        box-shadow: 0 4px 12px rgba(245,200,0,0.3) !important;
+    }
+
+    [data-theme="dark"] .doc-search-bar {
+        background: #161b27 !important;
+        border-color: rgba(255,255,255,0.08) !important;
+        box-shadow: none !important;
+    }
+    [data-theme="dark"] .doc-search-bar .input-group-text {
+        background-color: #1e2433 !important;
+        border-color: rgba(255,255,255,0.12) !important;
+        color: #94a3b8 !important;
+    }
+    [data-theme="dark"] .doc-search-bar .form-control {
+        background-color: #1e2433 !important;
+        border-color: rgba(255,255,255,0.12) !important;
+        color: #f1f5f9 !important;
+    }
+    [data-theme="dark"] .doc-search-bar .form-control::placeholder { color: #64748b !important; }
+
+    [data-theme="dark"] .btn-filter {
+        background: linear-gradient(135deg, #1e2d50, #0d1c38) !important;
+        color: #f1f5f9 !important;
+        border: 1px solid rgba(255,255,255,0.1) !important;
+    }
+    [data-theme="dark"] .btn-filter:hover {
+        background: linear-gradient(135deg, #F5C800, #e6b800) !important;
+        color: #0d1c38 !important;
+        border-color: transparent !important;
+    }
+
+    [data-theme="dark"] .text-muted { color: #94a3b8 !important; }
 </style>
 
 <div class="container my-5">
     <div class="row">
+        <!-- Sidebar -->
         <div class="col-md-3 mb-4">
             <div class="doc-sidebar p-3">
-                <h5 class="fw-bold px-3 mb-3 text-secondary small text-uppercase">Danh mục tài liệu</h5>
+                <h5 class="fw-bold px-3 mb-3 text-uppercase small">Danh mục tài liệu</h5>
                 <div class="list-group">
                     <a href="<?= url('tai-lieu?category=all') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'all') ? 'active' : '' ?>">Tất cả</a>
                     <a href="<?= url('tai-lieu?category=tai-lieu') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'tai-lieu') ? 'active' : '' ?>">Tài Liệu</a>
@@ -88,18 +208,21 @@
             </div>
         </div>
 
+        <!-- Main content -->
         <div class="col-md-9">
-            <div class="card p-3 mb-4 border-0 shadow-sm" style="border-radius: 8px; background: #fff;">
+            <!-- Search bar -->
+            <div class="doc-search-bar p-3 mb-4">
                 <form action="<?= url('tai-lieu') ?>" method="GET" class="d-flex gap-2">
                     <input type="hidden" name="category" value="<?= htmlspecialchars($currentCategory) ?>">
                     <div class="input-group">
-                        <span class="input-group-text bg-light border-0"><i class="fas fa-search text-muted"></i></span>
-                        <input type="text" name="keyword" class="form-control bg-light border-0" placeholder="Tìm kiếm tài liệu học tập..." value="<?= htmlspecialchars($_GET['keyword'] ?? '') ?>">
+                        <span class="input-group-text border-0"><i class="fas fa-search text-muted"></i></span>
+                        <input type="text" name="keyword" class="form-control border-0" placeholder="Tìm kiếm tài liệu học tập..." value="<?= htmlspecialchars($_GET['keyword'] ?? '') ?>">
                     </div>
-                    <button type="submit" class="btn text-white fw-bold px-4" style="background: #82b440; border-radius: 5px;">Lọc</button>
+                    <button type="submit" class="btn btn-filter px-4">Lọc</button>
                 </form>
             </div>
 
+            <!-- Document list -->
             <div class="d-flex flex-column gap-3">
                 <?php if(!empty($documentList)): ?>
                     <?php foreach ($documentList as $doc): ?>
@@ -116,25 +239,22 @@
                                 <div class="d-flex flex-column flex-grow-1 position-relative" style="min-height: 110px;">
                                     
                                     <div class="d-flex justify-content-between align-items-start mb-1" style="padding-right: 5px;">
-                                        <h5 class="fw-bold mb-0" style="color: #1a1c18; font-size: 18px; line-height: 1.4; max-width: 78%;">
-                                            <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="text-decoration-none text-dark hover-green">
+                                        <h5 class="fw-bold mb-0" style="max-width: 78%; font-size: 17px; line-height: 1.4;">
+                                            <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="doc-title-link">
                                                 <?= htmlspecialchars($doc['title']) ?>
                                             </a>
                                         </h5>
-                                        <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="btn-enter-learning d-flex align-items-center gap-1">
-                                            Vào học <i class="fas fa-chevron-right" style="font-size: 11px;"></i>
+                                        <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="btn-enter-learning">
+                                            Vào học <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
                                         </a>
                                     </div>
                                     
                                     <div class="mb-2">
                                         <?php
-                                            // Định nghĩa mảng map danh mục chuẩn hóa để tránh lỗi CSS trống nhãn
                                             $categoryConfig = [
                                                 'tai-lieu' => ['class' => 'tai-lieu', 'label' => 'Tài Liệu'],
                                                 'video'    => ['class' => 'video',    'label' => 'Video']
                                             ];
-                                            
-                                            // Lấy cấu hình theo danh mục trong DB, nếu không có (hoặc danh mục cũ) mặc định về 'tai-lieu'
                                             $currentConfig = $categoryConfig[$doc['category']] ?? $categoryConfig['tai-lieu'];
                                         ?>
                                         <span class="badge badge-<?= $currentConfig['class'] ?> px-2 py-1 small rounded" style="font-size: 11px; font-weight: 600;">
@@ -145,7 +265,7 @@
                                         </span>
                                     </div>
                                     
-                                    <p class="text-secondary small mb-0 text-truncate-2" style="font-size: 13.5px; padding-right: 140px; line-height: 1.5;">
+                                    <p class="text-secondary small mb-0" style="font-size: 13.5px; padding-right: 140px; line-height: 1.5;">
                                         <?= htmlspecialchars($doc['summary'] ?? '') ?>
                                     </p>
                                     
@@ -155,7 +275,7 @@
                     <?php endforeach; ?>
                 <?php else: ?>
                     <div class="text-center py-5 text-muted">
-                        <i class="fas fa-folder-open fa-3x mb-3"></i>
+                        <i class="fas fa-folder-open fa-3x mb-3" style="color: rgba(26,52,100,0.25);"></i>
                         <p>Hiện không có tài liệu nào trong mục này.</p>
                     </div>
                 <?php endif; ?>

@@ -1,66 +1,62 @@
-﻿<style>
+<?php /* views/news/detail.php */ ?>
+<style>
+    /* ── LIGHT MODE ── */
     .news-detail-container {
-        background-color: #ffffff; /* Đổi thành nền trắng cho sang và thoáng trang */
+        background-color: #FFFEF5;
         min-height: 100vh;
     }
-    
+
     .news-detail-banner {
-        background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('<?php echo asset('images/banner-bg.png'); ?>');
+        background: linear-gradient(rgba(13,28,56,0.75), rgba(13,28,56,0.85)), url('<?php echo asset('images/banner-bg.png'); ?>');
         background-size: cover;
         background-position: center;
         color: white;
         padding: 60px 20px;
         text-align: center;
     }
-    
-    /* XÓA BỎ kiểu dáng "bức thư": Không bo góc, không đổ bóng, không giới hạn block trắng */
-    .news-detail-wrapper {
-        padding: 40px 0; 
-    }
-    
+    .news-detail-banner h1 { color: #F5C800; }
+
+    .news-detail-wrapper { padding: 40px 0; }
+
     .news-detail-title {
-        color: #486800;
+        color: #1A3464;
         font-size: 2.6rem;
         font-weight: bold;
         margin-bottom: 20px;
         line-height: 1.3;
     }
-    
+
     .news-detail-meta {
-        color: #999;
+        color: #6b7280;
         font-size: 0.95rem;
         margin-bottom: 40px;
         padding-bottom: 20px;
-        border-bottom: 1px solid #eeeeee;
+        border-bottom: 2px solid rgba(26, 52, 100, 0.1);
     }
-    
+    .news-detail-meta span { margin-right: 4px; }
+
     .news-detail-body {
         font-size: 1.15rem;
         line-height: 1.8;
-        color: #333;
+        color: #1e293b;
         overflow-wrap: break-word;
         word-wrap: break-word;
         word-break: break-word;
     }
-    
-    .news-detail-body p {
-        margin-bottom: 20px;
-    }
-    
-    .news-detail-body strong {
-        color: #486800;
-    }
-    
-    /* KHỐNG CHẾ HÌNH ẢNH: Ảnh tự rộng bằng khung bài viết nhưng không vượt quá kích thước thật */
+    .news-detail-body p { margin-bottom: 20px; color: #1e293b; }
+    .news-detail-body strong { color: #1A3464; }
+
+    /* Hình ảnh */
     .news-detail-body img {
         max-width: 100% !important;
         height: auto !important;
-        border-radius: 2px;
+        border-radius: 8px;
         margin: 25px 0;
         display: block;
+        box-shadow: 0 4px 16px rgba(26,52,100,0.12);
     }
-    
-    /* KHỐNG CHẾ BẢNG DỮ LIỆU: Tràn bằng chiều rộng web, tự xuất hiện cuộn ngang nếu quá dài */
+
+    /* Bảng */
     .news-detail-body table {
         width: 100% !important;
         max-width: 100%;
@@ -69,50 +65,108 @@
         display: block;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(26,52,100,0.08);
+    }
+    .news-detail-body table td,
+    .news-detail-body table th {
+        border: 1px solid rgba(26,52,100,0.12);
+        padding: 12px 16px;
+        min-width: 140px;
+        color: #1e293b;
+    }
+    .news-detail-body table th {
+        background-color: #1A3464;
+        color: #ffffff;
+        font-weight: 600;
+    }
+    .news-detail-body table tr:nth-child(even) td { background-color: #f0f4ff; }
+
+    .news-detail-body .ql-align-center { text-align: center; }
+    .news-detail-body .ql-align-right  { text-align: right; }
+    .news-detail-body .ql-align-left   { text-align: left; }
+
+    /* Back link */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 40px;
+        padding: 10px 20px;
+        color: #1A3464;
+        text-decoration: none;
+        font-weight: 600;
+        border: 2px solid rgba(26,52,100,0.2);
+        border-radius: 8px;
+        transition: all 0.25s ease;
+        background: transparent;
+    }
+    .back-link:hover {
+        background: #1A3464;
+        color: #ffffff;
+        border-color: #1A3464;
+        transform: translateX(-3px);
     }
 
-    .news-detail-body table td, 
-    .news-detail-body table th {
-        border: 1px solid #dee2e6;
-        padding: 12px;
-        min-width: 140px;
+    /* ── DARK MODE ── */
+    [data-theme="dark"] .news-detail-container {
+        background-color: #0d1117 !important;
     }
-    
-    .news-detail-body .ql-align-center { text-align: center; }
-    .news-detail-body .ql-align-right { text-align: right; }
-    .news-detail-body .ql-align-left { text-align: left; }
-    
-    .back-link {
-        display: inline-block;
-        margin-top: 40px;
-        color: #82b440;
-        text-decoration: none;
-        font-weight: 500;
-        padding-top: 20px;
-        border-top: 1px solid #eeeeee;
-        width: 100%;
+    [data-theme="dark"] .news-detail-title  { color: #F5C800 !important; }
+    [data-theme="dark"] .news-detail-meta   {
+        color: #94a3b8 !important;
+        border-color: rgba(255,255,255,0.1) !important;
     }
-    
-    .back-link:hover {
-        color: #486800;
-        text-decoration: underline;
+    [data-theme="dark"] .news-detail-body   { color: #e2e8f0 !important; }
+    [data-theme="dark"] .news-detail-body p { color: #e2e8f0 !important; }
+    [data-theme="dark"] .news-detail-body strong { color: #F5C800 !important; }
+
+    [data-theme="dark"] .news-detail-body table {
+        background-color: #161b27 !important;
+        box-shadow: none !important;
+    }
+    [data-theme="dark"] .news-detail-body table th {
+        background-color: #0d1c38 !important;
+        color: #f1f5f9 !important;
+        border-color: rgba(255,255,255,0.12) !important;
+    }
+    [data-theme="dark"] .news-detail-body table td {
+        background-color: #161b27 !important;
+        color: #e2e8f0 !important;
+        border-color: rgba(255,255,255,0.08) !important;
+    }
+    [data-theme="dark"] .news-detail-body table tr:nth-child(even) td {
+        background-color: #1e2433 !important;
+    }
+
+    [data-theme="dark"] .back-link {
+        color: #F5C800 !important;
+        border-color: rgba(245,200,0,0.3) !important;
+    }
+    [data-theme="dark"] .back-link:hover {
+        background: rgba(245,200,0,0.15) !important;
+        color: #F5C800 !important;
+        border-color: #F5C800 !important;
+        transform: translateX(-3px);
     }
 </style>
 
 <div class="news-detail-banner">
-    <h1 class="display-4 fw-bold" style="color: #82b440;">Tin tức</h1>
+    <h1 class="display-4 fw-bold">Tin tức</h1>
     <p class="text-light opacity-75">Chi tiết tin tức</p>
 </div>
 
 <div class="news-detail-container">
-    <div class="container py-4"> <div class="news-detail-wrapper">
+    <div class="container py-5">
+        <div class="news-detail-wrapper">
             
             <h2 class="news-detail-title"><?php echo htmlspecialchars($article['title']); ?></h2>
             
             <div class="news-detail-meta">
-                <span><i class="far fa-calendar"></i> <?php echo date('d/m/Y', strtotime($article['created_at'])); ?></span>
-                <span class="ms-3"><i class="far fa-folder"></i> <?php echo htmlspecialchars($article['category'] ?? 'Không xác định'); ?></span>
-                <span class="badge bg-success ms-3">
+                <span><i class="far fa-calendar me-1"></i><?php echo date('d/m/Y', strtotime($article['created_at'])); ?></span>
+                <span class="ms-3"><i class="far fa-folder me-1"></i><?php echo htmlspecialchars($article['category'] ?? 'Không xác định'); ?></span>
+                <span class="badge ms-3" style="background-color: #1A3464; color: #ffffff; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem;">
                     <?php echo $article['status'] === 'published' ? 'Chính thức' : 'Nháp'; ?>
                 </span>
             </div>
