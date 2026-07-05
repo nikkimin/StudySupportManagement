@@ -1,3 +1,8 @@
+<?php 
+$sidebarState = $_COOKIE['teacher_sidebar_state'] ?? 'expanded';
+$sidebarClass = ($sidebarState === 'collapsed') ? 'sidebar-collapsed' : '';
+$mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
+?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -484,7 +489,7 @@
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
 
 <!-- Sidebar -->
-<aside class="sidebar py-4 px-3" id="teacherSidebar">
+<aside class="sidebar <?= $sidebarClass ?> py-4 px-3" id="teacherSidebar">
     <div class="px-3 mb-4">
         <a href="<?= url('teacher/dashboard') ?>" class="text-decoration-none">
     <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo d-block">
@@ -534,7 +539,7 @@
 </aside>
 
 <!-- Main -->
-<div class="main-wrapper" id="teacherMainWrapper">
+<div class="main-wrapper <?= $mainClass ?>" id="teacherMainWrapper">
     <header class="topbar">
         <div class="d-flex align-items-center gap-3">
             <button class="sidebar-toggle-btn" onclick="toggleTeacherSidebar()">
@@ -627,6 +632,8 @@ function toggleTeacherSidebar() {
     } else {
         s.classList.toggle('sidebar-collapsed');
         m.classList.toggle('main-collapsed');
+        const isCollapsed = s.classList.contains('sidebar-collapsed');
+        document.cookie = "teacher_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
     }
 }
 function closeMobileSidebar() {
