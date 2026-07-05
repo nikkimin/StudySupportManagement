@@ -1,4 +1,5 @@
-﻿<style>
+<?php /* views/documents/detail.php */ ?>
+<style>
     /* Giúp video nhúng lồng nội dung tự co giãn 16:9 trên mobile */
     .video-container {
         position: relative;
@@ -20,79 +21,80 @@
         max-width: 100% !important;
         width: 100% !important;
     }
-    
+
+    /* ── LIGHT MODE ── */
     .doc-detail-container {
-        background-color: #ffffff;
+        background-color: #FFFEF5;
         min-height: 100vh;
-        /* Đảm bảo clear float và dòng chảy nội dung */
         display: flex;
         flex-direction: column;
     }
-    
+
     .doc-detail-banner {
-        background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('<?php echo asset('images/banner-bg.png'); ?>');
+        background: linear-gradient(rgba(13,28,56,0.75), rgba(13,28,56,0.85)), url('<?php echo asset('images/banner-bg.png'); ?>');
         background-size: cover;
         background-position: center;
         color: white;
         padding: 60px 20px;
         text-align: center;
     }
-    
+    .doc-detail-banner h1 { color: #F5C800; }
+
     .doc-detail-content {
         padding: 0;
-        /* Đảm bảo khối nội dung chính luôn tự tạo ngữ cảnh layout mới */
         display: block;
-        overflow: hidden; 
+        overflow: hidden;
         width: 100%;
     }
-    
+
     .doc-detail-title {
-        color: #486800;
+        color: #1A3464;
         font-size: 2.3rem;
         font-weight: bold;
         margin-bottom: 20px;
+        line-height: 1.3;
     }
-    
+
     .doc-detail-meta {
-        color: #999;
+        color: #6b7280;
         font-size: 0.95rem;
         margin-bottom: 30px;
         padding-bottom: 20px;
-        border-bottom: 2px solid #f0f0f0;
+        border-bottom: 2px solid rgba(26, 52, 100, 0.1);
     }
-    
-    /* Khung bao bọc file đính kèm chính ở đầu trang */
+
+    /* Khung bao bọc file đính kèm */
     .doc-embed-wrapper {
         width: 100%;
         margin-bottom: 35px;
-        border-radius: 6px;
+        border-radius: 8px;
         overflow: hidden;
-        background-color: #1a1c18;
-        border: 1px solid #e2e3dd;
-        /* Tạo block flow rõ ràng để tránh sụp/tràn layout */
+        background-color: #0d1c38;
+        border: 1px solid rgba(26,52,100,0.2);
         display: block;
         position: relative;
         clear: both;
+        box-shadow: 0 4px 20px rgba(26,52,100,0.15);
     }
-    
+
     .doc-detail-body {
         font-size: 1.1rem;
         line-height: 1.8;
-        color: #333;
+        color: #1e293b;
         clear: both;
     }
-    
-    .doc-detail-body p { margin-bottom: 15px; }
-    .doc-detail-body strong { color: #486800; }
-    
+    .doc-detail-body p        { margin-bottom: 15px; color: #1e293b; }
+    .doc-detail-body strong   { color: #1A3464; }
+
     .doc-detail-body img {
         max-width: 100%;
         height: auto;
-        border-radius: 4px;
+        border-radius: 8px;
         margin: 20px 0;
+        box-shadow: 0 4px 16px rgba(26,52,100,0.1);
     }
-    
-    /* CSS bọc video trong nội dung chi tiết tự động co giãn đẹp mắt */
+
+    /* Video youtube trong nội dung */
     .doc-detail-body .inner-video-youtube {
         position: relative;
         padding-bottom: 56.25%;
@@ -101,46 +103,130 @@
         max-width: 100%;
         margin: 20px 0;
         display: block;
+        border-radius: 8px;
     }
     .doc-detail-body .inner-video-youtube iframe {
         position: absolute;
         top: 0; left: 0; width: 100%; height: 100%; border: 0;
-        border-radius: 4px;
+        border-radius: 8px;
     }
-    
+
+    /* Bảng */
+    .doc-detail-body table {
+        width: 100%;
+        max-width: 100%;
+        margin: 24px 0;
+        border-collapse: collapse;
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(26,52,100,0.08);
+    }
+    .doc-detail-body table th {
+        background-color: #1A3464;
+        color: #ffffff;
+        font-weight: 600;
+        padding: 12px 16px;
+        border: 1px solid rgba(26,52,100,0.2);
+        min-width: 140px;
+    }
+    .doc-detail-body table td {
+        padding: 12px 16px;
+        border: 1px solid rgba(26,52,100,0.1);
+        color: #1e293b;
+        min-width: 140px;
+    }
+    .doc-detail-body table tr:nth-child(even) td { background-color: #f0f4ff; }
+
+    /* Back link */
     .back-link {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
         margin-top: 30px;
-        color: #82b440;
+        padding: 10px 20px;
+        color: #1A3464;
         text-decoration: none;
-        font-weight: 500;
+        font-weight: 600;
+        border: 2px solid rgba(26,52,100,0.2);
+        border-radius: 8px;
+        transition: all 0.25s ease;
         clear: both;
     }
-    
     .back-link:hover {
-        color: #486800;
-        text-decoration: underline;
+        background: #1A3464;
+        color: #ffffff;
+        border-color: #1A3464;
+        transform: translateX(-3px);
     }
 
     @media (max-width: 768px) {
         .doc-detail-title { font-size: 1.7rem; }
     }
+
+    /* ── DARK MODE ── */
+    [data-theme="dark"] .doc-detail-container { background-color: #0d1117 !important; }
+    [data-theme="dark"] .doc-detail-title   { color: #F5C800 !important; }
+    [data-theme="dark"] .doc-detail-meta    {
+        color: #94a3b8 !important;
+        border-color: rgba(255,255,255,0.1) !important;
+    }
+    [data-theme="dark"] .doc-detail-body    { color: #e2e8f0 !important; }
+    [data-theme="dark"] .doc-detail-body p  { color: #e2e8f0 !important; }
+    [data-theme="dark"] .doc-detail-body strong { color: #F5C800 !important; }
+
+    [data-theme="dark"] .doc-detail-body table {
+        background-color: #161b27 !important;
+        box-shadow: none !important;
+    }
+    [data-theme="dark"] .doc-detail-body table th {
+        background-color: #0d1c38 !important;
+        color: #f1f5f9 !important;
+        border-color: rgba(255,255,255,0.12) !important;
+    }
+    [data-theme="dark"] .doc-detail-body table td {
+        background-color: #161b27 !important;
+        color: #e2e8f0 !important;
+        border-color: rgba(255,255,255,0.08) !important;
+    }
+    [data-theme="dark"] .doc-detail-body table tr:nth-child(even) td {
+        background-color: #1e2433 !important;
+    }
+
+    /* doc-embed-wrapper: giữ nền tối cố định cho mọi iframe */
+    [data-theme="dark"] .doc-embed-wrapper {
+        background-color: #0d1c38 !important;
+        border-color: rgba(255,255,255,0.1) !important;
+        box-shadow: none !important;
+    }
+
+    [data-theme="dark"] .back-link {
+        color: #F5C800 !important;
+        border-color: rgba(245,200,0,0.3) !important;
+    }
+    [data-theme="dark"] .back-link:hover {
+        background: rgba(245,200,0,0.15) !important;
+        color: #F5C800 !important;
+        border-color: #F5C800 !important;
+    }
 </style>
 
 <div class="doc-detail-banner">
-    <h1 class="display-4 fw-bold" style="color: #82b440;">Tài liệu học tập</h1>
+    <h1 class="display-4 fw-bold">Tài liệu học tập</h1>
     <p class="text-light opacity-75">Nội dung chi tiết tài liệu</p>
 </div>
 
 <div class="doc-detail-container">
-    <div class="container py-4 flex-grow-1">
+    <div class="container py-5 flex-grow-1">
         <div class="doc-detail-content">
             <h2 class="doc-detail-title"><?php echo htmlspecialchars($document['title']); ?></h2>
             
             <div class="doc-detail-meta">
-                <span><i class="far fa-calendar"></i> <?php echo date('d/m/Y', strtotime($document['created_at'])); ?></span>
+                <span><i class="far fa-calendar me-1"></i><?php echo date('d/m/Y', strtotime($document['created_at'])); ?></span>
                 <span class="ms-3">
-                    <i class="far fa-folder"></i> 
+                    <i class="far fa-folder me-1"></i>
                     <?php 
                         $catClean = strtolower(str_replace(' ', '-', $document['category']));
                         $catLabels = [
@@ -152,7 +238,7 @@
                         echo htmlspecialchars($catLabels[$catClean] ?? $document['category'] ?? 'Không xác định'); 
                     ?>
                 </span>
-                <span class="badge bg-success ms-3">
+                <span class="badge ms-3" style="background-color: #1A3464; color: #ffffff; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem;">
                     <?php echo $document['status'] === 'published' ? 'Chính thức' : 'Nháp'; ?>
                 </span>
             </div>
@@ -250,9 +336,10 @@
                 </div>
             <?php endif; ?>
 
-            <div class="doc-detail-body mt-3">
+            <div class="doc-detail-body mt-4">
                 <?php 
                     $rawContent = html_entity_decode($document['content'], ENT_QUOTES, 'UTF-8');
+                    $pattern = '/(?:src|url)=["\']([^"\']*(?:youtube\.com|youtu\.be)[^"\']*)["\']|/i';
                     $pattern = '/(?:src|url)=["\']([^"\']*(?:youtube\.com|youtu\.be)[^"\']*)["\']/i';
                     
                     if (preg_match_all($pattern, $rawContent, $matches)) {
@@ -276,7 +363,7 @@
                     echo $rawContent; 
                 ?>
             </div>
-                        
+                    
             <a href="<?php echo url('tai-lieu'); ?>" class="back-link">
                 <i class="fas fa-chevron-left"></i> Quay lại danh sách tài liệu
             </a>
