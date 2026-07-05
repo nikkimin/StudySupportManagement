@@ -49,7 +49,7 @@
                 <div class="rounded-4 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px; background: linear-gradient(135deg, #F5C800, #D4A800); box-shadow: 0 8px 20px rgba(245,200,0,0.35);">
                     <span class="material-symbols-outlined fs-2" style="color:#0d1c38;">menu_book</span>
                 </div>
-                <span class="badge rounded-pill fw-bold px-3 py-2" style="background:var(--primary); color:#ffffff; font-size:0.75rem;">New</span>
+                <span class="badge rounded-pill fw-bold px-3 py-2" style="background:var(--primary); color:var(--on-primary); font-size:0.75rem;">New</span>
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_courses'] ?? 0 ?></h3>
@@ -65,7 +65,7 @@
                 <div class="rounded-4 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px; background: var(--error); box-shadow: 0 8px 15px rgba(186,26,26,0.25);">
                     <span class="material-symbols-outlined fs-2 text-white">developer_board</span>
                 </div>
-                <span class="badge rounded-pill fw-bold px-3 py-2" style="background:rgba(26,52,100,0.08); color:var(--primary); font-size:0.75rem; border: 1px solid rgba(26,52,100,0.15);">Active</span>
+                <span class="badge rounded-pill fw-bold px-3 py-2" style="background:var(--primary-container); color:var(--on-primary-container); font-size:0.75rem; border: 1px solid var(--outline-variant);">Active</span>
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_classes'] ?? 0 ?></h3>
@@ -80,7 +80,7 @@
     <!-- Học viên mới -->
     <div class="col-12 col-lg-6">
         <div class="card-custom h-100 p-0 overflow-hidden d-flex flex-column border-0">
-            <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #F0F3FC, #E8ECFA); border-color: rgba(26,52,100,0.08) !important;">
+            <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, var(--surface-container-low), var(--surface-container)); border-color: var(--outline-variant) !important;">
                 <h3 class="fs-6 fw-bolder mb-0 d-flex align-items-center gap-2"><span class="material-symbols-outlined text-primary-custom" style="font-size: 1.2rem;">person_add</span> Học viên mới đăng ký</h3>
                 <a href="<?= url('admin/users') ?>" class="text-decoration-none fw-bold small text-primary-custom">Tất cả</a>
             </div>
@@ -100,7 +100,7 @@
                         </div>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <div class="text-center py-5 rounded-4 border border-dashed" style="background: rgba(240,243,252, 0.5); border-color: rgba(26,52,100, 0.15) !important;">
+                    <div class="text-center py-5 rounded-4 border border-dashed" style="background: var(--surface-container); border-color: var(--outline-variant) !important;">
                         <span class="material-symbols-outlined fs-1 text-outline-variant mb-2">sentiment_dissatisfied</span>
                         <p class="mb-0 fw-medium text-outline">Chưa có dữ liệu học viên mới.</p>
                     </div>
@@ -112,7 +112,7 @@
     <!-- Khóa học đang mở -->
     <div class="col-12 col-lg-6">
         <div class="card-custom h-100 p-0 overflow-hidden d-flex flex-column border-0">
-            <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #F0F3FC, #E8ECFA); border-color: rgba(26,52,100,0.08) !important;">
+            <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, var(--surface-container-low), var(--surface-container)); border-color: var(--outline-variant) !important;">
                 <h3 class="fs-6 fw-bolder mb-0 d-flex align-items-center gap-2"><span class="material-symbols-outlined text-primary-custom" style="font-size: 1.2rem;">menu_book</span> Khóa học đang mở</h3>
                 <a href="<?= url('admin/courses') ?>" class="text-decoration-none fw-bold small text-primary-custom">Tất cả khóa học</a>
             </div>
@@ -121,7 +121,7 @@
                     <?php foreach ($activeCourses as $c): ?>
                         <div class="d-flex align-items-center justify-content-between p-3 rounded-4 border" style="border-color: rgba(195,201,176,0.2) !important; transition: all 0.2s;">
                             <div class="d-flex align-items-center gap-3">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px; background: rgba(26,52,100,0.08); color: var(--primary);">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px; background: var(--primary-container); color: var(--on-primary-container);">
                                     <span class="material-symbols-outlined" style="font-size: 1.1rem;">class</span>
                                 </div>
                                 <div>
@@ -129,13 +129,13 @@
                                     <p class="mb-0 mt-1 text-outline fw-medium" style="font-size: 0.8rem;">Giảng dạy: <?= e($c['teacher_name'] ?? 'Chưa phân công') ?></p>
                                 </div>
                             </div>
-                            <span class="badge rounded-pill py-2 px-3 fw-bolder" style="background: rgba(26,52,100,0.1); color: var(--primary); font-size: 0.75rem;">
+                            <span class="badge rounded-pill py-2 px-3 fw-bolder" style="background: var(--primary-container); color: var(--on-primary-container); font-size: 0.75rem;">
                                 Sĩ số: <?= $c['student_count'] ?? 0 ?>
                             </span>
                         </div>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <div class="text-center py-5 rounded-4 border border-dashed" style="background: rgba(240,243,252, 0.5); border-color: rgba(26,52,100, 0.15) !important;">
+                    <div class="text-center py-5 rounded-4 border border-dashed" style="background: var(--surface-container); border-color: var(--outline-variant) !important;">
                         <span class="material-symbols-outlined fs-1 text-outline-variant mb-2">dvr</span>
                         <p class="mb-0 fw-medium text-outline">Chưa có khóa học nào đang mở.</p>
                     </div>

@@ -691,6 +691,16 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             white-space: nowrap;
         }
 
+        .brand-logo-small {
+            display: none;
+        }
+        .sidebar.sidebar-collapsed .brand-logo {
+            display: none !important;
+        }
+        .sidebar.sidebar-collapsed .brand-logo-small {
+            display: block !important;
+            margin: 0 auto;
+        }
         /* ═══ Sidebar Collapse ═══ */
         .sidebar.sidebar-collapsed {
             width: var(--sidebar-collapsed-width);
@@ -701,11 +711,18 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .sidebar.sidebar-collapsed nav {
             overflow: visible !important;
         }
-        .sidebar.sidebar-collapsed .brand-logo,
-        .sidebar.sidebar-collapsed .nav-label,
+        .sidebar.sidebar-collapsed .nav-label {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
         .sidebar.sidebar-collapsed .nav-category {
             opacity: 0;
             width: 0;
+            height: 0;
+            margin: 0;
+            padding: 0;
             overflow: hidden;
             pointer-events: none;
         }
@@ -902,9 +919,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     <!-- ═══ Sidebar ═══ -->
     <aside class="sidebar <?= $sidebarClass ?> py-4 px-3" id="adminSidebar">
         <!-- Brand -->
-        <div class="px-3 mb-4">
+        <div class="px-3 mb-4 text-center" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">
             <a href="<?= url('admin/dashboard') ?>" class="text-decoration-none">
-                <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo d-block">
+                <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo">
+                <img src="<?= url('images/logo-small.svg') ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
             </a>
         </div>
         

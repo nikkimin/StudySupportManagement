@@ -53,12 +53,17 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .sidebar { width:var(--sidebar-width); background:linear-gradient(180deg, #0d1c38 0%, #1A3464 60%, #1e3a6e 100%); position:fixed; top:0; left:0; height:100vh; z-index:1040; display:flex; flex-direction:column; border-right:none; box-shadow:4px 0 20px rgba(13,28,56,0.25); transition:width .3s cubic-bezier(.4,0,.2,1); overflow-x:hidden; }
         .sidebar.sidebar-collapsed { width:var(--sidebar-collapsed-width); padding-left:8px; padding-right:8px; overflow:visible!important; }
         .sidebar.sidebar-collapsed nav { overflow:visible!important; }
-        .sidebar.sidebar-collapsed .brand-logo, .sidebar.sidebar-collapsed .nav-label, .sidebar.sidebar-collapsed .nav-category { opacity:0; width:0; overflow:hidden; pointer-events:none; }
+        .sidebar.sidebar-collapsed .nav-label { opacity:0; width:0; overflow:hidden; pointer-events:none; }
+        .sidebar.sidebar-collapsed .nav-category { opacity:0; width:0; height:0; margin:0; padding:0; overflow:hidden; pointer-events:none; }
         .sidebar.sidebar-collapsed .sidebar-nav-link { justify-content:center; padding:12px; gap:0; border-radius:8px; position:relative; }
         .sidebar.sidebar-collapsed .sidebar-nav-link::after { content:attr(data-label); position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%); background:#0d1c38; color:#ffffff; padding:6px 14px; border-radius:6px; font-size:.8rem; font-weight:600; white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .15s; z-index:9999; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
         .sidebar.sidebar-collapsed .sidebar-nav-link:hover::after { opacity:1; }
 
         /* Nav links */
+        .brand-logo-small { display: none; }
+        .sidebar.sidebar-collapsed .brand-logo { display: none !important; }
+        .sidebar.sidebar-collapsed .brand-logo-small { display: block !important; margin: 0 auto; }
+        
         .sidebar-nav-link { display:flex; align-items:center; gap:12px; padding:12px 20px; color:rgba(255,255,255,0.65); font-weight:500; border-radius:50px; text-decoration:none; transition:all .2s; margin-bottom:5px; white-space:nowrap; }
         .sidebar-nav-link:hover { color:#ffffff; background:rgba(255,255,255,0.1); transform:translateX(4px); }
         .sidebar-nav-link.active { background:linear-gradient(135deg, #F5C800, #D4A800)!important; color:#0d1c38!important; font-weight:700; box-shadow:0 4px 15px rgba(245,200,0,0.4); }
@@ -491,9 +496,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
 <!-- Sidebar -->
 <aside class="sidebar <?= $sidebarClass ?> py-4 px-3" id="teacherSidebar">
-    <div class="px-3 mb-4">
+    <div class="px-3 mb-4 text-center" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">
         <a href="<?= url('teacher/dashboard') ?>" class="text-decoration-none">
-    <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo d-block">
+            <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo">
+            <img src="<?= url('images/logo-small.svg') ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
         </a>
     </div>
     <nav class="d-flex flex-column flex-grow-1 overflow-auto mt-2">
