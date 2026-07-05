@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $statusColors = ['active' => 'badge bg-success', 'inactive' => 'badge bg-secondary', 'completed' => 'badge bg-primary'];
 $enrolled     = count($students ?? []);
 ?>
@@ -319,7 +319,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <td class="px-4 py-3 fw-bold text-outline"><?= $i + 1 ?></td>
                                 <td class="px-4 py-3">
                                     <div class="d-flex align-items-center gap-3">
-                                        <?= renderAvatar($s['avatar'] ?? null, $s['full_name'], 40, '0.85rem') ?>
+                                        <?= renderAvatar($s['avatar'] ?? null, $s['full_name'], 40, '0.85rem', '', 'student') ?>
                                         <span class="fw-bold" style="color: var(--on-surface);"><?= e($s['full_name']) ?></span>
                                     </div>
                                 </td>

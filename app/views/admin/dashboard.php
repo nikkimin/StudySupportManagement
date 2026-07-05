@@ -88,7 +88,7 @@
                 <?php if (!empty($recentStudents)): ?>
                     <?php foreach ($recentStudents as $s): ?>
                         <div class="d-flex align-items-center gap-3 p-3 rounded-4 border" style="border-color: rgba(195,201,176,0.2); transition: background 0.2s;">
-                            <?= renderAvatar($s['avatar'] ?? null, $s['full_name'], 48, '0.9rem') ?>
+                            <?= renderAvatar($s['avatar'] ?? null, $s['full_name'], 48, '0.9rem', '', 'student') ?>
                             <div class="flex-grow-1">
                                 <p class="mb-0 fw-bolder text-on-surface" style="font-size: 0.9rem;"><?= e($s['full_name']) ?></p>
                                 <p class="mb-0 text-outline fw-medium" style="font-size: 0.8rem;"><?= e($s['email']) ?></p>

@@ -114,7 +114,7 @@ $students = $students ?? [];
                     </td>
                     <td class="px-3 py-3 align-middle">
                         <div class="d-flex align-items-center gap-2">
-                            <?= renderAvatar($st['avatar'] ?? null, $name, 36, '0.7rem') ?>
+                            <?= renderAvatar($st['avatar'] ?? null, $name, 36, '0.7rem', '', 'student') ?>
                             <div>
                                 <div class="fw-bold" style="font-size:.9rem;"><?= e($name) ?></div>
                                 <div class="text-outline" style="font-size:.75rem;"><?= e($st['email'] ?? '') ?></div>

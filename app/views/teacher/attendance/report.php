@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Teacher - Báo cáo chuyên cần lớp học
  * @var array  $class
@@ -115,7 +115,7 @@ $avgPct = $totalStudents > 0
                 <td class="px-4 py-3 text-outline fw-bold" style="font-size:.82rem;"><?= $i + 1 ?></td>
                 <td class="px-4 py-3">
                     <div class="d-flex align-items-center gap-2">
-                        <?= renderAvatar($s['avatar'] ?? null, $s['full_name'], 32, '0.75rem') ?>
+                        <?= renderAvatar($s['avatar'] ?? null, $s['full_name'], 32, '0.75rem', '', 'student') ?>
                         <span class="fw-bold" style="font-size:.88rem;"><?= e($s['full_name']) ?></span>
                     </div>
                 </td>

@@ -134,7 +134,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                         <!-- Họ tên & Email -->
                         <td class="px-4 py-3">
                             <div class="d-flex align-items-center gap-3">
-                                <?= renderAvatar($u['avatar'] ?? null, $u['full_name'], 44, '0.85rem') ?>
+                                <?= renderAvatar($u['avatar'] ?? null, $u['full_name'], 44, '0.85rem', '', $u['role'] ?? 'student') ?>
                                 <div>
                                     <p class="mb-0 fw-bolder text-on-surface" style="font-size:0.95rem;"><?= e($u['full_name']) ?></p>
                                     <p class="mb-0 text-outline fw-medium" style="font-size:0.8rem;"><?= e($u['email']) ?></p>
