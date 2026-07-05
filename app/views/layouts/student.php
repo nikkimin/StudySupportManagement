@@ -583,15 +583,20 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
         /* ── Badges ── */
         [data-theme="dark"] .badge.bg-primary { background-color: var(--primary) !important; color: #0d1c38; }
-        [data-theme="dark"] .badge.bg-success { background-color: #2d6a4f !important; color: #95d5b2 !important; }
+        [data-theme="dark"] .badge.bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
         [data-theme="dark"] .badge.bg-warning { background-color: #3a2e00 !important; color: #F5C800 !important; }
         [data-theme="dark"] .badge.bg-danger  { background-color: #4a0000 !important; color: #FF8A80 !important; }
         [data-theme="dark"] .badge.bg-secondary { background-color: var(--surface-container-high) !important; color: var(--on-surface-variant) !important; }
         [data-theme="dark"] .badge.bg-light { background-color: var(--surface-container-high) !important; color: var(--on-surface) !important; }
 
         /* ── Alerts ── */
-        [data-theme="dark"] .alert-success { background: #1a3d2b !important; color: #95d5b2 !important; }
+        [data-theme="dark"] .alert-success { background: var(--secondary-container) !important; color: var(--on-secondary-container) !important; border-left: 3px solid var(--secondary) !important; }
         [data-theme="dark"] .alert-danger  { background: #3d1a1a !important; color: #FFBAB3 !important; }
+        
+        .alert-success { background: var(--secondary-container) !important; color: var(--on-secondary-container) !important; border-left: 3px solid var(--secondary) !important; }
+        .badge.bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
+        .text-success { color: var(--secondary) !important; }
+        .bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
         [data-theme="dark"] .alert-warning { background: #3a2e00 !important; color: #F5C800 !important; }
         [data-theme="dark"] .alert-info    { background: var(--surface-container) !important; color: var(--primary) !important; }
 

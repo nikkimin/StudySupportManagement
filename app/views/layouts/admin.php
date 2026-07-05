@@ -294,7 +294,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             background-color: var(--primary) !important;
             color: #0d1c38;
         }
-        [data-theme="dark"] .badge.bg-success { background-color: #2d6a4f !important; color: #95d5b2 !important; }
+        [data-theme="dark"] .badge.bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
         [data-theme="dark"] .badge.bg-warning { background-color: #3a2e00 !important; color: #F5C800 !important; }
         [data-theme="dark"] .badge.bg-danger  { background-color: #4a0000 !important; color: #FF8A80 !important; }
         [data-theme="dark"] .badge.bg-secondary { background-color: var(--surface-container-high) !important; color: var(--on-surface-variant) !important; }
@@ -304,7 +304,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         }
 
         /* ── Alerts ── */
-        [data-theme="dark"] .alert-success { background: #1a3d2b !important; color: #95d5b2 !important; border-left: 3px solid #2d6a4f !important; }
+        [data-theme="dark"] .alert-success { background: var(--secondary-container) !important; color: var(--on-secondary-container) !important; border-left: 3px solid var(--secondary) !important; }
         [data-theme="dark"] .alert-danger  { background: #3d1a1a !important; color: #FFBAB3 !important; border-left: 3px solid #7a1a1a !important; }
         [data-theme="dark"] .alert-warning { background: #3a2e00 !important; color: #F5C800 !important; border-left: 3px solid #8a6d00 !important; }
         [data-theme="dark"] .alert-info    { background: var(--surface-container) !important; color: var(--primary) !important; border-left: 3px solid var(--primary) !important; }
@@ -884,7 +884,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
         /* Flash alerts */
         .alert { border-radius: 50px !important; border: none !important; }
-        .alert-success { background: #d4edda !important; color: #155724 !important; }
+        .alert-success { background: var(--secondary-container) !important; color: var(--on-secondary-container) !important; border-left: 3px solid var(--secondary) !important; }
+        .badge.bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
+        .text-success { color: var(--secondary) !important; }
+        .bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
         .alert-danger  { background: #ffdad6 !important; color: #93000a !important; }
         .alert-warning { background: #FFF4B3 !important; color: #1A3464 !important; }
         .alert-info    { background: var(--surface-container-high) !important; color: var(--on-surface) !important; }
