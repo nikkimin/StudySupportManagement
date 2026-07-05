@@ -185,16 +185,16 @@
             <?php 
                 $thumb = !empty($news['thumbnail']) ? trim($news['thumbnail']) : '';
                 if ($thumb === '' || strtolower($thumb) === 'null') {
-                    $thumb = 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=500';
+                    $thumb = asset('uploads/default.jpg');
                 } elseif (preg_match('~^(https?://|data:)~i', $thumb)) {
                     // Giữ nguyên URL đầy đủ hoặc data URI
                 } elseif (preg_match('~^([\\/]?storage|[\\/]?uploads?)[\\/].+~i', $thumb)) {
-                    $thumb = asset(ltrim($thumb, '/'));
+                    $thumb = get_image(ltrim($thumb, '/'));
                 } else {
-                    $thumb = asset('uploads/news/' . ltrim($thumb, '/'));
+                    $thumb = get_image('uploads/news/' . ltrim($thumb, '/'));
                 }
             ?>
-            <img src="<?= $thumb ?>" class="card-img-top" alt="<?= htmlspecialchars($news['title']) ?>" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=500';">
+            <img src="<?= $thumb ?>" class="card-img-top" alt="<?= htmlspecialchars($news['title']) ?>">
             
             <div class="card-body d-flex flex-column p-4">
                 <h5 class="card-title fw-bold mb-2"><?= htmlspecialchars($news['title']) ?></h5>

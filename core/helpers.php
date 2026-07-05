@@ -28,6 +28,22 @@ function asset(string $path): string
     return BASE_URL . '/' . ltrim($path, '/');
 }
 
+function get_image(?string $path): string
+{
+    if (empty($path)) {
+        return asset('uploads/default.jpg');
+    }
+    $cleanPath = ltrim($path, '/');
+    if (str_starts_with($cleanPath, 'http')) {
+        return $path;
+    }
+    $realPath = BASE_PATH . '/public/' . $cleanPath;
+    if (file_exists($realPath) && !is_dir($realPath)) {
+        return asset($cleanPath);
+    }
+    return asset('uploads/default.jpg');
+}
+
 function e(mixed $value): string
 {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
@@ -81,44 +97,20 @@ function slugify(string $text): string
 
 function avatar(?string $path): string
 {
-    if ($path && file_exists(BASE_PATH . '/public/' . $path)) {
-        return asset($path);
-    }
-    return asset('images/default-avatar.png');
+    return get_image($path);
 }
 
 /** Render avatar thống nhất: có ảnh thì hiện ảnh, không có thì hiện initials màu sắc đẹp */
 function renderAvatar(?string $avatar, string $fullName, int $size = 36, string $fontSize = '0.75rem', string $extraClass = ''): string
 {
-    if ($avatar && file_exists(BASE_PATH . '/public/' . $avatar)) {
-        $src = asset($avatar);
-        return sprintf(
-            '<img src="%s" alt="%s" class="rounded-circle object-fit-cover flex-shrink-0 %s" style="width:%dpx;height:%dpx;border:1px solid var(--outline-variant);" />',
-            e($src),
-            e($fullName),
-            e($extraClass),
-            $size,
-            $size
-        );
-    }
-
-    $name = trim($fullName);
-    $words = explode(' ', $name);
-    $initial = count($words) >= 2
-        ? mb_strtoupper(mb_substr($words[0], 0, 1) . mb_substr(end($words), 0, 1))
-        : mb_strtoupper(mb_substr($name, 0, 2));
-
-    $colors = ['#F5C800', '#3c6934', '#715c00', '#1565C0', '#9C27B0', '#E65100', '#006064'];
-    $bg = $colors[crc32($name) % count($colors)];
-
+    $src = get_image($avatar);
     return sprintf(
-        '<div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0 %s" style="width:%dpx;height:%dpx;background:%s;font-size:%s;user-select:none;border:1px solid rgba(0,0,0,0.05);">%s</div>',
+        '<img src="%s" alt="%s" class="rounded-circle object-fit-cover flex-shrink-0 %s" style="width:%dpx;height:%dpx;border:1px solid var(--outline-variant);" />',
+        e($src),
+        e($fullName),
         e($extraClass),
         $size,
-        $size,
-        $bg,
-        $fontSize,
-        e($initial)
+        $size
     );
 }
 

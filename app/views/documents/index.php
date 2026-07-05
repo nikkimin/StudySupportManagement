@@ -229,9 +229,11 @@
                         <div class="card doc-card p-3">
                             <div class="d-flex align-items-start gap-3">
                                 <?php 
-                                    $thumb = !empty($doc['thumbnail']) ? trim($doc['thumbnail']) : 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?q=80&w=200';
-                                    if (!preg_match('~^(https?://|data:)~i', $thumb)) {
-                                        $thumb = asset($thumb);
+                                    $thumb = !empty($doc['thumbnail']) ? trim($doc['thumbnail']) : '';
+                                    if ($thumb === '' || strtolower($thumb) === 'null') {
+                                        $thumb = asset('uploads/default.jpg');
+                                    } elseif (!preg_match('~^(https?://|data:)~i', $thumb)) {
+                                        $thumb = get_image($thumb);
                                     }
                                 ?>
                                 <img src="<?= $thumb ?>" class="doc-thumb" alt="<?= htmlspecialchars($doc['title']) ?>">

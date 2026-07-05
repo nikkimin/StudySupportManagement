@@ -27,7 +27,7 @@
                                 <tr>
                                     <td class="text-center"><?= $bb['id'] ?></td>
                                     <td>
-                                        <img src="<?= url($bb['image_path']) ?>" alt="Billboard" class="rounded" style="width: 120px; height: 70px; object-fit: cover;">
+                                        <img src="<?= get_image($bb['image_path']) ?>" alt="Billboard" class="rounded" style="width: 120px; height: 70px; object-fit: cover;">
                                     </td>
                                     <td class="fw-medium"><?= e($bb['title']) ?></td>
                                     <td class="text-center">

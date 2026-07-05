@@ -29,22 +29,10 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
         <!-- Cột trái: Avatar + tên + role -->
         <div class="text-center flex-shrink-0">
             <div class="position-relative d-inline-block mb-3">
-                <?php if (!empty($user['avatar'])): ?>
-                <img src="<?= url($user['avatar']) ?>" alt="Avatar"
+                <img src="<?= get_image($user['avatar'] ?? '') ?>" alt="Avatar"
                      class="rounded-circle border border-3"
                      style="width:110px;height:110px;object-fit:cover;border-color:var(--primary-container)!important;"
                      id="avatarPreview">
-                <?php else: ?>
-                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-black mx-auto border border-3"
-                     style="width:110px;height:110px;font-size:2.2rem;background:<?= $avatarBg ?>;border-color:var(--primary-container)!important;"
-                     id="avatarInitials">
-                    <?= $initials ?>
-                </div>
-                <img src="" alt="Avatar"
-                     class="rounded-circle border border-3 d-none"
-                     style="width:110px;height:110px;object-fit:cover;border-color:var(--primary-container)!important;"
-                     id="avatarPreview">
-                <?php endif; ?>
                 <!-- Upload trigger -->
                 <label for="avatarInput"
                        class="position-absolute bottom-0 end-0 rounded-circle d-flex align-items-center justify-content-center"
@@ -372,13 +360,9 @@ function previewAvatar(input) {
     const file   = input.files[0];
     const reader = new FileReader();
     reader.onload = function(e) {
-        // Ẩn initials, hiện preview img
-        const initials = document.getElementById('avatarInitials');
         const preview  = document.getElementById('avatarPreview');
-        if (initials) initials.classList.add('d-none');
         if (preview) {
             preview.src = e.target.result;
-            preview.classList.remove('d-none');
         }
         // Hiện tên file
         const fn = document.getElementById('avatarFileName');
@@ -393,11 +377,8 @@ function clearAvatar() {
     document.getElementById('avatarInput').value = '';
     const fn = document.getElementById('avatarFileName');
     if (fn) fn.style.display = 'none';
-    // Khôi phục initials
-    const initials = document.getElementById('avatarInitials');
     const preview  = document.getElementById('avatarPreview');
-    if (initials) initials.classList.remove('d-none');
-    if (preview)  preview.classList.add('d-none');
+    if (preview)  preview.src = '<?= get_image($user['avatar'] ?? '') ?>';
 }
 
 // Spinner khi submit

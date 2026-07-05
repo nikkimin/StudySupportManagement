@@ -17,7 +17,7 @@
                     <div class="col-md-6">
                         <label class="form-label fw-bold">Hình ảnh hiện tại</label>
                         <div class="mb-3">
-                            <img src="<?= url($billboard['image_path']) ?>" class="img-thumbnail" style="max-height: 200px;">
+                            <img src="<?= get_image($billboard['image_path']) ?>" class="img-thumbnail" style="max-height: 200px;">
                         </div>
                         
                         <label class="form-label fw-bold">Thay đổi ảnh (Bỏ trống nếu muốn giữ nguyên)</label>
