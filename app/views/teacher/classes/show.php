@@ -168,7 +168,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                     </thead>
                     <tbody>
                     <?php foreach ($students as $i => $s):
-                        $colors = ['#486800','#3c6934','#715c00','#1565C0','#9C27B0'];
+                        $colors = ['#F5C800','#3c6934','#715c00','#1565C0','#9C27B0'];
                         $bg     = $colors[crc32($s['full_name']??'') % count($colors)];
                         $init   = mb_strtoupper(mb_substr($s['full_name']??'U', 0, 1));
                         $es = $s['enrollment_status'] ?? 'active';

@@ -84,7 +84,7 @@ $myClasses ??= [];
         background: var(--primary);
         color: white;
         border-color: var(--primary);
-        box-shadow: 0 4px 12px rgba(72,104,0,0.25);
+        box-shadow: 0 4px 12px rgba(26,52,100,0.25);
     }
 
     /* ===== Lesson Cards ===== */
@@ -100,8 +100,8 @@ $myClasses ??= [];
     }
     .lesson-card:hover {
         transform: translateY(-6px);
-        box-shadow: 0 16px 40px rgba(72,104,0,0.1);
-        border-color: rgba(72,104,0,0.15);
+        box-shadow: 0 16px 40px rgba(26,52,100,0.1);
+        border-color: rgba(26,52,100,0.15);
     }
 
     /* Thumbnail / Illustration area */
@@ -177,7 +177,7 @@ $myClasses ??= [];
         color: var(--outline);
     }
     .meta-chip .material-symbols-outlined { font-size: 0.8rem; }
-    .meta-chip.chip-primary { background: rgba(72,104,0,0.08); color: var(--primary); }
+    .meta-chip.chip-primary { background: rgba(26,52,100,0.08); color: var(--primary); }
     .meta-chip.chip-success { background: rgba(46,125,50,0.08); color: #2E7D32; }
 
     /* Content preview */
@@ -345,7 +345,7 @@ $myClasses ??= [];
 ?>
 <div class="stats-bar">
     <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(72,104,0,0.1);">
+        <div class="stat-icon" style="background: rgba(26,52,100,0.1);">
             <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.3rem;">library_books</span>
         </div>
         <div>
@@ -505,7 +505,7 @@ $myClasses ??= [];
     </p>
     <a href="<?= url('teacher/lessons/create' . ($classId ? '?class_id='.$classId : '')) ?>"
        class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2"
-       style="background:var(--primary);border:none;box-shadow:0 4px 15px rgba(72,104,0,0.2);">
+       style="background:var(--primary);border:none;box-shadow:0 4px 15px rgba(26,52,100,0.2);">
         <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài học đầu tiên
     </a>
 </div>

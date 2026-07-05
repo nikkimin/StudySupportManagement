@@ -34,7 +34,7 @@ $statusStyle = [
            class="text-decoration-none d-block h-100">
             <div class="card-custom h-100 border-0 d-flex flex-column"
                  style="transition:transform .2s,box-shadow .2s;"
-                 onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 28px rgba(72,104,0,0.12)'"
+                 onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 28px rgba(26,52,100,0.12)'"
                  onmouseout="this.style.transform='';this.style.boxShadow=''">
 
                 <!-- Header card -->

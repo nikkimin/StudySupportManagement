@@ -42,7 +42,7 @@
     padding:7px 12px; font-family:inherit; font-size:.875rem;
     transition:border-color .2s;
 }
-.option-row input[type="text"]:focus { border-color:var(--primary); outline:none; box-shadow:0 0 0 2px rgba(72,104,0,.1); }
+.option-row input[type="text"]:focus { border-color:var(--primary); outline:none; box-shadow:0 0 0 2px rgba(26,52,100,.1); }
 .correct-radio { accent-color:var(--primary); width:17px; height:17px; cursor:pointer; flex-shrink:0; }
 .remove-btn {
     width:28px; height:28px; border:none; border-radius:50%;
@@ -209,7 +209,7 @@
        style="background:var(--surface-container-high);color:var(--on-surface-variant);">Huỷ bỏ</a>
     <button type="submit"
             class="btn rounded-pill px-5 py-2 fw-bold text-white d-inline-flex align-items-center gap-2"
-            style="background:var(--primary);box-shadow:0 4px 15px rgba(72,104,0,.25);">
+            style="background:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,.25);">
         <span class="material-symbols-outlined fs-6">save</span> Lưu bài kiểm tra
     </button>
 </div>
@@ -276,7 +276,7 @@ function buildSectionHTML(si) {
         </span>
         <button type="button" onclick="addQuestionToSection(${si})"
                 class="btn btn-sm rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-1"
-                style="background:rgba(72,104,0,.08);color:var(--primary);font-size:.78rem;">
+                style="background:rgba(26,52,100,.08);color:var(--primary);font-size:.78rem;">
             <span class="material-symbols-outlined" style="font-size:.9rem;">add</span> Thêm câu hỏi
         </button>
     </div>
@@ -296,7 +296,7 @@ function setSectionType(si, type) {
 function buildSecContent(si, type) {
     if (type === 'audio') {
         return `
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(72,104,0,.04);border:1px dashed var(--outline-variant);">
+        <div class="p-3 rounded-3 mb-2" style="background:rgba(26,52,100,.04);border:1px dashed var(--outline-variant);">
             <p class="fw-bold mb-2" style="font-size:.82rem;">
                 <span class="material-symbols-outlined align-middle me-1" style="font-size:.95rem;color:var(--primary);">headphones</span>
                 Link audio (YouTube hoặc Google Drive)
@@ -315,7 +315,7 @@ function buildSecContent(si, type) {
     }
     if (type === 'text') {
         return `
-        <div class="p-3 rounded-3 mb-2" style="background:rgba(72,104,0,.04);border:1px dashed var(--outline-variant);">
+        <div class="p-3 rounded-3 mb-2" style="background:rgba(26,52,100,.04);border:1px dashed var(--outline-variant);">
             <p class="fw-bold mb-2" style="font-size:.82rem;">
                 <span class="material-symbols-outlined align-middle me-1" style="font-size:.95rem;color:var(--primary);">article</span>
                 Đoạn văn
@@ -397,7 +397,7 @@ function addQuestionToSection(si, text = '') {
             <div id="secopts_${si}_${qi}"></div>
             <button type="button" onclick="addSecOption(${si},${qi})"
                     class="btn btn-sm rounded-pill px-3 py-1 mt-1 fw-medium d-inline-flex align-items-center gap-1"
-                    style="background:rgba(72,104,0,.08);color:var(--primary);font-size:.75rem;">
+                    style="background:rgba(26,52,100,.08);color:var(--primary);font-size:.75rem;">
                 <span class="material-symbols-outlined" style="font-size:.85rem;">add</span> Thêm đáp án
             </button>
         </div>

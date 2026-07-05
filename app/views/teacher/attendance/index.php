@@ -45,7 +45,7 @@ $statusOpts = ['present' => ['Có mặt','#2E7D32','#E8F5E9'], 'late' => ['Muộ
                 ?>
                 <a href="<?= url('teacher/attendance/' . $class['id'] . '?lesson_id=' . $l['id']) ?>"
                    class="d-flex align-items-center gap-3 p-3 rounded-3 text-decoration-none"
-                   style="border:1.5px solid <?= $isActive ? 'var(--primary)' : 'var(--outline-variant)' ?>;background:<?= $isActive ? 'rgba(72,104,0,0.05)' : 'transparent' ?>;transition:all .15s;">
+                   style="border:1.5px solid <?= $isActive ? 'var(--primary)' : 'var(--outline-variant)' ?>;background:<?= $isActive ? 'rgba(26,52,100,0.05)' : 'transparent' ?>;transition:all .15s;">
                     <div class="rounded-circle d-flex align-items-center justify-content-center fw-bolder text-white flex-shrink-0"
                          style="width:28px;height:28px;background:<?= $recorded ? '#2E7D32' : ($isActive ? 'var(--primary)' : 'var(--outline)') ?>;font-size:0.72rem;">
                         <?= $l['order_num'] ?? '?' ?>
@@ -220,7 +220,7 @@ $statusOpts = ['present' => ['Có mặt','#2E7D32','#E8F5E9'], 'late' => ['Muộ
                     </p>
                     <button type="submit"
                             class="btn px-5 py-2 fw-bold rounded-pill text-white"
-                            style="background:var(--primary);border:none;box-shadow:0 4px 15px rgba(72,104,0,0.2);">
+                            style="background:var(--primary);border:none;box-shadow:0 4px 15px rgba(26,52,100,0.2);">
                         <span class="material-symbols-outlined fs-6 align-middle me-1">save</span>
                         <?= $isRecorded ? 'Cập nhật điểm danh' : 'Lưu điểm danh' ?>
                     </button>

@@ -61,7 +61,7 @@ if ($isPureWriting && !$hasPending) {
 
 <?php else: ?>
 <div class="rounded-4 p-4 p-md-5 mb-4 text-center text-white"
-     style="background:<?= $passed ? 'linear-gradient(135deg,#486800,#3c6934)' : 'linear-gradient(135deg,#ba1a1a,#93000a)' ?>;">
+     style="background:<?= $passed ? 'linear-gradient(135deg,#F5C800,#3c6934)' : 'linear-gradient(135deg,#ba1a1a,#93000a)' ?>;">
     <div class="mb-3">
         <span class="material-symbols-outlined" style="font-size:4rem;opacity:.9;"><?= $passed ? 'emoji_events' : 'sentiment_dissatisfied' ?></span>
     </div>
@@ -176,7 +176,7 @@ $showResult = (bool)($attempt['show_result'] ?? 0);
         </div>
         <?php if ($ws['score'] !== null): ?>
         <span class="badge rounded-pill px-3 py-2 fw-bolder flex-shrink-0"
-              style="font-size:.9rem;background:<?= (float)$ws['score'] >= 5 ? 'rgba(72,104,0,.1)' : 'rgba(186,26,26,.1)' ?>;color:<?= (float)$ws['score'] >= 5 ? 'var(--primary)' : 'var(--error)' ?>;">
+              style="font-size:.9rem;background:<?= (float)$ws['score'] >= 5 ? 'rgba(26,52,100,.1)' : 'rgba(186,26,26,.1)' ?>;color:<?= (float)$ws['score'] >= 5 ? 'var(--primary)' : 'var(--error)' ?>;">
             <?= number_format((float)$ws['score'], 1) ?>/10
         </span>
         <?php else: ?>
@@ -207,7 +207,7 @@ $showResult = (bool)($attempt['show_result'] ?? 0);
 
     <?php if ($ws['feedback']): ?>
     <div class="mt-3 p-3 rounded-3 d-flex gap-2"
-         style="background:rgba(72,104,0,.04);border-left:3px solid var(--primary);">
+         style="background:rgba(26,52,100,.04);border-left:3px solid var(--primary);">
         <span class="material-symbols-outlined flex-shrink-0" style="font-size:1rem;color:var(--primary);margin-top:2px;">chat</span>
         <div>
             <p class="fw-bold mb-1" style="font-size:.8rem;color:var(--primary);">Nhận xét của giáo viên:</p>

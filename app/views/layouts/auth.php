@@ -281,7 +281,7 @@
         }
         [data-theme="dark"] .doc-sidebar .list-group-item.active {
             background-color: rgba(130,180,64,0.2) !important;
-            color: #82b440 !important;
+            color: #1A3464 !important;
         }
         [data-theme="dark"] .doc-sidebar .list-group-item:hover:not(.active) {
             background-color: rgba(255,255,255,0.05) !important;
@@ -322,7 +322,7 @@
             border-color: rgba(255,255,255,0.08) !important;
         }
         [data-theme="dark"] .news-card .card-body { background: #161b27 !important; }
-        [data-theme="dark"] .news-card h5.card-title { color: #82b440 !important; }
+        [data-theme="dark"] .news-card h5.card-title { color: #1A3464 !important; }
         [data-theme="dark"] .news-card .card-text,
         [data-theme="dark"] .news-card p           { color: #cbd5e1 !important; }
         [data-theme="dark"] .news-card .text-muted  { color: #94a3b8 !important; }
@@ -333,13 +333,13 @@
             background-color: #0d1117 !important;
         }
         [data-theme="dark"] .news-detail-title,
-        [data-theme="dark"] .doc-detail-title      { color: #82b440 !important; }
+        [data-theme="dark"] .doc-detail-title      { color: #1A3464 !important; }
         [data-theme="dark"] .news-detail-meta,
         [data-theme="dark"] .doc-detail-meta       { color: #94a3b8 !important; border-color: rgba(255,255,255,0.1) !important; }
         [data-theme="dark"] .news-detail-body,
         [data-theme="dark"] .doc-detail-body       { color: #e2e8f0 !important; }
         [data-theme="dark"] .news-detail-body strong,
-        [data-theme="dark"] .doc-detail-body strong { color: #82b440 !important; }
+        [data-theme="dark"] .doc-detail-body strong { color: #1A3464 !important; }
         [data-theme="dark"] .news-detail-body table td,
         [data-theme="dark"] .news-detail-body table th,
         [data-theme="dark"] .doc-detail-body table td,
@@ -351,7 +351,7 @@
         [data-theme="dark"] .doc-detail-body table {
             background-color: #161b27 !important;
         }
-        [data-theme="dark"] .back-link { color: #82b440 !important; border-color: rgba(255,255,255,0.12) !important; }
+        [data-theme="dark"] .back-link { color: #1A3464 !important; border-color: rgba(255,255,255,0.12) !important; }
         [data-theme="dark"] .back-link:hover { color: #a3d060 !important; }
 
         /* Doc embed wrapper (nền tối cố định — giữ nguyên) */

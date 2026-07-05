@@ -16,7 +16,7 @@ $pendingAssignments = $pendingAssignments ?? [];
     </div>
     <a href="<?= url('teacher/lessons/create') ?>"
        class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2"
-       style="background-color:var(--primary);box-shadow:0 4px 15px rgba(72,104,0,0.2);">
+       style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);">
         <span class="material-symbols-outlined fs-5">add_circle</span>Tạo bài học mới
     </a>
 </div>

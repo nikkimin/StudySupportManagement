@@ -119,7 +119,7 @@
     background: var(--primary) !important;
     color: white !important;
     border-color: var(--primary) !important;
-    box-shadow: 0 4px 10px rgba(72,104,0,.2);
+    box-shadow: 0 4px 10px rgba(26,52,100,.2);
 }
 .day-config-card {
     background: var(--surface-container-low);

@@ -8,7 +8,7 @@ $words  = explode(' ', trim($name));
 $initials = count($words) >= 2
     ? mb_strtoupper(mb_substr($words[0],0,1) . mb_substr(end($words),0,1))
     : mb_strtoupper(mb_substr($name,0,2));
-$avatarColors = ['#486800','#3c6934','#715c00','#1565C0','#9C27B0'];
+$avatarColors = ['#F5C800','#3c6934','#715c00','#1565C0','#9C27B0'];
 $avatarBg     = $avatarColors[crc32($name) % count($avatarColors)];
 
 $roleLabel = ['admin'=>'Quản trị viên','teacher'=>'Giáo viên','student'=>'Học viên'];
@@ -48,7 +48,7 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                 <!-- Upload trigger -->
                 <label for="avatarInput"
                        class="position-absolute bottom-0 end-0 rounded-circle d-flex align-items-center justify-content-center"
-                       style="width:32px;height:32px;background:var(--primary);color:white;cursor:pointer;border:2px solid white;box-shadow:0 2px 8px rgba(72,104,0,0.3);"
+                       style="width:32px;height:32px;background:var(--primary);color:white;cursor:pointer;border:2px solid white;box-shadow:0 2px 8px rgba(26,52,100,0.3);"
                        title="Đổi ảnh đại diện">
                     <span class="material-symbols-outlined" style="font-size:0.9rem;">photo_camera</span>
                 </label>
@@ -204,7 +204,7 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                     </a>
                     <button type="submit" id="saveBtn"
                             class="btn rounded-pill fw-bold px-5 text-white"
-                            style="background:var(--primary);border:none;box-shadow:0 4px 12px rgba(72,104,0,0.2);">
+                            style="background:var(--primary);border:none;box-shadow:0 4px 12px rgba(26,52,100,0.2);">
                         <span id="saveTxt">
                             <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">save</span>
                             Lưu thay đổi

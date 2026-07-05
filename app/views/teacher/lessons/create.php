@@ -77,7 +77,7 @@ $fileIcons = [
                     ?>
                     <label class="d-flex align-items-center gap-3 p-3 rounded-3 class-checkbox-item"
                            style="border:1.5px solid <?= $isChecked ? 'var(--primary)' : 'var(--outline-variant)' ?>;
-                                  background:<?= $isChecked ? 'rgba(72,104,0,0.04)' : 'transparent' ?>;
+                                  background:<?= $isChecked ? 'rgba(26,52,100,0.04)' : 'transparent' ?>;
                                   cursor:pointer;transition:all .15s;">
                         <input type="checkbox" name="class_ids[]" value="<?= $cls['id'] ?>"
                                <?= $isChecked ? 'checked' : '' ?>
@@ -174,7 +174,7 @@ $fileIcons = [
             <!-- Upload mới -->
             <div class="upload-zone" id="uploadZone"
                  style="border:2px dashed var(--outline-variant);border-radius:6px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;"
-                 ondragover="this.style.borderColor='var(--primary)';this.style.background='rgba(72,104,0,0.04)';event.preventDefault();"
+                 ondragover="this.style.borderColor='var(--primary)';this.style.background='rgba(26,52,100,0.04)';event.preventDefault();"
                  ondragleave="this.style.borderColor='var(--outline-variant)';this.style.background='';"
                  ondrop="handleDrop(event)"
                  onclick="document.getElementById('fileInput').click()">
@@ -239,7 +239,7 @@ $fileIcons = [
             <!-- Nút submit -->
             <button type="submit" id="submitBtn"
                     class="btn w-100 py-3 fw-bold rounded-pill text-white"
-                    style="background:var(--primary);border:none;box-shadow:0 4px 15px rgba(72,104,0,0.2);">
+                    style="background:var(--primary);border:none;box-shadow:0 4px 15px rgba(26,52,100,0.2);">
                 <span id="submitText">
                     <span class="material-symbols-outlined fs-6 align-middle me-1"><?= $isEdit ? 'save' : 'add_circle' ?></span>
                     <?= $isEdit ? 'Lưu thay đổi' : 'Tạo bài học' ?>
@@ -258,7 +258,7 @@ $fileIcons = [
 
 <style>
 .form-control-custom { border-radius:6px!important;border:1px solid var(--outline-variant)!important;padding:10px 14px!important;transition:border-color .2s,box-shadow .2s!important; }
-.form-control-custom:focus { border-color:var(--primary)!important;box-shadow:0 0 0 3px rgba(72,104,0,0.1)!important; }
+.form-control-custom:focus { border-color:var(--primary)!important;box-shadow:0 0 0 3px rgba(26,52,100,0.1)!important; }
 </style>
 
 <script>
@@ -311,7 +311,7 @@ document.querySelectorAll('.class-check').forEach(cb => {
         const label = this.closest('.class-checkbox-item');
         if (this.checked) {
             label.style.borderColor = 'var(--primary)';
-            label.style.background = 'rgba(72,104,0,0.04)';
+            label.style.background = 'rgba(26,52,100,0.04)';
         } else {
             label.style.borderColor = 'var(--outline-variant)';
             label.style.background = 'transparent';

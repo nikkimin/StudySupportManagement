@@ -206,7 +206,7 @@ function timeLeft(string $deadline): string {
             <div class="col-12 col-md-8">
                 <div class="d-flex align-items-start gap-3">
                     <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
-                         style="width:48px;height:48px;background:rgba(72,104,0,.1);">
+                         style="width:48px;height:48px;background:rgba(26,52,100,.1);">
                         <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.4rem;"><?= $icon ?></span>
                     </div>
                     <div class="flex-grow-1">

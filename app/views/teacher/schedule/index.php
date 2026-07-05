@@ -67,8 +67,8 @@ if (empty($upcomingThisMonth)) {
 }
 .cal-cell:hover { background-color: var(--surface-container-high) !important; }
 .cal-cell.today {
-    background-color: rgba(72,104,0,.08) !important;
-    border: 2px solid rgba(72,104,0,.25) !important;
+    background-color: rgba(26,52,100,.08) !important;
+    border: 2px solid rgba(26,52,100,.25) !important;
 }
 .cal-cell.today .cal-day-num { color: var(--primary); font-weight: 800; }
 .cal-cell.faded { background-color: transparent !important; }
@@ -111,7 +111,7 @@ if (empty($upcomingThisMonth)) {
     border-radius: 10px;
     border-top: 6px solid var(--primary);
     padding: 28px;
-    box-shadow: 0 8px 30px rgba(72,104,0,.08);
+    box-shadow: 0 8px 30px rgba(26,52,100,.08);
     position: relative;
     overflow: hidden;
 }
@@ -317,7 +317,7 @@ if (empty($upcomingThisMonth)) {
                 <div class="pt-3" style="border-top: 1px solid rgba(195,201,176,.3);">
                     <a href="<?= url('teacher/classes') ?>"
                        class="btn w-100 rounded-pill fw-bolder py-3 d-flex align-items-center justify-content-center gap-2 text-white"
-                       style="background:var(--primary);box-shadow:0 4px 15px rgba(72,104,0,.25);">
+                       style="background:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,.25);">
                         <span class="material-symbols-outlined fs-6">videocam</span>
                         Vào lớp dạy
                     </a>

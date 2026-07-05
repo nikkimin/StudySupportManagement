@@ -102,7 +102,7 @@ $passScore = (float) $quiz['pass_score'];
                         $initial = count($words) >= 2
                             ? mb_strtoupper(mb_substr($words[0],0,1) . mb_substr(end($words),0,1))
                             : mb_strtoupper(mb_substr($name,0,2));
-                        $colors = ['#486800','#3c6934','#715c00','#1565C0','#9C27B0'];
+                        $colors = ['#F5C800','#3c6934','#715c00','#1565C0','#9C27B0'];
                         $bg = $colors[crc32($name) % count($colors)];
                         ?>
                         <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0" style="width:36px;height:36px;background:<?= $bg ?>;font-size:.7rem;">
@@ -145,7 +145,7 @@ $passScore = (float) $quiz['pass_score'];
                 <td class="px-3 py-3 text-center">
                     <?php if ($done): ?>
                         <div class="dropdown">
-                            <button class="btn btn-sm rounded-pill px-3 fw-bold dropdown-toggle" style="background:rgba(72,104,0,.08);color:var(--primary);font-size:.78rem;" data-bs-toggle="dropdown">
+                            <button class="btn btn-sm rounded-pill px-3 fw-bold dropdown-toggle" style="background:rgba(26,52,100,.08);color:var(--primary);font-size:.78rem;" data-bs-toggle="dropdown">
                                 Xem bài
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded-3" style="font-size:.85rem;">
