@@ -6,9 +6,9 @@
             </a>
         </div>
         
-        <nav class="d-none d-md-flex gap-4">
-            <a class="nav-link-custom text-decoration-none" href="<?= url('tai-lieu') ?>">Tài liệu</a>
-            <a class="nav-link-custom text-decoration-none" href="<?= url('tin-tuc') ?>">Tin tức</a>
+        <nav class="d-none d-md-flex gap-3">
+            <a class="btn btn-header-nav text-decoration-none" href="<?= url('tai-lieu') ?>">Tài liệu</a>
+            <a class="btn btn-header-nav text-decoration-none" href="<?= url('tin-tuc') ?>">Tin tức</a>
         </nav>
         
         <div class="d-flex align-items-center gap-3">
@@ -21,13 +21,54 @@
                 <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
             </button>
 
-            <a href="<?= url() ?>" class="btn bg-primary-custom text-white btn-custom px-4 py-2">
+            <a href="<?= url() ?>" class="btn btn-header-login px-4 py-2">
                 Đăng nhập
             </a>
         </div>
     </header>
 
     <style>
+        .btn-header-nav {
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border-radius: 50px;
+            padding: 8px 24px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .btn-header-nav:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            border-color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .btn-header-login {
+            border: 2px solid #F5C800;
+            background-color: #F5C800;
+            color: #1A3464;
+            border-radius: 50px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+        .btn-header-login:hover {
+            background-color: transparent;
+            color: #F5C800;
+            border-color: #F5C800;
+        }
+
+        [data-theme="dark"] .btn-header-nav {
+            border-color: rgba(245, 200, 0, 0.4);
+            color: #F5C800;
+            background-color: transparent;
+        }
+        [data-theme="dark"] .btn-header-nav:hover {
+            background-color: rgba(245, 200, 0, 0.15);
+            color: #F5C800;
+            border-color: #F5C800;
+        }
+
         .theme-toggle-btn {
             width: 44px;
             height: 44px;

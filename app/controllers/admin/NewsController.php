@@ -248,6 +248,47 @@ class NewsController extends Controller
         exit;
     }
 
+    // ── Cập nhật Banner ──────────────────────────────────────────
+
+    public function updateBanner(): void
+    {
+        if (empty($_FILES['banner_file']) || $_FILES['banner_file']['error'] !== UPLOAD_ERR_OK) {
+            $this->session->flash('error', 'Upload ảnh thất bại.');
+            $this->redirect('admin/news');
+            return;
+        }
+
+        $file = $_FILES['banner_file'];
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
+            $this->session->flash('error', 'Chỉ hỗ trợ ảnh JPG, PNG, GIF, WebP.');
+            $this->redirect('admin/news');
+            return;
+        }
+
+        if ($file['size'] > 5 * 1024 * 1024) { // 5MB
+            $this->session->flash('error', 'Ảnh không được vượt quá 5MB.');
+            $this->redirect('admin/news');
+            return;
+        }
+
+        $uploadDir = PUBLIC_PATH . '/images/';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $filepath = $uploadDir . 'tin-tuc.png';
+
+        if (move_uploaded_file($file['tmp_name'], $filepath)) {
+            $this->session->flash('success', 'Đã cập nhật banner trang tin tức thành công.');
+        } else {
+            $this->session->flash('error', 'Lưu ảnh thất bại.');
+        }
+
+        $this->redirect('admin/news');
+    }
+
     // ── Helpers ──────────────────────────────────────────────────
 
     private function collectFormData(): array
