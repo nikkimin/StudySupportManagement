@@ -43,6 +43,9 @@
             border-radius: 0;
             box-shadow: 0px 6px 20px rgba(10, 20, 60, 0.35);
             padding: 15px 5%; 
+            position: sticky;
+            top: 0;
+            z-index: 1030;
         }
         
         .nav-link-custom {
