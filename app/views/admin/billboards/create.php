@@ -28,6 +28,16 @@
                     </div>
                 </div>
 
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Vị trí hiển thị (Trang đăng nhập)</label>
+                        <select name="position" class="form-select">
+                            <option value="left">Bên trái (Left Billboard)</option>
+                            <option value="right">Bên phải (Right Billboard)</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="row mb-4">
                     <div class="col-md-2">
                         <label class="form-label fw-bold">Thứ tự hiển thị</label>

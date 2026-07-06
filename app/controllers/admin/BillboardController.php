@@ -16,12 +16,14 @@ class BillboardController extends Controller
     // ── Danh sách ────────────────────────────────────────────────
     public function index(): void
     {
-        $billboards = $this->billboardModel->getAllSorted();
+        $leftBillboards = $this->billboardModel->getByPosition('left');
+        $rightBillboards = $this->billboardModel->getByPosition('right');
 
         $this->view('admin/billboards/index', [
-            'title'       => 'Quản lý Billboard',
-            'currentUser' => $this->session->currentUser(),
-            'billboards'  => $billboards
+            'title'           => 'Quản lý Billboard',
+            'currentUser'     => $this->session->currentUser(),
+            'leftBillboards'  => $leftBillboards,
+            'rightBillboards' => $rightBillboards
         ], 'admin');
     }
 
@@ -41,6 +43,7 @@ class BillboardController extends Controller
     {
         $title      = trim($this->input('title', ''));
         $sort_order = (int) $this->input('sort_order', 0);
+        $position   = $this->input('position', 'left');
         $image_path = '';
 
         // Validate bắt buộc phải chọn file ảnh khi thêm mới
@@ -60,6 +63,7 @@ class BillboardController extends Controller
         $this->billboardModel->create([
             'image_path' => $image_path,
             'title'      => $title,
+            'position'   => $position,
             'sort_order' => $sort_order,
             'created_at' => date('Y-m-d H:i:s')
         ]);
@@ -99,6 +103,7 @@ class BillboardController extends Controller
 
         $title      = trim($this->input('title', ''));
         $sort_order = (int) $this->input('sort_order', 0);
+        $position   = $this->input('position', 'left');
         $image_path = $billboard['image_path']; // Giữ lại ảnh cũ mặc định
 
         // Nếu người dùng chọn file ảnh mới
@@ -118,6 +123,7 @@ class BillboardController extends Controller
         $this->billboardModel->update((int) $id, [
             'image_path' => $image_path,
             'title'      => $title,
+            'position'   => $position,
             'sort_order' => $sort_order
         ]);
 

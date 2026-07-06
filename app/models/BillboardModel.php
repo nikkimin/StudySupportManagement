@@ -12,4 +12,11 @@ class BillboardModel extends Model
         $sql = "SELECT * FROM `{$this->table}` ORDER BY `sort_order` ASC, `id` DESC";
         return $this->db->query($sql);
     }
+
+    /** Lấy danh sách ảnh billboard theo vị trí (left/right) */
+    public function getByPosition(string $position): array
+    {
+        $sql = "SELECT * FROM `{$this->table}` WHERE `position` = :pos ORDER BY `sort_order` ASC, `id` DESC";
+        return $this->db->query($sql, ['pos' => $position]);
+    }
 }

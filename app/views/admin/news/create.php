@@ -109,13 +109,12 @@
 <script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
 
 <script>
-    // 1. Khởi tạo CKEditor 4 gọn gàng (Bỏ hẳn phần custom plugin trong toolbar)
+    // 1. Khởi tạo CKEditor 4
     var editor = CKEDITOR.replace('content', {
-        height: 400,
+        height: 500,
         allowedContent: true,
         versionCheck: false,
         toolbarLocation: 'top',
-        uiColor: '#f8f9fa',
         
         toolbar: [
             { name: 'mode', items: [ 'Source', '-', 'Preview' ] },
@@ -130,6 +129,40 @@
             { name: 'tools', items: [ 'Maximize' ] }
         ]
     });
+
+    // Cập nhật giao diện CKEditor theo theme (Light/Dark)
+    function applyEditorTheme() {
+        var theme = document.documentElement.getAttribute('data-theme') || 'light';
+        var uiColor = (theme === 'dark') ? '#1e2433' : '#f8f9fa';
+        var bgColor = (theme === 'dark') ? '#161b27' : '#ffffff';
+        var textColor = (theme === 'dark') ? '#e2e8f0' : '#212529';
+        
+        try {
+            editor.setUiColor(uiColor);
+            var iframeDoc = editor.document;
+            if (iframeDoc) {
+                var body = iframeDoc.getBody();
+                if (body) {
+                    body.setStyle('background-color', bgColor);
+                    body.setStyle('color', textColor);
+                }
+            }
+        } catch(e) {}
+    }
+
+    editor.on('instanceReady', function() {
+        applyEditorTheme();
+    });
+
+    // Theo dõi sự thay đổi của attribute data-theme trên thẻ html
+    var observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.attributeName === 'data-theme') {
+                applyEditorTheme();
+            }
+        });
+    });
+    observer.observe(document.documentElement, { attributes: true });
 
     // 2. Bắt sự kiện khi click vào nút "Thêm ảnh" độc lập ở bên ngoài
     document.getElementById('btn-upload-outside').addEventListener('click', function() {

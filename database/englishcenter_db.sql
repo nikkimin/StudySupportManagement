@@ -346,6 +346,7 @@ CREATE TABLE `billboards` (
   `id` int(10) UNSIGNED NOT NULL,
   `image_path` varchar(255) NOT NULL,
   `title` varchar(255) DEFAULT NULL,
+  `position` enum('left','right') NOT NULL DEFAULT 'left',
   `sort_order` int(11) NOT NULL DEFAULT 0,
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

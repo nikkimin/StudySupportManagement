@@ -379,7 +379,8 @@
 
     <?php require_once __DIR__ . '/../partials/header.php'; ?>
 
-    <main class="flex-grow-1 d-flex align-items-center justify-content-center p-3 p-md-5">
+    <?php $isLogin = isset($isLoginPage) && $isLoginPage; ?>
+    <main class="flex-grow-1 d-flex <?= $isLogin ? 'align-items-start pt-2 pt-md-3' : 'align-items-center' ?> justify-content-center px-3 pb-3 <?= $isLogin ? 'px-md-2 pb-md-2' : 'p-md-5' ?>">
         <?php 
         // Tạo một mảng chứa các trang muốn hiển thị FULL màn hình public rộng rãi
         // Tự động kiểm tra dựa trên biến kiểm tra từ Controller hoặc URL URI hiện tại
@@ -396,11 +397,12 @@
         // Ưu tiên check biến cứng được truyền trực tiếp từ Controller (nếu có)
         if (isset($isNewsPage) && $isNewsPage === true) $isFullWidth = true;
         if (isset($isDocumentPage) && $isDocumentPage === true) $isFullWidth = true;
+        if (isset($isLoginPage) && $isLoginPage === true) $isFullWidth = true;
         ?>
 
         <?php if ($isFullWidth): ?>
             
-            <div class="container-fluid py-4">
+            <div class="container-fluid <?= $isLogin ? 'py-0' : 'py-4' ?>">
                 <?= $content ?>
             </div>
 
