@@ -7,11 +7,20 @@
         <a href="<?= url('tin-tuc') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-on-surface-variant d-inline-flex align-items-center gap-2" style="background-color: var(--surface-container-high); border: 1px solid var(--outline-variant);">
             <span class="material-symbols-outlined fs-5">visibility</span> Xem trang Tin tức
         </a>
+        
+        <button type="button" class="btn px-4 py-3 fw-bold rounded-pill text-on-surface-variant d-inline-flex align-items-center gap-2" style="background-color: var(--surface-container-high); border: 1px solid var(--outline-variant);" onclick="document.getElementById('bannerUploadInput').click();">
+            <span class="material-symbols-outlined fs-5">image</span> Đổi banner
+        </button>
+
         <a href="<?= url('admin/news/create') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2" style="background-color: var(--primary); box-shadow: 0 4px 15px rgba(26,52,100,0.2);">
             <span class="material-symbols-outlined fs-5">post_add</span> Thêm Tin Tức
         </a>
     </div>
 </div>
+
+<form id="bannerUploadForm" action="<?= url('admin/news/update-banner') ?>" method="POST" enctype="multipart/form-data" class="d-none">
+    <input type="file" name="banner_file" id="bannerUploadInput" accept="image/*" onchange="document.getElementById('bannerUploadForm').submit();">
+</form>
 
 <div class="card-custom p-0 overflow-hidden border-0">
     <!-- Filter -->

@@ -25,6 +25,9 @@
         box-shadow: 0px 8px 24px rgba(26, 52, 100, 0.06);
         color: #0d1c38 !important;
         border-radius: 10px;
+        position: sticky;
+        top: 85px;
+        z-index: 1020;
     }
     .search-section .form-label { color: #4a5568; }
     .search-section .form-control,
@@ -145,10 +148,7 @@
     }
 </style>
 
-<div class="news-banner text-center py-5" style="background: linear-gradient(rgba(13,28,56,0.75), rgba(13,28,56,0.85)), url('<?= asset('images/banner-bg.png') ?>'); background-size: cover; background-position: center;">
-    <h1 class="display-4 fw-bold" style="color: #F5C800;">Tin tức</h1>
-    <p class="text-light opacity-75">Danh sách các tin mới nhất</p>
-</div>
+<div class="news-banner text-center py-5" style="background: url('<?= asset('images/tin-tuc.png') ?>') no-repeat center center; background-size: 100% 100%; min-height: 350px; display: flex; flex-direction: column; justify-content: center; border-radius: 12px; margin-bottom: 2rem;"></div>
 
 <div class="container my-5">
     <!-- Thanh tìm kiếm -->

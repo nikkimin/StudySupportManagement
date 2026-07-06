@@ -89,6 +89,7 @@ $router->post('admin/news/upload-image',    'Admin\NewsController', 'uploadImage
 $router->get('admin/news/edit/{id}', 'Admin\NewsController', 'edit');
 $router->post('admin/news/update/{id}', 'Admin\NewsController', 'update');
 $router->post('admin/news/delete/{id}', 'Admin\NewsController', 'destroy');
+$router->post('admin/news/update-banner', 'Admin\NewsController', 'updateBanner');
 
 // Quản lý tài liệu học tập
 $router->get('admin/documents',             'Admin\DocumentController', 'index');
