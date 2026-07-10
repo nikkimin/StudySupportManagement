@@ -22,7 +22,7 @@
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_students'] ?? 0 ?></h3>
-                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Tổng Học Viên</p>
+                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Tổng số học viên</p>
             </div>
         </div>
     </div>
@@ -38,7 +38,7 @@
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_teachers'] ?? 0 ?></h3>
-                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Đội ngũ Giáo viên</p>
+                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Tổng số giáo viên</p>
             </div>
         </div>
     </div>
@@ -54,7 +54,7 @@
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_courses'] ?? 0 ?></h3>
-                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Chương trình học</p>
+                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Tổng số chương trình học</p>
             </div>
         </div>
     </div>
@@ -70,7 +70,7 @@
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_classes'] ?? 0 ?></h3>
-                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Phiên Lớp học</p>
+                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Tổng số buổi học</p>
             </div>
         </div>
     </div>
