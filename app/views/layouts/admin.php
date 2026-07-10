@@ -924,8 +924,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <!-- Brand -->
         <div class="px-3 mb-3 text-center" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">
             <a href="<?= url('admin/dashboard') ?>" class="text-decoration-none">
-                <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo">
-                <img src="<?= url('images/logo-small.svg') ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
+                <img src="<?= url('default_images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo">
+                <img src="<?= url('default_images/logo-small.svg') ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
             </a>
         </div>
         

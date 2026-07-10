@@ -148,7 +148,7 @@
     }
 </style>
 
-<div class="news-banner text-center py-5" style="background: url('<?= asset('images/tin-tuc.png') ?>') no-repeat center center; background-size: 100% 100%; min-height: 350px; display: flex; flex-direction: column; justify-content: center; border-radius: 12px; margin-bottom: 2rem;"></div>
+<div class="news-banner text-center py-5" style="background: url('<?= asset('default_images/tin-tuc.png') ?>') no-repeat center center; background-size: 100% 100%; min-height: 350px; display: flex; flex-direction: column; justify-content: center; border-radius: 12px; margin-bottom: 2rem;"></div>
 
 <div class="container my-5">
     <!-- Thanh tìm kiếm -->
@@ -185,7 +185,7 @@
             <?php 
                 $thumb = !empty($news['thumbnail']) ? trim($news['thumbnail']) : '';
                 if ($thumb === '' || strtolower($thumb) === 'null') {
-                    $thumb = asset('uploads/default.jpg');
+                    $thumb = asset('default_images/default.jpg');
                 } elseif (preg_match('~^(https?://|data:)~i', $thumb)) {
                     // Giữ nguyên URL đầy đủ hoặc data URI
                 } elseif (preg_match('~^([\\/]?storage|[\\/]?uploads?)[\\/].+~i', $thumb)) {

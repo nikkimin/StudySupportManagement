@@ -834,8 +834,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     <aside class="student-sidebar <?= $sidebarClass ?>" id="studentSidebar">
         <div class="mb-4 px-2 text-center" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">
             <a href="<?= url('student/dashboard') ?>" class="text-decoration-none">
-                <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo sidebar-brand-title">
-                <img src="<?= url('images/logo-small.svg') ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
+                <img src="<?= url('default_images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo sidebar-brand-title">
+                <img src="<?= url('default_images/logo-small.svg') ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
             </a>
         </div>
 

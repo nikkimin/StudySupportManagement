@@ -231,7 +231,7 @@
                                 <?php 
                                     $thumb = !empty($doc['thumbnail']) ? trim($doc['thumbnail']) : '';
                                     if ($thumb === '' || strtolower($thumb) === 'null') {
-                                        $thumb = asset('uploads/default.jpg');
+                                        $thumb = asset('default_images/default.jpg');
                                     } elseif (!preg_match('~^(https?://|data:)~i', $thumb)) {
                                         $thumb = get_image($thumb);
                                     }
