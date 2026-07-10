@@ -1,8 +1,0 @@
-﻿"Tên cột","Kiểu dữ liệu","Cho phép NULL",Khóa,"Mặc định","Mô tả"
-id,"int(10) unsigned",NO,PRI,,"Khóa chính, tự động tăng"
-class_id,"int(10) unsigned",NO,MUL,,"Khóa ngoại liên kết tới bảng classes"
-lesson_id,"int(10) unsigned",NO,MUL,,"Khóa ngoại liên kết tới bảng lessons"
-student_id,"int(10) unsigned",NO,MUL,,"Khóa ngoại liên kết tới bảng users (học viên)"
-status,"enum('present','absent','late')",NO,,present,"Trạng thái hoạt động"
-note,varchar(255),YES,,,"Ghi chú / nhận xét của học viên"
-recorded_at,datetime,NO,,current_timestamp(),"Thời điểm ghi nhận"
