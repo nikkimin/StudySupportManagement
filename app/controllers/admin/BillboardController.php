@@ -16,12 +16,14 @@ class BillboardController extends Controller
     // ── Danh sách ────────────────────────────────────────────────
     public function index(): void
     {
-        $billboards = $this->billboardModel->getAllSorted();
+        $leftBillboards = $this->billboardModel->getByPosition('left');
+        $rightBillboards = $this->billboardModel->getByPosition('right');
 
         $this->view('admin/billboards/index', [
-            'title'       => 'Quản lý Billboard',
-            'currentUser' => $this->session->currentUser(),
-            'billboards'  => $billboards
+            'title'           => 'Quản lý Billboard',
+            'currentUser'     => $this->session->currentUser(),
+            'leftBillboards'  => $leftBillboards,
+            'rightBillboards' => $rightBillboards
         ], 'admin');
     }
 
@@ -41,10 +43,13 @@ class BillboardController extends Controller
     {
         $title      = trim($this->input('title', ''));
         $sort_order = (int) $this->input('sort_order', 0);
+        $position   = $this->input('position', 'left');
         $image_path = '';
 
+        $cropped_image = $this->input('cropped_image', '');
+
         // Validate bắt buộc phải chọn file ảnh khi thêm mới
-        if (empty($_FILES['image_file']['name'])) {
+        if (empty($_FILES['image_file']['name']) && empty($cropped_image)) {
             $_SESSION['_errors'] = ['image_file' => 'Vui lòng chọn hình ảnh cho Billboard.'];
             $_SESSION['_old_input'] = ['title' => $title, 'sort_order' => $sort_order];
             $this->redirect('admin/billboards/create');
@@ -52,14 +57,26 @@ class BillboardController extends Controller
         }
 
         // Xử lý upload ảnh
-        $uploadedPath = $this->handleFileUpload($_FILES['image_file'], 'billboards', 'bb_');
-        if ($uploadedPath) {
-            $image_path = $uploadedPath;
+        if (!empty($cropped_image)) {
+            $uploadedPath = $this->handleBase64Upload($cropped_image, 'billboards', 'bb_');
+            if ($uploadedPath) {
+                $image_path = $uploadedPath;
+            } else {
+                $_SESSION['_errors'] = ['image_file' => 'Lỗi xử lý ảnh cắt. Định dạng không hợp lệ.'];
+                $this->redirect('admin/billboards/create');
+                return;
+            }
+        } elseif (!empty($_FILES['image_file']['name'])) {
+            $uploadedPath = $this->handleFileUpload($_FILES['image_file'], 'billboards', 'bb_');
+            if ($uploadedPath) {
+                $image_path = $uploadedPath;
+            }
         }
 
         $this->billboardModel->create([
             'image_path' => $image_path,
             'title'      => $title,
+            'position'   => $position,
             'sort_order' => $sort_order,
             'created_at' => date('Y-m-d H:i:s')
         ]);
@@ -99,15 +116,27 @@ class BillboardController extends Controller
 
         $title      = trim($this->input('title', ''));
         $sort_order = (int) $this->input('sort_order', 0);
+        $position   = $this->input('position', 'left');
         $image_path = $billboard['image_path']; // Giữ lại ảnh cũ mặc định
 
-        // Nếu người dùng chọn file ảnh mới
-        if (!empty($_FILES['image_file']['name'])) {
+        $cropped_image = $this->input('cropped_image', '');
+
+        // Nếu có ảnh cắt mới hoặc file ảnh mới
+        if (!empty($cropped_image)) {
+            $uploadedPath = $this->handleBase64Upload($cropped_image, 'billboards', 'bb_');
+            if ($uploadedPath) {
+                $image_path = $uploadedPath;
+                // Xóa file cũ
+                $oldPhysicalPath = PUBLIC_PATH . '/' . $billboard['image_path'];
+                if (file_exists($oldPhysicalPath) && is_file($oldPhysicalPath)) {
+                    unlink($oldPhysicalPath);
+                }
+            }
+        } elseif (!empty($_FILES['image_file']['name'])) {
             $uploadedPath = $this->handleFileUpload($_FILES['image_file'], 'billboards', 'bb_');
             if ($uploadedPath) {
                 $image_path = $uploadedPath;
-
-                // Tiến hành xóa file vật lý cũ trên server để dọn rác dung lượng
+                // Tiến hành xóa file vật lý cũ trên server
                 $oldPhysicalPath = PUBLIC_PATH . '/' . $billboard['image_path'];
                 if (file_exists($oldPhysicalPath) && is_file($oldPhysicalPath)) {
                     unlink($oldPhysicalPath);
@@ -118,6 +147,7 @@ class BillboardController extends Controller
         $this->billboardModel->update((int) $id, [
             'image_path' => $image_path,
             'title'      => $title,
+            'position'   => $position,
             'sort_order' => $sort_order
         ]);
 
@@ -173,6 +203,36 @@ class BillboardController extends Controller
         $filename = uniqid($prefix) . '.' . $ext;
         if (move_uploaded_file($file['tmp_name'], $uploadDir . $filename)) {
             return "uploads/{$subFolder}/" . $filename; // Trả về text tương đối lưu vào DB
+        }
+        return null;
+    }
+
+    private function handleBase64Upload(string $base64Data, string $subFolder, string $prefix): ?string
+    {
+        if (preg_match('/^data:image\/(\w+);base64,/', $base64Data, $type)) {
+            $base64Data = substr($base64Data, strpos($base64Data, ',') + 1);
+            $type = strtolower($type[1]);
+
+            if (!in_array($type, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
+                return null;
+            }
+
+            $base64Data = str_replace(' ', '+', $base64Data);
+            $data = base64_decode($base64Data);
+
+            if ($data === false) {
+                return null;
+            }
+
+            $uploadDir = PUBLIC_PATH . "/uploads/{$subFolder}/";
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+
+            $filename = uniqid($prefix) . '.' . $type;
+            if (file_put_contents($uploadDir . $filename, $data)) {
+                return "uploads/{$subFolder}/" . $filename;
+            }
         }
         return null;
     }

@@ -215,7 +215,7 @@
                 <form action="<?= url('tai-lieu') ?>" method="GET" class="d-flex gap-2">
                     <input type="hidden" name="category" value="<?= htmlspecialchars($currentCategory) ?>">
                     <div class="input-group">
-                        <span class="input-group-text border-0"><i class="fas fa-search text-muted"></i></span>
+                        <span class="input-group-text border-0"><i class="fas fa-magnifying-glass text-muted"></i></span>
                         <input type="text" name="keyword" class="form-control border-0" placeholder="Tìm kiếm tài liệu học tập..." value="<?= htmlspecialchars($_GET['keyword'] ?? '') ?>">
                     </div>
                     <button type="submit" class="btn btn-filter px-4">Lọc</button>

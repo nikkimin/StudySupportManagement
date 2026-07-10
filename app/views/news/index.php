@@ -157,7 +157,7 @@
             <div class="col-md-5">
                 <label class="form-label fw-semibold">Tìm kiếm</label>
                 <div class="input-group">
-                    <span class="input-group-text border-0"><i class="fas fa-search"></i></span>
+                    <span class="input-group-text border-0"><i class="fas fa-magnifying-glass"></i></span>
                     <input type="text" name="keyword" class="form-control border-0" placeholder="Nhập từ khóa..." value="<?= htmlspecialchars($_GET['keyword'] ?? '') ?>">
                 </div>
             </div>

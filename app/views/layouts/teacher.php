@@ -507,35 +507,35 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     </div>
     <nav class="d-flex flex-column flex-grow-1 overflow-auto mt-2">
         <a href="<?= url('teacher/dashboard') ?>" class="sidebar-nav-link <?= activeGroup('teacher/dashboard') ? 'active' : '' ?>" data-label="Tổng quan">
-            <span class="material-symbols-outlined">dashboard</span>
+            <span class="material-symbols-outlined">analytics</span>
             <span class="nav-label">Tổng quan</span>
         </a>
 
         <div class="nav-category">Giảng dạy</div>
         <a href="<?= url('teacher/classes') ?>" class="sidebar-nav-link <?= activeGroup('teacher/classes') ? 'active' : '' ?>" data-label="Lớp học của tôi">
-            <span class="material-symbols-outlined">school</span>
+            <span class="material-symbols-outlined">local_library</span>
             <span class="nav-label">Lớp học của tôi</span>
         </a>
         <a href="<?= url('teacher/schedule') ?>" class="sidebar-nav-link <?= activeGroup('teacher/schedule') ? 'active' : '' ?>" data-label="Lịch dạy">
-            <span class="material-symbols-outlined">calendar_month</span>
+            <span class="material-symbols-outlined">event_note</span>
             <span class="nav-label">Lịch dạy</span>
         </a>
         <a href="<?= url('teacher/lessons') ?>" class="sidebar-nav-link <?= activeGroup('teacher/lessons') ? 'active' : '' ?>" data-label="Bài học">
-            <span class="material-symbols-outlined">menu_book</span>
+            <span class="material-symbols-outlined">auto_stories</span>
             <span class="nav-label">Bài học</span>
         </a>
         <a href="<?= url('teacher/quizzes') ?>" class="sidebar-nav-link <?= activeGroup('teacher/quizzes') ? 'active' : '' ?>" data-label="Bài tập">
-            <span class="material-symbols-outlined">quiz</span>
+            <span class="material-symbols-outlined">assignment</span>
             <span class="nav-label">Bài tập</span>
         </a>
 
         <div class="nav-category">Theo dõi</div>
         <a href="<?= url('teacher/attendance') ?>" class="sidebar-nav-link <?= activeGroup('teacher/attendance') ? 'active' : '' ?>" data-label="Điểm danh">
-            <span class="material-symbols-outlined">how_to_reg</span>
+            <span class="material-symbols-outlined">co_present</span>
             <span class="nav-label">Điểm danh</span>
         </a>
         <a href="<?= url('teacher/grades') ?>" class="sidebar-nav-link <?= activeGroup('teacher/grades') ? 'active' : '' ?>" data-label="Điểm số">
-            <span class="material-symbols-outlined">grade</span>
+            <span class="material-symbols-outlined">military_tech</span>
             <span class="nav-label">Điểm số</span>
         </a>
     </nav>

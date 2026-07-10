@@ -76,7 +76,7 @@
                     
                     <div class="col-6 d-flex justify-content-end">
                         <div class="social-icons d-flex flex-column gap-3" style="padding-top: 4px;">
-                            <a href="ieltsmentor40pv@gmail.com" title="Gmail"><i class="fa-solid fa-envelope"></i></a>
+                            <a href="ieltsmentor40pv@gmail.com" title="Gmail"><i class="fa-solid fa-envelope-open-text"></i></a>
                             <a href="https://www.facebook.com/IeltsMentorDA" target="_blank" title="Facebook"><i class="fa-brands fa-facebook"></i></a>
                             <a href="https://ieltsmentor.edu.vn/?fbclid=IwY2xjawS0pgZleHRuA2FlbQIxMABicmlkETFEN1ZtSWxSYVdqeTl5TXlEc3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHn930h4ah3Ou4L-wFU28zQltTKZ_yBo0RwivuTWiBlqQGRbqb38F7Nyirl4B_aem_BbeThsDJfxVxlpX-kozsVg" target="_blank" title="Google"><i class="fa-brands fa-google"></i></a>
                         </div>

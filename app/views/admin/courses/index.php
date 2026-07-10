@@ -74,7 +74,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
             <!-- Search -->
             <div class="col-12 col-md-3">
                 <div class="input-group shadow-sm rounded-pill overflow-hidden" style="border:1px solid var(--outline-variant);background:white;">
-                    <span class="input-group-text bg-white border-0 ps-4"><i class="fas fa-search text-outline"></i></span>
+                    <span class="input-group-text bg-white border-0 ps-4"><i class="fas fa-magnifying-glass text-outline"></i></span>
                     <input type="text" name="search" class="form-control border-0 fw-medium shadow-none px-2"
                            placeholder="Tìm tên khóa học..." value="<?= e($keyword ?? '') ?>" style="background:transparent;">
                     <button type="submit" class="d-none"></button>

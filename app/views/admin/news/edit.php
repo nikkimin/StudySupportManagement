@@ -2,7 +2,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Sửa Tin Tức</h2>
         <a href="<?php echo url('admin/news'); ?>" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> Quay lại
+            <i class="fas fa-arrow-left-long"></i> Quay lại
         </a>
     </div>
 
@@ -69,7 +69,7 @@
                     <div class="d-flex align-items-center gap-3 mb-2">
                         <label for="content" class="form-label mb-0" style="font-weight: bold;">Nội Dung Chi Tiết</label>
                         <button type="button" id="btn-upload-outside" class="btn btn-outline-primary btn-sm">
-                            <i class="fas fa-image me-1"></i> Thêm ảnh
+                            <i class="fas fa-images me-1"></i> Thêm ảnh
                         </button>
                     </div>
 
@@ -91,10 +91,10 @@
 
                 <div class="form-group mb-0 mt-4">
                     <button type="submit" class="btn btn-success">
-                        <i class="fas fa-save"></i> Cập Nhật
+                        <i class="fas fa-floppy-disk"></i> Cập Nhật
                     </button>
                     <a href="<?php echo url('admin/news'); ?>" class="btn btn-secondary">
-                        <i class="fas fa-times"></i> Hủy
+                        <i class="fas fa-xmark"></i> Hủy
                     </a>
                 </div>
             </form>
@@ -110,7 +110,6 @@
         allowedContent: true,
         versionCheck: false,
         toolbarLocation: 'top',
-        uiColor: '#f8f9fa',
         
         toolbar: [
             { name: 'mode', items: [ 'Source', '-', 'Preview' ] },
@@ -125,6 +124,40 @@
             { name: 'tools', items: [ 'Maximize' ] }
         ]
     });
+
+    // Cập nhật giao diện CKEditor theo theme (Light/Dark)
+    function applyEditorTheme() {
+        var theme = document.documentElement.getAttribute('data-theme') || 'light';
+        var uiColor = (theme === 'dark') ? '#1e2433' : '#f8f9fa';
+        var bgColor = (theme === 'dark') ? '#161b27' : '#ffffff';
+        var textColor = (theme === 'dark') ? '#e2e8f0' : '#212529';
+        
+        try {
+            editor.setUiColor(uiColor);
+            var iframeDoc = editor.document;
+            if (iframeDoc) {
+                var body = iframeDoc.getBody();
+                if (body) {
+                    body.setStyle('background-color', bgColor);
+                    body.setStyle('color', textColor);
+                }
+            }
+        } catch(e) {}
+    }
+
+    editor.on('instanceReady', function() {
+        applyEditorTheme();
+    });
+
+    // Theo dõi sự thay đổi của attribute data-theme trên thẻ html
+    var observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.attributeName === 'data-theme') {
+                applyEditorTheme();
+            }
+        });
+    });
+    observer.observe(document.documentElement, { attributes: true });
 
     // 2. Click nút "Thêm ảnh" bên ngoài
     document.getElementById('btn-upload-outside').addEventListener('click', function() {

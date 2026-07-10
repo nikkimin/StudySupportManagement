@@ -22,13 +22,20 @@ class AuthController extends Controller
     // ── GET /auth/login ────────────────────────────────────────────
     public function loginForm(): void
     {
-        if ($this->session->isLoggedIn()) {//nếu đã đăng nhập thì chuyển hướng về dashboard đúng vai trò
+        if ($this->session->isLoggedIn()) {
             $this->redirectByRole($this->session->get('user_role'));
         }
 
-        $this->view('auth/login', [//hiển thị form đăng nhập
-            'title'      => 'Đăng nhập',
-            'csrf_token' => $this->session->generateCsrf(),//tạo token CSRF mới cho form
+        $billboardModel = new BillboardModel();
+        $leftBillboards = $billboardModel->getByPosition('left');
+        $rightBillboards = $billboardModel->getByPosition('right');
+
+        $this->view('auth/login', [
+            'title'           => 'Đăng nhập',
+            'csrf_token'      => $this->session->generateCsrf(),
+            'leftBillboards'  => $leftBillboards,
+            'rightBillboards' => $rightBillboards,
+            'isLoginPage'     => true,
         ], 'auth');
     }
 

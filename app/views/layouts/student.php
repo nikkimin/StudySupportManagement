@@ -842,33 +842,33 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <!-- Navigation -->
         <nav class="flex-grow-1 d-flex flex-column mt-2">
             <a href="<?= url('student/dashboard') ?>" class="s-nav-link <?= activeGroup('student/dashboard') ? 'active' : '' ?>" data-label="Tổng quan">
-                <span class="material-symbols-outlined">dashboard</span>
+                <span class="material-symbols-outlined">analytics</span>
                 <span class="nav-label">Tổng quan</span>
             </a>
 
             <div class="s-nav-category">Học tập</div>
             <a href="<?= url('student/schedule') ?>" class="s-nav-link <?= activeGroup('student/schedule') ? 'active' : '' ?>" data-label="Lịch học">
-                <span class="material-symbols-outlined">calendar_month</span>
+                <span class="material-symbols-outlined">event_note</span>
                 <span class="nav-label">Lịch học</span>
             </a>
             <a href="<?= url('student/courses') ?>" class="s-nav-link <?= activeGroup('student/courses') ? 'active' : '' ?>" data-label="Lớp học">
-                <span class="material-symbols-outlined">menu_book</span>
+                <span class="material-symbols-outlined">auto_stories</span>
                 <span class="nav-label">Lớp học của tôi</span>
             </a>
             <a href="<?= url('student/quizzes') ?>" class="s-nav-link <?= activeGroup('student/quizzes') ? 'active' : '' ?>" data-label="Bài tập">
-                <span class="material-symbols-outlined">quiz</span>
+                <span class="material-symbols-outlined">assignment</span>
                 <span class="nav-label">Bài tập</span>
             </a>
 
             <div class="s-nav-category">Kết quả</div>
             <a href="<?= url('student/grades') ?>" class="s-nav-link <?= activeGroup('student/grades') ? 'active' : '' ?>" data-label="Kết quả">
-                <span class="material-symbols-outlined">grade</span>
+                <span class="material-symbols-outlined">military_tech</span>
                 <span class="nav-label">Kết quả học tập</span>
             </a>
 
             <div class="s-nav-category">Cá nhân</div>
             <a href="<?= url('profile') ?>" class="s-nav-link <?= activeGroup('profile') ? 'active' : '' ?>" data-label="Hồ sơ">
-                <span class="material-symbols-outlined">person</span>
+                <span class="material-symbols-outlined">account_circle</span>
                 <span class="nav-label">Hồ sơ cá nhân</span>
             </a>
         </nav>

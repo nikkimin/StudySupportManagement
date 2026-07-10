@@ -26,7 +26,7 @@
         <div class="row g-3 align-items-center">
             <div class="col-12 col-md-4 col-lg-3">
                 <div class="input-group shadow-sm rounded-pill overflow-hidden" style="border: 1px solid var(--outline-variant); background: white;">
-                    <span class="input-group-text bg-white border-0" style="padding-left: 20px;"><i class="fas fa-search text-outline"></i></span>
+                    <span class="input-group-text bg-white border-0" style="padding-left: 20px;"><i class="fas fa-magnifying-glass text-outline"></i></span>
                     <input type="text" name="keyword" class="form-control border-0 fw-medium shadow-none px-2"
                            placeholder="Nhập từ khóa..." value="<?= e($keyword ?? '') ?>" style="background: transparent;">
                 </div>

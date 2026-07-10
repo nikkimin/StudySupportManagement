@@ -930,45 +930,43 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </div>
         
         <!-- Navigation -->
-        <nav class="d-flex flex-column flex-grow-1 overflow-auto mt-2">
-            <a href="<?= url('admin/dashboard') ?>" class="sidebar-nav-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>" data-label="Tổng quan">
-                <span class="material-symbols-outlined">dashboard</span>
-                <span class="nav-label">Tổng quan</span>
+        <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
+            <div class="nav-category">Báo cáo thống kê</div>
+            <a href="<?= url('admin/dashboard') ?>" class="sidebar-nav-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>" data-label="Báo cáo Tổng quan">
+                <span class="material-symbols-outlined">analytics</span>
+                <span class="nav-label">Báo cáo Tổng quan</span>
+            </a>
+            <a href="<?= url('admin/reports') ?>" class="sidebar-nav-link <?= activeGroup('admin/reports') ? 'active' : '' ?>" data-label="Báo cáo Chỉ số">
+                <span class="material-symbols-outlined">trending_up</span>
+                <span class="nav-label">Báo cáo Chỉ số</span>
             </a>
             
             <div class="nav-category">Quản lý hệ thống</div>
             <a href="<?= url('admin/users') ?>" class="sidebar-nav-link <?= activeGroup('admin/users') ? 'active' : '' ?>" data-label="Quản lý Người dùng">
-                <span class="material-symbols-outlined">group</span>
+                <span class="material-symbols-outlined">people</span>
                 <span class="nav-label">Quản lý Người dùng</span>
             </a>
             <a href="<?= url('admin/billboards') ?>" class="sidebar-nav-link <?= activeGroup('admin/billboards') ? 'active' : '' ?>" data-label="Quản lý Billboard">
-                <span class="material-symbols-outlined">view_carousel</span>
+                <span class="material-symbols-outlined">auto_awesome_mosaic</span>
                 <span class="nav-label">Quản lý Billboard</span>
             </a>
             <a href="<?= url('admin/news') ?>" class="sidebar-nav-link <?= activeGroup('admin/news') ? 'active' : '' ?>" data-label="Quản lý Tin tức">
-                <span class="material-symbols-outlined">newspaper</span>
+                <span class="material-symbols-outlined">article</span>
                 <span class="nav-label">Quản lý Tin tức</span>
             </a>
             <a href="<?= url('admin/documents') ?>" class="sidebar-nav-link <?= activeGroup('admin/documents') ? 'active' : '' ?>" data-label="Quản lý Tài liệu">
-                <span class="material-symbols-outlined">description</span>
+                <span class="material-symbols-outlined">folder_open</span>
                 <span class="nav-label">Quản lý Tài liệu</span>
             </a>
             
             <div class="nav-category">Phục vụ học tập</div>
             <a href="<?= url('admin/courses') ?>" class="sidebar-nav-link <?= activeGroup('admin/courses') ? 'active' : '' ?>" data-label="Chương trình Khóa học">
-                <span class="material-symbols-outlined">menu_book</span>
+                <span class="material-symbols-outlined">auto_stories</span>
                 <span class="nav-label">Chương trình Khóa học</span>
             </a>
             <a href="<?= url('admin/classes') ?>" class="sidebar-nav-link <?= activeGroup('admin/classes') ? 'active' : '' ?>" data-label="Lớp học">
-                <span class="material-symbols-outlined">developer_board</span>
+                <span class="material-symbols-outlined">local_library</span>
                 <span class="nav-label">Lớp học</span>
-            </a>
-
-            
-            <div class="nav-category">Báo cáo thống kê</div>
-            <a href="<?= url('admin/reports') ?>" class="sidebar-nav-link <?= activeGroup('admin/reports') ? 'active' : '' ?>" data-label="Báo cáo Chỉ số">
-                <span class="material-symbols-outlined">bar_chart</span>
-                <span class="nav-label">Báo cáo Chỉ số</span>
             </a>
         </nav>
         
