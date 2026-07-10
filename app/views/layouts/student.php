@@ -74,7 +74,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             box-shadow: 4px 0 20px rgba(13,28,56,0.25);
             display: flex;
             flex-direction: column;
-            padding: 28px 18px;
+            padding: 20px 18px;
             z-index: 1040;
             overflow-y: auto;
         }
@@ -99,14 +99,14 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 11px 18px;
+            padding: 9px 18px;
             border-radius: 50px;
             color: rgba(255, 255, 255, 0.65);
             font-weight: 500;
             font-size: 0.92rem;
             text-decoration: none;
             transition: all .2s;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
         }
         .s-nav-link:hover {
             background: rgba(255, 255, 255, 0.1);
@@ -128,7 +128,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             text-transform: uppercase;
             letter-spacing: 1.5px;
             color: rgba(255, 255, 255, 0.35);
-            margin: 18px 10px 6px;
+            margin: 12px 10px 4px;
         }
 
         /* CTA Button ở cuối Sidebar */
@@ -834,8 +834,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     <aside class="student-sidebar <?= $sidebarClass ?>" id="studentSidebar">
         <div class="mb-4 px-2 text-center" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">
             <a href="<?= url('student/dashboard') ?>" class="text-decoration-none">
-                <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo sidebar-brand-title">
-                <img src="<?= url('images/logo-small.svg') ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
+                <img src="<?= url('default_images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo sidebar-brand-title">
+                <img src="<?= url('default_images/logo-small.svg') ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
             </a>
         </div>
 

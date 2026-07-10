@@ -31,10 +31,10 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
             <div class="position-relative d-inline-block mb-3">
                 <?php
                     $role = $user['role'] ?? null;
-                    $defaultAvatar = 'uploads/default.jpg';
-                    if ($role === 'student') $defaultAvatar = 'uploads/student_default.jpg';
-                    if ($role === 'teacher') $defaultAvatar = 'uploads/teacher_default.png';
-                    if ($role === 'admin') $defaultAvatar = 'uploads/admin_default.png';
+                    $defaultAvatar = 'default_images/default.jpg';
+                    if ($role === 'student') $defaultAvatar = 'default_images/student_default.jpg';
+                    if ($role === 'teacher') $defaultAvatar = 'default_images/teacher_default.png';
+                    if ($role === 'admin') $defaultAvatar = 'default_images/admin_default.png';
                 ?>
                 <img src="<?= get_image($user['avatar'] ?? '', $defaultAvatar) ?>" alt="Avatar"
                      class="rounded-circle border border-3"

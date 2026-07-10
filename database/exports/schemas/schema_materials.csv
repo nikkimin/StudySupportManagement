@@ -1,8 +1,0 @@
-﻿"Tên cột","Kiểu dữ liệu","Cho phép NULL",Khóa,"Mặc định","Mô tả"
-id,"int(10) unsigned",NO,PRI,,"Khóa chính, tự động tăng"
-lesson_id,"int(10) unsigned",NO,MUL,,"Khóa ngoại liên kết tới bảng lessons"
-title,varchar(255),NO,,,"Tiêu đề bài học / bài tập / tài liệu"
-file_path,varchar(500),NO,,,"Đường dẫn lưu trữ tệp tin trên hệ thống"
-file_type,varchar(50),YES,,,"Định dạng tệp tin"
-file_size,"int(10) unsigned",YES,,,"Dung lượng tệp tin (bytes)"
-created_at,datetime,NO,,current_timestamp(),"Thời điểm khởi tạo"

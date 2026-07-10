@@ -7,7 +7,7 @@
     }
 
     .news-detail-banner {
-        background: linear-gradient(rgba(13,28,56,0.75), rgba(13,28,56,0.85)), url('<?php echo asset('images/banner-bg.png'); ?>');
+        background: linear-gradient(rgba(13,28,56,0.75), rgba(13,28,56,0.85)), url('<?php echo asset('default_images/banner-bg.png'); ?>');
         background-size: cover;
         background-position: center;
         color: white;

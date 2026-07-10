@@ -1,5 +1,0 @@
-﻿id,name,course_id,teacher_id,room,schedule,max_students,status,created_at
-1,A1-K0,4,2,"Phòng 102","Thứ 2 4 6 , 18:30",29,active,"2026-05-09 11:00:31"
-2,A1-K01,3,6,"Phòng 102","Thứ 2 4 6 , 18:30",30,active,"2026-05-09 21:04:34"
-3,A1-K02,6,2,"Phòng 102","Thứ 2 4 6 , 18:30",30,active,"2026-05-13 15:41:25"
-4,A1-K06,2,2,"Phòng 102","Thứ 2 4 6 , 18:30",30,active,"2026-05-15 14:56:59"

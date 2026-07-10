@@ -1,3 +1,0 @@
-﻿id,course_id,class_id,title,content,video_url,order_num,lesson_date,status,is_public,created_at,updated_at
-2,4,1,abcccc,aaaa,https://www.youtube.com/watch?v=G-rM9k0sr9U,2,2026-05-08,taught,1,"2026-05-14 10:47:50","2026-05-26 14:42:07"
-3,4,1,adadad,adadad,https://www.youtube.com/watch?v=q8EDYjR4uqA,3,2026-05-09,taught,1,"2026-05-14 20:15:33",

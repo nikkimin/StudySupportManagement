@@ -2,7 +2,7 @@
     <header class="header-custom d-flex justify-content-between align-items-center w-100">
         <div>
             <a href="<?= url() ?>">
-                <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-height:55px;width:auto;">
+                <img src="<?= url('default_images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-height:55px;width:auto;">
             </a>
         </div>
         
