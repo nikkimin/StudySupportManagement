@@ -46,6 +46,7 @@ CREATE TABLE `assignments` (
 
 LOCK TABLES `assignments` WRITE;
 /*!40000 ALTER TABLE `assignments` DISABLE KEYS */;
+INSERT INTO `assignments` VALUES (1,1,2,'Bài tập 1','Làm bài tập 1',NULL,'2026-05-21 23:59:59',10.00,'2026-05-20 20:00:00'),(2,1,2,'Bài tập 2','Làm bài tập 2',NULL,'2026-05-23 23:59:59',10.00,'2026-05-22 20:00:00'),(3,1,2,'Bài tập 3','Làm bài tập 3',NULL,'2026-05-25 23:59:59',10.00,'2026-05-24 20:00:00');
 /*!40000 ALTER TABLE `assignments` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -77,6 +78,7 @@ CREATE TABLE `attendance` (
 
 LOCK TABLES `attendance` WRITE;
 /*!40000 ALTER TABLE `attendance` DISABLE KEYS */;
+INSERT INTO `attendance` VALUES (1,1,3,'2026-05-20','present',NULL),(2,1,3,'2026-05-22','present',NULL),(3,1,3,'2026-05-24','present',NULL);
 /*!40000 ALTER TABLE `attendance` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -111,6 +113,7 @@ CREATE TABLE `attendances` (
 
 LOCK TABLES `attendances` WRITE;
 /*!40000 ALTER TABLE `attendances` DISABLE KEYS */;
+INSERT INTO `attendances` VALUES (1,1,1,3,'present',NULL,'2026-05-20 19:30:00'),(2,1,2,3,'present',NULL,'2026-05-22 19:30:00'),(3,1,3,3,'present',NULL,'2026-05-24 19:30:00');
 /*!40000 ALTER TABLE `attendances` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -138,6 +141,7 @@ CREATE TABLE `billboards` (
 
 LOCK TABLES `billboards` WRITE;
 /*!40000 ALTER TABLE `billboards` DISABLE KEYS */;
+INSERT INTO `billboards` VALUES (1,'uploads/images/billboard1.jpg','Billboard 1','left',1,'2026-05-15 10:00:00'),(2,'uploads/images/billboard2.jpg','Billboard 2','right',2,'2026-05-15 10:00:00'),(3,'uploads/images/billboard3.jpg','Billboard 3','left',3,'2026-05-15 10:00:00');
 /*!40000 ALTER TABLE `billboards` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -170,6 +174,7 @@ CREATE TABLE `class_sessions` (
 
 LOCK TABLES `class_sessions` WRITE;
 /*!40000 ALTER TABLE `class_sessions` DISABLE KEYS */;
+INSERT INTO `class_sessions` VALUES (1,1,'2026-05-20','18:00:00','19:30:00','Session 1','Phòng 101','completed',NULL),(2,1,'2026-05-22','18:00:00','19:30:00','Session 2','Phòng 101','upcoming',NULL),(3,1,'2026-05-24','18:00:00','19:30:00','Session 3','Phòng 101','upcoming',NULL);
 /*!40000 ALTER TABLE `class_sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -204,7 +209,7 @@ CREATE TABLE `classes` (
 
 LOCK TABLES `classes` WRITE;
 /*!40000 ALTER TABLE `classes` DISABLE KEYS */;
-INSERT INTO `classes` VALUES (1,'A1',2,3,'Phòng 269','Thứ 3,5,7 18:00 - 19:30',100,'active','2026-05-15 15:06:20');
+INSERT INTO `classes` VALUES (1,'Lớp Giao Tiếp A1',1,2,'Phòng 101','Thứ 2,4,6 18:00 - 19:30',30,'active','2026-05-15 15:00:00'),(2,'Lớp IELTS 6.5',2,2,'Phòng 102','Thứ 3,5,7 18:00 - 19:30',30,'active','2026-05-15 15:00:00'),(3,'Lớp Business English',3,2,'Phòng 103','Thứ 7, CN 09:00 - 11:00',30,'active','2026-05-15 15:00:00');
 /*!40000 ALTER TABLE `classes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -242,7 +247,7 @@ CREATE TABLE `courses` (
 
 LOCK TABLES `courses` WRITE;
 /*!40000 ALTER TABLE `courses` DISABLE KEYS */;
-INSERT INTO `courses` VALUES (1,'Tiếng Anh Giao tiếp A1','Khóa học dành cho người mới bắt đầu',NULL,2,'beginner',2500000.00,30,'2026-04-10','2026-07-10','active','2026-05-14 21:18:48',NULL),(2,'Luyện thi IELTS 6.5+','Ôn luyện toàn diện 4 kỹ năng IELTS',NULL,3,'advanced',5000000.00,60,'2026-04-15','2026-10-15','active','2026-05-14 21:18:48',NULL),(3,'Business English','Tiếng Anh thương mại cho dân văn phòng',NULL,2,'intermediate',3500000.00,40,'2026-05-01','2026-08-31','draft','2026-05-14 21:18:48',NULL);
+INSERT INTO `courses` VALUES (1,'Tiếng Anh Giao Tiếp','Khóa học giao tiếp cơ bản',NULL,2,'beginner',2500000.00,30,'2026-04-10','2026-07-10','active','2026-05-14 21:00:00',NULL),(2,'Luyện Thi IELTS','Khóa luyện thi IELTS chuyên sâu',NULL,2,'advanced',5000000.00,60,'2026-04-15','2026-10-15','active','2026-05-14 21:00:00',NULL),(3,'Tiếng Anh Thương Mại','Khóa học dành cho người đi làm',NULL,2,'intermediate',3500000.00,40,'2026-05-01','2026-08-31','active','2026-05-14 21:00:00',NULL);
 /*!40000 ALTER TABLE `courses` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -276,7 +281,7 @@ CREATE TABLE `documents` (
 
 LOCK TABLES `documents` WRITE;
 /*!40000 ALTER TABLE `documents` DISABLE KEYS */;
-INSERT INTO `documents` VALUES (1,'Space exploration','space-exploration','Listening video about space',NULL,'uploads/images/space.jpg','listening-video','https://www.youtube.com/embed/space-video-id','published','2026-03-29 18:32:00',NULL),(4,'Thử nghiệm 1','thu-nghiem-1','Video youtube','<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\"><iframe allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\" allowfullscreen=\"\" sandbox=\"\" src=\"https://www.youtube.com/embed/uQVFa1TESPM\" style=\"position:absolute; top:0; left:0; width:100%; height:100%; border:0;\"></iframe></div>\r\n\r\n<p>&nbsp;</p>','uploads/documents/images/doc_thumb_6a0b1f0f7a4c3.png','video','','published','2026-05-18 21:15:43',NULL),(5,'Thử nghiệm 2','thu-nghiem-2','131313131313131313131313','<p>&nbsp;</p>\r\n\r\n<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\">\r\n<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\"><iframe allowfullscreen=\"\" sandbox=\"\" src=\"https://www.youtube.com/embed/uQVFa1TESPM\" style=\"position:absolute; top:0; left:0; width:100%; height:100%; border:0;\"></iframe></div>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\">\r\n<p>&nbsp;</p>\r\n\r\n<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\">\r\n<p>&nbsp;</p>\r\n\r\n<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\">\r\n<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\">\r\n<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\">&nbsp;</div>\r\n\r\n<p>&nbsp;</p>\r\n</div>\r\n\r\n<p>&nbsp;</p>\r\n</div>\r\n\r\n<p>&nbsp;</p>\r\n</div>\r\n\r\n<p>&nbsp;</p>\r\n</div>\r\n</div>\r\n\r\n<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\"><img alt=\"image\" src=\"http://localhost/EnglishDoAn/public/uploads/documents/editor/doc_editor_6a0b24d6b5fa9.png\" style=\"max-width:100%; height:auto; display:block; margin:10px 0;\" /></div>\r\n\r\n<p>&nbsp;</p>','uploads/documents/images/doc_thumb_6a0b24da8c685.png','video','','published','2026-05-18 21:40:26','2026-05-18 21:59:50'),(6,'Thử nghiệm 3','thu-nghiem-3','1313131313131313','<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\">\r\n<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\"><iframe allowfullscreen=\"\" sandbox=\"\" src=\"https://www.youtube.com/embed/uQVFa1TESPM\" style=\"position:absolute; top:0; left:0; width:100%; height:100%; border:0;\"></iframe></div>\r\n\r\n<p>&nbsp;</p>\r\n</div>\r\n\r\n<p>&nbsp;</p>','uploads/documents/images/doc_thumb_6a0b29ec7e735.png','video','','published','2026-05-18 22:02:04','2026-05-18 22:09:15'),(7,'Thử nghiệm 4','thu-nghiem-4','141144414141414141414114','<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\">\r\n<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\"><iframe allowfullscreen=\"\" sandbox=\"\" src=\"https://www.youtube.com/embed/oF80vOvbSUQ\" style=\"position:absolute; top:0; left:0; width:100%; height:100%; border:0;\"></iframe></div>\r\n\r\n<p>&nbsp;</p>\r\n</div>\r\n\r\n<p>&nbsp;</p>','uploads/documents/images/doc_thumb_6a0b2f2c10e62.png','video','https://www.youtube.com/embed/oF80vOvbSUQ','published','2026-05-18 22:24:28','2026-05-18 22:30:11'),(8,'Thử nghiệm 5','thu-nghiem-5','555555555555555555555555555555555555555','<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\"><iframe allowfullscreen=\"\" sandbox=\"\" src=\"https://www.youtube.com/embed/NEr7BAF5D5Y\" style=\"position:absolute; top:0; left:0; width:100%; height:100%; border:0;\"></iframe></div>\r\n\r\n<p>&nbsp;</p>','uploads/documents/images/doc_thumb_6a0b31cfa8ea0.png','video','https://www.youtube.com/embed/NEr7BAF5D5Y','published','2026-05-18 22:35:43',NULL),(9,'Thử nghiệm 6','thu-nghiem-6','6666666666666666666666666666666666666666','<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\">\r\n<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\"><iframe allowfullscreen=\"\" sandbox=\"\" src=\"https://www.youtube.com/embed/NEr7BAF5D5Y\" style=\"position:absolute; top:0; left:0; width:100%; height:100%; border:0;\"></iframe></div>\r\n\r\n<p>&nbsp;</p>\r\n</div>\r\n\r\n<p>&nbsp;</p>','uploads/documents/images/doc_thumb_6a0b32dfd0db0.png','video','https://www.youtube.com/embed/NEr7BAF5D5Y','published','2026-05-18 22:40:15',NULL),(10,'Thử nghiệm 7','thu-nghiem-7','777777777777777777777777777777777777777777777','<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\">\r\n<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\"><iframe allowfullscreen=\"\" sandbox=\"\" src=\"https://www.youtube.com/embed/bDpLII2EMgU\" style=\"position:absolute; top:0; left:0; width:100%; height:100%; border:0;\"></iframe></div>\r\n\r\n<p>&nbsp;</p>\r\n</div>\r\n\r\n<p>&nbsp;</p>','uploads/documents/images/doc_thumb_6a0c195d7edda.png','video','','published','2026-05-19 15:03:41','2026-05-19 15:06:41'),(12,'DMMMMMMMMMMMMMMMMMMMMMMMMMMMMM','dmmmmmmmmmmmmmmmmmmmmmmmmmmmmm','àudojrbwahguifdhkjaguidft','<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\"><iframe allowfullscreen=\"\" sandbox=\"\" src=\"https://www.youtube.com/embed/2zj1EulSIYI\" style=\"position:absolute; top:0; left:0; width:100%; height:100%; border:0;\"></iframe></div>\r\n\r\n<p>&nbsp;</p>','uploads/documents/images/doc_thumb_6a11af1e47ddd.png','video','https://www.youtube.com/embed/2zj1EulSIYI','published','2026-05-23 20:43:58','2026-05-23 20:44:04'),(13,'DHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH','dhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh','kfjiodhaedbuifdxgwaf','<div class=\"video-container\" style=\"position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;\"><iframe allowfullscreen=\"\" sandbox=\"\" src=\"https://www.youtube.com/embed/VfW9z_-fV0Q\" style=\"position:absolute; top:0; left:0; width:100%; height:100%; border:0;\"></iframe></div>\r\n\r\n<p><img alt=\"image\" src=\"http://localhost/EnglishDoAn/public/uploads/documents/editor/doc_editor_6a11b41a5db7c.png\" style=\"max-width:100%; height:auto; display:block; margin:10px 0;\" /></p>','uploads/documents/images/doc_thumb_6a11b4217e3e3.png','video','https://www.youtube.com/embed/VfW9z_-fV0Q','published','2026-05-23 21:05:21','2026-05-23 21:06:08');
+INSERT INTO `documents` VALUES (1,'Tài liệu IELTS','tai-lieu-ielts','Tài liệu IELTS cơ bản','Nội dung chi tiết','uploads/images/doc1.jpg','tai-lieu',NULL,'published','2026-05-15 10:00:00',NULL),(2,'Video Luyện Nghe','video-luyen-nghe','Video luyện nghe tiếng Anh','Nội dung chi tiết','uploads/images/doc2.jpg','video',NULL,'published','2026-05-15 10:00:00',NULL),(3,'Trò Chơi Tiếng Anh','tro-choi-tieng-anh','Game học từ vựng','Nội dung chi tiết','uploads/images/doc3.jpg','game',NULL,'published','2026-05-15 10:00:00',NULL);
 /*!40000 ALTER TABLE `documents` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -310,6 +315,7 @@ CREATE TABLE `enrollments` (
 
 LOCK TABLES `enrollments` WRITE;
 /*!40000 ALTER TABLE `enrollments` DISABLE KEYS */;
+INSERT INTO `enrollments` VALUES (1,3,1,1,'2026-05-15 10:00:00','active'),(2,3,2,2,'2026-05-15 10:00:00','active'),(3,3,3,3,'2026-05-15 10:00:00','active');
 /*!40000 ALTER TABLE `enrollments` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -343,6 +349,7 @@ CREATE TABLE `grades` (
 
 LOCK TABLES `grades` WRITE;
 /*!40000 ALTER TABLE `grades` DISABLE KEYS */;
+INSERT INTO `grades` VALUES (1,3,1,8.00,9.00,8.50,'B','2026-05-30 10:00:00'),(2,3,2,9.00,9.50,9.25,'A','2026-05-30 10:00:00'),(3,3,3,7.00,8.00,7.50,'C','2026-05-30 10:00:00');
 /*!40000 ALTER TABLE `grades` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -380,6 +387,7 @@ CREATE TABLE `lessons` (
 
 LOCK TABLES `lessons` WRITE;
 /*!40000 ALTER TABLE `lessons` DISABLE KEYS */;
+INSERT INTO `lessons` VALUES (1,1,1,'Bài học 1: Chào hỏi','Nội dung bài 1','https://youtube.com/example1',1,'2026-05-20','taught',1,'2026-05-15 10:00:00',NULL),(2,1,1,'Bài học 2: Sở thích','Nội dung bài 2','https://youtube.com/example2',2,'2026-05-22','upcoming',1,'2026-05-15 10:00:00',NULL),(3,1,1,'Bài học 3: Gia đình','Nội dung bài 3','https://youtube.com/example3',3,'2026-05-24','upcoming',1,'2026-05-15 10:00:00',NULL);
 /*!40000 ALTER TABLE `lessons` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -410,6 +418,7 @@ CREATE TABLE `materials` (
 
 LOCK TABLES `materials` WRITE;
 /*!40000 ALTER TABLE `materials` DISABLE KEYS */;
+INSERT INTO `materials` VALUES (1,1,'Tài liệu PDF 1','uploads/materials/1.pdf','application/pdf',102400,'2026-05-15 10:00:00'),(2,2,'Tài liệu PDF 2','uploads/materials/2.pdf','application/pdf',102400,'2026-05-15 10:00:00'),(3,3,'Tài liệu PDF 3','uploads/materials/3.pdf','application/pdf',102400,'2026-05-15 10:00:00');
 /*!40000 ALTER TABLE `materials` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -442,7 +451,7 @@ CREATE TABLE `news` (
 
 LOCK TABLES `news` WRITE;
 /*!40000 ALTER TABLE `news` DISABLE KEYS */;
-INSERT INTO `news` VALUES (7,'Uma musume','uma-musume','Top 1 server','<p>T rất đỉnh</p><p><img src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a08897b810fe.png\"></p><p class=\"ql-align-right\"><br></p><p class=\"ql-align-right\"><br></p><p class=\"ql-align-right\"><br></p><p class=\"ql-align-right\"><br></p><p class=\"ql-align-right\"><br></p><p class=\"ql-align-right\"><br></p><p class=\"ql-align-right\"><img src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a08895b2572f.png\"></p>','storage/uploads/news/img_6a006f73b6d7a4.88065401.png','Tin tức','published','2026-05-10 18:43:47','2026-05-17 16:01:36'),(8,'Umapyoi','umapyoi','12300000000000000000000000000','<p>123mmvvizscuizdhauiddafdgdxgfg</p>','storage/uploads/news/img_6a00af2241ff76.86087562.png','Sự kiện','published','2026-05-10 23:15:30','2026-05-17 16:01:29'),(9,'Bản thử nghiệm 2','ban-thu-nghiem-2','12345678910','<p><strong><em><s><u>MMMMMMMMM</u></s></em></strong></p><p class=\"ql-align-right\"><img src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a0983c23abd9.png\"></p>','storage/uploads/news/img_6a01ad50172fb4.92483910.png','IELTS','published','2026-05-11 17:20:00','2026-05-17 16:01:06'),(10,'Bản thử nghiệm 3','ban-thu-nghiem-3','Đăng nhiều ảnh cho máu','<h1 class=\"ql-align-center\"><strong><em><s><u>MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM</u></s></em></strong></h1><p class=\"ql-align-center\"><br></p><p class=\"ql-align-center\"><img src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a09837fd2dce.png\"><img src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a09837fd5604.png\"></p>','storage/uploads/news/img_6a01b4c0e4d4f0.68908574.png','Khác','published','2026-05-11 17:51:44','2026-05-17 16:00:02'),(11,'Bản thử nghiệm XSMAX','ban-thu-nghiem-xsmax','111122223333','<h1 class=\"ql-align-center\"><strong><em>MMMMMMMMMMMMMMMMMMMMMMMMMMM</em></strong></h1><p><img src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a098334ab899.png\"></p><p><br></p><p class=\"ql-align-right\"><br></p><p class=\"ql-align-right\"><br></p><p class=\"ql-align-right\"><br></p><p class=\"ql-align-right\"><br></p><p class=\"ql-align-right\"><img src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a098334af517.png\"></p>','storage/uploads/news/img_6a01b7666e1195.91128673.png','Khác','published','2026-05-11 18:03:02','2026-05-17 15:58:57'),(12,'VCL','vcl','MMMMVCVC','<h1 class=\"ql-align-center\"><strong><em><u>TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT</u></em></strong></h1><p class=\"ql-align-center\"><img src=\"http://localhost/EnglishDoAn/public/storage/uploads/news/img_6a01b9471dcb54.70656122.png\"></p><p>1234</p><p class=\"ql-align-right\">5689</p>','storage/uploads/news/img_6a01b96db45823.05312469.png','Tin tức','published','2026-05-11 18:11:41',NULL),(13,'Bản thử nghiệm ngoài lề','dcmm-chung-may','QƯEERTTTTYYYY','<h1 class=\"ql-align-right\"><strong><em><s><u>fbjkakeswr3bmhguiawebjhiosehkurj</u></s></em></strong></h1>\r\n\r\n<p><img src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a0982fd81bbd.png\" /></p>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<p>&nbsp;</p>\r\n\r\n<p><img src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a0889a9ee42b.png\" /></p>','storage/uploads/news/img_6a05d2e4821087.36372647.png','Sự kiện','published','2026-05-14 20:49:24','2026-05-17 21:31:08'),(14,'Bản thử nghiệm 5','ban-thu-nghiem-5','ĐỊT MẸ MÀY 10 ký tự cái mả bố mày','<p class=\"ql-align-right\"><strong><em><s><u>1234 </u></s></em></strong></p><p><img src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a06d0e6b5cdc.jpg\"><img src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a06d0e6b7984.jpg\"><img src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a06d0e6b9c27.jpg\"></p><h1 class=\"ql-align-right\"><strong><em><s><u>123456789</u></s></em></strong></h1><p><br></p>','uploads/news/news_6a06cf2a2dfb3.jpg','Tin tức','published','2026-05-15 14:45:46','2026-05-15 14:56:13'),(16,'Dảk Bủh Lmao','dak-buh-lamo','12121212121212121212121212','<h1><s><u><em><strong><span style=\"font-size:36px;\"><span style=\"font-family:Times New Roman,Times,serif;\">MKSFNUSDBACGSDBAJHYIODA</span></span></strong></em></u></s></h1>\r\n\r\n<p><img alt=\"image\" src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a09ccbab16ac.png\" style=\"max-width:100%; height:auto; display:block; margin:10px 0;\" /><img alt=\"image\" src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a09ccbab707c.png\" style=\"max-width:100%; height:auto; display:block; margin:10px 0;\" /><img alt=\"image\" src=\"http://localhost/EnglishDoAn/public/uploads/news/news_6a09ccbab9993.png\" style=\"max-width: 100%; height: auto; display: block; margin: 10px 0px; float: right;\" /></p>','uploads/news/news_6a09ccd0b729d.png','Tin tức','published','2026-05-17 21:12:32','2026-05-17 21:25:55');
+INSERT INTO `news` VALUES (1,'Khai giảng khóa mới','khai-giang-khoa-moi','Thông báo khai giảng','Nội dung chi tiết','uploads/news/news1.jpg','Tin tức','published','2026-05-15 10:00:00',NULL),(2,'Sự kiện hội thảo IELTS','su-kien-hoi-thao','Sự kiện chia sẻ kinh nghiệm IELTS','Nội dung chi tiết','uploads/news/news2.jpg','Sự kiện','published','2026-05-16 10:00:00',NULL),(3,'Cách học từ vựng hiệu quả','cach-hoc-tu-vung','Mẹo học từ vựng','Nội dung chi tiết','uploads/news/news3.jpg','Tin tức','published','2026-05-17 10:00:00',NULL);
 /*!40000 ALTER TABLE `news` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -475,6 +484,7 @@ CREATE TABLE `notifications` (
 
 LOCK TABLES `notifications` WRITE;
 /*!40000 ALTER TABLE `notifications` DISABLE KEYS */;
+INSERT INTO `notifications` VALUES (1,3,'new_lesson','Bài học mới','Bạn có bài học mới',NULL,0,'2026-05-20 20:00:00'),(2,3,'new_assignment','Bài tập mới','Bạn có bài tập mới',NULL,0,'2026-05-21 20:00:00'),(3,3,'new_quiz','Quiz mới','Bạn có quiz mới',NULL,0,'2026-05-22 20:00:00');
 /*!40000 ALTER TABLE `notifications` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -506,6 +516,7 @@ CREATE TABLE `quiz_attempt_answers` (
 
 LOCK TABLES `quiz_attempt_answers` WRITE;
 /*!40000 ALTER TABLE `quiz_attempt_answers` DISABLE KEYS */;
+INSERT INTO `quiz_attempt_answers` VALUES (1,1,1,1),(2,1,2,NULL),(3,1,3,NULL);
 /*!40000 ALTER TABLE `quiz_attempt_answers` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -539,6 +550,7 @@ CREATE TABLE `quiz_attempts` (
 
 LOCK TABLES `quiz_attempts` WRITE;
 /*!40000 ALTER TABLE `quiz_attempts` DISABLE KEYS */;
+INSERT INTO `quiz_attempts` VALUES (1,1,3,3,1,3.3,'2026-05-21 10:00:00','2026-05-21 10:15:00'),(2,2,3,3,2,6.7,'2026-05-23 10:00:00','2026-05-23 10:15:00'),(3,3,3,3,3,10.0,'2026-05-25 10:00:00','2026-05-25 10:15:00');
 /*!40000 ALTER TABLE `quiz_attempts` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -565,6 +577,7 @@ CREATE TABLE `quiz_classes` (
 
 LOCK TABLES `quiz_classes` WRITE;
 /*!40000 ALTER TABLE `quiz_classes` DISABLE KEYS */;
+INSERT INTO `quiz_classes` VALUES (1,1),(2,1),(3,1);
 /*!40000 ALTER TABLE `quiz_classes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -593,6 +606,7 @@ CREATE TABLE `quiz_options` (
 
 LOCK TABLES `quiz_options` WRITE;
 /*!40000 ALTER TABLE `quiz_options` DISABLE KEYS */;
+INSERT INTO `quiz_options` VALUES (1,1,'Đáp án A',1,1),(2,1,'Đáp án B',0,2),(3,1,'Đáp án C',0,3);
 /*!40000 ALTER TABLE `quiz_options` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -623,6 +637,7 @@ CREATE TABLE `quiz_questions` (
 
 LOCK TABLES `quiz_questions` WRITE;
 /*!40000 ALTER TABLE `quiz_questions` DISABLE KEYS */;
+INSERT INTO `quiz_questions` VALUES (1,1,'Câu hỏi 1','mcq',NULL,0,1),(2,1,'Câu hỏi 2','mcq',NULL,0,2),(3,1,'Câu hỏi 3','mcq',NULL,0,3);
 /*!40000 ALTER TABLE `quiz_questions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -657,6 +672,7 @@ CREATE TABLE `quizzes` (
 
 LOCK TABLES `quizzes` WRITE;
 /*!40000 ALTER TABLE `quizzes` DISABLE KEYS */;
+INSERT INTO `quizzes` VALUES (1,1,'Quiz 1','Quiz kiểm tra 1',5.0,30,1,1,'2026-05-21 23:59:59','2026-05-20 20:00:00',NULL),(2,1,'Quiz 2','Quiz kiểm tra 2',5.0,30,1,1,'2026-05-23 23:59:59','2026-05-22 20:00:00',NULL),(3,1,'Quiz 3','Quiz kiểm tra 3',5.0,30,1,1,'2026-05-25 23:59:59','2026-05-24 20:00:00',NULL);
 /*!40000 ALTER TABLE `quizzes` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -691,6 +707,7 @@ CREATE TABLE `submissions` (
 
 LOCK TABLES `submissions` WRITE;
 /*!40000 ALTER TABLE `submissions` DISABLE KEYS */;
+INSERT INTO `submissions` VALUES (1,1,3,'uploads/submissions/1.pdf','Nộp bài tập 1',9.00,'Tốt','2026-05-21 10:00:00','2026-05-21 15:00:00'),(2,2,3,'uploads/submissions/2.pdf','Nộp bài tập 2',8.50,'Khá','2026-05-23 10:00:00','2026-05-23 15:00:00'),(3,3,3,'uploads/submissions/3.pdf','Nộp bài tập 3',9.50,'Rất tốt','2026-05-25 10:00:00','2026-05-25 15:00:00');
 /*!40000 ALTER TABLE `submissions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -728,7 +745,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'Quản trị viên','admin@educentre.vn','$2y$10$UBgJMZxb.00e0ZqXOkjeqO/iWBYDk1voBd/MoJgR58qw/xaH2sb6G',NULL,NULL,'admin','active',NULL,NULL,NULL,'2026-05-14 21:18:48','2026-05-14 21:56:34'),(2,'Nguyễn Thị Lan','lan.nguyen@educentre.vn','$2y$10$UBgJMZxb.00e0ZqXOkjeqO/iWBYDk1voBd/MoJgR58qw/xaH2sb6G','0901234567',NULL,'teacher','active',NULL,NULL,NULL,'2026-05-14 21:18:48','2026-05-14 21:56:34'),(3,'Trần Văn Minh','minh.tran@educentre.vn','$2y$10$UBgJMZxb.00e0ZqXOkjeqO/iWBYDk1voBd/MoJgR58qw/xaH2sb6G','0907654321',NULL,'teacher','active',NULL,NULL,NULL,'2026-05-14 21:18:48','2026-05-14 21:56:34'),(4,'Trần Thị Bích','bich.tran@student.com','$2y$10$UBgJMZxb.00e0ZqXOkjeqO/iWBYDk1voBd/MoJgR58qw/xaH2sb6G','0912345678',NULL,'student','active',NULL,NULL,NULL,'2026-05-14 21:18:48','2026-05-14 21:56:34'),(5,'Trần Minh Quân','1@2.com','$2y$10$JfkzKAYqYsHiLqoOeDoVFO98Zh5S7nqic2ibUJiYJ5ObHGydiwdA6','0934325259',NULL,'admin','active','2026-05-27 14:11:25',NULL,NULL,'2026-05-14 21:44:17','2026-05-27 14:11:25');
+INSERT INTO `users` VALUES (1,'Quản Trị Viên','admin@educentre.vn','$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S','0900000001',NULL,'admin','active',NULL,NULL,NULL,'2026-05-14 21:00:00',NULL),(2,'Giảng Viên','teacher@educentre.vn','$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S','0900000002',NULL,'teacher','active',NULL,NULL,NULL,'2026-05-14 21:00:00',NULL),(3,'Học Viên','student@educentre.vn','$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S','0900000003',NULL,'student','active',NULL,NULL,NULL,'2026-05-14 21:00:00',NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -763,6 +780,7 @@ CREATE TABLE `writing_submissions` (
 
 LOCK TABLES `writing_submissions` WRITE;
 /*!40000 ALTER TABLE `writing_submissions` DISABLE KEYS */;
+INSERT INTO `writing_submissions` VALUES (1,1,1,'Trả lời viết 1',10,10.00,'Tốt','2026-05-21 15:00:00','2026-05-21 10:00:00'),(2,2,1,'Trả lời viết 2',10,8.00,'Khá','2026-05-23 15:00:00','2026-05-23 10:00:00'),(3,3,1,'Trả lời viết 3',10,9.00,'Rất tốt','2026-05-25 15:00:00','2026-05-25 10:00:00');
 /*!40000 ALTER TABLE `writing_submissions` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
