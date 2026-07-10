@@ -930,10 +930,15 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </div>
         
         <!-- Navigation -->
-        <nav class="d-flex flex-column flex-grow-1 overflow-auto mt-2">
-            <a href="<?= url('admin/dashboard') ?>" class="sidebar-nav-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>" data-label="Tổng quan">
+        <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
+            <div class="nav-category">Báo cáo thống kê</div>
+            <a href="<?= url('admin/dashboard') ?>" class="sidebar-nav-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>" data-label="Báo cáo Tổng quan">
                 <span class="material-symbols-outlined">dashboard</span>
-                <span class="nav-label">Tổng quan</span>
+                <span class="nav-label">Báo cáo Tổng quan</span>
+            </a>
+            <a href="<?= url('admin/reports') ?>" class="sidebar-nav-link <?= activeGroup('admin/reports') ? 'active' : '' ?>" data-label="Báo cáo Chỉ số">
+                <span class="material-symbols-outlined">bar_chart</span>
+                <span class="nav-label">Báo cáo Chỉ số</span>
             </a>
             
             <div class="nav-category">Quản lý hệ thống</div>
@@ -962,13 +967,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <a href="<?= url('admin/classes') ?>" class="sidebar-nav-link <?= activeGroup('admin/classes') ? 'active' : '' ?>" data-label="Lớp học">
                 <span class="material-symbols-outlined">developer_board</span>
                 <span class="nav-label">Lớp học</span>
-            </a>
-
-            
-            <div class="nav-category">Báo cáo thống kê</div>
-            <a href="<?= url('admin/reports') ?>" class="sidebar-nav-link <?= activeGroup('admin/reports') ? 'active' : '' ?>" data-label="Báo cáo Chỉ số">
-                <span class="material-symbols-outlined">bar_chart</span>
-                <span class="nav-label">Báo cáo Chỉ số</span>
             </a>
         </nav>
         
