@@ -64,12 +64,12 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .sidebar.sidebar-collapsed .brand-logo { display: none !important; }
         .sidebar.sidebar-collapsed .brand-logo-small { display: block !important; margin: 0 auto; }
         
-        .sidebar-nav-link { display:flex; align-items:center; gap:12px; padding:12px 20px; color:rgba(255,255,255,0.65); font-weight:500; border-radius:50px; text-decoration:none; transition:all .2s; margin-bottom:5px; white-space:nowrap; }
+        .sidebar-nav-link { display:flex; align-items:center; gap:12px; padding:10px 20px; color:rgba(255,255,255,0.65); font-weight:500; border-radius:50px; text-decoration:none; transition:all .2s; margin-bottom:2px; white-space:nowrap; }
         .sidebar-nav-link:hover { color:#ffffff; background:rgba(255,255,255,0.1); transform:translateX(4px); }
         .sidebar-nav-link.active { background:linear-gradient(135deg, #F5C800, #D4A800)!important; color:#0d1c38!important; font-weight:700; box-shadow:0 4px 15px rgba(245,200,0,0.4); }
         .sidebar-nav-link.active .material-symbols-outlined { font-variation-settings:'FILL' 1; }
         .sidebar-nav-link.active:hover { transform:none; }
-        .nav-category { font-size:.65rem; font-weight:800; color:rgba(255,255,255,0.35); text-transform:uppercase; letter-spacing:1.5px; margin:20px 20px 8px 20px; white-space:nowrap; }
+        .nav-category { font-size:.65rem; font-weight:800; color:rgba(255,255,255,0.35); text-transform:uppercase; letter-spacing:1.5px; margin:12px 20px 6px 20px; white-space:nowrap; }
 
         /* Main */
         .main-wrapper { margin-left:var(--sidebar-width); min-height:100vh; display:flex; flex-direction:column; transition:margin-left .3s cubic-bezier(.4,0,.2,1); }
@@ -498,8 +498,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
 
 <!-- Sidebar -->
-<aside class="sidebar <?= $sidebarClass ?> py-4 px-3" id="teacherSidebar">
-    <div class="px-3 mb-4 text-center" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">
+<aside class="sidebar <?= $sidebarClass ?> py-3 px-3" id="teacherSidebar">
+    <div class="px-3 mb-3 text-center" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">
         <a href="<?= url('teacher/dashboard') ?>" class="text-decoration-none">
             <img src="<?= url('images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo">
             <img src="<?= url('images/logo-small.svg') ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
