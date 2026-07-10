@@ -55,7 +55,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
             <!-- Search -->
             <div class="col-12 col-md-4 col-lg-3">
                 <div class="input-group shadow-sm rounded-pill overflow-hidden" style="border: 1px solid var(--outline-variant); background: white;">
-                    <span class="input-group-text bg-white border-0" style="padding-left: 20px;"><i class="fas fa-search text-outline"></i></span>
+                    <span class="input-group-text bg-white border-0" style="padding-left: 20px;"><i class="fas fa-magnifying-glass text-outline"></i></span>
                     <input type="text" name="search" class="form-control border-0 fw-medium shadow-none px-2"
                            placeholder="Tìm kiếm tên, email..." value="<?= e($search ?? '') ?>" style="background: transparent;">
                     <button type="submit" class="d-none"></button>
@@ -140,7 +140,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                                     <p class="mb-0 text-outline fw-medium" style="font-size:0.8rem;"><?= e($u['email']) ?></p>
                                     <?php if (!empty($u['phone'])): ?>
                                     <p class="mb-0 text-outline fw-medium" style="font-size:0.75rem; opacity:0.7;">
-                                        <i class="fas fa-phone fa-xs me-1"></i><?= e($u['phone']) ?>
+                                        <i class="fas fa-phone-volume fa-xs me-1"></i><?= e($u['phone']) ?>
                                     </p>
                                     <?php endif; ?>
                                 </div>

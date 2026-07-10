@@ -176,7 +176,7 @@
             </div>
             
             <a href="<?php echo url('tin-tuc'); ?>" class="back-link">
-                <i class="fas fa-arrow-left"></i> Quay lại danh sách tin tức
+                <i class="fas fa-arrow-left-long"></i> Quay lại danh sách tin tức
             </a>
             
         </div>

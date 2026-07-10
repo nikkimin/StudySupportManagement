@@ -118,7 +118,7 @@
                         <hr class="text-secondary opacity-25">
                         <span class="position-absolute top-50 start-50 translate-middle px-4 bg-white text-secondary fw-medium"
                               style="font-size: 0.9rem;">
-                            <i class="fas fa-lock me-1"></i> Quyền truy cập nội bộ
+                            <i class="fas fa-shield-halved me-1"></i> Quyền truy cập nội bộ
                         </span>
                     </div>
 

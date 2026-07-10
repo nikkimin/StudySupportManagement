@@ -1,7 +1,7 @@
 <div class="container-fluid py-4">
     <div class="mb-4">
         <a href="<?= url('admin/billboards') ?>" class="text-decoration-none text-muted">
-            <i class="fas fa-arrow-left me-1"></i> Quay lại danh sách
+            <i class="fas fa-arrow-left-long me-1"></i> Quay lại danh sách
         </a>
         <h3 class="fw-bold mt-2"><?= e($title) ?></h3>
     </div>
@@ -51,7 +51,7 @@
                 <hr class="text-muted">
                 
                 <button type="submit" class="btn btn-primary px-4">
-                    <i class="fas fa-save me-1"></i> Lưu dữ liệu
+                    <i class="fas fa-floppy-disk me-1"></i> Lưu dữ liệu
                 </button>
             </form>
         </div>

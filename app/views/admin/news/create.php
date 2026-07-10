@@ -2,7 +2,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Thêm Tin Tức Mới</h2>
         <a href="<?php echo url('admin/news'); ?>" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i> Quay lại
+            <i class="fas fa-arrow-left-long"></i> Quay lại
         </a>
     </div>
 
@@ -72,7 +72,7 @@
                         <label for="content" class="form-label mb-0">Nội Dung Chi Tiết</label>
                         
                         <button type="button" id="btn-upload-outside" class="btn btn-outline-primary btn-sm">
-                            <i class="fas fa-image me-1"></i> Thêm ảnh
+                            <i class="fas fa-images me-1"></i> Thêm ảnh
                         </button>
                     </div>
 
@@ -95,10 +95,10 @@
 
                 <div class="form-group">
                     <button type="submit" class="btn btn-success">
-                        <i class="fas fa-save"></i> Thêm Tin Tức
+                        <i class="fas fa-floppy-disk"></i> Thêm Tin Tức
                     </button>
                     <a href="<?php echo url('admin/news'); ?>" class="btn btn-secondary">
-                        <i class="fas fa-times"></i> Hủy
+                        <i class="fas fa-xmark"></i> Hủy
                     </a>
                 </div>
             </form>

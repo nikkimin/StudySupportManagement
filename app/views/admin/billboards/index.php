@@ -2,7 +2,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h3 class="fw-bold m-0"><?= e($title) ?></h3>
         <a href="<?= url('admin/billboards/create') ?>" class="btn btn-primary">
-            <i class="fas fa-plus me-1"></i> Thêm ảnh mới
+            <i class="fas fa-plus-circle me-1"></i> Thêm ảnh mới
         </a>
     </div>
 
@@ -39,12 +39,12 @@
                                             </td>
                                             <td class="text-center">
                                                 <a href="<?= url('admin/billboards/edit/' . $bb['id']) ?>" class="btn btn-sm btn-warning mb-1">
-                                                    <i class="fas fa-edit"></i>
+                                                    <i class="fas fa-pen-to-square"></i>
                                                 </a>
                                                 <form action="<?= url('admin/billboards/delete/' . $bb['id']) ?>" method="POST" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa ảnh này?')">
                                                     <?= csrfField() ?>
                                                     <button type="submit" class="btn btn-sm btn-danger mb-1">
-                                                        <i class="fas fa-trash"></i>
+                                                        <i class="fas fa-trash-can"></i>
                                                     </button>
                                                 </form>
                                             </td>
@@ -92,12 +92,12 @@
                                             </td>
                                             <td class="text-center">
                                                 <a href="<?= url('admin/billboards/edit/' . $bb['id']) ?>" class="btn btn-sm btn-warning mb-1">
-                                                    <i class="fas fa-edit"></i>
+                                                    <i class="fas fa-pen-to-square"></i>
                                                 </a>
                                                 <form action="<?= url('admin/billboards/delete/' . $bb['id']) ?>" method="POST" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa ảnh này?')">
                                                     <?= csrfField() ?>
                                                     <button type="submit" class="btn btn-sm btn-danger mb-1">
-                                                        <i class="fas fa-trash"></i>
+                                                        <i class="fas fa-trash-can"></i>
                                                     </button>
                                                 </form>
                                             </td>

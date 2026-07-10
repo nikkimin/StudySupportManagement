@@ -85,7 +85,7 @@ $enrolled     = count($students ?? []);
                         </div>
                         <?php if ($enrolled > 0): ?>
                         <div class="form-text text-warning mt-2 fw-medium">
-                            <i class="fas fa-info-circle me-1"></i> Hiện có <?= $enrolled ?> học viên, không thể đặt thấp hơn.
+                            <i class="fas fa-circle-info me-1"></i> Hiện có <?= $enrolled ?> học viên, không thể đặt thấp hơn.
                         </div>
                         <?php endif; ?>
                     </div>
