@@ -77,7 +77,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
         /* Topbar */
         .topbar { height:70px; background:rgba(255,255,255,0.85); backdrop-filter:blur(16px); border-bottom:1px solid rgba(195,201,176,0.3); position:sticky; top:0; z-index:1030; display:flex; justify-content:space-between; align-items:center; padding:0 30px; }
-        .sidebar-toggle-btn { border:none; background:transparent; color:var(--on-surface-variant); padding:6px; border-radius:6px; cursor:pointer; transition:background .15s; }
+        .sidebar-toggle-btn { border:none; background:var(--surface-container); color:var(--on-surface-variant); padding:6px; border-radius:6px; cursor:pointer; transition:background .15s; }
         .sidebar-toggle-btn:hover { background:var(--surface-container-high); }
 
         /* Alerts */
@@ -156,7 +156,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         /* ── Icons ── */
         [data-theme="dark"] .material-symbols-outlined { color: inherit; }
         [data-theme="dark"] .topbar .material-symbols-outlined { color: var(--on-surface-variant); }
-        [data-theme="dark"] .sidebar-toggle-btn { color: var(--on-surface-variant); }
+        [data-theme="dark"] .sidebar-toggle-btn { background: var(--surface-container); color: var(--on-surface-variant); }
         [data-theme="dark"] .sidebar-toggle-btn:hover {
             background: rgba(123,174,232,0.12);
             color: var(--primary);
@@ -553,7 +553,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     <header class="topbar">
         <div class="d-flex align-items-center gap-3">
             <button class="sidebar-toggle-btn" onclick="toggleTeacherSidebar()">
-                <span class="material-symbols-outlined fs-4">menu</span>
+                <span class="material-symbols-outlined fs-4" id="sidebarToggleIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
             </button>
             <!-- Breadcrumb hiển thị trang hiện tại -->
             <span class="fw-medium text-on-surface-variant" style="font-size:0.9rem;"><?= e($title ?? 'Dashboard') ?></span>
@@ -636,19 +636,24 @@ function toggleTeacherSidebar() {
     const s = document.getElementById('teacherSidebar');
     const m = document.getElementById('teacherMainWrapper');
     const o = document.getElementById('sidebarOverlay');
+    const icon = document.getElementById('sidebarToggleIcon');
     if (window.innerWidth < 992) {
         s.classList.toggle('mobile-open');
         o.classList.toggle('show');
+        if (icon) icon.textContent = s.classList.contains('mobile-open') ? 'chevron_left' : 'chevron_right';
     } else {
         s.classList.toggle('sidebar-collapsed');
         m.classList.toggle('main-collapsed');
         const isCollapsed = s.classList.contains('sidebar-collapsed');
         document.cookie = "teacher_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
+        if (icon) icon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
     }
 }
 function closeMobileSidebar() {
     document.getElementById('teacherSidebar').classList.remove('mobile-open');
     document.getElementById('sidebarOverlay').classList.remove('show');
+    const icon = document.getElementById('sidebarToggleIcon');
+    if (icon) icon.textContent = 'chevron_right';
 }
 window.addEventListener('resize', () => { if (window.innerWidth >= 992) closeMobileSidebar(); });
 

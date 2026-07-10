@@ -16,13 +16,13 @@
         <div class="card-custom h-100 d-flex flex-column justify-content-between border-0 position-relative overflow-hidden" style="transition: transform 0.2s, box-shadow 0.2s;">
             <div class="d-flex justify-content-between align-items-center mb-4 position-relative" style="z-index: 10;">
                 <div class="bg-primary-custom rounded-4 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px; box-shadow: 0 8px 20px rgba(26,52,100,0.3);">
-                    <span class="material-symbols-outlined fs-2 text-white">groups</span>
+                    <span class="material-symbols-outlined fs-2 text-white">diversity_3</span>
                 </div>
                 <span class="badge rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="background: linear-gradient(135deg,#F5C800,#D4A800); color:#0d1c38; font-size:0.75rem;"><i class="fas fa-arrow-up"></i> 12%</span>
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_students'] ?? 0 ?></h3>
-                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Tổng Học Viên</p>
+                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Tổng số học viên</p>
             </div>
         </div>
     </div>
@@ -32,12 +32,13 @@
         <div class="card-custom h-100 d-flex flex-column justify-content-between border-0 position-relative overflow-hidden">
             <div class="d-flex justify-content-between align-items-center mb-4 position-relative" style="z-index: 10;">
                 <div class="rounded-4 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px; background: linear-gradient(135deg, #1565C0, #1A3464); box-shadow: 0 8px 20px rgba(26,52,100,0.3);">
-                    <span class="material-symbols-outlined fs-2 text-white">school</span>
+                    <span class="material-symbols-outlined fs-2 text-white">local_library</span>
                 </div>
+                <span class="badge rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="background: linear-gradient(135deg,#F5C800,#D4A800); color:#0d1c38; font-size:0.75rem;"><i class="fas fa-arrow-up"></i> 0%</span>
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_teachers'] ?? 0 ?></h3>
-                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Đội ngũ Giáo viên</p>
+                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Tổng số giáo viên</p>
             </div>
         </div>
     </div>
@@ -47,13 +48,13 @@
         <div class="card-custom h-100 d-flex flex-column justify-content-between border-0 position-relative overflow-hidden">
             <div class="d-flex justify-content-between align-items-center mb-4 position-relative" style="z-index: 10;">
                 <div class="rounded-4 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px; background: linear-gradient(135deg, #F5C800, #D4A800); box-shadow: 0 8px 20px rgba(245,200,0,0.35);">
-                    <span class="material-symbols-outlined fs-2" style="color:#0d1c38;">menu_book</span>
+                    <span class="material-symbols-outlined fs-2" style="color:#0d1c38;">auto_stories</span>
                 </div>
-                <span class="badge rounded-pill fw-bold px-3 py-2" style="background:var(--primary); color:var(--on-primary); font-size:0.75rem;">New</span>
+                <span class="badge rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="background: linear-gradient(135deg,#F5C800,#D4A800); color:#0d1c38; font-size:0.75rem;"><i class="fas fa-arrow-up"></i> 0%</span>
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_courses'] ?? 0 ?></h3>
-                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Chương trình học</p>
+                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Tổng số chương trình học</p>
             </div>
         </div>
     </div>
@@ -63,13 +64,13 @@
         <div class="card-custom h-100 d-flex flex-column justify-content-between border-0 position-relative overflow-hidden">
             <div class="d-flex justify-content-between align-items-center mb-4 position-relative" style="z-index: 10;">
                 <div class="rounded-4 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px; background: var(--error); box-shadow: 0 8px 15px rgba(186,26,26,0.25);">
-                    <span class="material-symbols-outlined fs-2 text-white">developer_board</span>
+                    <span class="material-symbols-outlined fs-2 text-white">co_present</span>
                 </div>
-                <span class="badge rounded-pill fw-bold px-3 py-2" style="background:var(--primary-container); color:var(--on-primary-container); font-size:0.75rem; border: 1px solid var(--outline-variant);">Active</span>
+                <span class="badge rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="background: linear-gradient(135deg,#F5C800,#D4A800); color:#0d1c38; font-size:0.75rem;"><i class="fas fa-arrow-up"></i> 0%</span>
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_classes'] ?? 0 ?></h3>
-                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Phiên Lớp học</p>
+                <p class="mb-0 text-outline fw-bold text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.5px;">Tổng số buổi học</p>
             </div>
         </div>
     </div>
@@ -149,8 +150,8 @@
 <div class="position-relative p-4 p-md-5 mt-5 rounded-4 overflow-hidden shadow-lg" style="background: linear-gradient(135deg, #0d1c38 0%, #1A3464 50%, #1e3a6e 100%);">
     <div class="position-relative z-1 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
         <div>
-            <h4 class="fw-bolder text-white mb-2" style="font-size: 1.5rem; letter-spacing: -0.5px;">Cần nâng cấp kỹ năng Công nghệ?</h4>
-            <p class="text-white opacity-75 fw-medium mb-0">Truy cập bộ tài liệu Hướng dẫn Hệ thống để làm chủ công cụ quản lý.</p>
+            <h4 class="fw-bolder text-white mb-2" style="font-size: 1.5rem; letter-spacing: -0.5px;">Cần quản lý website?</h4>
+            <p class="text-white opacity-75 fw-medium mb-0">Truy cập bộ tài liệu Hướng dẫn quản lý website.</p>
         </div>
         <button class="btn rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2" style="background: linear-gradient(135deg, #F5C800, #D4A800); color: #0d1c38; border: none; box-shadow: 0 4px 15px rgba(245,200,0,0.4); white-space: nowrap;">
             <span class="material-symbols-outlined fs-5">description</span> Xem tài liệu

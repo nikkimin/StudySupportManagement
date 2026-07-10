@@ -393,7 +393,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
         /* Toggle button */
         .topbar-toggle-btn {
-            background: none;
+            background: var(--surface-container);
             border: none;
             width: 40px;
             height: 40px;
@@ -480,7 +480,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             background: rgba(123,174,232,0.12) !important;
             color: var(--primary);
         }
-        [data-theme="dark"] .topbar-toggle-btn { color: var(--on-surface-variant); }
+        [data-theme="dark"] .topbar-toggle-btn { background: var(--surface-container); color: var(--on-surface-variant); }
         [data-theme="dark"] .topbar-toggle-btn:hover {
             background: rgba(123,174,232,0.12);
             color: var(--primary);
@@ -892,7 +892,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <header class="student-topbar" style="justify-content: space-between;">
             <!-- Nút Toggle Sidebar (trái) -->
             <button class="topbar-toggle-btn" id="sidebarToggleBtn" title="Đóng/Mở menu">
-                <span class="material-symbols-outlined" id="sidebarToggleIcon">menu</span>
+                <span class="material-symbols-outlined" id="sidebarToggleIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
             </button>
 
             <!-- Phải: Notif + User -->
@@ -983,12 +983,12 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             if (isMobile()) {
                 sidebar.classList.toggle('sidebar-open');
                 overlay.classList.toggle('show');
-                toggleIcon.textContent = sidebar.classList.contains('sidebar-open') ? 'close' : 'menu';
+                toggleIcon.textContent = sidebar.classList.contains('sidebar-open') ? 'chevron_left' : 'chevron_right';
             } else {
                 sidebar.classList.toggle('sidebar-collapsed');
                 mainWrapper.classList.toggle('main-collapsed');
                 const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
-                toggleIcon.textContent = isCollapsed ? 'menu_open' : 'menu';
+                toggleIcon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
                 document.cookie = "student_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
             }
         });
@@ -996,14 +996,17 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         overlay.addEventListener('click', () => {
             sidebar.classList.remove('sidebar-open');
             overlay.classList.remove('show');
-            toggleIcon.textContent = 'menu';
+            toggleIcon.textContent = 'chevron_right';
         });
 
         // Tự động thu gọn trên mobile khi load
         if (isMobile()) {
             mainWrapper.style.marginLeft = '0';
+            toggleIcon.textContent = 'chevron_right';
         } else if (document.cookie.includes('student_sidebar_state=collapsed')) {
-            toggleIcon.textContent = 'menu_open';
+            toggleIcon.textContent = 'chevron_right';
+        } else {
+            toggleIcon.textContent = 'chevron_left';
         }
 
         // ═══ Dark / Light Mode Toggle ═══

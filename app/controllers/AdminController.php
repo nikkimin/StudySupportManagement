@@ -6,6 +6,7 @@ class AdminController extends Controller
 {
     private UserModel   $userModel;
     private CourseModel $courseModel;
+    private ClassSessionModel $classSessionModel;
 
     public function __construct()
     {
@@ -13,6 +14,7 @@ class AdminController extends Controller
         $this->requireRole(ROLE_ADMIN);//chỉ cho phép admin truy cập vào controller này, nếu không sẽ bị chặn ngay từ đầu
         $this->userModel   = new UserModel();
         $this->courseModel = new CourseModel();
+        $this->classSessionModel = new ClassSessionModel();
     }
 
     public function dashboard(): void
@@ -23,7 +25,7 @@ class AdminController extends Controller
             'total_students' => 0,//tạm thời để 0, sẽ cập nhật sau khi có UserModel::countByRole() trả về số lượng theo từng vai trò
             'total_teachers' => 0,
             'total_courses'  => $this->courseModel->count(),
-            'total_classes'  => 0, // TODO: ClassModel
+            'total_classes'  => $this->classSessionModel->count(),
         ];
         foreach ($countByRole as $row) {//duyệt qua kết quả đếm số lượng người dùng theo vai trò để cập nhật thống kê
             if ($row['role'] === ROLE_STUDENT) $stats['total_students'] = $row['total'];

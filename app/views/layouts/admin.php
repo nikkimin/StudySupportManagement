@@ -137,6 +137,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             color: var(--on-surface-variant);
         }
         [data-theme="dark"] .sidebar-toggle-btn {
+            background: var(--surface-container);
             color: var(--on-surface-variant);
         }
         [data-theme="dark"] .sidebar-toggle-btn:hover {
@@ -812,7 +813,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         /* Toggle Button */
         .sidebar-toggle-btn {
             border: none;
-            background: transparent;
+            background: var(--surface-container);
             color: var(--on-surface-variant);
             padding: 6px;
             border-radius: 6px;
@@ -986,7 +987,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <div class="d-flex align-items-center gap-3">
                 <!-- Toggle Button -->
                 <button class="sidebar-toggle-btn" id="sidebarToggle" onclick="toggleAdminSidebar()">
-                    <span class="material-symbols-outlined fs-4">menu</span>
+                    <span class="material-symbols-outlined fs-4" id="adminSidebarIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
                 </button>
             </div>
             
@@ -1033,17 +1034,20 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         const sidebar = document.getElementById('adminSidebar');
         const main    = document.getElementById('adminMainWrapper');
         const overlay = document.getElementById('sidebarOverlay');
+        const icon    = document.getElementById('adminSidebarIcon') || document.querySelector('#sidebarToggle .material-symbols-outlined');
 
         if (window.innerWidth < 992) {
             // Mobile: slide in/out
             sidebar.classList.toggle('mobile-open');
             overlay.classList.toggle('show');
+            if (icon) icon.textContent = sidebar.classList.contains('mobile-open') ? 'chevron_left' : 'chevron_right';
         } else {
             // Desktop: collapse/expand
             sidebar.classList.toggle('sidebar-collapsed');
             main.classList.toggle('main-collapsed');
             const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
             document.cookie = "admin_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
+            if (icon) icon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
         }
     }
 
