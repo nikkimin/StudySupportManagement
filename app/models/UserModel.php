@@ -3,7 +3,7 @@ class UserModel extends Model
 {
     protected string $table = 'users';
 
-    public function findByEmail(string $email): array|false//tìm người dùng theo email, trả về false nếu không tìm thấy
+    public function findByEmail(string $email): array|false
     {
         return $this->db->queryOne(
             "SELECT * FROM `users` WHERE `email` = ? LIMIT 1",
@@ -11,7 +11,7 @@ class UserModel extends Model
         );
     }
 
-    public function touchLastLogin(int $id): void //cập nhật thời gian đăng nhập cuối cùng
+    public function touchLastLogin(int $id): void
     {
         $this->db->execute(
             "UPDATE `users` SET `last_login_at` = NOW() WHERE `id` = ?",
@@ -27,7 +27,7 @@ class UserModel extends Model
              WHERE `id` = ?",
             [$tokenHash, date('Y-m-d H:i:s', $expiryTs), $id]
         );
-    }//lưu hash token nhớ đăng nhập và thời gian hết hạn vào database
+    }
 
     public function findByRememberToken(string $tokenHash): array|false
     {
@@ -39,7 +39,7 @@ class UserModel extends Model
              LIMIT 1",
             [$tokenHash]
         );
-    }//tìm người dùng theo hash token nhớ đăng nhập, chỉ trả về nếu token còn hiệu lực và tài khoản đang active
+    }
 
     public function clearRememberToken(int $id): void
     {
@@ -49,16 +49,27 @@ class UserModel extends Model
              WHERE `id` = ?",
             [$id]
         );
-    }//xóa token nhớ đăng nhập khỏi database
+    }
 
-    public function getFilteredUsers(//lấy danh sách người dùng theo bộ lọc và phân trang
+    /** Xóa token ghi nhớ hết hạn >30 ngày — chống phình dữ liệu (Data Bloating) */
+    public function deleteExpiredRememberTokens(): void
+    {
+        $this->db->execute(
+            "UPDATE `users`
+             SET `remember_token` = NULL, `remember_expires` = NULL
+             WHERE `remember_expires` IS NOT NULL
+               AND `remember_expires` < NOW() - INTERVAL 30 DAY"
+        );
+    }
+
+    public function getFilteredUsers(
         string $keyword = '',
         string $role    = '',
         string $sort    = 'id_desc',
         int    $page    = 1,
         int    $perPage = 15
     ): array {
-        [$sql, $params] = $this->buildWhere($keyword, $role);//xây dựng phần WHERE của câu SQL dựa trên từ khóa tìm kiếm và vai trò
+        [$sql, $params] = $this->buildWhere($keyword, $role);
 
         $orderBy = match ($sort) {
             'name_asc'  => '`full_name` ASC',
@@ -106,7 +117,7 @@ class UserModel extends Model
         return [$sql, $params];
     }
 
-    public function getStats(): array //lấy thống kê tổng số người dùng và số lượng theo từng vai trò
+    public function getStats(): array
     {
         $row = $this->db->queryOne("
             SELECT 

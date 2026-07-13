@@ -15,7 +15,13 @@ class Database
                 PDO::ATTR_EMULATE_PREPARES   => false,
             ]);
         } catch (PDOException $e) {
-            die("Kết nối cơ sở dữ liệu thất bại: " . $e->getMessage());
+            // Ghi log nội bộ, không lộ thông tin cấu hình ra ngoài
+            logError('Kết nối CSDL thất bại: ' . $e->getMessage(), 'CRITICAL');
+
+            // Ném ngoại lệ chung — chống rò rỉ thông tin (Information Disclosure)
+            throw new RuntimeException(
+                'Hệ thống đang gặp sự cố kỹ thuật. Vui lòng thử lại sau.'
+            );
         }
     }
     //
