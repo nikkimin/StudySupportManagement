@@ -639,9 +639,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <?= $content ?>
     </main>
 
-    <footer class="py-4 text-center border-top" style="border-color:rgba(195,201,176,0.3)!important;background:var(--surface-container-lowest);">
-        <p class="text-outline mb-0" style="font-size:0.85rem;">© <?= date('Y') ?> <?= APP_NAME ?></p>
-    </footer>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

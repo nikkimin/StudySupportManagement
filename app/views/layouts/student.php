@@ -963,9 +963,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <?= $content ?>
         </main>
 
-        <footer class="student-footer">
-            Website for <b>Ielts mentor</b> - V1.1.1.1
-        </footer>
+
     </div>
 
     <!-- Mobile Overlay -->
