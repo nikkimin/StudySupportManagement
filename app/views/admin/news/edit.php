@@ -1,105 +1,177 @@
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Sửa Tin Tức</h2>
-        <a href="<?php echo url('admin/news'); ?>" class="btn btn-secondary">
-            <i class="fas fa-arrow-left-long"></i> Quay lại
-        </a>
+<?php
+$oldTitle = htmlspecialchars($old['title'] ?? $article['title'] ?? '', ENT_QUOTES, 'UTF-8');
+$oldSummary = htmlspecialchars($old['summary'] ?? $article['summary'] ?? '', ENT_QUOTES, 'UTF-8');
+$oldContent = $old['content'] ?? $article['content'] ?? '';
+$oldThumbnail = htmlspecialchars($old['thumbnail'] ?? $article['thumbnail'] ?? '', ENT_QUOTES, 'UTF-8');
+$oldCategory = $old['category'] ?? $article['category'] ?? 'Tin tức';
+$oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
+?>
+
+<!-- Header -->
+<div class="d-flex align-items-center gap-3 mb-5">
+    <a href="<?= url('admin/news') ?>"
+       class="btn p-2 rounded-circle hover-bg-surface text-on-surface-variant border-0"
+       style="background:var(--surface-container-high);" title="Quay lại">
+        <span class="material-symbols-outlined fs-5">arrow_back</span>
+    </a>
+    <div>
+        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:2rem;letter-spacing:-0.5px;">Chỉnh sửa Tin Tức</h2>
+        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.95rem;">Cập nhật nội dung bài viết, sự kiện hiện tại.</p>
     </div>
+</div>
 
-    <?php if (Session::hasFlash('error')): ?>
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <?php echo Session::getFlash('error'); ?>
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-    <?php endif; ?>
+<?php if (Session::hasFlash('error')): ?>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <?php echo Session::getFlash('error'); ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+<?php endif; ?>
 
-    <?php if (!empty($errors)): ?>
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                <?php foreach ($errors as $error): ?>
-                    <li><?php echo htmlspecialchars($error); ?></li>
-                <?php endforeach; ?>
-            </ul>
-        </div>
-    <?php endif; ?>
+<?php if (!empty($errors)): ?>
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            <?php foreach ($errors as $error): ?>
+                <li><?php echo htmlspecialchars($error); ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
 
-    <?php
-        $oldTitle = htmlspecialchars($old['title'] ?? $article['title'] ?? '', ENT_QUOTES, 'UTF-8');
-        $oldSummary = htmlspecialchars($old['summary'] ?? $article['summary'] ?? '', ENT_QUOTES, 'UTF-8');
-        $oldContent = $old['content'] ?? $article['content'] ?? '';
-        $oldThumbnail = htmlspecialchars($old['thumbnail'] ?? $article['thumbnail'] ?? '', ENT_QUOTES, 'UTF-8');
-        $oldCategory = $old['category'] ?? $article['category'] ?? 'Tin tức';
-        $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
-    ?>
+<form action="<?= url('admin/news/update/' . $article['id']) ?>" method="POST" id="newsForm" enctype="multipart/form-data" novalidate>
+    <div class="row g-4">
+        <!-- CỘT TRÁI: Nội dung chính -->
+        <div class="col-12 col-lg-8">
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-custom">article</span>
+                    Nội dung bài viết
+                </h5>
 
-    <div class="card shadow-sm">
-        <div class="card-body"> <form method="POST" action="<?php echo url('admin/news/update/' . $article['id']); ?>" enctype="multipart/form-data">
-                
-                <div class="form-group mb-3">
-                    <label for="title" class="form-label">Tiêu Đề <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="title" name="title" required value="<?php echo $oldTitle; ?>">
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
+                        Tiêu đề <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" name="title"
+                           class="form-control form-control-custom shadow-sm"
+                           placeholder="Nhập tiêu đề rõ ràng, thu hút..."
+                           value="<?= $oldTitle ?>" required>
+                    <p class="text-outline fw-medium mt-2 mb-0" style="font-size:0.8rem;">Tiêu đề nên ngắn gọn, chứa từ khóa quan trọng.</p>
                 </div>
 
-                <div class="row"> <div class="form-group col-md-6 mb-3">
-                        <label for="category" class="form-label">Danh Mục</label>
-                        <select class="form-control" id="category" name="category">
-                            <option value="Tin tức" <?php echo $oldCategory === 'Tin tức' ? 'selected' : ''; ?>>Tin tức</option>
-                            <option value="IELTS" <?php echo $oldCategory === 'IELTS' ? 'selected' : ''; ?>>IELTS</option>
-                            <option value="Sự kiện" <?php echo $oldCategory === 'Sự kiện' ? 'selected' : ''; ?>>Sự kiện</option>
-                            <option value="Khác" <?php echo $oldCategory === 'Khác' ? 'selected' : ''; ?>>Khác</option>
-                        </select>
-                    </div>
-                    <div class="form-group col-md-6 mb-3">
-                        <label for="status" class="form-label">Trạng Thái</label>
-                        <select class="form-control" id="status" name="status">
-                            <option value="draft" <?php echo $oldStatus === 'draft' ? 'selected' : ''; ?>>Nháp</option>
-                            <option value="published" <?php echo $oldStatus === 'published' ? 'selected' : ''; ?>>Chính thức</option>
-                        </select>
-                    </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Tóm tắt</label>
+                    <textarea name="summary" rows="3"
+                              class="form-control form-control-custom shadow-sm"
+                              placeholder="Đoạn tóm tắt ngắn gọn xuất hiện trên trang chủ..."><?= $oldSummary ?></textarea>
                 </div>
 
-                <div class="form-group mb-3">
-                    <label for="summary" class="form-label">Tóm Tắt</label>
-                    <textarea class="form-control" id="summary" name="summary" rows="3"><?php echo $oldSummary; ?></textarea>
-                </div>
-
-                <div class="form-group mb-3">
-                    <div class="d-flex align-items-center gap-3 mb-2">
-                        <label for="content" class="form-label mb-0" style="font-weight: bold;">Nội Dung Chi Tiết</label>
-                        <button type="button" id="btn-upload-outside" class="btn btn-outline-primary btn-sm">
-                            <i class="fas fa-images me-1"></i> Thêm ảnh
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label fw-bold mb-0" style="font-size:0.9rem;">Nội dung chi tiết</label>
+                        <button type="button" id="btn-upload-outside" class="btn btn-outline-primary btn-sm rounded-pill fw-bold px-3">
+                            <i class="fas fa-images me-1"></i> Chèn ảnh
                         </button>
                     </div>
+                    <textarea id="content" name="content" class="form-control" rows="15"><?= htmlspecialchars($oldContent, ENT_QUOTES, 'UTF-8') ?></textarea>
+                    <p class="text-outline fw-medium mt-2 mb-0" style="font-size:0.8rem;">
+                        <span class="material-symbols-outlined align-middle" style="font-size:0.9rem;">info</span>
+                        Sử dụng công cụ phía trên để định dạng văn bản. Ảnh chèn vào sẽ tự động lưu trên máy chủ.
+                    </p>
+                </div>
+            </div>
+        </div>
 
-                    <textarea id="content" name="content" class="form-control" rows="15"><?php echo htmlspecialchars($oldContent, ENT_QUOTES, 'UTF-8'); ?></textarea>
-                    
-                    <small class="form-text text-muted mt-1 d-block">Ảnh chèn trong nội dung sẽ được tải lên server, không lưu dưới dạng base64.</small>
+        <!-- CỘT PHẢI: Cài đặt -->
+        <div class="col-12 col-lg-4">
+            
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-custom">settings</span>
+                    Cài đặt bài viết
+                </h5>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Danh mục</label>
+                    <select class="form-select form-control-custom shadow-sm" name="category">
+                        <option value="Tin tức" <?= $oldCategory === 'Tin tức' ? 'selected' : '' ?>>Tin tức</option>
+                        <option value="IELTS" <?= $oldCategory === 'IELTS' ? 'selected' : '' ?>>IELTS</option>
+                        <option value="Sự kiện" <?= $oldCategory === 'Sự kiện' ? 'selected' : '' ?>>Sự kiện</option>
+                        <option value="Khác" <?= $oldCategory === 'Khác' ? 'selected' : '' ?>>Khác</option>
+                    </select>
                 </div>
 
-                <div class="form-group mb-3">
-                    <label for="thumbnail" class="form-label">Hình Ảnh Đại Diện (URL hoặc đường dẫn nội bộ)</label>
-                    <input type="text" class="form-control" id="thumbnail" name="thumbnail" value="<?php echo $oldThumbnail; ?>">
-                    <small class="form-text text-muted">Bạn có thể nhập URL hoặc đường dẫn nội bộ như uploads/news/...</small>
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Trạng thái</label>
+                    <?php
+                    $statuses = ['draft' => ['Nháp', 'var(--outline)'], 'published' => ['Chính thức', 'var(--secondary)']];
+                    $curStatus = $oldStatus;
+                    ?>
+                    <div class="d-flex flex-column gap-2">
+                        <?php foreach ($statuses as $val => [$lbl, $color]): ?>
+                        <label class="d-flex align-items-center gap-3 p-3 rounded-3 cursor-pointer hover-bg-surface"
+                               style="border:1.5px solid <?= $curStatus === $val ? $color : 'var(--outline-variant)' ?>;background:<?= $curStatus === $val ? 'rgba(0,0,0,0.03)' : 'transparent' ?>;transition:all .2s;"
+                               onclick="document.querySelectorAll('.status-option').forEach(el=>el.style.border='1.5px solid var(--outline-variant)');this.style.border='1.5px solid <?= $color ?>';">
+                            <input type="radio" name="status" value="<?= $val ?>"
+                                   <?= $curStatus === $val ? 'checked' : '' ?>
+                                   class="form-check-input status-option mt-0" style="border-color:<?= $color ?>;accent-color:<?= $color ?>;">
+                            <div class="rounded-circle" style="width:8px;height:8px;background:<?= $color ?>;flex-shrink:0;"></div>
+                            <span class="fw-bold" style="font-size:0.9rem;color:<?= $color ?>;"><?= $lbl ?></span>
+                        </label>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
+            </div>
 
-                <div class="form-group mb-3">
-                    <label for="thumbnail_file" class="form-label">Chọn ảnh từ máy tính</label>
-                    <input type="file" class="form-control-file" id="thumbnail_file" name="thumbnail_file" accept="image/*">
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-custom">image</span>
+                    Hình ảnh đại diện
+                </h5>
+                <div class="mb-3">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Đường dẫn URL / Nội bộ</label>
+                    <input type="text" class="form-control form-control-custom shadow-sm" name="thumbnail" 
+                           placeholder="uploads/news/..." value="<?= $oldThumbnail ?>">
                 </div>
+                <div>
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Hoặc chọn từ máy tính</label>
+                    <input type="file" class="form-control form-control-custom shadow-sm" name="thumbnail_file" accept="image/*">
+                </div>
+            </div>
+        </div>
+    </div>
 
-                <div class="form-group mb-0 mt-4">
-                    <button type="submit" class="btn btn-success">
-                        <i class="fas fa-floppy-disk"></i> Cập Nhật
-                    </button>
-                    <a href="<?php echo url('admin/news'); ?>" class="btn btn-secondary">
-                        <i class="fas fa-xmark"></i> Hủy
-                    </a>
-                </div>
-            </form>
-        </div> </div>
-</div>
+    <!-- Action buttons -->
+    <div class="d-flex gap-3 justify-content-end mt-4 pt-4" style="border-top:1px solid var(--outline-variant);">
+        <a href="<?= url('admin/news') ?>"
+           class="btn px-4 py-2 fw-bold rounded-pill"
+           style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;">
+            Hủy bỏ
+        </a>
+        <button type="submit" id="submitBtn"
+                class="btn px-5 py-2 fw-bold rounded-pill text-white"
+                style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);border:none;">
+            <span id="submitText">
+                <span class="material-symbols-outlined fs-6 align-middle me-1">save</span>
+                Lưu thay đổi
+            </span>
+            <span id="submitSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+        </button>
+    </div>
+</form>
+
+<style>
+.form-control-custom, .form-select {
+    border-radius: 6px !important;
+    border: 1px solid var(--outline-variant) !important;
+    padding: 10px 14px !important;
+    transition: border-color .2s, box-shadow .2s !important;
+}
+.form-control-custom:focus, .form-select:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(26,52,100,0.1) !important;
+}
+.hover-bg-surface:hover { background-color: var(--surface-container-high); }
+</style>
 
 <script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
 
@@ -159,12 +231,12 @@
     });
     observer.observe(document.documentElement, { attributes: true });
 
-    // 2. Click nút "Thêm ảnh" bên ngoài
+    // 2. Bắt sự kiện khi click vào nút "Thêm ảnh" độc lập ở bên ngoài
     document.getElementById('btn-upload-outside').addEventListener('click', function() {
         var input = document.createElement('input');
         input.setAttribute('type', 'file');
         input.setAttribute('accept', 'image/*');
-        input.setAttribute('multiple', 'multiple');
+        input.setAttribute('multiple', 'multiple'); // Vẫn cho phép chọn nhiều ảnh cùng lúc
         input.click();
 
         input.onchange = function() {
@@ -181,19 +253,22 @@
         };
     });
 
-    // 3. Hàm upload qua Ajax và đẩy ảnh thẳng vào trình soạn thảo trực quan
+    // 3. Hàm xử lý upload ảnh bằng Fetch API và chèn trực tiếp vào vị trí con trỏ chuột trong CKEditor
     function uploadImageOutside(file) {
         var formData = new FormData();
         formData.append('image', file);
 
-        fetch('<?php echo url('admin/news/upload-image'); ?>', {
+        fetch('<?= url('admin/news/upload-image') ?>', {
             method: 'POST',
             body: formData
         })
         .then(function(response) { return response.json(); })
         .then(function(result) {
             if (result.success && result.url) {
+                // Tạo chuỗi HTML thẻ img
                 var imgHtml = '<img src="' + result.url + '" alt="image" style="max-width:100%; height:auto; display:block; margin:10px 0;" />';
+                
+                // Đẩy thẳng thẻ HTML này vào vị trí con trỏ chuột đang nhấp nháy trong CKEditor
                 editor.insertHtml(imgHtml);
             } else {
                 alert(result.message || 'Không thể tải ảnh lên.');
@@ -203,4 +278,14 @@
             alert('Không thể tải ảnh lên. Vui lòng thử lại.');
         });
     }
+
+    // Submit handler cho spinner
+    document.getElementById('newsForm').addEventListener('submit', function () {
+        const btn = document.getElementById('submitBtn');
+        const txt = document.getElementById('submitText');
+        const spinner = document.getElementById('submitSpinner');
+        btn.disabled = true;
+        txt.style.opacity = '0.7';
+        spinner.classList.remove('d-none');
+    });
 </script>

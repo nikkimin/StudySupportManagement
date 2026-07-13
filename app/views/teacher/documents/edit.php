@@ -1,131 +1,211 @@
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Cập Nhật Tài Liệu</h2>
-        <a href="<?php echo url('teacher/documents'); ?>" class="btn btn-secondary">
-            <i class="fas fa-arrow-left-long"></i> Quay lại
-        </a>
+<?php
+$oldTitle = htmlspecialchars($old['title'] ?? $document['title'] ?? '', ENT_QUOTES, 'UTF-8');
+$oldSummary = htmlspecialchars($old['summary'] ?? $document['summary'] ?? '', ENT_QUOTES, 'UTF-8');
+$oldContent = $old['content'] ?? $document['content'] ?? '';
+$oldThumbnail = htmlspecialchars($old['thumbnail'] ?? $document['thumbnail'] ?? '', ENT_QUOTES, 'UTF-8');
+$oldCategory = $old['category'] ?? $document['category'] ?? 'tai-lieu';
+$oldStatus = $old['status'] ?? $document['status'] ?? 'draft';
+$oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
+?>
+
+<!-- Header -->
+<div class="d-flex align-items-center gap-3 mb-5">
+    <a href="<?= url('teacher/documents') ?>"
+       class="btn p-2 rounded-circle hover-bg-surface text-on-surface-variant border-0"
+       style="background:var(--surface-container-high);" title="Quay lại">
+        <span class="material-symbols-outlined fs-5">arrow_back</span>
+    </a>
+    <div>
+        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:2rem;letter-spacing:-0.5px;">Chỉnh sửa Tài Liệu</h2>
+        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.95rem;">Cập nhật thông tin tài liệu, video học tập.</p>
     </div>
+</div>
 
-    <?php if (Session::hasFlash('error')): ?>
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <?php echo Session::getFlash('error'); ?>
-            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-    <?php endif; ?>
+<?php if (Session::hasFlash('error')): ?>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <?php echo Session::getFlash('error'); ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+<?php endif; ?>
 
-    <?php if (!empty($errors)): ?>
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                <?php foreach ($errors as $error): ?>
-                    <li><?php echo htmlspecialchars($error); ?></li>
-                <?php endforeach; ?>
-            </ul>
-        </div>
-    <?php endif; ?>
+<?php if (!empty($errors)): ?>
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            <?php foreach ($errors as $error): ?>
+                <li><?php echo htmlspecialchars($error); ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
 
-    <?php
-        $oldTitle = htmlspecialchars($old['title'] ?? $document['title'], ENT_QUOTES, 'UTF-8');
-        $oldSummary = htmlspecialchars($old['summary'] ?? $document['summary'] ?? '', ENT_QUOTES, 'UTF-8');
-        $oldContent = $old['content'] ?? $document['content'] ?? '';
-        $oldThumbnail = htmlspecialchars($old['thumbnail'] ?? $document['thumbnail'] ?? '', ENT_QUOTES, 'UTF-8');
-        $oldCategory = $old['category'] ?? $document['category'] ?? 'tai-lieu';
-        $oldStatus = $old['status'] ?? $document['status'] ?? 'draft';
-        $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
-        
-        $checkCat = strtolower(str_replace(' ', '-', $oldCategory));
-    ?>
+<form action="<?= url('teacher/documents/update/' . $document['id']) ?>" method="POST" id="docForm" enctype="multipart/form-data" novalidate>
+    <div class="row g-4">
+        <!-- CỘT TRÁI: Nội dung chính -->
+        <div class="col-12 col-lg-8">
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-custom">description</span>
+                    Nội dung tài liệu
+                </h5>
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <form method="POST" action="<?php echo url('teacher/documents/update/' . $document['id']); ?>" enctype="multipart/form-data">
-                
-                <div class="form-group mb-3">
-                    <label for="title" class="form-label">Tiêu Đề Tài Liệu <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="title" name="title" required value="<?php echo $oldTitle; ?>">
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
+                        Tiêu đề tài liệu <span class="text-danger">*</span>
+                    </label>
+                    <input type="text" name="title"
+                           class="form-control form-control-custom shadow-sm"
+                           placeholder="Nhập tiêu đề tài liệu học tập..."
+                           value="<?= $oldTitle ?>" required>
                 </div>
 
-                <div class="row">
-                    <div class="form-group col-md-6 mb-3">
-                        <label for="category" class="form-label">Danh Mục</label>
-                        <select class="form-control" id="category" name="category">
-                            <option value="tai-lieu" <?php echo $checkCat === 'tai-lieu' ? 'selected' : ''; ?>>Tài Liệu</option>
-                            <option value="video" <?php echo $checkCat === 'video' ? 'selected' : ''; ?>>Video</option>
-                            <option value="game" <?php echo $checkCat === 'game' ? 'selected' : ''; ?>>Game</option>
-                            <option value="listening-video" <?php echo $checkCat === 'listening-video' ? 'selected' : ''; ?>>Listening video</option>
-                            <option value="noi-bo" <?php echo $checkCat === 'noi-bo' ? 'selected' : ''; ?>>Nội bộ</option>
-                        </select>
-                    </div>
-                    <div class="form-group col-md-6 mb-3">
-                        <label for="status" class="form-label">Trạng Thái</label>
-                        <select class="form-control" id="status" name="status">
-                            <option value="draft" <?php echo $oldStatus === 'draft' ? 'selected' : ''; ?>>Nháp</option>
-                            <option value="pending" <?php echo $oldStatus === 'pending' ? 'selected' : ''; ?>>Chờ duyệt</option>
-                        </select>
-                    </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Mô tả ngắn / Tóm tắt</label>
+                    <textarea name="summary" rows="3"
+                              class="form-control form-control-custom shadow-sm"
+                              placeholder="Mô tả ngắn gọn về tài liệu này..."><?= $oldSummary ?></textarea>
                 </div>
 
-                <div class="form-group mb-3">
-                    <label for="file_path" class="form-label">Đường dẫn File đính kèm (Nhập link Youtube bình thường, hệ thống tự convert)</label>
-                    <input type="text" class="form-control" id="file_path" name="file_path" value="<?php echo $oldFilePath; ?>" placeholder="VD: https://youtu.be/xxx hoặc link Google Drive...">
-                </div>
-
-                <div class="form-group mb-3">
-                    <label for="summary" class="form-label">Mô Tả Ngắn</label>
-                    <textarea class="form-control" id="summary" name="summary" rows="3"><?php echo $oldSummary; ?></textarea>
-                </div>
-
-                <div class="form-group mb-3">
-                    <div class="d-flex align-items-center flex-wrap gap-3 mb-2">
-                        <label for="content" class="form-label mb-0" style="font-weight: bold;">Nội Dung Chi Tiết</label>
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <label class="form-label fw-bold mb-0" style="font-size:0.9rem;">Nội dung chi tiết</label>
                         <div class="btn-group">
-                            <button type="button" id="btn-upload-outside" class="btn btn-outline-primary btn-sm">
+                            <button type="button" id="btn-upload-outside" class="btn btn-outline-primary btn-sm fw-bold">
                                 <i class="fas fa-images me-1"></i> + Ảnh
                             </button>
-                            <button type="button" id="btn-add-youtube" class="btn btn-outline-danger btn-sm">
+                            <button type="button" id="btn-add-youtube" class="btn btn-outline-danger btn-sm fw-bold">
                                 <i class="fab fa-youtube me-1"></i> + Video Youtube
                             </button>
                         </div>
                     </div>
-
-                    <textarea id="content" name="content" class="form-control" rows="15"><?php echo htmlspecialchars($oldContent, ENT_QUOTES, 'UTF-8'); ?></textarea>
-                    <small class="form-text text-danger mt-1 d-block"><i>Lưu ý: CKEditor hiển thị khung "IFRAME màu đỏ" đối với video để chống giật lag khi soạn thảo. Khi lưu bài, nội dung vẫn sẽ hiển thị đúng chuẩn.</i></small>
+                    <textarea id="content" name="content" class="form-control" rows="15"><?= htmlspecialchars($oldContent, ENT_QUOTES, 'UTF-8') ?></textarea>
+                    <p class="text-danger fw-medium mt-2 mb-0" style="font-size:0.8rem;">
+                        <i>Lưu ý: CKEditor hiển thị khung "IFRAME màu đỏ" đối với video để chống giật lag khi soạn thảo. Khi lưu bài, nội dung vẫn sẽ hiển thị đúng chuẩn ngoài Client.</i>
+                    </p>
                 </div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: Phân loại & File -->
+        <div class="col-12 col-lg-4">
+            
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-custom">category</span>
+                    Phân loại
+                </h5>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Danh mục</label>
+                    <select class="form-select form-control-custom shadow-sm" name="category">
+                        <option value="tai-lieu" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'tai-lieu') ? 'selected' : '' ?>>Tài Liệu</option>
+                        <option value="video" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'video') ? 'selected' : '' ?>>Video</option>
+                        <option value="game" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'game') ? 'selected' : '' ?>>Game</option>
+                        <option value="listening-video" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'listening-video') ? 'selected' : '' ?>>Listening video</option>
+                        <option value="noi-bo" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'noi-bo') ? 'selected' : '' ?>>Nội bộ</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Trạng thái</label>
+                    <?php
+                    // Giáo viên thường không được trực tiếp publish, chỉ có Nháp hoặc Chờ duyệt.
+                    // Nếu tài liệu hiện đang 'published' thì vẫn hiển thị để biết, nhưng khi sửa thường admin phải duyệt lại.
+                    $statuses = [
+                        'draft' => ['Nháp', 'var(--outline)'], 
+                        'pending' => ['Chờ duyệt', '#F5C800']
+                    ];
+                    if ($oldStatus === 'published') {
+                        $statuses['published'] = ['Đã xuất bản (Chỉ Admin mới có thể đăng)', 'var(--secondary)'];
+                    }
+
+                    $curStatus = $oldStatus;
+                    ?>
+                    <div class="d-flex flex-column gap-2">
+                        <?php foreach ($statuses as $val => [$lbl, $color]): ?>
+                        <label class="d-flex align-items-center gap-3 p-3 rounded-3 cursor-pointer hover-bg-surface"
+                               style="border:1.5px solid <?= $curStatus === $val ? $color : 'var(--outline-variant)' ?>;background:<?= $curStatus === $val ? 'rgba(0,0,0,0.03)' : 'transparent' ?>;transition:all .2s;"
+                               onclick="document.querySelectorAll('.status-option').forEach(el=>el.style.border='1.5px solid var(--outline-variant)');this.style.border='1.5px solid <?= $color ?>';">
+                            <input type="radio" name="status" value="<?= $val ?>"
+                                   <?= $curStatus === $val ? 'checked' : '' ?>
+                                   <?= ($val === 'published' && $curStatus !== 'published') ? 'disabled' : '' ?>
+                                   class="form-check-input status-option mt-0" style="border-color:<?= $color ?>;accent-color:<?= $color ?>;">
+                            <div class="rounded-circle" style="width:8px;height:8px;background:<?= $color ?>;flex-shrink:0;"></div>
+                            <span class="fw-bold" style="font-size:0.9rem;color:<?= $color ?>;"><?= $lbl ?></span>
+                        </label>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-custom">attach_file</span>
+                    File đính kèm & Hình ảnh
+                </h5>
                 
-                <div class="form-group mb-3">
-                    <label for="thumbnail" class="form-label">Hình Ảnh Đại Diện</label>
-                    <input type="text" class="form-control" id="thumbnail" name="thumbnail" value="<?php echo $oldThumbnail; ?>">
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Đường dẫn File (Link Drive, Youtube...)</label>
+                    <input type="text" class="form-control form-control-custom shadow-sm" id="file_path" name="file_path" 
+                           placeholder="VD: https://youtu.be/xxx" value="<?= $oldFilePath ?>">
+                    <p class="text-outline fw-medium mt-1 mb-0" style="font-size:0.8rem;">Hệ thống sẽ tự động convert link Youtube.</p>
                 </div>
 
-                <div class="form-group mb-3">
-                    <label for="thumbnail_file" class="form-label">Thay đổi ảnh đại diện</label>
-                    <input type="file" class="form-control-file" id="thumbnail_file" name="thumbnail_file" accept="image/*">
-                </div>
+                <hr style="border-color:var(--outline-variant);">
 
-                <div class="form-group mt-4 mb-0">
-                    <button type="submit" class="btn btn-success">
-                        <i class="fas fa-floppy-disk"></i> Cập Nhật
-                    </button>
-                    <a href="<?php echo url('teacher/documents'); ?>" class="btn btn-secondary">
-                        <i class="fas fa-xmark"></i> Hủy
-                    </a>
+                <div class="mb-3">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện (URL / Nội bộ)</label>
+                    <input type="text" class="form-control form-control-custom shadow-sm" name="thumbnail" 
+                           placeholder="uploads/documents/..." value="<?= $oldThumbnail ?>">
                 </div>
-            </form>
+                <div>
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Hoặc chọn từ máy tính</label>
+                    <input type="file" class="form-control form-control-custom shadow-sm" name="thumbnail_file" accept="image/*">
+                </div>
+            </div>
         </div>
     </div>
-</div>
+
+    <!-- Action buttons -->
+    <div class="d-flex gap-3 justify-content-end mt-4 pt-4" style="border-top:1px solid var(--outline-variant);">
+        <a href="<?= url('teacher/documents') ?>"
+           class="btn px-4 py-2 fw-bold rounded-pill"
+           style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;">
+            Hủy bỏ
+        </a>
+        <button type="submit" id="submitBtn"
+                class="btn px-5 py-2 fw-bold rounded-pill text-white"
+                style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);border:none;">
+            <span id="submitText">
+                <span class="material-symbols-outlined fs-6 align-middle me-1">save</span>
+                Lưu Thay Đổi
+            </span>
+            <span id="submitSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+        </button>
+    </div>
+</form>
+
+<style>
+.form-control-custom, .form-select {
+    border-radius: 6px !important;
+    border: 1px solid var(--outline-variant) !important;
+    padding: 10px 14px !important;
+    transition: border-color .2s, box-shadow .2s !important;
+}
+.form-control-custom:focus, .form-select:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(26,52,100,0.1) !important;
+}
+.hover-bg-surface:hover { background-color: var(--surface-container-high); }
+</style>
 
 <script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
-
 <script>
     var editor = CKEDITOR.replace('content', {
         height: 500,
         allowedContent: true,
-        extraAllowedContent: 'iframe[*]; div[*]; @*', 
+        extraAllowedContent: 'iframe[*]; div[*]; @*',
         versionCheck: false,
         toolbarLocation: 'top',
-        uiColor: '#f8f9fa',
         toolbar: [
             { name: 'mode', items: [ 'Source', '-', 'Preview' ] },
             { name: 'clipboard', items: [ 'Cut', 'Copy', 'Paste', 'PasteText', '-', 'Undo', 'Redo' ] },
@@ -138,6 +218,67 @@
             { name: 'colors', items: [ 'TextColor', 'BGColor' ] },
             { name: 'tools', items: [ 'Maximize' ] }
         ]
+    });
+
+    // Cập nhật giao diện CKEditor theo theme (Light/Dark)
+    function applyEditorTheme() {
+        var theme = document.documentElement.getAttribute('data-theme') || 'light';
+        var uiColor = (theme === 'dark') ? '#1e2433' : '#f8f9fa';
+        var bgColor = (theme === 'dark') ? '#161b27' : '#ffffff';
+        var textColor = (theme === 'dark') ? '#e2e8f0' : '#212529';
+        
+        try {
+            editor.setUiColor(uiColor);
+            var iframeDoc = editor.document;
+            if (iframeDoc) {
+                var body = iframeDoc.getBody();
+                if (body) {
+                    body.setStyle('background-color', bgColor);
+                    body.setStyle('color', textColor);
+                }
+            }
+        } catch(e) {}
+    }
+
+    editor.on('instanceReady', function() {
+        applyEditorTheme();
+    });
+
+    var observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.attributeName === 'data-theme') {
+                applyEditorTheme();
+            }
+        });
+    });
+    observer.observe(document.documentElement, { attributes: true });
+
+    editor.on('contentPreview', function(evt) {
+        var htmlData = evt.data.dataValue;
+        var tempDiv = document.createElement('div');
+        tempDiv.innerHTML = htmlData;
+
+        var iframes = tempDiv.querySelectorAll('iframe');
+        iframes.forEach(function(iframe) {
+            var src = iframe.getAttribute('src');
+            if (src && (src.includes('youtube.com') || src.includes('youtu.be'))) {
+                var videoId = '';
+                if (src.includes('watch?v=')) {
+                    var urlParams = new URLSearchParams(src.split('?')[1]);
+                    videoId = urlParams.get('v');
+                } else if (src.includes('youtu.be/')) {
+                    videoId = src.split('youtu.be/')[1].split('?')[0];
+                } else if (src.includes('youtube.com/embed/')) {
+                    videoId = src.split('youtube.com/embed/')[1].split('?')[0];
+                }
+
+                if (videoId) {
+                    iframe.setAttribute('src', 'https://www.youtube-nocookie.com/embed/' + videoId + '?rel=0');
+                }
+            }
+        });
+
+        evt.data.dataValue = tempDiv.innerHTML;
     });
 
     document.getElementById('file_path').addEventListener('blur', function() {
@@ -176,7 +317,7 @@
         var formData = new FormData();
         formData.append('image', file);
         
-        fetch('<?php echo url('teacher/documents/upload-image'); ?>', {
+        fetch('<?= url('teacher/documents/upload-image') ?>', {
             method: 'POST',
             body: formData
         })
@@ -194,7 +335,7 @@
         })
         .catch(function(error) {
             console.error('Chi tiết lỗi upload:', error);
-            alert('Không thể tải ảnh lên.');
+            alert('Không thể tải ảnh lên. Vui lòng kiểm tra lại Route hoặc quyền ghi thư mục uploads.');
         });
     }
 
@@ -219,5 +360,14 @@
         } else {
             alert("Đường dẫn Youtube không hợp lệ. Vui lòng thử lại!");
         }
+    });
+
+    document.getElementById('docForm').addEventListener('submit', function () {
+        const btn = document.getElementById('submitBtn');
+        const txt = document.getElementById('submitText');
+        const spinner = document.getElementById('submitSpinner');
+        btn.disabled = true;
+        txt.style.opacity = '0.7';
+        spinner.classList.remove('d-none');
     });
 </script>
