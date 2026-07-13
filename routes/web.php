@@ -73,13 +73,6 @@ $router->get('admin/enrollments',           'Admin\EnrollmentController', 'index
 $router->post('admin/enrollments/assign',   'Admin\EnrollmentController', 'assign');
 $router->post('admin/enrollments/remove',   'Admin\EnrollmentController', 'remove');
 
-// Quản lý Billboard (Ảnh slider đăng nhập)
-$router->get('admin/billboards',             'Admin\BillboardController', 'index');
-$router->get('admin/billboards/create',      'Admin\BillboardController', 'create');
-$router->post('admin/billboards/store',       'Admin\BillboardController', 'store');
-$router->get('admin/billboards/edit/{id}',    'Admin\BillboardController', 'edit');
-$router->post('admin/billboards/update/{id}', 'Admin\BillboardController', 'update');
-$router->post('admin/billboards/delete/{id}', 'Admin\BillboardController', 'destroy');
 
 // Quản lý tin tức
 $router->get('admin/news', 'Admin\NewsController', 'index');

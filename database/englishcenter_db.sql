@@ -117,33 +117,7 @@ INSERT INTO `attendances` VALUES (1,1,1,3,'present',NULL,'2026-05-20 19:30:00'),
 /*!40000 ALTER TABLE `attendances` ENABLE KEYS */;
 UNLOCK TABLES;
 
---
--- Table structure for table `billboards`
---
 
-DROP TABLE IF EXISTS `billboards`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!40101 SET character_set_client = utf8 */;
-CREATE TABLE `billboards` (
-  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
-  `image_path` varchar(255) NOT NULL,
-  `title` varchar(255) DEFAULT NULL,
-  `position` enum('left','right') NOT NULL DEFAULT 'left',
-  `sort_order` int(11) NOT NULL DEFAULT 0,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `billboards`
---
-
-LOCK TABLES `billboards` WRITE;
-/*!40000 ALTER TABLE `billboards` DISABLE KEYS */;
-INSERT INTO `billboards` VALUES (1,'uploads/images/billboard1.jpg','Billboard 1','left',1,'2026-05-15 10:00:00'),(2,'uploads/images/billboard2.jpg','Billboard 2','right',2,'2026-05-15 10:00:00'),(3,'uploads/images/billboard3.jpg','Billboard 3','left',3,'2026-05-15 10:00:00');
-/*!40000 ALTER TABLE `billboards` ENABLE KEYS */;
-UNLOCK TABLES;
 
 --
 -- Table structure for table `class_sessions`
