@@ -104,7 +104,7 @@ function avatar(?string $path, ?string $role = null): string
     return get_image($path, $default);
 }
 
-/** Render avatar thống nhất: có ảnh thì hiện ảnh, không có thì hiện initials màu sắc đẹp */
+/** Render avatar theo role */
 function renderAvatar(?string $avatar, string $fullName, int $size = 36, string $fontSize = '0.75rem', string $extraClass = '', ?string $role = null): string
 {
     $default = 'default_images/default.jpg';
@@ -123,7 +123,7 @@ function renderAvatar(?string $avatar, string $fullName, int $size = 36, string 
 }
 
 
-/** Kiểm tra người dùng đã đăng nhập */
+
 function isLoggedIn(): bool
 {
     return isset($_SESSION['user_id']);

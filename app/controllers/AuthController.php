@@ -43,29 +43,29 @@ class AuthController extends Controller
     public function login(): void
     {
         // 1. Kiểm tra CSRF
-        if (!$this->session->verifyCsrf($this->rawPost(CSRF_TOKEN_NAME))) {//nếu token CSRF không hợp lệ, coi như phiên làm việc đã bị tấn công hoặc hết hạn
+        if (!$this->session->verifyCsrf($this->rawPost(CSRF_TOKEN_NAME))) {
             $this->session->flash('error', 'Phiên làm việc hết hạn. Vui lòng thử lại.');
             $this->redirect('auth/login');
         }
 
-        $email    = strtolower(trim($this->rawPost('email')));//lấy email và chuẩn hóa (thường dùng rawPost để tránh escape HTML, sẽ xử lý sau)
+        $email    = strtolower(trim($this->rawPost('email')));
         $password = $this->rawPost('password'); // KHÔNG htmlspecialchars — dùng rawPost
 
         // 2. Validate input
-        if (!$email || !$password) {//nếu thiếu email hoặc mật khẩu, trả về lỗi
+        if (!$email || !$password) {
             $this->session->flashOld(['email' => $email]);
             $this->session->flash('error', 'Vui lòng nhập đầy đủ email và mật khẩu.');
             $this->redirect('auth/login');
         }
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {//nếu email không đúng định dạng, trả về lỗi
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $this->session->flashOld(['email' => $email]);
             $this->session->flash('error', 'Địa chỉ email không đúng định dạng.');
             $this->redirect('auth/login');
         }
 
         // 3. Kiểm tra rate-limit
-        if ($this->isLockedOut($email)) {//nếu tài khoản đang bị tạm khóa do nhập sai quá nhiều lần, trả về lỗi và thông báo thời gian còn lại
+        if ($this->isLockedOut($email)) {
             $mins = $this->lockoutMinutesLeft($email);
             $this->session->flashOld(['email' => $email]);
             $this->session->flash('error', "Tài khoản bị tạm khóa do nhập sai quá nhiều lần. Thử lại sau {$mins} phút.");
@@ -76,9 +76,9 @@ class AuthController extends Controller
         $user = $this->userModel->findByEmail($email);
 
         // 5. Xác thực mật khẩu bcrypt ✅
-        if (!$user || !password_verify($password, $user['password'])) {//nếu không tìm thấy user hoặc mật khẩu không khớp, ghi nhận lần thử và trả về lỗi
+        if (!$user || !password_verify($password, $user['password'])) {
             $this->recordAttempt($email);
-            $left = self::MAX_ATTEMPTS - $this->attemptCount($email);//tính số lần thử còn lại trước khi bị khóa
+            $left = self::MAX_ATTEMPTS - $this->attemptCount($email);
 
             $this->session->flashOld(['email' => $email]);
             $this->session->flash('error',
@@ -92,16 +92,19 @@ class AuthController extends Controller
         }
 
         // 6. Kiểm tra trạng thái tài khoản
-        if ($user['status'] !== 'active') {//nếu tài khoản không ở trạng thái active, trả về lỗi
-            $this->session->flashOld(['email' => $email]);//giữ lại email đã nhập để người dùng không phải gõ lại
+        if ($user['status'] !== 'active') {
+            $this->session->flashOld(['email' => $email]);
             $this->session->flash('error', 'Tài khoản đã bị vô hiệu hóa. Liên hệ quản trị viên.');
             $this->redirect('auth/login');
         }
 
         // 7. Đăng nhập thành công ✅
-        $this->clearAttempts($email);//xóa dữ liệu lần thử khỏi session khi đăng nhập thành công
+        $this->clearAttempts($email);
         $this->session->login($user);
-        $this->userModel->touchLastLogin((int) $user['id']);//cập nhật thời gian đăng nhập cuối vào DB
+        $this->userModel->touchLastLogin((int) $user['id']);
+
+        // Dọn rác token hết hạn >30 ngày, chống phình dữ liệu (Data Bloating)
+        $this->userModel->deleteExpiredRememberTokens();
 
         // Ghi nhớ đăng nhập (remember me)
         if (!empty($_POST['remember'])) {
@@ -117,8 +120,12 @@ class AuthController extends Controller
     {
         $userId = $this->session->get('user_id');
         if ($userId) {
-            $this->clearRememberCookie((int) $userId);//xóa token nhớ đăng nhập khi đăng xuất
+            $this->clearRememberCookie((int) $userId);
         }
+
+        // Dọn rác token hết hạn khi đăng xuất
+        $this->userModel->deleteExpiredRememberTokens();
+
         $this->session->logout();
         $this->redirect('auth/login');
     }
@@ -127,13 +134,10 @@ class AuthController extends Controller
     // PRIVATE HELPERS
     // ══════════════════════════════════════════════════════════════
 
-    /**
-     * Đọc POST thô — KHÔNG escape HTML.
-     * Dùng cho password và dữ liệu cần hash/verify.
-     */
+    /** Đọc POST thô, không escape HTML */
     private function rawPost(string $key, string $default = ''): string
     {
-        return isset($_POST[$key]) ? trim((string) $_POST[$key]) : $default;//lấy giá trị POST thô, nếu không tồn tại thì trả về giá trị mặc định
+        return isset($_POST[$key]) ? trim((string) $_POST[$key]) : $default;
     }
 
     /** Redirect về dashboard đúng vai trò */
@@ -151,12 +155,12 @@ class AuthController extends Controller
 
     private function attemptKey(string $email): string
     {
-        return '_login_' . md5($email);//tạo khóa session để lưu dữ liệu lần thử dựa trên hash của email, tránh lưu email thô trong session
+        return '_login_' . md5($email);
     }
 
-    private function attemptCount(string $email): int//lấy số lần thử hiện tại từ session, nếu không tồn tại hoặc đã hết thời gian khóa thì trả về 0
+    private function attemptCount(string $email): int
     {
-        $data = $_SESSION[$this->attemptKey($email)] ?? null;//lấy dữ liệu lần thử từ session, nếu không tồn tại thì trả về null
+        $data = $_SESSION[$this->attemptKey($email)] ?? null;
         if (!$data || time() > $data['until']) {
             unset($_SESSION[$this->attemptKey($email)]);
             return 0;
@@ -173,10 +177,10 @@ class AuthController extends Controller
     {
         $data = $_SESSION[$this->attemptKey($email)] ?? null;
         if (!$data) return 0;
-        return (int) ceil(($data['until'] - time()) / 60);//tính số phút còn lại trước khi hết thời gian khóa, làm tròn lên
+        return (int) ceil(($data['until'] - time()) / 60);
     }
 
-    private function recordAttempt(string $email): void//ghi nhận một lần thử đăng nhập sai vào session, tăng số lần thử và cập nhật thời gian hết hạn khóa
+    private function recordAttempt(string $email): void
     {
         $key  = $this->attemptKey($email);
         $data = $_SESSION[$key] ?? ['count' => 0, 'until' => 0];
@@ -187,12 +191,12 @@ class AuthController extends Controller
 
     private function clearAttempts(string $email): void
     {
-        unset($_SESSION[$this->attemptKey($email)]);//xóa dữ liệu lần thử khỏi session khi đăng nhập thành công hoặc khi hết thời gian khóa
+        unset($_SESSION[$this->attemptKey($email)]);
     }
 
     // ── Remember me cookie ────────────────────────────────────────
 
-    private function setRememberCookie(int $userId): void//tạo token nhớ đăng nhập và lưu hash vào DB, sau đó đặt cookie cho client
+    private function setRememberCookie(int $userId): void
     {
         $token = bin2hex(random_bytes(32)); // 64 ký tự ngẫu nhiên
         $expiry = time() + 30 * 24 * 3600; // 30 ngày
@@ -200,28 +204,28 @@ class AuthController extends Controller
         // Lưu hash vào DB (không lưu token thật)
         $this->userModel->saveRememberToken($userId, hash('sha256', $token), $expiry);
 
+        // Tự động phát hiện HTTPS, không hardcode giá trị 'secure'
+        $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                 || (isset($_SERVER['SERVER_PORT']) && (int) $_SERVER['SERVER_PORT'] === 443);
+
         setcookie('_rm', $token, [
             'expires'  => $expiry,
             'path'     => '/',
-            'secure'   => false,   // đổi true khi deploy HTTPS
+            'secure'   => $isSecure, // Tự động bật khi HTTPS
             'httponly' => true,
-            'samesite' => 'Lax',
+            'samesite' => 'Strict', // Nâng từ Lax lên Strict, tối đa chống CSRF
         ]);
     }
 
-    private function clearRememberCookie(int $userId): void//xóa token nhớ đăng nhập khỏi DB và cookie
+    private function clearRememberCookie(int $userId): void
     {
         $this->userModel->clearRememberToken($userId);
         setcookie('_rm', '', time() - 3600, '/');
     }
 
-    /** Lấy IP client (xử lý proxy) */
+    /** Lấy IP client — chỉ dùng REMOTE_ADDR, không đọc header giả mạo được (chống IP Spoofing) */
     private function clientIp(): string
     {
-        $ip = $_SERVER['HTTP_X_FORWARDED_FOR']
-            ?? $_SERVER['HTTP_CLIENT_IP']
-            ?? $_SERVER['REMOTE_ADDR']
-            ?? 'unknown';
-        return trim(explode(',', $ip)[0]);
+        return $_SERVER['REMOTE_ADDR'] ?? 'unknown';
     }
 }

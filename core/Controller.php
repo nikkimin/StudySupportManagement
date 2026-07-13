@@ -1,8 +1,5 @@
 <?php
-/**
- * Controller - Base Controller
- * Lớp cha của tất cả các Controller trong hệ thống
- */
+/** Base Controller — lớp cha của mọi Controller */
 abstract class Controller
 {
     protected Session $session;
@@ -12,15 +9,10 @@ abstract class Controller
         $this->session = new Session();
     }
 
-    /**
-
-     * @param string $view  Đường dẫn dạng 'admin/dashboard' hoặc 'auth/login'
-     * @param array  $data  Dữ liệu truyền vào view
-     * @param string $layout Layout wrapper: 'admin', 'teacher', 'student', 'auth', 'none'
-     */
+    /** Render view với layout */
     protected function view(string $view, array $data = [], string $layout = 'none'): void
     {
-        // Trích xuất biến để dùng trong view
+
         extract($data);
 
         $viewFile = APP_PATH . "/views/{$view}.php";

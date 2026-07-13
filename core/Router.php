@@ -22,17 +22,17 @@ class Router
    
     public function resolve(): void
     {
-        $method = $_SERVER['REQUEST_METHOD']; //lấy phương thức hiện tại
-        $url    = trim(filter_var($_GET['url'] ?? '', FILTER_SANITIZE_URL), '/'); //lấy URL và làm sạch
+        $method = $_SERVER['REQUEST_METHOD'];
+        $url    = trim(filter_var($_GET['url'] ?? '', FILTER_SANITIZE_URL), '/');
 
-        foreach ($this->routes as [$routeMethod, $path, $controllerName, $action]) { //duyệt qua các route đã đăng ký
-            if ($routeMethod !== $method) continue; //bỏ qua nếu phương thức không khớp
+        foreach ($this->routes as [$routeMethod, $path, $controllerName, $action]) {
+            if ($routeMethod !== $method) continue;
 
-            $pattern = '#^' . preg_replace('/\{[^}]+\}/', '([^/]+)', $path) . '$#';//chuyển đường dẫn có tham số thành regex
+            $pattern = '#^' . preg_replace('/\{[^}]+\}/', '([^/]+)', $path) . '$#';
 
-            if (preg_match($pattern, $url, $matches)) { //nếu URL khớp với pattern
-                array_shift($matches); //loại bỏ phần toàn bộ chuỗi khớp, chỉ giữ tham số
-                $this->dispatch($controllerName, $action, $matches); //gọi controller và action với tham số
+            if (preg_match($pattern, $url, $matches)) {
+                array_shift($matches);
+                $this->dispatch($controllerName, $action, $matches);
                 return;
             }
         }
@@ -43,7 +43,7 @@ class Router
 
     private function dispatch(string $controllerName, string $action, array $params = []): void
     {
-        $file = $this->findControllerFile($controllerName); //tìm file controller theo nhiều vị trí khác nhau
+        $file = $this->findControllerFile($controllerName);
 
         if (!$file) {
             $this->error404("Controller không tồn tại: {$controllerName}");
@@ -51,9 +51,9 @@ class Router
 
         require_once $file;
 
-        // Lấy tên class thực (phần sau dấu \ hoặc /)
-        $className = str_replace(['/', '\\'], ' ', $controllerName); // chuyển đổi dấu / hoặc \ thành khoảng trắng để lấy phần cuối
-        $className = trim(substr(strrchr(' ' . $className, ' '), 1));// lấy phần cuối sau dấu khoảng trắng, tức là tên class thực
+        // Lấy tên class thực
+        $className = str_replace(['/', '\\'], ' ', $controllerName);
+        $className = trim(substr(strrchr(' ' . $className, ' '), 1));
 
         if (!class_exists($className)) {
             $this->error404("Class không tồn tại: {$className}");
@@ -65,14 +65,14 @@ class Router
             $this->error404("Action không tồn tại: {$action}");
         }
 
-        call_user_func_array([$controller, $action], $params);//gọi action với tham số
+        call_user_func_array([$controller, $action], $params);
     }
 
     private function findControllerFile(string $controllerName): ?string
     {
         $className = basename(str_replace(['\\', '/'], DIRECTORY_SEPARATOR, $controllerName));
 
-        $candidates = [ //tìm kiếm theo thứ tự ưu tiên
+        $candidates = [
             APP_PATH . "/controllers/{$controllerName}.php",
             APP_PATH . "/controllers/" . str_replace(['\\', '/'], '/', $controllerName) . ".php",
             APP_PATH . "/controllers/admin/{$className}.php",
@@ -80,7 +80,7 @@ class Router
             APP_PATH . "/controllers/student/{$className}.php",
         ];
 
-        foreach ($candidates as $path) { //duyệt qua các đường dẫn ứng viên
+        foreach ($candidates as $path) {
             if (file_exists($path)) return $path;
         }
 
@@ -88,11 +88,11 @@ class Router
     }
 
     /** Fallback: URL dạng controller/action/param */
-    private function resolveLegacy(string $url): void //nếu không khớp với route nào, thử phân tích URL theo dạng controller/action/param1/param2
+    private function resolveLegacy(string $url): void
     {
-        $parts    = explode('/', $url);//chia URL thành các phần
-        $ctrlName = !empty($parts[0]) ? ucfirst($parts[0]) . 'Controller' : 'HomeController';//lấy phần đầu làm tên controller, nếu trống thì mặc định là HomeController
-        $action   = $parts[1] ?? 'index';//lấy phần thứ hai làm action, nếu không có thì mặc định là index
+        $parts    = explode('/', $url);
+        $ctrlName = !empty($parts[0]) ? ucfirst($parts[0]) . 'Controller' : 'HomeController';
+        $action   = $parts[1] ?? 'index';
         $params   = array_slice($parts, 2);
 
         $this->dispatch($ctrlName, $action, $params);
