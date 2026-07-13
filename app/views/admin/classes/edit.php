@@ -93,7 +93,7 @@ $enrolled     = count($students ?? []);
 
                 <div class="mb-2">
                     <label class="form-label fw-bold text-on-surface-variant mb-2">Lịch học</label>
-                    <div class="schedule-picker-v2 p-4 rounded-4" style="background: var(--surface-container-lowest); border: 1px solid rgba(195,201,176,.3);">
+                    <div class="schedule-picker-v2 p-4 rounded-4" style="background: var(--surface-container-lowest); border: 1px solid var(--outline-variant);">
                         
                         <div class="mb-4">
                             <label class="form-label fw-bold mb-3" style="font-size: .85rem; color: var(--outline);">CHỌN NGÀY HỌC TRONG TUẦN</label>
@@ -132,7 +132,7 @@ $enrolled     = count($students ?? []);
 }
 .day-config-card {
     background: var(--surface-container-low);
-    border: 1px solid rgba(195,201,176,.4);
+    border: 1px solid var(--outline-variant);
     border-radius: 6px;
     padding: 16px;
     border-left: 4px solid var(--primary);
@@ -305,7 +305,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
                 <div class="table-responsive">
                     <table class="table mb-0 align-middle">
-                        <thead style="background: rgba(242,245,227,0.5);">
+                        <thead class="bg-surface-container">
                             <tr>
                                 <th class="px-4 py-3 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-bottom: 1px solid var(--outline-variant);">#</th>
                                 <th class="px-4 py-3 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-bottom: 1px solid var(--outline-variant);">Họ tên</th>
@@ -349,9 +349,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="d-flex flex-column gap-3 mb-4">
                     <?php
                     $statuses = [
-                        'active' => ['label' => 'Đang hoạt động', 'icon' => 'play_circle', 'color' => '#16a34a', 'bg' => '#dcfce7'],
-                        'inactive' => ['label' => 'Tạm dừng', 'icon' => 'pause_circle', 'color' => '#d97706', 'bg' => '#fef3c7'],
-                        'completed'=> ['label' => 'Đã kết thúc', 'icon' => 'check_circle', 'color' => '#4f46e5', 'bg' => '#e0e7ff']
+                        'active' => ['label' => 'Đang hoạt động', 'icon' => 'play_circle', 'color' => 'var(--secondary)', 'bg' => 'var(--secondary-container)'],
+                        'inactive' => ['label' => 'Tạm dừng', 'icon' => 'pause_circle', 'color' => 'var(--error)', 'bg' => 'rgba(186,26,26,0.1)'],
+                        'completed'=> ['label' => 'Đã kết thúc', 'icon' => 'check_circle', 'color' => 'var(--tertiary)', 'bg' => 'var(--tertiary-container)']
                     ];
                     foreach ($statuses as $val => $meta):
                     ?>
@@ -402,7 +402,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             <!-- Xóa lớp -->
             <?php if ($enrolled == 0): ?>
-            <div class="card-custom p-4 border-0" style="background: rgba(220, 38, 38, 0.05); border: 1px solid rgba(220, 38, 38, 0.2) !important;">
+            <div class="card-custom p-4 border-0" style="background: var(--error-container); border: 1px solid var(--error) !important;">
                 <div class="d-flex align-items-center gap-2 mb-3">
                     <span class="material-symbols-outlined text-danger fs-4">warning</span>
                     <h6 class="fw-bold text-danger mb-0">Vùng nguy hiểm</h6>

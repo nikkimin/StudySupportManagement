@@ -24,7 +24,7 @@
 
 <div class="card-custom p-0 overflow-hidden border-0">
     <!-- Filter -->
-    <form method="GET" action="<?= url('admin/news') ?>" class="px-4 py-3 border-bottom m-0" style="background-color: rgba(242,245,227,0.3);">
+    <form method="GET" action="<?= url('admin/news') ?>" class="px-4 py-3 border-bottom m-0" style="background-color: var(--surface-container-low);">
         <div class="row g-3 align-items-center">
             <div class="col-12 col-md-4 col-lg-3">
                 <div class="input-group shadow-sm rounded-pill overflow-hidden" style="border: 1px solid var(--outline-variant); background: white;">
@@ -64,20 +64,20 @@
     <!-- Table -->
     <div class="table-responsive">
         <table class="table mb-0 align-middle">
-            <thead style="background-color: rgba(242,245,227,0.5);">
+            <thead class="bg-surface-container">
                 <tr>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">ID</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Tiêu Đề</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Danh Mục</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Trạng Thái</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Ngày Tạo</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Thao tác</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">ID</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Tiêu Đề</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Danh Mục</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Trạng Thái</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Tạo</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (!empty($news)): ?>
                     <?php foreach ($news as $article): ?>
-                    <tr style="border-color:rgba(195,201,176,0.2);" class="hover-bg-surface-low">
+                    <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low">
                         <td class="px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
                             #N-<?= str_pad($article['id'], 4, '0', STR_PAD_LEFT) ?>
                         </td>
@@ -128,7 +128,7 @@
     </div>
 
     <!-- Footer: tổng số + phân trang -->
-    <div class="px-4 py-3 border-top d-flex justify-content-between align-items-center" style="border-color:rgba(195,201,176,0.3)!important;">
+    <div class="px-4 py-3 border-top d-flex justify-content-between align-items-center" style="border-color:var(--outline-variant)!important;">
         <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;">
             Hiển thị <span class="fw-bold"><?= count($news ?? []) ?></span>
             / <span class="fw-bold"><?= $total ?? 0 ?></span> tin tức
@@ -193,8 +193,8 @@
 
 <style>
 .hover-bg-surface-low { transition: background-color 0.2s; }
-.hover-bg-surface-low:hover { background-color: rgba(242,245,227,0.8) !important; }
-.hover-bg-surface:hover { background-color: rgba(231,234,216,0.5); }
+.hover-bg-surface-low:hover { background-color: var(--surface-container) !important; }
+.hover-bg-surface:hover { background-color: var(--surface-container-high); }
 </style>
 
 <script>

@@ -1,4 +1,4 @@
-﻿<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
     <div>
         <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Thêm Lớp học</h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;">Khởi tạo lớp học mới và thiết lập lộ trình giảng dạy.</p>
@@ -84,7 +84,7 @@
 
                 <div class="mb-2">
                     <label class="form-label fw-bold text-on-surface-variant mb-2">Lịch học</label>
-                    <div class="schedule-picker-v2 p-4 rounded-4" style="background: var(--surface-container-lowest); border: 1px solid rgba(195,201,176,.3);">
+                    <div class="schedule-picker-v2 p-4 rounded-4" style="background: var(--surface-container-lowest); border: 1px solid var(--outline-variant);">
                         
                         <div class="mb-4">
                             <label class="form-label fw-bold mb-3" style="font-size: .85rem; color: var(--outline);">CHỌN NGÀY HỌC TRONG TUẦN</label>
@@ -123,7 +123,7 @@
 }
 .day-config-card {
     background: var(--surface-container-low);
-    border: 1px solid rgba(195,201,176,.4);
+    border: 1px solid var(--outline-variant);
     border-radius: 6px;
     padding: 16px;
     border-left: 4px solid var(--primary);
@@ -297,9 +297,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="d-flex flex-column gap-3 mb-4">
                     <?php
                     $statuses = [
-                        'active' => ['label' => 'Đang hoạt động', 'icon' => 'play_circle', 'color' => '#16a34a', 'bg' => '#dcfce7'],
-                        'inactive' => ['label' => 'Tạm dừng', 'icon' => 'pause_circle', 'color' => '#d97706', 'bg' => '#fef3c7'],
-                        'completed'=> ['label' => 'Đã kết thúc', 'icon' => 'check_circle', 'color' => '#4f46e5', 'bg' => '#e0e7ff']
+                        'active' => ['label' => 'Đang hoạt động', 'icon' => 'play_circle', 'color' => 'var(--secondary)', 'bg' => 'var(--secondary-container)'],
+                        'inactive' => ['label' => 'Tạm dừng', 'icon' => 'pause_circle', 'color' => 'var(--error)', 'bg' => 'rgba(186,26,26,0.1)'],
+                        'completed'=> ['label' => 'Đã kết thúc', 'icon' => 'check_circle', 'color' => 'var(--tertiary)', 'bg' => 'var(--tertiary-container)']
                     ];
                     $oldStatus = old('status', 'active');
                     foreach ($statuses as $val => $meta):
@@ -328,12 +328,12 @@ document.addEventListener('DOMContentLoaded', function() {
             </div>
 
             <!-- Ghi chú -->
-            <div class="card-custom p-4 border-0" style="background: rgba(217, 119, 6, 0.1);">
+            <div class="card-custom p-4 border-0" style="background: var(--surface-container-high);">
                 <div class="d-flex gap-3 align-items-start">
-                    <span class="material-symbols-outlined fs-4" style="color: #d97706;">lightbulb</span>
+                    <span class="material-symbols-outlined fs-4 text-secondary">lightbulb</span>
                     <div>
-                        <h6 class="fw-bold mb-1" style="color: #b45309;">Lưu ý</h6>
-                        <p class="mb-0 fw-medium" style="font-size: 0.85rem; color: #92400e;">
+                        <h6 class="fw-bold mb-1 text-on-surface">Lưu ý</h6>
+                        <p class="mb-0 fw-medium text-on-surface-variant" style="font-size: 0.85rem;">
                             Sau khi tạo lớp học thành công, bạn có thể chuyển đến <strong>Ghi danh</strong> để phân bổ học viên vào lớp này.
                         </p>
                     </div>

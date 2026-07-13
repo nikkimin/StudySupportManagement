@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * views/admin/courses/create.php
  * Dùng chung cho cả tạo mới và chỉnh sửa.
@@ -132,7 +132,7 @@ $formAction = $isEdit
                     Trạng thái
                 </h5>
                 <?php
-                $statuses = ['draft' => ['Nháp', '#9E9E9E'], 'active' => ['Đang mở', '#2E7D32'], 'inactive' => ['Tạm đóng', '#E65100']];
+                $statuses = ['draft' => ['Nháp', 'var(--outline)'], 'active' => ['Đang mở', 'var(--secondary)'], 'inactive' => ['Tạm đóng', 'var(--error)']];
                 $curStatus = $old['status'] ?? 'draft';
                 ?>
                 <div class="d-flex flex-column gap-2">

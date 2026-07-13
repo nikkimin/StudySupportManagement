@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * views/admin/users/create.php
  * Form tạo tài khoản người dùng mới
@@ -136,9 +136,9 @@ $errors = $errors ?? [];
 
             <?php
             $roles = [
-                'student' => ['Học viên',    'school',    '#1565C0', '#E3F2FD'],
-                'teacher' => ['Giáo viên',   'menu_book', '#2E7D32', '#E8F5E9'],
-                'admin'   => ['Quản trị viên','admin_panel_settings','#6A1B9A','#F3E5F5'],
+                'student' => ['Học viên',    'school',    'var(--on-primary-container)', 'var(--primary-container)'],
+                'teacher' => ['Giáo viên',   'menu_book', 'var(--on-secondary-container)', 'var(--secondary-container)'],
+                'admin'   => ['Quản trị viên','admin_panel_settings','var(--on-tertiary-container)','var(--tertiary-container)'],
             ];
             $curRole = $old['role'] ?? 'student';
             ?>
@@ -170,20 +170,20 @@ $errors = $errors ?? [];
             <?php $curStatus = $old['status'] ?? 'active'; ?>
             <div class="d-flex flex-column gap-2">
                 <label class="d-flex align-items-center gap-3 p-3 rounded-3"
-                       style="border:1.5px solid <?= $curStatus === 'active' ? '#2E7D32' : 'var(--outline-variant)' ?>;background:<?= $curStatus === 'active' ? '#E8F5E9' : 'transparent' ?>;cursor:pointer;">
+                       style="border:1.5px solid <?= $curStatus === 'active' ? 'var(--secondary)' : 'var(--outline-variant)' ?>;background:<?= $curStatus === 'active' ? 'var(--secondary-container)' : 'transparent' ?>;cursor:pointer;">
                     <input type="radio" name="status" value="active"
                            <?= $curStatus === 'active' ? 'checked' : '' ?>
-                           class="form-check-input mt-0" style="accent-color:#2E7D32;">
-                    <div class="rounded-circle" style="width:8px;height:8px;background:#2E7D32;flex-shrink:0;"></div>
-                    <span class="fw-bold" style="color:#2E7D32;font-size:0.9rem;">Hoạt động</span>
+                           class="form-check-input mt-0" style="accent-color:var(--secondary);">
+                    <div class="rounded-circle" style="width:8px;height:8px;background:var(--secondary);flex-shrink:0;"></div>
+                    <span class="fw-bold" style="color:var(--on-secondary-container);font-size:0.9rem;">Hoạt động</span>
                 </label>
                 <label class="d-flex align-items-center gap-3 p-3 rounded-3"
-                       style="border:1.5px solid <?= $curStatus === 'inactive' ? '#E65100' : 'var(--outline-variant)' ?>;background:<?= $curStatus === 'inactive' ? '#FFF3E0' : 'transparent' ?>;cursor:pointer;">
+                       style="border:1.5px solid <?= $curStatus === 'inactive' ? 'var(--error)' : 'var(--outline-variant)' ?>;background:<?= $curStatus === 'inactive' ? 'rgba(186,26,26,0.1)' : 'transparent' ?>;cursor:pointer;">
                     <input type="radio" name="status" value="inactive"
                            <?= $curStatus === 'inactive' ? 'checked' : '' ?>
-                           class="form-check-input mt-0" style="accent-color:#E65100;">
-                    <div class="rounded-circle" style="width:8px;height:8px;background:#E65100;flex-shrink:0;"></div>
-                    <span class="fw-bold" style="color:#E65100;font-size:0.9rem;">Vô hiệu hóa</span>
+                           class="form-check-input mt-0" style="accent-color:var(--error);">
+                    <div class="rounded-circle" style="width:8px;height:8px;background:var(--error);flex-shrink:0;"></div>
+                    <span class="fw-bold" style="color:var(--error);font-size:0.9rem;">Vô hiệu hóa</span>
                 </label>
             </div>
         </div>
