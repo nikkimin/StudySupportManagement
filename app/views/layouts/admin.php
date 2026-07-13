@@ -1020,9 +1020,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <?= $content ?>
         </main>
         
-        <footer class="py-4 text-center border-top" style="border-color: rgba(26, 52, 100, 0.1) !important; background: var(--surface-container-lowest);">
-            <p class="text-outline mb-0" style="font-size: 0.85rem;">Website for <b>Ielts mentor</b> - V1.1.1.1</p>
-        </footer>
+
     </div>
     
     <!-- Bootstrap JS -->
@@ -1067,13 +1065,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         const icon = document.getElementById('themeToggleIcon');
         const html = document.documentElement;
 
-        const saved = localStorage.getItem('ielts_theme') || 'light';
+        const saved = localStorage.getItem('site-theme') || 'light';
         applyTheme(saved);
 
         btn.addEventListener('click', () => {
             const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
             applyTheme(next);
-            localStorage.setItem('ielts_theme', next);
+            localStorage.setItem('site-theme', next);
         });
 
         function applyTheme(theme) {

@@ -268,10 +268,13 @@ CREATE TABLE `documents` (
   `category` enum('tai-lieu','video','game','listening-video') NOT NULL DEFAULT 'tai-lieu',
   `file_path` varchar(255) DEFAULT NULL,
   `status` enum('published','draft') DEFAULT 'published',
+  `created_by` int(10) unsigned DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
-  UNIQUE KEY `slug` (`slug`)
+  UNIQUE KEY `slug` (`slug`),
+  KEY `fk_doc_user` (`created_by`),
+  CONSTRAINT `fk_doc_user` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

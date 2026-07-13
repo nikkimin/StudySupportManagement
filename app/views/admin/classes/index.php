@@ -397,68 +397,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 </div>
 
 
-<!-- Bento Bottom -->
-<div class="row g-4">
-    <div class="col-12 col-md-8">
-        <div class="rounded-4 overflow-hidden position-relative p-5"
-             style="background: linear-gradient(135deg, #0d1c38 0%, #1A3464 55%, #1e3a6e 100%); min-height:210px;">
-            <div class="position-absolute rounded-circle"
-                 style="width:280px;height:280px;background:rgba(245,200,0,0.08);filter:blur(50px);top:-80px;right:-40px;"></div>
-            <div class="position-absolute rounded-circle"
-                 style="width:200px;height:200px;background:rgba(255,255,255,0.04);filter:blur(40px);bottom:-60px;left:-30px;"></div>
-            <div class="position-relative" style="z-index:1;">
-                <span class="badge rounded-pill fw-bold mb-3 d-inline-block"
-                      style="background:rgba(255,255,255,0.2);color:white;font-size:0.65rem;padding:5px 12px;letter-spacing:0.1em;">
-                    THỐNG KÊ ĐÀO TẠO
-                </span>
-                <h3 class="fw-black text-white mb-2" style="font-size:1.5rem;max-width:440px;line-height:1.3;">
-                    Tổng cộng <span style="color:#F5C800;"><?= $stats['total']??0 ?> lớp học</span>
-                    đang được vận hành tại trung tâm.
-                </h3>
-                <p class="fw-medium mb-4" style="color:rgba(255,255,255,0.75);font-size:0.875rem;">
-                    <?= $stats['active']??0 ?> đang mở &nbsp;·&nbsp;
-                    <?= $stats['inactive']??0 ?> tạm dừng &nbsp;·&nbsp;
-                    <?= $stats['completed']??0 ?> đã kết thúc
-                </p>
-                <a href="<?= url('admin/reports') ?>"
-                   class="btn rounded-pill fw-bold px-4 py-2 d-inline-flex align-items-center gap-2"
-                   style="background: linear-gradient(135deg,#F5C800,#D4A800); color:#0d1c38; border:none; font-size:0.875rem; box-shadow: 0 4px 12px rgba(245,200,0,0.3);">
-                    Xem báo cáo chi tiết
-                    <span class="material-symbols-outlined" style="font-size:1rem;">arrow_forward</span>
-                </a>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-md-4">
-        <div class="card-custom h-100 border-0">
-            <div class="d-flex align-items-center gap-3 mb-4">
-                <div class="rounded-circle d-flex align-items-center justify-content-center"
-                     style="width:42px;height:42px;background: linear-gradient(135deg,#F5C800,#D4A800);color:#0d1c38;box-shadow:0 2px 8px rgba(245,200,0,0.3);">
-                    <span class="material-symbols-outlined">bolt</span>
-                </div>
-                <h4 class="fw-black mb-0" style="font-size:1rem;">Thao tác nhanh</h4>
-            </div>
-            <?php
-            $quickLinks = [
-                ['admin/classes/create',  'add_circle',  'Tạo lớp học mới',    'var(--primary-container)',   'var(--on-primary-container)'],
-                ['admin/enrollments',      'person_add',  'Ghi danh học viên',  'var(--secondary-container)', 'var(--on-secondary-container)'],
-                ['admin/courses',          'menu_book',   'Quản lý khóa học',   'var(--surface-container-high)','var(--on-surface)'],
-            ];
-            ?>
-            <div class="d-flex flex-column gap-2">
-            <?php foreach ($quickLinks as [$path,$icon,$label,$hoverBg,$hoverClr]): ?>
-                <a href="<?= url($path) ?>"
-                   class="btn rounded-pill fw-bold d-flex align-items-center gap-3 text-start px-4 py-3 border-0"
-                   style="background:var(--surface-container-low);color:var(--on-surface);font-size:0.875rem;transition:all .15s;"
-                   onmouseover="this.style.background='<?= $hoverBg ?>';this.style.color='<?= $hoverClr ?>'"
-                   onmouseout="this.style.background='var(--surface-container-low)';this.style.color='var(--on-surface)'">
-                    <span class="material-symbols-outlined"><?= $icon ?></span><?= $label ?>
-                </a>
-            <?php endforeach; ?>
-            </div>
-        </div>
-    </div>
-</div>
+
 
 <script>
 document.querySelectorAll('.form-del').forEach(f => {

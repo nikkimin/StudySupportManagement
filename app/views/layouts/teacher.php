@@ -530,13 +530,9 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </a>
 
         <div class="nav-category">Tài nguyên</div>
-        <a href="<?= url('teacher/documents') ?>" class="sidebar-nav-link <?= activeGroup('teacher/documents') ? 'active' : '' ?>" data-label="Quản lý Tài liệu">
+        <a href="<?= url('teacher/documents') ?>" class="sidebar-nav-link <?= activeGroup('teacher/documents') ? 'active' : '' ?>" data-label="Quản lý kho tài liệu">
             <span class="material-symbols-outlined">folder_managed</span>
-            <span class="nav-label">Quản lý Tài liệu</span>
-        </a>
-        <a href="<?= url('tai-lieu') ?>" class="sidebar-nav-link <?= activeGroup('tai-lieu') ? 'active' : '' ?>" data-label="Kho Tài liệu">
-            <span class="material-symbols-outlined">folder</span>
-            <span class="nav-label">Kho Tài liệu</span>
+            <span class="nav-label">Quản lý kho tài liệu</span>
         </a>
         <a href="<?= url('tin-tuc') ?>" class="sidebar-nav-link <?= activeGroup('tin-tuc') ? 'active' : '' ?>" data-label="Tin tức">
             <span class="material-symbols-outlined">article</span>
@@ -639,9 +635,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <?= $content ?>
     </main>
 
-    <footer class="py-4 text-center border-top" style="border-color:rgba(195,201,176,0.3)!important;background:var(--surface-container-lowest);">
-        <p class="text-outline mb-0" style="font-size:0.85rem;">© <?= date('Y') ?> <?= APP_NAME ?></p>
-    </footer>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -677,13 +671,13 @@ window.addEventListener('resize', () => { if (window.innerWidth >= 992) closeMob
     const icon = document.getElementById('themeToggleIcon');
     const html = document.documentElement;
 
-    const saved = localStorage.getItem('ielts_theme') || 'light';
+    const saved = localStorage.getItem('site-theme') || 'light';
     applyTheme(saved);
 
     btn.addEventListener('click', () => {
         const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         applyTheme(next);
-        localStorage.setItem('ielts_theme', next);
+        localStorage.setItem('site-theme', next);
     });
 
     function applyTheme(theme) {

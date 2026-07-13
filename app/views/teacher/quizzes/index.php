@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Teacher - Danh sách bài kiểm tra trắc nghiệm
  * UI redesigned to match lessons/index.php design pattern
@@ -513,15 +513,15 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
                 <!-- Stats row -->
                 <div class="quiz-card-stats">
                     <div class="stat-item">
-                        <div class="stat-val" style="color:#1a237e;"><?= (int)$quiz['question_count'] ?></div>
+                        <div class="stat-val" style="color:#1a237e;"><?= (int)($quiz['question_count'] ?? 0) ?></div>
                         <div class="stat-lbl">Câu hỏi</div>
                     </div>
                     <div class="stat-item">
-                        <div class="stat-val"><?= (int)$quiz['duration_minutes'] ?>'</div>
+                        <div class="stat-val"><?= (int)($quiz['duration_minutes'] ?? 0) ?>'</div>
                         <div class="stat-lbl">Phút</div>
                     </div>
                     <div class="stat-item">
-                        <div class="stat-val"><?= $quiz['pass_score'] ?></div>
+                        <div class="stat-val"><?= $quiz['pass_score'] ?? 0 ?></div>
                         <div class="stat-lbl">Điểm đạt</div>
                     </div>
                 </div>

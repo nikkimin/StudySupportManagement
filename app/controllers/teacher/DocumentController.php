@@ -20,14 +20,14 @@ class DocumentController extends Controller
         $page     = max(1, (int) ($_GET['page'] ?? 1));
 
         $currentUser = $this->session->currentUser();
-        $documents = $this->documentModel->getFilteredDocumentsForManagement($keyword, $status, $category, $date, $currentUser['id']);
+        $documents = $this->documentModel->getFilteredDocumentsForManagement($keyword, $status, $category, $date);
         $total = count($documents);
 
         $perPage = self::PER_PAGE;
         $documents = array_slice($documents, ($page - 1) * $perPage, $perPage);
 
         $this->view('teacher/documents/index', [
-            'title'       => 'Quản lý Tài liệu',
+            'title'       => 'Quản lý kho tài liệu',
             'currentUser' => $currentUser,
             'documents'   => $documents,
             'keyword'     => $keyword,
@@ -86,7 +86,7 @@ class DocumentController extends Controller
             'thumbnail'  => $data['thumbnail'],
             'category'   => $data['category'],
             'file_path'  => $data['file_path'],
-            'status'     => 'pending',
+            'status'     => in_array($data['status'], ['draft', 'pending']) ? $data['status'] : 'pending',
             'created_by' => $currentUser['id'],
             'created_at' => date('Y-m-d H:i:s'),
         ]);
@@ -150,7 +150,7 @@ class DocumentController extends Controller
             'content'    => $data['content'],
             'category'   => $data['category'],
             'file_path'  => $data['file_path'],
-            'status'     => 'pending',
+            'status'     => in_array($data['status'], ['draft', 'pending']) ? $data['status'] : 'pending',
             'updated_at' => date('Y-m-d H:i:s'),
         ];
 
