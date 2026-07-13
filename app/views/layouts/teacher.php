@@ -671,13 +671,13 @@ window.addEventListener('resize', () => { if (window.innerWidth >= 992) closeMob
     const icon = document.getElementById('themeToggleIcon');
     const html = document.documentElement;
 
-    const saved = localStorage.getItem('ielts_theme') || 'light';
+    const saved = localStorage.getItem('site-theme') || 'light';
     applyTheme(saved);
 
     btn.addEventListener('click', () => {
         const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         applyTheme(next);
-        localStorage.setItem('ielts_theme', next);
+        localStorage.setItem('site-theme', next);
     });
 
     function applyTheme(theme) {
