@@ -146,18 +146,4 @@
     </div>
 </div>
 
-
-<div class="position-relative p-4 p-md-5 mt-5 rounded-4 overflow-hidden shadow-lg" style="background: linear-gradient(135deg, #0d1c38 0%, #1A3464 50%, #1e3a6e 100%);">
-    <div class="position-relative z-1 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
-        <div>
-            <h4 class="fw-bolder text-white mb-2" style="font-size: 1.5rem; letter-spacing: -0.5px;">Cần quản lý website?</h4>
-            <p class="text-white opacity-75 fw-medium mb-0">Truy cập bộ tài liệu Hướng dẫn quản lý website.</p>
-        </div>
-        <button class="btn rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2" style="background: linear-gradient(135deg, #F5C800, #D4A800); color: #0d1c38; border: none; box-shadow: 0 4px 15px rgba(245,200,0,0.4); white-space: nowrap;">
-            <span class="material-symbols-outlined fs-5">description</span> Xem tài liệu
-        </button>
-    </div>
-    
-    <div class="position-absolute rounded-circle" style="width: 300px; height: 300px; background: rgba(245,200,0,0.08); filter: blur(50px); top: -100px; right: -50px;"></div>
-    <div class="position-absolute rounded-circle" style="width: 300px; height: 300px; background: rgba(255,255,255,0.04); filter: blur(40px); bottom: -100px; left: -50px;"></div>
-</div>
+
