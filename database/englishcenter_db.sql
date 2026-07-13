@@ -1,6 +1,29 @@
-﻿SET FOREIGN_KEY_CHECKS=0;
-
+﻿-- Drop tables in reverse topological order
+DROP TABLE IF EXISTS `quiz_attempt_answers`;
+DROP TABLE IF EXISTS `writing_submissions`;
+DROP TABLE IF EXISTS `quiz_options`;
+DROP TABLE IF EXISTS `quiz_classes`;
+DROP TABLE IF EXISTS `quiz_questions`;
+DROP TABLE IF EXISTS `quiz_attempts`;
+DROP TABLE IF EXISTS `submissions`;
+DROP TABLE IF EXISTS `materials`;
+DROP TABLE IF EXISTS `attendances`;
+DROP TABLE IF EXISTS `quizzes`;
+DROP TABLE IF EXISTS `lessons`;
+DROP TABLE IF EXISTS `grades`;
+DROP TABLE IF EXISTS `enrollments`;
+DROP TABLE IF EXISTS `class_sessions`;
+DROP TABLE IF EXISTS `attendance`;
+DROP TABLE IF EXISTS `assignments`;
+DROP TABLE IF EXISTS `classes`;
+DROP TABLE IF EXISTS `notifications`;
+DROP TABLE IF EXISTS `documents`;
+DROP TABLE IF EXISTS `courses`;
+DROP TABLE IF EXISTS `news`;
 DROP TABLE IF EXISTS `users`;
+
+-- Create tables and insert data in forward topological order
+
 CREATE TABLE `users` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `full_name` varchar(100) NOT NULL,
@@ -23,7 +46,6 @@ CREATE TABLE `users` (
 
 INSERT INTO `users` VALUES (1,'Quản Trị Viên','admin@educentre.vn','$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S','0900000001',NULL,'admin','active',NULL,NULL,NULL,'2026-05-14 21:00:00',NULL),(2,'Giảng Viên','teacher@educentre.vn','$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S','0900000002',NULL,'teacher','active',NULL,NULL,NULL,'2026-05-14 21:00:00',NULL),(3,'Học Viên','student@educentre.vn','$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S','0900000003',NULL,'student','active',NULL,NULL,NULL,'2026-05-14 21:00:00',NULL);
 
-DROP TABLE IF EXISTS `news`;
 CREATE TABLE `news` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `title` varchar(255) NOT NULL,
@@ -41,7 +63,6 @@ CREATE TABLE `news` (
 
 INSERT INTO `news` VALUES (1,'Khai giảng khóa mới','khai-giang-khoa-moi','Thông báo khai giảng','Nội dung chi tiết','uploads/news/news1.jpg','Tin tức','published','2026-05-15 10:00:00',NULL),(2,'Sự kiện hội thảo IELTS','su-kien-hoi-thao','Sự kiện chia sẻ kinh nghiệm IELTS','Nội dung chi tiết','uploads/news/news2.jpg','Sự kiện','published','2026-05-16 10:00:00',NULL),(3,'Cách học từ vựng hiệu quả','cach-hoc-tu-vung','Mẹo học từ vựng','Nội dung chi tiết','uploads/news/news3.jpg','Tin tức','published','2026-05-17 10:00:00',NULL);
 
-DROP TABLE IF EXISTS `courses`;
 CREATE TABLE `courses` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(200) NOT NULL,
@@ -64,7 +85,6 @@ CREATE TABLE `courses` (
 
 INSERT INTO `courses` VALUES (1,'Tiếng Anh Giao Tiếp','Khóa học giao tiếp cơ bản',NULL,2,'beginner',2500000.00,30,'2026-04-10','2026-07-10','active','2026-05-14 21:00:00',NULL),(2,'Luyện Thi IELTS','Khóa luyện thi IELTS chuyên sâu',NULL,2,'advanced',5000000.00,60,'2026-04-15','2026-10-15','active','2026-05-14 21:00:00',NULL),(3,'Tiếng Anh Thương Mại','Khóa học dành cho người đi làm',NULL,2,'intermediate',3500000.00,40,'2026-05-01','2026-08-31','active','2026-05-14 21:00:00',NULL);
 
-DROP TABLE IF EXISTS `documents`;
 CREATE TABLE `documents` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `title` varchar(255) NOT NULL,
@@ -86,7 +106,6 @@ CREATE TABLE `documents` (
 
 INSERT INTO `documents` VALUES (1,'Tài liệu IELTS','tai-lieu-ielts','Tài liệu IELTS cơ bản','Nội dung chi tiết','uploads/images/doc1.jpg','tai-lieu',NULL,'published',1,'2026-05-15 10:00:00',NULL),(2,'Video Luyện Nghe','video-luyen-nghe','Video luyện nghe tiếng Anh','Nội dung chi tiết','uploads/images/doc2.jpg','video',NULL,'published',1,'2026-05-15 10:00:00',NULL),(3,'Trò Chơi Tiếng Anh','tro-choi-tieng-anh','Game học từ vựng','Nội dung chi tiết','uploads/images/doc3.jpg','game',NULL,'published',1,'2026-05-15 10:00:00',NULL);
 
-DROP TABLE IF EXISTS `notifications`;
 CREATE TABLE `notifications` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `user_id` int(10) unsigned NOT NULL COMMENT 'Người nhận thông báo',
@@ -104,7 +123,6 @@ CREATE TABLE `notifications` (
 
 INSERT INTO `notifications` VALUES (1,3,'new_lesson','Bài học mới','Bạn có bài học mới',NULL,0,'2026-05-20 20:00:00'),(2,3,'new_assignment','Bài tập mới','Bạn có bài tập mới',NULL,0,'2026-05-21 20:00:00'),(3,3,'new_quiz','Quiz mới','Bạn có quiz mới',NULL,0,'2026-05-22 20:00:00');
 
-DROP TABLE IF EXISTS `classes`;
 CREATE TABLE `classes` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(100) NOT NULL,
@@ -124,7 +142,6 @@ CREATE TABLE `classes` (
 
 INSERT INTO `classes` VALUES (1,'Lớp Giao Tiếp A1',1,2,'Phòng 101','Thứ 2,4,6 18:00 - 19:30',30,'active','2026-05-15 15:00:00'),(2,'Lớp IELTS 6.5',2,2,'Phòng 102','Thứ 3,5,7 18:00 - 19:30',30,'active','2026-05-15 15:00:00'),(3,'Lớp Business English',3,2,'Phòng 103','Thứ 7, CN 09:00 - 11:00',30,'active','2026-05-15 15:00:00');
 
-DROP TABLE IF EXISTS `assignments`;
 CREATE TABLE `assignments` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `class_id` int(10) unsigned NOT NULL,
@@ -144,7 +161,6 @@ CREATE TABLE `assignments` (
 
 INSERT INTO `assignments` VALUES (1,1,2,'Bài tập 1','Làm bài tập 1',NULL,'2026-05-21 23:59:59',10.00,'2026-05-20 20:00:00'),(2,1,2,'Bài tập 2','Làm bài tập 2',NULL,'2026-05-23 23:59:59',10.00,'2026-05-22 20:00:00'),(3,1,2,'Bài tập 3','Làm bài tập 3',NULL,'2026-05-25 23:59:59',10.00,'2026-05-24 20:00:00');
 
-DROP TABLE IF EXISTS `attendance`;
 CREATE TABLE `attendance` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `class_id` int(10) unsigned NOT NULL,
@@ -161,7 +177,6 @@ CREATE TABLE `attendance` (
 
 INSERT INTO `attendance` VALUES (1,1,3,'2026-05-20','present',NULL),(2,1,3,'2026-05-22','present',NULL),(3,1,3,'2026-05-24','present',NULL);
 
-DROP TABLE IF EXISTS `class_sessions`;
 CREATE TABLE `class_sessions` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `class_id` int(10) unsigned NOT NULL,
@@ -179,7 +194,6 @@ CREATE TABLE `class_sessions` (
 
 INSERT INTO `class_sessions` VALUES (1,1,'2026-05-20','18:00:00','19:30:00','Session 1','Phòng 101','completed',NULL),(2,1,'2026-05-22','18:00:00','19:30:00','Session 2','Phòng 101','upcoming',NULL),(3,1,'2026-05-24','18:00:00','19:30:00','Session 3','Phòng 101','upcoming',NULL);
 
-DROP TABLE IF EXISTS `enrollments`;
 CREATE TABLE `enrollments` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `student_id` int(10) unsigned NOT NULL,
@@ -198,7 +212,6 @@ CREATE TABLE `enrollments` (
 
 INSERT INTO `enrollments` VALUES (1,3,1,1,'2026-05-15 10:00:00','active'),(2,3,2,2,'2026-05-15 10:00:00','active'),(3,3,3,3,'2026-05-15 10:00:00','active');
 
-DROP TABLE IF EXISTS `grades`;
 CREATE TABLE `grades` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `student_id` int(10) unsigned NOT NULL,
@@ -217,7 +230,6 @@ CREATE TABLE `grades` (
 
 INSERT INTO `grades` VALUES (1,3,1,8.00,9.00,8.50,'B','2026-05-30 10:00:00'),(2,3,2,9.00,9.50,9.25,'A','2026-05-30 10:00:00'),(3,3,3,7.00,8.00,7.50,'C','2026-05-30 10:00:00');
 
-DROP TABLE IF EXISTS `lessons`;
 CREATE TABLE `lessons` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `course_id` int(10) unsigned NOT NULL,
@@ -240,7 +252,6 @@ CREATE TABLE `lessons` (
 
 INSERT INTO `lessons` VALUES (1,1,1,'Bài học 1: Chào hỏi','Nội dung bài 1','https://youtube.com/example1',1,'2026-05-20','taught',1,'2026-05-15 10:00:00',NULL),(2,1,1,'Bài học 2: Sở thích','Nội dung bài 2','https://youtube.com/example2',2,'2026-05-22','upcoming',1,'2026-05-15 10:00:00',NULL),(3,1,1,'Bài học 3: Gia đình','Nội dung bài 3','https://youtube.com/example3',3,'2026-05-24','upcoming',1,'2026-05-15 10:00:00',NULL);
 
-DROP TABLE IF EXISTS `quizzes`;
 CREATE TABLE `quizzes` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `class_id` int(10) unsigned NOT NULL,
@@ -260,7 +271,6 @@ CREATE TABLE `quizzes` (
 
 INSERT INTO `quizzes` VALUES (1,1,'Quiz 1','Quiz kiểm tra 1',5.0,30,1,1,'2026-05-21 23:59:59','2026-05-20 20:00:00',NULL),(2,1,'Quiz 2','Quiz kiểm tra 2',5.0,30,1,1,'2026-05-23 23:59:59','2026-05-22 20:00:00',NULL),(3,1,'Quiz 3','Quiz kiểm tra 3',5.0,30,1,1,'2026-05-25 23:59:59','2026-05-24 20:00:00',NULL);
 
-DROP TABLE IF EXISTS `attendances`;
 CREATE TABLE `attendances` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `class_id` int(10) unsigned NOT NULL,
@@ -280,7 +290,6 @@ CREATE TABLE `attendances` (
 
 INSERT INTO `attendances` VALUES (1,1,1,3,'present',NULL,'2026-05-20 19:30:00'),(2,1,2,3,'present',NULL,'2026-05-22 19:30:00'),(3,1,3,3,'present',NULL,'2026-05-24 19:30:00');
 
-DROP TABLE IF EXISTS `materials`;
 CREATE TABLE `materials` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `lesson_id` int(10) unsigned NOT NULL,
@@ -296,7 +305,6 @@ CREATE TABLE `materials` (
 
 INSERT INTO `materials` VALUES (1,1,'Tài liệu PDF 1','uploads/materials/1.pdf','application/pdf',102400,'2026-05-15 10:00:00'),(2,2,'Tài liệu PDF 2','uploads/materials/2.pdf','application/pdf',102400,'2026-05-15 10:00:00'),(3,3,'Tài liệu PDF 3','uploads/materials/3.pdf','application/pdf',102400,'2026-05-15 10:00:00');
 
-DROP TABLE IF EXISTS `submissions`;
 CREATE TABLE `submissions` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `assignment_id` int(10) unsigned NOT NULL,
@@ -316,7 +324,6 @@ CREATE TABLE `submissions` (
 
 INSERT INTO `submissions` VALUES (1,1,3,'uploads/submissions/1.pdf','Nộp bài tập 1',9.00,'Tốt','2026-05-21 10:00:00','2026-05-21 15:00:00'),(2,2,3,'uploads/submissions/2.pdf','Nộp bài tập 2',8.50,'Khá','2026-05-23 10:00:00','2026-05-23 15:00:00'),(3,3,3,'uploads/submissions/3.pdf','Nộp bài tập 3',9.50,'Rất tốt','2026-05-25 10:00:00','2026-05-25 15:00:00');
 
-DROP TABLE IF EXISTS `quiz_attempts`;
 CREATE TABLE `quiz_attempts` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `quiz_id` int(10) unsigned NOT NULL,
@@ -335,7 +342,6 @@ CREATE TABLE `quiz_attempts` (
 
 INSERT INTO `quiz_attempts` VALUES (1,1,3,3,1,3.3,'2026-05-21 10:00:00','2026-05-21 10:15:00'),(2,2,3,3,2,6.7,'2026-05-23 10:00:00','2026-05-23 10:15:00'),(3,3,3,3,3,10.0,'2026-05-25 10:00:00','2026-05-25 10:15:00');
 
-DROP TABLE IF EXISTS `quiz_questions`;
 CREATE TABLE `quiz_questions` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `quiz_id` int(10) unsigned NOT NULL,
@@ -351,7 +357,6 @@ CREATE TABLE `quiz_questions` (
 
 INSERT INTO `quiz_questions` VALUES (1,1,'Câu hỏi 1','mcq',NULL,0,1),(2,1,'Câu hỏi 2','mcq',NULL,0,2),(3,1,'Câu hỏi 3','mcq',NULL,0,3);
 
-DROP TABLE IF EXISTS `quiz_classes`;
 CREATE TABLE `quiz_classes` (
   `quiz_id` int(10) unsigned NOT NULL,
   `class_id` int(10) unsigned NOT NULL,
@@ -363,7 +368,6 @@ CREATE TABLE `quiz_classes` (
 
 INSERT INTO `quiz_classes` VALUES (1,1),(2,1),(3,1);
 
-DROP TABLE IF EXISTS `quiz_options`;
 CREATE TABLE `quiz_options` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `question_id` int(10) unsigned NOT NULL,
@@ -377,7 +381,6 @@ CREATE TABLE `quiz_options` (
 
 INSERT INTO `quiz_options` VALUES (1,1,'Đáp án A',1,1),(2,1,'Đáp án B',0,2),(3,1,'Đáp án C',0,3);
 
-DROP TABLE IF EXISTS `writing_submissions`;
 CREATE TABLE `writing_submissions` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `attempt_id` int(10) unsigned NOT NULL,
@@ -397,7 +400,6 @@ CREATE TABLE `writing_submissions` (
 
 INSERT INTO `writing_submissions` VALUES (1,1,1,'Trả lời viết 1',10,10.00,'Tốt','2026-05-21 15:00:00','2026-05-21 10:00:00'),(2,2,1,'Trả lời viết 2',10,8.00,'Khá','2026-05-23 15:00:00','2026-05-23 10:00:00'),(3,3,1,'Trả lời viết 3',10,9.00,'Rất tốt','2026-05-25 15:00:00','2026-05-25 10:00:00');
 
-DROP TABLE IF EXISTS `quiz_attempt_answers`;
 CREATE TABLE `quiz_attempt_answers` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `attempt_id` int(10) unsigned NOT NULL,
@@ -413,5 +415,3 @@ CREATE TABLE `quiz_attempt_answers` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 INSERT INTO `quiz_attempt_answers` VALUES (1,1,1,1),(2,1,2,NULL),(3,1,3,NULL);
-
-SET FOREIGN_KEY_CHECKS=1;
