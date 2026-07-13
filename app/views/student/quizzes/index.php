@@ -489,7 +489,7 @@ foreach ($quizzes as $q) {
                         <div class="stat-lbl">Câu hỏi</div>
                     </div>
                     <div class="stat-item">
-                        <div class="stat-val"><?= (int)$quiz['duration_minutes'] ?>'</div>
+                        <div class="stat-val"><?= (int)($quiz['duration_minutes'] ?? 0) ?></div>
                         <div class="stat-lbl">Phút</div>
                     </div>
                     <div class="stat-item">

@@ -50,4 +50,30 @@ class EnrollmentModel extends Model
         );
     }
 
+    public function getFilteredEnrollments(string $keyword = '', string $status = ''): array
+    {
+        $sql = "SELECT e.*, c.name as course_name, cl.name as class_name, u.full_name as student_name, u.email as student_email
+                FROM enrollments e
+                JOIN users u ON e.student_id = u.id
+                JOIN courses c ON e.course_id = c.id
+                LEFT JOIN classes cl ON e.class_id = cl.id
+                WHERE 1=1";
+        $params = [];
+
+        if ($keyword !== '') {
+            $sql .= " AND (u.full_name LIKE ? OR u.email LIKE ? OR c.name LIKE ?)";
+            $params[] = "%{$keyword}%";
+            $params[] = "%{$keyword}%";
+            $params[] = "%{$keyword}%";
+        }
+
+        if ($status !== '') {
+            $sql .= " AND e.status = ?";
+            $params[] = $status;
+        }
+
+        $sql .= " ORDER BY e.enrolled_at DESC";
+        return $this->db->query($sql, $params);
+    }
+
 }

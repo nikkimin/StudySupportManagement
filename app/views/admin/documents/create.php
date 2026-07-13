@@ -50,6 +50,9 @@
                         <select class="form-control" id="category" name="category">
                             <option value="tai-lieu" <?php echo (strtolower(str_replace(' ', '-', $oldCategory)) === 'tai-lieu') ? 'selected' : ''; ?>>Tài Liệu</option>
                             <option value="video" <?php echo (strtolower(str_replace(' ', '-', $oldCategory)) === 'video') ? 'selected' : ''; ?>>Video</option>
+                            <option value="game" <?php echo (strtolower(str_replace(' ', '-', $oldCategory)) === 'game') ? 'selected' : ''; ?>>Game</option>
+                            <option value="listening-video" <?php echo (strtolower(str_replace(' ', '-', $oldCategory)) === 'listening-video') ? 'selected' : ''; ?>>Listening video</option>
+                            <option value="noi-bo" <?php echo (strtolower(str_replace(' ', '-', $oldCategory)) === 'noi-bo') ? 'selected' : ''; ?>>Nội bộ</option>
                         </select>
                     </div>
                     <div class="form-group col-md-6 mb-3">

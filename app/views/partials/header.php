@@ -5,12 +5,7 @@
                 <img src="<?= url('default_images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-height:55px;width:auto;">
             </a>
         </div>
-        
-        <nav class="d-none d-md-flex gap-3">
-            <a class="btn btn-header-nav text-decoration-none" href="<?= url('tai-lieu') ?>">Tài liệu</a>
-            <a class="btn btn-header-nav text-decoration-none" href="<?= url('tin-tuc') ?>">Tin tức</a>
-        </nav>
-        
+
         <div class="d-flex align-items-center gap-3">
             <!-- Nút chuyển đổi Dark/Light Mode -->
             <button id="themeToggleBtn"
@@ -21,9 +16,11 @@
                 <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
             </button>
 
+            <?php if (!(isset($isLoginPage) && $isLoginPage)): ?>
             <a href="<?= url() ?>" class="btn btn-header-login px-4 py-2">
                 Đăng nhập
             </a>
+            <?php endif; ?>
         </div>
     </header>
 

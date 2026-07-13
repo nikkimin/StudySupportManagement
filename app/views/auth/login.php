@@ -5,21 +5,6 @@
 ?>
 
 <div class="row w-100 mx-0 align-items-stretch justify-content-center h-100">
-    <!-- Cột trái (Billboard Trái) -->
-    <div class="col-lg-3 d-none d-lg-flex align-items-center justify-content-center px-4">
-        <?php if (!empty($leftBillboards)): ?>
-            <div id="leftBillboardCarousel" class="carousel slide shadow-lg rounded overflow-hidden w-100" data-bs-ride="carousel">
-                <div class="carousel-inner">
-                    <?php foreach ($leftBillboards as $index => $bb): ?>
-                        <div class="carousel-item <?= $index === 0 ? 'active' : '' ?>">
-                            <img src="<?= get_image($bb['image_path']) ?>" class="d-block w-100 rounded" alt="<?= e($bb['title']) ?>" style="height: 580px; object-fit: cover;">
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        <?php endif; ?>
-    </div>
-
     <!-- Cột giữa (Login Form) -->
     <div class="col-12 col-md-8 col-lg-5 col-xl-4 px-2 d-flex align-items-center">
         <div class="card main-card border-0 shadow-lg w-100" style="min-height: 480px; border-radius: 12px;">
@@ -131,20 +116,6 @@
         </div>
     </div>
 
-    <!-- Cột phải (Billboard Phải) -->
-    <div class="col-lg-3 d-none d-lg-flex align-items-center justify-content-center px-4">
-        <?php if (!empty($rightBillboards)): ?>
-            <div id="rightBillboardCarousel" class="carousel slide shadow-lg rounded overflow-hidden w-100" data-bs-ride="carousel">
-                <div class="carousel-inner">
-                    <?php foreach ($rightBillboards as $index => $bb): ?>
-                        <div class="carousel-item <?= $index === 0 ? 'active' : '' ?>">
-                            <img src="<?= get_image($bb['image_path']) ?>" class="d-block w-100 rounded" alt="<?= e($bb['title']) ?>" style="height: 580px; object-fit: cover;">
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        <?php endif; ?>
-    </div>
 </div>
 
 <script>

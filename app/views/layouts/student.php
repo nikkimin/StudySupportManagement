@@ -859,6 +859,14 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 <span class="material-symbols-outlined">assignment</span>
                 <span class="nav-label">Bài tập</span>
             </a>
+            <a href="<?= url('tai-lieu') ?>" class="s-nav-link <?= activeGroup('tai-lieu') ? 'active' : '' ?>" data-label="Tài liệu">
+                <span class="material-symbols-outlined">folder</span>
+                <span class="nav-label">Tài liệu</span>
+            </a>
+            <a href="<?= url('tin-tuc') ?>" class="s-nav-link <?= activeGroup('tin-tuc') ? 'active' : '' ?>" data-label="Tin tức">
+                <span class="material-symbols-outlined">article</span>
+                <span class="nav-label">Tin tức</span>
+            </a>
 
             <div class="s-nav-category">Kết quả</div>
             <a href="<?= url('student/grades') ?>" class="s-nav-link <?= activeGroup('student/grades') ? 'active' : '' ?>" data-label="Kết quả">

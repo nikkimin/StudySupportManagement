@@ -52,12 +52,16 @@
                         <select class="form-control" id="category" name="category">
                             <option value="tai-lieu" <?php echo $checkCat === 'tai-lieu' ? 'selected' : ''; ?>>Tài Liệu</option>
                             <option value="video" <?php echo $checkCat === 'video' ? 'selected' : ''; ?>>Video</option>
+                            <option value="game" <?php echo $checkCat === 'game' ? 'selected' : ''; ?>>Game</option>
+                            <option value="listening-video" <?php echo $checkCat === 'listening-video' ? 'selected' : ''; ?>>Listening video</option>
+                            <option value="noi-bo" <?php echo $checkCat === 'noi-bo' ? 'selected' : ''; ?>>Nội bộ</option>
                         </select>
                     </div>
                     <div class="form-group col-md-6 mb-3">
                         <label for="status" class="form-label">Trạng Thái</label>
                         <select class="form-control" id="status" name="status">
                             <option value="draft" <?php echo $oldStatus === 'draft' ? 'selected' : ''; ?>>Nháp</option>
+                            <option value="pending" <?php echo $oldStatus === 'pending' ? 'selected' : ''; ?>>Chờ duyệt</option>
                             <option value="published" <?php echo $oldStatus === 'published' ? 'selected' : ''; ?>>Chính thức</option>
                         </select>
                     </div>

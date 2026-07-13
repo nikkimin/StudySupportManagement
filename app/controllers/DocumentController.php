@@ -2,6 +2,11 @@
 
 class DocumentController extends Controller
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireLogin();
+    }
     public function index()
     {
         $documentModel = new DocumentModel();
@@ -9,7 +14,10 @@ class DocumentController extends Controller
         $keyword = $_GET['keyword'] ?? '';
         $category = $_GET['category'] ?? 'all';
 
-        $documentList = $documentModel->getFilteredDocuments($keyword, $category);
+        $role = $this->session->get('user_role');
+        $excludeNoiBo = !in_array($role, [ROLE_ADMIN, 'teacher']);
+
+        $documentList = $documentModel->getFilteredDocuments($keyword, $category, $excludeNoiBo);
 
         return $this->view('documents/index', [
             'documentList' => $documentList,
@@ -21,8 +29,11 @@ class DocumentController extends Controller
 
     public function detail($slug)
     {
+        $role = $this->session->get('user_role');
+        $excludeNoiBo = !in_array($role, [ROLE_ADMIN, 'teacher']);
+
         $documentModel = new DocumentModel();
-        $document = $documentModel->getBySlug($slug);
+        $document = $documentModel->getBySlug($slug, $excludeNoiBo);
 
         if (!$document) {
             $this->abort(404, 'Tài liệu không tồn tại');

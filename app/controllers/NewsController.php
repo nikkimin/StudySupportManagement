@@ -1,6 +1,11 @@
 <?php
 class NewsController extends Controller
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireLogin();
+    }
     public function index()
     {
         $newsModel = new NewsModel();
