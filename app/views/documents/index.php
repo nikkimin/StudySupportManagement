@@ -204,6 +204,11 @@
                     <a href="<?= url('tai-lieu?category=all') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'all') ? 'active' : '' ?>">Tất cả</a>
                     <a href="<?= url('tai-lieu?category=tai-lieu') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'tai-lieu') ? 'active' : '' ?>">Tài Liệu</a>
                     <a href="<?= url('tai-lieu?category=video') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'video') ? 'active' : '' ?>">Video</a>
+                    <a href="<?= url('tai-lieu?category=game') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'game') ? 'active' : '' ?>">Game</a>
+                    <a href="<?= url('tai-lieu?category=listening-video') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'listening-video') ? 'active' : '' ?>">Listening video</a>
+                    <?php if (Session::get('user_role') === 'teacher' || Session::get('user_role') === 'admin'): ?>
+                    <a href="<?= url('tai-lieu?category=noi-bo') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'noi-bo') ? 'active' : '' ?>">Nội bộ</a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -255,7 +260,10 @@
                                         <?php
                                             $categoryConfig = [
                                                 'tai-lieu' => ['class' => 'tai-lieu', 'label' => 'Tài Liệu'],
-                                                'video'    => ['class' => 'video',    'label' => 'Video']
+                                                'video'    => ['class' => 'video',    'label' => 'Video'],
+                                                'game'     => ['class' => 'success',  'label' => 'Game'],
+                                                'listening-video' => ['class' => 'info', 'label' => 'Listening video'],
+                                                'noi-bo'   => ['class' => 'secondary', 'label' => 'Nội bộ']
                                             ];
                                             $currentConfig = $categoryConfig[$doc['category']] ?? $categoryConfig['tai-lieu'];
                                         ?>

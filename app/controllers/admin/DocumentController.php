@@ -19,7 +19,7 @@ class DocumentController extends Controller
         $date     = $_GET['date'] ?? '';
         $page     = max(1, (int) ($_GET['page'] ?? 1));
 
-        $documents = $this->documentModel->getFilteredDocumentsForAdmin($keyword, $status, $category, $date);
+        $documents = $this->documentModel->getFilteredDocumentsForManagement($keyword, $status, $category, $date);
         $total = count($documents);
 
         $perPage = self::PER_PAGE;
@@ -76,6 +76,7 @@ class DocumentController extends Controller
 
         $slug = $this->generateSlug($data['title']);
         
+        $currentUser = $this->session->currentUser();
         $this->documentModel->create([
             'title'      => $data['title'],
             'slug'       => $slug,
@@ -85,6 +86,7 @@ class DocumentController extends Controller
             'category'   => $data['category'],
             'file_path'  => $data['file_path'],
             'status'     => $data['status'],
+            'created_by' => $currentUser['id'],
             'created_at' => date('Y-m-d H:i:s'),
         ]);
 
@@ -222,7 +224,7 @@ class DocumentController extends Controller
     {
         $errors = [];
         if (mb_strlen($data['title']) < 3) $errors['title'] = 'Tiêu đề phải từ 3 ký tự trở lên.';
-        if (!in_array($data['category'], ['tai-lieu', 'video', 'game', 'listening-video'])) {
+        if (!in_array($data['category'], ['tai-lieu', 'video', 'game', 'listening-video', 'noi-bo'])) {
             $errors['category'] = 'Danh mục lựa chọn không chính xác.';
         }
         return $errors;

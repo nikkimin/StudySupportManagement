@@ -39,6 +39,7 @@
                     <option value="video" <?= ($category ?? '') == 'video' ? 'selected' : '' ?>>Video</option>
                     <option value="game" <?= ($category ?? '') == 'game' ? 'selected' : '' ?>>Game</option>
                     <option value="listening-video" <?= ($category ?? '') == 'listening-video' ? 'selected' : '' ?>>Listening video</option>
+                    <option value="noi-bo" <?= ($category ?? '') == 'noi-bo' ? 'selected' : '' ?>>Nội bộ</option>
                 </select>
             </div>
 
@@ -46,6 +47,7 @@
                 <select name="status" class="form-select form-control-custom rounded-pill shadow-sm" onchange="this.form.submit()">
                     <option value="">Tất cả trạng thái</option>
                     <option value="published" <?= ($status ?? '') == 'published' ? 'selected' : '' ?>>Chính thức</option>
+                    <option value="pending" <?= ($status ?? '') == 'pending' ? 'selected' : '' ?>>Chờ duyệt</option>
                     <option value="draft" <?= ($status ?? '') == 'draft' ? 'selected' : '' ?>>Nháp</option>
                 </select>
             </div>
@@ -71,6 +73,7 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Tiêu Đề</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Danh Mục</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Người Tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Trạng Thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Ngày Tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Thao tác</th>
@@ -83,7 +86,8 @@
                         'tai-lieu' => 'Tài Liệu',
                         'video' => 'Video',
                         'game' => 'Game',
-                        'listening-video' => 'Listening video'
+                        'listening-video' => 'Listening video',
+                        'noi-bo' => 'Nội bộ'
                     ];
                     foreach ($documents as $doc): 
                     ?>
@@ -97,11 +101,19 @@
                         <td class="px-4 py-3 fw-medium text-outline" style="font-size:0.9rem;">
                             <?= e($catLabels[$doc['category']] ?? 'Không xác định') ?>
                         </td>
+                        <td class="px-4 py-3 fw-medium text-outline" style="font-size:0.9rem;">
+                            <?= e($doc['created_by_name'] ?? 'Hệ thống') ?>
+                        </td>
                         <td class="px-4 py-3">
                             <?php if ($doc['status'] === 'published'): ?>
                             <div class="d-flex align-items-center gap-2">
                                 <div class="rounded-circle" style="width:8px;height:8px;background-color:var(--primary);"></div>
                                 <span class="fw-bold text-on-surface" style="font-size:0.85rem;">Chính thức</span>
+                            </div>
+                            <?php elseif ($doc['status'] === 'pending'): ?>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle" style="width:8px;height:8px;background-color:#F5C800;"></div>
+                                <span class="fw-bold text-warning" style="font-size:0.85rem;">Chờ duyệt</span>
                             </div>
                             <?php else: ?>
                             <div class="d-flex align-items-center gap-2">
@@ -127,7 +139,7 @@
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="6" class="text-center py-5">
+                        <td colspan="7" class="text-center py-5">
                             <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
                             <p class="mb-0 fw-medium text-outline">Không có tài liệu nào.</p>
                         </td>

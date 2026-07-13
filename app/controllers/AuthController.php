@@ -26,15 +26,9 @@ class AuthController extends Controller
             $this->redirectByRole($this->session->get('user_role'));
         }
 
-        $billboardModel = new BillboardModel();
-        $leftBillboards = $billboardModel->getByPosition('left');
-        $rightBillboards = $billboardModel->getByPosition('right');
-
         $this->view('auth/login', [
             'title'           => 'Đăng nhập',
             'csrf_token'      => $this->session->generateCsrf(),
-            'leftBillboards'  => $leftBillboards,
-            'rightBillboards' => $rightBillboards,
             'isLoginPage'     => true,
         ], 'auth');
     }

@@ -947,10 +947,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 <span class="material-symbols-outlined">people</span>
                 <span class="nav-label">Quản lý Người dùng</span>
             </a>
-            <a href="<?= url('admin/billboards') ?>" class="sidebar-nav-link <?= activeGroup('admin/billboards') ? 'active' : '' ?>" data-label="Quản lý Billboard">
-                <span class="material-symbols-outlined">auto_awesome_mosaic</span>
-                <span class="nav-label">Quản lý Billboard</span>
-            </a>
             <a href="<?= url('admin/news') ?>" class="sidebar-nav-link <?= activeGroup('admin/news') ? 'active' : '' ?>" data-label="Quản lý Tin tức">
                 <span class="material-symbols-outlined">article</span>
                 <span class="nav-label">Quản lý Tin tức</span>
@@ -968,6 +964,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <a href="<?= url('admin/classes') ?>" class="sidebar-nav-link <?= activeGroup('admin/classes') ? 'active' : '' ?>" data-label="Lớp học">
                 <span class="material-symbols-outlined">local_library</span>
                 <span class="nav-label">Lớp học</span>
+            </a>
+            <a href="<?= url('admin/enrollment') ?>" class="sidebar-nav-link <?= activeGroup('admin/enrollment') ? 'active' : '' ?>" data-label="Quản lý Đăng ký">
+                <span class="material-symbols-outlined">how_to_reg</span>
+                <span class="nav-label">Quản lý Đăng ký</span>
             </a>
         </nav>
         
