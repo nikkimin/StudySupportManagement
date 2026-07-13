@@ -14,7 +14,7 @@
 
 <div class="card-custom p-0 overflow-hidden border-0">
     <!-- Filter -->
-    <form method="GET" action="<?= url('admin/enrollments') ?>" class="px-4 py-3 border-bottom m-0" style="background-color: rgba(242,245,227,0.3);">
+    <form method="GET" action="<?= url('admin/enrollments') ?>" class="px-4 py-3 border-bottom m-0" style="background-color: var(--surface-container-low);">
         <div class="row g-3 align-items-center">
             <div class="col-12 col-md-4 col-lg-4">
                 <div class="input-group shadow-sm rounded-pill overflow-hidden" style="border: 1px solid var(--outline-variant); background: white;">
@@ -45,20 +45,20 @@
     <!-- Table -->
     <div class="table-responsive">
         <table class="table mb-0 align-middle">
-            <thead style="background-color: rgba(242,245,227,0.5);">
+            <thead class="bg-surface-container">
                 <tr>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Học viên</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Khóa học</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Lớp học</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Trạng Thái</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Ngày Đăng Ký</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Thao tác</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Học viên</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Khóa học</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Lớp học</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Trạng Thái</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Đăng Ký</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (!empty($enrollments)): ?>
                     <?php foreach ($enrollments as $en): ?>
-                    <tr style="border-color:rgba(195,201,176,0.2);" class="hover-bg-surface-low">
+                    <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low">
                         <td class="px-4 py-3 text-on-surface">
                             <div class="fw-bolder"><?= e($en['student_name'] ?? 'N/A') ?></div>
                             <div class="text-outline" style="font-size:0.8rem;"><?= e($en['student_email'] ?? '') ?></div>
@@ -101,7 +101,7 @@
     </div>
 
     <!-- Phân trang -->
-    <div class="px-4 py-3 border-top d-flex justify-content-between align-items-center" style="border-color:rgba(195,201,176,0.3)!important;">
+    <div class="px-4 py-3 border-top d-flex justify-content-between align-items-center" style="border-color:var(--outline-variant)!important;">
         <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;">
             Hiển thị <span class="fw-bold"><?= count($enrollments ?? []) ?></span>
             / <span class="fw-bold"><?= $total ?? 0 ?></span> bản ghi
@@ -139,8 +139,8 @@
 
 <style>
 .hover-bg-surface-low { transition: background-color 0.2s; }
-.hover-bg-surface-low:hover { background-color: rgba(242,245,227,0.8) !important; }
-.hover-bg-surface:hover { background-color: rgba(231,234,216,0.5); }
+.hover-bg-surface-low:hover { background-color: var(--surface-container) !important; }
+.hover-bg-surface:hover { background-color: var(--surface-container-high); }
 </style>
 
 <script>

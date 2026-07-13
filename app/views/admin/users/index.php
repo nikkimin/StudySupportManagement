@@ -47,7 +47,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 <div class="card-custom p-0 overflow-hidden border-0">
 
     <!-- Filter -->
-    <form method="GET" action="<?= url('admin/users') ?>" class="px-4 py-3 border-bottom m-0" style="background-color: rgba(242,245,227,0.3);">
+    <form method="GET" action="<?= url('admin/users') ?>" class="px-4 py-3 border-bottom m-0 bg-surface-container-low">
         <input type="hidden" name="role" id="roleHidden" value="<?= e($role ?? '') ?>">
         <input type="hidden" name="sort" id="sortHidden" value="<?= e($sort ?? 'id_desc') ?>">
 
@@ -72,8 +72,8 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     ?>
                     <button type="button"
                             onclick="document.getElementById('roleHidden').value='<?= $val ?>'; this.form.submit();"
-                            class="badge rounded-pill border-0 px-3 py-2 fw-bold text-uppercase <?= $active ? 'bg-primary-custom text-white shadow-sm' : 'bg-white text-on-surface-variant border' ?>"
-                            style="letter-spacing: 1px; <?= !$active ? 'border-color: rgba(195,201,176,0.4)!important;' : '' ?>">
+                            class="badge rounded-pill border px-3 py-2 fw-bold text-uppercase <?= $active ? 'bg-primary-custom text-white shadow-sm' : 'bg-surface-container-low text-on-surface-variant' ?>"
+                            style="letter-spacing: 1px;">
                         <?= $label ?>
                     </button>
                     <?php endforeach; ?>
@@ -85,7 +85,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                 <div class="dropdown">
                     <button class="btn dropdown-toggle rounded-pill fw-bold d-flex align-items-center gap-2" type="button"
                             data-bs-toggle="dropdown"
-                            style="background-color: rgba(155,211,44,0.15); color: var(--primary); border: 1px solid rgba(26,52,100,0.15); padding: 8px 20px;">
+                            style="background-color: var(--surface-container); color: var(--primary); border: 1px solid var(--outline-variant); padding: 8px 20px;">
                         <span class="material-symbols-outlined fs-6">sort</span>
                         <?php
                         $sortMap = ['id_desc' => 'Mới nhất', 'id_asc' => 'Cũ nhất', 'name_asc' => 'Tên A–Z', 'name_desc' => 'Tên Z–A'];
@@ -111,20 +111,20 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
     <!-- Table -->
     <div class="table-responsive">
         <table class="table mb-0 align-middle">
-            <thead style="background-color: rgba(242,245,227,0.5);">
+            <thead class="bg-surface-container">
                 <tr>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">ID</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Họ tên & Email</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Vai trò</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Trạng thái</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Đăng nhập lần cuối</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Thao tác</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">ID</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Họ tên & Email</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Vai trò</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Trạng thái</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Đăng nhập lần cuối</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom text-end" style="font-size:0.75rem; letter-spacing:1px;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (!empty($users)): ?>
                     <?php foreach ($users as $u): ?>
-                    <tr style="border-color:rgba(195,201,176,0.2);" class="hover-bg-surface-low">
+                    <tr class="hover-bg-surface-low border-bottom">
 
                         <!-- ID -->
                         <td class="px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
@@ -151,9 +151,9 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                         <td class="px-4 py-3">
                             <?php
                             $roleStyle = match($u['role']) {
-                                'admin'   => 'background:#baedab; color:#24501e; border-color:rgba(36,80,30,0.2)',
-                                'teacher' => 'background:var(--primary-container); color:var(--on-primary-container); border-color:rgba(60,88,0,0.2)',
-                                default   => 'background:var(--surface-container-high); color:var(--on-surface-variant); border-color:rgba(115,122,100,0.2)',
+                                'admin'   => 'background:var(--secondary-container); color:var(--on-secondary-container); border-color:var(--outline-variant)',
+                                'teacher' => 'background:var(--primary-container); color:var(--on-primary-container); border-color:var(--outline-variant)',
+                                default   => 'background:var(--surface-container-high); color:var(--on-surface-variant); border-color:var(--outline-variant)',
                             };
                             $roleLabel = match($u['role']) {
                                 'admin'   => 'Leadership',
@@ -239,7 +239,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
     </div>
 
     <!-- Footer: tổng số + phân trang thật -->
-    <div class="px-4 py-3 border-top d-flex justify-content-between align-items-center" style="border-color:rgba(195,201,176,0.3)!important;">
+    <div class="px-4 py-3 border-top d-flex justify-content-between align-items-center">
         <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;">
             Hiển thị <span class="fw-bold"><?= count($users ?? []) ?></span>
             / <span class="fw-bold"><?= $total ?? 0 ?></span> người dùng
@@ -285,8 +285,8 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 
 <style>
 .hover-bg-surface-low { transition: background-color 0.2s; }
-.hover-bg-surface-low:hover { background-color: rgba(242,245,227,0.8) !important; }
-.hover-bg-surface:hover { background-color: rgba(231,234,216,0.5); }
+.hover-bg-surface-low:hover { background-color: var(--surface-container) !important; }
+.hover-bg-surface:hover { background-color: var(--surface-container-high); }
 .dropdown-item.active-dropdown {
     background-color: var(--primary-container);
     color: var(--on-primary-container) !important;

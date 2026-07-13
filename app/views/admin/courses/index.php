@@ -2,15 +2,15 @@
 // Helpers hiển thị
 $levelLabel = ['beginner' => 'Sơ cấp', 'intermediate' => 'Trung cấp', 'advanced' => 'Nâng cao'];
 $levelColor = [
-    'beginner'     => 'background:#E8F5E9;color:#2E7D32;border-color:rgba(46,125,50,0.2)',
-    'intermediate' => 'background:var(--primary-container);color:var(--on-primary-container);border-color:rgba(60,88,0,0.2)',
-    'advanced'     => 'background:#FFF3E0;color:#E65100;border-color:rgba(230,81,0,0.2)',
+    'beginner'     => 'background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)',
+    'intermediate' => 'background:var(--primary-container);color:var(--on-primary-container);border-color:var(--primary)',
+    'advanced'     => 'background:var(--tertiary-container);color:var(--on-tertiary-container);border-color:var(--tertiary)',
 ];
 $statusLabel = ['draft' => 'Nháp', 'active' => 'Đang mở', 'inactive' => 'Tạm đóng'];
 $statusColor = [
-    'draft'    => ['bg' => 'var(--surface-container-high)', 'dot' => '#9E9E9E', 'txt' => 'var(--on-surface-variant)'],
-    'active'   => ['bg' => '#E8F5E9',                       'dot' => '#2E7D32', 'txt' => '#2E7D32'],
-    'inactive' => ['bg' => '#FFF3E0',                       'dot' => '#E65100', 'txt' => '#E65100'],
+    'draft'    => ['bg' => 'var(--surface-container-high)', 'dot' => 'var(--outline)', 'txt' => 'var(--on-surface-variant)'],
+    'active'   => ['bg' => 'var(--secondary-container)',    'dot' => 'var(--secondary)', 'txt' => 'var(--on-secondary-container)'],
+    'inactive' => ['bg' => 'rgba(186,26,26,0.1)',           'dot' => 'var(--error)', 'txt' => 'var(--error)'],
 ];
 ?>
 
@@ -65,7 +65,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 <div class="card-custom p-0 overflow-hidden border-0">
 
     <!-- Filter -->
-    <form method="GET" action="<?= url('admin/courses') ?>" class="px-4 py-3 border-bottom m-0" style="background-color:rgba(242,245,227,0.3);">
+    <form method="GET" action="<?= url('admin/courses') ?>" class="px-4 py-3 border-bottom m-0" style="background-color:var(--surface-container-low);">
         <input type="hidden" name="level"  id="levelHidden"  value="<?= e($level  ?? '') ?>">
         <input type="hidden" name="status" id="statusHidden" value="<?= e($status ?? '') ?>">
         <input type="hidden" name="sort"   id="sortHidden"   value="<?= e($sort   ?? 'newest') ?>">
@@ -89,7 +89,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     <button type="button"
                             onclick="document.getElementById('levelHidden').value='<?= $val ?>'; this.form.submit();"
                             class="badge rounded-pill border-0 px-3 py-2 fw-bold <?= $active ? 'bg-primary-custom text-white shadow-sm' : 'bg-white text-on-surface-variant border' ?>"
-                            style="letter-spacing:0.5px;<?= !$active ? 'border-color:rgba(195,201,176,0.4)!important;' : '' ?>">
+                            style="letter-spacing:0.5px;<?= !$active ? 'border-color:var(--outline-variant)!important;' : '' ?>">
                         <?= $lbl ?>
                     </button>
                     <?php endforeach; ?>
@@ -104,7 +104,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     <button type="button"
                             onclick="document.getElementById('statusHidden').value='<?= $val ?>'; this.form.submit();"
                             class="badge rounded-pill border-0 px-3 py-2 fw-bold <?= $active ? 'bg-primary-custom text-white shadow-sm' : 'bg-white text-on-surface-variant border' ?>"
-                            style="letter-spacing:0.5px;<?= !$active ? 'border-color:rgba(195,201,176,0.4)!important;' : '' ?>">
+                            style="letter-spacing:0.5px;<?= !$active ? 'border-color:var(--outline-variant)!important;' : '' ?>">
                         <?= $lbl ?>
                     </button>
                     <?php endforeach; ?>
@@ -116,7 +116,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                 <div class="dropdown">
                     <button class="btn dropdown-toggle rounded-pill fw-bold d-flex align-items-center gap-2" type="button"
                             data-bs-toggle="dropdown"
-                            style="background-color:rgba(155,211,44,0.15);color:var(--primary);border:1px solid rgba(26,52,100,0.15);padding:8px 16px;font-size:0.85rem;">
+                            style="background-color:var(--primary-container);color:var(--on-primary-container);border:1px solid var(--outline-variant);padding:8px 16px;font-size:0.85rem;">
                         <span class="material-symbols-outlined" style="font-size:1rem;">sort</span>
                         <?php
                         $sortLabels = ['newest'=>'Mới nhất','oldest'=>'Cũ nhất','name_asc'=>'Tên A–Z','name_desc'=>'Tên Z–A','price_asc'=>'Giá thấp','price_desc'=>'Giá cao'];
@@ -140,16 +140,16 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
     <!-- Table -->
     <div class="table-responsive">
         <table class="table mb-0 align-middle">
-            <thead style="background-color:rgba(242,245,227,0.5);">
+            <thead class="bg-surface-container">
                 <tr>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:rgba(195,201,176,0.3);">ID</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:rgba(195,201,176,0.3);">Tên khóa học</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:rgba(195,201,176,0.3);">Trình độ</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:rgba(195,201,176,0.3);">Giáo viên</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:rgba(195,201,176,0.3);">Học phí</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:rgba(195,201,176,0.3);">Học viên</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:rgba(195,201,176,0.3);">Trạng thái</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:rgba(195,201,176,0.3);">Thao tác</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">ID</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Tên khóa học</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trình độ</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Giáo viên</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Học phí</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Học viên</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trạng thái</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -160,7 +160,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                         $st  = $c['status'] ?? 'draft';
                         $sc  = $statusColor[$st] ?? $statusColor['draft'];
                     ?>
-                    <tr style="border-color:rgba(195,201,176,0.2);" class="hover-bg-surface-low">
+                    <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low">
 
                         <!-- ID -->
                         <td class="px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
@@ -275,7 +275,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
     </div>
 
     <!-- Footer: tổng số + phân trang -->
-    <div class="px-4 py-3 border-top d-flex justify-content-between align-items-center" style="border-color:rgba(195,201,176,0.3)!important;">
+    <div class="px-4 py-3 border-top d-flex justify-content-between align-items-center" style="border-color:var(--outline-variant)!important;">
         <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;">
             Hiển thị <span class="fw-bold"><?= count($courses ?? []) ?></span>
             / <span class="fw-bold"><?= $total ?? 0 ?></span> khóa học
@@ -341,8 +341,8 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 
 <style>
 .hover-bg-surface-low { transition:background-color 0.2s; }
-.hover-bg-surface-low:hover { background-color:rgba(242,245,227,0.8)!important; }
-.hover-bg-surface:hover { background-color:rgba(231,234,216,0.5); }
+.hover-bg-surface-low:hover { background-color:var(--surface-container)!important; }
+.hover-bg-surface:hover { background-color:var(--surface-container-high); }
 .dropdown-item.active-dropdown { background-color:var(--primary-container);color:var(--on-primary-container)!important;font-weight:700!important; }
 .dropdown-item:hover:not(.active-dropdown) { background-color:var(--surface-container-high);color:var(--primary); }
 </style>

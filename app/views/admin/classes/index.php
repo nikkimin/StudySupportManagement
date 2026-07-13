@@ -179,7 +179,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 <div class="card-custom p-0 overflow-hidden border-0 mb-5">
     <div class="table-responsive">
         <table class="table mb-0 align-middle" style="border-collapse:collapse;">
-            <thead style="background: linear-gradient(135deg, #F0F3FC, #E8ECFA);">
+            <thead class="bg-surface-container">
                 <tr>
                     <?php foreach (['ID','Lớp học & Khóa học','Giáo viên','Phòng / Lịch học','Sĩ số','Trạng thái',''] as $i => $th): ?>
                     <th class="py-4 fw-black text-uppercase <?= $i===5?'text-center':($i===6?'text-end':'') ?>"
@@ -212,7 +212,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     $tBg    = $tName ? $tColors[crc32($tName)%count($tColors)] : '#aaa';
                 ?>
                 <tr style="border-bottom:1px solid var(--surface-container-high);transition:background .15s;"
-                    onmouseover="this.style.background='rgba(240,243,252,0.5)'"
+                    onmouseover="this.style.background='var(--surface-container)'"
                     onmouseout="this.style.background=''">
 
                     <td class="py-4 fw-bold" style="padding-left:1.5rem;color:var(--outline);font-size:0.82rem;">
