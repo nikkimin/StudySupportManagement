@@ -18,7 +18,7 @@
 
             <?php if (!(isset($isLoginPage) && $isLoginPage)): ?>
             <a href="<?= url() ?>" class="btn btn-header-login px-4 py-2">
-                Đăng nhập
+                &lt;--- Quay lại
             </a>
             <?php endif; ?>
         </div>
