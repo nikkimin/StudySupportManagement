@@ -145,6 +145,15 @@ $router->get('teacher/grades',                  'Teacher\GradeController', 'over
 $router->get('teacher/grades/{classId}',        'Teacher\GradeController', 'index');
 $router->post('teacher/grades/save',            'Teacher\GradeController', 'save');
 
+// Quản lý kho tài liệu
+$router->get('teacher/documents',             'Teacher\DocumentController', 'index');
+$router->get('teacher/documents/create',      'Teacher\DocumentController', 'create');
+$router->post('teacher/documents/store',       'Teacher\DocumentController', 'store');
+$router->post('teacher/documents/upload-image', 'Teacher\DocumentController', 'uploadImage');
+$router->get('teacher/documents/edit/{id}',    'Teacher\DocumentController', 'edit');
+$router->post('teacher/documents/update/{id}', 'Teacher\DocumentController', 'update');
+$router->post('teacher/documents/delete/{id}', 'Teacher\DocumentController', 'destroy');
+
 // Bài kiểm tra trắc nghiệm
 $router->get('teacher/quizzes',                 'Teacher\QuizController', 'index');
 $router->get('teacher/quizzes/create',          'Teacher\QuizController', 'create');

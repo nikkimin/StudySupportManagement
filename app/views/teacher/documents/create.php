@@ -59,7 +59,7 @@
                         <label for="status" class="form-label">Trạng Thái</label>
                         <select class="form-control" id="status" name="status">
                             <option value="draft" <?php echo $oldStatus === 'draft' ? 'selected' : ''; ?>>Nháp</option>
-                            <option value="published" <?php echo $oldStatus === 'published' ? 'selected' : ''; ?>>Chính thức</option>
+                            <option value="pending" <?php echo $oldStatus === 'pending' ? 'selected' : ''; ?>>Chờ duyệt</option>
                         </select>
                     </div>
                 </div>

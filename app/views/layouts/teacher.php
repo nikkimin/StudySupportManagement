@@ -530,13 +530,9 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </a>
 
         <div class="nav-category">Tài nguyên</div>
-        <a href="<?= url('teacher/documents') ?>" class="sidebar-nav-link <?= activeGroup('teacher/documents') ? 'active' : '' ?>" data-label="Quản lý Tài liệu">
+        <a href="<?= url('teacher/documents') ?>" class="sidebar-nav-link <?= activeGroup('teacher/documents') ? 'active' : '' ?>" data-label="Quản lý kho tài liệu">
             <span class="material-symbols-outlined">folder_managed</span>
-            <span class="nav-label">Quản lý Tài liệu</span>
-        </a>
-        <a href="<?= url('tai-lieu') ?>" class="sidebar-nav-link <?= activeGroup('tai-lieu') ? 'active' : '' ?>" data-label="Kho Tài liệu">
-            <span class="material-symbols-outlined">folder</span>
-            <span class="nav-label">Kho Tài liệu</span>
+            <span class="nav-label">Quản lý kho tài liệu</span>
         </a>
         <a href="<?= url('tin-tuc') ?>" class="sidebar-nav-link <?= activeGroup('tin-tuc') ? 'active' : '' ?>" data-label="Tin tức">
             <span class="material-symbols-outlined">article</span>
