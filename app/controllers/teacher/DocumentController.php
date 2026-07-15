@@ -14,8 +14,8 @@ class DocumentController extends Controller
     public function index(): void
     {
         $keyword  = trim($_GET['keyword'] ?? '');
-        $category = $_GET['category'] ?? '';
-        $status   = $_GET['status'] ?? '';
+        $category = $_GET['category'] ?? [];
+        $status   = $_GET['status'] ?? [];
         $date     = $_GET['date'] ?? '';
         $page     = max(1, (int) ($_GET['page'] ?? 1));
 

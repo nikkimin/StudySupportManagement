@@ -384,21 +384,47 @@ foreach ($quizzes as $q) {
     </div>
 <?php else: ?>
 
-<!-- ===== Filter Pills ===== -->
+<!-- ===== Filter Collapse ===== -->
 <?php if (count($classMap) > 1): ?>
-<div class="filter-pills">
-    <button onclick="filterClass('all')" id="tab_all" class="filter-pill active">
-        <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">apps</span>Tất cả lớp
-        <span class="pill-count"><?= count($quizzes) ?></span>
+<div class="mb-4">
+    <!-- Filter Toggle Button -->
+    <button class="btn rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2"
+            type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="false"
+            style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.9rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+        <span class="material-symbols-outlined" style="font-size:1.1rem;">filter_list</span>
+        Lọc theo lớp
+        <span class="badge bg-primary rounded-circle ms-1 d-none" id="filterCountBadge">0</span>
     </button>
-    <?php foreach ($classMap as $cid => $cname):
-        $cnt = count(array_filter($quizzes, fn($q) => (int)$q['class_id'] === $cid));
-    ?>
-    <button onclick="filterClass(<?= $cid ?>)" id="tab_<?= $cid ?>" class="filter-pill">
-        <?= e($cname) ?>
-        <span class="pill-count"><?= $cnt ?></span>
-    </button>
-    <?php endforeach; ?>
+    
+    <!-- Filter Collapse Panel -->
+    <div class="collapse mt-3" id="filterCollapse">
+        <div class="card card-body border-0 shadow-sm rounded-4" style="background:var(--surface-container-lowest);">
+            <h6 class="fw-bold mb-3" style="font-size:0.85rem;color:var(--outline);">Chọn lớp học</h6>
+            <div class="d-flex flex-wrap gap-3 mb-3" id="classFilterCheckboxes">
+                <!-- Option for all classes -->
+                <label class="d-flex align-items-center gap-2 m-0 p-2 rounded hover-bg-surface" style="cursor:pointer;font-size:0.85rem;">
+                    <input type="checkbox" name="classFilter[]" value="all" class="form-check-input mt-0 filter-class-cb" checked>
+                    <span class="fw-bold">Tất cả lớp</span>
+                    <span class="badge bg-surface-container-high text-outline ms-auto rounded-pill"><?= count($quizzes) ?></span>
+                </label>
+                
+                <?php foreach ($classMap as $cid => $cname):
+                    $cnt = count(array_filter($quizzes, fn($q) => (int)$q['class_id'] === $cid));
+                ?>
+                <label class="d-flex align-items-center gap-2 m-0 p-2 rounded hover-bg-surface" style="cursor:pointer;font-size:0.85rem;">
+                    <input type="checkbox" name="classFilter[]" value="<?= $cid ?>" class="form-check-input mt-0 filter-class-cb">
+                    <span><?= e($cname) ?></span>
+                    <span class="badge bg-surface-container-high text-outline ms-auto rounded-pill"><?= $cnt ?></span>
+                </label>
+                <?php endforeach; ?>
+            </div>
+            
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                <button type="button" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;" onclick="resetClassFilters()">Xóa lọc</button>
+                <button type="button" class="btn btn-primary rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;" onclick="applyClassFilters()">Áp dụng</button>
+            </div>
+        </div>
+    </div>
 </div>
 <?php endif; ?>
 
@@ -406,6 +432,7 @@ foreach ($quizzes as $q) {
 <p class="text-outline fw-medium mb-3" style="font-size:.82rem;" id="resultCount">
     Hiển thị <strong id="visibleCount"><?= count($quizzes) ?></strong> bài tập
 </p>
+
 
 
 <!-- ===== Quiz Cards Grid ===== -->
@@ -605,30 +632,61 @@ foreach ($quizzes as $q) {
 </div>
 <?php endif; ?>
 <script>
-function filterClass(classId) {
-    // Toggle active classes on pills
-    document.querySelectorAll('.filter-pill').forEach(btn => btn.classList.remove('active'));
-    document.getElementById('tab_' + classId)?.classList.add('active');
+// Handle "All" checkbox logic
+document.querySelectorAll('.filter-class-cb').forEach(cb => {
+    cb.addEventListener('change', function() {
+        if (this.value === 'all' && this.checked) {
+            document.querySelectorAll('.filter-class-cb').forEach(otherCb => {
+                if (otherCb.value !== 'all') otherCb.checked = false;
+            });
+        } else if (this.value !== 'all' && this.checked) {
+            document.querySelector('.filter-class-cb[value="all"]').checked = false;
+        }
+    });
+});
 
-    // Lọc cards
+function applyClassFilters() {
+    const checkedBoxes = Array.from(document.querySelectorAll('.filter-class-cb:checked')).map(cb => cb.value);
+    
+    // Update badge count
+    const badge = document.getElementById('filterCountBadge');
+    if (checkedBoxes.length === 0 || checkedBoxes.includes('all')) {
+        badge.classList.add('d-none');
+        badge.textContent = '0';
+    } else {
+        badge.classList.remove('d-none');
+        badge.textContent = checkedBoxes.length;
+    }
+
+    // Filter cards
     const items = document.querySelectorAll('.quiz-item');
     let visible = 0;
+    
     items.forEach(item => {
-        const match = classId === 'all' || parseInt(item.dataset.classId) === classId;
+        const itemClassId = item.dataset.classId;
+        const match = checkedBoxes.includes('all') || checkedBoxes.includes(itemClassId) || checkedBoxes.length === 0;
+        
         item.style.display = match ? '' : 'none';
         if (match) visible++;
     });
 
-    // Cập nhật bộ đếm
+    // Update count text
     const countEl = document.getElementById('visibleCount');
     if (countEl) countEl.textContent = visible;
 
-    // Hiện/ẩn empty state
+    // Show/hide empty state
     const emptyEl = document.getElementById('emptyFilter');
     const gridEl  = document.getElementById('quizGrid');
     if (emptyEl && gridEl) {
         emptyEl.classList.toggle('d-none', visible > 0);
         gridEl.classList.toggle('d-none', visible === 0);
     }
+}
+
+function resetClassFilters() {
+    document.querySelectorAll('.filter-class-cb').forEach(cb => {
+        cb.checked = (cb.value === 'all');
+    });
+    applyClassFilters();
 }
 </script>

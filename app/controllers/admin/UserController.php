@@ -18,11 +18,15 @@ class UserController extends Controller
     public function index(): void
     {
         $keyword    = trim($_GET['search'] ?? '');
-        $role       = $_GET['role'] ?? '';
+        $role       = $_GET['role'] ?? [];
+        $status     = $_GET['status'] ?? [];
+        $loginTime  = (int)($_GET['login_time'] ?? 0);
+        $loginUnit  = trim($_GET['login_unit'] ?? 'DAY');
         $sort       = $_GET['sort'] ?? 'id_desc';
         $page       = max(1, (int) ($_GET['page'] ?? 1));
-        $users      = $this->userModel->getFilteredUsers($keyword, $role, $sort, $page, self::PER_PAGE);
-        $total      = $this->userModel->countFiltered($keyword, $role);
+        
+        $users      = $this->userModel->getFilteredUsers($keyword, $role, $status, $loginTime, $loginUnit, $sort, $page, self::PER_PAGE);
+        $total      = $this->userModel->countFiltered($keyword, $role, $status, $loginTime, $loginUnit);
 
         $stats      = $this->userModel->getStats();
 
@@ -33,6 +37,9 @@ class UserController extends Controller
             'stats'       => $stats,
             'search'      => $keyword,
             'role'        => $role,
+            'status'      => $status,
+            'loginTime'   => $loginTime,
+            'loginUnit'   => $loginUnit,
             'sort'        => $sort,
             'page'        => $page,
             'perPage'     => self::PER_PAGE,

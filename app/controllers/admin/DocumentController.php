@@ -13,13 +13,14 @@ class DocumentController extends Controller
 
     public function index(): void
     {
-        $keyword  = trim($_GET['keyword'] ?? '');
-        $category = $_GET['category'] ?? '';
-        $status   = $_GET['status'] ?? '';
-        $date     = $_GET['date'] ?? '';
-        $page     = max(1, (int) ($_GET['page'] ?? 1));
+        $keyword      = trim($_GET['keyword'] ?? '');
+        $category     = $_GET['category'] ?? [];
+        $status       = $_GET['status'] ?? [];
+        $date         = $_GET['date'] ?? '';
+        $creatorName  = trim($_GET['creator_name'] ?? '');
+        $page         = max(1, (int) ($_GET['page'] ?? 1));
 
-        $documents = $this->documentModel->getFilteredDocumentsForManagement($keyword, $status, $category, $date);
+        $documents = $this->documentModel->getFilteredDocumentsForManagement($keyword, $status, $category, $date, null, $creatorName);
         $total = count($documents);
 
         $perPage = self::PER_PAGE;
@@ -33,6 +34,7 @@ class DocumentController extends Controller
             'category'    => $category,
             'status'      => $status,
             'date'        => $date,
+            'creatorName' => $creatorName,
             'page'        => $page,
             'perPage'     => $perPage,
             'total'       => $total,

@@ -4,7 +4,7 @@ class DocumentModel extends Model
 {
     protected string $table = 'documents';
 
-    public function getFilteredDocuments(string $keyword = '', string $category = 'all', bool $excludeNoiBo = true): array
+    public function getFilteredDocuments(string $keyword = '', array|string $category = 'all', bool $excludeNoiBo = true): array
     {
         $sql = "SELECT * FROM `{$this->table}` WHERE `status` = 'published'";
         $params = [];
@@ -19,7 +19,11 @@ class DocumentModel extends Model
             $params[] = "%{$keyword}%";
         }
 
-        if ($category !== 'all' && $category !== '') {
+        if (is_array($category) && !empty($category)) {
+            $placeholders = implode(',', array_fill(0, count($category), '?'));
+            $sql .= " AND `category` IN ($placeholders)";
+            foreach ($category as $c) $params[] = $c;
+        } elseif (is_string($category) && $category !== 'all' && $category !== '') {
             $sql .= " AND `category` = ?";
             $params[] = $category;
         }
@@ -28,8 +32,14 @@ class DocumentModel extends Model
         return $this->db->query($sql, $params);
     }
 
-    public function getFilteredDocumentsForManagement(string $keyword = '', string $status = '', string $category = '', string $date = '', ?int $createdBy = null): array
-    {
+    public function getFilteredDocumentsForManagement(
+        string $keyword = '', 
+        array|string $status = '', 
+        array|string $category = '', 
+        string $date = '', 
+        ?int $createdBy = null,
+        string $creatorName = ''
+    ): array {
         $sql = "SELECT d.*, u.full_name as created_by_name FROM `{$this->table}` d LEFT JOIN `users` u ON d.created_by = u.id WHERE 1=1";
         $params = [];
 
@@ -39,12 +49,20 @@ class DocumentModel extends Model
             $params[] = "%{$keyword}%";
         }
 
-        if ($status !== '') {
+        if (is_array($status) && !empty($status)) {
+            $placeholders = implode(',', array_fill(0, count($status), '?'));
+            $sql .= " AND d.`status` IN ($placeholders)";
+            foreach ($status as $s) $params[] = $s;
+        } elseif (is_string($status) && $status !== '') {
             $sql .= " AND d.`status` = ?";
             $params[] = $status;
         }
 
-        if ($category !== '') {
+        if (is_array($category) && !empty($category)) {
+            $placeholders = implode(',', array_fill(0, count($category), '?'));
+            $sql .= " AND d.`category` IN ($placeholders)";
+            foreach ($category as $c) $params[] = $c;
+        } elseif (is_string($category) && $category !== '') {
             $sql .= " AND d.`category` = ?";
             $params[] = $category;
         }
@@ -57,6 +75,11 @@ class DocumentModel extends Model
         if ($createdBy !== null) {
             $sql .= " AND d.`created_by` = ?";
             $params[] = $createdBy;
+        }
+
+        if ($creatorName !== '') {
+            $sql .= " AND u.`full_name` LIKE ?";
+            $params[] = "%{$creatorName}%";
         }
 
         $sql .= " ORDER BY d.`created_at` DESC";

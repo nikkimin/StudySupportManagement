@@ -15,29 +15,56 @@
 <div class="card-custom p-0 overflow-hidden border-0">
     <!-- Filter -->
     <form method="GET" action="<?= url('admin/enrollments') ?>" class="px-4 py-3 border-bottom m-0" style="background-color: var(--surface-container-low);">
-        <div class="row g-3 align-items-center">
-            <div class="col-12 col-md-4 col-lg-4">
-                <div class="input-group shadow-sm rounded-pill overflow-hidden" style="border: 1px solid var(--outline-variant); background: white;">
-                    <span class="input-group-text bg-white border-0" style="padding-left: 20px;"><i class="fas fa-magnifying-glass text-outline"></i></span>
-                    <input type="text" name="keyword" class="form-control border-0 fw-medium shadow-none px-2"
-                           placeholder="Tên, Email hoặc Khóa học..." value="<?= e($keyword ?? '') ?>" style="background: transparent;">
+        <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
+            <div class="d-flex flex-column flex-md-row gap-2 flex-grow-1" style="max-width: 600px;">
+                <!-- Search -->
+                <div class="position-relative flex-grow-1">
+                    <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3"
+                          style="color:var(--outline);font-size:1.1rem;pointer-events:none;">search</span>
+                    <input type="text" name="keyword" class="form-control rounded-pill border-0 fw-medium w-100"
+                           placeholder="Tên, Email hoặc Khóa học..." value="<?= e($keyword ?? '') ?>" 
+                           style="background:white;padding:10px 16px 10px 44px;font-size:0.875rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
                 </div>
+                
+                <!-- Filter Toggle Button -->
+                <button class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
+                        type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= (!empty($status)) ? 'true' : 'false' ?>"
+                        style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
+                    Lọc
+                    <?php 
+                        $filterCount = count((array)($status ?? []));
+                        if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
+                    ?>
+                </button>
             </div>
-            
-            <div class="col-12 col-md-3 col-lg-3">
-                <select name="status" class="form-select form-control-custom rounded-pill shadow-sm" onchange="this.form.submit()">
-                    <option value="">Tất cả trạng thái</option>
-                    <option value="active" <?= ($status ?? '') == 'active' ? 'selected' : '' ?>>Đang hoạt động (Active)</option>
-                    <option value="completed" <?= ($status ?? '') == 'completed' ? 'selected' : '' ?>>Đã hoàn thành</option>
-                    <option value="dropped" <?= ($status ?? '') == 'dropped' ? 'selected' : '' ?>>Đã hủy (Dropped)</option>
-                </select>
-            </div>
+            <!-- Sort would go here if there was one -->
+        </div>
 
-            <div class="col-12 col-md-2 col-lg-3 d-flex justify-content-md-end gap-2">
-                <button type="submit" class="btn btn-outline-success rounded-pill fw-bold px-3 d-none">Lọc</button>
-                <a href="<?= url('admin/enrollments') ?>" class="btn rounded-pill fw-bold d-flex align-items-center justify-content-center px-4" style="background-color: var(--surface-container-high); color: var(--on-surface-variant); border: 1px solid var(--outline-variant);">
-                    Xóa lọc
-                </a>
+        <!-- Filter Collapse Panel -->
+        <div class="collapse <?= (!empty($status)) ? 'show' : '' ?> mt-3" id="filterCollapse">
+            <div class="card card-body border-0 shadow-sm rounded-4" style="background:var(--surface-container-lowest);">
+                <div class="row g-4">
+                    <div class="col-12 col-md-12">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Trạng thái</h6>
+                        <div class="d-flex flex-wrap gap-3">
+                            <?php foreach (['active' => 'Đang hoạt động (Active)', 'completed' => 'Đã hoàn thành', 'dropped' => 'Đã hủy (Dropped)'] as $val => $lbl):
+                                $isChecked = in_array($val, (array)($status ?? [])); ?>
+                            <label class="d-flex align-items-center gap-2 m-0" style="cursor:pointer;font-size:0.85rem;">
+                                <input type="checkbox" name="status[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0">
+                                <?= $lbl ?>
+                            </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <?php if ($keyword || $status): ?>
+                        <a href="<?= url('admin/enrollments') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
+                    <?php endif; ?>
+                    <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Áp dụng</button>
+                </div>
             </div>
         </div>
     </form>

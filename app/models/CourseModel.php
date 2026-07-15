@@ -12,11 +12,15 @@ class CourseModel extends Model
 
     public function getFiltered(
         string $keyword = '',
-        string $level   = '',
-        string $status  = '',
+        array|string $level   = '',
+        array|string $status  = '',
+        string $teacherName = '',
+        string $priceRange = '',
+        int $maxStudent = 0,
         string $sort    = 'newest'
     ): array {
-        $sql    = "SELECT c.*, u.full_name AS teacher_name
+        $sql    = "SELECT c.*, u.full_name AS teacher_name,
+                          (SELECT COUNT(*) FROM `enrollments` e WHERE e.course_id = c.id AND e.status = 'active') as student_count
                    FROM `courses` c
                    LEFT JOIN `users` u ON c.teacher_id = u.id
                    WHERE 1=1";
@@ -29,14 +33,42 @@ class CourseModel extends Model
             $params[] = $kw;
         }
 
-        if ($level !== '') {
+        if (is_array($level) && !empty($level)) {
+            $placeholders = implode(',', array_fill(0, count($level), '?'));
+            $sql .= " AND c.`level` IN ($placeholders)";
+            foreach ($level as $l) $params[] = $l;
+        } elseif (is_string($level) && $level !== '') {
             $sql     .= " AND c.`level` = ?";
             $params[] = $level;
         }
 
-        if ($status !== '') {
+        if (is_array($status) && !empty($status)) {
+            $placeholders = implode(',', array_fill(0, count($status), '?'));
+            $sql .= " AND c.`status` IN ($placeholders)";
+            foreach ($status as $s) $params[] = $s;
+        } elseif (is_string($status) && $status !== '') {
             $sql     .= " AND c.`status` = ?";
             $params[] = $status;
+        }
+
+        if ($teacherName !== '') {
+            $sql .= " AND u.`full_name` LIKE ?";
+            $params[] = "%{$teacherName}%";
+        }
+
+        if ($priceRange !== '') {
+            if ($priceRange === 'under_500') {
+                $sql .= " AND c.`price` < 500000";
+            } elseif ($priceRange === '500_1000') {
+                $sql .= " AND c.`price` BETWEEN 500000 AND 1000000";
+            } elseif ($priceRange === 'over_1000') {
+                $sql .= " AND c.`price` > 1000000";
+            }
+        }
+
+        if ($maxStudent > 0) {
+            $sql .= " HAVING student_count <= ?";
+            $params[] = $maxStudent;
         }
 
         $orderBy = match ($sort) {

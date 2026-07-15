@@ -25,38 +25,79 @@
 <div class="card-custom p-0 overflow-hidden border-0">
     <!-- Filter -->
     <form method="GET" action="<?= url('admin/news') ?>" class="px-4 py-3 border-bottom m-0" style="background-color: var(--surface-container-low);">
-        <div class="row g-3 align-items-center">
-            <div class="col-12 col-md-4 col-lg-3">
-                <div class="input-group shadow-sm rounded-pill overflow-hidden" style="border: 1px solid var(--outline-variant); background: white;">
-                    <span class="input-group-text bg-white border-0" style="padding-left: 20px;"><i class="fas fa-magnifying-glass text-outline"></i></span>
-                    <input type="text" name="keyword" class="form-control border-0 fw-medium shadow-none px-2"
-                           placeholder="Nhập từ khóa..." value="<?= e($_GET['keyword'] ?? '') ?>" style="background: transparent;">
+        <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
+            <div class="d-flex flex-column flex-md-row gap-2 flex-grow-1" style="max-width: 600px;">
+                <!-- Search -->
+                <div class="position-relative flex-grow-1">
+                    <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3"
+                          style="color:var(--outline);font-size:1.1rem;pointer-events:none;">search</span>
+                    <input type="text" name="keyword" class="form-control rounded-pill border-0 fw-medium w-100"
+                           placeholder="Nhập từ khóa..." value="<?= e($_GET['keyword'] ?? '') ?>" 
+                           style="background:white;padding:10px 16px 10px 44px;font-size:0.875rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
                 </div>
-            </div>
-            
-            <div class="col-12 col-md-3 col-lg-3">
-                <select name="category" class="form-select form-control-custom rounded-pill shadow-sm" onchange="this.form.submit()">
-                    <option value="">Tất cả danh mục</option>
-                    <option value="Tin tức" <?= ($_GET['category'] ?? '') == 'Tin tức' ? 'selected' : '' ?>>Tin tức</option>
-                    <option value="IELTS" <?= ($_GET['category'] ?? '') == 'IELTS' ? 'selected' : '' ?>>IELTS</option>
-                    <option value="Sự kiện" <?= ($_GET['category'] ?? '') == 'Sự kiện' ? 'selected' : '' ?>>Sự kiện</option>
-                    <option value="Khác" <?= ($_GET['category'] ?? '') == 'Khác' ? 'selected' : '' ?>>Khác</option>
-                </select>
-            </div>
 
-            <div class="col-12 col-md-3 col-lg-3">
-                <select name="status" class="form-select form-control-custom rounded-pill shadow-sm" onchange="this.form.submit()">
-                    <option value="">Tất cả trạng thái</option>
-                    <option value="published" <?= ($_GET['status'] ?? '') == 'published' ? 'selected' : '' ?>>Chính thức</option>
-                    <option value="draft" <?= ($_GET['status'] ?? '') == 'draft' ? 'selected' : '' ?>>Nháp</option>
-                </select>
+                <!-- Filter Toggle Button -->
+                <?php 
+                    $hasFilters = (!empty($_GET['category']) || !empty($_GET['status']) || !empty($_GET['date']));
+                ?>
+                <button class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
+                        type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>"
+                        style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
+                    Lọc
+                    <?php 
+                        $filterCount = count((array)($_GET['category'] ?? [])) + count((array)($_GET['status'] ?? [])) + (!empty($_GET['date']) ? 1 : 0);
+                        if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
+                    ?>
+                </button>
             </div>
+            <!-- Sort would go here if there was one -->
+        </div>
 
-            <div class="col-12 col-md-2 col-lg-3 d-flex justify-content-md-end gap-2">
-                <button type="submit" class="btn btn-outline-success rounded-pill fw-bold px-3 d-none">Lọc</button>
-                <a href="<?= url('admin/news') ?>" class="btn rounded-pill fw-bold d-flex align-items-center justify-content-center px-4" style="background-color: var(--surface-container-high); color: var(--on-surface-variant); border: 1px solid var(--outline-variant);">
-                    Xóa lọc
-                </a>
+        <!-- Filter Collapse Panel -->
+        <div class="collapse <?= $hasFilters ? 'show' : '' ?> mt-3" id="filterCollapse">
+            <div class="card card-body border-0 shadow-sm rounded-4" style="background:var(--surface-container-lowest);">
+                <div class="row g-4">
+                    <div class="col-12 col-md-4">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Danh mục</h6>
+                        <div class="d-flex flex-wrap gap-3">
+                            <?php foreach (['Tin tức', 'IELTS', 'Sự kiện', 'Khác'] as $val):
+                                $isChecked = in_array($val, (array)($_GET['category'] ?? [])); ?>
+                            <label class="d-flex align-items-center gap-2 m-0" style="cursor:pointer;font-size:0.85rem;">
+                                <input type="checkbox" name="category[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0">
+                                <?= $val ?>
+                            </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12 col-md-4">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Trạng thái</h6>
+                        <div class="d-flex flex-wrap gap-3">
+                            <?php foreach (['published' => 'Chính thức', 'draft' => 'Nháp'] as $val => $lbl):
+                                $isChecked = in_array($val, (array)($_GET['status'] ?? [])); ?>
+                            <label class="d-flex align-items-center gap-2 m-0" style="cursor:pointer;font-size:0.85rem;">
+                                <input type="checkbox" name="status[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0">
+                                <?= $lbl ?>
+                            </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Ngày tạo</h6>
+                        <div>
+                            <input type="date" name="date" class="form-control rounded-3 px-3" value="<?= e($_GET['date'] ?? '') ?>" style="font-size:0.85rem;">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <?php if (isset($_GET['keyword']) || $hasFilters): ?>
+                        <a href="<?= url('admin/news') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
+                    <?php endif; ?>
+                    <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Áp dụng</button>
+                </div>
             </div>
         </div>
     </form>
