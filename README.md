@@ -35,13 +35,22 @@ Sử dụng các tài khoản dưới đây để trải nghiệm hệ thống:
 
 Toàn bộ request đều được điều hướng qua file `public/index.php`.
 
-- app/ - Chứa toàn bộ logic ứng dụng (Controllers, Models, Views).
-- config/ - Các file cấu hình biến môi trường, thông số tĩnh.
-- core/ - Lõi Framework tự viết.
-- database/ - Chứa file .sql để tạo dữ liệu.
-- public/ - Thư mục public web (CSS, JS, Images, và index.php).
-- routes/ - Nơi khai báo các URL router của hệ thống.
-- storage/ - Lưu trữ các file do hệ thống tạo ra (Uploads, logs, cache).
+```text
+EnglishDoAn/
+├── app/                  # Logic ứng dụng
+│   ├── controllers/      # Cấp quyền và xử lý luồng (Admin, Student, Teacher)
+│   ├── models/           # Các lớp tương tác CSDL
+│   └── views/            # Các trang giao diện hiển thị
+├── config/               # Cấu hình hệ thống (Database, v.v)
+├── core/                 # Lõi framework PHP tự xây dựng (Router, Model, Controller...)
+├── database/             # Nơi chứa file SQL để import CSDL
+├── public/               # Thư mục truy cập public của web
+│   ├── default_images/   # Ảnh tĩnh mặc định
+│   ├── uploads/          # Các file upload của hệ thống (avatars, documents...)
+│   └── index.php         # Entry point điều hướng
+└── routes/               # Quản lý đường dẫn (URL)
+    └── web.php           # Khai báo các route của ứng dụng
+```
 
 ## 4. Công nghệ sử dụng
 - Backend: PHP 8.1+ (OOP, MVC, Custom Router)
