@@ -20,15 +20,20 @@ class CourseController extends Controller
     public function index(): void
     {
         $keyword = trim($_GET['search'] ?? '');
-        $level   = $_GET['level']  ?? '';
-        $status  = $_GET['status'] ?? '';
+        $level   = $_GET['level']  ?? [];
+        $status  = $_GET['status'] ?? [];
+        $teacherName = trim($_GET['teacher_name'] ?? '');
+        $priceRange  = trim($_GET['price_range'] ?? '');
+        $maxStudent  = (int)($_GET['max_student'] ?? 0);
         $sort    = $_GET['sort']   ?? 'newest';
         $page    = max(1, (int) ($_GET['page'] ?? 1));
 
-        $allCourses = $this->courseModel->getFiltered($keyword, $level, $status, $sort);
+        $allCourses = $this->courseModel->getFiltered($keyword, $level, $status, $teacherName, $priceRange, $maxStudent, $sort);
 
         foreach ($allCourses as &$c) {
-            $c['student_count'] = $this->courseModel->countStudents((int) $c['id']);
+            if (!isset($c['student_count'])) {
+                $c['student_count'] = $this->courseModel->countStudents((int) $c['id']);
+            }
         }
         unset($c);
 
@@ -47,6 +52,9 @@ class CourseController extends Controller
             'keyword'     => $keyword,
             'level'       => $level,
             'status'      => $status,
+            'teacherName' => $teacherName,
+            'priceRange'  => $priceRange,
+            'maxStudent'  => $maxStudent,
             'sort'        => $sort,
             'page'        => $page,
             'perPage'     => $perPage,

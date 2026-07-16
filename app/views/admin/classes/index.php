@@ -58,117 +58,104 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 
 <!-- Filter -->
 <form method="GET" action="<?= url('admin/classes') ?>" id="filterForm">
-    <input type="hidden" name="status"    id="hStatus"   value="<?= e($filterStatus) ?>">
-    <input type="hidden" name="course_id" id="hCourseId" value="<?= e($courseId) ?>">
-
     <div class="p-4 mb-4 rounded-4" style="background:var(--surface-container-low);">
+        <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
+            <div class="d-flex flex-column flex-md-row gap-2 flex-grow-1" style="max-width: 600px;">
+                <!-- Search -->
+                <div class="position-relative flex-grow-1">
+                    <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3"
+                          style="color:var(--outline);font-size:1.1rem;pointer-events:none;">search</span>
+                    <input type="text" name="q" value="<?= e($keyword) ?>"
+                           class="form-control rounded-pill border-0 fw-medium w-100"
+                           style="background:white;padding:10px 16px 10px 44px;font-size:0.875rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);"
+                           placeholder="Tìm tên lớp, giáo viên, khóa học...">
+                </div>
 
-        <!-- Search -->
-        <div class="position-relative mb-3">
-            <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3"
-                  style="color:var(--outline);font-size:1.1rem;pointer-events:none;">search</span>
-            <input type="text" name="q" value="<?= e($keyword) ?>"
-                   class="form-control rounded-pill border-0 fw-medium w-100"
-                   style="background:white;padding:10px 16px 10px 44px;font-size:0.875rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);"
-                   placeholder="Tìm tên lớp, giáo viên, khóa học...">
-        </div>
-
-        <!-- Row 2: Status pills + Course pills + Sort -->
-        <div class="d-flex flex-wrap align-items-center gap-2 justify-content-between">
-
-            <!-- Left: Status + Course pills -->
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <!-- Status pills -->
-                <?php
-                $statusOpts = ['' => 'Tất cả', 'active' => 'Đang mở', 'inactive' => 'Tạm dừng', 'completed' => 'Kết thúc'];
-                foreach ($statusOpts as $val => $lbl):
-                    $isActive = $filterStatus === $val;
+                <!-- Filter Toggle Button -->
+                <?php 
+                    $hasFilters = (!empty($filterStatus) || !empty($room) || !empty($schedule) || !empty($capacity));
                 ?>
-                <button type="button"
-                        onclick="document.getElementById('hStatus').value='<?= $val ?>'; document.getElementById('filterForm').submit();"
-                        class="btn rounded-pill fw-bold px-3 py-2"
-                        style="font-size:0.8rem;
-                               background:<?= $isActive ? 'var(--primary)' : 'white' ?>;
-                               color:<?= $isActive ? 'white' : 'var(--on-surface-variant)' ?>;
-                               border:1.5px solid <?= $isActive ? 'var(--primary)' : 'var(--outline-variant)' ?>;
-                               transition:all .15s;">
-                    <?= $lbl ?>
-                </button>
-                <?php endforeach; ?>
-
-                <!-- Divider -->
-                <div style="width:1px;height:24px;background:var(--outline-variant);margin:0 4px;"></div>
-
-                <!-- Course pills (chỉ hiển thị nếu ít khóa, nếu nhiều dùng dropdown) -->
-                <?php if (count($courses) <= 5): ?>
-                    <button type="button"
-                            onclick="document.getElementById('hCourseId').value=''; document.getElementById('filterForm').submit();"
-                            class="btn rounded-pill fw-bold px-3 py-2"
-                            style="font-size:0.8rem;
-                                   background:<?= !$courseId ? 'var(--secondary)' : 'white' ?>;
-                                   color:<?= !$courseId ? 'white' : 'var(--on-surface-variant)' ?>;
-                                   border:1.5px solid <?= !$courseId ? 'var(--secondary)' : 'var(--outline-variant)' ?>;
-                                   transition:all .15s;">
-                        Tất cả khóa
-                    </button>
-                    <?php foreach ($courses as $co):
-                        $isC = (int)$courseId === (int)$co['id'];
+                <button class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
+                        type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>"
+                        style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
+                    Lọc
+                    <?php 
+                        $filterCount = count((array)$filterStatus) + (!empty($room) ? 1 : 0) + (!empty($schedule) ? 1 : 0) + (!empty($capacity) ? 1 : 0);
+                        if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
-                    <button type="button"
-                            onclick="document.getElementById('hCourseId').value='<?= $co['id'] ?>'; document.getElementById('filterForm').submit();"
-                            class="btn rounded-pill fw-bold px-3 py-2"
-                            style="font-size:0.8rem;
-                                   background:<?= $isC ? 'var(--secondary)' : 'white' ?>;
-                                   color:<?= $isC ? 'white' : 'var(--on-surface-variant)' ?>;
-                                   border:1.5px solid <?= $isC ? 'var(--secondary)' : 'var(--outline-variant)' ?>;
-                                   transition:all .15s;">
-                        <?= e($co['name']) ?>
-                    </button>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                <!-- Dropdown nếu nhiều khóa -->
-                <select onchange="document.getElementById('hCourseId').value=this.value; document.getElementById('filterForm').submit();"
-                        class="form-select rounded-pill border-0 fw-bold"
-                        style="background:white;padding:8px 16px;width:auto;min-width:160px;font-size:0.8rem;color:var(--on-surface-variant);border:1.5px solid var(--outline-variant)!important;">
-                    <option value="">Tất cả khóa học</option>
-                    <?php foreach ($courses as $co): ?>
-                    <option value="<?= $co['id'] ?>" <?= (int)$courseId===(int)$co['id']?'selected':'' ?>><?= e($co['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <?php endif; ?>
+                </button>
             </div>
 
-            <!-- Right: Sort dropdown + Reset -->
-            <div class="d-flex align-items-center gap-2">
-                <?php if ($keyword || $filterStatus || $courseId): ?>
-                <a href="<?= url('admin/classes') ?>"
-                   class="btn rounded-pill fw-bold px-3 py-2"
-                   style="background:var(--error-container);color:#93000a;border:none;font-size:0.8rem;">
-                    <span class="material-symbols-outlined align-middle" style="font-size:0.9rem;">close</span>
-                    Xóa lọc
-                </a>
-                <?php endif; ?>
+            <!-- Sort -->
+            <div class="d-flex align-items-center flex-shrink-0">
+                <input type="hidden" name="sort" id="hSort" value="<?= e($sort) ?>">
                 <div class="dropdown">
                     <button class="btn rounded-pill fw-bold dropdown-toggle px-3 py-2 d-flex align-items-center gap-1"
                             type="button" data-bs-toggle="dropdown"
-                            style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.8rem;">
-                        <span class="material-symbols-outlined" style="font-size:0.9rem;">sort</span>
+                            style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                        <span class="material-symbols-outlined" style="font-size:1rem;">sort</span>
                         <?php
                         $sortMap = ['newest'=>'Mới nhất','oldest'=>'Cũ nhất','name_asc'=>'Tên A–Z','name_desc'=>'Tên Z–A'];
                         echo $sortMap[$sort ?? 'newest'] ?? 'Mới nhất';
                         ?>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end border-0 shadow rounded-4 p-2 mt-2" style="min-width:160px;">
-                        <?php foreach ($sortMap as $val => $lbl): ?>
-                        <li>
-                            <a class="dropdown-item rounded-3 fw-bold py-2 px-3 mb-1 <?= ($sort??'newest')===$val ? 'active' : '' ?>"
-                               href="<?= url('admin/classes?'.http_build_query(array_merge($_GET,['sort'=>$val]))) ?>"
-                               style="font-size:0.85rem;<?= ($sort??'newest')===$val ? 'background:var(--primary-container);color:var(--on-primary-container);' : '' ?>">
-                                <?= $lbl ?>
-                            </a>
-                        </li>
+                        <?php foreach($sortMap as $k => $v): ?>
+                            <li><a class="dropdown-item rounded-3 mb-1 <?= ($sort??'newest')===$k?'active':'' ?>" href="javascript:void(0)" onclick="document.getElementById('hSort').value='<?= $k ?>'; document.getElementById('filterForm').submit();"><?= $v ?></a></li>
                         <?php endforeach; ?>
                     </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Collapse Panel -->
+        <div class="collapse <?= $hasFilters ? 'show' : '' ?> mt-3" id="filterCollapse">
+            <div class="card card-body border-0 shadow-sm rounded-4" style="background:var(--surface-container-lowest);">
+                <div class="row g-4">
+                    <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Trạng thái</h6>
+                        <div class="d-flex flex-wrap gap-3">
+                            <?php
+                            $statusOpts = ['active' => 'Đang mở', 'inactive' => 'Tạm dừng', 'completed' => 'Kết thúc'];
+                            foreach ($statusOpts as $val => $lbl):
+                                $isChecked = in_array($val, (array)$filterStatus);
+                            ?>
+                            <label class="d-flex align-items-center gap-2 m-0" style="cursor:pointer;font-size:0.85rem;">
+                                <input type="checkbox" name="status[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0">
+                                <?= $lbl ?>
+                            </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Phòng học</h6>
+                        <div>
+                            <input type="text" name="room" class="form-control rounded-3 px-3" value="<?= e($room ?? '') ?>" placeholder="VD: Phòng 101" style="font-size:0.85rem;">
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Lịch học</h6>
+                        <div>
+                            <input type="text" name="schedule" class="form-control rounded-3 px-3" value="<?= e($schedule ?? '') ?>" placeholder="VD: Thứ 2,4,6" style="font-size:0.85rem;">
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Sĩ số hiện tại (≤)</h6>
+                        <div>
+                            <input type="number" name="capacity" class="form-control rounded-3 px-3" min="1" step="1" value="<?= $capacity > 0 ? e($capacity) : '' ?>" placeholder="Số học viên tối đa" style="font-size:0.85rem;">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <?php if ($hasFilters): ?>
+                        <a href="<?= url('admin/classes') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
+                    <?php endif; ?>
+                    <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Áp dụng</button>
                 </div>
             </div>
         </div>

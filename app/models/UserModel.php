@@ -64,12 +64,15 @@ class UserModel extends Model
 
     public function getFilteredUsers(
         string $keyword = '',
-        string $role    = '',
+        array|string $role    = '',
+        array|string $status  = '',
+        int $loginTime = 0,
+        string $loginUnit = '',
         string $sort    = 'id_desc',
         int    $page    = 1,
         int    $perPage = 15
     ): array {
-        [$sql, $params] = $this->buildWhere($keyword, $role);
+        [$sql, $params] = $this->buildWhere($keyword, $role, $status, $loginTime, $loginUnit);
 
         $orderBy = match ($sort) {
             'name_asc'  => '`full_name` ASC',
@@ -86,9 +89,14 @@ class UserModel extends Model
         return $this->db->query($sql, $params);
     }
 
-    public function countFiltered(string $keyword = '', string $role = ''): int
-    {
-        [$sql, $params] = $this->buildWhere($keyword, $role);
+    public function countFiltered(
+        string $keyword = '', 
+        array|string $role = '',
+        array|string $status = '',
+        int $loginTime = 0,
+        string $loginUnit = ''
+    ): int {
+        [$sql, $params] = $this->buildWhere($keyword, $role, $status, $loginTime, $loginUnit);
         $row = $this->db->queryOne(
             str_replace('SELECT *', 'SELECT COUNT(*) as total', $sql),
             $params
@@ -96,8 +104,13 @@ class UserModel extends Model
         return (int) ($row['total'] ?? 0);
     }
 
-    private function buildWhere(string $keyword, string $role): array
-    {
+    private function buildWhere(
+        string $keyword, 
+        array|string $role,
+        array|string $status = '',
+        int $loginTime = 0,
+        string $loginUnit = ''
+    ): array {
         $sql    = "SELECT * FROM `{$this->table}` WHERE 1=1";
         $params = [];
 
@@ -109,9 +122,27 @@ class UserModel extends Model
             $params[] = $kw;
         }
 
-        if ($role !== '') {
+        if (is_array($role) && !empty($role)) {
+            $placeholders = implode(',', array_fill(0, count($role), '?'));
+            $sql .= " AND `role` IN ($placeholders)";
+            foreach ($role as $r) $params[] = $r;
+        } elseif (is_string($role) && $role !== '') {
             $sql     .= " AND `role` = ?";
             $params[] = $role;
+        }
+
+        if (is_array($status) && !empty($status)) {
+            $placeholders = implode(',', array_fill(0, count($status), '?'));
+            $sql .= " AND `status` IN ($placeholders)";
+            foreach ($status as $s) $params[] = $s;
+        } elseif (is_string($status) && $status !== '') {
+            $sql     .= " AND `status` = ?";
+            $params[] = $status;
+        }
+
+        if ($loginTime > 0 && in_array($loginUnit, ['MINUTE', 'HOUR', 'DAY'])) {
+            $sql .= " AND `last_login_at` >= NOW() - INTERVAL ? {$loginUnit}";
+            $params[] = $loginTime;
         }
 
         return [$sql, $params];

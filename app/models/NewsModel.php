@@ -7,7 +7,7 @@ class NewsModel extends Model
     protected string $table = 'news';
 
     /** Lấy danh sách tin tức kèm tìm kiếm và lọc chuyên đề (published only) */
-    public function getFilteredNews(string $keyword = '', string $category = 'all'): array
+    public function getFilteredNews(string $keyword = '', array|string $category = 'all'): array
     {
         $sql = "SELECT * FROM `{$this->table}` WHERE `status` = 'published'";
         $params = [];
@@ -18,7 +18,11 @@ class NewsModel extends Model
             $params[] = "%{$keyword}%";
         }
 
-        if ($category !== 'all' && $category !== '') {
+        if (is_array($category) && !empty($category)) {
+            $placeholders = implode(',', array_fill(0, count($category), '?'));
+            $sql .= " AND `category` IN ($placeholders)";
+            foreach ($category as $c) $params[] = $c;
+        } elseif (is_string($category) && $category !== 'all' && $category !== '') {
             $sql .= " AND `category` = ?";
             $params[] = $category;
         }
@@ -34,7 +38,7 @@ class NewsModel extends Model
     }
 
     /** Lấy danh sách tin tức cho admin với lọc keyword, status, category, date */
-    public function getFilteredNewsForAdmin(string $keyword = '', string $status = '', string $category = '', string $date = ''): array
+    public function getFilteredNewsForAdmin(string $keyword = '', array|string $status = '', array|string $category = '', string $date = ''): array
     {
         $sql = "SELECT * FROM `{$this->table}` WHERE 1=1";
         $params = [];
@@ -45,12 +49,20 @@ class NewsModel extends Model
             $params[] = "%{$keyword}%";
         }
 
-        if ($status !== '') {
+        if (is_array($status) && !empty($status)) {
+            $placeholders = implode(',', array_fill(0, count($status), '?'));
+            $sql .= " AND `status` IN ($placeholders)";
+            foreach ($status as $s) $params[] = $s;
+        } elseif (is_string($status) && $status !== '') {
             $sql .= " AND `status` = ?";
             $params[] = $status;
         }
 
-        if ($category !== '' && $category !== 'all') {
+        if (is_array($category) && !empty($category)) {
+            $placeholders = implode(',', array_fill(0, count($category), '?'));
+            $sql .= " AND `category` IN ($placeholders)";
+            foreach ($category as $c) $params[] = $c;
+        } elseif (is_string($category) && $category !== '' && $category !== 'all') {
             $sql .= " AND `category` = ?";
             $params[] = $category;
         }

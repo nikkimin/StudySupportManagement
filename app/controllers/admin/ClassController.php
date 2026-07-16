@@ -21,12 +21,14 @@ class ClassController extends Controller
     public function index(): void
     {
         $keyword      = trim($_GET['q'] ?? '');
-        $filterStatus = $_GET['status']    ?? '';
-        $courseId     = (int)($_GET['course_id'] ?? 0);
+        $filterStatus = $_GET['status']    ?? [];
+        $room         = trim($_GET['room'] ?? '');
+        $schedule     = trim($_GET['schedule'] ?? '');
+        $maxCapacity  = (int)($_GET['capacity'] ?? 0);
         $sort         = $_GET['sort']      ?? 'newest';
         $page         = max(1, (int) ($_GET['page'] ?? 1));
 
-        $allClasses = $this->classModel->getFiltered($keyword, $filterStatus, $sort);
+        $allClasses = $this->classModel->getFiltered($keyword, $filterStatus, $room, $schedule, $maxCapacity, $sort);
 
         $stats = ['total' => 0, 'active' => 0, 'inactive' => 0, 'completed' => 0];
         foreach ($this->classModel->countByStatus() as $row) {
@@ -44,10 +46,11 @@ class ClassController extends Controller
             'currentUser'  => $this->session->currentUser(),
             'classes'      => $classes,
             'stats'        => $stats,
-            'courses'      => $this->courseModel->getActive(),
             'keyword'      => $keyword,
             'filterStatus' => $filterStatus,
-            'courseId'     => $courseId,
+            'room'         => $room,
+            'schedule'     => $schedule,
+            'capacity'     => $maxCapacity,
             'sort'         => $sort,
             'page'         => $page,
             'perPage'      => $perPage,

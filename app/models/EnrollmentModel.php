@@ -50,7 +50,7 @@ class EnrollmentModel extends Model
         );
     }
 
-    public function getFilteredEnrollments(string $keyword = '', string $status = ''): array
+    public function getFilteredEnrollments(string $keyword = '', array|string $status = ''): array
     {
         $sql = "SELECT e.*, c.name as course_name, cl.name as class_name, u.full_name as student_name, u.email as student_email
                 FROM enrollments e
@@ -67,7 +67,11 @@ class EnrollmentModel extends Model
             $params[] = "%{$keyword}%";
         }
 
-        if ($status !== '') {
+        if (is_array($status) && !empty($status)) {
+            $placeholders = implode(',', array_fill(0, count($status), '?'));
+            $sql .= " AND e.status IN ($placeholders)";
+            foreach ($status as $s) $params[] = $s;
+        } elseif (is_string($status) && $status !== '') {
             $sql .= " AND e.status = ?";
             $params[] = $status;
         }

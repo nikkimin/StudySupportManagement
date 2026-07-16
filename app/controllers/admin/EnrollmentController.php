@@ -12,7 +12,7 @@ class EnrollmentController extends Controller
 
     public function index(): void {
         $keyword  = trim($_GET['keyword'] ?? '');
-        $status   = $_GET['status'] ?? '';
+        $status   = $_GET['status'] ?? [];
         $page     = max(1, (int) ($_GET['page'] ?? 1));
 
         $enrollments = $this->enrollmentModel->getFilteredEnrollments($keyword, $status);

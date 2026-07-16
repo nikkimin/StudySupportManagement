@@ -10,8 +10,11 @@ class ClassModel extends Model
 
     public function getFiltered(
         string $keyword = '',
-        string $status  = '',
-        string $sort    = 'newest'
+        array|string $status = '',
+        string $room = '',
+        string $schedule = '',
+        int $maxCapacity = 0,
+        string $sort = 'newest'
     ): array {
         $sql = "SELECT cl.*,
                        c.name  AS course_name,
@@ -34,12 +37,33 @@ class ClassModel extends Model
             $params[] = $kw;
         }
 
-        if ($status !== '') {
+        if (is_array($status) && !empty($status)) {
+            $placeholders = implode(',', array_fill(0, count($status), '?'));
+            $sql .= " AND cl.`status` IN ($placeholders)";
+            foreach ($status as $s) {
+                $params[] = $s;
+            }
+        } elseif (is_string($status) && $status !== '') {
             $sql     .= " AND cl.`status` = ?";
             $params[] = $status;
         }
 
+        if ($room !== '') {
+            $sql .= " AND cl.`room` LIKE ?";
+            $params[] = "%{$room}%";
+        }
+
+        if ($schedule !== '') {
+            $sql .= " AND cl.`schedule` LIKE ?";
+            $params[] = "%{$schedule}%";
+        }
+
         $sql .= " GROUP BY cl.id";
+        
+        if ($maxCapacity > 0) {
+            $sql .= " HAVING COUNT(e.id) <= ?";
+            $params[] = $maxCapacity;
+        }
 
         $orderBy = match ($sort) {
             'oldest'     => 'cl.`created_at` ASC',
