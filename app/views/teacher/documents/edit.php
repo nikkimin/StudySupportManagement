@@ -112,7 +112,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                     // Nếu tài liệu hiện đang 'published' thì vẫn hiển thị để biết, nhưng khi sửa thường admin phải duyệt lại.
                     $statuses = [
                         'draft' => ['Nháp', 'var(--outline)'], 
-                        'pending' => ['Chờ duyệt', '#F5C800']
+                        'pending' => ['Chờ duyệt', '#F49819']
                     ];
                     if ($oldStatus === 'published') {
                         $statuses['published'] = ['Đã xuất bản (Chỉ Admin mới có thể đăng)', 'var(--secondary)'];

@@ -102,7 +102,7 @@ $passScore = (float) $quiz['pass_score'];
                         $initial = count($words) >= 2
                             ? mb_strtoupper(mb_substr($words[0],0,1) . mb_substr(end($words),0,1))
                             : mb_strtoupper(mb_substr($name,0,2));
-                        $colors = ['#F5C800','#3c6934','#715c00','#1565C0','#9C27B0'];
+                        $colors = ['#16538E','#1698DC','#F49819','#20A4F3','#0d1c38'];
                         $bg = $colors[crc32($name) % count($colors)];
                         ?>
                         <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold flex-shrink-0" style="width:36px;height:36px;background:<?= $bg ?>;font-size:.7rem;">

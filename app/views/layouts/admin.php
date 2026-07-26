@@ -32,7 +32,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             /* ── Accent: Orange ── */
             --secondary: #D9800A;
             --secondary-bright: #F49819;
-            --secondary-container: #FFECC8;
+            --secondary-container: #E2EFFE;
             --on-secondary: #3a2e00;
             --on-secondary-container: #16538E;
 
@@ -880,7 +880,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
         /* ─── Extra variables for new views ─── */
         :root {
-            --secondary-container: #FFECC8;
+            --secondary-container: #E2EFFE;
             --on-secondary-container: #16538E;
             --tertiary-fixed: #F49819;
             --on-tertiary-fixed: #0d1c38;

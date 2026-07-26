@@ -24,7 +24,7 @@
 
     /* ── LIGHT MODE ── */
     .doc-detail-container {
-        background-color: #FFFEF5;
+        background-color: #F0F6FC;
         min-height: 100vh;
         display: flex;
         flex-direction: column;
@@ -38,7 +38,7 @@
         padding: 60px 20px;
         text-align: center;
     }
-    .doc-detail-banner h1 { color: #F5C800; }
+    .doc-detail-banner h1 { color: #F49819; }
 
     .doc-detail-content {
         padding: 0;
@@ -168,14 +168,14 @@
 
     /* ── DARK MODE ── */
     [data-theme="dark"] .doc-detail-container { background-color: #0d1117 !important; }
-    [data-theme="dark"] .doc-detail-title   { color: #F5C800 !important; }
+    [data-theme="dark"] .doc-detail-title   { color: #F49819 !important; }
     [data-theme="dark"] .doc-detail-meta    {
         color: #94a3b8 !important;
         border-color: rgba(255,255,255,0.1) !important;
     }
     [data-theme="dark"] .doc-detail-body    { color: #e2e8f0 !important; }
     [data-theme="dark"] .doc-detail-body p  { color: #e2e8f0 !important; }
-    [data-theme="dark"] .doc-detail-body strong { color: #F5C800 !important; }
+    [data-theme="dark"] .doc-detail-body strong { color: #F49819 !important; }
 
     [data-theme="dark"] .doc-detail-body table {
         background-color: #161b27 !important;
@@ -203,13 +203,13 @@
     }
 
     [data-theme="dark"] .back-link {
-        color: #F5C800 !important;
-        border-color: rgba(245,200,0,0.3) !important;
+        color: #F49819 !important;
+        border-color: rgba(244,152,25,0.3) !important;
     }
     [data-theme="dark"] .back-link:hover {
-        background: rgba(245,200,0,0.15) !important;
-        color: #F5C800 !important;
-        border-color: #F5C800 !important;
+        background: rgba(244,152,25,0.15) !important;
+        color: #F49819 !important;
+        border-color: #F49819 !important;
     }
 </style>
 

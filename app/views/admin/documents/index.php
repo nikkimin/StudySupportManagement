@@ -154,7 +154,7 @@
                             </div>
                             <?php elseif ($doc['status'] === 'pending'): ?>
                             <div class="d-flex align-items-center gap-2">
-                                <div class="rounded-circle" style="width:8px;height:8px;background-color:#F5C800;"></div>
+                                <div class="rounded-circle" style="width:8px;height:8px;background-color:#F49819;"></div>
                                 <span class="fw-bold text-warning" style="font-size:0.85rem;">Chờ duyệt</span>
                             </div>
                             <?php else: ?>

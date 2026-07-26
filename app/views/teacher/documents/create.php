@@ -111,7 +111,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
                     // Giáo viên chỉ có quyền Lưu Nháp hoặc Gửi chờ duyệt
                     $statuses = [
                         'draft' => ['Nháp', 'var(--outline)'], 
-                        'pending' => ['Chờ duyệt', '#F5C800']
+                        'pending' => ['Chờ duyệt', '#F49819']
                     ];
                     $curStatus = $oldStatus === 'published' ? 'pending' : $oldStatus; // Nếu là published thì reset về pending
                     ?>

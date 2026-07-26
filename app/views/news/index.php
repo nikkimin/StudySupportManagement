@@ -1,7 +1,7 @@
 <?php /* views/news/index.php */ ?>
 <style>
     /* ── LIGHT MODE ── */
-    body { background-color: #FFFEF5 !important; color: #0d1c38; }
+    body { background-color: #F0F6FC !important; color: #0d1c38; }
 
     .news-card {
         background: #ffffff;
@@ -16,7 +16,7 @@
     }
 
     /* Banner */
-    .news-banner h1 { color: #F5C800; }
+    .news-banner h1 { color: #F49819; }
 
     /* Search section */
     .search-section {
@@ -72,15 +72,15 @@
         gap: 6px;
     }
     .btn-news-detail:hover {
-        background: linear-gradient(135deg, #F5C800, #e6b800);
-        color: #0d1c38 !important;
+        background: linear-gradient(135deg, #F49819, #D9800A);
+        color: #ffffff !important;
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(245, 200, 0, 0.35);
+        box-shadow: 0 4px 12px rgba(244, 152, 25, 0.35);
     }
 
     /* Nút "Áp dụng" */
     .btn-search-apply {
-        background: linear-gradient(135deg, #1A3464, #0d1c38);
+        background: linear-gradient(135deg, #16538E, #0d1c38);
         color: #ffffff;
         border: none;
         height: 45px;
@@ -89,9 +89,9 @@
         transition: all 0.25s ease;
     }
     .btn-search-apply:hover {
-        background: linear-gradient(135deg, #F5C800, #e6b800);
-        color: #0d1c38;
-        box-shadow: 0 4px 12px rgba(245, 200, 0, 0.35);
+        background: linear-gradient(135deg, #F49819, #D9800A);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(244, 152, 25, 0.35);
     }
 
     /* ── DARK MODE ── */
@@ -103,7 +103,7 @@
         box-shadow: 0 10px 30px rgba(0,0,0,0.3) !important;
     }
     [data-theme="dark"] .news-card .card-body { background: #161b27 !important; }
-    [data-theme="dark"] .news-card .card-title { color: #F5C800 !important; }
+    [data-theme="dark"] .news-card .card-title { color: #F49819 !important; }
     [data-theme="dark"] .news-card .card-text  { color: #cbd5e1 !important; }
     [data-theme="dark"] .news-card .text-muted  { color: #94a3b8 !important; }
 
@@ -132,8 +132,8 @@
         border: 1px solid rgba(255,255,255,0.1);
     }
     [data-theme="dark"] .btn-news-detail:hover {
-        background: linear-gradient(135deg, #F5C800, #e6b800);
-        color: #0d1c38 !important;
+        background: linear-gradient(135deg, #F49819, #D9800A);
+        color: #ffffff !important;
         border-color: transparent;
     }
 
@@ -143,8 +143,8 @@
         border: 1px solid rgba(255,255,255,0.1);
     }
     [data-theme="dark"] .btn-search-apply:hover {
-        background: linear-gradient(135deg, #F5C800, #e6b800);
-        color: #0d1c38;
+        background: linear-gradient(135deg, #F49819, #D9800A);
+        color: #ffffff;
     }
 </style>
 

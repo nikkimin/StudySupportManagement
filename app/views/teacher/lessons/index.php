@@ -1,4 +1,4 @@
-﻿<?php 
+<?php 
 $statusLabel = ['upcoming' => 'Sắp dạy', 'taught' => 'Đã dạy', 'cancelled' => 'Đã hủy'];
 $statusStyle = [
     'upcoming'  => ['bg' => '#E3F2FD', 'dot' => '#1565C0', 'txt' => '#1565C0', 'icon' => 'schedule',     'gradient' => 'linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%)'],
@@ -8,9 +8,9 @@ $statusStyle = [
 
 // Ảnh minh họa mặc định theo trạng thái (dùng gradient thay vì ảnh thật)
 $statusIllustration = [
-    'upcoming'  => ['icon' => 'auto_stories', 'bg' => 'linear-gradient(135deg, #1565C0 0%, #42A5F5 100%)'],
-    'taught'    => ['icon' => 'task_alt',      'bg' => 'linear-gradient(135deg, #2E7D32 0%, #66BB6A 100%)'],
-    'cancelled' => ['icon' => 'event_busy',    'bg' => 'linear-gradient(135deg, #C62828 0%, #EF5350 100%)'],
+    'upcoming'  => ['icon' => 'auto_stories', 'bg' => 'linear-gradient(135deg, #16538E 0%, #1698DC 100%)'],
+    'taught'    => ['icon' => 'task_alt',      'bg' => 'linear-gradient(135deg, #F49819 0%, #D9800A 100%)'],
+    'cancelled' => ['icon' => 'event_busy',    'bg' => 'linear-gradient(135deg, #ba1a1a 0%, #ff8a80 100%)'],
 ];
 
 $lessons   ??= [];
@@ -20,7 +20,7 @@ $myClasses ??= [];
 <style>
     /* ===== Banner Header ===== */
     .lesson-banner { 
-        background: linear-gradient(135deg, var(--primary) 0%, #6e921fff 50%, #4e6f0bff 100%);
+        background: linear-gradient(135deg, #16538E 0%, #1698DC 50%, #0d1c38 100%);
         border-radius: 12px;
         padding: 36px 40px;
         margin-bottom: 28px;

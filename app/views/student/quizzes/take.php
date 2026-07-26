@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Student - Làm bài kiểm tra
  * @var array $quiz
@@ -40,7 +40,7 @@ $labels = ['A','B','C','D','E','F','G','H'];
 .reading-questions { flex: 1; }
 /* Audio player card */
 .audio-section {
-    background: linear-gradient(135deg,rgba(26,52,100,.06),rgba(60,105,52,.04));
+    background: linear-gradient(135deg,rgba(26,52,100,.06),rgba(22,152,220,.04));
     border: 1.5px solid var(--outline-variant);
     border-radius: 7px; padding: 16px; margin-bottom: 16px;
 }
@@ -82,7 +82,7 @@ $labels = ['A','B','C','D','E','F','G','H'];
 /* Section banner */
 .section-banner {
     display: flex; align-items: center; gap: 14px;
-    background: linear-gradient(135deg, var(--primary) 0%, #3c6934 100%);
+    background: linear-gradient(135deg, #16538E 0%, #1698DC 100%);
     color: white; border-radius: 8px; padding: 14px 20px;
     margin-bottom: 20px; box-shadow: 0 4px 16px rgba(26,52,100,.22);
 }
