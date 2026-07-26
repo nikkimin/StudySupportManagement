@@ -1,6 +1,6 @@
-# Ielts Mentor - Quản lý Trung tâm Anh ngữ
+# Ielts Login - Quản lý Trung tâm Anh ngữ
 
-Dự án phát triển website quản lý và hỗ trợ học tập cho Trung tâm Anh ngữ Ielts Mentor, được xây dựng bằng PHP thuần theo mô hình MVC, kết hợp PDO và Bootstrap 5.
+Dự án phát triển website quản lý và hỗ trợ học tập cho Trung tâm Anh ngữ Ielts Login, được xây dựng bằng PHP thuần theo mô hình MVC, kết hợp PDO và Bootstrap 5.
 
 ## 1. Hướng dẫn cài đặt nhanh
 

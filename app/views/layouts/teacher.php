@@ -15,16 +15,16 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     <style>
         :root {
-            --primary: #1A3464;
-            --primary-container: #F5C800;
+            --primary: #16538E;
+            --primary-container: #F49819;
             --on-primary: #ffffff;
             --on-primary-container: #0d1c38;
-            --secondary: #F5C800;
-            --secondary-container: #FFF4B3;
-            --on-secondary-container: #1A3464;
-            --tertiary: #D4A800;
-            --tertiary-container: #FFF4B3;
-            --surface: #FFFEF5;
+            --secondary: #F49819;
+            --secondary-container: #E2EFFE;
+            --on-secondary-container: #16538E;
+            --tertiary: #D9800A;
+            --tertiary-container: #E2EFFE;
+            --surface: #F0F6FC;
             --on-surface: #0d1c38;
             --surface-variant: #EEF0F5;
             --on-surface-variant: #2A4070;
@@ -50,7 +50,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .card-custom { background-color:var(--surface-container-lowest); border:1px solid rgba(195,201,176,0.2); border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px; }
 
         /* Sidebar — dark navy like admin */
-        .sidebar { width:var(--sidebar-width); background:linear-gradient(180deg, #0d1c38 0%, #1A3464 60%, #1e3a6e 100%); position:fixed; top:0; left:0; height:100vh; z-index:1040; display:flex; flex-direction:column; border-right:none; box-shadow:4px 0 20px rgba(13,28,56,0.25); transition:width .3s cubic-bezier(.4,0,.2,1); overflow-x:hidden; }
+        .sidebar { width:var(--sidebar-width); background:linear-gradient(180deg, #0d1c38 0%, #16538E 60%, #1a497a 100%); position:fixed; top:0; left:0; height:100vh; z-index:1040; display:flex; flex-direction:column; border-right:none; box-shadow:4px 0 20px rgba(13,28,56,0.25); transition:width .3s cubic-bezier(.4,0,.2,1); overflow-x:hidden; }
         .sidebar.sidebar-collapsed { width:var(--sidebar-collapsed-width); padding-left:8px; padding-right:8px; overflow:visible!important; }
         .sidebar.sidebar-collapsed nav { overflow:visible!important; }
         .sidebar.sidebar-collapsed .nav-label { opacity:0; width:0; overflow:hidden; pointer-events:none; }
@@ -66,7 +66,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         
         .sidebar-nav-link { display:flex; align-items:center; gap:12px; padding:10px 20px; color:rgba(255,255,255,0.65); font-weight:500; border-radius:50px; text-decoration:none; transition:all .2s; margin-bottom:2px; white-space:nowrap; }
         .sidebar-nav-link:hover { color:#ffffff; background:rgba(255,255,255,0.1); transform:translateX(4px); }
-        .sidebar-nav-link.active { background:linear-gradient(135deg, #F5C800, #D4A800)!important; color:#0d1c38!important; font-weight:700; box-shadow:0 4px 15px rgba(245,200,0,0.4); }
+        .sidebar-nav-link.active { background:linear-gradient(135deg, #F49819, #D9800A)!important; color:#0d1c38!important; font-weight:700; box-shadow:0 4px 15px rgba(244,152,25,0.4); }
         .sidebar-nav-link.active .material-symbols-outlined { font-variation-settings:'FILL' 1; }
         .sidebar-nav-link.active:hover { transform:none; }
         .nav-category { font-size:.65rem; font-weight:800; color:rgba(255,255,255,0.35); text-transform:uppercase; letter-spacing:1.5px; margin:12px 20px 6px 20px; white-space:nowrap; }
@@ -115,23 +115,23 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         [data-theme="dark"] {
             /* Primary */
             --primary:                  #7BAEE8;
-            --primary-container:        #1A3464;
+            --primary-container:        #16538E;
             --on-primary:               #0d1c38;
-            --on-primary-container:     #D6E3FF;
-            /* Secondary / Accent — gold stays vibrant */
-            --secondary:                #F5C800;
+            --on-primary-container:     #DCEEFE;
+            /* Secondary / Accent — orange stays vibrant */
+            --secondary:                #F49819;
             --secondary-container:      #3a2e00;
-            --on-secondary-container:   #F5C800;
-            --tertiary:                 #F5C800;
+            --on-secondary-container:   #F49819;
+            --tertiary:                 #F49819;
             --tertiary-container:       #3a2e00;
             /* Surface */
-            --surface:                  #0d1622;
+            --surface:                  #070d18;
             --on-surface:               #E2EAFF;
-            --surface-variant:          #182235;
+            --surface-variant:          #162846;
             --on-surface-variant:       #A4B8D8;
-            --surface-container-lowest: #080f1a;
-            --surface-container-low:    #111c2f;
-            --surface-container-high:   #1f2d44;
+            --surface-container-lowest: #040810;
+            --surface-container-low:    #0a1324;
+            --surface-container-high:   #162846;
             /* Outline */
             --outline:                  #7A93B8;
             --outline-variant:          #243450;
@@ -177,9 +177,9 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             background: rgba(123, 174, 232, 0.14);
         }
         [data-theme="dark"] .sidebar-nav-link.active {
-            background: linear-gradient(135deg, #F5C800, #D4A800) !important;
+            background: linear-gradient(135deg, #F49819, #D9800A) !important;
             color: #0d1c38 !important;
-            box-shadow: 0 4px 18px rgba(245,200,0,0.35);
+            box-shadow: 0 4px 18px rgba(244,152,25,0.35);
         }
         [data-theme="dark"] .sidebar-nav-link.active .material-symbols-outlined {
             color: #0d1c38;
@@ -266,7 +266,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         /* ── Badges ── */
         [data-theme="dark"] .badge.bg-primary { background-color: var(--primary) !important; color: #0d1c38; }
         [data-theme="dark"] .badge.bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
-        [data-theme="dark"] .badge.bg-warning { background-color: #3a2e00 !important; color: #F5C800 !important; }
+        [data-theme="dark"] .badge.bg-warning { background-color: #3a2e00 !important; color: #F49819 !important; }
         [data-theme="dark"] .badge.bg-danger  { background-color: #4a0000 !important; color: #FF8A80 !important; }
         [data-theme="dark"] .badge.bg-secondary { background-color: var(--surface-container-high) !important; color: var(--on-surface-variant) !important; }
         [data-theme="dark"] .badge.bg-light { background-color: var(--surface-container-high) !important; color: var(--on-surface) !important; }
@@ -274,7 +274,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         /* ── Alerts ── */
         [data-theme="dark"] .alert-success { background: var(--secondary-container) !important; color: var(--on-secondary-container) !important; border-left: 3px solid var(--secondary) !important; }
         [data-theme="dark"] .alert-danger  { background: #3d1a1a !important; color: #FFBAB3 !important; }
-        [data-theme="dark"] .alert-warning { background: #3a2e00 !important; color: #F5C800 !important; }
+        [data-theme="dark"] .alert-warning { background: #3a2e00 !important; color: #F49819 !important; }
         [data-theme="dark"] .alert-info    { background: var(--surface-container) !important; color: var(--primary) !important; }
 
         /* ── Dropdown ── */
@@ -491,6 +491,18 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .theme-toggle-btn:active .material-symbols-outlined {
             transform: rotate(30deg) scale(0.9);
         }
+        [data-theme="dark"] .theme-toggle-btn {
+            background: rgba(244, 152, 25, 0.15) !important;
+            color: #F49819 !important;
+            border: 2px solid #F49819 !important;
+            box-shadow: 0 0 12px rgba(244, 152, 25, 0.3) !important;
+        }
+        [data-theme="dark"] .theme-toggle-btn:hover {
+            background: #F49819 !important;
+            color: #ffffff !important;
+            border-color: #F49819 !important;
+            box-shadow: 0 0 18px rgba(244, 152, 25, 0.6) !important;
+        }
     </style>
 </head>
 <body>
@@ -501,8 +513,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 <aside class="sidebar <?= $sidebarClass ?> py-3 px-3" id="teacherSidebar">
     <div class="px-3 mb-3 text-center" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">
         <a href="<?= url('teacher/dashboard') ?>" class="text-decoration-none">
-            <img src="<?= url('default_images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo">
-            <img src="<?= url('default_images/logo-small.svg') ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
+            <img src="<?= url('default_images/logo.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="max-height:55px;width:auto;" class="brand-logo">
+            <img src="<?= url('default_images/logo-small.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
         </a>
     </div>
     <nav class="d-flex flex-column flex-grow-1 overflow-auto mt-2">

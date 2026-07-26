@@ -37,7 +37,7 @@ if ($isPureWriting && !$hasPending) {
 <!-- Header kết quả -->
 <?php if ($isPending): ?>
 <div class="rounded-4 p-4 p-md-5 mb-4 text-center text-white"
-     style="background:linear-gradient(135deg,#715c00,#8a7300);">
+     style="background:linear-gradient(135deg,#F49819,#D9800A);">
     <div class="mb-3">
         <span class="material-symbols-outlined" style="font-size:4rem;opacity:.9;">pending</span>
     </div>
@@ -61,7 +61,7 @@ if ($isPureWriting && !$hasPending) {
 
 <?php else: ?>
 <div class="rounded-4 p-4 p-md-5 mb-4 text-center text-white"
-     style="background:<?= $passed ? 'linear-gradient(135deg,#F5C800,#3c6934)' : 'linear-gradient(135deg,#ba1a1a,#93000a)' ?>;">
+     style="background:<?= $passed ? 'linear-gradient(135deg,#16538E,#1698DC)' : 'linear-gradient(135deg,#ba1a1a,#93000a)' ?>;">
     <div class="mb-3">
         <span class="material-symbols-outlined" style="font-size:4rem;opacity:.9;"><?= $passed ? 'emoji_events' : 'sentiment_dissatisfied' ?></span>
     </div>

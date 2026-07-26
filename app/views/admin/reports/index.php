@@ -168,7 +168,7 @@ $recentStudents = $recentStudents ?? [];
                         $init = count($words) >= 2 
                             ? mb_strtoupper(mb_substr($words[0],0,1) . mb_substr(end($words),0,1))
                             : mb_strtoupper(mb_substr($name,0,2));
-                        $colors = ['#F5C800','#3c6934','#715c00','#1565C0','#9C27B0'];
+                        $colors = ['#16538E','#1698DC','#F49819','#20A4F3','#0d1c38'];
                         $bg = $colors[crc32($name) % count($colors)];
                     ?>
                     <tr>
@@ -198,8 +198,8 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // CSS Variables for styling
     const style = getComputedStyle(document.body);
-    const primaryColor = style.getPropertyValue('--primary').trim() || '#F5C800';
-    const primaryContainer = style.getPropertyValue('--primary-container').trim() || '#C8F087';
+    const primaryColor = style.getPropertyValue('--primary').trim() || '#16538E';
+    const primaryContainer = style.getPropertyValue('--primary-container').trim() || '#1698DC';
 
     new Chart(ctx, {
         type: 'bar', // Sử dụng biểu đồ cột kết hợp đường nét cong (smooth line) ở trên

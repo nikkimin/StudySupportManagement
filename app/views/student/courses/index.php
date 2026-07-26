@@ -31,14 +31,14 @@ $myCourses ??= [];
              onmouseover="this.style.transform='translateY(-4px)'"
              onmouseout="this.style.transform=''">
 
-            <!-- Card header xanh lá -->
+            <!-- Card header Oceanic Blue / Cyan -->
             <div class="text-white text-center py-4 px-3 position-relative overflow-hidden"
-                 style="background:linear-gradient(135deg,var(--primary) 0%,#3c6934 100%);">
+                 style="background:linear-gradient(135deg,#16538E 0%,#1698DC 100%);">
                 <!-- Vòng trang trí -->
                 <div class="position-absolute rounded-circle"
-                     style="width:120px;height:120px;background:rgba(155,211,44,.15);top:-30px;right:-30px;"></div>
+                     style="width:120px;height:120px;background:rgba(255,255,255,.15);top:-30px;right:-30px;"></div>
                 <div class="position-absolute rounded-circle"
-                     style="width:80px;height:80px;background:rgba(186,237,171,.12);bottom:-20px;left:-10px;"></div>
+                     style="width:80px;height:80px;background:rgba(255,255,255,.12);bottom:-20px;left:-10px;"></div>
                 <span class="material-symbols-outlined d-block mb-2 position-relative"
                       style="font-size:2.8rem;opacity:.9;font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;">
                     school

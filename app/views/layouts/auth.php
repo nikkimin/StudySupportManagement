@@ -22,7 +22,7 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #FFFEF5;
+            background: linear-gradient(135deg, #F0F6FC 0%, #E2EFFE 50%, #EDF5FF 100%);
             color: #0d1c38;
             min-height: 100vh;
             display: flex;
@@ -30,18 +30,18 @@
         }
         
         /* Chuyển đổi Color Scheme từ Tailwind sang Bootstrap CSS Custom */
-        .text-primary-custom { color: #1A3464 !important; }
-        .text-light-green { color: #F5C800 !important; }
-        .bg-primary-custom { background-color: #1A3464 !important; }
+        .text-primary-custom { color: #16538E !important; }
+        .text-light-green { color: #F49819 !important; }
+        .bg-primary-custom { background-color: #16538E !important; }
         .bg-footer { background-color: #EEF0FA; } 
-        .lumina-gradient { background: linear-gradient(135deg, #1A3464 0%, #0d1c38 100%); }
+        .lumina-gradient { background: linear-gradient(135deg, #16538E 0%, #1698DC 100%); }
         
         /* Header */
         .header-custom {
-            background: #1A3464;
+            background: #ffffff;
             backdrop-filter: blur(16px);
-            border-radius: 0;
-            box-shadow: 0px 6px 20px rgba(10, 20, 60, 0.35);
+            border-bottom: 1px solid rgba(13, 28, 56, 0.08);
+            box-shadow: 0px 4px 20px rgba(13, 28, 56, 0.06);
             padding: 15px 5%; 
             position: sticky;
             top: 0;
@@ -49,11 +49,11 @@
         }
         
         .nav-link-custom {
-            color: rgba(255, 255, 255, 0.8);
-            font-weight: 500;
+            color: #0d1c38;
+            font-weight: 600;
             transition: color 0.3s;
         }
-        .nav-link-custom:hover { color: #F5C800; }
+        .nav-link-custom:hover { color: #F49819; }
         
         /* Card Layout */
         .main-card {
@@ -109,8 +109,8 @@
             font-weight: 500;
         }
         .form-control-custom:focus {
-            box-shadow: 0 0 0 4px rgba(245, 200, 0, 0.2);
-            border-color: #1A3464;
+            box-shadow: 0 0 0 4px rgba(22, 152, 220, 0.2);
+            border-color: #1698DC;
             background-color: #fff;
         }
         
@@ -137,7 +137,7 @@
 
         /* ── Body ── */
         [data-theme="dark"] body {
-            background-color: #0d1117 !important;
+            background: linear-gradient(135deg, #060b14 0%, #0a1426 50%, #0d1b34 100%) !important;
             color: #e2e8f0 !important;
         }
 
@@ -171,7 +171,7 @@
         [data-theme="dark"] .form-control-custom::placeholder { color: #64748b !important; }
         [data-theme="dark"] .form-control-custom:focus {
             background-color: #252d42 !important;
-            border-color: #F5C800 !important;
+            border-color: #F49819 !important;
             box-shadow: 0 0 0 4px rgba(245,200,0,0.15) !important;
         }
 
@@ -206,8 +206,8 @@
             border-color: rgba(255,255,255,0.25) !important;
         }
         [data-theme="dark"] .form-check-input:checked {
-            background-color: #1A3464 !important;
-            border-color: #1A3464 !important;
+            background-color: #16538E !important;
+            border-color: #16538E !important;
         }
         [data-theme="dark"] .form-check-label { color: #cbd5e1 !important; }
 
@@ -216,9 +216,9 @@
 
         /* ── Card login ── */
         [data-theme="dark"] .main-card {
-            background-color: #161b27 !important;
-            box-shadow: 0px 24px 48px rgba(0,0,0,0.5) !important;
-            border: 1px solid rgba(255,255,255,0.07) !important;
+            background-color: #0c1629 !important;
+            box-shadow: 0px 24px 48px rgba(0,0,0,0.6) !important;
+            border: 1px solid rgba(255,255,255,0.1) !important;
         }
         [data-theme="dark"] .card-body { color: #e2e8f0 !important; }
 
@@ -249,7 +249,7 @@
         [data-theme="dark"] .footer-custom p,
         [data-theme="dark"] .footer-custom a,
         [data-theme="dark"] .footer-custom div { color: #cbd5e1 !important; }
-        [data-theme="dark"] .footer-custom a:hover { color: #F5C800 !important; }
+        [data-theme="dark"] .footer-custom a:hover { color: #F49819 !important; }
         [data-theme="dark"] .social-icons a { color: #cbd5e1 !important; }
 
         /* ── Search section (tin-tức / tài-liệu) ── */
@@ -284,7 +284,7 @@
         }
         [data-theme="dark"] .doc-sidebar .list-group-item.active {
             background-color: rgba(130,180,64,0.2) !important;
-            color: #1A3464 !important;
+            color: #16538E !important;
         }
         [data-theme="dark"] .doc-sidebar .list-group-item:hover:not(.active) {
             background-color: rgba(255,255,255,0.05) !important;
@@ -325,7 +325,7 @@
             border-color: rgba(255,255,255,0.08) !important;
         }
         [data-theme="dark"] .news-card .card-body { background: #161b27 !important; }
-        [data-theme="dark"] .news-card h5.card-title { color: #1A3464 !important; }
+        [data-theme="dark"] .news-card h5.card-title { color: #16538E !important; }
         [data-theme="dark"] .news-card .card-text,
         [data-theme="dark"] .news-card p           { color: #cbd5e1 !important; }
         [data-theme="dark"] .news-card .text-muted  { color: #94a3b8 !important; }
@@ -336,13 +336,13 @@
             background-color: #0d1117 !important;
         }
         [data-theme="dark"] .news-detail-title,
-        [data-theme="dark"] .doc-detail-title      { color: #1A3464 !important; }
+        [data-theme="dark"] .doc-detail-title      { color: #16538E !important; }
         [data-theme="dark"] .news-detail-meta,
         [data-theme="dark"] .doc-detail-meta       { color: #94a3b8 !important; border-color: rgba(255,255,255,0.1) !important; }
         [data-theme="dark"] .news-detail-body,
         [data-theme="dark"] .doc-detail-body       { color: #e2e8f0 !important; }
         [data-theme="dark"] .news-detail-body strong,
-        [data-theme="dark"] .doc-detail-body strong { color: #1A3464 !important; }
+        [data-theme="dark"] .doc-detail-body strong { color: #16538E !important; }
         [data-theme="dark"] .news-detail-body table td,
         [data-theme="dark"] .news-detail-body table th,
         [data-theme="dark"] .doc-detail-body table td,
@@ -354,7 +354,7 @@
         [data-theme="dark"] .doc-detail-body table {
             background-color: #161b27 !important;
         }
-        [data-theme="dark"] .back-link { color: #1A3464 !important; border-color: rgba(255,255,255,0.12) !important; }
+        [data-theme="dark"] .back-link { color: #16538E !important; border-color: rgba(255,255,255,0.12) !important; }
         [data-theme="dark"] .back-link:hover { color: #a3d060 !important; }
 
         /* Doc embed wrapper (nền tối cố định — giữ nguyên) */

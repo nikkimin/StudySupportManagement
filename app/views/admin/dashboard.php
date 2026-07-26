@@ -3,7 +3,7 @@
         <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Tổng quan hệ thống</h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;">Chào mừng trở lại, <span class="fw-bold"><?= e($currentUser['full_name'] ?? $currentUser['name'] ?? 'Admin') ?></span>. Dưới đây là các chỉ số hoạt động.</p>
     </div>
-    <div class="d-inline-flex align-items-center gap-2 px-4 py-2 rounded-pill fw-bold" style="background: linear-gradient(135deg, #F5C800, #D4A800); color: #0d1c38; box-shadow: 0 4px 15px rgba(245,200,0,0.35);">
+    <div class="d-inline-flex align-items-center gap-2 px-4 py-2 rounded-pill fw-bold" style="background: linear-gradient(135deg, #16538E, #1698DC); color: #ffffff; box-shadow: 0 4px 15px rgba(22, 152, 220, 0.35);">
         <span class="material-symbols-outlined">calendar_today</span>
         Hôm nay, <?= date('d/m/Y') ?>
     </div>
@@ -18,7 +18,7 @@
                 <div class="bg-primary-custom rounded-4 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px; box-shadow: 0 8px 20px rgba(26,52,100,0.3);">
                     <span class="material-symbols-outlined fs-2 text-white">diversity_3</span>
                 </div>
-                <span class="badge rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="background: linear-gradient(135deg,#F5C800,#D4A800); color:#0d1c38; font-size:0.75rem;"><i class="fas fa-arrow-up"></i> 12%</span>
+                <span class="badge rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="background: linear-gradient(135deg,#F49819,#D9800A); color:#ffffff; font-size:0.75rem;"><i class="fas fa-arrow-up"></i> 12%</span>
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_students'] ?? 0 ?></h3>
@@ -34,7 +34,7 @@
                 <div class="rounded-4 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px; background: linear-gradient(135deg, #1565C0, #1A3464); box-shadow: 0 8px 20px rgba(26,52,100,0.3);">
                     <span class="material-symbols-outlined fs-2 text-white">local_library</span>
                 </div>
-                <span class="badge rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="background: linear-gradient(135deg,#F5C800,#D4A800); color:#0d1c38; font-size:0.75rem;"><i class="fas fa-arrow-up"></i> 0%</span>
+                <span class="badge rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="background: linear-gradient(135deg,#F49819,#D9800A); color:#ffffff; font-size:0.75rem;"><i class="fas fa-arrow-up"></i> 0%</span>
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_teachers'] ?? 0 ?></h3>
@@ -47,10 +47,10 @@
     <div class="col-12 col-md-6 col-lg-3">
         <div class="card-custom h-100 d-flex flex-column justify-content-between border-0 position-relative overflow-hidden">
             <div class="d-flex justify-content-between align-items-center mb-4 position-relative" style="z-index: 10;">
-                <div class="rounded-4 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px; background: linear-gradient(135deg, #F5C800, #D4A800); box-shadow: 0 8px 20px rgba(245,200,0,0.35);">
-                    <span class="material-symbols-outlined fs-2" style="color:#0d1c38;">auto_stories</span>
+                <div class="rounded-4 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px; background: linear-gradient(135deg, #F49819, #D9800A); box-shadow: 0 8px 20px rgba(244,152,25,0.35);">
+                    <span class="material-symbols-outlined fs-2" style="color:#ffffff;">auto_stories</span>
                 </div>
-                <span class="badge rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="background: linear-gradient(135deg,#F5C800,#D4A800); color:#0d1c38; font-size:0.75rem;"><i class="fas fa-arrow-up"></i> 0%</span>
+                <span class="badge rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="background: linear-gradient(135deg,#F49819,#D9800A); color:#ffffff; font-size:0.75rem;"><i class="fas fa-arrow-up"></i> 0%</span>
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_courses'] ?? 0 ?></h3>
@@ -66,7 +66,7 @@
                 <div class="rounded-4 d-flex align-items-center justify-content-center" style="width: 55px; height: 55px; background: var(--error); box-shadow: 0 8px 15px rgba(186,26,26,0.25);">
                     <span class="material-symbols-outlined fs-2 text-white">co_present</span>
                 </div>
-                <span class="badge rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="background: linear-gradient(135deg,#F5C800,#D4A800); color:#0d1c38; font-size:0.75rem;"><i class="fas fa-arrow-up"></i> 0%</span>
+                <span class="badge rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="background: linear-gradient(135deg,#F49819,#D9800A); color:#ffffff; font-size:0.75rem;"><i class="fas fa-arrow-up"></i> 0%</span>
             </div>
             <div class="position-relative" style="z-index: 10;">
                 <h3 class="fw-bolder mb-1" style="font-size: 2.2rem;"><?= $stats['total_classes'] ?? 0 ?></h3>

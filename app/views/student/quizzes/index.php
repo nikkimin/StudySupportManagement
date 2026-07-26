@@ -36,7 +36,7 @@ foreach ($quizzes as $q) {
 <style>
     /* ===== Banner Header ===== */
     .quiz-banner {
-        background: linear-gradient(45deg, #1A3464 0%, #2A4E8C 100%);
+        background: linear-gradient(135deg, #16538E 0%, #1698DC 50%, #0d1c38 100%);
         border-radius: 12px;
         padding: 36px 40px;
         margin-bottom: 28px;
@@ -445,10 +445,10 @@ foreach ($quizzes as $q) {
         // Determine quiz type for thumbnail
         $quizType = $quiz['quiz_type'] ?? 'standard';
         $typeConfig = match($quizType) {
-            'listening' => ['icon' => 'headphones',    'bg' => 'linear-gradient(135deg, #E65100 0%, #FF8F00 100%)', 'label' => 'Nghe'],
-            'reading'   => ['icon' => 'auto_stories',  'bg' => 'linear-gradient(135deg, #1565C0 0%, #42A5F5 100%)', 'label' => 'Đọc'],
-            'mixed'     => ['icon' => 'psychology',     'bg' => 'linear-gradient(135deg, #6A1B9A 0%, #AB47BC 100%)', 'label' => 'Tổng hợp'],
-            default     => ['icon' => 'quiz',           'bg' => 'linear-gradient(135deg, #F5C800 0%, #9bd32c 100%)', 'label' => 'Trắc nghiệm'],
+            'listening' => ['icon' => 'headphones',    'bg' => 'linear-gradient(135deg, #F49819 0%, #D9800A 100%)', 'label' => 'Nghe'],
+            'reading'   => ['icon' => 'auto_stories',  'bg' => 'linear-gradient(135deg, #16538E 0%, #1698DC 100%)', 'label' => 'Đọc'],
+            'mixed'     => ['icon' => 'psychology',     'bg' => 'linear-gradient(135deg, #16538E 0%, #20A4F3 100%)', 'label' => 'Tổng hợp'],
+            default     => ['icon' => 'quiz',           'bg' => 'linear-gradient(135deg, #16538E 0%, #1698DC 100%)', 'label' => 'Trắc nghiệm'],
         };
     ?>
     <div class="col-12 col-md-6 col-xl-4 quiz-item"

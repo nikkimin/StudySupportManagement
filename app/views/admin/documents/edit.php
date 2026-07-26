@@ -110,7 +110,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                     <?php
                     $statuses = [
                         'draft' => ['Nháp', 'var(--outline)'], 
-                        'pending' => ['Chờ duyệt', '#F5C800'], 
+                        'pending' => ['Chờ duyệt', '#F49819'], 
                         'published' => ['Chính thức', 'var(--secondary)']
                     ];
                     $curStatus = $oldStatus;

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Student - Kết quả học tập (dữ liệu thực từ DB)
  * @var array  $grades
@@ -266,9 +266,9 @@ $offset        = $circumference - ($avgScore / 10) * $circumference;
 
         <!-- Chuyên cần card -->
         <div class="rounded-4 p-4 position-relative overflow-hidden text-white"
-             style="background:linear-gradient(135deg,var(--primary),#3c6934);">
+             style="background:linear-gradient(135deg,#16538E,#1698DC);">
             <div class="position-absolute rounded-circle"
-                 style="width:120px;height:120px;background:rgba(155,211,44,.15);top:-30px;right:-30px;"></div>
+                 style="width:120px;height:120px;background:rgba(255,255,255,.15);top:-30px;right:-30px;"></div>
             <h5 class="fw-bolder mb-3 position-relative" style="font-size:1rem;">Chuyên cần</h5>
             <div class="d-flex align-items-baseline gap-2 mb-3 position-relative">
                 <span class="fw-bolder" style="font-size:3rem;line-height:1;letter-spacing:-2px;"><?= $attendancePct ?></span>
