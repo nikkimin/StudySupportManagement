@@ -25,16 +25,16 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     <style>
         /* ─── Design Tokens (giống HocVienDashBoard) ─── */
         :root {
-            --primary:               #1A3464;
-            --primary-container:     #F5C800;
+            --primary:               #16538E;
+            --primary-container:     #F49819;
             --on-primary:            #ffffff;
             --on-primary-container:  #0d1c38;
-            --secondary:             #F5C800;
-            --secondary-container:   #FFF4B3;
+            --secondary:             #F49819;
+            --secondary-container:   #FFECC8;
             --on-secondary:          #0d1c38;
-            --on-secondary-container:#1A3464;
-            --tertiary:              #D4A800;
-            --tertiary-container:    #FFF4B3;
+            --on-secondary-container:#16538E;
+            --tertiary:              #D9800A;
+            --tertiary-container:    #FFECC8;
             --on-tertiary-container: #0d1c38;
             --surface:               #FFFEF5;
             --surface-container-low: #F5F7FF;
@@ -69,7 +69,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             top: 0; left: 0;
             width: var(--sidebar-width);
             height: 100vh;
-            background: linear-gradient(180deg, #0d1c38 0%, #1A3464 60%, #1e3a6e 100%);
+            background: linear-gradient(180deg, #0d1c38 0%, #16538E 60%, #1a497a 100%);
             border-right: none;
             box-shadow: 4px 0 20px rgba(13,28,56,0.25);
             display: flex;
@@ -114,7 +114,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             transform: translateX(4px);
         }
         .s-nav-link.active {
-            background: linear-gradient(135deg, #F5C800, #D4A800);
+            background: linear-gradient(135deg, #F49819, #D9800A);
             color: #0d1c38;
             font-weight: 700;
             box-shadow: 0 4px 15px rgba(245,200,0,.4);
@@ -135,7 +135,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .sidebar-cta {
             display: block;
             width: 100%;
-            background: linear-gradient(45deg, #1A3464 0%, #2A4E8C 100%);
+            background: linear-gradient(45deg, #16538E 0%, #1E6EBC 100%);
             color: white;
             font-weight: 700;
             border: none;
@@ -221,7 +221,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
         /* Forest gradient hero */
         .forest-gradient {
-            background: linear-gradient(45deg, #1A3464 0%, #2A4E8C 100%);
+            background: linear-gradient(45deg, #16538E 0%, #1E6EBC 100%);
         }
 
         /* ─── Cards ─── */
@@ -272,7 +272,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             width: 60px;
             height: 60px;
             border-radius: 50%;
-            background: linear-gradient(45deg, #1A3464, #2A4E8C);
+            background: linear-gradient(45deg, #16538E, #1E6EBC);
             color: white;
             border: none;
             display: flex;
@@ -428,24 +428,24 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         [data-theme="dark"] {
             /* Primary */
             --primary:                  #7BAEE8;
-            --primary-container:        #1A3464;
+            --primary-container:        #16538E;
             --on-primary:               #0d1c38;
-            --on-primary-container:     #D6E3FF;
-            /* Secondary / Accent — gold stays vibrant */
-            --secondary:                #F5C800;
+            --on-primary-container:     #DCEEFE;
+            /* Secondary / Accent — orange stays vibrant */
+            --secondary:                #F49819;
             --secondary-container:      #3a2e00;
-            --on-secondary:             #FFF4B3;
-            --on-secondary-container:   #F5C800;
-            --tertiary:                 #F5C800;
+            --on-secondary:             #FFECC8;
+            --on-secondary-container:   #F49819;
+            --tertiary:                 #F49819;
             --tertiary-container:       #3a2e00;
-            --on-tertiary-container:    #FFF4B3;
+            --on-tertiary-container:    #FFECC8;
             /* Surface */
-            --surface:                  #0d1622;
+            --surface:                  #070d18;
             --on-surface:               #E2EAFF;
-            --surface-container-low:    #111c2f;
-            --surface-container:        #182235;
-            --surface-container-high:   #1f2d44;
-            --surface-container-lowest: #080f1a;
+            --surface-container-low:    #0a1324;
+            --surface-container:        #101d34;
+            --surface-container-high:   #162846;
+            --surface-container-lowest: #040810;
             --on-surface-variant:       #A4B8D8;
             /* Outline */
             --outline:                  #7A93B8;
@@ -501,9 +501,9 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             color: #ffffff;
         }
         [data-theme="dark"] .s-nav-link.active {
-            background: linear-gradient(135deg, #F5C800, #D4A800) !important;
+            background: linear-gradient(135deg, #F49819, #D9800A) !important;
             color: #0d1c38 !important;
-            box-shadow: 0 4px 18px rgba(245,200,0,0.35);
+            box-shadow: 0 4px 18px rgba(244,152,25,0.35);
         }
         [data-theme="dark"] .s-nav-link.active .material-symbols-outlined { color: #0d1c38; }
         [data-theme="dark"] .s-nav-category { color: rgba(164, 184, 216, 0.5); }
@@ -591,7 +591,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         /* ── Badges ── */
         [data-theme="dark"] .badge.bg-primary { background-color: var(--primary) !important; color: #0d1c38; }
         [data-theme="dark"] .badge.bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
-        [data-theme="dark"] .badge.bg-warning { background-color: #3a2e00 !important; color: #F5C800 !important; }
+        [data-theme="dark"] .badge.bg-warning { background-color: #3a2e00 !important; color: #F49819 !important; }
         [data-theme="dark"] .badge.bg-danger  { background-color: #4a0000 !important; color: #FF8A80 !important; }
         [data-theme="dark"] .badge.bg-secondary { background-color: var(--surface-container-high) !important; color: var(--on-surface-variant) !important; }
         [data-theme="dark"] .badge.bg-light { background-color: var(--surface-container-high) !important; color: var(--on-surface) !important; }
@@ -604,7 +604,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .badge.bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
         .text-success { color: var(--secondary) !important; }
         .bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
-        [data-theme="dark"] .alert-warning { background: #3a2e00 !important; color: #F5C800 !important; }
+        [data-theme="dark"] .alert-warning { background: #3a2e00 !important; color: #F49819 !important; }
         [data-theme="dark"] .alert-info    { background: var(--surface-container) !important; color: var(--primary) !important; }
 
         /* ── Notification Dropdown ── */
@@ -826,6 +826,18 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .theme-toggle-btn:active .material-symbols-outlined {
             transform: rotate(30deg) scale(0.9);
         }
+        [data-theme="dark"] .theme-toggle-btn {
+            background: rgba(244, 152, 25, 0.15) !important;
+            color: #F49819 !important;
+            border: 2px solid #F49819 !important;
+            box-shadow: 0 0 12px rgba(244, 152, 25, 0.3) !important;
+        }
+        [data-theme="dark"] .theme-toggle-btn:hover {
+            background: #F49819 !important;
+            color: #ffffff !important;
+            border-color: #F49819 !important;
+            box-shadow: 0 0 18px rgba(244, 152, 25, 0.6) !important;
+        }
     </style>
 </head>
 <body>
@@ -834,8 +846,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     <aside class="student-sidebar <?= $sidebarClass ?>" id="studentSidebar">
         <div class="mb-4 px-2 text-center" style="min-height: 60px; display: flex; align-items: center; justify-content: center;">
             <a href="<?= url('student/dashboard') ?>" class="text-decoration-none">
-                <img src="<?= url('default_images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-width:180px;height:auto;" class="brand-logo sidebar-brand-title">
-                <img src="<?= url('default_images/logo-small.svg') ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
+                <img src="<?= url('default_images/logo.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="max-height:55px;width:auto;" class="brand-logo sidebar-brand-title">
+                <img src="<?= url('default_images/logo-small.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
             </a>
         </div>
 

@@ -1,15 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="60" height="60">
-  <!-- Background -->
-  <rect width="60" height="60" rx="8" fill="transparent"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 18 135 83" width="135" height="83">
+  <!-- Orange Shape: Two Stacked Rounded Squares -->
+  <rect x="15" y="20" width="28" height="28" rx="4" fill="#F49819"/>
+  <rect x="15" y="57" width="28" height="28" rx="4" fill="#F49819"/>
 
-  <!-- M icon box -->
-  <rect x="4" y="4" width="52" height="52" rx="8" fill="#F5C800" stroke="#F5C800" stroke-width="0"/>
+  <!-- Cyan Shape: Slanted Middle Block -->
+  <path d="M 54 21.5 L 83 21.5 L 92 83.5 L 54 83.5 Z" fill="#1698DC" stroke="#1698DC" stroke-width="2" stroke-linejoin="round"/>
 
-  <!-- M symbol inside box -->
-  <!-- Left dot -->
-  <circle cx="19" cy="16" r="5" fill="#1A3464"/>
-  <!-- Right dot -->
-  <circle cx="43" cy="16" r="5" fill="#1A3464"/>
-  <!-- M shape: left leg -->
-  <polygon points="10,54 19,22 30,40 41,22 50,54" fill="#1A3464"/>
+  <!-- Dark Blue Shape: Slanted Block with Top Notch and Bottom-Right Speech Bubble Pointer -->
+  <path d="M 92 21.5 L 107 21.5 L 107 38 L 115 38 L 115 21.5 L 143.5 21.5 L 143.5 98 L 131 83.5 L 101 83.5 Z" fill="#16538E" stroke="#ffffff" stroke-width="2" stroke-opacity="0.35" stroke-linejoin="round"/>
 </svg>

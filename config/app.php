@@ -4,7 +4,7 @@
 // ==========================================
 
 // Tên ứng dụng
-define('APP_NAME', 'Ielts Mentor');
+define('APP_NAME', 'Ielts Login');
 define('APP_VERSION', '1.0.0');
 
 // URL gốc (thay đổi theo môi trường)

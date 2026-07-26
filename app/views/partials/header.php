@@ -2,7 +2,7 @@
     <header class="header-custom d-flex justify-content-between align-items-center w-100">
         <div>
             <a href="<?= url() ?>">
-                <img src="<?= url('default_images/logo.svg') ?>" alt="<?= APP_NAME ?>" style="max-height:55px;width:auto;">
+                <img src="<?= url('default_images/logo.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="max-height:55px;width:auto;">
             </a>
         </div>
 
@@ -26,65 +26,66 @@
 
     <style>
         .btn-header-nav {
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            background-color: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
+            border: 2px solid #16538E;
+            background-color: transparent;
+            color: #16538E;
             border-radius: 50px;
             padding: 8px 24px;
-            font-weight: 500;
+            font-weight: 600;
             transition: all 0.3s ease;
         }
         .btn-header-nav:hover {
-            background-color: rgba(255, 255, 255, 0.25);
+            background-color: #16538E;
             color: #ffffff;
-            border-color: #ffffff;
+            border-color: #16538E;
             transform: translateY(-1px);
         }
 
         .btn-header-login {
-            border: 2px solid #F5C800;
-            background-color: #F5C800;
-            color: #1A3464;
+            border: 2px solid #F49819;
+            background-color: #F49819;
+            color: #ffffff;
             border-radius: 50px;
             font-weight: 700;
             transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(244, 152, 25, 0.25);
         }
         .btn-header-login:hover {
-            background-color: transparent;
-            color: #F5C800;
-            border-color: #F5C800;
+            background-color: #16538E;
+            color: #ffffff;
+            border-color: #16538E;
         }
 
         [data-theme="dark"] .btn-header-nav {
-            border-color: rgba(245, 200, 0, 0.4);
-            color: #F5C800;
+            border-color: rgba(244, 152, 25, 0.4);
+            color: #F49819;
             background-color: transparent;
         }
         [data-theme="dark"] .btn-header-nav:hover {
-            background-color: rgba(245, 200, 0, 0.15);
-            color: #F5C800;
-            border-color: #F5C800;
+            background-color: rgba(244, 152, 25, 0.15);
+            color: #ffffff;
+            border-color: #F49819;
         }
 
         .theme-toggle-btn {
             width: 44px;
             height: 44px;
             border-radius: 50%;
-            border: 2px solid rgba(255, 255, 255, 0.4);
-            background: transparent;
+            border: 2px solid rgba(22, 83, 142, 0.25);
+            background: #f8fafc;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 1.1rem;
             transition: all 0.3s ease;
-            color: #ffffff;
+            color: #16538E;
             position: relative;
             overflow: hidden;
         }
         .theme-toggle-btn:hover {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: #F5C800;
-            color: #F5C800;
+            background: #F49819;
+            border-color: #F49819;
+            color: #ffffff;
             transform: scale(1.05);
         }
         .theme-toggle-btn:active {
@@ -100,22 +101,27 @@
 
         /* Dark mode - Header */
         [data-theme="dark"] .header-custom {
-            background: #0a0f1e !important;
+            background: #070d18 !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
             box-shadow: 0px 4px 20px rgba(0,0,0,0.6);
         }
         [data-theme="dark"] .theme-toggle-btn {
-            color: #F5C800;
-            border-color: rgba(245, 200, 0, 0.4);
+            background: rgba(244, 152, 25, 0.15) !important;
+            color: #F49819 !important;
+            border: 2px solid #F49819 !important;
+            box-shadow: 0 0 12px rgba(244, 152, 25, 0.3) !important;
         }
         [data-theme="dark"] .theme-toggle-btn:hover {
-            background: rgba(245, 200, 0, 0.15);
-            border-color: #F5C800;
+            background: #F49819 !important;
+            color: #ffffff !important;
+            border-color: #F49819 !important;
+            box-shadow: 0 0 18px rgba(244, 152, 25, 0.6) !important;
         }
         [data-theme="dark"] .nav-link-custom {
             color: #e2e8f0 !important;
         }
         [data-theme="dark"] .nav-link-custom:hover {
-            color: #F5C800 !important;
+            color: #F49819 !important;
         }
     </style>
 
