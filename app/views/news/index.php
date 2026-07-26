@@ -148,7 +148,7 @@
     }
 </style>
 
-<div class="news-banner text-center py-5" style="background: url('<?= asset('default_images/tin-tuc.png') ?>') no-repeat center center; background-size: 100% 100%; min-height: 350px; display: flex; flex-direction: column; justify-content: center; border-radius: 12px; margin-bottom: 2rem;"></div>
+<div class="news-banner text-center py-5" style="background: url('<?= asset('default_images/tin-tuc.png') ?>?v=<?= file_exists(PUBLIC_PATH . '/default_images/tin-tuc.png') ? filemtime(PUBLIC_PATH . '/default_images/tin-tuc.png') : time() ?>') no-repeat center center; background-size: 100% 100%; min-height: 350px; display: flex; flex-direction: column; justify-content: center; border-radius: 12px; margin-bottom: 2rem;"></div>
 
 <div class="container my-5">
     <!-- Thanh tìm kiếm -->
