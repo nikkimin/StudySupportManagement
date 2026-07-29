@@ -1237,8 +1237,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         const sidebar = document.getElementById('adminSidebar');
         if (!sidebar || !sidebar.classList.contains('sidebar-collapsed')) return;
         
-        const wrapper = document.querySelector('.sidebar-dropdown-wrapper');
-        if (wrapper && !wrapper.contains(e.target)) {
+        const clickedWrapper = e.target.closest('.sidebar-dropdown-wrapper');
+        if (!clickedWrapper) {
             document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
             document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
         }

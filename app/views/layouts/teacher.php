@@ -69,6 +69,117 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .sidebar-nav-link.active { background:linear-gradient(135deg, #F49819, #D9800A)!important; color:#0d1c38!important; font-weight:700; box-shadow:0 4px 15px rgba(244,152,25,0.4); }
         .sidebar-nav-link.active .material-symbols-outlined { font-variation-settings:'FILL' 1; }
         .sidebar-nav-link.active:hover { transform:none; }
+        
+        /* ═══ Sidebar Dropdown & Submenu ═══ */
+        .sidebar-nav-link.active-parent {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-weight: 700;
+        }
+        .sidebar-nav-link.active-parent .material-symbols-outlined:first-child {
+            color: var(--secondary-bright);
+        }
+        .dropdown-chevron {
+            transition: transform 0.25s ease;
+        }
+        .sidebar-dropdown-toggle.expanded-open .dropdown-chevron {
+            transform: rotate(180deg);
+        }
+        .sidebar-submenu {
+            display: none;
+            margin-left: 28px;
+            padding-left: 10px;
+            border-left: 1.5px solid rgba(255, 255, 255, 0.18);
+            margin-top: 4px;
+            margin-bottom: 6px;
+        }
+        .sidebar-submenu.show {
+            display: block;
+            animation: fadeInDownSub 0.2s ease;
+        }
+        @keyframes fadeInDownSub {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .sidebar-sub-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 16px;
+            color: rgba(255, 255, 255, 0.65);
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+            white-space: nowrap;
+        }
+        .sidebar-sub-link:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(4px);
+        }
+        .sidebar-sub-link.active {
+            background: linear-gradient(135deg, #F49819, #D9800A) !important;
+            color: #0d1c38 !important;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(244, 152, 25, 0.4);
+        }
+        .sidebar-sub-link.active:hover {
+            transform: none;
+        }
+        .sidebar-sub-link.active .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1;
+        }
+        .floating-menu-title {
+            display: none;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: rgba(255, 255, 255, 0.45);
+            padding: 6px 12px 8px 12px;
+            margin-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        /* ═══ Sidebar Collapsed Dropdown Override ═══ */
+        .sidebar.sidebar-collapsed .sidebar-submenu {
+            display: none !important;
+        }
+        .sidebar.sidebar-collapsed .sidebar-submenu.floating-show {
+            display: block !important;
+            position: absolute;
+            left: calc(100% + 14px);
+            top: 0;
+            width: 220px;
+            margin: 0;
+            padding: 10px;
+            background: linear-gradient(145deg, #0d1c38, #112d52);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            z-index: 10500;
+            animation: floatMenuIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        [data-theme="dark"] .sidebar.sidebar-collapsed .sidebar-submenu.floating-show {
+            background: linear-gradient(145deg, #081326, #0e2140);
+            border-color: rgba(123, 174, 232, 0.25);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+        }
+        @keyframes floatMenuIn {
+            from { opacity: 0; transform: translateX(-8px) scale(0.96); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        .sidebar.sidebar-collapsed .sidebar-submenu.floating-show .floating-menu-title {
+            display: block !important;
+        }
+        .sidebar.sidebar-collapsed .sidebar-dropdown-wrapper.is-open .sidebar-nav-link::after {
+            opacity: 0 !important;
+            display: none !important;
+        }
+        
         .nav-category { font-size:.65rem; font-weight:800; color:rgba(255,255,255,0.35); text-transform:uppercase; letter-spacing:1.5px; margin:12px 20px 6px 20px; white-space:nowrap; }
 
         /* Main */
@@ -517,48 +628,98 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <img src="<?= url('default_images/logo-small.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="width:40px;height:40px;" class="brand-logo-small">
         </a>
     </div>
+    <?php
+    $isReportsActive = activeGroup('teacher/dashboard') || activeGroup('teacher/grades');
+    $isTrainingActive = activeGroup('teacher/classes') || activeGroup('teacher/schedule') || activeGroup('teacher/attendance');
+    $isMyContentActive = activeGroup('teacher/lessons') || activeGroup('teacher/quizzes') || activeGroup('teacher/documents');
+    ?>
     <nav class="d-flex flex-column flex-grow-1 overflow-auto mt-2">
-        <a href="<?= url('teacher/dashboard') ?>" class="sidebar-nav-link <?= activeGroup('teacher/dashboard') ? 'active' : '' ?>" data-label="Tổng quan">
-            <span class="material-symbols-outlined">analytics</span>
-            <span class="nav-label">Tổng quan</span>
-        </a>
+        <div class="nav-category">Thống kê & Báo cáo</div>
+        <!-- Dropdown: Báo cáo -->
+        <div class="sidebar-dropdown-wrapper position-relative">
+            <a href="javascript:void(0)" 
+               class="sidebar-nav-link sidebar-dropdown-toggle <?= $isReportsActive ? 'active-parent expanded-open' : '' ?>" 
+               id="reportsDropdownToggle" 
+               data-label="Báo cáo" 
+               onclick="toggleSidebarDropdown(event, 'reportsDropdown')">
+                <span class="material-symbols-outlined">insights</span>
+                <span class="nav-label">Báo cáo</span>
+                <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+            </a>
+            <div class="sidebar-submenu <?= $isReportsActive ? 'show' : '' ?>" id="reportsDropdown">
+                <div class="floating-menu-title">Báo cáo</div>
+                <a href="<?= url('teacher/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('teacher/dashboard') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">analytics</span>
+                    <span>Tổng quan</span>
+                </a>
+                <a href="<?= url('teacher/grades') ?>" class="sidebar-sub-link <?= activeGroup('teacher/grades') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">military_tech</span>
+                    <span>Điểm số</span>
+                </a>
+            </div>
+        </div>
 
-        <div class="nav-category">Giảng dạy</div>
-        <a href="<?= url('teacher/classes') ?>" class="sidebar-nav-link <?= activeGroup('teacher/classes') ? 'active' : '' ?>" data-label="Lớp học của tôi">
-            <span class="material-symbols-outlined">local_library</span>
-            <span class="nav-label">Lớp học của tôi</span>
-        </a>
-        <a href="<?= url('teacher/schedule') ?>" class="sidebar-nav-link <?= activeGroup('teacher/schedule') ? 'active' : '' ?>" data-label="Lịch dạy">
-            <span class="material-symbols-outlined">event_note</span>
-            <span class="nav-label">Lịch dạy</span>
-        </a>
-        <a href="<?= url('teacher/lessons') ?>" class="sidebar-nav-link <?= activeGroup('teacher/lessons') ? 'active' : '' ?>" data-label="Bài học">
-            <span class="material-symbols-outlined">auto_stories</span>
-            <span class="nav-label">Bài học</span>
-        </a>
-        <a href="<?= url('teacher/quizzes') ?>" class="sidebar-nav-link <?= activeGroup('teacher/quizzes') ? 'active' : '' ?>" data-label="Bài tập">
-            <span class="material-symbols-outlined">assignment</span>
-            <span class="nav-label">Bài tập</span>
-        </a>
+        <div class="nav-category">Giảng dạy & Đào tạo</div>
+        <!-- Dropdown: Quản lý đào tạo -->
+        <div class="sidebar-dropdown-wrapper position-relative">
+            <a href="javascript:void(0)" 
+               class="sidebar-nav-link sidebar-dropdown-toggle <?= $isTrainingActive ? 'active-parent expanded-open' : '' ?>" 
+               id="trainingDropdownToggle" 
+               data-label="Quản lý đào tạo" 
+               onclick="toggleSidebarDropdown(event, 'trainingDropdown')">
+                <span class="material-symbols-outlined">school</span>
+                <span class="nav-label">Quản lý đào tạo</span>
+                <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+            </a>
+            <div class="sidebar-submenu <?= $isTrainingActive ? 'show' : '' ?>" id="trainingDropdown">
+                <div class="floating-menu-title">Quản lý đào tạo</div>
+                <a href="<?= url('teacher/classes') ?>" class="sidebar-sub-link <?= activeGroup('teacher/classes') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">local_library</span>
+                    <span>Lớp học của tôi</span>
+                </a>
+                <a href="<?= url('teacher/schedule') ?>" class="sidebar-sub-link <?= activeGroup('teacher/schedule') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">event_note</span>
+                    <span>Lịch dạy</span>
+                </a>
+                <a href="<?= url('teacher/attendance') ?>" class="sidebar-sub-link <?= activeGroup('teacher/attendance') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">co_present</span>
+                    <span>Điểm danh</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Dropdown: Nội dung của tôi -->
+        <div class="sidebar-dropdown-wrapper position-relative">
+            <a href="javascript:void(0)" 
+               class="sidebar-nav-link sidebar-dropdown-toggle <?= $isMyContentActive ? 'active-parent expanded-open' : '' ?>" 
+               id="myContentDropdownToggle" 
+               data-label="Nội dung của tôi" 
+               onclick="toggleSidebarDropdown(event, 'myContentDropdown')">
+                <span class="material-symbols-outlined">folder_special</span>
+                <span class="nav-label">Nội dung của tôi</span>
+                <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+            </a>
+            <div class="sidebar-submenu <?= $isMyContentActive ? 'show' : '' ?>" id="myContentDropdown">
+                <div class="floating-menu-title">Nội dung của tôi</div>
+                <a href="<?= url('teacher/lessons') ?>" class="sidebar-sub-link <?= activeGroup('teacher/lessons') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">auto_stories</span>
+                    <span>Bài học</span>
+                </a>
+                <a href="<?= url('teacher/quizzes') ?>" class="sidebar-sub-link <?= activeGroup('teacher/quizzes') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">assignment</span>
+                    <span>Bài tập</span>
+                </a>
+                <a href="<?= url('teacher/documents') ?>" class="sidebar-sub-link <?= activeGroup('teacher/documents') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">folder_managed</span>
+                    <span>Quản lý kho tài liệu</span>
+                </a>
+            </div>
+        </div>
 
         <div class="nav-category">Tài nguyên</div>
-        <a href="<?= url('teacher/documents') ?>" class="sidebar-nav-link <?= activeGroup('teacher/documents') ? 'active' : '' ?>" data-label="Quản lý kho tài liệu">
-            <span class="material-symbols-outlined">folder_managed</span>
-            <span class="nav-label">Quản lý kho tài liệu</span>
-        </a>
         <a href="<?= url('tin-tuc') ?>" class="sidebar-nav-link <?= activeGroup('tin-tuc') ? 'active' : '' ?>" data-label="Tin tức">
             <span class="material-symbols-outlined">article</span>
             <span class="nav-label">Tin tức</span>
-        </a>
-
-        <div class="nav-category">Theo dõi</div>
-        <a href="<?= url('teacher/attendance') ?>" class="sidebar-nav-link <?= activeGroup('teacher/attendance') ? 'active' : '' ?>" data-label="Điểm danh">
-            <span class="material-symbols-outlined">co_present</span>
-            <span class="nav-label">Điểm danh</span>
-        </a>
-        <a href="<?= url('teacher/grades') ?>" class="sidebar-nav-link <?= activeGroup('teacher/grades') ? 'active' : '' ?>" data-label="Điểm số">
-            <span class="material-symbols-outlined">military_tech</span>
-            <span class="nav-label">Điểm số</span>
         </a>
     </nav>
 
@@ -667,6 +828,8 @@ function toggleTeacherSidebar() {
         const isCollapsed = s.classList.contains('sidebar-collapsed');
         document.cookie = "teacher_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
         if (icon) icon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
+        document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
+        document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
     }
 }
 function closeMobileSidebar() {
@@ -676,6 +839,48 @@ function closeMobileSidebar() {
     if (icon) icon.textContent = 'chevron_right';
 }
 window.addEventListener('resize', () => { if (window.innerWidth >= 992) closeMobileSidebar(); });
+
+// ═══ Sidebar Dropdown (Nội dung của tôi) ═══
+function toggleSidebarDropdown(e, dropdownId) {
+    e.preventDefault();
+    e.stopPropagation();
+    const sidebar = document.getElementById('teacherSidebar');
+    const dropdown = document.getElementById(dropdownId);
+    const toggleBtn = e.currentTarget;
+    if (!dropdown || !sidebar) return;
+
+    const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
+
+    if (isCollapsed) {
+        const isOpen = dropdown.classList.contains('floating-show');
+        document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
+        document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
+        if (!isOpen) {
+            dropdown.classList.add('floating-show');
+            toggleBtn.closest('.sidebar-dropdown-wrapper')?.classList.add('is-open');
+        }
+    } else {
+        const isOpen = dropdown.classList.contains('show');
+        if (!isOpen) {
+            dropdown.classList.add('show');
+            toggleBtn.classList.add('expanded-open');
+        } else {
+            dropdown.classList.remove('show');
+            toggleBtn.classList.remove('expanded-open');
+        }
+    }
+}
+
+document.addEventListener('click', function(e) {
+    const sidebar = document.getElementById('teacherSidebar');
+    if (!sidebar || !sidebar.classList.contains('sidebar-collapsed')) return;
+    
+    const clickedWrapper = e.target.closest('.sidebar-dropdown-wrapper');
+    if (!clickedWrapper) {
+        document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
+        document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
+    }
+});
 
 // ═══ Dark / Light Mode Toggle ═══
 (function () {
