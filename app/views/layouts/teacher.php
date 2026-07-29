@@ -826,6 +826,29 @@ function fetchNotifications() {
 // Khởi động: lấy count ngay + poll mỗi 30s
 fetchNotifications();
 setInterval(fetchNotifications, 30000);
+
+// Helper JS cho dropdown bộ lọc nhiều lựa chọn (multiselect filter dropdown)
+function updateFilterDropdownText(dropdown) {
+    if (!dropdown) return;
+    const btnText = dropdown.querySelector('.filter-dropdown-text');
+    if (!btnText) return;
+    const defaultText = btnText.getAttribute('data-default') || 'Tất cả';
+    const checked = dropdown.querySelectorAll('.filter-checkbox-item:checked');
+    if (checked.length === 0) {
+        btnText.innerHTML = '<span class="text-muted">' + defaultText + '</span>';
+    } else if (checked.length === 1) {
+        const label = checked[0].closest('label');
+        const span = label ? label.querySelector('span:not(.badge)') : null;
+        btnText.textContent = span ? span.textContent.trim() : '1 đã chọn';
+    } else {
+        btnText.textContent = 'Đã chọn (' + checked.length + ')';
+    }
+}
+document.addEventListener('change', function(e) {
+    if (e.target && e.target.classList.contains('filter-checkbox-item')) {
+        updateFilterDropdownText(e.target.closest('.dropdown'));
+    }
+});
 </script>
 </body>
 </html>
