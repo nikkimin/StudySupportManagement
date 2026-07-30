@@ -399,24 +399,40 @@ foreach ($quizzes as $q) {
     <!-- Filter Collapse Panel -->
     <div class="collapse mt-3" id="filterCollapse">
         <div class="card card-body border-0 shadow-sm rounded-4" style="background:var(--surface-container-lowest);">
-            <h6 class="fw-bold mb-3" style="font-size:0.85rem;color:var(--outline);">Chọn lớp học</h6>
-            <div class="d-flex flex-wrap gap-3 mb-3" id="classFilterCheckboxes">
-                <!-- Option for all classes -->
-                <label class="d-flex align-items-center gap-2 m-0 p-2 rounded hover-bg-surface" style="cursor:pointer;font-size:0.85rem;">
-                    <input type="checkbox" name="classFilter[]" value="all" class="form-check-input mt-0 filter-class-cb" checked>
-                    <span class="fw-bold">Tất cả lớp</span>
-                    <span class="badge bg-surface-container-high text-outline ms-auto rounded-pill"><?= count($quizzes) ?></span>
-                </label>
-                
-                <?php foreach ($classMap as $cid => $cname):
-                    $cnt = count(array_filter($quizzes, fn($q) => (int)$q['class_id'] === $cid));
-                ?>
-                <label class="d-flex align-items-center gap-2 m-0 p-2 rounded hover-bg-surface" style="cursor:pointer;font-size:0.85rem;">
-                    <input type="checkbox" name="classFilter[]" value="<?= $cid ?>" class="form-check-input mt-0 filter-class-cb">
-                    <span><?= e($cname) ?></span>
-                    <span class="badge bg-surface-container-high text-outline ms-auto rounded-pill"><?= $cnt ?></span>
-                </label>
-                <?php endforeach; ?>
+            <div class="row">
+                <div class="col-12 col-md-4">
+                    <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Chọn lớp học</h6>
+                    <div class="dropdown">
+                        <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
+                                type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                            <span class="text-truncate filter-dropdown-text" data-default="Tất cả lớp">
+                                <span class="text-muted">Tất cả lớp</span>
+                            </span>
+                            <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
+                        </button>
+                        <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
+                            <div class="d-flex flex-column gap-2" id="classFilterCheckboxes">
+                                <!-- Option for all classes -->
+                                <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                    <input type="checkbox" name="classFilter[]" value="all" class="form-check-input mt-0 filter-class-cb filter-checkbox-item" checked>
+                                    <span class="fw-bold">Tất cả lớp</span>
+                                    <span class="badge bg-surface-container-high text-outline ms-auto rounded-pill"><?= count($quizzes) ?></span>
+                                </label>
+                                
+                                <?php foreach ($classMap as $cid => $cname):
+                                    $cnt = count(array_filter($quizzes, fn($q) => (int)$q['class_id'] === $cid));
+                                ?>
+                                <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                    <input type="checkbox" name="classFilter[]" value="<?= $cid ?>" class="form-check-input mt-0 filter-class-cb filter-checkbox-item">
+                                    <span><?= e($cname) ?></span>
+                                    <span class="badge bg-surface-container-high text-outline ms-auto rounded-pill"><?= $cnt ?></span>
+                                </label>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
             
             <div class="d-flex justify-content-end gap-2 pt-3 border-top">

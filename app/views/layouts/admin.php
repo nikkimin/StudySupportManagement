@@ -694,6 +694,116 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .sidebar-nav-link.active:hover { transform: none; }
         .sidebar-nav-link.active .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
         
+        /* ═══ Sidebar Dropdown & Submenu ═══ */
+        .sidebar-nav-link.active-parent {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-weight: 700;
+        }
+        .sidebar-nav-link.active-parent .material-symbols-outlined:first-child {
+            color: var(--secondary-bright);
+        }
+        .dropdown-chevron {
+            transition: transform 0.25s ease;
+        }
+        .sidebar-dropdown-toggle.expanded-open .dropdown-chevron {
+            transform: rotate(180deg);
+        }
+        .sidebar-submenu {
+            display: none;
+            margin-left: 28px;
+            padding-left: 10px;
+            border-left: 1.5px solid rgba(255, 255, 255, 0.18);
+            margin-top: 4px;
+            margin-bottom: 6px;
+        }
+        .sidebar-submenu.show {
+            display: block;
+            animation: fadeInDownSub 0.2s ease;
+        }
+        @keyframes fadeInDownSub {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .sidebar-sub-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 16px;
+            color: rgba(255, 255, 255, 0.65);
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+            white-space: nowrap;
+        }
+        .sidebar-sub-link:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(4px);
+        }
+        .sidebar-sub-link.active {
+            background: linear-gradient(135deg, #F49819, #D9800A) !important;
+            color: #0d1c38 !important;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(244, 152, 25, 0.4);
+        }
+        .sidebar-sub-link.active:hover {
+            transform: none;
+        }
+        .sidebar-sub-link.active .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1;
+        }
+        .floating-menu-title {
+            display: none;
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: rgba(255, 255, 255, 0.45);
+            padding: 6px 12px 8px 12px;
+            margin-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        /* ═══ Sidebar Collapsed Dropdown Override ═══ */
+        .sidebar.sidebar-collapsed .sidebar-submenu {
+            display: none !important;
+        }
+        .sidebar.sidebar-collapsed .sidebar-submenu.floating-show {
+            display: block !important;
+            position: absolute;
+            left: calc(100% + 14px);
+            top: 0;
+            width: 220px;
+            margin: 0;
+            padding: 10px;
+            background: linear-gradient(145deg, #0d1c38, #112d52);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 14px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            z-index: 10500;
+            animation: floatMenuIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        [data-theme="dark"] .sidebar.sidebar-collapsed .sidebar-submenu.floating-show {
+            background: linear-gradient(145deg, #081326, #0e2140);
+            border-color: rgba(123, 174, 232, 0.25);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+        }
+        @keyframes floatMenuIn {
+            from { opacity: 0; transform: translateX(-8px) scale(0.96); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        .sidebar.sidebar-collapsed .sidebar-submenu.floating-show .floating-menu-title {
+            display: block !important;
+        }
+        .sidebar.sidebar-collapsed .sidebar-dropdown-wrapper.is-open .sidebar-nav-link::after {
+            opacity: 0 !important;
+            display: none !important;
+        }
+        
         .nav-category {
             font-size: 0.65rem;
             font-weight: 800;
@@ -943,6 +1053,9 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </div>
         
         <!-- Navigation -->
+        <?php
+        $isMyContentActive = activeGroup('admin/documents') || activeGroup('admin/news') || activeGroup('admin/courses');
+        ?>
         <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
             <div class="nav-category">Báo cáo thống kê</div>
             <a href="<?= url('admin/dashboard') ?>" class="sidebar-nav-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>" data-label="Báo cáo Tổng quan">
@@ -959,20 +1072,36 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 <span class="material-symbols-outlined">people</span>
                 <span class="nav-label">Quản lý Người dùng</span>
             </a>
-            <a href="<?= url('admin/news') ?>" class="sidebar-nav-link <?= activeGroup('admin/news') ? 'active' : '' ?>" data-label="Quản lý Tin tức">
-                <span class="material-symbols-outlined">article</span>
-                <span class="nav-label">Quản lý Tin tức</span>
-            </a>
-            <a href="<?= url('admin/documents') ?>" class="sidebar-nav-link <?= activeGroup('admin/documents') ? 'active' : '' ?>" data-label="Quản lý Tài liệu">
-                <span class="material-symbols-outlined">folder_open</span>
-                <span class="nav-label">Quản lý Tài liệu</span>
-            </a>
+            
+            <!-- Dropdown: Nội dung của tôi -->
+            <div class="sidebar-dropdown-wrapper position-relative">
+                <a href="javascript:void(0)" 
+                   class="sidebar-nav-link sidebar-dropdown-toggle <?= $isMyContentActive ? 'active-parent expanded-open' : '' ?>" 
+                   id="myContentDropdownToggle" 
+                   data-label="Nội dung của tôi" 
+                   onclick="toggleSidebarDropdown(event, 'myContentDropdown')">
+                    <span class="material-symbols-outlined">folder_special</span>
+                    <span class="nav-label">Nội dung của tôi</span>
+                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+                </a>
+                <div class="sidebar-submenu <?= $isMyContentActive ? 'show' : '' ?>" id="myContentDropdown">
+                    <div class="floating-menu-title">Nội dung của tôi</div>
+                    <a href="<?= url('admin/documents') ?>" class="sidebar-sub-link <?= activeGroup('admin/documents') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">folder_open</span>
+                        <span>Tài liệu</span>
+                    </a>
+                    <a href="<?= url('admin/news') ?>" class="sidebar-sub-link <?= activeGroup('admin/news') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">article</span>
+                        <span>Tin tức</span>
+                    </a>
+                    <a href="<?= url('admin/courses') ?>" class="sidebar-sub-link <?= activeGroup('admin/courses') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">auto_stories</span>
+                        <span>Khóa học</span>
+                    </a>
+                </div>
+            </div>
             
             <div class="nav-category">Phục vụ học tập</div>
-            <a href="<?= url('admin/courses') ?>" class="sidebar-nav-link <?= activeGroup('admin/courses') ? 'active' : '' ?>" data-label="Chương trình Khóa học">
-                <span class="material-symbols-outlined">auto_stories</span>
-                <span class="nav-label">Chương trình Khóa học</span>
-            </a>
             <a href="<?= url('admin/classes') ?>" class="sidebar-nav-link <?= activeGroup('admin/classes') ? 'active' : '' ?>" data-label="Lớp học">
                 <span class="material-symbols-outlined">local_library</span>
                 <span class="nav-label">Lớp học</span>
@@ -1058,6 +1187,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
             document.cookie = "admin_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
             if (icon) icon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
+            document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
+            document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
         }
     }
 
@@ -1069,6 +1200,48 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     // Close mobile sidebar on resize to desktop
     window.addEventListener('resize', () => {
         if (window.innerWidth >= 992) closeMobileSidebar();
+    });
+
+    // ═══ Sidebar Dropdown (Nội dung của tôi) ═══
+    function toggleSidebarDropdown(e, dropdownId) {
+        e.preventDefault();
+        e.stopPropagation();
+        const sidebar = document.getElementById('adminSidebar');
+        const dropdown = document.getElementById(dropdownId);
+        const toggleBtn = e.currentTarget;
+        if (!dropdown || !sidebar) return;
+
+        const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
+
+        if (isCollapsed) {
+            const isOpen = dropdown.classList.contains('floating-show');
+            document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
+            document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
+            if (!isOpen) {
+                dropdown.classList.add('floating-show');
+                toggleBtn.closest('.sidebar-dropdown-wrapper')?.classList.add('is-open');
+            }
+        } else {
+            const isOpen = dropdown.classList.contains('show');
+            if (!isOpen) {
+                dropdown.classList.add('show');
+                toggleBtn.classList.add('expanded-open');
+            } else {
+                dropdown.classList.remove('show');
+                toggleBtn.classList.remove('expanded-open');
+            }
+        }
+    }
+
+    document.addEventListener('click', function(e) {
+        const sidebar = document.getElementById('adminSidebar');
+        if (!sidebar || !sidebar.classList.contains('sidebar-collapsed')) return;
+        
+        const clickedWrapper = e.target.closest('.sidebar-dropdown-wrapper');
+        if (!clickedWrapper) {
+            document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
+            document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
+        }
     });
 
     // ═══ Dark / Light Mode Toggle ═══
@@ -1091,6 +1264,29 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
         }
     })();
+
+    // Helper JS cho dropdown bộ lọc nhiều lựa chọn (multiselect filter dropdown)
+    function updateFilterDropdownText(dropdown) {
+        if (!dropdown) return;
+        const btnText = dropdown.querySelector('.filter-dropdown-text');
+        if (!btnText) return;
+        const defaultText = btnText.getAttribute('data-default') || 'Tất cả';
+        const checked = dropdown.querySelectorAll('.filter-checkbox-item:checked');
+        if (checked.length === 0) {
+            btnText.innerHTML = '<span class="text-muted">' + defaultText + '</span>';
+        } else if (checked.length === 1) {
+            const label = checked[0].closest('label');
+            const span = label ? label.querySelector('span:not(.badge)') : null;
+            btnText.textContent = span ? span.textContent.trim() : '1 đã chọn';
+        } else {
+            btnText.textContent = 'Đã chọn (' + checked.length + ')';
+        }
+    }
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.classList.contains('filter-checkbox-item')) {
+            updateFilterDropdownText(e.target.closest('.dropdown'));
+        }
+    });
     </script>
 </body>
 </html>
