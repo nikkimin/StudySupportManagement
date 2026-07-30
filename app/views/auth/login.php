@@ -14,12 +14,12 @@
                         <?= flashMessage() ?>
                     </div>
 
-                    <div class="text-center text-lg-start mb-4">
+                    <div class="text-center mb-4">
                         <h1 class="fw-bolder text-dark mb-3" style="font-size: 1.8rem; letter-spacing: -1px;">
-                            Chào mừng trở lại
+                            Đăng nhập tài khoản
                         </h1>
                         <p class="text-secondary fw-medium">
-                            Hệ thống quản lý học tập giảng dạy - <?= e(APP_NAME) ?>.
+                            Hệ thống quản lý, hỗ trợ đào tạo - <?= e(APP_NAME) ?>.
                         </p>
                     </div>
 
@@ -46,16 +46,9 @@
 
                         <!-- Mật khẩu -->
                         <div class="mb-4">
-                            <div class="d-flex justify-content-between align-items-center mb-2 px-2">
-                                <label for="password" class="form-label fw-bold mb-0" style="font-size:0.9rem;">
-                                    Mật khẩu
-                                </label>
-                                <a href="<?= url('auth/forgot') ?>"
-                                   class="text-primary-custom text-decoration-none fw-bold"
-                                   style="font-size:0.85rem; transition: color 0.2s;">
-                                    Quên mật khẩu?
-                                </a>
-                            </div>
+                            <label for="password" class="form-label fw-bold px-2 mb-2" style="font-size:0.9rem;">
+                                Mật khẩu
+                            </label>
                             <div class="position-relative">
                                 <input
                                     id="password"
@@ -77,23 +70,12 @@
                             </div>
                         </div>
 
-                        <!-- Ghi nhớ đăng nhập -->
-                        <div class="form-check mb-4 px-1 ms-4 mt-3">
-                            <input id="remember-me" name="remember" type="checkbox"
-                                   class="form-check-input" style="border-color: #c6c9b6;">
-                            <label for="remember-me"
-                                   class="form-check-label text-secondary fw-medium"
-                                   style="font-size:0.9rem; padding-top:2px; cursor:pointer;">
-                                Ghi nhớ đăng nhập (30 ngày)
-                            </label>
-                        </div>
-
                         <!-- Nút đăng nhập -->
                         <button type="submit"
                                 id="loginBtn"
                                 class="btn btn-primary-custom lumina-gradient text-white btn-custom w-100 py-2 mt-2 shadow border-0"
                                 style="font-size: 1.05rem;">
-                            <span id="btnText">Xác nhận Đăng nhập</span>
+                            <span id="btnText">Đăng nhập</span>
                             <span id="btnSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
                         </button>
                     </form>
@@ -103,13 +85,13 @@
                         <hr class="text-secondary opacity-25">
                         <span class="position-absolute top-50 start-50 translate-middle px-4 bg-white text-secondary fw-medium"
                               style="font-size: 0.9rem;">
-                            <i class="fas fa-shield-halved me-1"></i> Quyền truy cập nội bộ
+                            <i class="fas fa-shield-halved me-1"></i> Website nội bộ
                         </span>
                     </div>
 
                     <!-- Ghi chú cuối -->
                     <p class="text-center text-secondary fw-medium lh-base mb-0" style="font-size:0.9rem;">
-                        Bạn không thể đăng ký tự do, trừ khi bạn là giáo viên hoặc admin, vui lòng liên hệ <strong>Quản lý / Admin</strong> để được cấp tài khoản.
+                        Vui lòng liên hệ <strong>Quản lý / Admin</strong> nếu bạn chưa có tài khoản.
                     </p>
                 </div>
             </div>
