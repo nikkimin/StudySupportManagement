@@ -1,11 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 18 135 83" width="135" height="83">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 110" width="310" height="110">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&amp;display=swap');
+      .logo-text {
+        font-family: 'Plus Jakarta Sans', 'Montserrat', 'Segoe UI', 'Arial Black', 'Arial', sans-serif;
+        font-weight: 800;
+        font-size: 33px;
+        fill: #16538E;
+        letter-spacing: 0.5px;
+      }
+    </style>
+  </defs>
+
+  <!-- White Rounded Background Card -->
+  <rect x="2" y="2" width="306" height="106" rx="20" fill="#FFFDF9" stroke="rgba(255, 255, 255, 0.9)" stroke-width="2"/>
+
+  <!-- HW Icon -->
   <!-- Orange Shape: Two Stacked Rounded Squares -->
-  <rect x="15" y="20" width="28" height="28" rx="4" fill="#F49819"/>
-  <rect x="15" y="57" width="28" height="28" rx="4" fill="#F49819"/>
+  <rect x="18" y="20" width="28" height="28" rx="4" fill="#F49819"/>
+  <rect x="18" y="57" width="28" height="28" rx="4" fill="#F49819"/>
 
   <!-- Cyan Shape: Slanted Middle Block -->
-  <path d="M 54 21.5 L 83 21.5 L 92 83.5 L 54 83.5 Z" fill="#1698DC" stroke="#1698DC" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M 57 21.5 L 86 21.5 L 95 83.5 L 57 83.5 Z" fill="#1698DC" stroke="#1698DC" stroke-width="2" stroke-linejoin="round"/>
 
   <!-- Dark Blue Shape: Slanted Block with Top Notch and Bottom-Right Speech Bubble Pointer -->
-  <path d="M 92 21.5 L 107 21.5 L 107 38 L 115 38 L 115 21.5 L 143.5 21.5 L 143.5 98 L 131 83.5 L 101 83.5 Z" fill="#16538E" stroke="#ffffff" stroke-width="2" stroke-opacity="0.35" stroke-linejoin="round"/>
+  <path d="M 95 21.5 L 110 21.5 L 110 38 L 118 38 L 118 21.5 L 146.5 21.5 L 146.5 98 L 134 83.5 L 104 83.5 Z" fill="#16538E" stroke="#ffffff" stroke-width="2" stroke-opacity="0.35" stroke-linejoin="round"/>
+
+  <!-- IELTS LOGIN Text -->
+  <text x="162" y="52" class="logo-text">IELTS</text>
+  <text x="162" y="87" class="logo-text">LOGIN</text>
 </svg>

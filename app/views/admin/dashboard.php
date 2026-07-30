@@ -1,14 +1,3 @@
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Tổng quan hệ thống</h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;">Chào mừng trở lại, <span class="fw-bold"><?= e($currentUser['full_name'] ?? $currentUser['name'] ?? 'Admin') ?></span>. Dưới đây là các chỉ số hoạt động.</p>
-    </div>
-    <div class="d-inline-flex align-items-center gap-2 px-4 py-2 rounded-pill fw-bold" style="background: linear-gradient(135deg, #16538E, #1698DC); color: #ffffff; box-shadow: 0 4px 15px rgba(22, 152, 220, 0.35);">
-        <span class="material-symbols-outlined">calendar_today</span>
-        Hôm nay, <?= date('d/m/Y') ?>
-    </div>
-</div>
-
 <!-- Stats Bento Row -->
 <div class="row g-4 mb-5">
     <!-- Học viên -->

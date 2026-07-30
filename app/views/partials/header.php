@@ -25,10 +25,21 @@
     </header>
 
     <style>
+        .header-custom {
+            background: #F49819 !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+            box-shadow: 0 4px 20px rgba(244, 152, 25, 0.35) !important;
+            padding: 12px 5% !important;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            transition: all 0.3s ease;
+        }
+
         .btn-header-nav {
-            border: 2px solid #16538E;
+            border: 2px solid #ffffff;
             background-color: transparent;
-            color: #16538E;
+            color: #ffffff;
             border-radius: 50px;
             padding: 8px 24px;
             font-weight: 600;
@@ -42,18 +53,19 @@
         }
 
         .btn-header-login {
-            border: 2px solid #F49819;
-            background-color: #F49819;
-            color: #ffffff;
+            border: 2px solid #ffffff;
+            background-color: #ffffff;
+            color: #16538E;
             border-radius: 50px;
             font-weight: 700;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(244, 152, 25, 0.25);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
         }
         .btn-header-login:hover {
             background-color: #16538E;
             color: #ffffff;
             border-color: #16538E;
+            box-shadow: 0 4px 15px rgba(22, 83, 142, 0.3);
         }
 
         [data-theme="dark"] .btn-header-nav {
@@ -67,12 +79,23 @@
             border-color: #F49819;
         }
 
+        [data-theme="dark"] .btn-header-login {
+            border: 2px solid #F49819;
+            background-color: #F49819;
+            color: #ffffff;
+        }
+        [data-theme="dark"] .btn-header-login:hover {
+            background-color: #16538E;
+            border-color: #16538E;
+            color: #ffffff;
+        }
+
         .theme-toggle-btn {
             width: 44px;
             height: 44px;
             border-radius: 50%;
-            border: 2px solid rgba(22, 83, 142, 0.25);
-            background: #f8fafc;
+            border: 2px solid #ffffff;
+            background: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -81,12 +104,14 @@
             color: #16538E;
             position: relative;
             overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
         }
         .theme-toggle-btn:hover {
-            background: #F49819;
-            border-color: #F49819;
+            background: #16538E;
+            border-color: #16538E;
             color: #ffffff;
-            transform: scale(1.05);
+            transform: scale(1.08);
+            box-shadow: 0 4px 12px rgba(22, 83, 142, 0.3);
         }
         .theme-toggle-btn:active {
             transform: scale(0.95);
