@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $enrolledClasses = $enrolledClasses ?? [];
 $upcomingEvents = $upcomingEvents ?? [];
 $pendingQuizzes = $pendingQuizzes ?? 0;
@@ -15,23 +15,6 @@ $gpa = $gpa ?? '—';
         padding: 24px;
     }
 </style>
-
-<!-- Header -->
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-1" style="font-size:2.2rem;letter-spacing:-1px;">
-            Xin chào, <?= e($currentUser['full_name'] ?? 'Học viên') ?>!
-        </h2>
-        <p class="text-on-surface-variant fw-medium mb-0">
-            Hôm nay là <?= date('l, d/m/Y') ?>. Chúc bạn học tập hiệu quả! 🌿
-        </p>
-    </div>
-    <a href="<?= url('student/courses') ?>"
-       class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2"
-       style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);">
-        <span class="material-symbols-outlined fs-5">play_circle</span>Vào học ngay
-    </a>
-</div>
 
 <!-- Stats Bento Row -->
 <div class="row g-3 mb-5">

@@ -324,6 +324,75 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             box-shadow: 0 8px 24px -4px rgba(244, 152, 25, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
         }
 
+        /* ═══ Modern Logout Button ═══ */
+        .sidebar-logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 14px;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #FCA5A5 !important;
+            font-weight: 600;
+            font-size: 0.92rem;
+            text-decoration: none;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            margin-top: 4px;
+            position: relative;
+        }
+        .sidebar-logout-btn .material-symbols-outlined {
+            font-size: 1.3rem;
+            color: #FCA5A5;
+            transition: transform 0.25s ease, color 0.25s ease;
+        }
+        .sidebar-logout-btn:hover {
+            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+            border-color: rgba(239, 68, 68, 0.8);
+            color: #ffffff !important;
+            box-shadow: 0 8px 20px -4px rgba(220, 38, 38, 0.5);
+            transform: translateY(-1px);
+        }
+        .sidebar-logout-btn:hover .material-symbols-outlined {
+            color: #ffffff;
+            transform: translateX(2px);
+        }
+        .student-sidebar.sidebar-collapsed .sidebar-logout-btn {
+            justify-content: center;
+            padding: 0 !important;
+            width: 44px !important;
+            height: 44px !important;
+            margin: 0 auto !important;
+            border-radius: 12px;
+            gap: 0 !important;
+        }
+        .student-sidebar.sidebar-collapsed .sidebar-logout-btn .nav-label {
+            display: none !important;
+        }
+        .student-sidebar.sidebar-collapsed .sidebar-logout-btn::after {
+            content: attr(data-label);
+            position: absolute;
+            left: calc(100% + 12px);
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--on-surface);
+            color: var(--surface);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: .8rem;
+            font-weight: 700;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .15s;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+        .student-sidebar.sidebar-collapsed .sidebar-logout-btn:hover::after {
+            opacity: 1;
+        }
+
         /* ─── Main Wrapper ─── */
         .student-main-wrapper {
             margin-left: var(--sidebar-width);
@@ -1079,7 +1148,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         $isReportsActive = activeGroup('student/dashboard') || activeGroup('student/grades');
         ?>
         <nav class="flex-grow-1 d-flex flex-column mt-2">
-            <div class="s-nav-category">Học tập & Đào tạo</div>
             <!-- Dropdown: Học tập -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
@@ -1104,7 +1172,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </div>
             </div>
 
-            <div class="s-nav-category">Tài nguyên</div>
             <!-- Dropdown: Thư viện -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
@@ -1133,7 +1200,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </div>
             </div>
 
-            <div class="s-nav-category">Thống kê & Báo cáo</div>
             <!-- Dropdown: Báo cáo -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
@@ -1171,7 +1237,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </span>
                 <span class="material-symbols-outlined cta-arrow">arrow_forward</span>
             </a>
-            <a href="<?= url('auth/logout') ?>" class="s-nav-link text-danger mt-1" data-label="Đăng xuất">
+            <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
                 <span class="material-symbols-outlined">logout</span>
                 <span class="nav-label">Đăng xuất</span>
             </a>

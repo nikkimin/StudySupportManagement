@@ -38,22 +38,23 @@
         
         /* Header */
         .header-custom {
-            background: #ffffff;
+            background: #F49819 !important;
             backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(13, 28, 56, 0.08);
-            box-shadow: 0px 4px 20px rgba(13, 28, 56, 0.06);
-            padding: 15px 5%; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0px 4px 20px rgba(244, 152, 25, 0.35);
+            padding: 12px 5%; 
             position: sticky;
             top: 0;
             z-index: 1030;
+            transition: all 0.3s ease;
         }
         
         .nav-link-custom {
-            color: #0d1c38;
+            color: #ffffff;
             font-weight: 600;
             transition: color 0.3s;
         }
-        .nav-link-custom:hover { color: #F49819; }
+        .nav-link-custom:hover { color: #16538E; }
         
         /* Card Layout */
         .main-card {
