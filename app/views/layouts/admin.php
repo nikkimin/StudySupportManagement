@@ -1055,19 +1055,33 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <!-- Navigation -->
         <?php
         $isMyContentActive = activeGroup('admin/documents') || activeGroup('admin/news') || activeGroup('admin/courses');
+        $isReportsActive = activeGroup('admin/dashboard') || activeGroup('admin/reports');
         ?>
         <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
-            <div class="nav-category">Báo cáo thống kê</div>
-            <a href="<?= url('admin/dashboard') ?>" class="sidebar-nav-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>" data-label="Báo cáo Tổng quan">
-                <span class="material-symbols-outlined">analytics</span>
-                <span class="nav-label">Báo cáo Tổng quan</span>
-            </a>
-            <a href="<?= url('admin/reports') ?>" class="sidebar-nav-link <?= activeGroup('admin/reports') ? 'active' : '' ?>" data-label="Báo cáo Chỉ số">
-                <span class="material-symbols-outlined">trending_up</span>
-                <span class="nav-label">Báo cáo Chỉ số</span>
-            </a>
-            
-            <div class="nav-category">Quản lý hệ thống</div>
+            <!-- Dropdown: Báo cáo -->
+            <div class="sidebar-dropdown-wrapper position-relative">
+                <a href="javascript:void(0)" 
+                   class="sidebar-nav-link sidebar-dropdown-toggle <?= $isReportsActive ? 'active-parent expanded-open' : '' ?>" 
+                   id="reportsDropdownToggle" 
+                   data-label="Báo cáo" 
+                   onclick="toggleSidebarDropdown(event, 'reportsDropdown')">
+                    <span class="material-symbols-outlined">insights</span>
+                    <span class="nav-label">Báo cáo</span>
+                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+                </a>
+                <div class="sidebar-submenu <?= $isReportsActive ? 'show' : '' ?>" id="reportsDropdown">
+                    <div class="floating-menu-title">Báo cáo</div>
+                    <a href="<?= url('admin/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">analytics</span>
+                        <span>Tổng quan</span>
+                    </a>
+                    <a href="<?= url('admin/reports') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">trending_up</span>
+                        <span>Chỉ số</span>
+                    </a>
+                </div>
+            </div>
+
             <a href="<?= url('admin/users') ?>" class="sidebar-nav-link <?= activeGroup('admin/users') ? 'active' : '' ?>" data-label="Quản lý Người dùng">
                 <span class="material-symbols-outlined">people</span>
                 <span class="nav-label">Quản lý Người dùng</span>
@@ -1101,7 +1115,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </div>
             </div>
             
-            <div class="nav-category">Phục vụ học tập</div>
             <a href="<?= url('admin/classes') ?>" class="sidebar-nav-link <?= activeGroup('admin/classes') ? 'active' : '' ?>" data-label="Lớp học">
                 <span class="material-symbols-outlined">local_library</span>
                 <span class="nav-label">Lớp học</span>

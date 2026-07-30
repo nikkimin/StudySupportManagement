@@ -1079,7 +1079,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         $isReportsActive = activeGroup('student/dashboard') || activeGroup('student/grades');
         ?>
         <nav class="flex-grow-1 d-flex flex-column mt-2">
-            <div class="s-nav-category">Học tập & Đào tạo</div>
             <!-- Dropdown: Học tập -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
@@ -1104,7 +1103,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </div>
             </div>
 
-            <div class="s-nav-category">Tài nguyên</div>
             <!-- Dropdown: Thư viện -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
@@ -1133,7 +1131,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </div>
             </div>
 
-            <div class="s-nav-category">Thống kê & Báo cáo</div>
             <!-- Dropdown: Báo cáo -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 

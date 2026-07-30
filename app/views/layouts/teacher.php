@@ -634,7 +634,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     $isMyContentActive = activeGroup('teacher/lessons') || activeGroup('teacher/quizzes') || activeGroup('teacher/documents');
     ?>
     <nav class="d-flex flex-column flex-grow-1 overflow-auto mt-2">
-        <div class="nav-category">Thống kê & Báo cáo</div>
         <!-- Dropdown: Báo cáo -->
         <div class="sidebar-dropdown-wrapper position-relative">
             <a href="javascript:void(0)" 
@@ -659,7 +658,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </div>
         </div>
 
-        <div class="nav-category">Giảng dạy & Đào tạo</div>
         <!-- Dropdown: Quản lý đào tạo -->
         <div class="sidebar-dropdown-wrapper position-relative">
             <a href="javascript:void(0)" 
@@ -716,7 +714,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </div>
         </div>
 
-        <div class="nav-category">Tài nguyên</div>
         <a href="<?= url('tin-tuc') ?>" class="sidebar-nav-link <?= activeGroup('tin-tuc') ? 'active' : '' ?>" data-label="Tin tức">
             <span class="material-symbols-outlined">article</span>
             <span class="nav-label">Tin tức</span>
