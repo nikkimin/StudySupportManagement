@@ -182,6 +182,225 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         
         .nav-category { font-size:.65rem; font-weight:800; color:rgba(255,255,255,0.35); text-transform:uppercase; letter-spacing:1.5px; margin:12px 20px 6px 20px; white-space:nowrap; }
 
+        /* ═══ Modern CTA Button (Tạo bài học mới) ═══ */
+        .sidebar-cta-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            background: linear-gradient(135deg, #F49819 0%, #EA580C 100%);
+            color: #ffffff !important;
+            padding: 11px 12px;
+            border-radius: 14px;
+            text-decoration: none;
+            box-shadow: 0 8px 24px -4px rgba(234, 88, 12, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .sidebar-cta-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.6s ease;
+        }
+        .sidebar-cta-btn:hover::before {
+            left: 150%;
+        }
+        .sidebar-cta-btn:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 28px -4px rgba(234, 88, 12, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            color: #ffffff !important;
+        }
+        .cta-icon-wrapper {
+            width: 38px; height: 38px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.22);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            backdrop-filter: blur(4px);
+        }
+        .cta-icon-wrapper .material-symbols-outlined {
+            font-size: 1.3rem;
+            color: #ffffff;
+            transition: transform 0.3s ease;
+        }
+        .sidebar-cta-btn:hover .cta-icon-wrapper .material-symbols-outlined {
+            transform: rotate(-15deg) scale(1.15);
+        }
+        .cta-text {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            text-align: left;
+            justify-content: center;
+        }
+        .cta-title {
+            font-size: 1rem;
+            font-weight: 800;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+        .cta-subtitle {
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.88);
+            white-space: nowrap;
+        }
+        .cta-arrow {
+            margin-left: auto;
+            font-size: 1.15rem;
+            opacity: 0.8;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .sidebar-cta-btn:hover .cta-arrow {
+            transform: translateX(4px);
+            opacity: 1;
+        }
+        .cta-chevron {
+            margin-left: auto;
+            font-size: 1.4rem;
+            opacity: 0.9;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .sidebar-dropdown-toggle.expanded-open .cta-chevron {
+            transform: rotate(180deg);
+        }
+        [data-theme="dark"] .sidebar-cta-btn {
+            background: linear-gradient(135deg, #F49819 0%, #D97706 100%);
+            box-shadow: 0 8px 24px -4px rgba(244, 152, 25, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        /* Hiển thị nút CTA thu gọn khi sidebar collapsed */
+        .sidebar.sidebar-collapsed .sidebar-cta-btn {
+            display: flex !important;
+            position: relative;
+            justify-content: center;
+            align-items: center;
+            padding: 0 !important;
+            width: 44px !important;
+            height: 44px !important;
+            margin: 0 auto 12px auto !important;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px -2px rgba(234, 88, 12, 0.6);
+            gap: 0 !important;
+        }
+        .sidebar.sidebar-collapsed .sidebar-cta-btn .cta-text,
+        .sidebar.sidebar-collapsed .sidebar-cta-btn .cta-arrow,
+        .sidebar.sidebar-collapsed .sidebar-cta-btn .cta-chevron {
+            display: none !important;
+        }
+        .sidebar.sidebar-collapsed .sidebar-cta-btn .cta-icon-wrapper {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sidebar.sidebar-collapsed .sidebar-cta-btn::after {
+            content: attr(data-label);
+            position: absolute;
+            left: calc(100% + 12px);
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--on-surface);
+            color: var(--surface);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: .8rem;
+            font-weight: 700;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .15s;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+        .sidebar.sidebar-collapsed .sidebar-cta-btn:hover::after {
+            opacity: 1;
+        }
+        .sidebar.sidebar-collapsed .sidebar-bottom-section > .sidebar-nav-link .nav-label {
+            display: none !important;
+        .sidebar.sidebar-collapsed .sidebar-bottom-section .sidebar-submenu.floating-show {
+            top: auto !important;
+            bottom: 0 !important;
+        }
+
+        /* ═══ Modern Logout Button ═══ */
+        .sidebar-logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 14px;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #FCA5A5 !important;
+            font-weight: 600;
+            font-size: 0.92rem;
+            text-decoration: none;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            margin-top: 4px;
+            position: relative;
+        }
+        .sidebar-logout-btn .material-symbols-outlined {
+            font-size: 1.3rem;
+            color: #FCA5A5;
+            transition: transform 0.25s ease, color 0.25s ease;
+        }
+        .sidebar-logout-btn:hover {
+            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+            border-color: rgba(239, 68, 68, 0.8);
+            color: #ffffff !important;
+            box-shadow: 0 8px 20px -4px rgba(220, 38, 38, 0.5);
+            transform: translateY(-1px);
+        }
+        .sidebar-logout-btn:hover .material-symbols-outlined {
+            color: #ffffff;
+            transform: translateX(2px);
+        }
+        .sidebar.sidebar-collapsed .sidebar-logout-btn {
+            justify-content: center;
+            padding: 0 !important;
+            width: 44px !important;
+            height: 44px !important;
+            margin: 0 auto !important;
+            border-radius: 12px;
+            gap: 0 !important;
+        }
+        .sidebar.sidebar-collapsed .sidebar-logout-btn .nav-label {
+            display: none !important;
+        }
+        .sidebar.sidebar-collapsed .sidebar-logout-btn::after {
+            content: attr(data-label);
+            position: absolute;
+            left: calc(100% + 12px);
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--on-surface);
+            color: var(--surface);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: .8rem;
+            font-weight: 700;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .15s;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+        .sidebar.sidebar-collapsed .sidebar-logout-btn:hover::after {
+            opacity: 1;
+        }
+
         /* Main */
         .main-wrapper { margin-left:var(--sidebar-width); min-height:100vh; display:flex; flex-direction:column; transition:margin-left .3s cubic-bezier(.4,0,.2,1); }
         .main-wrapper.main-collapsed { margin-left:var(--sidebar-collapsed-width); }
@@ -720,8 +939,35 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </a>
     </nav>
 
-    <div class="mt-auto border-top pt-3" style="border-color:rgba(255,255,255,0.1)!important;">
-        <a href="<?= url('auth/logout') ?>" class="sidebar-nav-link text-danger" data-label="Đăng xuất">
+    <!-- CTA -->
+    <div class="mt-auto pt-3 sidebar-bottom-section" style="border-top: 1px solid rgba(255,255,255,.12);">
+        <div class="sidebar-dropdown-wrapper position-relative mb-2">
+            <a href="javascript:void(0)" 
+               class="sidebar-cta-btn sidebar-dropdown-toggle" 
+               id="createQuickDropdownToggle"
+               data-label="Tạo nhanh" 
+               onclick="toggleSidebarDropdown(event, 'createQuickDropdown')">
+                <span class="cta-icon-wrapper">
+                    <span class="material-symbols-outlined">add_circle</span>
+                </span>
+                <span class="cta-text">
+                    <span class="cta-title">Tạo nhanh</span>
+                </span>
+                <span class="material-symbols-outlined cta-chevron dropdown-chevron ms-auto">expand_more</span>
+            </a>
+            <div class="sidebar-submenu" id="createQuickDropdown">
+                <div class="floating-menu-title">Tạo nhanh</div>
+                <a href="<?= url('teacher/lessons/create') ?>" class="sidebar-sub-link">
+                    <span class="material-symbols-outlined fs-6">auto_stories</span>
+                    <span>Tạo bài giảng mới</span>
+                </a>
+                <a href="<?= url('teacher/quizzes/create') ?>" class="sidebar-sub-link">
+                    <span class="material-symbols-outlined fs-6">quiz</span>
+                    <span>Tạo bài kiểm tra</span>
+                </a>
+            </div>
+        </div>
+        <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
             <span class="material-symbols-outlined">logout</span>
             <span class="nav-label">Đăng xuất</span>
         </a>
