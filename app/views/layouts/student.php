@@ -1143,11 +1143,35 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
         <!-- Navigation -->
         <?php
+        $isReportsActive = activeGroup('student/dashboard') || activeGroup('student/grades');
         $isStudyActive = activeGroup('student/schedule') || activeGroup('student/courses');
         $isLibraryActive = activeGroup('student/quizzes') || activeGroup('tai-lieu') || activeGroup('tin-tuc');
-        $isReportsActive = activeGroup('student/dashboard') || activeGroup('student/grades');
         ?>
         <nav class="flex-grow-1 d-flex flex-column mt-2">
+            <!-- Dropdown: Báo cáo -->
+            <div class="sidebar-dropdown-wrapper position-relative">
+                <a href="javascript:void(0)" 
+                   class="s-nav-link sidebar-dropdown-toggle <?= $isReportsActive ? 'active-parent expanded-open' : '' ?>" 
+                   id="reportsDropdownToggle" 
+                   data-label="Báo cáo" 
+                   onclick="toggleSidebarDropdown(event, 'reportsDropdown')">
+                    <span class="material-symbols-outlined">insights</span>
+                    <span class="nav-label">Báo cáo</span>
+                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+                </a>
+                <div class="sidebar-submenu <?= $isReportsActive ? 'show' : '' ?>" id="reportsDropdown">
+                    <div class="floating-menu-title">Báo cáo</div>
+                    <a href="<?= url('student/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('student/dashboard') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">analytics</span>
+                        <span>Tổng quan</span>
+                    </a>
+                    <a href="<?= url('student/grades') ?>" class="sidebar-sub-link <?= activeGroup('student/grades') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">military_tech</span>
+                        <span>Kết quả học tập</span>
+                    </a>
+                </div>
+            </div>
+
             <!-- Dropdown: Học tập -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
@@ -1196,30 +1220,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <a href="<?= url('tin-tuc') ?>" class="sidebar-sub-link <?= activeGroup('tin-tuc') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">article</span>
                         <span>Tin tức</span>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Dropdown: Báo cáo -->
-            <div class="sidebar-dropdown-wrapper position-relative">
-                <a href="javascript:void(0)" 
-                   class="s-nav-link sidebar-dropdown-toggle <?= $isReportsActive ? 'active-parent expanded-open' : '' ?>" 
-                   id="reportsDropdownToggle" 
-                   data-label="Báo cáo" 
-                   onclick="toggleSidebarDropdown(event, 'reportsDropdown')">
-                    <span class="material-symbols-outlined">insights</span>
-                    <span class="nav-label">Báo cáo</span>
-                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
-                </a>
-                <div class="sidebar-submenu <?= $isReportsActive ? 'show' : '' ?>" id="reportsDropdown">
-                    <div class="floating-menu-title">Báo cáo</div>
-                    <a href="<?= url('student/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('student/dashboard') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">analytics</span>
-                        <span>Tổng quan</span>
-                    </a>
-                    <a href="<?= url('student/grades') ?>" class="sidebar-sub-link <?= activeGroup('student/grades') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">military_tech</span>
-                        <span>Kết quả học tập</span>
                     </a>
                 </div>
             </div>
