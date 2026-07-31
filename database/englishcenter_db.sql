@@ -70,7 +70,9 @@ CREATE TABLE `attendance` (
 INSERT INTO `attendance` (`id`, `class_id`, `student_id`, `date`, `status`, `note`) VALUES
 (1, 1, 3, '2026-05-20', 'present', NULL),
 (2, 1, 3, '2026-05-22', 'present', NULL),
-(3, 1, 3, '2026-05-24', 'present', NULL);
+(3, 1, 3, '2026-05-24', 'present', NULL),
+(4, 1, 4, '2026-05-20', 'present', NULL),
+(5, 1, 5, '2026-05-20', 'present', NULL);
 
 -- --------------------------------------------------------
 
@@ -95,7 +97,9 @@ CREATE TABLE `attendances` (
 INSERT INTO `attendances` (`id`, `class_id`, `lesson_id`, `student_id`, `status`, `note`, `recorded_at`) VALUES
 (1, 1, 1, 3, 'present', NULL, '2026-05-20 19:30:00'),
 (2, 1, 2, 3, 'present', NULL, '2026-05-22 19:30:00'),
-(3, 1, 3, 3, 'present', NULL, '2026-05-24 19:30:00');
+(3, 1, 3, 3, 'present', NULL, '2026-05-24 19:30:00'),
+(4, 1, 1, 4, 'present', NULL, '2026-05-20 19:30:00'),
+(5, 1, 1, 5, 'present', NULL, '2026-05-20 19:30:00');
 
 -- --------------------------------------------------------
 
@@ -234,7 +238,9 @@ CREATE TABLE `enrollments` (
 INSERT INTO `enrollments` (`id`, `student_id`, `course_id`, `class_id`, `enrolled_at`, `status`) VALUES
 (1, 3, 1, 1, '2026-05-15 10:00:00', 'active'),
 (2, 3, 2, 2, '2026-05-15 10:00:00', 'active'),
-(3, 3, 3, 3, '2026-05-15 10:00:00', 'active');
+(3, 3, 3, 3, '2026-05-15 10:00:00', 'active'),
+(4, 4, 1, 1, '2026-05-15 10:00:00', 'active'),
+(5, 5, 1, 1, '2026-05-15 10:00:00', 'active');
 
 -- --------------------------------------------------------
 
@@ -260,7 +266,9 @@ CREATE TABLE `grades` (
 INSERT INTO `grades` (`id`, `student_id`, `class_id`, `midterm_score`, `final_score`, `avg_score`, `grade_letter`, `updated_at`) VALUES
 (1, 3, 1, 8.00, 9.00, 8.50, 'B', '2026-05-30 10:00:00'),
 (2, 3, 2, 9.00, 9.50, 9.25, 'A', '2026-05-30 10:00:00'),
-(3, 3, 3, 7.00, 8.00, 7.50, 'C', '2026-05-30 10:00:00');
+(3, 3, 3, 7.00, 8.00, 7.50, 'C', '2026-05-30 10:00:00'),
+(4, 4, 1, 8.50, 9.00, 8.75, 'B', '2026-05-30 10:00:00'),
+(5, 5, 1, 7.50, 8.50, 8.00, 'B', '2026-05-30 10:00:00');
 
 -- --------------------------------------------------------
 
@@ -369,7 +377,9 @@ CREATE TABLE `notifications` (
 INSERT INTO `notifications` (`id`, `user_id`, `type`, `title`, `message`, `link`, `is_read`, `created_at`) VALUES
 (1, 3, 'new_lesson', 'Bài học mới', 'Bạn có bài học mới', NULL, 0, '2026-05-20 20:00:00'),
 (2, 3, 'new_assignment', 'Bài tập mới', 'Bạn có bài tập mới', NULL, 0, '2026-05-21 20:00:00'),
-(3, 3, 'new_quiz', 'Quiz mới', 'Bạn có quiz mới', NULL, 0, '2026-05-22 20:00:00');
+(3, 3, 'new_quiz', 'Quiz mới', 'Bạn có quiz mới', NULL, 0, '2026-05-22 20:00:00'),
+(4, 4, 'new_lesson', 'Bài học mới', 'Bạn có bài học mới', NULL, 0, '2026-05-20 20:00:00'),
+(5, 5, 'new_lesson', 'Bài học mới', 'Bạn có bài học mới', NULL, 0, '2026-05-20 20:00:00');
 
 -- --------------------------------------------------------
 
@@ -424,7 +434,9 @@ CREATE TABLE `quiz_attempts` (
 INSERT INTO `quiz_attempts` (`id`, `quiz_id`, `student_id`, `total_questions`, `correct_count`, `score`, `started_at`, `submitted_at`) VALUES
 (1, 1, 3, 3, 1, 3.3, '2026-05-21 10:00:00', '2026-05-21 10:15:00'),
 (2, 2, 3, 3, 2, 6.7, '2026-05-23 10:00:00', '2026-05-23 10:15:00'),
-(3, 3, 3, 3, 3, 10.0, '2026-05-25 10:00:00', '2026-05-25 10:15:00');
+(3, 3, 3, 3, 3, 10.0, '2026-05-25 10:00:00', '2026-05-25 10:15:00'),
+(4, 1, 4, 3, 2, 6.7, '2026-05-21 10:00:00', '2026-05-21 10:15:00'),
+(5, 1, 5, 3, 3, 10.0, '2026-05-21 10:00:00', '2026-05-21 10:15:00');
 
 -- --------------------------------------------------------
 
@@ -446,7 +458,9 @@ CREATE TABLE `quiz_attempt_answers` (
 INSERT INTO `quiz_attempt_answers` (`id`, `attempt_id`, `question_id`, `selected_option_id`) VALUES
 (1, 1, 1, 1),
 (2, 1, 2, NULL),
-(3, 1, 3, NULL);
+(3, 1, 3, NULL),
+(4, 4, 1, 1),
+(5, 5, 1, 1);
 
 -- --------------------------------------------------------
 
@@ -541,7 +555,9 @@ CREATE TABLE `submissions` (
 INSERT INTO `submissions` (`id`, `assignment_id`, `student_id`, `file_path`, `note`, `score`, `feedback`, `submitted_at`, `graded_at`) VALUES
 (1, 1, 3, 'uploads/submissions/1.pdf', 'Nộp bài tập 1', 9.00, 'Tốt', '2026-05-21 10:00:00', '2026-05-21 15:00:00'),
 (2, 2, 3, 'uploads/submissions/2.pdf', 'Nộp bài tập 2', 8.50, 'Khá', '2026-05-23 10:00:00', '2026-05-23 15:00:00'),
-(3, 3, 3, 'uploads/submissions/3.pdf', 'Nộp bài tập 3', 9.50, 'Rất tốt', '2026-05-25 10:00:00', '2026-05-25 15:00:00');
+(3, 3, 3, 'uploads/submissions/3.pdf', 'Nộp bài tập 3', 9.50, 'Rất tốt', '2026-05-25 10:00:00', '2026-05-25 15:00:00'),
+(4, 1, 4, 'uploads/submissions/4.pdf', 'Nộp bài tập 1', 8.50, 'Khá', '2026-05-21 10:00:00', '2026-05-21 15:00:00'),
+(5, 1, 5, 'uploads/submissions/5.pdf', 'Nộp bài tập 1', 9.00, 'Tốt', '2026-05-21 10:00:00', '2026-05-21 15:00:00');
 
 -- --------------------------------------------------------
 
@@ -576,7 +592,9 @@ CREATE TABLE `users` (
 INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `avatar`, `role`, `status`, `last_login_at`, `remember_token`, `remember_expires`, `created_at`, `updated_at`) VALUES
 (1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', NULL, 'admin', 'active', '2026-07-15 10:19:50', NULL, NULL, '2026-05-14 21:00:00', '2026-07-15 10:19:50'),
 (2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', NULL, 'teacher', 'active', '2026-07-14 14:25:16', NULL, NULL, '2026-05-14 21:00:00', '2026-07-14 14:25:16'),
-(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', NULL, 'student', 'active', '2026-07-14 14:22:45', NULL, NULL, '2026-05-14 21:00:00', '2026-07-14 14:22:45');
+(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', NULL, 'student', 'active', '2026-07-14 14:22:45', NULL, NULL, '2026-05-14 21:00:00', '2026-07-14 14:22:45'),
+(4, 'Student1', 'student1@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000004', NULL, 'student', 'active', '2026-07-15 10:00:00', NULL, NULL, '2026-05-14 21:00:00', '2026-07-15 10:00:00'),
+(5, 'Student2', 'student2@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', NULL, 'student', 'active', '2026-07-15 10:00:00', NULL, NULL, '2026-05-14 21:00:00', '2026-07-15 10:00:00');
 
 -- --------------------------------------------------------
 
@@ -603,7 +621,9 @@ CREATE TABLE `writing_submissions` (
 INSERT INTO `writing_submissions` (`id`, `attempt_id`, `question_id`, `answer_text`, `word_count`, `score`, `feedback`, `graded_at`, `submitted_at`) VALUES
 (1, 1, 1, 'Trả lời viết 1', 10, 10.00, 'Tốt', '2026-05-21 15:00:00', '2026-05-21 10:00:00'),
 (2, 2, 1, 'Trả lời viết 2', 10, 8.00, 'Khá', '2026-05-23 15:00:00', '2026-05-23 10:00:00'),
-(3, 3, 1, 'Trả lời viết 3', 10, 9.00, 'Rất tốt', '2026-05-25 15:00:00', '2026-05-25 10:00:00');
+(3, 3, 1, 'Trả lời viết 3', 10, 9.00, 'Rất tốt', '2026-05-25 15:00:00', '2026-05-25 10:00:00'),
+(4, 4, 1, 'Trả lời viết 1 của Student1', 10, 8.50, 'Khá', '2026-05-21 15:00:00', '2026-05-21 10:00:00'),
+(5, 5, 1, 'Trả lời viết 1 của Student2', 10, 9.00, 'Tốt', '2026-05-21 15:00:00', '2026-05-21 10:00:00');
 
 --
 -- Indexes for dumped tables
@@ -796,13 +816,13 @@ ALTER TABLE `assignments`
 -- AUTO_INCREMENT for table `attendance`
 --
 ALTER TABLE `attendance`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `attendances`
 --
 ALTER TABLE `attendances`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `classes`
@@ -832,13 +852,13 @@ ALTER TABLE `documents`
 -- AUTO_INCREMENT for table `enrollments`
 --
 ALTER TABLE `enrollments`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `grades`
 --
 ALTER TABLE `grades`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `lessons`
@@ -862,7 +882,7 @@ ALTER TABLE `news`
 -- AUTO_INCREMENT for table `notifications`
 --
 ALTER TABLE `notifications`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `quizzes`
@@ -874,13 +894,13 @@ ALTER TABLE `quizzes`
 -- AUTO_INCREMENT for table `quiz_attempts`
 --
 ALTER TABLE `quiz_attempts`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `quiz_attempt_answers`
 --
 ALTER TABLE `quiz_attempt_answers`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `quiz_options`
@@ -898,7 +918,7 @@ ALTER TABLE `quiz_questions`
 -- AUTO_INCREMENT for table `submissions`
 --
 ALTER TABLE `submissions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `users`
@@ -910,7 +930,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `writing_submissions`
 --
 ALTER TABLE `writing_submissions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- Constraints for dumped tables
