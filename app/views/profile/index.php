@@ -333,73 +333,81 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
     <div class="acc-body" style="overflow:hidden;max-height:0;transition:max-height 0.4s ease,opacity 0.3s ease;opacity:0;">
         <div style="border-top:1px solid var(--surface-container-high);margin-top:1rem;padding-top:1.25rem;">
             <form action="<?= url('profile/password') ?>" method="POST" id="pwForm" novalidate>
-                <div class="row g-3">
-                    <div class="col-12 col-md-6 offset-md-3">
-                        <label class="fw-bold mb-2 d-block" style="font-size:0.82rem;">
-                            Mật khẩu hiện tại <span class="text-danger">*</span>
-                        </label>
-                        <div class="position-relative">
-                            <input type="password" name="current_password" id="curPw"
-                                   class="form-control rounded-3 pe-5 <?= isset($errors['current_password']) ? 'is-invalid' : '' ?>"
-                                   style="border:1.5px solid var(--outline-variant);padding:10px 14px;font-size:0.875rem;"
-                                   placeholder="Nhập mật khẩu hiện tại">
-                            <button type="button" class="position-absolute top-50 end-0 translate-middle-y me-2 btn btn-sm p-1 border-0 bg-transparent"
-                                    onclick="togglePw('curPw','eyeCur')">
-                                <span class="material-symbols-outlined" id="eyeCur" style="font-size:1rem;color:var(--outline);">visibility</span>
-                            </button>
+                <div class="mx-auto" style="max-width:650px;">
+                    <div class="d-flex flex-column gap-4">
+                        <!-- Mật khẩu hiện tại -->
+                        <div>
+                            <label class="fw-bold mb-2 d-block" style="font-size:0.9rem;color:var(--on-surface);">
+                                Mật khẩu hiện tại <span class="text-danger">*</span>
+                            </label>
+                            <div class="position-relative">
+                                <input type="password" name="current_password" id="curPw"
+                                       class="form-control rounded-4 pe-5 <?= isset($errors['current_password']) ? 'is-invalid' : '' ?>"
+                                       style="border:1.5px solid var(--outline-variant);padding:12px 16px;font-size:0.95rem;border-radius:12px;"
+                                       placeholder="Nhập mật khẩu" required>
+                                <button type="button" class="position-absolute top-50 end-0 translate-middle-y me-3 btn p-0 border-0 bg-transparent d-flex align-items-center justify-content-center"
+                                        style="cursor:pointer;" onclick="togglePw('curPw','eyeCur')">
+                                    <span class="material-symbols-outlined" id="eyeCur" style="font-size:1.3rem;color:#94a3b8;">visibility_off</span>
+                                </button>
+                            </div>
+                            <?php if (isset($errors['current_password'])): ?>
+                            <div class="fw-bold mt-1" style="font-size:0.78rem;color:var(--error);"><?= e($errors['current_password']) ?></div>
+                            <?php endif; ?>
                         </div>
-                        <?php if (isset($errors['current_password'])): ?>
-                        <div class="fw-bold mt-1" style="font-size:0.78rem;color:var(--error);"><?= e($errors['current_password']) ?></div>
-                        <?php endif; ?>
+
+                        <!-- Mật khẩu mới -->
+                        <div>
+                            <label class="fw-bold mb-2 d-block" style="font-size:0.9rem;color:var(--on-surface);">
+                                Mật khẩu mới <span class="text-danger">*</span>
+                            </label>
+                            <div class="position-relative">
+                                <input type="password" name="new_password" id="newPw"
+                                       class="form-control rounded-4 pe-5 <?= isset($errors['new_password']) ? 'is-invalid' : '' ?>"
+                                       style="border:1.5px solid var(--outline-variant);padding:12px 16px;font-size:0.95rem;border-radius:12px;"
+                                       placeholder="Nhập mật khẩu" required>
+                                <button type="button" class="position-absolute top-50 end-0 translate-middle-y me-3 btn p-0 border-0 bg-transparent d-flex align-items-center justify-content-center"
+                                        style="cursor:pointer;" onclick="togglePw('newPw','eyeNew')">
+                                    <span class="material-symbols-outlined" id="eyeNew" style="font-size:1.3rem;color:#94a3b8;">visibility_off</span>
+                                </button>
+                            </div>
+                            <?php if (isset($errors['new_password'])): ?>
+                            <div class="fw-bold mt-1" style="font-size:0.78rem;color:var(--error);"><?= e($errors['new_password']) ?></div>
+                            <?php endif; ?>
+                        </div>
+
+                        <!-- Nhập lại mật khẩu mới -->
+                        <div>
+                            <label class="fw-bold mb-2 d-block" style="font-size:0.9rem;color:var(--on-surface);">
+                                Nhập lại mật khẩu mới <span class="text-danger">*</span>
+                            </label>
+                            <div class="position-relative">
+                                <input type="password" name="confirm_password" id="cfmPw"
+                                       class="form-control rounded-4 pe-5 <?= isset($errors['confirm_password']) ? 'is-invalid' : '' ?>"
+                                       style="border:1.5px solid var(--outline-variant);padding:12px 16px;font-size:0.95rem;border-radius:12px;"
+                                       placeholder="Nhập mật khẩu" required>
+                                <button type="button" class="position-absolute top-50 end-0 translate-middle-y me-3 btn p-0 border-0 bg-transparent d-flex align-items-center justify-content-center"
+                                        style="cursor:pointer;" onclick="togglePw('cfmPw','eyeCfm')">
+                                    <span class="material-symbols-outlined" id="eyeCfm" style="font-size:1.3rem;color:#94a3b8;">visibility_off</span>
+                                </button>
+                            </div>
+                            <?php if (isset($errors['confirm_password'])): ?>
+                            <div class="fw-bold mt-1" style="font-size:0.78rem;color:var(--error);"><?= e($errors['confirm_password']) ?></div>
+                            <?php endif; ?>
+                        </div>
                     </div>
 
-                    <div class="col-12 col-sm-6">
-                        <label class="fw-bold mb-2 d-block" style="font-size:0.82rem;">
-                            Mật khẩu mới <span class="text-danger">*</span>
-                        </label>
-                        <div class="position-relative">
-                            <input type="password" name="new_password" id="newPw"
-                                   class="form-control rounded-3 pe-5 <?= isset($errors['new_password']) ? 'is-invalid' : '' ?>"
-                                   style="border:1.5px solid var(--outline-variant);padding:10px 14px;font-size:0.875rem;"
-                                   placeholder="Tối thiểu 6 ký tự">
-                            <button type="button" class="position-absolute top-50 end-0 translate-middle-y me-2 btn btn-sm p-1 border-0 bg-transparent"
-                                    onclick="togglePw('newPw','eyeNew')">
-                                <span class="material-symbols-outlined" id="eyeNew" style="font-size:1rem;color:var(--outline);">visibility</span>
-                            </button>
-                        </div>
-                        <?php if (isset($errors['new_password'])): ?>
-                        <div class="fw-bold mt-1" style="font-size:0.78rem;color:var(--error);"><?= e($errors['new_password']) ?></div>
-                        <?php endif; ?>
+                    <!-- Nút Lưu mật khẩu theo theme hiện tại -->
+                    <div class="d-flex justify-content-center mt-4 pt-3">
+                        <button type="submit" id="pwBtn"
+                                class="btn rounded-pill fw-bold text-white d-inline-flex align-items-center justify-content-center gap-2"
+                                style="background:var(--primary);border:none;padding:12px 42px;font-size:0.95rem;box-shadow:0 4px 14px rgba(26,52,100,0.25);transition:all 0.25s ease;"
+                                onmouseover="this.style.opacity='0.9';this.style.transform='translateY(-1px)'"
+                                onmouseout="this.style.opacity='1';this.style.transform='translateY(0)'">
+                            <span class="material-symbols-outlined" style="font-size:1.15rem;">lock</span>
+                            <span id="pwTxt">Lưu mật khẩu</span>
+                            <span id="pwSpinner" class="spinner-border spinner-border-sm d-none"></span>
+                        </button>
                     </div>
-
-                    <div class="col-12 col-sm-6">
-                        <label class="fw-bold mb-2 d-block" style="font-size:0.82rem;">
-                            Xác nhận mật khẩu <span class="text-danger">*</span>
-                        </label>
-                        <div class="position-relative">
-                            <input type="password" name="confirm_password" id="cfmPw"
-                                   class="form-control rounded-3 pe-5 <?= isset($errors['confirm_password']) ? 'is-invalid' : '' ?>"
-                                   style="border:1.5px solid var(--outline-variant);padding:10px 14px;font-size:0.875rem;"
-                                   placeholder="Nhập lại mật khẩu mới">
-                            <button type="button" class="position-absolute top-50 end-0 translate-middle-y me-2 btn btn-sm p-1 border-0 bg-transparent"
-                                    onclick="togglePw('cfmPw','eyeCfm')">
-                                <span class="material-symbols-outlined" id="eyeCfm" style="font-size:1rem;color:var(--outline);">visibility</span>
-                            </button>
-                        </div>
-                        <?php if (isset($errors['confirm_password'])): ?>
-                        <div class="fw-bold mt-1" style="font-size:0.78rem;color:var(--error);"><?= e($errors['confirm_password']) ?></div>
-                        <?php endif; ?>
-                    </div>
-                </div>
-
-                <div class="d-flex justify-content-end mt-4 pt-3"
-                     style="border-top:1px solid var(--surface-container-high);">
-                    <button type="submit"
-                            class="btn rounded-pill fw-bold px-5 text-white"
-                            style="background:var(--primary);border:none;box-shadow:0 4px 12px rgba(26,52,100,0.2);">
-                        <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">lock_reset</span>
-                        Đổi mật khẩu
-                    </button>
                 </div>
             </form>
         </div>
@@ -456,7 +464,7 @@ function togglePw(inputId, iconId) {
     const icon = document.getElementById(iconId);
     const show = inp.type === 'password';
     inp.type   = show ? 'text' : 'password';
-    icon.textContent = show ? 'visibility_off' : 'visibility';
+    icon.textContent = show ? 'visibility' : 'visibility_off';
     inp.focus();
 }
 
@@ -551,6 +559,13 @@ document.getElementById('pwForm')?.addEventListener('submit', function(e) {
         e.preventDefault();
         cfmPw.style.borderColor = 'var(--error)';
         cfmPw.focus();
+    } else {
+        const btn = document.getElementById('pwBtn');
+        if (btn) btn.disabled = true;
+        const txt = document.getElementById('pwTxt');
+        if (txt) txt.style.opacity = '0.7';
+        const sp = document.getElementById('pwSpinner');
+        if (sp) sp.classList.remove('d-none');
     }
 });
 </script>
