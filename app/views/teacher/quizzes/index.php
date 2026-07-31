@@ -129,7 +129,6 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
         background: var(--surface-container-lowest);
         border-radius: 10px;
         border: 1px solid rgba(195,201,176,0.2);
-        overflow: hidden;
         transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
         height: 100%;
         display: flex;
@@ -144,6 +143,8 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
     /* Thumbnail / Illustration area */
     .quiz-card-thumb {
         height: 140px;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -241,20 +242,26 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
     /* Action buttons row */
     .quiz-card-actions {
         display: flex;
-        gap: 6px;
+        gap: 8px;
         padding-top: 14px;
         border-top: 1px solid var(--surface-container-high);
         margin-top: auto;
     }
+    .quiz-card-actions .dropdown,
+    .quiz-card-actions .form-delete-quiz {
+        flex: 1;
+        display: flex;
+    }
     .quiz-card-actions .btn-action {
         flex: 1;
+        width: 100%;
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 4px;
-        padding: 8px 10px;
-        border-radius: 6px;
-        font-size: 0.75rem;
+        gap: 6px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 0.78rem;
         font-weight: 600;
         border: none;
         text-decoration: none;
@@ -264,31 +271,49 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
         background: var(--surface-container-low);
         color: var(--on-surface);
     }
-    .btn-view:hover { background: var(--primary-container); color: var(--on-primary-container); }
-    .btn-results {
-        background: rgba(26,35,126,0.08);
-        color: #1a237e;
+    .btn-view:hover, .btn-view[aria-expanded="true"] {
+        background: var(--primary-container);
+        color: var(--on-primary-container);
     }
-    .btn-results:hover { background: rgba(26,35,126,0.15); }
     .btn-edit {
         background: var(--surface-container-high);
         color: var(--on-surface);
     }
-    .btn-edit:hover { background: var(--primary-container); color: var(--on-primary-container); }
-    .btn-toggle {
-        background: rgba(230,81,0,0.08);
-        color: #E65100;
-        flex: 0 0 auto;
-        padding: 8px 12px;
+    .btn-edit:hover, .btn-edit[aria-expanded="true"] {
+        background: var(--primary-container);
+        color: var(--on-primary-container);
     }
-    .btn-toggle:hover { background: rgba(230,81,0,0.15); }
     .btn-del {
         background: #FFEBEE;
         color: #C62828;
-        flex: 0 0 auto;
-        padding: 8px 12px;
     }
     .btn-del:hover { background: #FFCDD2; }
+
+    /* Dropdown menu styling inside card actions */
+    .quiz-card-actions .dropdown-menu {
+        border-radius: 10px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        border: 1px solid rgba(0,0,0,0.08);
+        padding: 6px;
+        min-width: 215px;
+        z-index: 1050;
+    }
+    .quiz-card-actions .dropdown-item {
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.82rem;
+        padding: 9px 12px;
+        transition: all 0.15s;
+        color: var(--on-surface);
+    }
+    .quiz-card-actions .dropdown-item:hover,
+    .quiz-card-actions .dropdown-item:focus {
+        background-color: var(--surface-container-low);
+        color: #16538E;
+    }
+    .quiz-card-actions .dropdown-item .material-symbols-outlined {
+        font-size: 1.1rem;
+    }
 
     /* Status badge (floating) */
     .status-badge {
@@ -528,24 +553,55 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
 
                 <!-- Actions -->
                 <div class="quiz-card-actions">
-                    <a href="<?= url("teacher/quizzes/{$quiz['id']}") ?>" class="btn-action btn-view" title="Xem chi tiết">
-                        <span class="material-symbols-outlined" style="font-size:0.9rem;">visibility</span> Xem
-                    </a>
-                    <a href="<?= url("teacher/quizzes/{$quiz['id']}/submissions") ?>" class="btn-action btn-results" title="Kết quả">
-                        <span class="material-symbols-outlined" style="font-size:0.9rem;">assessment</span> Kết quả
-                    </a>
-                    <a href="<?= url("teacher/quizzes/edit/{$quiz['id']}") ?>" class="btn-action btn-edit" title="Sửa">
-                        <span class="material-symbols-outlined" style="font-size:0.9rem;">edit</span>
-                    </a>
-                    <form method="POST" action="<?= url("teacher/quizzes/toggle/{$quiz['id']}") ?>" class="d-inline">
-                        <button type="submit" class="btn-action btn-toggle" title="<?= $quiz['is_active'] ? 'Tạm ẩn' : 'Kích hoạt' ?>">
-                            <span class="material-symbols-outlined" style="font-size:0.9rem;"><?= $quiz['is_active'] ? 'visibility_off' : 'visibility' ?></span>
+                    <!-- Nút Xem (Dropdown) -->
+                    <div class="dropdown">
+                        <button type="button" class="btn-action btn-view dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="material-symbols-outlined" style="font-size:0.95rem;">visibility</span> Xem
                         </button>
-                    </form>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="<?= url("teacher/quizzes/{$quiz['id']}") ?>">
+                                    <span class="material-symbols-outlined text-primary">visibility</span>
+                                    Xem chi tiết bài quiz
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="<?= url("teacher/quizzes/{$quiz['id']}/submissions") ?>">
+                                    <span class="material-symbols-outlined text-success">assessment</span>
+                                    Xem kết quả
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Nút Sửa (Dropdown) -->
+                    <div class="dropdown">
+                        <button type="button" class="btn-action btn-edit dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="material-symbols-outlined" style="font-size:0.95rem;">edit</span> Sửa
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="<?= url("teacher/quizzes/edit/{$quiz['id']}") ?>">
+                                    <span class="material-symbols-outlined text-warning">edit</span>
+                                    Sửa
+                                </a>
+                            </li>
+                            <li>
+                                <form method="POST" action="<?= url("teacher/quizzes/toggle/{$quiz['id']}") ?>" class="m-0">
+                                    <button type="submit" class="dropdown-item d-flex align-items-center gap-2 w-100 text-start border-0 bg-transparent" title="<?= $quiz['is_active'] ? 'Tạm ẩn' : 'Kích hoạt' ?>">
+                                        <span class="material-symbols-outlined text-info"><?= $quiz['is_active'] ? 'visibility_off' : 'visibility' ?></span>
+                                        Ẩn/hiện bài quiz
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Nút Xóa -->
                     <form method="POST" action="<?= url("teacher/quizzes/delete/{$quiz['id']}") ?>"
-                          class="d-inline form-delete-quiz" data-title="<?= e($quiz['title']) ?>">
+                          class="form-delete-quiz" data-title="<?= e($quiz['title']) ?>">
                         <button type="submit" class="btn-action btn-del" title="Xóa">
-                            <span class="material-symbols-outlined" style="font-size:0.9rem;">delete</span>
+                            <span class="material-symbols-outlined" style="font-size:0.95rem;">delete</span> Xóa
                         </button>
                     </form>
                 </div>

@@ -9,7 +9,7 @@ define('APP_VERSION', '1.0.0');
 
 // URL gốc (thay đổi theo môi trường)
 $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http";
-$host = $_SERVER['HTTP_HOST'];
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
 $script = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
 $baseDir = preg_replace('/\/public$/i', '', $script);
 define('BASE_URL', $protocol . '://' . $host . ($baseDir === '/' ? '' : $baseDir));

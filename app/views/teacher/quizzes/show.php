@@ -61,7 +61,7 @@ $className = $className ?? '';
         </div>
         <div class="col-6 col-md-3">
             <div class="rounded-3 p-3 text-center" style="background:var(--surface-container-low);">
-                <div class="fw-bolder" style="font-size:1.3rem;"><?= (int)$quiz['duration_minutes'] ?> phút</div>
+                <div class="fw-bolder" style="font-size:1.3rem;"><?= (int)($quiz['duration_minutes'] ?? $quiz['time_limit'] ?? 0) ?> phút</div>
                 <div class="text-outline" style="font-size:.72rem;font-weight:600;">Thời gian</div>
             </div>
         </div>

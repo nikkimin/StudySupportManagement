@@ -392,8 +392,11 @@ CREATE TABLE `quizzes` (
   `class_id` int(10) UNSIGNED NOT NULL,
   `title` varchar(255) NOT NULL,
   `description` text DEFAULT NULL,
+  `quiz_type` varchar(30) NOT NULL DEFAULT 'standard' COMMENT 'standard, listening, reading, mixed',
+  `max_plays` int(11) NOT NULL DEFAULT 0 COMMENT '0 = không giới hạn',
   `pass_score` decimal(4,1) NOT NULL DEFAULT 5.0 COMMENT 'Điểm đạt, thang 10',
-  `time_limit` smallint(5) UNSIGNED DEFAULT NULL COMMENT 'Phút làm bài, NULL = không giới hạn',
+  `show_result` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1 = cho xem kết quả, 0 = không',
+  `duration_minutes` int(11) NOT NULL DEFAULT 30 COMMENT 'Phút làm bài',
   `max_attempts` tinyint(3) UNSIGNED NOT NULL DEFAULT 1 COMMENT '0 = không giới hạn',
   `is_active` tinyint(1) NOT NULL DEFAULT 0,
   `due_date` datetime DEFAULT NULL,
@@ -405,10 +408,10 @@ CREATE TABLE `quizzes` (
 -- Dumping data for table `quizzes`
 --
 
-INSERT INTO `quizzes` (`id`, `class_id`, `title`, `description`, `pass_score`, `time_limit`, `max_attempts`, `is_active`, `due_date`, `created_at`, `updated_at`) VALUES
-(1, 1, 'Quiz 1', 'Quiz kiểm tra 1', 5.0, 30, 1, 1, '2026-05-21 23:59:59', '2026-05-20 20:00:00', NULL),
-(2, 1, 'Quiz 2', 'Quiz kiểm tra 2', 5.0, 30, 1, 1, '2026-05-23 23:59:59', '2026-05-22 20:00:00', NULL),
-(3, 1, 'Quiz 3', 'Quiz kiểm tra 3', 5.0, 30, 1, 1, '2026-05-25 23:59:59', '2026-05-24 20:00:00', NULL);
+INSERT INTO `quizzes` (`id`, `class_id`, `title`, `description`, `quiz_type`, `max_plays`, `pass_score`, `show_result`, `duration_minutes`, `max_attempts`, `is_active`, `due_date`, `created_at`, `updated_at`) VALUES
+(1, 1, 'Quiz 1', 'Quiz kiểm tra 1', 'standard', 0, 5.0, 1, 30, 1, 1, '2026-05-21 23:59:59', '2026-05-20 20:00:00', NULL),
+(2, 1, 'Quiz 2', 'Quiz kiểm tra 2', 'standard', 0, 5.0, 1, 30, 1, 1, '2026-05-23 23:59:59', '2026-05-22 20:00:00', NULL),
+(3, 1, 'Quiz 3', 'Quiz kiểm tra 3', 'standard', 0, 5.0, 1, 30, 1, 1, '2026-05-25 23:59:59', '2026-05-24 20:00:00', NULL);
 
 -- --------------------------------------------------------
 
@@ -511,9 +514,32 @@ INSERT INTO `quiz_options` (`id`, `question_id`, `option_text`, `is_correct`, `o
 -- Table structure for table `quiz_questions`
 --
 
+--
+-- Table structure for table `quiz_sections`
+--
+
+CREATE TABLE `quiz_sections` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `quiz_id` int(10) UNSIGNED NOT NULL,
+  `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
+  `title` varchar(255) DEFAULT NULL,
+  `instruction` text DEFAULT NULL,
+  `content_type` varchar(50) NOT NULL DEFAULT 'none',
+  `content_text` text DEFAULT NULL,
+  `audio_url` varchar(500) DEFAULT NULL,
+  `audio_max_plays` tinyint(3) UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `quiz_questions`
+--
+
 CREATE TABLE `quiz_questions` (
   `id` int(10) UNSIGNED NOT NULL,
   `quiz_id` int(10) UNSIGNED NOT NULL,
+  `section_id` int(10) UNSIGNED DEFAULT NULL,
   `question_text` text NOT NULL,
   `question_type` enum('mcq','writing') NOT NULL DEFAULT 'mcq',
   `image_url` varchar(500) DEFAULT NULL,
@@ -525,10 +551,10 @@ CREATE TABLE `quiz_questions` (
 -- Dumping data for table `quiz_questions`
 --
 
-INSERT INTO `quiz_questions` (`id`, `quiz_id`, `question_text`, `question_type`, `image_url`, `min_words`, `order_num`) VALUES
-(1, 1, 'Câu hỏi 1', 'mcq', NULL, 0, 1),
-(2, 1, 'Câu hỏi 2', 'mcq', NULL, 0, 2),
-(3, 1, 'Câu hỏi 3', 'mcq', NULL, 0, 3);
+INSERT INTO `quiz_questions` (`id`, `quiz_id`, `section_id`, `question_text`, `question_type`, `image_url`, `min_words`, `order_num`) VALUES
+(1, 1, NULL, 'Câu hỏi 1', 'mcq', NULL, 0, 1),
+(2, 1, NULL, 'Câu hỏi 2', 'mcq', NULL, 0, 2),
+(3, 1, NULL, 'Câu hỏi 3', 'mcq', NULL, 0, 3);
 
 -- --------------------------------------------------------
 
@@ -771,11 +797,19 @@ ALTER TABLE `quiz_options`
   ADD KEY `idx_question` (`question_id`);
 
 --
+-- Indexes for table `quiz_sections`
+--
+ALTER TABLE `quiz_sections`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_quiz` (`quiz_id`);
+
+--
 -- Indexes for table `quiz_questions`
 --
 ALTER TABLE `quiz_questions`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_quiz` (`quiz_id`);
+  ADD KEY `idx_quiz` (`quiz_id`),
+  ADD KEY `idx_section` (`section_id`);
 
 --
 -- Indexes for table `submissions`
@@ -907,6 +941,12 @@ ALTER TABLE `quiz_attempt_answers`
 --
 ALTER TABLE `quiz_options`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT for table `quiz_sections`
+--
+ALTER TABLE `quiz_sections`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `quiz_questions`
@@ -1055,7 +1095,14 @@ ALTER TABLE `quiz_options`
 -- Constraints for table `quiz_questions`
 --
 ALTER TABLE `quiz_questions`
-  ADD CONSTRAINT `quiz_questions_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `quiz_questions_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `quiz_questions_ibfk_sec` FOREIGN KEY (`section_id`) REFERENCES `quiz_sections` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `quiz_sections`
+--
+ALTER TABLE `quiz_sections`
+  ADD CONSTRAINT `quiz_sections_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `submissions`
