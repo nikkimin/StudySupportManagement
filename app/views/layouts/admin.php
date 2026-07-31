@@ -1231,8 +1231,22 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             box-shadow: 0 0 0 3px rgba(26, 52, 100, 0.12) !important;
             background: white !important;
         }
-        .form-control-custom.is-invalid { border-color: var(--error) !important; }
-
+        /* Quick Create dropup when sidebar is expanded (not collapsed) */
+        .sidebar:not(.sidebar-collapsed) .sidebar-bottom .sidebar-dropdown-wrapper,
+        .sidebar:not(.sidebar-collapsed) .sidebar-bottom-section .sidebar-dropdown-wrapper {
+            display: flex;
+            flex-direction: column-reverse;
+        }
+        .sidebar:not(.sidebar-collapsed) .sidebar-bottom .sidebar-dropdown-wrapper .sidebar-submenu.show,
+        .sidebar:not(.sidebar-collapsed) .sidebar-bottom-section .sidebar-dropdown-wrapper .sidebar-submenu.show {
+            margin-top: 0 !important;
+            margin-bottom: 8px !important;
+            animation: fadeInUpSub 0.2s ease !important;
+        }
+        @keyframes fadeInUpSub {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 <body>
@@ -1252,8 +1266,9 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         
         <!-- Navigation -->
         <?php
-        $isMyContentActive = activeGroup('admin/documents') || activeGroup('admin/news') || activeGroup('admin/courses');
-        $isReportsActive = activeGroup('admin/dashboard') || activeGroup('admin/reports');
+        $isMyContentActive   = activeGroup('admin/documents') || activeGroup('admin/news') || activeGroup('admin/courses');
+        $isReportsActive     = activeGroup('admin/dashboard') || activeGroup('admin/reports');
+        $isClassManageActive = activeGroup('admin/classes') || activeGroup('teacher/quizzes') || activeGroup('teacher/lessons');
         ?>
         <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
             <!-- Dropdown: Báo cáo -->
@@ -1312,14 +1327,45 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     </a>
                 </div>
             </div>
-            
-            <a href="<?= url('admin/classes') ?>" class="sidebar-nav-link <?= activeGroup('admin/classes') ? 'active' : '' ?>" data-label="Lớp học">
-                <span class="material-symbols-outlined">local_library</span>
-                <span class="nav-label">Lớp học</span>
-            </a>
+            <!-- Dropdown: Quản lý lớp học -->
+            <div class="sidebar-dropdown-wrapper position-relative">
+                <a href="javascript:void(0)" 
+                   class="sidebar-nav-link sidebar-dropdown-toggle <?= $isClassManageActive ? 'active-parent expanded-open' : '' ?>" 
+                   id="classManageDropdownToggle" 
+                   data-label="Quản lý lớp học" 
+                   onclick="toggleSidebarDropdown(event, 'classManageDropdown')">
+                    <span class="material-symbols-outlined">local_library</span>
+                    <span class="nav-label">Quản lý lớp học</span>
+                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+                </a>
+                <div class="sidebar-submenu <?= $isClassManageActive ? 'show' : '' ?>" id="classManageDropdown">
+                    <div class="floating-menu-title">Quản lý lớp học</div>
+                    <a href="<?= url('teacher/quizzes') ?>" class="sidebar-sub-link <?= activeGroup('teacher/quizzes') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">assignment</span>
+                        <span>Bài tập</span>
+                    </a>
+                    <a href="<?= url('teacher/lessons') ?>" class="sidebar-sub-link <?= activeGroup('teacher/lessons') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">auto_stories</span>
+                        <span>Bài học</span>
+                    </a>
+                    <a href="<?= url('admin/classes') ?>" class="sidebar-sub-link <?= activeGroup('admin/classes') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">local_library</span>
+                        <span>Lớp học</span>
+                    </a>
+                </div>
+            </div>
+
             <a href="<?= url('admin/enrollment') ?>" class="sidebar-nav-link <?= activeGroup('admin/enrollment') ? 'active' : '' ?>" data-label="Quản lý Đăng ký">
                 <span class="material-symbols-outlined">how_to_reg</span>
                 <span class="nav-label">Quản lý Đăng ký</span>
+            </a>
+            <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Thông báo">
+                <span class="material-symbols-outlined">notifications</span>
+                <span class="nav-label">Thông báo</span>
+            </a>
+            <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Hỗ trợ">
+                <span class="material-symbols-outlined">support_agent</span>
+                <span class="nav-label">Hỗ trợ</span>
             </a>
         </nav>
         
@@ -1337,7 +1383,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <span class="cta-text">
                         <span class="cta-title">Tạo nhanh</span>
                     </span>
-                    <span class="material-symbols-outlined cta-chevron dropdown-chevron ms-auto">expand_more</span>
+                    <span class="material-symbols-outlined cta-chevron dropdown-chevron ms-auto">expand_less</span>
                 </a>
                 <div class="sidebar-submenu" id="adminCreateQuickDropdown">
                     <div class="floating-menu-title">Tạo nhanh</div>
