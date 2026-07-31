@@ -28,31 +28,54 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
 
         <!-- Cột trái: Avatar + tên + role -->
         <div class="text-center flex-shrink-0">
-            <div class="position-relative d-inline-block mb-3">
-                <?php
-                    $role = $user['role'] ?? null;
-                    $defaultAvatar = 'default_images/default.jpg';
-                    if ($role === 'student') $defaultAvatar = 'default_images/student_default.jpg';
-                    if ($role === 'teacher') $defaultAvatar = 'default_images/teacher_default.png';
-                    if ($role === 'admin') $defaultAvatar = 'default_images/admin_default.png';
-                ?>
-                <img src="<?= get_image($user['avatar'] ?? '', $defaultAvatar) ?>" alt="Avatar"
-                     class="rounded-circle border border-3"
-                     style="width:110px;height:110px;object-fit:cover;border-color:var(--primary-container)!important;"
-                     id="avatarPreview">
-                <!-- Upload trigger -->
-                <label for="avatarInput"
-                       class="position-absolute bottom-0 end-0 rounded-circle d-flex align-items-center justify-content-center"
-                       style="width:32px;height:32px;background:var(--primary);color:white;cursor:pointer;border:2px solid white;box-shadow:0 2px 8px rgba(26,52,100,0.3);"
-                       title="Đổi ảnh đại diện">
-                    <span class="material-symbols-outlined" style="font-size:0.9rem;">photo_camera</span>
-                </label>
-            </div>
-            <h4 class="fw-black mb-1" style="font-size:1.15rem;white-space:nowrap;"><?= e($name) ?></h4>
-            <span class="badge rounded-pill fw-bold"
-                  style="background:var(--primary-container);color:var(--on-primary-container);font-size:0.75rem;padding:5px 14px;">
-                <?= $roleLabel[$user['role'] ?? 'student'] ?? 'Người dùng' ?>
-            </span>
+            <form action="<?= url('profile/avatar') ?>" method="POST" enctype="multipart/form-data" id="quickAvatarForm">
+                <!-- File input ẩn cho đổi avatar nhanh ở phần ảnh đại diện -->
+                <input type="file" id="quickAvatarInput" name="avatar" accept="image/*" class="d-none"
+                       onchange="previewQuickAvatar(this)">
+                <div class="position-relative d-inline-block mb-3">
+                    <?php
+                        $role = $user['role'] ?? null;
+                        $defaultAvatar = 'default_images/default.jpg';
+                        if ($role === 'student') $defaultAvatar = 'default_images/student_default.jpg';
+                        if ($role === 'teacher') $defaultAvatar = 'default_images/teacher_default.png';
+                        if ($role === 'admin') $defaultAvatar = 'default_images/admin_default.png';
+                    ?>
+                    <img src="<?= get_image($user['avatar'] ?? '', $defaultAvatar) ?>" alt="Avatar"
+                         class="rounded-circle border border-3"
+                         style="width:110px;height:110px;object-fit:cover;border-color:var(--primary-container)!important;"
+                         id="avatarPreview">
+                    <!-- Upload trigger -->
+                    <label for="quickAvatarInput"
+                           class="position-absolute bottom-0 end-0 rounded-circle d-flex align-items-center justify-content-center"
+                           style="width:32px;height:32px;background:var(--primary);color:white;cursor:pointer;border:2px solid white;box-shadow:0 2px 8px rgba(26,52,100,0.3);"
+                           title="Đổi ảnh đại diện">
+                        <span class="material-symbols-outlined" style="font-size:0.9rem;">photo_camera</span>
+                    </label>
+                </div>
+                <h4 class="fw-black mb-1" style="font-size:1.15rem;white-space:nowrap;"><?= e($name) ?></h4>
+                <span class="badge rounded-pill fw-bold"
+                      style="background:var(--primary-container);color:var(--on-primary-container);font-size:0.75rem;padding:5px 14px;">
+                    <?= $roleLabel[$user['role'] ?? 'student'] ?? 'Người dùng' ?>
+                </span>
+
+                <!-- 2 nút Lưu ảnh và Hủy khi chọn ảnh mới ở phần ảnh đại diện -->
+                <div id="quickAvatarActions" class="d-flex justify-content-center gap-2 mt-3" style="display:none!important;">
+                    <button type="button" onclick="cancelQuickAvatar()"
+                            class="btn btn-sm rounded-pill fw-bold px-3"
+                            style="background:var(--surface-container-high);color:var(--on-surface);border:none;">
+                        Hủy
+                    </button>
+                    <button type="submit" id="saveAvatarBtn"
+                            class="btn btn-sm rounded-pill fw-bold px-3 text-white"
+                            style="background:var(--primary);border:none;box-shadow:0 2px 8px rgba(26,52,100,0.2);">
+                        <span id="saveAvatarTxt">
+                            <span class="material-symbols-outlined align-middle me-1" style="font-size:0.85rem;">save</span>
+                            Lưu ảnh
+                        </span>
+                        <span id="saveAvatarSpinner" class="spinner-border spinner-border-sm ms-1 d-none"></span>
+                    </button>
+                </div>
+            </form>
         </div>
 
         <!-- Divider dọc (chỉ hiện trên sm+) -->
@@ -121,10 +144,6 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
         <div style="border-top:1px solid var(--surface-container-high);margin-top:1rem;padding-top:1.25rem;">
             <form action="<?= url('profile/update') ?>" method="POST"
                   enctype="multipart/form-data" id="profileForm" novalidate>
-                <!-- File input ẩn -->
-                <input type="file" id="avatarInput" name="avatar" accept="image/*" class="d-none"
-                       onchange="previewAvatar(this)">
-
                 <div class="row g-3">
                     <!-- Họ tên -->
                     <div class="col-12 col-sm-6">
@@ -234,27 +253,40 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                         <?php endif; ?>
                     </div>
 
-                    <!-- Avatar preview name -->
-                    <div class="col-12" id="avatarFileName" style="display:none;">
-                        <div class="d-flex align-items-center gap-2 p-3 rounded-3"
-                             style="background:var(--secondary-container);color:var(--on-secondary-container);">
-                            <span class="material-symbols-outlined" style="font-size:1rem;">image</span>
-                            <span class="fw-bold" style="font-size:0.82rem;" id="avatarFileNameText"></span>
-                            <button type="button" onclick="clearAvatar()"
-                                    class="btn btn-sm ms-auto rounded-pill"
-                                    style="background:transparent;border:none;color:var(--on-secondary-container);">
-                                <span class="material-symbols-outlined" style="font-size:0.9rem;">close</span>
+                    <!-- Ô mở file ảnh để lưu ảnh (phần cập nhật thông tin cơ bản) -->
+                    <div class="col-12">
+                        <label class="fw-bold mb-2 d-block" style="font-size:0.82rem;">
+                            Ảnh đại diện (Chọn file ảnh mới)
+                        </label>
+                        <input type="file" id="formAvatarInput" name="avatar" accept="image/*"
+                               class="form-control rounded-3 <?= isset($errors['avatar']) ? 'is-invalid' : '' ?>"
+                               style="border:1.5px solid var(--outline-variant);padding:10px 14px;font-size:0.875rem;"
+                               onchange="previewFormAvatar(this)">
+                        <div class="fw-medium mt-1" style="font-size:0.75rem;color:var(--outline);">
+                            Chấp nhận ảnh JPG, PNG, GIF, WEBP. Tối đa 3MB.
+                        </div>
+                        <?php if (isset($errors['avatar'])): ?>
+                        <div class="invalid-feedback fw-bold d-block"><?= e($errors['avatar']) ?></div>
+                        <?php endif; ?>
+
+                        <!-- Card preview nhỏ khi chọn ảnh ở form cơ bản -->
+                        <div id="formAvatarPreviewContainer" class="mt-2 align-items-center gap-3 p-3 rounded-3"
+                             style="display:none;background:var(--surface-container-low);border:1px dashed var(--outline-variant);">
+                            <img id="formAvatarThumb" src="" alt="Avatar Thumb"
+                                 class="rounded-circle border border-2 flex-shrink-0"
+                                 style="width:52px;height:52px;object-fit:cover;border-color:var(--primary)!important;">
+                            <div class="flex-grow-1">
+                                <div class="fw-bold" style="font-size:0.85rem;" id="formAvatarName"></div>
+                                <div class="fw-medium" style="font-size:0.75rem;color:var(--outline);" id="formAvatarSize"></div>
+                            </div>
+                            <button type="button" onclick="clearFormAvatar()"
+                                    class="btn btn-sm rounded-pill d-flex align-items-center justify-content-center"
+                                    style="width:32px;height:32px;background:transparent;border:none;color:var(--error);"
+                                    title="Xóa ảnh đã chọn">
+                                <span class="material-symbols-outlined" style="font-size:1.2rem;">delete</span>
                             </button>
                         </div>
                     </div>
-                    <?php if (isset($errors['avatar'])): ?>
-                    <div class="col-12">
-                        <div class="fw-bold" style="color:var(--error);font-size:0.82rem;">
-                            <span class="material-symbols-outlined align-middle" style="font-size:0.9rem;">error</span>
-                            <?= e($errors['avatar']) ?>
-                        </div>
-                    </div>
-                    <?php endif; ?>
                 </div>
 
                 <div class="d-flex gap-2 justify-content-end mt-4 pt-3"
@@ -428,32 +460,70 @@ function togglePw(inputId, iconId) {
     inp.focus();
 }
 
-// Preview avatar trước khi upload
-function previewAvatar(input) {
+// Lưu sẵn source avatar ban đầu
+const originalAvatarSrc = '<?= get_image($user['avatar'] ?? '', $defaultAvatar) ?>';
+
+// 1. Xử lý cho chọn ảnh nhanh ở phần Ảnh đại diện
+function previewQuickAvatar(input) {
     if (!input.files || !input.files[0]) return;
-    const file   = input.files[0];
+    const file = input.files[0];
     const reader = new FileReader();
     reader.onload = function(e) {
-        const preview  = document.getElementById('avatarPreview');
-        if (preview) {
-            preview.src = e.target.result;
-        }
-        // Hiện tên file
-        const fn = document.getElementById('avatarFileName');
-        const ft = document.getElementById('avatarFileNameText');
-        if (fn) fn.style.display = 'block';
-        if (ft) ft.textContent = file.name + ' (' + (file.size/1024).toFixed(0) + ' KB)';
+        const preview = document.getElementById('avatarPreview');
+        if (preview) preview.src = e.target.result;
+        const actions = document.getElementById('quickAvatarActions');
+        if (actions) actions.style.setProperty('display', 'flex', 'important');
     };
     reader.readAsDataURL(file);
 }
 
-function clearAvatar() {
-    document.getElementById('avatarInput').value = '';
-    const fn = document.getElementById('avatarFileName');
-    if (fn) fn.style.display = 'none';
-    const preview  = document.getElementById('avatarPreview');
-    if (preview)  preview.src = '<?= get_image($user['avatar'] ?? '', $defaultAvatar) ?>';
+function cancelQuickAvatar() {
+    const input = document.getElementById('quickAvatarInput');
+    if (input) input.value = '';
+    const preview = document.getElementById('avatarPreview');
+    if (preview) preview.src = originalAvatarSrc;
+    const actions = document.getElementById('quickAvatarActions');
+    if (actions) actions.style.setProperty('display', 'none', 'important');
 }
+
+// 2. Xử lý cho ô chọn ảnh trong phần Thông tin cơ bản
+function previewFormAvatar(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const preview = document.getElementById('avatarPreview');
+        if (preview) preview.src = e.target.result;
+        const thumb = document.getElementById('formAvatarThumb');
+        if (thumb) thumb.src = e.target.result;
+        const container = document.getElementById('formAvatarPreviewContainer');
+        if (container) container.style.display = 'flex';
+        const name = document.getElementById('formAvatarName');
+        if (name) name.textContent = file.name;
+        const size = document.getElementById('formAvatarSize');
+        if (size) size.textContent = (file.size / 1024).toFixed(0) + ' KB';
+    };
+    reader.readAsDataURL(file);
+}
+
+function clearFormAvatar() {
+    const input = document.getElementById('formAvatarInput');
+    if (input) input.value = '';
+    const container = document.getElementById('formAvatarPreviewContainer');
+    if (container) container.style.display = 'none';
+    const preview = document.getElementById('avatarPreview');
+    if (preview) preview.src = originalAvatarSrc;
+}
+
+// Spinner khi submit form avatar nhanh
+document.getElementById('quickAvatarForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('saveAvatarBtn');
+    if (btn) btn.disabled = true;
+    const txt = document.getElementById('saveAvatarTxt');
+    if (txt) txt.style.opacity = '0.7';
+    const sp = document.getElementById('saveAvatarSpinner');
+    if (sp) sp.classList.remove('d-none');
+});
 
 // Spinner khi submit
 document.getElementById('profileForm')?.addEventListener('submit', function() {

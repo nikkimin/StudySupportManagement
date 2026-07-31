@@ -128,6 +128,43 @@ class ProfileController extends Controller
         $this->redirect('profile');
     }
 
+    // ── Cập nhật riêng ảnh đại diện ──────────────────────────────
+
+    public function updateAvatar(): void
+    {
+        $userId = (int) $this->session->get('user_id');
+        $user   = $this->userModel->find($userId);
+
+        if (!$user) {
+            $this->redirect('auth/logout');
+            return;
+        }
+
+        if (empty($_FILES['avatar']['tmp_name'])) {
+            $this->session->flash('error', 'Vui lòng chọn ảnh đại diện mới.');
+            $this->redirect('profile');
+            return;
+        }
+
+        $result = $this->uploadAvatar($_FILES['avatar'], $userId);
+        if ($result['error']) {
+            $_SESSION['_errors'] = ['avatar' => $result['error']];
+            $this->session->flash('error', $result['error']);
+            $this->redirect('profile');
+            return;
+        }
+
+        // Xóa avatar cũ nếu có
+        if (!empty($user['avatar'])) {
+            $oldFile = BASE_PATH . '/public/' . $user['avatar'];
+            if (file_exists($oldFile)) @unlink($oldFile);
+        }
+
+        $this->userModel->updateAvatar($userId, $result['path']);
+        $this->session->flash('success', 'Đã cập nhật ảnh đại diện thành công!');
+        $this->redirect('profile');
+    }
+
     // ── Đổi mật khẩu ─────────────────────────────────────────────
 
     public function changePassword(): void

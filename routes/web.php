@@ -203,6 +203,7 @@ $router->get('student/schedule',               'Student\ScheduleController', 'in
 // Hồ sơ cá nhân
 $router->get('profile',                         'ProfileController', 'index');
 $router->post('profile/update',                 'ProfileController', 'update');
+$router->post('profile/avatar',                 'ProfileController', 'updateAvatar');
 $router->post('profile/password',               'ProfileController', 'changePassword');
 
 // ==========================================
