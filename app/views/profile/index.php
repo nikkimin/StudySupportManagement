@@ -63,9 +63,18 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
         <div class="flex-grow-1 w-100">
             <div class="row g-3">
                 <?php
+                $genderMap = ['nam' => 'Nam', 'nu' => 'Nữ', 'khac' => 'Khác', 'male' => 'Nam', 'female' => 'Nữ', 'other' => 'Khác'];
+                $genderVal = $genderMap[strtolower(trim($user['gender'] ?? ''))] ?? ($user['gender'] ?? '');
+                $dobVal    = !empty($user['birth_date']) && $user['birth_date'] !== '0000-00-00'
+                    ? date('d/m/Y', strtotime($user['birth_date'])) : '';
+
                 $infos = [
                     ['alternate_email', 'Email',         e($user['email'] ?? '—')],
                     ['call',            'Điện thoại',    e($user['phone'] ?? 'Chưa cập nhật')],
+                    ['person',          'Giới tính',     e($genderVal !== '' ? $genderVal : 'Chưa cập nhật')],
+                    ['cake',            'Ngày sinh',     e($dobVal !== '' ? $dobVal : 'Chưa cập nhật')],
+                    ['location_on',     'Địa chỉ',       e($user['address'] ?? 'Chưa cập nhật')],
+                    ['share',           'Mạng xã hội',   e($user['social_link'] ?? 'Chưa cập nhật')],
                     ['calendar_today',  'Ngày tham gia', $joinDate],
                     ['schedule',        'Đăng nhập cuối',$lastLogin],
                 ];
@@ -101,7 +110,7 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
         </div>
         <div class="flex-grow-1">
             <h5 class="fw-black mb-0" style="font-size:1rem;">Thông tin cơ bản</h5>
-            <p class="mb-0 fw-medium" style="font-size:0.78rem;color:var(--outline);">Cập nhật họ tên, số điện thoại và ảnh đại diện.</p>
+            <p class="mb-0 fw-medium" style="font-size:0.78rem;color:var(--outline);">Cập nhật họ tên, số điện thoại, địa chỉ, ngày sinh, mạng xã hội và ảnh đại diện.</p>
         </div>
         <span class="material-symbols-outlined acc-chevron ms-auto flex-shrink-0"
               style="font-size:1.3rem;color:var(--outline);transition:transform 0.3s ease;">expand_more</span>
@@ -165,6 +174,64 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                                class="form-control rounded-3"
                                style="border:1.5px solid var(--outline-variant);padding:10px 14px;font-size:0.875rem;background:var(--surface-container-low);"
                                readonly disabled>
+                    </div>
+
+                    <!-- Giới tính -->
+                    <div class="col-12 col-sm-6">
+                        <label class="fw-bold mb-2 d-block" style="font-size:0.82rem;">Giới tính</label>
+                        <?php $selectedGender = strtolower(trim($old['gender'] ?? '')); ?>
+                        <select name="gender" class="form-select rounded-3 <?= isset($errors['gender']) ? 'is-invalid' : '' ?>"
+                                style="border:1.5px solid var(--outline-variant);padding:10px 14px;font-size:0.875rem;">
+                            <option value="">-- Chọn giới tính --</option>
+                            <option value="nam"  <?= ($selectedGender === 'nam' || $selectedGender === 'male' || $selectedGender === 'nam') ? 'selected' : '' ?>>Nam</option>
+                            <option value="nu"   <?= ($selectedGender === 'nu' || $selectedGender === 'female' || $selectedGender === 'nữ') ? 'selected' : '' ?>>Nữ</option>
+                            <option value="khac" <?= ($selectedGender === 'khac' || $selectedGender === 'other' || $selectedGender === 'khác') ? 'selected' : '' ?>>Khác</option>
+                        </select>
+                        <?php if (isset($errors['gender'])): ?>
+                        <div class="invalid-feedback fw-bold"><?= e($errors['gender']) ?></div>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Ngày sinh -->
+                    <div class="col-12 col-sm-6">
+                        <label class="fw-bold mb-2 d-block" style="font-size:0.82rem;">Ngày sinh</label>
+                        <?php
+                            $oldBirthDate = $old['birth_date'] ?? '';
+                            if ($oldBirthDate === '0000-00-00') $oldBirthDate = '';
+                        ?>
+                        <input type="date" name="birth_date"
+                               value="<?= e($oldBirthDate) ?>"
+                               class="form-control rounded-3 <?= isset($errors['birth_date']) ? 'is-invalid' : '' ?>"
+                               style="border:1.5px solid var(--outline-variant);padding:10px 14px;font-size:0.875rem;">
+                        <?php if (isset($errors['birth_date'])): ?>
+                        <div class="invalid-feedback fw-bold"><?= e($errors['birth_date']) ?></div>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Địa chỉ -->
+                    <div class="col-12 col-sm-6">
+                        <label class="fw-bold mb-2 d-block" style="font-size:0.82rem;">Địa chỉ</label>
+                        <input type="text" name="address"
+                               value="<?= e($old['address'] ?? '') ?>"
+                               class="form-control rounded-3 <?= isset($errors['address']) ? 'is-invalid' : '' ?>"
+                               style="border:1.5px solid var(--outline-variant);padding:10px 14px;font-size:0.875rem;"
+                               placeholder="Số nhà, đường, quận/huyện, tỉnh/thành">
+                        <?php if (isset($errors['address'])): ?>
+                        <div class="invalid-feedback fw-bold"><?= e($errors['address']) ?></div>
+                        <?php endif; ?>
+                    </div>
+
+                    <!-- Link mạng xã hội Facebook/Zalo/Discord -->
+                    <div class="col-12 col-sm-6">
+                        <label class="fw-bold mb-2 d-block" style="font-size:0.82rem;">Link mạng xã hội Facebook/Zalo/Discord</label>
+                        <input type="text" name="social_link"
+                               value="<?= e($old['social_link'] ?? '') ?>"
+                               class="form-control rounded-3 <?= isset($errors['social_link']) ? 'is-invalid' : '' ?>"
+                               style="border:1.5px solid var(--outline-variant);padding:10px 14px;font-size:0.875rem;"
+                               placeholder="Link Facebook, Zalo hoặc ID Discord">
+                        <?php if (isset($errors['social_link'])): ?>
+                        <div class="invalid-feedback fw-bold"><?= e($errors['social_link']) ?></div>
+                        <?php endif; ?>
                     </div>
 
                     <!-- Avatar preview name -->
@@ -334,7 +401,7 @@ function toggleAccordion(id) {
 
 // Auto-expand nếu có lỗi validation
 document.addEventListener('DOMContentLoaded', function () {
-    const hasInfoError = <?= (isset($errors['full_name']) || isset($errors['phone']) || isset($errors['avatar'])) ? 'true' : 'false' ?>;
+    const hasInfoError = <?= (isset($errors['full_name']) || isset($errors['phone']) || isset($errors['address']) || isset($errors['gender']) || isset($errors['birth_date']) || isset($errors['social_link']) || isset($errors['avatar'])) ? 'true' : 'false' ?>;
     const hasPwError   = <?= (isset($errors['current_password']) || isset($errors['new_password']) || isset($errors['confirm_password'])) ? 'true' : 'false' ?>;
 
     if (hasInfoError) toggleAccordion('accInfo');

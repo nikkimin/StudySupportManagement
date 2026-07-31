@@ -53,9 +53,13 @@ class ProfileController extends Controller
         $userId = (int) $this->session->get('user_id');
         $user   = $this->userModel->find($userId);
 
-        $fullName = trim($this->input('full_name', ''));
-        $phone    = trim($this->input('phone', ''));
-        $errors   = [];
+        $fullName   = trim($this->input('full_name', ''));
+        $phone      = trim($this->input('phone', ''));
+        $address    = trim($this->input('address', ''));
+        $gender     = trim($this->input('gender', ''));
+        $birthDate  = trim($this->input('birth_date', ''));
+        $socialLink = trim($this->input('social_link', ''));
+        $errors     = [];
 
         if (mb_strlen($fullName) < 2) {
             $errors['full_name'] = 'Họ tên phải có ít nhất 2 ký tự.';
@@ -65,6 +69,13 @@ class ProfileController extends Controller
             $phoneClean = preg_replace('/\D/', '', $phone);
             if (strlen($phoneClean) !== 10 || $phoneClean[0] !== '0') {
                 $errors['phone'] = 'Số điện thoại phải đủ 10 chữ số, bắt đầu bằng 0.';
+            }
+        }
+
+        if ($birthDate !== '') {
+            $d = DateTime::createFromFormat('Y-m-d', $birthDate);
+            if (!$d || $d->format('Y-m-d') !== $birthDate) {
+                $errors['birth_date'] = 'Ngày sinh không hợp lệ.';
             }
         }
 
@@ -86,17 +97,28 @@ class ProfileController extends Controller
 
         if (!empty($errors)) {
             $_SESSION['_errors']    = $errors;
-            $_SESSION['_old_input'] = ['full_name' => $fullName, 'phone' => $phone];
+            $_SESSION['_old_input'] = [
+                'full_name'   => $fullName,
+                'phone'       => $phone,
+                'address'     => $address,
+                'gender'      => $gender,
+                'birth_date'  => $birthDate,
+                'social_link' => $socialLink,
+            ];
             $this->session->flash('error', 'Vui lòng kiểm tra lại thông tin.');
             $this->redirect('profile');
             return;
         }
 
         $this->userModel->update($userId, [
-            'full_name'  => $fullName,
-            'phone'      => $phone ?: null,
-            'avatar'     => $avatarPath,
-            'updated_at' => date('Y-m-d H:i:s'),
+            'full_name'   => $fullName,
+            'phone'       => $phone ?: null,
+            'address'     => $address ?: null,
+            'gender'      => $gender ?: null,
+            'birth_date'  => $birthDate ?: null,
+            'social_link' => $socialLink ?: null,
+            'avatar'      => $avatarPath,
+            'updated_at'  => date('Y-m-d H:i:s'),
         ]);
 
         // Cập nhật session
