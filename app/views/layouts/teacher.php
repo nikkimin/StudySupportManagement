@@ -327,6 +327,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         }
         .sidebar.sidebar-collapsed .sidebar-bottom-section > .sidebar-nav-link .nav-label {
             display: none !important;
+        }
         .sidebar.sidebar-collapsed .sidebar-bottom-section .sidebar-submenu.floating-show {
             top: auto !important;
             bottom: 0 !important;
