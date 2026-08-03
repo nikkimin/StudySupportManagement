@@ -1355,7 +1355,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </div>
             </div>
 
-            <a href="<?= url('admin/enrollment') ?>" class="sidebar-nav-link <?= activeGroup('admin/enrollment') ? 'active' : '' ?>" data-label="Quản lý Đăng ký">
+            <a href="<?= url('admin/enrollments') ?>" class="sidebar-nav-link <?= activeGroup('admin/enrollment') ? 'active' : '' ?>" data-label="Quản lý Đăng ký">
                 <span class="material-symbols-outlined">how_to_reg</span>
                 <span class="nav-label">Quản lý Đăng ký</span>
             </a>

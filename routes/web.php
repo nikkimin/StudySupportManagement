@@ -69,9 +69,16 @@ $router->post('admin/classes/{id}/students/add',          'Admin\\ClassControlle
 $router->post('admin/classes/{id}/students/remove',       'Admin\\ClassController', 'removeStudent'); // THÊM MỚI
 
 // Quản lý học viên – lớp học
-$router->get('admin/enrollments',           'Admin\EnrollmentController', 'index');
-$router->post('admin/enrollments/assign',   'Admin\EnrollmentController', 'assign');
-$router->post('admin/enrollments/remove',   'Admin\EnrollmentController', 'remove');
+$router->get('admin/enrollments',               'Admin\EnrollmentController', 'index');
+$router->get('admin/enrollment',                'Admin\EnrollmentController', 'index');
+$router->post('admin/enrollments/assign',       'Admin\EnrollmentController', 'assign');
+$router->post('admin/enrollment/assign',        'Admin\EnrollmentController', 'assign');
+$router->post('admin/enrollments/remove',       'Admin\EnrollmentController', 'remove');
+$router->post('admin/enrollment/remove',        'Admin\EnrollmentController', 'remove');
+$router->post('admin/enrollments/delete/{id}',  'Admin\EnrollmentController', 'delete');
+$router->post('admin/enrollment/delete/{id}',   'Admin\EnrollmentController', 'delete');
+$router->post('admin/enrollments/update/{id}',  'Admin\EnrollmentController', 'update');
+$router->post('admin/enrollment/update/{id}',   'Admin\EnrollmentController', 'update');
 
 
 // Quản lý tin tức
