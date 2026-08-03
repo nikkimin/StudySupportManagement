@@ -988,11 +988,15 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </a>
                 <a href="<?= url('teacher/quizzes/create') ?>" class="sidebar-sub-link">
                     <span class="material-symbols-outlined fs-6">quiz</span>
-                    <span>Tạo bài kiểm tra</span>
+                    <span>Bài kiểm tra mới</span>
                 </a>
                 <a href="<?= url('teacher/documents/create') ?>" class="sidebar-sub-link">
                     <span class="material-symbols-outlined fs-6">upload_file</span>
                     <span>Tạo tài liệu mới</span>
+                </a>
+                <a href="javascript:void(0)" class="sidebar-sub-link">
+                    <span class="material-symbols-outlined fs-6">notifications</span>
+                    <span>Thông báo mới</span>
                 </a>
             </div>
         </div>
