@@ -50,8 +50,12 @@ class EnrollmentModel extends Model
         );
     }
 
-    public function getFilteredEnrollments(string $keyword = '', array|string $status = ''): array
-    {
+    public function getFilteredEnrollments(
+        string $keyword = '',
+        array|string $status = '',
+        array|string $courseIds = '',
+        array|string $classIds = ''
+    ): array {
         $sql = "SELECT e.*, c.name as course_name, cl.name as class_name, u.full_name as student_name, u.email as student_email
                 FROM enrollments e
                 JOIN users u ON e.student_id = u.id
@@ -76,8 +80,44 @@ class EnrollmentModel extends Model
             $params[] = $status;
         }
 
+        if (is_array($courseIds) && !empty($courseIds)) {
+            $validCourseIds = array_map('intval', array_filter($courseIds, 'is_numeric'));
+            if (!empty($validCourseIds)) {
+                $placeholders = implode(',', array_fill(0, count($validCourseIds), '?'));
+                $sql .= " AND e.course_id IN ($placeholders)";
+                foreach ($validCourseIds as $cid) $params[] = $cid;
+            }
+        } elseif (is_string($courseIds) && $courseIds !== '' && is_numeric($courseIds)) {
+            $sql .= " AND e.course_id = ?";
+            $params[] = (int) $courseIds;
+        }
+
+        if (is_array($classIds) && !empty($classIds)) {
+            $validClassIds = array_map('intval', array_filter($classIds, 'is_numeric'));
+            if (!empty($validClassIds)) {
+                $placeholders = implode(',', array_fill(0, count($validClassIds), '?'));
+                $sql .= " AND e.class_id IN ($placeholders)";
+                foreach ($validClassIds as $clid) $params[] = $clid;
+            }
+        } elseif (is_string($classIds) && $classIds !== '' && is_numeric($classIds)) {
+            $sql .= " AND e.class_id = ?";
+            $params[] = (int) $classIds;
+        }
+
         $sql .= " ORDER BY e.enrolled_at DESC";
         return $this->db->query($sql, $params);
+    }
+
+    public function checkClassConflict(int $studentId, int $classId, int $excludeEnrollmentId = 0): bool
+    {
+        if ($classId <= 0) return false;
+        $row = $this->db->queryOne(
+            "SELECT id FROM enrollments 
+             WHERE student_id = ? AND class_id = ? AND id != ? AND status = 'active'
+             LIMIT 1",
+            [$studentId, $classId, $excludeEnrollmentId]
+        );
+        return (bool) $row;
     }
 
 }

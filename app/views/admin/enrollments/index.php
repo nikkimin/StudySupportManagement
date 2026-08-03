@@ -28,12 +28,12 @@
                 
                 <!-- Filter Toggle Button -->
                 <button class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
-                        type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= (!empty($status)) ? 'true' : 'false' ?>"
+                        type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= (!empty($status) || !empty($course_ids) || !empty($class_ids)) ? 'true' : 'false' ?>"
                         style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
                     <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
                     Lọc
                     <?php 
-                        $filterCount = count((array)($status ?? []));
+                        $filterCount = count((array)($status ?? [])) + count((array)($course_ids ?? [])) + count((array)($class_ids ?? []));
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
                 </button>
@@ -42,9 +42,92 @@
         </div>
 
         <!-- Filter Collapse Panel -->
-        <div class="collapse <?= (!empty($status)) ? 'show' : '' ?> mt-3" id="filterCollapse">
+        <div class="collapse <?= (!empty($status) || !empty($course_ids) || !empty($class_ids)) ? 'show' : '' ?> mt-3" id="filterCollapse">
             <div class="card card-body border-0 shadow-sm rounded-4" style="background:var(--surface-container-lowest);">
                 <div class="row g-4">
+                    <!-- Dropdown Tickbox: Khóa học -->
+                    <div class="col-12 col-md-4">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Khóa học</h6>
+                        <div class="dropdown">
+                            <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
+                                    type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                    style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                                <span class="text-truncate filter-dropdown-text" data-default="Tất cả khóa học">
+                                    <?php 
+                                    $selectedCourses = (array)($course_ids ?? []);
+                                    $selectedCourseNames = [];
+                                    foreach (($courses ?? []) as $c) {
+                                        if (in_array((string)$c['id'], $selectedCourses)) {
+                                            $selectedCourseNames[] = $c['name'];
+                                        }
+                                    }
+                                    if (empty($selectedCourseNames)) {
+                                        echo '<span class="text-muted">Tất cả khóa học</span>';
+                                    } elseif (count($selectedCourseNames) === 1) {
+                                        echo e($selectedCourseNames[0]);
+                                    } else {
+                                        echo 'Đã chọn (' . count($selectedCourseNames) . ')';
+                                    }
+                                    ?>
+                                </span>
+                                <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
+                            </button>
+                            <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
+                                <div class="d-flex flex-column gap-2">
+                                    <?php foreach (($courses ?? []) as $c):
+                                        $isChecked = in_array((string)$c['id'], (array)($course_ids ?? [])); ?>
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="course_ids[]" value="<?= $c['id'] ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($c['name']) ?></span>
+                                    </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown Tickbox: Lớp học -->
+                    <div class="col-12 col-md-4">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Lớp học</h6>
+                        <div class="dropdown">
+                            <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
+                                    type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                    style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                                <span class="text-truncate filter-dropdown-text" data-default="Tất cả lớp học">
+                                    <?php 
+                                    $selectedClasses = (array)($class_ids ?? []);
+                                    $selectedClassNames = [];
+                                    foreach (($classes ?? []) as $cl) {
+                                        if (in_array((string)$cl['id'], $selectedClasses)) {
+                                            $selectedClassNames[] = $cl['name'];
+                                        }
+                                    }
+                                    if (empty($selectedClassNames)) {
+                                        echo '<span class="text-muted">Tất cả lớp học</span>';
+                                    } elseif (count($selectedClassNames) === 1) {
+                                        echo e($selectedClassNames[0]);
+                                    } else {
+                                        echo 'Đã chọn (' . count($selectedClassNames) . ')';
+                                    }
+                                    ?>
+                                </span>
+                                <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
+                            </button>
+                            <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
+                                <div class="d-flex flex-column gap-2">
+                                    <?php foreach (($classes ?? []) as $cl):
+                                        $isChecked = in_array((string)$cl['id'], (array)($class_ids ?? [])); ?>
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="class_ids[]" value="<?= $cl['id'] ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($cl['name']) ?></span>
+                                    </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown Tickbox: Trạng thái -->
                     <div class="col-12 col-md-4">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Trạng thái</h6>
                         <div class="dropdown">
@@ -86,7 +169,7 @@
                 </div>
                 
                 <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                    <?php if ($keyword || $status): ?>
+                    <?php if ($keyword || !empty($status) || !empty($course_ids) || !empty($class_ids)): ?>
                         <a href="<?= url('admin/enrollments') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
                     <?php endif; ?>
                     <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Áp dụng</button>
@@ -135,6 +218,11 @@
                             <?= date('d/m/Y', strtotime($en['enrolled_at'])) ?>
                         </td>
                         <td class="px-4 py-3 text-end">
+                            <button type="button" class="btn btn-link text-primary p-2 rounded-circle hover-bg-surface text-decoration-none" 
+                                    title="Sửa" 
+                                    onclick="openEditEnrollmentModal(<?= $en['id'] ?>, <?= (int)$en['student_id'] ?>, '<?= e(addslashes($en['student_name'] ?? '')) ?>', '<?= e(addslashes($en['student_email'] ?? '')) ?>', <?= (int)$en['course_id'] ?>, <?= (int)($en['class_id'] ?? 0) ?>)">
+                                <span class="material-symbols-outlined fs-5">edit</span>
+                            </button>
                             <button type="button" class="btn btn-link text-danger p-2 rounded-circle hover-bg-surface text-decoration-none" title="Xóa" onclick="deleteEnrollment(<?= $en['id'] ?>)">
                                 <span class="material-symbols-outlined fs-5">delete</span>
                             </button>
@@ -221,4 +309,162 @@ function deleteEnrollment(id) {
         });
     }
 }
+
+const allCoursesData = <?= json_encode($courses ?? [], JSON_UNESCAPED_UNICODE) ?>;
+const allClassesData = <?= json_encode($classes ?? [], JSON_UNESCAPED_UNICODE) ?>;
+
+let editModalInstance = null;
+let currentSelectedClassId = 0;
+
+function openEditEnrollmentModal(id, studentId, studentName, studentEmail, courseId, classId) {
+    document.getElementById('edit_enrollment_id').value = id;
+    document.getElementById('edit_student_name_display').textContent = studentName;
+    document.getElementById('edit_student_email_display').textContent = studentEmail;
+    document.getElementById('edit_course_id').value = courseId;
+    currentSelectedClassId = classId || 0;
+
+    const alertEl = document.getElementById('editEnrollmentAlert');
+    alertEl.classList.add('d-none');
+    alertEl.textContent = '';
+
+    onEditCourseChange();
+
+    if (!editModalInstance) {
+        editModalInstance = new bootstrap.Modal(document.getElementById('editEnrollmentModal'));
+    }
+    editModalInstance.show();
+}
+
+function onEditCourseChange() {
+    const courseSelect = document.getElementById('edit_course_id');
+    const classSelect = document.getElementById('edit_class_id');
+    const selectedCourseId = parseInt(courseSelect.value || 0, 10);
+
+    classSelect.innerHTML = '<option value="0">-- Chưa xếp lớp --</option>';
+
+    if (selectedCourseId > 0) {
+        const filteredClasses = allClassesData.filter(cls => parseInt(cls.course_id, 10) === selectedCourseId);
+        filteredClasses.forEach(cls => {
+            const opt = document.createElement('option');
+            opt.value = cls.id;
+            const count = cls.student_count || 0;
+            const max = cls.max_students || 30;
+            opt.textContent = `${cls.name} (${count}/${max} học viên)`;
+            if (parseInt(cls.id, 10) === parseInt(currentSelectedClassId, 10)) {
+                opt.selected = true;
+            }
+            classSelect.appendChild(opt);
+        });
+    }
+}
+
+function submitEditEnrollment(e) {
+    e.preventDefault();
+    const alertEl = document.getElementById('editEnrollmentAlert');
+    alertEl.classList.add('d-none');
+    alertEl.textContent = '';
+
+    const id = document.getElementById('edit_enrollment_id').value;
+    const courseId = document.getElementById('edit_course_id').value;
+    const classId = document.getElementById('edit_class_id').value;
+
+    const btn = document.getElementById('btnSaveEnrollment');
+    const oldText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Đang lưu...';
+
+    const params = new URLSearchParams();
+    params.append('course_id', courseId);
+    params.append('class_id', classId);
+
+    fetch('<?= url("admin/enrollments/update") ?>/' + id, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: params.toString()
+    })
+    .then(response => response.json())
+    .then(data => {
+        btn.disabled = false;
+        btn.innerHTML = oldText;
+        if (data.success) {
+            location.reload();
+        } else {
+            alertEl.textContent = data.message || 'Có lỗi xảy ra!';
+            alertEl.classList.remove('d-none');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        btn.disabled = false;
+        btn.innerHTML = oldText;
+        alertEl.textContent = 'Có lỗi kết nối đến máy chủ!';
+        alertEl.classList.remove('d-none');
+    });
+}
 </script>
+
+<!-- Modal Sửa Đăng Ký Học -->
+<div class="modal fade" id="editEnrollmentModal" tabindex="-1" aria-labelledby="editEnrollmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-surface-container px-4 py-3 border-bottom">
+                <h5 class="modal-title fw-bold text-primary-custom" id="editEnrollmentModalLabel">
+                    <span class="material-symbols-outlined align-middle me-2">edit_document</span>
+                    Sửa thông tin đăng ký
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editEnrollmentForm" onsubmit="submitEditEnrollment(event)">
+                <div class="modal-body p-4">
+                    <div id="editEnrollmentAlert" class="alert alert-danger d-none mb-3" role="alert"></div>
+
+                    <input type="hidden" id="edit_enrollment_id" name="enrollment_id">
+
+                    <!-- Học viên -->
+                    <div class="mb-3">
+                        <label class="form-label text-outline fw-bold" style="font-size:0.85rem;">HỌC VIÊN</label>
+                        <div class="p-3 bg-surface-container rounded-3 border">
+                            <div class="fw-bolder text-on-surface" id="edit_student_name_display"></div>
+                            <div class="text-outline small" id="edit_student_email_display"></div>
+                        </div>
+                    </div>
+
+                    <!-- Chọn Khóa học -->
+                    <div class="mb-3">
+                        <label for="edit_course_id" class="form-label fw-bold text-on-surface" style="font-size:0.9rem;">
+                            Khóa học <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select rounded-3 border-outline-variant" id="edit_course_id" name="course_id" required onchange="onEditCourseChange()">
+                            <option value="">-- Chọn Khóa Học --</option>
+                            <?php foreach (($courses ?? []) as $c): ?>
+                                <option value="<?= $c['id'] ?>"><?= e($c['name']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <!-- Chọn Lớp học -->
+                    <div class="mb-3">
+                        <label for="edit_class_id" class="form-label fw-bold text-on-surface" style="font-size:0.9rem;">
+                            Lớp học
+                        </label>
+                        <select class="form-select rounded-3 border-outline-variant" id="edit_class_id" name="class_id">
+                            <option value="0">-- Chưa xếp lớp --</option>
+                        </select>
+                        <div class="form-text text-outline small mt-1">
+                            Danh sách lớp học được tự động tải theo Khóa học đã chọn.
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-surface-container-low px-4 py-3 border-top">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold" id="btnSaveEnrollment">
+                        Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

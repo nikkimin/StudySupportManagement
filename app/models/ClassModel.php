@@ -200,4 +200,13 @@ class ClassModel extends Model
         );
     }
 
+    public function getAllWithStudentCount(): array
+    {
+        return $this->db->query(
+            "SELECT cl.*, 
+                    (SELECT COUNT(*) FROM `enrollments` e WHERE e.class_id = cl.id AND e.status = 'active') AS student_count
+             FROM `classes` cl
+             ORDER BY cl.name ASC"
+        );
+    }
 }

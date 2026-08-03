@@ -28,6 +28,24 @@ class QuizModel extends Model
         );
     }
 
+    /** Lấy tất cả quiz kèm thông tin chi tiết (cho admin) */
+    public function getAllWithDetails(): array
+    {
+        return $this->db->query(
+            "SELECT q.*, c.name AS class_name,
+                    c.id AS class_id,
+                    (SELECT COUNT(*) FROM quiz_questions WHERE quiz_id = q.id) AS question_count
+             FROM quizzes q
+             LEFT JOIN (
+                 SELECT id AS quiz_id, class_id FROM quizzes
+                 UNION
+                 SELECT quiz_id, class_id FROM quiz_classes
+             ) AS qmap ON qmap.quiz_id = q.id
+             LEFT JOIN classes c ON c.id = qmap.class_id
+             ORDER BY q.created_at DESC"
+        );
+    }
+
     /** Lấy quiz theo class_id */
     public function getByClass(int $classId): array
     {

@@ -1128,6 +1128,26 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             border-color: #F49819 !important;
             box-shadow: 0 0 18px rgba(244, 152, 25, 0.6) !important;
         }
+        /* Quick Create dropup when sidebar is expanded (not collapsed) */
+        .sidebar:not(.sidebar-collapsed) .sidebar-bottom .sidebar-dropdown-wrapper,
+        .sidebar:not(.sidebar-collapsed) .sidebar-bottom-section .sidebar-dropdown-wrapper,
+        .student-sidebar:not(.sidebar-collapsed) .sidebar-bottom .sidebar-dropdown-wrapper,
+        .student-sidebar:not(.sidebar-collapsed) .sidebar-bottom-section .sidebar-dropdown-wrapper {
+            display: flex;
+            flex-direction: column-reverse;
+        }
+        .sidebar:not(.sidebar-collapsed) .sidebar-bottom .sidebar-dropdown-wrapper .sidebar-submenu.show,
+        .sidebar:not(.sidebar-collapsed) .sidebar-bottom-section .sidebar-dropdown-wrapper .sidebar-submenu.show,
+        .student-sidebar:not(.sidebar-collapsed) .sidebar-bottom .sidebar-dropdown-wrapper .sidebar-submenu.show,
+        .student-sidebar:not(.sidebar-collapsed) .sidebar-bottom-section .sidebar-dropdown-wrapper .sidebar-submenu.show {
+            margin-top: 0 !important;
+            margin-bottom: 8px !important;
+            animation: fadeInUpSub 0.2s ease !important;
+        }
+        @keyframes fadeInUpSub {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 <body>
@@ -1223,6 +1243,14 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     </a>
                 </div>
             </div>
+            <a href="javascript:void(0)" class="s-nav-link" data-label="Thông báo">
+                <span class="material-symbols-outlined">notifications</span>
+                <span class="nav-label">Thông báo</span>
+            </a>
+            <a href="javascript:void(0)" class="s-nav-link" data-label="Hỗ trợ">
+                <span class="material-symbols-outlined">support_agent</span>
+                <span class="nav-label">Hỗ trợ</span>
+            </a>
         </nav>
 
         <!-- CTA -->

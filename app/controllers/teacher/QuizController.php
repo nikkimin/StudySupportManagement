@@ -21,20 +21,20 @@ class QuizController extends Controller
     public function index(): void
     {
         $teacherId = (int) $this->session->currentUser()['id'];
-        $quizzes   = $this->quizModel->getByTeacher($teacherId);
+        $quizzes   = $this->isAdmin() ? $this->quizModel->getAllWithDetails() : $this->quizModel->getByTeacher($teacherId);
 
         $this->view('teacher/quizzes/index', [
             'title'       => 'Quản lý bài kiểm tra',
             'currentUser' => $this->session->currentUser(),
             'quizzes'     => $quizzes,
-        ], 'teacher');
+        ], $this->getLayout());
     }
 
     // GET teacher/quizzes/create
     public function create(): void // Hiển thị form tạo quiz
     {
         $teacherId = (int) $this->session->currentUser()['id'];
-        $classes   = $this->classModel->getByTeacher($teacherId);
+        $classes   = $this->getAvailableClasses($teacherId);
 
         $this->view('teacher/quizzes/create', [
             'title'       => 'Tạo bài kiểm tra mới',
@@ -42,7 +42,7 @@ class QuizController extends Controller
             'classes'     => $classes,
             'errors'      => $_SESSION['_errors'] ?? [],
             'old'         => $_SESSION['_old_input'] ?? [],
-        ], 'teacher');
+        ], $this->getLayout());
 
         unset($_SESSION['_errors'], $_SESSION['_old_input']);
     }
@@ -118,7 +118,7 @@ class QuizController extends Controller
         $teacherId = (int) $this->session->currentUser()['id'];
         foreach ($classIds as $cid) {
             $cls = $this->classModel->find($cid);
-            if (!$cls || (int) $cls['teacher_id'] !== $teacherId) {
+            if (!$this->canAccessClass($cls, $teacherId)) {
                 $this->session->flash('error', 'Bạn không có quyền tạo bài tập cho lớp này.');
                 $this->redirect('teacher/quizzes');
                 return;
@@ -237,7 +237,7 @@ class QuizController extends Controller
         // Kiểm tra quyền
         $class = $this->classModel->find((int) $quiz['class_id']);
         $teacherId = (int) $this->session->currentUser()['id'];
-        if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+        if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền xem bài kiểm tra này.');
             $this->redirect('teacher/quizzes');
             return;
@@ -258,7 +258,7 @@ class QuizController extends Controller
             'quiz'        => $quiz,
             'className'   => implode(', ', $classNames),
             'classIds'    => $allClassIds,
-        ], 'teacher');
+        ], $this->getLayout());
     }
 
     // GET teacher/quizzes/edit/{id}
@@ -272,13 +272,13 @@ class QuizController extends Controller
         }
         $teacherId = (int) $this->session->currentUser()['id'];
         $class = $this->classModel->find((int) $quiz['class_id']);
-        if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+        if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền sửa bài kiểm tra này.');
             $this->redirect('teacher/quizzes');
             return;
         }
 
-        $classes       = $this->classModel->getByTeacher($teacherId);
+        $classes       = $this->getAvailableClasses($teacherId);
         $allClassIds   = array_unique(array_merge([$quiz['class_id']], $this->quizModel->getClassIds((int) $id)));
 
         $this->view('teacher/quizzes/edit', [
@@ -287,7 +287,7 @@ class QuizController extends Controller
             'quiz'        => $quiz,
             'classes'     => $classes,
             'selectedClassIds' => $allClassIds,
-        ], 'teacher');
+        ], $this->getLayout());
     }
 
     // POST teacher/quizzes/update/{id}
@@ -298,7 +298,7 @@ class QuizController extends Controller
 
         $teacherId = (int) $this->session->currentUser()['id'];
         $class = $this->classModel->find((int) $quiz['class_id']);
-        if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+        if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền sửa bài kiểm tra này.');
             $this->redirect('teacher/quizzes');
             return;
@@ -429,7 +429,7 @@ class QuizController extends Controller
         if ($quiz) {
             $class = $this->classModel->find((int) $quiz['class_id']);
             $teacherId = (int) $this->session->currentUser()['id'];
-            if ($class && (int) $class['teacher_id'] === $teacherId) {
+            if ($this->canAccessClass($class, $teacherId)) {
                 $this->quizModel->delete((int) $id);
                 $this->session->flash('success', 'Đã xóa bài kiểm tra.');
             }
@@ -450,7 +450,7 @@ class QuizController extends Controller
         // Kiểm tra quyền
         $class = $this->classModel->find((int) $quiz['class_id']);
         $teacherId = (int) $this->session->currentUser()['id'];
-        if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+        if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền xem.');
             $this->redirect('teacher/quizzes');
             return;
@@ -464,7 +464,7 @@ class QuizController extends Controller
             'quiz'        => $quiz,
             'className'   => $class['name'],
             'students'    => $students,
-        ], 'teacher');
+        ], $this->getLayout());
     }
 
     // GET teacher/quizzes/review/{attemptId} - Xem chi tiết bài làm 1 học sinh
@@ -481,7 +481,7 @@ class QuizController extends Controller
         $quiz = $this->quizModel->find((int) $attempt['quiz_id']);
         $class = $this->classModel->find((int) $quiz['class_id']);
         $teacherId = (int) $this->session->currentUser()['id'];
-        if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+        if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền xem bài làm này.');
             $this->redirect('teacher/quizzes');
             return;
@@ -497,7 +497,7 @@ class QuizController extends Controller
             'attempt'     => $attempt,
             'studentName' => $student['full_name'] ?? 'Học viên',
             'className'   => $class['name'],
-        ], 'teacher');
+        ], $this->getLayout());
     }
 
     // ─── IMAGE UPLOAD ────────────────────────────────────────────
@@ -559,7 +559,7 @@ class QuizController extends Controller
             'title'       => 'Bài viết chờ chấm',
             'currentUser' => $this->session->currentUser(),
             'pending'     => $pending,
-        ], 'teacher');
+        ], $this->getLayout());
     }
 
     // GET teacher/quizzes/grade-writing/{id}
@@ -574,7 +574,7 @@ class QuizController extends Controller
 
         $teacherId = (int) $this->session->currentUser()['id'];
         $class     = $this->classModel->find((int) $submission['class_id']);
-        if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+        if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền chấm bài này.');
             $this->redirect('teacher/quizzes/pending-writing');
             return;
@@ -585,7 +585,7 @@ class QuizController extends Controller
             'currentUser' => $this->session->currentUser(),
             'submission'  => $submission,
             'className'   => $class['name'],
-        ], 'teacher');
+        ], $this->getLayout());
     }
 
     // POST teacher/quizzes/grade-writing
@@ -610,7 +610,7 @@ class QuizController extends Controller
 
         $teacherId = (int) $this->session->currentUser()['id'];
         $class     = $this->classModel->find((int) $submission['class_id']);
-        if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+        if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền chấm bài này.');
             $this->redirect('teacher/quizzes/pending-writing');
             return;
@@ -633,5 +633,28 @@ class QuizController extends Controller
 
         $this->session->flash('success', "Đã chấm điểm {$score}/10 cho bài của {$submission['student_name']}.");
         $this->redirect('teacher/quizzes/pending-writing');
+    }
+
+    private function isAdmin(): bool
+    {
+        return ($this->session->currentUser()['role'] ?? '') === ROLE_ADMIN;
+    }
+
+    private function getLayout(): string
+    {
+        return $this->isAdmin() ? 'admin' : 'teacher';
+    }
+
+    private function getAvailableClasses(int $teacherId): array
+    {
+        return $this->isAdmin() ? $this->classModel->all() : $this->classModel->getByTeacher($teacherId);
+    }
+
+    private function canAccessClass(array|false $class, int $teacherId): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+        return ($class && (int) $class['teacher_id'] === $teacherId);
     }
 }

@@ -33,13 +33,13 @@ class LessonController extends Controller
         $classId   = (int) ($_GET['class_id'] ?? 0);
 
         // Lấy danh sách lớp của GV để filter
-        $myClasses = $this->classModel->getByTeacher($teacherId);
+        $myClasses = $this->getAvailableClasses($teacherId);
 
         if ($classId) {
             $lessons = $this->lessonModel->getByClass($classId);
             $currentClass = $this->classModel->find($classId);
         } else {
-            $lessons = $this->lessonModel->getByTeacher($teacherId);
+            $lessons = $this->isAdmin() ? $this->lessonModel->getAllWithDetails() : $this->lessonModel->getByTeacher($teacherId);
             $currentClass = null;
         }
 
@@ -50,7 +50,7 @@ class LessonController extends Controller
             'myClasses'    => $myClasses,
             'classId'      => $classId,
             'currentClass' => $currentClass,
-        ], 'teacher');
+        ], $this->getLayout());
     }
 
     // ── Xem chi tiết bài học ─────────────────────────────────────
@@ -66,7 +66,7 @@ class LessonController extends Controller
             'lesson'      => $lesson,
             'materials'   => $this->lessonModel->getMaterials((int) $id),
             'class'       => $class,
-        ], 'teacher');
+        ], $this->getLayout());
     }
 
     // ── Tạo bài học mới ──────────────────────────────────────────
@@ -77,10 +77,10 @@ class LessonController extends Controller
         $this->view('teacher/lessons/create', [
             'title'      => 'Tạo bài học mới',
             'currentUser'=> $this->session->currentUser(),
-            'myClasses'  => $this->classModel->getByTeacher($teacherId),
+            'myClasses'  => $this->getAvailableClasses($teacherId),
             'old'        => $_SESSION['_old_input'] ?? [],
             'errors'     => $_SESSION['_errors']    ?? [],
-        ], 'teacher');
+        ], $this->getLayout());
         unset($_SESSION['_old_input'], $_SESSION['_errors']);
     }
 
@@ -103,7 +103,7 @@ class LessonController extends Controller
         $validClasses = [];
         foreach ($classIds as $cid) {
             $class = $this->classModel->find($cid);
-            if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+            if (!$this->canAccessClass($class, $teacherId)) {
                 $errors['class_ids'] = 'Một hoặc nhiều lớp học không hợp lệ.';
                 break;
             }
@@ -186,10 +186,10 @@ class LessonController extends Controller
             'currentUser'=> $this->session->currentUser(),
             'lesson'     => $lesson,
             'materials'  => $this->lessonModel->getMaterials((int) $id),
-            'myClasses'  => $this->classModel->getByTeacher($teacherId),
+            'myClasses'  => $this->getAvailableClasses($teacherId),
             'old'        => $_SESSION['_old_input'] ?? $lesson,
             'errors'     => $_SESSION['_errors']    ?? [],
-        ], 'teacher');
+        ], $this->getLayout());
         unset($_SESSION['_old_input'], $_SESSION['_errors']);
     }
 
@@ -367,11 +367,34 @@ class LessonController extends Controller
         }
         // Kiểm tra GV có quyền sửa không
         $class = $this->classModel->find($lesson['class_id']);
-        if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+        if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền chỉnh sửa bài học này.');
             $this->redirect('teacher/lessons');
             exit;
         }
         return $lesson;
+    }
+
+    private function isAdmin(): bool
+    {
+        return ($this->session->currentUser()['role'] ?? '') === ROLE_ADMIN;
+    }
+
+    private function getLayout(): string
+    {
+        return $this->isAdmin() ? 'admin' : 'teacher';
+    }
+
+    private function getAvailableClasses(int $teacherId): array
+    {
+        return $this->isAdmin() ? $this->classModel->all() : $this->classModel->getByTeacher($teacherId);
+    }
+
+    private function canAccessClass(array|false $class, int $teacherId): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+        return ($class && (int) $class['teacher_id'] === $teacherId);
     }
 }

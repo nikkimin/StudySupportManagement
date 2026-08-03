@@ -11,22 +11,31 @@ class EnrollmentController extends Controller
     }
 
     public function index(): void {
-        $keyword  = trim($_GET['keyword'] ?? '');
-        $status   = $_GET['status'] ?? [];
-        $page     = max(1, (int) ($_GET['page'] ?? 1));
+        $keyword   = trim($_GET['keyword'] ?? '');
+        $status    = $_GET['status'] ?? [];
+        $courseIds = $_GET['course_ids'] ?? [];
+        $classIds  = $_GET['class_ids'] ?? [];
+        $page      = max(1, (int) ($_GET['page'] ?? 1));
 
-        $enrollments = $this->enrollmentModel->getFilteredEnrollments($keyword, $status);
+        $enrollments = $this->enrollmentModel->getFilteredEnrollments($keyword, $status, $courseIds, $classIds);
         $total = count($enrollments);
 
         $perPage = self::PER_PAGE;
         $enrollments = array_slice($enrollments, ($page - 1) * $perPage, $perPage);
 
+        $courses = (new CourseModel())->all('name', 'ASC');
+        $classes = (new ClassModel())->getAllWithStudentCount();
+
         $this->view('admin/enrollments/index', [
             'title'       => 'Quản lý Đăng ký',
             'currentUser' => $this->session->currentUser(),
             'enrollments' => $enrollments,
+            'courses'     => $courses,
+            'classes'     => $classes,
             'keyword'     => $keyword,
             'status'      => $status,
+            'course_ids'  => $courseIds,
+            'class_ids'   => $classIds,
             'page'        => $page,
             'perPage'     => $perPage,
             'total'       => $total,
@@ -37,6 +46,77 @@ class EnrollmentController extends Controller
     public function assign(): void { }
     
     public function remove(): void { }
+
+    public function update(string $id): void {
+        $id = (int) $id;
+        $enrollment = $this->enrollmentModel->find($id);
+        if (!$enrollment) {
+            $this->sendResponse(false, 'Không tìm thấy đăng ký học.');
+            return;
+        }
+
+        $courseId = (int) ($_POST['course_id'] ?? 0);
+        $classId  = (int) ($_POST['class_id'] ?? 0);
+
+        if ($courseId <= 0) {
+            $this->sendResponse(false, 'Vui lòng chọn khóa học.');
+            return;
+        }
+
+        $courseModel = new CourseModel();
+        $course = $courseModel->find($courseId);
+        if (!$course) {
+            $this->sendResponse(false, 'Khóa học không tồn tại.');
+            return;
+        }
+
+        $classModel = new ClassModel();
+        if ($classId > 0) {
+            $class = $classModel->find($classId);
+            if (!$class || (int)$class['course_id'] !== $courseId) {
+                $this->sendResponse(false, 'Lớp học không hợp lệ hoặc không thuộc khóa học đã chọn.');
+                return;
+            }
+
+            // Kiểm tra trùng lớp học: bắt lỗi nếu chọn đúng lớp bị trùng với lớp khác đang học
+            $studentId = (int) $enrollment['student_id'];
+            if ($this->enrollmentModel->checkClassConflict($studentId, $classId, $id)) {
+                $this->sendResponse(false, 'Lỗi: Học viên đã được đăng ký/đang học lớp này ở một đăng ký khác (Trùng với lớp khác đang học)!');
+                return;
+            }
+
+            // Kiểm tra sĩ số lớp học (nếu chuyển sang lớp mới)
+            if ($classId !== (int)($enrollment['class_id'] ?? 0)) {
+                $currentCount = $classModel->countStudents($classId);
+                if ($currentCount >= (int)($class['max_students'] ?? 30)) {
+                    $this->sendResponse(false, 'Lỗi: Lớp học đã đạt sĩ số tối đa (' . ($class['max_students'] ?? 30) . ' học viên)!');
+                    return;
+                }
+            }
+        }
+
+        $this->enrollmentModel->update($id, [
+            'course_id' => $courseId,
+            'class_id'  => ($classId > 0) ? $classId : null
+        ]);
+
+        $this->sendResponse(true, 'Cập nhật đăng ký thành công!');
+    }
+
+    private function sendResponse(bool $success, string $message): void {
+        if ($this->isAjaxRequest()) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => $success, 'message' => $message], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($success) {
+            $this->session->flash('success', $message);
+        } else {
+            $this->session->flash('error', $message);
+        }
+        $this->redirect('admin/enrollments');
+    }
 
     public function delete(string $id): void {
         $enrollment = $this->enrollmentModel->find((int) $id);

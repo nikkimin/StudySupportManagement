@@ -38,6 +38,19 @@ class LessonModel extends Model
         );
     }
 
+    public function getAllWithDetails(): array
+    {
+        return $this->db->query(
+            "SELECT l.*,
+                    cl.name  AS class_name,
+                    c.name   AS course_name
+             FROM `lessons` l
+             LEFT JOIN `classes` cl ON l.class_id = cl.id
+             LEFT JOIN `courses` c  ON cl.course_id = c.id
+             ORDER BY l.lesson_date DESC, l.order_num DESC"
+        );
+    }
+
     // ── Đếm theo giáo viên ────────────────────────────────────────
 
     public function countByTeacher(int $teacherId): int

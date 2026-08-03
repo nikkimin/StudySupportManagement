@@ -834,6 +834,22 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             border-color: #F49819 !important;
             box-shadow: 0 0 18px rgba(244, 152, 25, 0.6) !important;
         }
+        /* Quick Create dropup when sidebar is expanded (not collapsed) */
+        .sidebar:not(.sidebar-collapsed) .sidebar-bottom .sidebar-dropdown-wrapper,
+        .sidebar:not(.sidebar-collapsed) .sidebar-bottom-section .sidebar-dropdown-wrapper {
+            display: flex;
+            flex-direction: column-reverse;
+        }
+        .sidebar:not(.sidebar-collapsed) .sidebar-bottom .sidebar-dropdown-wrapper .sidebar-submenu.show,
+        .sidebar:not(.sidebar-collapsed) .sidebar-bottom-section .sidebar-dropdown-wrapper .sidebar-submenu.show {
+            margin-top: 0 !important;
+            margin-bottom: 8px !important;
+            animation: fadeInUpSub 0.2s ease !important;
+        }
+        @keyframes fadeInUpSub {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
 </head>
 <body>
@@ -938,6 +954,14 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <span class="material-symbols-outlined">article</span>
             <span class="nav-label">Tin tức</span>
         </a>
+        <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Thông báo">
+            <span class="material-symbols-outlined">notifications</span>
+            <span class="nav-label">Thông báo</span>
+        </a>
+        <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Hỗ trợ">
+            <span class="material-symbols-outlined">support_agent</span>
+            <span class="nav-label">Hỗ trợ</span>
+        </a>
     </nav>
 
     <!-- CTA -->
@@ -954,7 +978,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 <span class="cta-text">
                     <span class="cta-title">Tạo nhanh</span>
                 </span>
-                <span class="material-symbols-outlined cta-chevron dropdown-chevron ms-auto">expand_more</span>
+                <span class="material-symbols-outlined cta-chevron dropdown-chevron ms-auto">expand_less</span>
             </a>
             <div class="sidebar-submenu" id="createQuickDropdown">
                 <div class="floating-menu-title">Tạo nhanh</div>
@@ -965,6 +989,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 <a href="<?= url('teacher/quizzes/create') ?>" class="sidebar-sub-link">
                     <span class="material-symbols-outlined fs-6">quiz</span>
                     <span>Tạo bài kiểm tra</span>
+                </a>
+                <a href="<?= url('teacher/documents/create') ?>" class="sidebar-sub-link">
+                    <span class="material-symbols-outlined fs-6">upload_file</span>
+                    <span>Tạo tài liệu mới</span>
                 </a>
             </div>
         </div>
