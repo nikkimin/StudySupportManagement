@@ -1322,6 +1322,12 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
                 </button>
 
+                <!-- Nút Báo lỗi -->
+                <button type="button" class="btn btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-medium" title="Báo lỗi" style="font-size:0.8rem; border:1px solid var(--outline-variant); color: #e53935; background: transparent;">
+                    <span class="material-symbols-outlined" style="font-size:1.1rem;">bug_report</span>
+                    <span>Báo lỗi</span>
+                </button>
+
                 <div class="topbar-divider"></div>
 
                 <div class="d-flex align-items-center gap-3">
@@ -1347,11 +1353,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
     <!-- Mobile Overlay -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-    <!-- FAB -->
-    <button class="student-fab" title="Nhắn tin hỗ trợ">
-        <span class="material-symbols-outlined" style="font-size:1.6rem;">chat_bubble</span>
-    </button>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

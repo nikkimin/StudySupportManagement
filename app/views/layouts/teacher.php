@@ -1062,6 +1062,12 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
             </button>
 
+            <!-- Nút Báo lỗi -->
+            <button type="button" class="btn btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-medium" title="Báo lỗi" style="font-size:0.8rem; border:1px solid var(--outline-variant); color: #e53935; background: transparent;">
+                <span class="material-symbols-outlined" style="font-size:1.1rem;">bug_report</span>
+                <span>Báo lỗi</span>
+            </button>
+
             <!-- User info — click vào để vào profile -->
             <a href="<?= url('profile') ?>" class="d-flex align-items-center gap-3 text-decoration-none"
                style="cursor:pointer;padding:6px 12px 6px 8px;border-radius:50px;border:1px solid var(--outline-variant);background:white;transition:all .18s;"
