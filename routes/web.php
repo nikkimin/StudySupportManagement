@@ -38,8 +38,8 @@ $router->get('tai-lieu/{slug}', 'DocumentController', 'detail');
 // ==========================================
 // ADMIN - Quản trị viên
 // ==========================================
-$router->get('admin',                       'AdminController', 'dashboard');
-$router->get('admin/dashboard',             'AdminController', 'dashboard');
+$router->get('admin',                       'Admin\DashboardController', 'index');
+$router->get('admin/dashboard',             'Admin\DashboardController', 'index');
 
 // Quản lý người dùng
 $router->get('admin/users',                 'Admin\UserController', 'index');
