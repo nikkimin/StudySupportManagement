@@ -78,13 +78,6 @@
                             <span id="btnText">Đăng nhập</span>
                             <span id="btnSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
                         </button>
-
-                        <!-- Link quên mật khẩu -->
-                        <div class="text-center mt-3">
-                            <a href="<?= url('auth/password-reset') ?>" class="text-primary text-decoration-none fw-medium" style="font-size: 0.9rem;">
-                                <i class="fas fa-key me-1"></i>Quên mật khẩu?
-                            </a>
-                        </div>
                     </form>
 
                     <!-- Divider -->

@@ -20,10 +20,8 @@ $router->post('auth/login',       'AuthController', 'login');
 $router->get('auth/register',     'AuthController', 'registerForm');
 $router->post('auth/register',    'AuthController', 'register');
 $router->get('auth/logout',       'AuthController', 'logout');
-$router->get('auth/password-reset',    'AuthController', 'emailVerificationForm');
-$router->post('auth/password-reset',   'AuthController', 'verifyEmail');
-$router->get('auth/reset-password/{token}', 'AuthController', 'resetPasswordForm');
-$router->post('auth/reset-password',   'AuthController', 'resetPassword');
+$router->get('auth/forgot',       'AuthController', 'forgotForm');
+$router->post('auth/forgot',      'AuthController', 'forgot');
 
 // ==========================================
 // TIN TỨC - PUBLIC
