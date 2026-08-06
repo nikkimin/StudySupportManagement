@@ -988,11 +988,15 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </a>
                 <a href="<?= url('teacher/quizzes/create') ?>" class="sidebar-sub-link">
                     <span class="material-symbols-outlined fs-6">quiz</span>
-                    <span>Tạo bài kiểm tra</span>
+                    <span>Bài kiểm tra mới</span>
                 </a>
                 <a href="<?= url('teacher/documents/create') ?>" class="sidebar-sub-link">
                     <span class="material-symbols-outlined fs-6">upload_file</span>
                     <span>Tạo tài liệu mới</span>
+                </a>
+                <a href="javascript:void(0)" class="sidebar-sub-link">
+                    <span class="material-symbols-outlined fs-6">notifications</span>
+                    <span>Thông báo mới</span>
                 </a>
             </div>
         </div>
@@ -1056,6 +1060,12 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <!-- Theme Toggle -->
             <button class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
                 <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
+            </button>
+
+            <!-- Nút Báo lỗi -->
+            <button type="button" class="btn btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-medium" title="Báo lỗi" style="font-size:0.8rem; border:1px solid var(--outline-variant); color: #e53935; background: transparent;">
+                <span class="material-symbols-outlined" style="font-size:1.1rem;">bug_report</span>
+                <span>Báo lỗi</span>
             </button>
 
             <!-- User info — click vào để vào profile -->
