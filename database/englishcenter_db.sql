@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Jul 15, 2026 at 05:23 AM
+-- Generation Time: Aug 07, 2026 at 05:19 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -356,49 +356,6 @@ INSERT INTO `news` (`id`, `title`, `slug`, `summary`, `content`, `thumbnail`, `c
 -- --------------------------------------------------------
 
 --
--- Table structure for table `notifications`
---
-
-CREATE TABLE `notifications` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `user_id` int(10) UNSIGNED NOT NULL COMMENT 'Người nhận thông báo',
-  `type` enum('new_lesson','new_quiz','new_assignment','assignment_submitted','quiz_submitted','quiz_graded','support') NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `message` text DEFAULT NULL,
-  `link` varchar(500) DEFAULT NULL COMMENT 'URL redirect khi click vào thông báo',
-  `is_read` tinyint(1) NOT NULL DEFAULT 0,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `support_requests`
---
-
-CREATE TABLE `support_requests` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `user_id` int(10) UNSIGNED NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `content` text NOT NULL,
-  `status` enum('pending','completed') NOT NULL DEFAULT 'pending',
-  `created_at` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `notifications`
---
-
-INSERT INTO `notifications` (`id`, `user_id`, `type`, `title`, `message`, `link`, `is_read`, `created_at`) VALUES
-(1, 3, 'new_lesson', 'Bài học mới', 'Bạn có bài học mới', NULL, 0, '2026-05-20 20:00:00'),
-(2, 3, 'new_assignment', 'Bài tập mới', 'Bạn có bài tập mới', NULL, 0, '2026-05-21 20:00:00'),
-(3, 3, 'new_quiz', 'Quiz mới', 'Bạn có quiz mới', NULL, 0, '2026-05-22 20:00:00'),
-(4, 4, 'new_lesson', 'Bài học mới', 'Bạn có bài học mới', NULL, 0, '2026-05-20 20:00:00'),
-(5, 5, 'new_lesson', 'Bài học mới', 'Bạn có bài học mới', NULL, 0, '2026-05-20 20:00:00');
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `quizzes`
 --
 
@@ -529,28 +486,6 @@ INSERT INTO `quiz_options` (`id`, `question_id`, `option_text`, `is_correct`, `o
 -- Table structure for table `quiz_questions`
 --
 
---
--- Table structure for table `quiz_sections`
---
-
-CREATE TABLE `quiz_sections` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `quiz_id` int(10) UNSIGNED NOT NULL,
-  `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
-  `title` varchar(255) DEFAULT NULL,
-  `instruction` text DEFAULT NULL,
-  `content_type` varchar(50) NOT NULL DEFAULT 'none',
-  `content_text` text DEFAULT NULL,
-  `audio_url` varchar(500) DEFAULT NULL,
-  `audio_max_plays` tinyint(3) UNSIGNED NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `quiz_questions`
---
-
 CREATE TABLE `quiz_questions` (
   `id` int(10) UNSIGNED NOT NULL,
   `quiz_id` int(10) UNSIGNED NOT NULL,
@@ -570,6 +505,24 @@ INSERT INTO `quiz_questions` (`id`, `quiz_id`, `section_id`, `question_text`, `q
 (1, 1, NULL, 'Câu hỏi 1', 'mcq', NULL, 0, 1),
 (2, 1, NULL, 'Câu hỏi 2', 'mcq', NULL, 0, 2),
 (3, 1, NULL, 'Câu hỏi 3', 'mcq', NULL, 0, 3);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `quiz_sections`
+--
+
+CREATE TABLE `quiz_sections` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `quiz_id` int(10) UNSIGNED NOT NULL,
+  `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
+  `title` varchar(255) DEFAULT NULL,
+  `instruction` text DEFAULT NULL,
+  `content_type` varchar(50) NOT NULL DEFAULT 'none',
+  `content_text` text DEFAULT NULL,
+  `audio_url` varchar(500) DEFAULT NULL,
+  `audio_max_plays` tinyint(3) UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -603,6 +556,29 @@ INSERT INTO `submissions` (`id`, `assignment_id`, `student_id`, `file_path`, `no
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `support_requests`
+--
+
+CREATE TABLE `support_requests` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `content` text NOT NULL,
+  `status` enum('pending','completed') NOT NULL DEFAULT 'pending',
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `support_requests`
+--
+
+INSERT INTO `support_requests` (`id`, `user_id`, `title`, `content`, `status`, `created_at`) VALUES
+(1, 3, 'lỗi pdf', 'file pdf ko mở', 'pending', '2026-08-07 21:45:45'),
+(2, 3, 'pdf', 'lỗi pdf', 'completed', '2026-08-07 21:57:01');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `users`
 --
 
@@ -632,12 +608,12 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `avatar`, `role`, `status`, `last_login_at`, `remember_token`, `remember_expires`, `created_at`, `updated_at`) VALUES
-(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', NULL, 'admin', 'active', '2026-07-15 10:19:50', NULL, NULL, '2026-05-14 21:00:00', '2026-07-15 10:19:50'),
-(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', NULL, 'teacher', 'active', '2026-07-14 14:25:16', NULL, NULL, '2026-05-14 21:00:00', '2026-07-14 14:25:16'),
-(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', NULL, 'student', 'active', '2026-07-14 14:22:45', NULL, NULL, '2026-05-14 21:00:00', '2026-07-14 14:22:45'),
-(4, 'Student1', 'student1@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000004', NULL, 'student', 'active', '2026-07-15 10:00:00', NULL, NULL, '2026-05-14 21:00:00', '2026-07-15 10:00:00'),
-(5, 'Student2', 'student2@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', NULL, 'student', 'active', '2026-07-15 10:00:00', NULL, NULL, '2026-05-14 21:00:00', '2026-07-15 10:00:00');
+INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`, `gender`, `birth_date`, `social_link`, `avatar`, `role`, `status`, `last_login_at`, `remember_token`, `remember_expires`, `created_at`, `updated_at`) VALUES
+(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', NULL, NULL, NULL, NULL, NULL, 'admin', 'active', '2026-08-07 22:18:35', NULL, NULL, '2026-05-14 21:00:00', '2026-08-07 22:18:35'),
+(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', NULL, NULL, NULL, NULL, NULL, 'teacher', 'active', '2026-08-07 22:10:16', NULL, NULL, '2026-05-14 21:00:00', '2026-08-07 22:10:16'),
+(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-08-07 22:06:30', NULL, NULL, '2026-05-14 21:00:00', '2026-08-07 22:06:30'),
+(4, 'Student1', 'student1@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000004', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-07-15 10:00:00', NULL, NULL, '2026-05-14 21:00:00', '2026-07-15 10:00:00'),
+(5, 'Student2', 'student2@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-07-15 10:00:00', NULL, NULL, '2026-05-14 21:00:00', '2026-07-15 10:00:00');
 
 -- --------------------------------------------------------
 
@@ -768,22 +744,6 @@ ALTER TABLE `news`
   ADD UNIQUE KEY `slug` (`slug`);
 
 --
--- Indexes for table `notifications`
---
-ALTER TABLE `notifications`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_user_read` (`user_id`,`is_read`),
-  ADD KEY `idx_user_created` (`user_id`,`created_at`);
-
---
--- Indexes for table `support_requests`
---
-ALTER TABLE `support_requests`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_support_user` (`user_id`),
-  ADD KEY `idx_support_status` (`status`);
-
---
 -- Indexes for table `quizzes`
 --
 ALTER TABLE `quizzes`
@@ -822,13 +782,6 @@ ALTER TABLE `quiz_options`
   ADD KEY `idx_question` (`question_id`);
 
 --
--- Indexes for table `quiz_sections`
---
-ALTER TABLE `quiz_sections`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_quiz` (`quiz_id`);
-
---
 -- Indexes for table `quiz_questions`
 --
 ALTER TABLE `quiz_questions`
@@ -837,12 +790,27 @@ ALTER TABLE `quiz_questions`
   ADD KEY `idx_section` (`section_id`);
 
 --
+-- Indexes for table `quiz_sections`
+--
+ALTER TABLE `quiz_sections`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_quiz` (`quiz_id`);
+
+--
 -- Indexes for table `submissions`
 --
 ALTER TABLE `submissions`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uq_student_assignment` (`student_id`,`assignment_id`),
   ADD KEY `assignment_id` (`assignment_id`);
+
+--
+-- Indexes for table `support_requests`
+--
+ALTER TABLE `support_requests`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_support_user` (`user_id`),
+  ADD KEY `idx_support_status` (`status`);
 
 --
 -- Indexes for table `users`
@@ -938,18 +906,6 @@ ALTER TABLE `news`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
--- AUTO_INCREMENT for table `notifications`
---
-ALTER TABLE `notifications`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
---
--- AUTO_INCREMENT for table `support_requests`
---
-ALTER TABLE `support_requests`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
 -- AUTO_INCREMENT for table `quizzes`
 --
 ALTER TABLE `quizzes`
@@ -974,22 +930,28 @@ ALTER TABLE `quiz_options`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
--- AUTO_INCREMENT for table `quiz_sections`
---
-ALTER TABLE `quiz_sections`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
 -- AUTO_INCREMENT for table `quiz_questions`
 --
 ALTER TABLE `quiz_questions`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
+-- AUTO_INCREMENT for table `quiz_sections`
+--
+ALTER TABLE `quiz_sections`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `submissions`
 --
 ALTER TABLE `submissions`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `support_requests`
+--
+ALTER TABLE `support_requests`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `users`
@@ -1083,18 +1045,6 @@ ALTER TABLE `materials`
   ADD CONSTRAINT `materials_ibfk_1` FOREIGN KEY (`lesson_id`) REFERENCES `lessons` (`id`) ON DELETE CASCADE;
 
 --
--- Constraints for table `notifications`
---
-ALTER TABLE `notifications`
-  ADD CONSTRAINT `notifications_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `support_requests`
---
-ALTER TABLE `support_requests`
-  ADD CONSTRAINT `support_requests_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
-
---
 -- Constraints for table `quizzes`
 --
 ALTER TABLE `quizzes`
@@ -1147,6 +1097,12 @@ ALTER TABLE `quiz_sections`
 ALTER TABLE `submissions`
   ADD CONSTRAINT `submissions_ibfk_1` FOREIGN KEY (`assignment_id`) REFERENCES `assignments` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `submissions_ibfk_2` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `support_requests`
+--
+ALTER TABLE `support_requests`
+  ADD CONSTRAINT `support_requests_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `writing_submissions`
