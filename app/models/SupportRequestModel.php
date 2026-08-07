@@ -6,10 +6,11 @@ class SupportRequestModel extends Model
 
     public function createRequest(int $userId, string $title, string $content): int
     {
-        return (int) $this->db->execute(
+        $this->db->execute(
             "INSERT INTO support_requests (user_id, title, content) VALUES (?, ?, ?)",
             [$userId, $title, $content]
         );
+        return (int) $this->db->lastInsertId();
     }
 
     public function getById(int $id): ?array

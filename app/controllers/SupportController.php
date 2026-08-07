@@ -67,6 +67,21 @@ class SupportController extends Controller
             url("support/show?id={$requestId}")
         );
 
+        // Tạo thông báo cho tất cả admin
+        require_once APP_PATH . '/models/UserModel.php';
+        $userModel = new UserModel();
+        $admins = $userModel->getByRole('admin');
+        if (!empty($admins)) {
+            $adminIds = array_column($admins, 'id');
+            $this->notifModel->createBulk(
+                $adminIds,
+                'support',
+                'Yêu cầu hỗ trợ mới',
+                'Có một yêu cầu hỗ trợ mới cần xử lý.',
+                url("admin/support")
+            );
+        }
+
         $this->json([
             'success' => true,
             'message' => 'Gửi báo cáo lỗi thành công! Vui lòng kiểm tra thông báo.'

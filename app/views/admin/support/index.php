@@ -1,4 +1,4 @@
-<?php ob_start(); ?>
+
 <div class="container-fluid p-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0">Quản lý yêu cầu hỗ trợ</h4>
@@ -121,7 +121,3 @@ function markCompleted(id) {
 }
 </script>
 
-<?php 
-$content = ob_get_clean();
-require_once 'app/views/layouts/admin.php';
-?>

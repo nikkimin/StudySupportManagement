@@ -1621,7 +1621,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         });
     }
 
-    document.getElementById('supportForm')?.addEventListener('submit', function(e) {
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('supportForm')?.addEventListener('submit', function(e) {
         e.preventDefault();
         const fd = new FormData(this);
         const btn = this.querySelector('button[type="submit"]');
@@ -1650,6 +1651,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             btn.textContent = 'Gửi báo cáo';
             alert('Lỗi kết nối server.');
         });
+    });
     });
     </script>
 
