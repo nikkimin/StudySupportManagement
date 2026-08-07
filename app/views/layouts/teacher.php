@@ -954,15 +954,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <span class="material-symbols-outlined">article</span>
             <span class="nav-label">Tin tức</span>
         </a>
-        <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Thông báo">
-            <span class="material-symbols-outlined">notifications</span>
-            <span class="nav-label">Thông báo</span>
-        </a>
-        <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Hỗ trợ">
-            <span class="material-symbols-outlined">support_agent</span>
-            <span class="nav-label">Hỗ trợ</span>
-        </a>
-    </nav>
+
+        </nav>
 
     <!-- CTA -->
     <div class="mt-auto pt-3 sidebar-bottom-section" style="border-top: 1px solid rgba(255,255,255,.12);">
@@ -994,10 +987,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <span class="material-symbols-outlined fs-6">upload_file</span>
                     <span>Tạo tài liệu mới</span>
                 </a>
-                <a href="javascript:void(0)" class="sidebar-sub-link">
-                    <span class="material-symbols-outlined fs-6">notifications</span>
-                    <span>Thông báo mới</span>
-                </a>
+
             </div>
         </div>
         <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
@@ -1018,44 +1008,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <span class="fw-medium text-on-surface-variant" style="font-size:0.9rem;"><?= e($title ?? 'Dashboard') ?></span>
         </div>
         <div class="d-flex align-items-center gap-3">
-            <!-- Notification Bell -->
-            <div class="position-relative" id="notifWrapper">
-                <button class="btn btn-link link-secondary p-0 text-decoration-none position-relative"
-                        id="notifBellBtn"
-                        style="width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .2s;"
-                        onmouseover="this.style.background='var(--surface-container-high)'"
-                        onmouseout="this.style.background='transparent'"
-                        title="Thông báo">
-                    <span class="material-symbols-outlined" style="font-size:1.3rem;">notifications</span>
-                    <span id="notifBadge"
-                          class="position-absolute"
-                          style="top:2px;right:2px;background:var(--error);color:#fff;font-size:0.55rem;font-weight:800;
-                                 min-width:16px;height:16px;border-radius:50px;display:none;align-items:center;
-                                 justify-content:center;padding:0 3px;border:2px solid white;line-height:1;">0</span>
-                </button>
-                <div id="notifDropdown"
-                     style="display:none;position:absolute;top:calc(100% + 10px);right:-10px;width:340px;
-                            background:#fff;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,0.12);
-                            border:1px solid rgba(195,201,176,0.3);z-index:9999;overflow:hidden;">
-                    <!-- Header -->
-                    <div style="padding:14px 18px 10px;border-bottom:1px solid rgba(195,201,176,0.3);display:flex;align-items:center;justify-content:space-between;">
-                        <span style="font-weight:700;font-size:0.9rem;color:var(--on-surface);">Thông báo</span>
-                        <button onclick="markAllReadNotif()" id="markAllReadBtn"
-                                style="background:none;border:none;font-size:0.75rem;font-weight:600;color:var(--primary);cursor:pointer;padding:4px 8px;border-radius:4px;transition:background .15s;"
-                                onmouseover="this.style.background='var(--surface-container-low)'"
-                                onmouseout="this.style.background='none'">
-                            Đánh dấu tất cả đã đọc
-                        </button>
-                    </div>
-                    <!-- List -->
-                    <div id="notifList" style="max-height:360px;overflow-y:auto;"></div>
-                    <!-- Empty State -->
-                    <div id="notifEmpty" style="display:none;padding:32px;text-align:center;color:var(--outline);">
-                        <span class="material-symbols-outlined" style="font-size:2.5rem;opacity:.4;display:block;margin-bottom:8px;">notifications_none</span>
-                        <span style="font-size:0.85rem;">Không có thông báo mới</span>
-                    </div>
-                </div>
-            </div>
 
             <!-- Theme Toggle -->
             <button class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
@@ -1063,7 +1015,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </button>
 
             <!-- Nút Báo lỗi -->
-            <button type="button" class="btn btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-medium" title="Báo lỗi" style="font-size:0.8rem; border:1px solid var(--outline-variant); color: #e53935; background: transparent;">
+            <button type="button" class="btn btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-medium" title="Báo lỗi" style="font-size:0.8rem; border:1px solid var(--outline-variant); color: #e53935; background: transparent;" data-bs-toggle="modal" data-bs-target="#supportModal">
                 <span class="material-symbols-outlined" style="font-size:1.1rem;">bug_report</span>
                 <span>Báo lỗi</span>
             </button>
@@ -1185,135 +1137,6 @@ document.addEventListener('click', function(e) {
     }
 })();
 
-// ═══════════════════════════════════════════════
-// NOTIFICATION SYSTEM
-// ═══════════════════════════════════════════════
-const NOTIF_API = '<?= url('api/notifications') ?>';
-
-let notifOpen = false;
-
-// Toggle dropdown
-document.getElementById('notifBellBtn').addEventListener('click', function(e) {
-    e.stopPropagation();
-    notifOpen = !notifOpen;
-    document.getElementById('notifDropdown').style.display = notifOpen ? 'block' : 'none';
-    if (notifOpen) fetchNotifications();
-});
-
-// Đóng khi click ra ngoài
-document.addEventListener('click', function(e) {
-    if (notifOpen && !document.getElementById('notifWrapper').contains(e.target)) {
-        notifOpen = false;
-        document.getElementById('notifDropdown').style.display = 'none';
-    }
-});
-
-// Icon loại thông báo
-function notifIcon(type) {
-    const icons = {
-        new_lesson:           'menu_book',
-        new_quiz:             'quiz',
-        new_assignment:       'assignment',
-        assignment_submitted: 'assignment_turned_in',
-        quiz_submitted:       'edit_note',
-        quiz_graded:          'grade',
-    };
-    return icons[type] || 'notifications';
-}
-
-// Render danh sách thông báo
-function renderNotifications(notifications) {
-    const list  = document.getElementById('notifList');
-    const empty = document.getElementById('notifEmpty');
-
-    if (!notifications || notifications.length === 0) {
-        list.innerHTML  = '';
-        empty.style.display = 'block';
-        return;
-    }
-    empty.style.display = 'none';
-
-    list.innerHTML = notifications.map(n => `
-        <div onclick="handleNotifClick(${n.id}, '${n.link || ''}')"
-             style="padding:12px 18px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;
-                    transition:background .15s;background:${n.is_read == 1 ? '#fff' : 'rgba(155,211,44,0.06)'};"
-             onmouseover="this.style.background='var(--surface-container-low)'"
-             onmouseout="this.style.background='${n.is_read == 1 ? '#fff' : 'rgba(155,211,44,0.06)'}'">
-            <div style="width:36px;height:36px;border-radius:50%;background:${n.is_read == 1 ? 'var(--surface-container-high)' : 'var(--secondary-container)'};
-                        display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <span class="material-symbols-outlined" style="font-size:1rem;color:${n.is_read == 1 ? 'var(--outline)' : 'var(--secondary)'};">
-                    ${notifIcon(n.type)}
-                </span>
-            </div>
-            <div style="flex:1;min-width:0;">
-                <div style="font-size:0.82rem;font-weight:${n.is_read == 1 ? '500' : '700'};color:var(--on-surface);
-                            line-height:1.3;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                    ${n.title}
-                </div>
-                <div style="font-size:0.75rem;color:var(--outline);line-height:1.3;display:-webkit-box;
-                            -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
-                    ${n.message || ''}
-                </div>
-                <div style="font-size:0.68rem;color:var(--outline);margin-top:4px;opacity:.7;">${n.time_ago}</div>
-            </div>
-            ${n.is_read == 0 ? '<div style="width:7px;height:7px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:5px;"></div>' : ''}
-        </div>
-    `).join('<hr style="margin:0;border-color:rgba(195,201,176,0.2);">');
-}
-
-// Click vào 1 thông báo → đánh dấu đã đọc + redirect
-function handleNotifClick(id, link) {
-    fetch('<?= url('api/notifications/read') ?>', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        body: 'id=' + id
-    })
-    .then(r => r.json())
-    .then(data => {
-        updateBadge(data.unread_count);
-        if (link) window.location.href = link;
-        else fetchNotifications();
-    });
-}
-
-// Đánh dấu tất cả đã đọc
-function markAllReadNotif() {
-    fetch('<?= url('api/notifications/read-all') ?>', { method: 'POST' })
-    .then(r => r.json())
-    .then(data => {
-        updateBadge(0);
-        fetchNotifications();
-    });
-}
-
-// Cập nhật badge
-function updateBadge(count) {
-    const badge = document.getElementById('notifBadge');
-    if (count > 0) {
-        badge.textContent = count > 99 ? '99+' : count;
-        badge.style.display = 'flex';
-    } else {
-        badge.style.display = 'none';
-    }
-}
-
-// Fetch thông báo từ API
-function fetchNotifications() {
-    fetch(NOTIF_API)
-    .then(r => r.json())
-    .then(data => {
-        if (data.success) {
-            updateBadge(data.unread_count);
-            renderNotifications(data.notifications);
-        }
-    })
-    .catch(() => {}); // Silent fail
-}
-
-// Khởi động: lấy count ngay + poll mỗi 30s
-fetchNotifications();
-setInterval(fetchNotifications, 30000);
-
 // Helper JS cho dropdown bộ lọc nhiều lựa chọn (multiselect filter dropdown)
 function updateFilterDropdownText(dropdown) {
     if (!dropdown) return;
@@ -1336,6 +1159,66 @@ document.addEventListener('change', function(e) {
         updateFilterDropdownText(e.target.closest('.dropdown'));
     }
 });
+
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('supportForm')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fd = new FormData(this);
+        const btn = this.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang gửi...';
+
+        fetch('<?= url('api/support/submit') ?>', {
+            method: 'POST',
+            body: fd
+        })
+        .then(r => r.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.textContent = 'Gửi báo cáo';
+            if (data.success) {
+                alert(data.message);
+                bootstrap.Modal.getInstance(document.getElementById('supportModal')).hide();
+                this.reset();
+            } else {
+                alert(data.message || 'Lỗi gửi báo cáo');
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.textContent = 'Gửi báo cáo';
+            alert('Lỗi kết nối server.');
+        });
+    });
+});
 </script>
+
+<!-- Support Modal -->
+<div class="modal fade" id="supportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="supportForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Báo lỗi / Yêu cầu hỗ trợ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tiêu đề</label>
+                        <input type="text" class="form-control" name="title" required placeholder="VD: Lỗi nộp bài tập...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả chi tiết</label>
+                        <textarea class="form-control" name="content" rows="4" required placeholder="Mô tả chi tiết lỗi bạn gặp phải..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Gửi báo cáo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 </body>
 </html>

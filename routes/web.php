@@ -216,6 +216,15 @@ $router->post('profile/password',               'ProfileController', 'changePass
 // ==========================================
 // API - Thông báo (Notifications)
 // ==========================================
-$router->get('api/notifications',               'NotificationController', 'index');
-$router->post('api/notifications/read',         'NotificationController', 'markRead');
-$router->post('api/notifications/read-all',     'NotificationController', 'markAllRead');
+
+
+// ==========================================
+// HỖ TRỢ / BÁO LỖI (Support)
+// ==========================================
+// User side
+$router->get('support/show',                    'SupportController', 'show');
+$router->post('api/support/submit',             'SupportController', 'submit');
+
+// Admin side
+$router->get('admin/support',                   'Admin\SupportController', 'index');
+$router->post('admin/support/complete',         'Admin\SupportController', 'complete');

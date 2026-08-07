@@ -1,0 +1,64 @@
+<?php
+
+class SupportController extends Controller
+{
+    private SupportRequestModel $supportModel;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireLogin();
+        $this->supportModel = new SupportRequestModel();
+    }
+
+    /**
+     * GET /support/show?id=...
+     * Hiển thị chi tiết báo cáo lỗi cho User
+     */
+    public function show(): void
+    {
+        $id = (int)($_GET['id'] ?? 0);
+        $userId = (int)$this->session->get('user_id');
+
+        $request = $this->supportModel->getById($id);
+        if (!$request || $request['user_id'] != $userId) {
+            $this->session->flash('error', 'Không tìm thấy yêu cầu hỗ trợ hoặc bạn không có quyền xem.');
+            $this->redirect('');
+            return;
+        }
+
+        $this->view('support/show', [
+            'title' => 'Chi tiết yêu cầu hỗ trợ',
+            'request' => $request
+        ]);
+    }
+
+    /**
+     * POST /api/support/submit
+     * Gửi yêu cầu hỗ trợ từ Teacher / Student
+     */
+    public function submit(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->json(['success' => false, 'message' => 'Invalid method'], 405);
+            return;
+        }
+
+        $userId = (int)$this->session->get('user_id');
+        $title = trim($_POST['title'] ?? '');
+        $content = trim($_POST['content'] ?? '');
+
+        if (empty($title) || empty($content)) {
+            $this->json(['success' => false, 'message' => 'Vui lòng nhập đầy đủ tiêu đề và nội dung.']);
+            return;
+        }
+
+        // Tạo support request
+        $requestId = $this->supportModel->createRequest($userId, $title, $content);
+
+        $this->json([
+            'success' => true,
+            'message' => 'Gửi báo cáo lỗi thành công!'
+        ]);
+    }
+}
