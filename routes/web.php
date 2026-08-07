@@ -216,10 +216,7 @@ $router->post('profile/password',               'ProfileController', 'changePass
 // ==========================================
 // API - Thông báo (Notifications)
 // ==========================================
-$router->get('api/notifications',               'NotificationController', 'index');
-$router->post('api/notifications/read',         'NotificationController', 'markRead');
-$router->post('api/notifications/read-all',     'NotificationController', 'markAllRead');
-$router->post('api/notifications/delete',       'NotificationController', 'delete'); // Thêm route xóa
+
 
 // ==========================================
 // HỖ TRỢ / BÁO LỖI (Support)

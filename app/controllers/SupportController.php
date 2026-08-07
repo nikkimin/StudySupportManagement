@@ -3,14 +3,12 @@
 class SupportController extends Controller
 {
     private SupportRequestModel $supportModel;
-    private NotificationModel $notifModel;
 
     public function __construct()
     {
         parent::__construct();
         $this->requireLogin();
         $this->supportModel = new SupportRequestModel();
-        $this->notifModel = new NotificationModel();
     }
 
     /**
@@ -58,33 +56,9 @@ class SupportController extends Controller
         // Tạo support request
         $requestId = $this->supportModel->createRequest($userId, $title, $content);
 
-        // Tạo thông báo cho chính user đó, với type 'support'
-        $this->notifModel->createNotification(
-            $userId,
-            'support',
-            'Đã gửi báo cáo lỗi',
-            'Yêu cầu hỗ trợ của bạn đang được xử lý.',
-            url("support/show?id={$requestId}")
-        );
-
-        // Tạo thông báo cho tất cả admin
-        require_once APP_PATH . '/models/UserModel.php';
-        $userModel = new UserModel();
-        $admins = $userModel->getByRole('admin');
-        if (!empty($admins)) {
-            $adminIds = array_column($admins, 'id');
-            $this->notifModel->createBulk(
-                $adminIds,
-                'support',
-                'Yêu cầu hỗ trợ mới',
-                'Có một yêu cầu hỗ trợ mới cần xử lý.',
-                url("admin/support")
-            );
-        }
-
         $this->json([
             'success' => true,
-            'message' => 'Gửi báo cáo lỗi thành công! Vui lòng kiểm tra thông báo.'
+            'message' => 'Gửi báo cáo lỗi thành công!'
         ]);
     }
 }

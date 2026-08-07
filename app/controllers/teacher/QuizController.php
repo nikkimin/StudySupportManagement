@@ -6,15 +6,12 @@ class QuizController extends Controller
 {
     private QuizModel         $quizModel;
     private ClassModel        $classModel;
-    private NotificationModel $notifModel;
-
     public function __construct()//hàm tạo, được gọi khi class QuizController được khởi tạo
     {
         parent::__construct(); // Gọi constructor của class cha (Controller)
         $this->requireRole(ROLE_TEACHER, ROLE_ADMIN); // Yêu cầu quyền giáo viên hoặc admin
         $this->quizModel  = new QuizModel();
         $this->classModel = new ClassModel();
-        $this->notifModel = new NotificationModel();
     }
 
     // GET teacher/quizzes
@@ -204,20 +201,7 @@ class QuizController extends Controller
             }
         }
 
-        // Gửi thông báo cho học sinh trong tất cả các lớp được giao quiz
-        foreach ($classIds as $cid) {
-            $cls = $this->classModel->find($cid);
-            $studentIds = $this->notifModel->getStudentIdsByClass($cid);
-            if (!empty($studentIds)) {
-                $this->notifModel->createBulk(
-                    $studentIds,
-                    'new_quiz',
-                    '📝 Bài kiểm tra mới: ' . $data['title'],
-                    'Lớp ' . ($cls['name'] ?? '') . ' vừa có bài kiểm tra mới.',
-                    url('student/quizzes') // Đưa về trang danh sách, không vào thẳng làm bài
-                );
-            }
-        }
+
 
         $this->session->flash('success', "Tạo bài kiểm tra thành công! ({$totalQuestions} câu hỏi)");
         $this->redirect('teacher/quizzes');
@@ -619,17 +603,7 @@ class QuizController extends Controller
         $this->quizModel->gradeWriting($submissionId, $score, $feedback);
         $this->quizModel->checkAndUpdateAttemptScore((int) $submission['attempt_id']);
 
-        // Gửi thông báo cho học sinh: bài writing đã được chấm
-        $studentId = (int) ($submission['student_id'] ?? 0);
-        if ($studentId > 0) {
-            $this->notifModel->createNotification(
-                $studentId,
-                'quiz_graded',
-                '✅ Bài viết đã được chấm điểm',
-                'Giáo viên đã chấm bài viết của bạn với điểm ' . $score . '/10.',
-                url('student/quizzes/result/' . $submission['attempt_id'])
-            );
-        }
+
 
         $this->session->flash('success', "Đã chấm điểm {$score}/10 cho bài của {$submission['student_name']}.");
         $this->redirect('teacher/quizzes/pending-writing');
