@@ -362,11 +362,26 @@ INSERT INTO `news` (`id`, `title`, `slug`, `summary`, `content`, `thumbnail`, `c
 CREATE TABLE `notifications` (
   `id` int(10) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED NOT NULL COMMENT 'Người nhận thông báo',
-  `type` enum('new_lesson','new_quiz','new_assignment','assignment_submitted','quiz_submitted','quiz_graded') NOT NULL,
+  `type` enum('new_lesson','new_quiz','new_assignment','assignment_submitted','quiz_submitted','quiz_graded','support') NOT NULL,
   `title` varchar(255) NOT NULL,
   `message` text DEFAULT NULL,
   `link` varchar(500) DEFAULT NULL COMMENT 'URL redirect khi click vào thông báo',
   `is_read` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `support_requests`
+--
+
+CREATE TABLE `support_requests` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `content` text NOT NULL,
+  `status` enum('pending','completed') NOT NULL DEFAULT 'pending',
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -761,6 +776,14 @@ ALTER TABLE `notifications`
   ADD KEY `idx_user_created` (`user_id`,`created_at`);
 
 --
+-- Indexes for table `support_requests`
+--
+ALTER TABLE `support_requests`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_support_user` (`user_id`),
+  ADD KEY `idx_support_status` (`status`);
+
+--
 -- Indexes for table `quizzes`
 --
 ALTER TABLE `quizzes`
@@ -921,6 +944,12 @@ ALTER TABLE `notifications`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
+-- AUTO_INCREMENT for table `support_requests`
+--
+ALTER TABLE `support_requests`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `quizzes`
 --
 ALTER TABLE `quizzes`
@@ -1058,6 +1087,12 @@ ALTER TABLE `materials`
 --
 ALTER TABLE `notifications`
   ADD CONSTRAINT `notifications_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `support_requests`
+--
+ALTER TABLE `support_requests`
+  ADD CONSTRAINT `support_requests_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `quizzes`
