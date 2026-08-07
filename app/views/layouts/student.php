@@ -1415,7 +1415,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
             }
         })();
-        <script>
         // Helper JS cho dropdown bộ lọc nhiều lựa chọn (multiselect filter dropdown)
         function updateFilterDropdownText(dropdown) {
             if (!dropdown) return;
