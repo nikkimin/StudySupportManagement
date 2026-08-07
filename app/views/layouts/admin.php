@@ -1268,7 +1268,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <?php
         $isMyContentActive   = activeGroup('admin/documents') || activeGroup('admin/news') || activeGroup('admin/courses');
         $isReportsActive     = activeGroup('admin/dashboard') || activeGroup('admin/reports');
-        $isClassManageActive = activeGroup('admin/classes') || activeGroup('teacher/quizzes') || activeGroup('teacher/lessons');
+        $isClassManageActive = activeGroup('admin/classes') || activeGroup('teacher/quizzes') || activeGroup('teacher/lessons') || activeGroup('admin/enrollments') || activeGroup('admin/enrollment');
         ?>
         <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
             <!-- Dropdown: Báo cáo -->
@@ -1352,6 +1352,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                         <span class="material-symbols-outlined fs-6">local_library</span>
                         <span>Lớp học</span>
                     </a>
+                    <a href="<?= url('admin/enrollments') ?>" class="sidebar-sub-link <?= (activeGroup('admin/enrollments') || activeGroup('admin/enrollment')) ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">how_to_reg</span>
+                        <span>Đăng ký học</span>
+                    </a>
                 </div>
             </div>
 
@@ -1406,6 +1410,14 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <a href="<?= url('admin/classes/create') ?>" class="sidebar-sub-link">
                         <span class="material-symbols-outlined fs-6">local_library</span>
                         <span>Lớp học mới</span>
+                    </a>
+                    <a href="<?= url('teacher/quizzes/create') ?>" class="sidebar-sub-link">
+                        <span class="material-symbols-outlined fs-6">quiz</span>
+                        <span>Bài kiểm tra mới</span>
+                    </a>
+                    <a href="javascript:void(0)" class="sidebar-sub-link">
+                        <span class="material-symbols-outlined fs-6">notifications</span>
+                        <span>Thông báo mới</span>
                     </a>
                 </div>
             </div>
