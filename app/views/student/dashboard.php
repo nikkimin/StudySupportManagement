@@ -46,39 +46,50 @@ $gpa = $gpa ?? '—';
 <div class="row g-4">
     <!-- Lịch học sắp tới -->
     <div class="col-12 col-lg-6">
-        <div class="card-custom h-100">
-            <div class="d-flex align-items-center justify-content-between mb-4">
-                <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
-                    <span class="material-symbols-outlined text-primary-custom">today</span>
-                    Lịch học sắp tới (7 ngày)
-                </h5>
-                <a href="<?= url('student/schedule') ?>" class="badge rounded-pill fw-bold px-3 py-2 text-decoration-none" style="background:var(--surface-container-high);color:var(--on-surface-variant);font-size:0.75rem;">
-                    Xem lịch biểu
-                </a>
-            </div>
-            <?php if (!empty($upcomingEvents)): ?>
-                <?php foreach ($upcomingEvents as $event): ?>
-                <div class="d-flex align-items-start gap-3 p-3 rounded-3 mb-3" style="background:var(--surface-container-low);">
-                    <div class="rounded-2 d-flex flex-column align-items-center justify-content-center flex-shrink-0 text-white fw-bold"
-                         style="width:48px;height:48px;background:var(--primary);font-size:0.7rem;line-height:1.2;">
-                        <span style="font-size:0.85rem;"><?= e($event['time'] ?? '00:00') ?></span>
-                    </div>
-                    <div class="flex-grow-1">
-                        <p class="mb-0 fw-bolder" style="font-size:0.9rem;"><?= e($event['title'] ?? 'Lớp học') ?></p>
-                        <p class="mb-0 text-outline fw-medium" style="font-size:0.78rem;">
-                            <?= e($event['description'] ?? '') ?>
-                        </p>
-                    </div>
+    <div class="card-custom h-100">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary-custom">today</span>
+                Lịch học sắp tới (7 ngày)
+            </h5>
+            <a href="<?= url('student/schedule') ?>" class="badge rounded-pill fw-bold px-3 py-2 text-decoration-none" style="background:var(--surface-container-high);color:var(--on-surface-variant);font-size:0.75rem;">
+                Xem lịch biểu
+            </a>
+        </div>
+
+        <?php if (!empty($upcomingEvents)): ?>
+            <?php foreach ($upcomingEvents as $event): ?>
+            <div class="d-flex align-items-center gap-3 p-3 rounded-3 mb-3" style="background:var(--surface-container-low);">
+                <!-- Ô hiển thị Ngày & Tháng -->
+                <div class="rounded-2 d-flex flex-column align-items-center justify-content-center flex-shrink-0 text-white fw-bold"
+                     style="width:52px;height:52px;background:var(--primary);font-size:0.75rem;line-height:1.2;">
+                    <span style="font-size:0.9rem;"><?= e($event['date'] ?? '') ?></span>
+                    <span style="font-size:0.65rem; opacity:0.85; uppercase"><?= e($event['day_name'] ?? '') ?></span>
                 </div>
-                <?php endforeach; ?>
-            <?php else: ?>
+                
+                <!-- Thông tin Lớp học -->
+                <div class="flex-grow-1">
+                    <p class="mb-1 fw-bolder" style="font-size:0.9rem; color:var(--on-surface);"><?= e($event['title'] ?? 'Lớp học') ?></p>
+                    <p class="mb-0 text-outline fw-medium d-flex align-items-center gap-3" style="font-size:0.78rem;">
+                        <span><i class="bi bi-clock me-1"></i><?= e($event['time'] ?? '') ?></span>
+                        <span><i class="bi bi-geo-alt me-1"></i><?= e($event['room'] ?? 'Online') ?></span>
+                    </p>
+                    <?php if (!empty($event['teacher'])): ?>
+                        <small class="text-muted d-block mt-1" style="font-size:0.72rem;">
+                            GV: <?= e($event['teacher']) ?>
+                        </small>
+                    <?php endif; ?>
+                </div>
+            </div>
+            <?php endforeach; ?>
+        <?php else: ?>
             <div class="text-center py-5">
                 <span class="material-symbols-outlined d-block mb-2 text-outline-variant" style="font-size:2.5rem;">event_available</span>
-                <p class="fw-medium text-outline mb-0" style="font-size:0.88rem;">Không có lịch học sắp tới</p>
+                <p class="fw-medium text-outline mb-0" style="font-size:0.88rem;">Không có lịch học trong 7 ngày tới</p>
             </div>
-            <?php endif; ?>
-        </div>
+        <?php endif; ?>
     </div>
+</div>
 
     <!-- Lớp học của tôi -->
     <div class="col-12 col-lg-6">

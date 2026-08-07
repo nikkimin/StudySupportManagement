@@ -1,4 +1,4 @@
-﻿@ -0,0 +1,380 @@
+﻿
 <?php
 /**
  * Student Schedule View
@@ -37,6 +37,7 @@ foreach ($scheduleData as $dateStr => $events) {
 }
 usort($upcomingThisMonth, fn($a, $b) => strcmp($a['date'], $b['date']));
 $upcomingThisMonth = array_slice($upcomingThisMonth, 0, 5);
+
 
 // Mock data nếu chưa có DB
 if (empty($upcomingThisMonth)) {
@@ -121,6 +122,70 @@ if (empty($upcomingThisMonth)) {
     border-radius: 4px 8px 0 0;
     background: rgba(255,255,255,.7);
     transition: height 1s ease;
+}
+/* 1. Ô ngày bình thường */
+.calendar-day {
+    min-height: 85px;
+    border-radius: 12px;
+    padding: 6px;
+    transition: all 0.2s ease-in-out;
+    background-color: #f8f9fa;
+    border: 1px solid #edf2f7;
+}
+
+/* 2. Highlight ngày HÔM NAY */
+.calendar-day.is-today {
+    background-color: #eef2ff !important;
+    border: 2px solid #4f46e5 !important;
+    box-shadow: 0 0 10px rgba(79, 70, 229, 0.15);
+}
+
+.calendar-day.is-today .day-number {
+    color: #4f46e5;
+    font-weight: 800;
+}
+
+/* 3. Highlight ngày CÓ LỊCH HỌC */
+.calendar-day.has-event {
+    background: linear-gradient(180deg, #ffffff 0%, #f0f7ff 100%);
+    border: 1px solid #bae6fd;
+}
+
+/* Hiệu ứng nổi lên khi di chuột vào ngày có lịch */
+.calendar-day.has-event:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(14, 165, 233, 0.15);
+    border-color: #38bdf8;
+    cursor: pointer;
+}
+
+/* 4. Thẻ môn học (Badge) thiết kế lại cho nổi bật */
+.schedule-badge {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 8px;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 2px 5px rgba(2, 132, 199, 0.25);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Dấu chấm phát sáng trước tên lớp */
+.schedule-badge::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background-color: #38bdf8;
+    border-radius: 50%;
+    flex-shrink: 0;
 }
 </style>
 
@@ -214,7 +279,7 @@ if (empty($upcomingThisMonth)) {
                     </tr><tr>
                     <?php endif; ?>
                         <td class="border-0 p-1">
-                            <div class="cal-cell <?= $isToday ? 'today' : '' ?>" style="background:var(--surface-container);">
+                            <div class="cal-cell <?= $isToday ? 'today' : '' ?> <?= !empty($events) ? 'has-event' : '' ?>" style="background:var(--surface-container);">
                                 <span class="cal-day-num"><?= $d ?></span>
                                 <?php foreach (array_slice($events, 0, 2) as $ev):
                                     $chipClass = match($ev['type'] ?? 'class') {

@@ -20,6 +20,20 @@ class StudentController extends Controller
     {
         $studentId = $this->session->get('user_id');
 
+       
+    if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'student') {
+        header('Location: ' . BASE_URL . '/auth/login');
+        exit();
+    }
+
+    $student_id = $_SESSION['user']['id'];
+
+    // Lấy danh sách lịch học trong 7 ngày tới
+    $upcoming_schedules = ClassSessionModel::getUpcoming7DaysByStudent($student_id);
+
+    // Truyền dữ liệu ra View
+    require_once '../app/views/student/dashboard.php';
+
         $db = Database::getInstance();
         $userRow = $db->queryOne("SELECT created_at FROM users WHERE id = ?", [$studentId]);
         $currentUser = $this->session->currentUser();

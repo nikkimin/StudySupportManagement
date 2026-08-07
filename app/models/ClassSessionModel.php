@@ -79,4 +79,23 @@ class ClassSessionModel extends Model
             [$teacherId]
         );
     }
+    //lich học 7 ngày tới của học sinh
+    public static function getUpcoming7DaysByStudent($student_id) {
+    global $db;
+    
+    // Câu truy vấn lấy lịch học từ hôm nay đến 7 ngày tới
+    $sql = "SELECT cs.*, c.class_name, c.room, u.fullname AS teacher_name
+            FROM class_sessions cs
+            JOIN classes c ON cs.class_id = c.id
+            JOIN enrollments e ON c.id = e.class_id
+            LEFT JOIN users u ON c.teacher_id = u.id
+            WHERE e.student_id = :student_id
+              AND cs.session_date >= CURRENT_DATE()
+              AND cs.session_date <= DATE_ADD(CURRENT_DATE(), INTERVAL 7 DAY)
+            ORDER BY cs.session_date ASC, cs.start_time ASC";
+
+    $stmt = $db->prepare($sql);
+    $stmt->execute(['student_id' => $student_id]);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 }
