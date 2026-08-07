@@ -140,6 +140,30 @@ class NotificationModel extends Model
         );
     }
 
+    // ─── Xóa thông báo ────────────────────────────────────────────
+
+    /**
+     * Xóa 1 thông báo
+     */
+    public function deleteNotification(int $notifId, int $userId): bool
+    {
+        return (bool) $this->db->execute(
+            "DELETE FROM notifications WHERE id = ? AND user_id = ?",
+            [$notifId, $userId]
+        );
+    }
+
+    /**
+     * Lấy 1 thông báo
+     */
+    public function getById(int $notifId): ?array
+    {
+        return $this->db->queryOne(
+            "SELECT * FROM notifications WHERE id = ?",
+            [$notifId]
+        );
+    }
+
     // ─── Dọn dẹp ──────────────────────────────────────────────────
 
     /**

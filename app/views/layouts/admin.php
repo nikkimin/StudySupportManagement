@@ -1363,7 +1363,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 <span class="material-symbols-outlined">notifications</span>
                 <span class="nav-label">Thông báo</span>
             </a>
-            <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Hỗ trợ">
+            <a href="<?= url('admin/support') ?>" class="sidebar-nav-link <?= activeGroup('admin/support') ? 'active' : '' ?>" data-label="Hỗ trợ">
                 <span class="material-symbols-outlined">support_agent</span>
                 <span class="nav-label">Hỗ trợ</span>
             </a>

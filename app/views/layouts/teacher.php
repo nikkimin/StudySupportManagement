@@ -958,11 +958,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <span class="material-symbols-outlined">notifications</span>
             <span class="nav-label">Thông báo</span>
         </a>
-        <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Hỗ trợ">
-            <span class="material-symbols-outlined">support_agent</span>
-            <span class="nav-label">Hỗ trợ</span>
-        </a>
-    </nav>
+        </nav>
 
     <!-- CTA -->
     <div class="mt-auto pt-3 sidebar-bottom-section" style="border-top: 1px solid rgba(255,255,255,.12);">
@@ -1063,7 +1059,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </button>
 
             <!-- Nút Báo lỗi -->
-            <button type="button" class="btn btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-medium" title="Báo lỗi" style="font-size:0.8rem; border:1px solid var(--outline-variant); color: #e53935; background: transparent;">
+            <button type="button" class="btn btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-medium" title="Báo lỗi" style="font-size:0.8rem; border:1px solid var(--outline-variant); color: #e53935; background: transparent;" data-bs-toggle="modal" data-bs-target="#supportModal">
                 <span class="material-symbols-outlined" style="font-size:1.1rem;">bug_report</span>
                 <span>Báo lỗi</span>
             </button>
@@ -1217,6 +1213,7 @@ function notifIcon(type) {
         assignment_submitted: 'assignment_turned_in',
         quiz_submitted:       'edit_note',
         quiz_graded:          'grade',
+        support:              'support_agent',
     };
     return icons[type] || 'notifications';
 }
@@ -1257,6 +1254,11 @@ function renderNotifications(notifications) {
                 <div style="font-size:0.68rem;color:var(--outline);margin-top:4px;opacity:.7;">${n.time_ago}</div>
             </div>
             ${n.is_read == 0 ? '<div style="width:7px;height:7px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:5px;"></div>' : ''}
+            ${n.is_deletable ? `
+            <button class="btn btn-sm text-danger p-1" title="Xóa thông báo" onclick="deleteNotif(${n.id}, event)" style="margin-left: 8px;">
+                <span class="material-symbols-outlined" style="font-size:1.1rem;">delete</span>
+            </button>
+            ` : ''}
         </div>
     `).join('<hr style="margin:0;border-color:rgba(195,201,176,0.2);">');
 }
@@ -1336,6 +1338,84 @@ document.addEventListener('change', function(e) {
         updateFilterDropdownText(e.target.closest('.dropdown'));
     }
 });
+
+function deleteNotif(id, event) {
+    event.stopPropagation();
+    if (!confirm('Bạn có chắc chắn muốn xóa thông báo này?')) return;
+    fetch('<?= url('api/notifications/delete') ?>', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'id=' + id
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            updateBadge(data.unread_count);
+            fetchNotifications();
+        } else {
+            alert(data.message || 'Có lỗi xảy ra');
+        }
+    });
+}
+
+document.getElementById('supportForm')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const fd = new FormData(this);
+    const btn = this.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang gửi...';
+
+    fetch('<?= url('api/support/submit') ?>', {
+        method: 'POST',
+        body: fd
+    })
+    .then(r => r.json())
+    .then(data => {
+        btn.disabled = false;
+        btn.textContent = 'Gửi báo cáo';
+        if (data.success) {
+            alert(data.message);
+            bootstrap.Modal.getInstance(document.getElementById('supportModal')).hide();
+            this.reset();
+            fetchNotifications();
+        } else {
+            alert(data.message || 'Lỗi gửi báo cáo');
+        }
+    })
+    .catch(err => {
+        btn.disabled = false;
+        btn.textContent = 'Gửi báo cáo';
+        alert('Lỗi kết nối server.');
+    });
+});
 </script>
+
+<!-- Support Modal -->
+<div class="modal fade" id="supportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="supportForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Báo lỗi / Yêu cầu hỗ trợ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tiêu đề</label>
+                        <input type="text" class="form-control" name="title" required placeholder="VD: Lỗi nộp bài tập...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả chi tiết</label>
+                        <textarea class="form-control" name="content" rows="4" required placeholder="Mô tả chi tiết lỗi bạn gặp phải..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Gửi báo cáo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 </body>
 </html>

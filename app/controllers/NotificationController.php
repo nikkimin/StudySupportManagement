@@ -28,9 +28,28 @@ class NotificationController extends Controller
         $notifications = $this->notifModel->getRecent($userId, 20);
         $unreadCount   = $this->notifModel->countUnread($userId);
 
-        // Format thời gian hiển thị thân thiện
+        require_once 'app/models/SupportRequestModel.php';
+        $supportModel = new SupportRequestModel();
+
+        // Format thời gian hiển thị thân thiện và kiểm tra quyền xóa
         foreach ($notifications as &$n) {
             $n['time_ago'] = $this->timeAgo($n['created_at']);
+            
+            // Mặc định tất cả đều xóa được
+            $n['is_deletable'] = true;
+            
+            // Nếu là thông báo support, kiểm tra trạng thái
+            if ($n['type'] === 'support' && !empty($n['link'])) {
+                // Link có dạng: /support/show?id=123 hoặc tương tự, lấy id
+                preg_match('/id=(\d+)/', $n['link'], $matches);
+                if (!empty($matches[1])) {
+                    $supportId = (int)$matches[1];
+                    $supportReq = $supportModel->getById($supportId);
+                    if ($supportReq && $supportReq['status'] !== 'completed') {
+                        $n['is_deletable'] = false;
+                    }
+                }
+            }
         }
         unset($n);
 
@@ -38,6 +57,51 @@ class NotificationController extends Controller
             'success'       => true,
             'unread_count'  => $unreadCount,
             'notifications' => $notifications,
+        ]);
+    }
+
+    /**
+     * POST api/notifications/delete
+     * Xóa 1 thông báo
+     */
+    public function delete(): void
+    {
+        $userId  = (int) $this->session->get('user_id');
+        $notifId = (int) ($_POST['id'] ?? 0);
+
+        if ($notifId <= 0) {
+            $this->json(['success' => false, 'message' => 'Invalid ID'], 400);
+            return;
+        }
+
+        $notif = $this->notifModel->getById($notifId);
+        if (!$notif || $notif['user_id'] != $userId) {
+            $this->json(['success' => false, 'message' => 'Không tìm thấy thông báo'], 404);
+            return;
+        }
+
+        // Kiểm tra quyền xóa nếu là support
+        if ($notif['type'] === 'support' && !empty($notif['link'])) {
+            require_once 'app/models/SupportRequestModel.php';
+            $supportModel = new SupportRequestModel();
+            preg_match('/id=(\d+)/', $notif['link'], $matches);
+            if (!empty($matches[1])) {
+                $supportId = (int)$matches[1];
+                $supportReq = $supportModel->getById($supportId);
+                if ($supportReq && $supportReq['status'] !== 'completed') {
+                    $this->json(['success' => false, 'message' => 'Không thể xóa yêu cầu hỗ trợ chưa hoàn thành'], 403);
+                    return;
+                }
+            }
+        }
+
+        $this->notifModel->deleteNotification($notifId, $userId);
+        $unreadCount = $this->notifModel->countUnread($userId);
+
+        $this->json([
+            'success'      => true,
+            'unread_count' => $unreadCount,
+            'message'      => 'Đã xóa thông báo'
         ]);
     }
 
