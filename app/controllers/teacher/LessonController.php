@@ -14,15 +14,12 @@ class LessonController extends Controller
 {
     private LessonModel        $lessonModel;
     private ClassModel         $classModel;
-    private NotificationModel  $notifModel;
-
     public function __construct()
     {
         parent::__construct();
         $this->requireRole(ROLE_TEACHER, ROLE_ADMIN);
         $this->lessonModel = new LessonModel();
         $this->classModel  = new ClassModel();
-        $this->notifModel  = new NotificationModel();
     }
 
     // ── Danh sách bài học ─────────────────────────────────────────
@@ -151,17 +148,7 @@ class LessonController extends Controller
                 $this->copyMaterialsToLesson((int) $lessonId, $firstMaterials);
             }
 
-            // ── Gửi thông báo cho học sinh trong lớp ──────────────────
-            $studentIds = $this->notifModel->getStudentIdsByClass($cid);
-            if (!empty($studentIds)) {
-                $this->notifModel->createBulk(
-                    $studentIds,
-                    'new_lesson',
-                    '📚 Bài học mới: ' . $data['title'],
-                    'Lớp ' . $class['name'] . ' vừa có bài học mới.',
-                    url('student/lessons/' . $lessonId)
-                );
-            }
+
 
             $createdCount++;
         }

@@ -1359,11 +1359,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </div>
             </div>
 
-            <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Thông báo">
-                <span class="material-symbols-outlined">notifications</span>
-                <span class="nav-label">Thông báo</span>
-            </a>
-            <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Hỗ trợ">
+
+            <a href="<?= url('admin/support') ?>" class="sidebar-nav-link <?= activeGroup('admin/support') ? 'active' : '' ?>" data-label="Hỗ trợ">
                 <span class="material-symbols-outlined">support_agent</span>
                 <span class="nav-label">Hỗ trợ</span>
             </a>
@@ -1411,10 +1408,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                         <span class="material-symbols-outlined fs-6">quiz</span>
                         <span>Bài kiểm tra mới</span>
                     </a>
-                    <a href="javascript:void(0)" class="sidebar-sub-link">
-                        <span class="material-symbols-outlined fs-6">notifications</span>
-                        <span>Thông báo mới</span>
-                    </a>
+
                 </div>
             </div>
             <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
@@ -1437,10 +1431,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             
             <!-- User Menu -->
             <div class="d-flex align-items-center gap-4">
-                <button class="btn btn-link link-secondary p-0 position-relative text-decoration-none">
-                    <span class="material-symbols-outlined fs-5">notifications</span>
-                    <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
-                </button>
+
                 <!-- Theme Toggle -->
                 <button class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
                     <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
@@ -1567,6 +1558,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
         }
     })();
+
+
 
     // Helper JS cho dropdown bộ lọc nhiều lựa chọn (multiselect filter dropdown)
     function updateFilterDropdownText(dropdown) {
