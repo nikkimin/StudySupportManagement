@@ -5,14 +5,12 @@
 class QuizController extends Controller
 {
     private QuizModel         $quizModel;
-    private NotificationModel $notifModel;
 
     public function __construct()
     {
         parent::__construct();
         $this->requireRole(ROLE_STUDENT);
         $this->quizModel  = new QuizModel();
-        $this->notifModel = new NotificationModel();
     }
 
     // GET student/quizzes - Danh sách bài kiểm tra
@@ -121,19 +119,6 @@ class QuizController extends Controller
         if ($hasWriting) {
             $wCount = count($writingQ);
             $this->session->flash('success', "Nộp bài thành công! MCQ: {$result['score']}/10. {$wCount} bài viết đang chờ giáo viên chấm.");
-
-            // Gửi thông báo cho giáo viên: học sinh nộp bài writing
-            $teacherId = $this->notifModel->getTeacherIdByClass((int) $quiz['class_id']);
-            if ($teacherId) {
-                $studentName = $this->session->currentUser()['full_name'] ?? 'Học viên';
-                $this->notifModel->createNotification(
-                    $teacherId,
-                    'quiz_submitted',
-                    '📝 ' . $studentName . ' vừa nộp bài viết',
-                    $studentName . ' đã nộp bài kiểm tra "' . $quiz['title'] . '" (phần viết đang chờ chấm).',
-                    url('teacher/quizzes/pending-writing')
-                );
-            }
         } else {
             $this->session->flash('success', "Nộp bài thành công! Điểm: {$result['score']}/10 ({$result['correct']}/{$result['total']} câu đúng)");
         }

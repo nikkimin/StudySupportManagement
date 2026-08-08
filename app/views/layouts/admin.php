@@ -1268,7 +1268,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <?php
         $isMyContentActive   = activeGroup('admin/documents') || activeGroup('admin/news') || activeGroup('admin/courses');
         $isReportsActive     = activeGroup('admin/dashboard') || activeGroup('admin/reports');
-        $isClassManageActive = activeGroup('admin/classes') || activeGroup('teacher/quizzes') || activeGroup('teacher/lessons');
+        $isClassManageActive = activeGroup('admin/classes') || activeGroup('teacher/quizzes') || activeGroup('teacher/lessons') || activeGroup('admin/enrollments') || activeGroup('admin/enrollment');
         ?>
         <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
             <!-- Dropdown: Báo cáo -->
@@ -1352,6 +1352,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                         <span class="material-symbols-outlined fs-6">local_library</span>
                         <span>Lớp học</span>
                     </a>
+                    <a href="<?= url('admin/enrollments') ?>" class="sidebar-sub-link <?= (activeGroup('admin/enrollments') || activeGroup('admin/enrollment')) ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">how_to_reg</span>
+                        <span>Đăng ký học</span>
+                    </a>
                 </div>
             </div>
 
@@ -1363,7 +1367,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 <span class="material-symbols-outlined">notifications</span>
                 <span class="nav-label">Thông báo</span>
             </a>
-            <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Hỗ trợ">
+            <a href="<?= url('admin/support') ?>" class="sidebar-nav-link <?= activeGroup('admin/support') ? 'active' : '' ?>" data-label="Hỗ trợ">
                 <span class="material-symbols-outlined">support_agent</span>
                 <span class="nav-label">Hỗ trợ</span>
             </a>
@@ -1407,6 +1411,11 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                         <span class="material-symbols-outlined fs-6">local_library</span>
                         <span>Lớp học mới</span>
                     </a>
+                    <a href="<?= url('teacher/quizzes/create') ?>" class="sidebar-sub-link">
+                        <span class="material-symbols-outlined fs-6">quiz</span>
+                        <span>Bài kiểm tra mới</span>
+                    </a>
+
                 </div>
             </div>
             <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
@@ -1429,10 +1438,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             
             <!-- User Menu -->
             <div class="d-flex align-items-center gap-4">
-                <button class="btn btn-link link-secondary p-0 position-relative text-decoration-none">
-                    <span class="material-symbols-outlined fs-5">notifications</span>
-                    <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
-                </button>
+
                 <!-- Theme Toggle -->
                 <button class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
                     <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
@@ -1559,6 +1565,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
         }
     })();
+
+
 
     // Helper JS cho dropdown bộ lọc nhiều lựa chọn (multiselect filter dropdown)
     function updateFilterDropdownText(dropdown) {
