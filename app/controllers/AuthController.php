@@ -12,11 +12,13 @@ class AuthController extends Controller
     private const LOCKOUT_SECONDS = 15 * 60; // 15 phút
 
     private UserModel $userModel;
+    private SupportRequestModel $supportRequestModel;
 
     public function __construct()
     {
         parent::__construct();
         $this->userModel = new UserModel();
+        $this->supportRequestModel = new SupportRequestModel();
     }
 
     // ── GET /auth/login ────────────────────────────────────────────
@@ -289,6 +291,54 @@ class AuthController extends Controller
         logError("Reset password thành công cho user_id=" . $user['id'] . " ip=" . $this->clientIp(), 'INFO');
         $this->session->flash('success', 'Mật khẩu đã được cập nhật thành công. Vui lòng đăng nhập.');
         $this->redirect('auth/login');
+    }
+
+    // ── POST /auth/forgot-password-request ────────────────────────
+    public function forgotPasswordRequest(): void
+    {
+        try {
+            // Chỉ chấp nhận AJAX / POST
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                $this->json(['success' => false, 'message' => 'Phương thức không hợp lệ.'], 405);
+                return;
+            }
+
+            // 1. Kiểm tra CSRF
+            $token = $this->rawPost(CSRF_TOKEN_NAME) ?: $this->rawPost('csrf_token');
+            if (!$this->session->verifyCsrf($token)) {
+                $this->json(['success' => false, 'message' => 'Phiên làm việc hết hạn. Vui lòng tải lại trang.']);
+                return;
+            }
+
+            $email = strtolower(trim($this->rawPost('email')));
+
+            // 2. Validate email
+            if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $this->json(['success' => false, 'message' => 'Địa chỉ email không đúng định dạng.']);
+                return;
+            }
+
+            // 3. Kiểm tra email có tồn tại trong hệ thống không
+            $user = $this->userModel->findByEmail($email);
+            if (!$user) {
+                $this->json(['success' => false, 'message' => 'Email không tồn tại trong hệ thống. Vui lòng liên hệ Quản trị viên.']);
+                return;
+            }
+
+            // 4. Tạo yêu cầu hỗ trợ
+            $this->supportRequestModel->createRequest(
+                (int) $user['id'],
+                'Yêu cầu quên mật khẩu',
+                "Người dùng {$user['full_name']} ({$email}) đã gửi yêu cầu khôi phục mật khẩu."
+            );
+
+            logError("Yêu cầu quên mật khẩu đã gửi: email={$email} ip=" . $this->clientIp(), 'INFO');
+
+            $this->json(['success' => true, 'message' => 'Yêu cầu của bạn đã được gửi đến Quản trị viên. Vui lòng chờ phản hồi.']);
+        } catch (\Throwable $e) {
+            logError("Lỗi trong forgotPasswordRequest: " . $e->getMessage());
+            $this->json(['success' => false, 'message' => 'Có lỗi xảy ra trên máy chủ. Vui lòng thử lại sau.'], 500);
+        }
     }
 
     // ══════════════════════════════════════════════════════════════

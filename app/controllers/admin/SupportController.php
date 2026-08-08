@@ -13,11 +13,13 @@ class SupportController extends Controller
 
     public function index(): void
     {
-        $requests = $this->supportModel->getAllWithUser();
+        $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
+        $requests = $this->supportModel->getAllWithUser($sort);
         
         $this->view('admin/support/index', [
-            'title' => 'Quản lý yêu cầu hỗ trợ',
-            'requests' => $requests
+            'title'    => 'Quản lý yêu cầu hỗ trợ',
+            'requests' => $requests,
+            'sort'     => $sort,
         ], 'admin');
     }
 

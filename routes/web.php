@@ -24,6 +24,7 @@ $router->get('auth/password-reset',    'AuthController', 'emailVerificationForm'
 $router->post('auth/password-reset',   'AuthController', 'verifyEmail');
 $router->get('auth/reset-password/{token}', 'AuthController', 'resetPasswordForm');
 $router->post('auth/reset-password',   'AuthController', 'resetPassword');
+$router->post('auth/forgot-password-request', 'AuthController', 'forgotPasswordRequest');
 
 // ==========================================
 // TIN TỨC - PUBLIC
