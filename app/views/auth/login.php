@@ -78,6 +78,13 @@
                             <span id="btnText">Đăng nhập</span>
                             <span id="btnSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
                         </button>
+
+                        <!-- Link quên mật khẩu -->
+                        <div class="text-center mt-3">
+                            <button type="button" class="btn btn-link text-primary text-decoration-none fw-medium p-0 m-0" style="font-size: 0.9rem;" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
+                                <i class="fas fa-key me-1"></i>Quên mật khẩu?
+                            </button>
+                        </div>
                     </form>
 
                     <!-- Divider -->
@@ -125,4 +132,92 @@
         spinner.classList.remove('d-none');
     });
 })();
+</script>
+
+<!-- Modal Quên mật khẩu -->
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold text-primary" id="forgotPasswordModalLabel"><i class="fas fa-unlock-keyhole me-2"></i>Quên mật khẩu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-secondary small mb-4">Vui lòng nhập địa chỉ email bạn đã đăng ký. Hệ thống sẽ gửi yêu cầu hỗ trợ đến Quản trị viên để giúp bạn khôi phục mật khẩu.</p>
+        <form id="forgotPasswordForm">
+            <div class="mb-3">
+                <label for="forgotEmail" class="form-label fw-medium text-dark small">Địa chỉ Email</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white text-muted border-end-0"><i class="fas fa-envelope"></i></span>
+                    <input type="email" class="form-control border-start-0" id="forgotEmail" name="email" placeholder="name@example.com" required>
+                </div>
+            </div>
+            <div id="forgotMsg" class="d-none alert mt-3 mb-0" role="alert"></div>
+            <div class="text-end mt-4">
+                <button type="button" class="btn btn-light me-2 fw-medium" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary-custom fw-medium px-4" id="btnSubmitForgot">
+                    <span id="spinnerForgot" class="spinner-border spinner-border-sm me-2 d-none" role="status"></span>
+                    Gửi yêu cầu
+                </button>
+            </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    // Xử lý gửi yêu cầu quên mật khẩu (phải đặt SAU modal HTML)
+    document.getElementById('forgotPasswordForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        
+        const email = document.getElementById('forgotEmail').value;
+        const btn = document.getElementById('btnSubmitForgot');
+        const spinner = document.getElementById('spinnerForgot');
+        const msgBox = document.getElementById('forgotMsg');
+        
+        btn.disabled = true;
+        spinner.classList.remove('d-none');
+        msgBox.className = 'd-none alert mt-3 mb-0';
+        msgBox.innerHTML = '';
+
+        fetch('<?= url('auth/forgot-password-request') ?>', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: new URLSearchParams({
+                '<?= CSRF_TOKEN_NAME ?>': '<?= $csrf_token ?>',
+                'email': email
+            })
+        })
+        .then(async response => {
+            const data = await response.json().catch(() => null);
+            if (!data) {
+                return { success: false, message: 'Máy chủ phản hồi không đúng định dạng JSON.' };
+            }
+            return data;
+        })
+        .then(data => {
+            msgBox.classList.remove('d-none');
+            if (data.success) {
+                msgBox.classList.add('alert-success');
+                msgBox.innerHTML = '<i class="fas fa-check-circle me-1"></i> ' + data.message;
+                document.getElementById('forgotEmail').value = '';
+            } else {
+                msgBox.classList.add('alert-danger');
+                msgBox.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i> ' + (data.message || 'Có lỗi xảy ra.');
+            }
+        })
+        .catch(err => {
+            msgBox.classList.remove('d-none');
+            msgBox.classList.add('alert-danger');
+            msgBox.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i> Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại đường truyền mạng.';
+        })
+        .finally(() => {
+            btn.disabled = false;
+            spinner.classList.add('d-none');
+        });
+    });
 </script>

@@ -2,6 +2,13 @@
 <div class="container-fluid p-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0">Quản lý yêu cầu hỗ trợ</h4>
+        <div class="d-flex align-items-center gap-2">
+            <label for="sortSelect" class="form-label fw-medium mb-0 text-secondary small">Sắp xếp:</label>
+            <select id="sortSelect" class="form-select form-select-sm" style="width: auto;" onchange="window.location.href='?sort=' + this.value">
+                <option value="desc" <?= ($sort ?? 'desc') === 'desc' ? 'selected' : '' ?>>Mới nhất</option>
+                <option value="asc"  <?= ($sort ?? 'desc') === 'asc'  ? 'selected' : '' ?>>Cũ nhất</option>
+            </select>
+        </div>
     </div>
 
     <div class="card border-0 shadow-sm rounded-4">

@@ -1359,7 +1359,14 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </div>
             </div>
 
-
+            <a href="<?= url('admin/enrollments') ?>" class="sidebar-nav-link <?= activeGroup('admin/enrollment') ? 'active' : '' ?>" data-label="Quản lý Đăng ký">
+                <span class="material-symbols-outlined">how_to_reg</span>
+                <span class="nav-label">Quản lý Đăng ký</span>
+            </a>
+            <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Thông báo">
+                <span class="material-symbols-outlined">notifications</span>
+                <span class="nav-label">Thông báo</span>
+            </a>
             <a href="<?= url('admin/support') ?>" class="sidebar-nav-link <?= activeGroup('admin/support') ? 'active' : '' ?>" data-label="Hỗ trợ">
                 <span class="material-symbols-outlined">support_agent</span>
                 <span class="nav-label">Hỗ trợ</span>
