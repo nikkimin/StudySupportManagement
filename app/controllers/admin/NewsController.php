@@ -93,6 +93,7 @@ class NewsController extends Controller
             'thumbnail' => $data['thumbnail'],
             'category'  => $data['category'],
             'status'    => $data['status'],
+            'posted_by' => $data['posted_by'],
             'created_at' => date('Y-m-d H:i:s'),
         ]);
 
@@ -158,6 +159,7 @@ class NewsController extends Controller
             'content'    => $data['content'],
             'category'   => $data['category'],
             'status'     => $data['status'],
+            'posted_by'  => $data['posted_by'],
             'updated_at' => date('Y-m-d H:i:s'),
         ];
 
@@ -300,6 +302,7 @@ class NewsController extends Controller
             'thumbnail' => trim($this->input('thumbnail', '')),
             'category'  => $this->input('category', 'Tin tức'),
             'status'    => $this->input('status', 'draft'),
+            'posted_by' => $this->input('posted_by', 'Hệ thống'),
         ];
     }
 
@@ -355,6 +358,10 @@ class NewsController extends Controller
 
         if (!in_array($data['status'], ['draft', 'published'])) {
             $errors['status'] = 'Trạng thái không hợp lệ.';
+        }
+
+        if (!in_array($data['posted_by'], ['Admin', 'Hệ thống'])) {
+            $errors['posted_by'] = 'Người đăng không hợp lệ.';
         }
 
         return $errors;
