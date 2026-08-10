@@ -600,8 +600,6 @@ CREATE TABLE `users` (
   `last_login_at` datetime DEFAULT NULL COMMENT 'Thời gian đăng nhập cuối cùng',
   `remember_token` varchar(255) DEFAULT NULL COMMENT 'Token cho chức năng "Remember Me"',
   `remember_expires` datetime DEFAULT NULL COMMENT 'Thời gian hết hạn của remember token',
-  `password_reset_token` varchar(255) DEFAULT NULL COMMENT 'Token để đặt lại mật khẩu',
-  `password_reset_expires` datetime DEFAULT NULL COMMENT 'Thời gian hết hạn của password reset token',
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -1119,13 +1117,6 @@ ALTER TABLE `support_requests`
 ALTER TABLE `writing_submissions`
   ADD CONSTRAINT `writing_submissions_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `writing_submissions_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`id`) ON DELETE CASCADE;
-
---
--- Migration: Add password reset columns to users table
---
-ALTER TABLE `users`
-  ADD COLUMN `password_reset_token` varchar(255) DEFAULT NULL COMMENT 'Token để đặt lại mật khẩu' AFTER `remember_expires`,
-  ADD COLUMN `password_reset_expires` datetime DEFAULT NULL COMMENT 'Thời gian hết hạn của password reset token' AFTER `password_reset_token`;
 
 COMMIT;
 
