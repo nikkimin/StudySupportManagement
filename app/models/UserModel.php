@@ -202,39 +202,7 @@ class UserModel extends Model
         ]);
     }
 
-    // ── Hỗ trợ quên mật khẩu (Reset Password) ───────────────────────
 
-    public function saveResetToken(int $id, string $tokenHash, int $expiryTs): void
-    {
-        $this->db->execute(
-            "UPDATE `users`
-             SET `password_reset_token` = ?, `password_reset_expires` = ?
-             WHERE `id` = ?",
-            [$tokenHash, date('Y-m-d H:i:s', $expiryTs), $id]
-        );
-    }
-
-    public function findByResetToken(string $tokenHash): array|false
-    {
-        return $this->db->queryOne(
-            "SELECT * FROM `users`
-             WHERE `password_reset_token` = ?
-               AND `password_reset_expires` > NOW()
-               AND `status` = 'active'
-             LIMIT 1",
-            [$tokenHash]
-        );
-    }
-
-    public function clearResetToken(int $id): void
-    {
-        $this->db->execute(
-            "UPDATE `users`
-             SET `password_reset_token` = NULL, `password_reset_expires` = NULL
-             WHERE `id` = ?",
-            [$id]
-        );
-    }
 
 
 }
