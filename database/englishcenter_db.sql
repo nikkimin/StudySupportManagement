@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 07, 2026 at 05:19 PM
+-- Generation Time: Aug 10, 2026 at 03:46 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -20,8 +20,7 @@ SET time_zone = "+00:00";
 --
 -- Database: `englishcenter_db`
 --
-CREATE DATABASE IF NOT EXISTS englishcenter_db CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE englishcenter_db;
+
 -- --------------------------------------------------------
 
 --
@@ -1117,7 +1116,6 @@ ALTER TABLE `support_requests`
 ALTER TABLE `writing_submissions`
   ADD CONSTRAINT `writing_submissions_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `writing_submissions_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`id`) ON DELETE CASCADE;
-
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
