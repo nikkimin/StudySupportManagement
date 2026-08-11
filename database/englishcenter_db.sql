@@ -597,8 +597,6 @@ CREATE TABLE `users` (
   `role` enum('admin','teacher','student') NOT NULL DEFAULT 'student',
   `status` enum('active','inactive') NOT NULL DEFAULT 'active',
   `last_login_at` datetime DEFAULT NULL COMMENT 'Thời gian đăng nhập cuối cùng',
-  `remember_token` varchar(255) DEFAULT NULL COMMENT 'Token cho chức năng "Remember Me"',
-  `remember_expires` datetime DEFAULT NULL COMMENT 'Thời gian hết hạn của remember token',
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -607,12 +605,12 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`, `gender`, `birth_date`, `social_link`, `avatar`, `role`, `status`, `last_login_at`, `remember_token`, `remember_expires`, `created_at`, `updated_at`) VALUES
-(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', NULL, NULL, NULL, NULL, NULL, 'admin', 'active', '2026-08-07 22:18:35', NULL, NULL, '2026-05-14 21:00:00', '2026-08-07 22:18:35'),
-(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', NULL, NULL, NULL, NULL, NULL, 'teacher', 'active', '2026-08-07 22:10:16', NULL, NULL, '2026-05-14 21:00:00', '2026-08-07 22:10:16'),
-(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-08-07 22:06:30', NULL, NULL, '2026-05-14 21:00:00', '2026-08-07 22:06:30'),
-(4, 'Student1', 'student1@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000004', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-07-15 10:00:00', NULL, NULL, '2026-05-14 21:00:00', '2026-07-15 10:00:00'),
-(5, 'Student2', 'student2@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-07-15 10:00:00', NULL, NULL, '2026-05-14 21:00:00', '2026-07-15 10:00:00');
+INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`, `gender`, `birth_date`, `social_link`, `avatar`, `role`, `status`, `last_login_at`, `created_at`, `updated_at`) VALUES
+(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', NULL, NULL, NULL, NULL, NULL, 'admin', 'active', '2026-08-07 22:18:35', '2026-05-14 21:00:00', '2026-08-07 22:18:35'),
+(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', NULL, NULL, NULL, NULL, NULL, 'teacher', 'active', '2026-08-07 22:10:16', '2026-05-14 21:00:00', '2026-08-07 22:10:16'),
+(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-08-07 22:06:30', '2026-05-14 21:00:00', '2026-08-07 22:06:30'),
+(4, 'Student1', 'student1@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000004', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-07-15 10:00:00', '2026-05-14 21:00:00', '2026-07-15 10:00:00'),
+(5, 'Student2', 'student2@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-07-15 10:00:00', '2026-05-14 21:00:00', '2026-07-15 10:00:00');
 
 -- --------------------------------------------------------
 
