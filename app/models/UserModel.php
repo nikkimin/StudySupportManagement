@@ -19,48 +19,6 @@ class UserModel extends Model
         );
     }
 
-    public function saveRememberToken(int $id, string $tokenHash, int $expiryTs): void
-    {
-        $this->db->execute(
-            "UPDATE `users`
-             SET `remember_token` = ?, `remember_expires` = ?
-             WHERE `id` = ?",
-            [$tokenHash, date('Y-m-d H:i:s', $expiryTs), $id]
-        );
-    }
-
-    public function findByRememberToken(string $tokenHash): array|false
-    {
-        return $this->db->queryOne(
-            "SELECT * FROM `users`
-             WHERE `remember_token` = ?
-               AND `remember_expires` > NOW()
-               AND `status` = 'active'
-             LIMIT 1",
-            [$tokenHash]
-        );
-    }
-
-    public function clearRememberToken(int $id): void
-    {
-        $this->db->execute(
-            "UPDATE `users`
-             SET `remember_token` = NULL, `remember_expires` = NULL
-             WHERE `id` = ?",
-            [$id]
-        );
-    }
-
-    /** Xóa token ghi nhớ hết hạn >30 ngày — chống phình dữ liệu (Data Bloating) */
-    public function deleteExpiredRememberTokens(): void
-    {
-        $this->db->execute(
-            "UPDATE `users`
-             SET `remember_token` = NULL, `remember_expires` = NULL
-             WHERE `remember_expires` IS NOT NULL
-               AND `remember_expires` < NOW() - INTERVAL 30 DAY"
-        );
-    }
 
     public function getFilteredUsers(
         string $keyword = '',
