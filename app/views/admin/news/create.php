@@ -100,13 +100,6 @@ $oldStatus = $old['status'] ?? 'draft';
                     </select>
                 </div>
 
-                <div class="mb-4">
-                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Người đăng</label>
-                    <select class="form-select form-control-custom shadow-sm" name="posted_by">
-                        <option value="Admin" <?= ($old['posted_by'] ?? 'Admin') === 'Admin' ? 'selected' : '' ?>>Admin</option>
-                        <option value="Hệ thống" <?= ($old['posted_by'] ?? 'Admin') === 'Hệ thống' ? 'selected' : '' ?>>Hệ thống</option>
-                    </select>
-                </div>
 
                 <div class="mb-4">
                     <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Trạng thái</label>

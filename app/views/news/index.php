@@ -200,7 +200,6 @@
                 <h5 class="card-title fw-bold mb-2"><?= htmlspecialchars($news['title']) ?></h5>
                 <p class="text-muted small mb-3">
                     <i class="far fa-clock me-1"></i><?= date('d/m/Y', strtotime($news['created_at'])) ?>
-                    <span class="ms-2"><i class="far fa-user me-1"></i><?= htmlspecialchars($news['posted_by'] ?? 'Hệ thống') ?></span>
                 </p>
                 <p class="card-text small flex-grow-1">
                     <?= htmlspecialchars($news['summary']) ?>
