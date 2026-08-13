@@ -20,7 +20,7 @@ class DocumentController extends Controller
         $page     = max(1, (int) ($_GET['page'] ?? 1));
 
         $currentUser = $this->session->currentUser();
-        $documents = $this->documentModel->getFilteredDocumentsForManagement($keyword, $status, $category, $date);
+        $documents = $this->documentModel->getFilteredDocumentsForManagement($keyword, $status, $category, $date, null, '', $currentUser['id']);
         $total = count($documents);
 
         $perPage = self::PER_PAGE;
@@ -97,8 +97,9 @@ class DocumentController extends Controller
 
     public function edit(string $id): void
     {
+        $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
-        if (!$document) {
+        if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {
             $this->session->flash('error', 'Không tìm thấy tài liệu.');
             $this->redirect('teacher/documents');
         return;
@@ -116,8 +117,9 @@ class DocumentController extends Controller
 
     public function update(string $id): void
     {
+        $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
-        if (!$document) {
+        if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {
             $this->session->flash('error', 'Không tìm thấy tài liệu.');
             $this->redirect('teacher/documents');
             return;
@@ -165,8 +167,9 @@ class DocumentController extends Controller
 
     public function destroy(string $id): void
     {
+        $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
-        if (!$document) {
+        if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {
             if ($this->isAjaxRequest()) {
                 header('Content-Type: application/json');
                 http_response_code(404);

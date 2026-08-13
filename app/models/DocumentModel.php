@@ -38,10 +38,16 @@ class DocumentModel extends Model
         array|string $category = '', 
         string $date = '', 
         ?int $createdBy = null,
-        string $creatorName = ''
+        string $creatorName = '',
+        ?int $currentUserId = null
     ): array {
         $sql = "SELECT d.*, u.full_name as created_by_name FROM `{$this->table}` d LEFT JOIN `users` u ON d.created_by = u.id WHERE 1=1";
         $params = [];
+
+        if ($currentUserId !== null) {
+            $sql .= " AND (d.`status` != 'draft' OR d.`created_by` = ?)";
+            $params[] = $currentUserId;
+        }
 
         if ($keyword !== '') {
             $sql .= " AND (d.`title` LIKE ? OR d.`summary` LIKE ?)";
