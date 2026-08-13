@@ -64,6 +64,10 @@
                                             <button class="btn btn-sm btn-success btn-icon ms-1" title="Đánh dấu hoàn thành" onclick="markCompleted(<?= $req['id'] ?>)">
                                                 <span class="material-symbols-outlined fs-6">check_circle</span>
                                             </button>
+                                        <?php else: ?>
+                                            <button class="btn btn-sm btn-danger btn-icon ms-1" title="Xóa yêu cầu" onclick="deleteRequest(<?= $req['id'] ?>)">
+                                                <span class="material-symbols-outlined fs-6">delete</span>
+                                            </button>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
@@ -113,6 +117,24 @@ function markCompleted(id) {
     if (!confirm('Bạn có chắc chắn muốn đánh dấu yêu cầu này là Đã hoàn thành?')) return;
     
     fetch('<?= url('admin/support/complete') ?>', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: 'id=' + id
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            window.location.reload();
+        } else {
+            alert(data.message || 'Lỗi xử lý');
+        }
+    });
+}
+
+function deleteRequest(id) {
+    if (!confirm('Bạn có chắc chắn muốn xóa yêu cầu hỗ trợ này? Hành động này không thể hoàn tác.')) return;
+    
+    fetch('<?= url('admin/support/delete') ?>', {
         method: 'POST',
         headers: {'Content-Type': 'application/x-www-form-urlencoded'},
         body: 'id=' + id

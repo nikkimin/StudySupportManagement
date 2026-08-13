@@ -315,85 +315,30 @@ $myClasses ??= [];
     }
 </style>
 
-<!-- ===== Banner Header ===== -->
-<div class="lesson-banner">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative" style="z-index:2;">
-        <div>
-            <h2 class="mb-1">
-                <span class="material-symbols-outlined align-middle me-2" style="font-size:1.6rem;">menu_book</span>
-                Bài học
-                <?php if (!empty($currentClass)): ?>
-                <span style="font-size:1rem;font-weight:500;opacity:0.8;">
-                    — <?= e($currentClass['name']) ?>
-                </span>
-                <?php endif; ?>
-            </h2>
-            <p class="mb-0">Quản lý nội dung giảng dạy theo từng buổi học</p>
-        </div>
-        <a href="<?= url('teacher/lessons/create' . ($classId ? '?class_id='.$classId : '')) ?>" class="btn-create d-inline-flex align-items-center gap-2">
-            <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài học mới
-        </a>
-    </div>
-</div>
-
-<!-- ===== Stats Bar ===== -->
 <?php
     $totalLessons  = count($lessons);
     $upcomingCount = count(array_filter($lessons, fn($l) => ($l['status'] ?? '') === 'upcoming'));
     $taughtCount   = count(array_filter($lessons, fn($l) => ($l['status'] ?? '') === 'taught'));
     $cancelledCount = count(array_filter($lessons, fn($l) => ($l['status'] ?? '') === 'cancelled'));
 ?>
-<div class="stats-bar">
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(26,52,100,0.1);">
-            <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.3rem;">library_books</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $totalLessons ?></div>
-            <div class="stat-label">Tổng bài học</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(21,101,192,0.1);">
-            <span class="material-symbols-outlined" style="color:#1565C0;font-size:1.3rem;">schedule</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $upcomingCount ?></div>
-            <div class="stat-label">Sắp dạy</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(46,125,50,0.1);">
-            <span class="material-symbols-outlined" style="color:#2E7D32;font-size:1.3rem;">check_circle</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $taughtCount ?></div>
-            <div class="stat-label">Đã dạy</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(198,40,40,0.1);">
-            <span class="material-symbols-outlined" style="color:#C62828;font-size:1.3rem;">cancel</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $cancelledCount ?></div>
-            <div class="stat-label">Đã hủy</div>
-        </div>
-    </div>
-</div>
 
-<!-- ===== Filter Pills ===== -->
+<!-- ===== Filter Pills & Actions ===== -->
  <!-- Hiển thị các filter pills để lọc bài học theo lớp, có pill "Tất cả lớp" để hiển thị tất cả bài học mà không lọc theo lớp nào -->
-<div class="filter-pills">
-    <a href="<?= url('teacher/lessons') ?>" class="filter-pill <?= !$classId ? 'active' : '' ?>">
-        <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">apps</span>Tất cả lớp
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div class="filter-pills mb-0">
+        <a href="<?= url('teacher/lessons') ?>" class="filter-pill <?= !$classId ? 'active' : '' ?>">
+            <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">apps</span>Tất cả lớp
+        </a>
+        <?php foreach ($myClasses as $cls): ?>
+        <a href="<?= url('teacher/lessons?class_id=' . $cls['id']) ?>"
+           class="filter-pill <?= $classId == $cls['id'] ? 'active' : '' ?>">
+            <?= e($cls['name']) ?>
+        </a>
+        <?php endforeach; ?>
+    </div>
+    <a href="<?= url('teacher/lessons/create' . ($classId ? '?class_id='.$classId : '')) ?>" class="btn rounded-pill text-white d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background:var(--primary);border:none;box-shadow:0 4px 12px rgba(26,52,100,0.15);font-size:0.9rem;">
+        <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài học mới
     </a>
-    <?php foreach ($myClasses as $cls): ?>
-    <a href="<?= url('teacher/lessons?class_id=' . $cls['id']) ?>"
-       class="filter-pill <?= $classId == $cls['id'] ? 'active' : '' ?>">
-        <?= e($cls['name']) ?>
-    </a>
-    <?php endforeach; ?>
 </div>
 
 <?php if (!empty($lessons)): ?>

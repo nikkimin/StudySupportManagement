@@ -21,14 +21,7 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
-    <div>
-        <p class="text-primary-custom text-uppercase fw-bold mb-1" style="font-size:.75rem;letter-spacing:.08em;">Phân tích chuyên sâu</p>
-        <h1 class="fw-bolder mb-1" style="font-size:2rem;letter-spacing:-.04em;">Báo cáo & chỉ số</h1>
-        <p class="text-outline mb-0">Theo dõi xu hướng tuyển sinh, chất lượng học tập và vận hành trung tâm.</p>
-    </div>
-    <a href="<?= url('admin/dashboard') ?>" class="btn btn-outline-secondary rounded-pill px-4 fw-bold">Về tổng quan</a>
-</div>
+
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3"><div class="card-custom h-100 p-3"><p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Học viên</p><p class="fs-3 fw-bolder mb-0"><?= number_format((int)($overview['total_students'] ?? 0)) ?></p></div></div>

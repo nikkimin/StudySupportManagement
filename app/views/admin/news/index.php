@@ -1,8 +1,4 @@
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Quản lý Tin tức</h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;">Quản lý và xuất bản các bài viết, sự kiện của trung tâm.</p>
-    </div>
+<div class="d-flex justify-content-end mb-5">
     <div class="d-flex gap-2">
         <a href="<?= url('tin-tuc') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-on-surface-variant d-inline-flex align-items-center gap-2" style="background-color: var(--surface-container-high); border: 1px solid var(--outline-variant);">
             <span class="material-symbols-outlined fs-5">visibility</span> Xem trang Tin tức
@@ -157,7 +153,6 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Tiêu Đề</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Danh Mục</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Người Đăng</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Trạng Thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Thao tác</th>
@@ -175,9 +170,6 @@
                         </td>
                         <td class="px-4 py-3 fw-medium text-outline" style="font-size:0.9rem;">
                             <?= e($article['category'] ?? 'Không xác định') ?>
-                        </td>
-                        <td class="px-4 py-3 fw-medium text-outline" style="font-size:0.9rem;">
-                            <?= e($article['posted_by'] ?? 'Hệ thống') ?>
                         </td>
                         <td class="px-4 py-3">
                             <?php if ($article['status'] === 'published'): ?>

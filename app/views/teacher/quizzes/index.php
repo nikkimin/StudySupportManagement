@@ -392,86 +392,40 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
     }
 </style>
 
-<!-- ===== Banner Header ===== -->
-<div class="quiz-banner">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative" style="z-index:2;">
-        <div>
-            <h2 class="mb-1">
-                <span class="material-symbols-outlined align-middle me-2" style="font-size:1.6rem;">quiz</span>
-                Bài kiểm tra
-            </h2>
-            <p class="mb-0">Tạo và quản lý bài kiểm tra cho các lớp của bạn</p>
-        </div>
-        <div class="d-flex gap-2 flex-wrap">
-            <a href="<?= url('teacher/quizzes/pending-writing') ?>" class="btn-writing d-inline-flex align-items-center gap-2">
-                <span class="material-symbols-outlined" style="font-size:1.1rem;">rate_review</span> Chấm bài viết
-            </a>
-            <a href="<?= url('teacher/quizzes/create') ?>" class="btn-create d-inline-flex align-items-center gap-2">
-                <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài kiểm tra
-            </a>
-        </div>
-    </div>
-</div>
 
-<!-- ===== Stats Bar ===== -->
-<div class="stats-bar">
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(26,35,126,0.1);">
-            <span class="material-symbols-outlined" style="color:#1a237e;font-size:1.3rem;">quiz</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $totalQuizzes ?></div>
-            <div class="stat-label">Tổng bài kiểm tra</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(46,125,50,0.1);">
-            <span class="material-symbols-outlined" style="color:#2E7D32;font-size:1.3rem;">check_circle</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $activeCount ?></div>
-            <div class="stat-label">Đang mở</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(198,40,40,0.1);">
-            <span class="material-symbols-outlined" style="color:#C62828;font-size:1.3rem;">visibility_off</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $hiddenCount ?></div>
-            <div class="stat-label">Tạm ẩn</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(230,81,0,0.1);">
-            <span class="material-symbols-outlined" style="color:#E65100;font-size:1.3rem;">help_outline</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $totalQuestions ?></div>
-            <div class="stat-label">Tổng câu hỏi</div>
-        </div>
-    </div>
-</div>
 
 <?php if (!empty($quizzes)): ?>
 
-<!-- ===== Filter Pills ===== -->
-<?php if (count($classMap) > 1): ?>
-<div class="filter-pills">
-    <button onclick="filterClass('all')" id="tab_all" class="filter-pill active">
-        <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">apps</span>Tất cả lớp
-        <span class="pill-count"><?= count($quizzes) ?></span>
-    </button>
-    <?php foreach ($classMap as $cid => $cname):
-        $cnt = count(array_filter($quizzes, fn($q) => (int)$q['class_id'] === $cid));
-    ?>
-    <button onclick="filterClass(<?= $cid ?>)" id="tab_<?= $cid ?>" class="filter-pill">
-        <?= e($cname) ?>
-        <span class="pill-count"><?= $cnt ?></span>
-    </button>
-    <?php endforeach; ?>
+<!-- ===== Filter Pills & Actions ===== -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <?php if (count($classMap) > 1): ?>
+    <div class="filter-pills mb-0">
+        <button onclick="filterClass('all')" id="tab_all" class="filter-pill active">
+            <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">apps</span>Tất cả lớp
+            <span class="pill-count"><?= count($quizzes) ?></span>
+        </button>
+        <?php foreach ($classMap as $cid => $cname):
+            $cnt = count(array_filter($quizzes, fn($q) => (int)$q['class_id'] === $cid));
+        ?>
+        <button onclick="filterClass(<?= $cid ?>)" id="tab_<?= $cid ?>" class="filter-pill">
+            <?= e($cname) ?>
+            <span class="pill-count"><?= $cnt ?></span>
+        </button>
+        <?php endforeach; ?>
+    </div>
+    <?php else: ?>
+    <div></div>
+    <?php endif; ?>
+
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="<?= url('teacher/quizzes/pending-writing') ?>" class="btn rounded-pill d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background:rgba(255,82,82,0.1);color:#d32f2f;border:1px solid rgba(255,82,82,0.3);font-size:0.9rem;text-decoration:none;">
+            <span class="material-symbols-outlined" style="font-size:1.1rem;">rate_review</span> Chấm bài viết
+        </a>
+        <a href="<?= url('teacher/quizzes/create') ?>" class="btn rounded-pill text-white d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background:var(--primary);border:none;box-shadow:0 4px 12px rgba(26,52,100,0.15);font-size:0.9rem;text-decoration:none;">
+            <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài kiểm tra
+        </a>
+    </div>
 </div>
-<?php endif; ?>
 
 <!-- Bộ đếm kết quả -->
 <p class="text-outline fw-medium mb-3" style="font-size:.82rem;" id="resultCount">

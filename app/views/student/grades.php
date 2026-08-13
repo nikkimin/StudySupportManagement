@@ -58,34 +58,7 @@ $offset        = $circumference - ($avgScore / 10) * $circumference;
 .att-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
 </style>
 
-<!-- Header -->
-<div class="row align-items-center mb-5 g-4">
-    <div class="col-12 col-lg-8">
-        <h2 class="fw-bolder mb-2" style="font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-1.5px;color:var(--primary);">
-            Kết quả học tập
-        </h2>
-        <p class="fw-medium mb-0" style="color:var(--on-surface-variant);max-width:540px;">
-            Theo dõi điểm bài tập, lịch sử điểm danh và tiến độ học tập của bạn.
-        </p>
-    </div>
-    <div class="col-12 col-lg-4 d-flex justify-content-lg-end">
-        <!-- SVG Ring -->
-        <div class="position-relative" style="width:120px;height:120px;flex-shrink:0;">
-            <svg viewBox="0 0 100 100" style="width:100%;height:100%;transform:rotate(-90deg);">
-                <circle cx="50" cy="50" r="40" fill="transparent" stroke="var(--surface-container-high)" stroke-width="8"/>
-                <circle cx="50" cy="50" r="40" fill="transparent" stroke="var(--primary)" stroke-width="8"
-                        stroke-linecap="round"
-                        stroke-dasharray="<?= round($circumference, 2) ?>"
-                        stroke-dashoffset="<?= round($offset, 2) ?>"
-                        style="transition:stroke-dashoffset 1s ease;"/>
-            </svg>
-            <div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center">
-                <span class="fw-bolder" style="font-size:1.6rem;color:var(--primary);line-height:1;"><?= $avgScore ?></span>
-                <span class="fw-medium" style="font-size:.75rem;color:var(--outline);">/10 TB</span>
-            </div>
-        </div>
-    </div>
-</div>
+
 
 <!-- Tabs -->
 <div class="d-flex gap-1 mb-4 p-1 rounded-pill d-inline-flex" style="background:var(--surface-container-low);">
@@ -311,36 +284,7 @@ $offset        = $circumference - ($avgScore / 10) * $circumference;
             </div>
         </div>
 
-        <!-- Nhận xét thông minh -->
-        <?php
-        $gradedList = array_filter($grades, fn($g) => $g['score'] !== null && $g['status'] !== 'pending');
-        $worstGrade = !empty($gradedList)
-            ? array_reduce(array_values($gradedList), fn($c, $g) => (!$c || $g['score'] < $c['score']) ? $g : $c)
-            : null;
-        ?>
-        <?php if ($worstGrade): ?>
-        <div class="rounded-4 p-4" style="background:var(--surface-container-low);">
-            <div class="d-flex align-items-center gap-3 mb-3">
-                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                     style="width:40px;height:40px;background:rgba(155,211,44,.2);">
-                    <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.2rem;">auto_awesome</span>
-                </div>
-                <h5 class="fw-bolder mb-0" style="font-size:.95rem;">Nhận xét</h5>
-            </div>
-            <?php if ($worstGrade['score'] < 5): ?>
-            <p class="mb-0 fw-medium" style="font-size:.85rem;color:var(--on-surface-variant);line-height:1.6;">
-                Bài <strong style="color:var(--primary);"><?= e($worstGrade['title']) ?></strong>
-                đạt <?= number_format((float)$worstGrade['score'], 1) ?>/10.
-                Nên ôn lại và thử làm lại để cải thiện điểm số.
-            </p>
-            <?php else: ?>
-            <p class="mb-0 fw-medium" style="font-size:.85rem;color:var(--on-surface-variant);line-height:1.6;">
-                Điểm trung bình <strong style="color:var(--primary);"><?= $avgScore ?>/10</strong>.
-                Tiếp tục phát huy để đạt kết quả tốt hơn!
-            </p>
-            <?php endif; ?>
-        </div>
-        <?php endif; ?>
+
 
     </div>
 </div>

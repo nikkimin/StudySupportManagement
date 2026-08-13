@@ -41,4 +41,12 @@ class SupportRequestModel extends Model
             [$id]
         );
     }
+
+    public function deleteRequest(int $id): bool
+    {
+        return (bool) $this->db->execute(
+            "DELETE FROM support_requests WHERE id = ?",
+            [$id]
+        );
+    }
 }

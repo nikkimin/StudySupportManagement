@@ -166,7 +166,6 @@
             <div class="news-detail-meta">
                 <span><i class="far fa-calendar me-1"></i><?php echo date('d/m/Y', strtotime($article['created_at'])); ?></span>
                 <span class="ms-3"><i class="far fa-folder me-1"></i><?php echo htmlspecialchars($article['category'] ?? 'Không xác định'); ?></span>
-                <span class="ms-3"><i class="far fa-user me-1"></i>Đăng bởi: <?php echo htmlspecialchars($article['posted_by'] ?? 'Hệ thống'); ?></span>
                 <span class="badge ms-3" style="background-color: #1A3464; color: #ffffff; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem;">
                     <?php echo $article['status'] === 'published' ? 'Chính thức' : 'Nháp'; ?>
                 </span>
