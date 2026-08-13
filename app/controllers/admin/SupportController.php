@@ -43,4 +43,25 @@ class SupportController extends Controller
             'message' => 'Đã đánh dấu hoàn thành'
         ]);
     }
+
+    public function delete(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->json(['success' => false, 'message' => 'Invalid method'], 405);
+            return;
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) {
+            $this->json(['success' => false, 'message' => 'ID không hợp lệ']);
+            return;
+        }
+
+        $this->supportModel->deleteRequest($id);
+        
+        $this->json([
+            'success' => true,
+            'message' => 'Đã xóa yêu cầu hỗ trợ'
+        ]);
+    }
 }

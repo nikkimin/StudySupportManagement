@@ -228,3 +228,4 @@ $router->post('api/support/submit',             'SupportController', 'submit');
 // Admin side
 $router->get('admin/support',                   'Admin\SupportController', 'index');
 $router->post('admin/support/complete',         'Admin\SupportController', 'complete');
+$router->post('admin/support/delete',           'Admin\SupportController', 'delete');
