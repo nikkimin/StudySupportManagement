@@ -14,11 +14,7 @@ $statusColor = [
 ];
 ?>
 
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-1" style="font-size:2.5rem;letter-spacing:-1px;">Chương trình Khóa học</h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:1.1rem;">Quản lý danh mục các chương trình đào tạo của trung tâm.</p>
-    </div>
+<div class="d-flex justify-content-end mb-5">
     <a href="<?= url('admin/courses/create') ?>"
        class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2"
        style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);">

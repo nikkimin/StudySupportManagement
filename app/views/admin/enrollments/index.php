@@ -1,9 +1,4 @@
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Quản lý Đăng ký Học</h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;">Danh sách học viên đăng ký khóa học.</p>
-    </div>
-</div>
+
 
 <?php if (Session::hasFlash('success')): ?>
     <div class="alert alert-success alert-dismissible fade show" role="alert">

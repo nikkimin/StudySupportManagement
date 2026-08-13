@@ -16,17 +16,7 @@ $recentNews = $overview['recent_news'] ?? [];
 $recentDocuments = $overview['recent_documents'] ?? [];
 ?>
 
-<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
-    <div>
-        <p class="text-primary-custom text-uppercase fw-bold mb-1" style="font-size:.75rem;letter-spacing:.08em;">Trung tâm điều hành</p>
-        <h1 class="fw-bolder mb-1" style="font-size:2rem;letter-spacing:-.04em;">Tổng quan hoạt động</h1>
-        <p class="text-outline mb-0">Theo dõi nhanh nhân sự, đào tạo, nội dung và chất lượng học tập.</p>
-    </div>
-    <a href="<?= url('admin/reports') ?>" class="btn rounded-pill px-4 fw-bold" style="background:var(--primary);color:var(--on-primary);">
-        <span class="material-symbols-outlined align-middle me-1" style="font-size:1.1rem;">analytics</span>
-        Xem báo cáo chi tiết
-    </a>
-</div>
+
 
 <div class="row g-3 mb-4">
     <?php foreach ($metrics as $metric): ?>
