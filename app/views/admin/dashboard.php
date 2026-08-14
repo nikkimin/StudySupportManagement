@@ -73,7 +73,7 @@ $recentDocuments = $overview['recent_documents'] ?? [];
             <span class="material-symbols-outlined text-primary-custom mb-3" style="font-size:2rem;">admin_panel_settings</span>
             <h2 class="fs-5 fw-bolder mb-2">Quản trị hệ thống</h2>
             <p class="text-outline mb-3">Có <strong class="text-on-surface"><?= number_format((int)($overview['total_admins'] ?? 0)) ?></strong> quản trị viên và <strong class="text-on-surface"><?= number_format((int)($overview['total_users'] ?? 0)) ?></strong> tài khoản trong hệ thống.</p>
-            <a href="<?= url('admin/users') ?>" class="fw-bold text-decoration-none text-primary-custom">Quản lý người dùng <span class="material-symbols-outlined align-middle" style="font-size:1rem;">arrow_forward</span></a>
+            <a href="<?= url('admin/users/students') ?>" class="fw-bold text-decoration-none text-primary-custom">Quản lý người dùng <span class="material-symbols-outlined align-middle" style="font-size:1rem;">arrow_forward</span></a>
         </div>
     </div>
 </div>

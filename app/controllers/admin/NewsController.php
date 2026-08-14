@@ -18,13 +18,15 @@ class NewsController extends Controller
 
     public function index(): void
     {
-        $keyword  = trim($_GET['search'] ?? '');
-        $category = $_GET['category'] ?? [];
-        $status   = $_GET['status'] ?? [];
-        $date     = $_GET['date'] ?? '';
-        $page     = max(1, (int) ($_GET['page'] ?? 1));
+        $keyword     = trim($_GET['search'] ?? '');
+        $category    = $_GET['category'] ?? [];
+        $status      = $_GET['status'] ?? [];
+        $date        = $_GET['date'] ?? '';
+        $updatedTime = (int)($_GET['updated_time'] ?? 0);
+        $updatedUnit = trim($_GET['updated_unit'] ?? 'DAY');
+        $page        = max(1, (int) ($_GET['page'] ?? 1));
 
-        $news = $this->newsModel->getFilteredNewsForAdmin($keyword, $status, $category, $date);
+        $news = $this->newsModel->getFilteredNewsForAdmin($keyword, $status, $category, $date, $updatedTime, $updatedUnit);
         $total = count($news);
 
         // Simple pagination
@@ -39,6 +41,8 @@ class NewsController extends Controller
             'category'    => $category,
             'status'      => $status,
             'date'        => $date,
+            'updatedTime' => $updatedTime,
+            'updatedUnit' => $updatedUnit,
             'page'        => $page,
             'perPage'     => $perPage,
             'total'       => $total,

@@ -32,7 +32,7 @@
 
                 <!-- Filter Toggle Button -->
                 <?php 
-                    $hasFilters = (!empty($category) || !empty($status) || !empty($date) || !empty($creatorName));
+                    $hasFilters = (!empty($category) || !empty($status) || !empty($date) || !empty($creatorIds) || !empty($creatorRoles) || !empty($updatedTime));
                 ?>
                 <button class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
                         type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>"
@@ -40,7 +40,7 @@
                     <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
                     Lọc
                     <?php 
-                        $filterCount = count((array)($category ?? [])) + count((array)($status ?? [])) + (!empty($date) ? 1 : 0) + (!empty($creatorName) ? 1 : 0);
+                        $filterCount = count((array)($category ?? [])) + count((array)($status ?? [])) + count((array)($creatorIds ?? [])) + count((array)($creatorRoles ?? [])) + (!empty($date) ? 1 : 0) + (!empty($updatedTime) ? 1 : 0);
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
                 </button>
@@ -61,7 +61,7 @@
                                 <span class="text-truncate filter-dropdown-text" data-default="Tất cả danh mục">
                                     <?php 
                                     $selected = (array)($category ?? []);
-                                    $labels = ['tai-lieu' => 'Tài Liệu', 'video' => 'Video', 'game' => 'Game', 'listening-video' => 'Listening video', 'noi-bo' => 'Nội bộ'];
+                                    $labels = ['tai-lieu' => 'Tài Liệu', 'video' => 'Video', 'game' => 'Game', 'listening-video' => 'Listening video', 'noi-bo' => 'Nội bộ', 'empty' => 'Trống (Không có)'];
                                     $selectedNames = [];
                                     foreach ($selected as $s) {
                                         if (isset($labels[$s])) $selectedNames[] = $labels[$s];
@@ -132,15 +132,106 @@
 
                     <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Ngày tạo</h6>
-                        <div>
-                            <input type="date" name="date" class="form-control rounded-3 px-3" value="<?= e($date ?? '') ?>" style="font-size:0.85rem;">
+                        <div class="input-group">
+                            <div class="input-group-text bg-white border-end-0">
+                                <input class="form-check-input mt-0" type="checkbox" <?= !empty($date) ? 'checked' : '' ?> onchange="document.getElementById('date_input').disabled = !this.checked; if(!this.checked) document.getElementById('date_input').value = '';">
+                            </div>
+                            <input type="date" id="date_input" name="date" class="form-control px-3 border-start-0" value="<?= e($date ?? '') ?>" style="font-size:0.85rem;" <?= empty($date) ? 'disabled' : '' ?>>
                         </div>
                     </div>
                     
                     <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Người tạo</h6>
-                        <div>
-                            <input type="text" name="creator_name" class="form-control rounded-3 px-3" value="<?= e($creatorName ?? '') ?>" placeholder="Nhập tên người tạo" style="font-size:0.85rem;">
+                        <div class="dropdown">
+                            <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
+                                    type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                    style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                                <span class="text-truncate filter-dropdown-text" data-default="Tất cả người tạo">
+                                    <?php 
+                                    $selectedCreators = (array)($creatorIds ?? []);
+                                    $selectedCreatorNames = [];
+                                    $creatorMap = [];
+                                    foreach ($creators as $c) {
+                                        $creatorMap[$c['id']] = $c['full_name'];
+                                    }
+                                    $creatorMap['empty'] = 'Trống (Không có)';
+                                    
+                                    foreach ($selectedCreators as $sc) {
+                                        if (isset($creatorMap[$sc])) $selectedCreatorNames[] = $creatorMap[$sc];
+                                    }
+                                    if (empty($selectedCreatorNames)) {
+                                        echo '<span class="text-muted">Tất cả người tạo</span>';
+                                    } elseif (count($selectedCreatorNames) === 1) {
+                                        echo e($selectedCreatorNames[0]);
+                                    } else {
+                                        echo 'Đã chọn (' . count($selectedCreatorNames) . ')';
+                                    }
+                                    ?>
+                                </span>
+                                <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
+                            </button>
+                            <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
+                                <div class="d-flex flex-column gap-2">
+                                    <?php foreach ($creatorMap as $val => $lbl):
+                                        $isChecked = in_array((string)$val, (array)($creatorIds ?? [])); ?>
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="creator_ids[]" value="<?= e($val) ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($lbl) ?></span>
+                                    </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Phân quyền người tạo</h6>
+                        <div class="dropdown">
+                            <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
+                                    type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                    style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                                <span class="text-truncate filter-dropdown-text" data-default="Tất cả quyền">
+                                    <?php 
+                                    $selectedRoles = (array)($creatorRoles ?? []);
+                                    $roleLabels = ['admin' => 'Admin', 'teacher' => 'Giáo viên', 'empty' => 'Trống (Không có)'];
+                                    $selectedRoleNames = [];
+                                    foreach ($selectedRoles as $r) {
+                                        if (isset($roleLabels[$r])) $selectedRoleNames[] = $roleLabels[$r];
+                                    }
+                                    if (empty($selectedRoleNames)) {
+                                        echo '<span class="text-muted">Tất cả quyền</span>';
+                                    } elseif (count($selectedRoleNames) === 1) {
+                                        echo e($selectedRoleNames[0]);
+                                    } else {
+                                        echo 'Đã chọn (' . count($selectedRoleNames) . ')';
+                                    }
+                                    ?>
+                                </span>
+                                <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
+                            </button>
+                            <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
+                                <div class="d-flex flex-column gap-2">
+                                    <?php foreach ($roleLabels as $val => $lbl):
+                                        $isChecked = in_array($val, (array)($creatorRoles ?? [])); ?>
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="creator_roles[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= $lbl ?></span>
+                                    </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Cập nhật gần đây (trong vòng)</h6>
+                        <div class="d-flex gap-2">
+                            <input type="number" name="updated_time" class="form-control rounded-3 px-3" min="1" step="1" value="<?= $updatedTime > 0 ? e($updatedTime) : '' ?>" placeholder="VD: 5" style="font-size:0.85rem; max-width: 100px;">
+                            <select name="updated_unit" class="form-select rounded-3" style="font-size:0.85rem;">
+                                <option value="DAY" <?= ($updatedUnit ?? '') === 'DAY' ? 'selected' : '' ?>>Ngày</option>
+                                <option value="MONTH" <?= ($updatedUnit ?? '') === 'MONTH' ? 'selected' : '' ?>>Tháng</option>
+                                <option value="YEAR" <?= ($updatedUnit ?? '') === 'YEAR' ? 'selected' : '' ?>>Năm</option>
+                            </select>
                         </div>
                     </div>
                 </div>

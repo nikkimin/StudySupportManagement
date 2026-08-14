@@ -20,6 +20,29 @@ class QuizController extends Controller
         $teacherId = (int) $this->session->currentUser()['id'];
         $quizzes   = $this->isAdmin() ? $this->quizModel->getAllWithDetails() : $this->quizModel->getByTeacher($teacherId);
 
+        $classIds = (array)($_GET['class_ids'] ?? []);
+        $status = (array)($_GET['status'] ?? []);
+
+        if (!empty($classIds) || !empty($status)) {
+            $quizzes = array_filter($quizzes, function($q) use ($classIds, $status) {
+                $passClass = true;
+                if (!empty($classIds)) {
+                    $hasEmpty = in_array('empty', $classIds);
+                    $cIds = array_filter($classIds, fn($c) => $c !== 'empty');
+                    $qClass = (string)($q['class_id'] ?? '');
+                    $passClass = in_array($qClass, $cIds) || ($hasEmpty && empty($qClass));
+                }
+                $passStatus = true;
+                if (!empty($status)) {
+                    $hasEmpty = in_array('empty', $status);
+                    $sIds = array_filter($status, fn($s) => $s !== 'empty');
+                    $qStatus = empty($q['is_active']) ? 'inactive' : 'active';
+                    $passStatus = in_array($qStatus, $sIds) || ($hasEmpty && !isset($q['is_active']));
+                }
+                return $passClass && $passStatus;
+            });
+        }
+
         $this->view('teacher/quizzes/index', [
             'title'       => 'Quản lý bài kiểm tra',
             'currentUser' => $this->session->currentUser(),

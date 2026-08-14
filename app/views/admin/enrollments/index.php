@@ -22,13 +22,16 @@
                 </div>
                 
                 <!-- Filter Toggle Button -->
+                <?php 
+                    $hasFilters = (!empty($status) || !empty($course_ids) || !empty($class_ids) || !empty($recentTime));
+                ?>
                 <button class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
-                        type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= (!empty($status) || !empty($course_ids) || !empty($class_ids)) ? 'true' : 'false' ?>"
+                        type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>"
                         style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
                     <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
                     Lọc
                     <?php 
-                        $filterCount = count((array)($status ?? [])) + count((array)($course_ids ?? [])) + count((array)($class_ids ?? []));
+                        $filterCount = count((array)($status ?? [])) + count((array)($course_ids ?? [])) + count((array)($class_ids ?? [])) + (!empty($recentTime) ? 1 : 0);
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
                 </button>
@@ -37,7 +40,7 @@
         </div>
 
         <!-- Filter Collapse Panel -->
-        <div class="collapse <?= (!empty($status) || !empty($course_ids) || !empty($class_ids)) ? 'show' : '' ?> mt-3" id="filterCollapse">
+        <div class="collapse <?= $hasFilters ? 'show' : '' ?> mt-3" id="filterCollapse">
             <div class="card card-body border-0 shadow-sm rounded-4" style="background:var(--surface-container-lowest);">
                 <div class="row g-4">
                     <!-- Dropdown Tickbox: Khóa học -->
@@ -150,7 +153,8 @@
                             </button>
                             <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
                                 <div class="d-flex flex-column gap-2">
-                                    <?php foreach ($labels as $val => $lbl):
+                                    <?php 
+                                    foreach ($labels as $val => $lbl):
                                         $isChecked = in_array($val, (array)($status ?? [])); ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
                                         <input type="checkbox" name="status[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
@@ -161,10 +165,24 @@
                             </div>
                         </div>
                     </div>
+                    </div>
+
+                    <!-- Đăng ký gần đây -->
+                    <div class="col-12 col-md-4">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Đăng ký gần đây</h6>
+                        <div class="d-flex gap-2">
+                            <input type="number" name="recent_time" class="form-control rounded-3 px-3 w-50" min="0" step="1" value="<?= $recentTime > 0 ? e($recentTime) : '' ?>" placeholder="Trong..." style="font-size:0.85rem;">
+                            <select name="recent_unit" class="form-select rounded-3 px-3 w-50" style="font-size:0.85rem;">
+                                <option value="days" <?= ($recentUnit ?? 'days') === 'days' ? 'selected' : '' ?>>Ngày</option>
+                                <option value="months" <?= ($recentUnit ?? 'days') === 'months' ? 'selected' : '' ?>>Tháng</option>
+                                <option value="years" <?= ($recentUnit ?? 'days') === 'years' ? 'selected' : '' ?>>Năm</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
                 
                 <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                    <?php if ($keyword || !empty($status) || !empty($course_ids) || !empty($class_ids)): ?>
+                    <?php if ($hasFilters || $keyword): ?>
                         <a href="<?= url('admin/enrollments') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
                     <?php endif; ?>
                     <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Áp dụng</button>
@@ -463,3 +481,24 @@ function submitEditEnrollment(e) {
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const items = document.querySelectorAll('.filter-checkbox-item');
+    items.forEach(item => {
+        item.addEventListener('change', function() {
+            const textSpan = this.closest('.dropdown').querySelector('.filter-dropdown-text');
+            const checked = this.closest('.dropdown-menu').querySelectorAll('input:checked');
+            
+            if (checked.length === 0) {
+                textSpan.innerHTML = '<span class="text-muted">' + textSpan.dataset.default + '</span>';
+            } else if (checked.length === 1) {
+                let lbl = checked[0].nextElementSibling.textContent.trim();
+                textSpan.textContent = lbl;
+            } else {
+                textSpan.textContent = 'Đã chọn (' + checked.length + ')';
+            }
+        });
+    });
+});
+</script>

@@ -17,27 +17,35 @@ class UserController extends Controller
 
     public function index(): void
     {
+        $this->redirect('admin/users/students');
+    }
+
+    public function students(): void
+    {
         $keyword    = trim($_GET['search'] ?? '');
-        $role       = $_GET['role'] ?? [];
         $status     = $_GET['status'] ?? [];
+        $gender     = $_GET['gender'] ?? [];
+        $address    = trim($_GET['address'] ?? '');
+        $birthDate  = trim($_GET['birth_date'] ?? '');
         $loginTime  = (int)($_GET['login_time'] ?? 0);
         $loginUnit  = trim($_GET['login_unit'] ?? 'DAY');
         $sort       = $_GET['sort'] ?? 'id_desc';
         $page       = max(1, (int) ($_GET['page'] ?? 1));
         
-        $users      = $this->userModel->getFilteredUsers($keyword, $role, $status, $loginTime, $loginUnit, $sort, $page, self::PER_PAGE);
-        $total      = $this->userModel->countFiltered($keyword, $role, $status, $loginTime, $loginUnit);
+        $role       = 'student';
+        
+        $users      = $this->userModel->getFilteredUsers($keyword, $role, $status, $loginTime, $loginUnit, $sort, $page, self::PER_PAGE, $gender, '', $address, $birthDate);
+        $total      = $this->userModel->countFiltered($keyword, $role, $status, $loginTime, $loginUnit, $gender, '', $address, $birthDate);
 
-        $stats      = $this->userModel->getStats();
-
-        $this->view('admin/users/index', [
-            'title'       => 'Quản lý người dùng',
+        $this->view('admin/users/students', [
+            'title'       => 'Danh sách học viên',
             'currentUser' => $this->session->currentUser(),
             'users'       => $users,
-            'stats'       => $stats,
             'search'      => $keyword,
-            'role'        => $role,
             'status'      => $status,
+            'gender'      => $gender,
+            'address'     => $address,
+            'birthDate'   => $birthDate,
             'loginTime'   => $loginTime,
             'loginUnit'   => $loginUnit,
             'sort'        => $sort,
@@ -46,6 +54,149 @@ class UserController extends Controller
             'total'       => $total,
             'totalPages'  => (int) ceil($total / self::PER_PAGE),
         ], 'admin');
+    }
+
+    public function staff(): void
+    {
+        $keyword    = trim($_GET['search'] ?? '');
+        $role       = $_GET['role'] ?? ['admin', 'teacher'];
+        $status     = $_GET['status'] ?? [];
+        $gender     = $_GET['gender'] ?? [];
+        $mxh        = $_GET['mxh'] ?? [];
+        $address    = trim($_GET['address'] ?? '');
+        $loginTime  = (int)($_GET['login_time'] ?? 0);
+        $loginUnit  = trim($_GET['login_unit'] ?? 'DAY');
+        $sort       = $_GET['sort'] ?? 'id_desc';
+        $page       = max(1, (int) ($_GET['page'] ?? 1));
+        
+        // Ensure role is only admin or teacher
+        if (is_array($role)) {
+            $role = array_intersect($role, ['admin', 'teacher']);
+            if (empty($role)) $role = ['admin', 'teacher'];
+        } elseif (!in_array($role, ['admin', 'teacher'])) {
+            $role = ['admin', 'teacher'];
+        }
+
+        $users      = $this->userModel->getFilteredUsers($keyword, $role, $status, $loginTime, $loginUnit, $sort, $page, self::PER_PAGE, $gender, $mxh, $address);
+        $total      = $this->userModel->countFiltered($keyword, $role, $status, $loginTime, $loginUnit, $gender, $mxh, $address);
+
+        $this->view('admin/users/staff', [
+            'title'       => 'Danh sách nhân viên',
+            'currentUser' => $this->session->currentUser(),
+            'users'       => $users,
+            'search'      => $keyword,
+            'role'        => $role,
+            'status'      => $status,
+            'gender'      => $gender,
+            'mxh'         => $mxh,
+            'address'     => $address,
+            'loginTime'   => $loginTime,
+            'loginUnit'   => $loginUnit,
+            'sort'        => $sort,
+            'page'        => $page,
+            'perPage'     => self::PER_PAGE,
+            'total'       => $total,
+            'totalPages'  => (int) ceil($total / self::PER_PAGE),
+        ], 'admin');
+    }
+
+    public function quickAddStudent(): void
+    {
+        $users = $this->rawPost('users');
+        if (!is_array($users) || empty($users)) {
+            $this->session->flash('error', 'Dữ liệu không hợp lệ.');
+            $this->redirect('admin/users/students');
+            return;
+        }
+
+        $successCount = 0;
+        $errorCount = 0;
+
+        foreach ($users as $u) {
+            $name = trim($u['name'] ?? '');
+            $email = trim($u['email'] ?? '');
+            $password = trim($u['password'] ?? '') ?: '123456';
+
+            if (!$name || !$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $errorCount++;
+                continue;
+            }
+
+            if ($this->userModel->findByEmail($email)) {
+                $errorCount++;
+                continue;
+            }
+
+            $this->userModel->create([
+                'full_name'  => $name,
+                'email'      => strtolower($email),
+                'role'       => 'student',
+                'status'     => 'active',
+                'password'   => password_hash($password, PASSWORD_BCRYPT),
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+            $successCount++;
+        }
+
+        if ($successCount > 0) {
+            $msg = "Đã thêm thành công $successCount học viên.";
+            if ($errorCount > 0) $msg .= " (Bỏ qua $errorCount dòng lỗi/trùng email).";
+            $this->session->flash('success', $msg);
+        } else {
+            $this->session->flash('error', 'Không thể thêm học viên nào (lỗi dữ liệu hoặc trùng email).');
+        }
+
+        $this->redirect('admin/users/students');
+    }
+
+    public function quickAddStaff(): void
+    {
+        $users = $this->rawPost('users');
+        if (!is_array($users) || empty($users)) {
+            $this->session->flash('error', 'Dữ liệu không hợp lệ.');
+            $this->redirect('admin/users/staff');
+            return;
+        }
+
+        $successCount = 0;
+        $errorCount = 0;
+
+        foreach ($users as $u) {
+            $name = trim($u['name'] ?? '');
+            $email = trim($u['email'] ?? '');
+            $role = trim($u['role'] ?? 'teacher');
+            $password = trim($u['password'] ?? '') ?: '123456';
+
+            if (!$name || !$email || !filter_var($email, FILTER_VALIDATE_EMAIL) || !in_array($role, ['admin', 'teacher'])) {
+                $errorCount++;
+                continue;
+            }
+
+            if ($this->userModel->findByEmail($email)) {
+                $errorCount++;
+                continue;
+            }
+
+            $this->userModel->create([
+                'full_name'  => $name,
+                'email'      => strtolower($email),
+                'role'       => $role,
+                'status'     => 'active',
+                'password'   => password_hash($password, PASSWORD_BCRYPT),
+                'created_at' => date('Y-m-d H:i:s'),
+            ]);
+            $successCount++;
+        }
+
+        if ($successCount > 0) {
+            $msg = "Đã thêm thành công $successCount nhân viên.";
+            if ($errorCount > 0) $msg .= " (Bỏ qua $errorCount dòng lỗi/trùng email).";
+            $this->session->flash('success', $msg);
+        } else {
+            $this->session->flash('error', 'Không thể thêm nhân viên nào (lỗi dữ liệu hoặc trùng email).');
+        }
+
+        $this->redirect('admin/users/staff');
     }
 
     // ── Tạo mới ──────────────────────────────────────────────────

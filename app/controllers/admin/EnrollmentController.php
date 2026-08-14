@@ -15,9 +15,11 @@ class EnrollmentController extends Controller
         $status    = $_GET['status'] ?? [];
         $courseIds = $_GET['course_ids'] ?? [];
         $classIds  = $_GET['class_ids'] ?? [];
+        $recentTime = (int)($_GET['recent_time'] ?? 0);
+        $recentUnit = $_GET['recent_unit'] ?? 'days';
         $page      = max(1, (int) ($_GET['page'] ?? 1));
 
-        $enrollments = $this->enrollmentModel->getFilteredEnrollments($keyword, $status, $courseIds, $classIds);
+        $enrollments = $this->enrollmentModel->getFilteredEnrollments($keyword, $status, $courseIds, $classIds, $recentTime, $recentUnit);
         $total = count($enrollments);
 
         $perPage = self::PER_PAGE;
@@ -36,6 +38,8 @@ class EnrollmentController extends Controller
             'status'      => $status,
             'course_ids'  => $courseIds,
             'class_ids'   => $classIds,
+            'recentTime'  => $recentTime,
+            'recentUnit'  => $recentUnit,
             'page'        => $page,
             'perPage'     => $perPage,
             'total'       => $total,

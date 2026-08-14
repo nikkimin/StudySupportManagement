@@ -136,7 +136,8 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                             </button>
                             <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
                                 <div class="d-flex flex-column gap-2">
-                                    <?php foreach ($labels as $val => $lbl):
+                                    <?php 
+                                    foreach ($labels as $val => $lbl):
                                         $isChecked = in_array($val, (array)($filterStatus ?? [])); ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
                                         <input type="checkbox" name="status[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
@@ -149,16 +150,66 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     </div>
                     
                     <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Giáo viên</h6>
+                        <div class="dropdown">
+                            <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
+                                    type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                    style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                                <span class="text-truncate filter-dropdown-text" data-default="Tất cả giáo viên">
+                                    <?php 
+                                    $selectedT = (array)($teacherIds ?? []);
+                                    $tNames = [];
+                                    $tDict = [];
+                                    foreach ($teachers as $t) {
+                                        $tDict[$t['id']] = $t['full_name'];
+                                    }
+                                    foreach ($selectedT as $tid) {
+                                        if ($tid === 'empty') $tNames[] = 'Trống (Chưa PC)';
+                                        elseif (isset($tDict[$tid])) $tNames[] = $tDict[$tid];
+                                    }
+                                    if (empty($tNames)) echo '<span class="text-muted">Tất cả giáo viên</span>';
+                                    elseif (count($tNames) === 1) echo e($tNames[0]);
+                                    else echo 'Đã chọn (' . count($tNames) . ')';
+                                    ?>
+                                </span>
+                                <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
+                            </button>
+                            <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
+                                <div class="d-flex flex-column gap-2">
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="teacher_ids[]" value="empty" <?= in_array('empty', $selectedT) ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span class="fw-bold">Trống (Chưa phân công)</span>
+                                    </label>
+                                    <hr class="my-1">
+                                    <?php foreach ($teachers as $t):
+                                        $isChecked = in_array((string)$t['id'], $selectedT); ?>
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="teacher_ids[]" value="<?= $t['id'] ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($t['full_name']) ?></span>
+                                    </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Phòng học</h6>
-                        <div>
-                            <input type="text" name="room" class="form-control rounded-3 px-3" value="<?= e($room ?? '') ?>" placeholder="VD: Phòng 101" style="font-size:0.85rem;">
+                        <div class="input-group">
+                            <div class="input-group-text bg-white border-end-0">
+                                <input class="form-check-input mt-0" type="checkbox" <?= !empty($room) ? 'checked' : '' ?> onchange="document.getElementById('room_input').disabled = !this.checked; if(!this.checked) document.getElementById('room_input').value = '';">
+                            </div>
+                            <input type="text" id="room_input" name="room" class="form-control px-3 border-start-0" value="<?= e($room ?? '') ?>" placeholder="VD: Phòng 101" style="font-size:0.85rem;" <?= empty($room) ? 'disabled' : '' ?>>
                         </div>
                     </div>
 
                     <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Lịch học</h6>
-                        <div>
-                            <input type="text" name="schedule" class="form-control rounded-3 px-3" value="<?= e($schedule ?? '') ?>" placeholder="VD: Thứ 2,4,6" style="font-size:0.85rem;">
+                        <div class="input-group">
+                            <div class="input-group-text bg-white border-end-0">
+                                <input class="form-check-input mt-0" type="checkbox" <?= !empty($schedule) ? 'checked' : '' ?> onchange="document.getElementById('schedule_input').disabled = !this.checked; if(!this.checked) document.getElementById('schedule_input').value = '';">
+                            </div>
+                            <input type="text" id="schedule_input" name="schedule" class="form-control px-3 border-start-0" value="<?= e($schedule ?? '') ?>" placeholder="VD: Thứ 2,4,6" style="font-size:0.85rem;" <?= empty($schedule) ? 'disabled' : '' ?>>
                         </div>
                     </div>
 
@@ -187,9 +238,9 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
         <table class="table mb-0 align-middle" style="border-collapse:collapse;">
             <thead class="bg-surface-container">
                 <tr>
-                    <?php foreach (['ID','Lớp học & Khóa học','Giáo viên','Phòng / Lịch học','Sĩ số','Trạng thái',''] as $i => $th): ?>
-                    <th class="py-4 fw-black text-uppercase <?= $i===5?'text-center':($i===6?'text-end':'') ?>"
-                        style="padding-left:<?= $i===0||$i===6?'1.5rem':'0.875rem' ?>;padding-right:<?= $i===6?'1.5rem':'0.875rem' ?>;
+                    <?php foreach (['ID','Lớp học','Khóa học','Giáo viên','Phòng / Lịch học','Sĩ số','Trạng thái',''] as $i => $th): ?>
+                    <th class="py-4 fw-black text-uppercase <?= $i===6?'text-center':($i===7?'text-end':'') ?>"
+                        style="padding-left:<?= $i===0||$i===7?'1.5rem':'0.875rem' ?>;padding-right:<?= $i===7?'1.5rem':'0.875rem' ?>;
                                font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);
                                border-bottom:1px solid var(--outline-variant);white-space:nowrap;">
                         <?= $th ?>
@@ -233,15 +284,20 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                            onmouseout="this.style.color='var(--on-surface)'">
                             <?= e($c['name']) ?>
                         </a>
-                        <span class="fw-medium" style="font-size:0.78rem;color:var(--on-surface-variant);">
+                    </td>
+
+                    <td class="px-3 py-4">
+                        <span class="fw-medium" style="font-size:0.875rem;color:var(--on-surface-variant);">
                             <?= e($c['course_name'] ?? '—') ?>
-                            <?php if (!empty($c['course_level'])): ?>
-                            <span class="badge rounded-pill ms-1 fw-bold"
+                        </span>
+                        <?php if (!empty($c['course_level'])): ?>
+                        <div class="mt-1">
+                            <span class="badge rounded-pill fw-bold"
                                   style="background:var(--surface-container);color:var(--on-surface-variant);font-size:0.6rem;padding:2px 8px;">
                                 <?= $levelLabel[$c['course_level']] ?? $c['course_level'] ?>
                             </span>
-                            <?php endif; ?>
-                        </span>
+                        </div>
+                        <?php endif; ?>
                     </td>
 
                     <td class="px-3 py-4">
@@ -410,6 +466,25 @@ document.querySelectorAll('.form-del').forEach(f => {
     f.addEventListener('submit', e => {
         e.preventDefault();
         if (confirm('Xóa lớp "' + f.dataset.name + '"?\nHành động này không thể hoàn tác.')) f.submit();
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const items = document.querySelectorAll('.filter-checkbox-item');
+    items.forEach(item => {
+        item.addEventListener('change', function() {
+            const textSpan = this.closest('.dropdown').querySelector('.filter-dropdown-text');
+            const checked = this.closest('.dropdown-menu').querySelectorAll('input:checked');
+            
+            if (checked.length === 0) {
+                textSpan.innerHTML = '<span class="text-muted">' + textSpan.dataset.default + '</span>';
+            } else if (checked.length === 1) {
+                let lbl = checked[0].nextElementSibling.textContent.trim();
+                textSpan.textContent = lbl;
+            } else {
+                textSpan.textContent = 'Đã chọn (' + checked.length + ')';
+            }
+        });
     });
 });
 </script>

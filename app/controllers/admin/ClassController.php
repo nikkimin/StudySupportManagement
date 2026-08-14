@@ -22,13 +22,14 @@ class ClassController extends Controller
     {
         $keyword      = trim($_GET['q'] ?? '');
         $filterStatus = $_GET['status']    ?? [];
+        $teacherIds   = $_GET['teacher_ids'] ?? [];
         $room         = trim($_GET['room'] ?? '');
         $schedule     = trim($_GET['schedule'] ?? '');
         $maxCapacity  = (int)($_GET['capacity'] ?? 0);
         $sort         = $_GET['sort']      ?? 'newest';
         $page         = max(1, (int) ($_GET['page'] ?? 1));
 
-        $allClasses = $this->classModel->getFiltered($keyword, $filterStatus, $room, $schedule, $maxCapacity, $sort);
+        $allClasses = $this->classModel->getFiltered($keyword, $filterStatus, $room, $schedule, $maxCapacity, $sort, (array)$teacherIds);
 
         $stats = ['total' => 0, 'active' => 0, 'inactive' => 0, 'completed' => 0];
         foreach ($this->classModel->countByStatus() as $row) {
@@ -41,6 +42,9 @@ class ClassController extends Controller
         $totalPages = (int) ceil($total / $perPage);
         $classes    = array_slice($allClasses, ($page - 1) * $perPage, $perPage);
 
+        // Fetch teachers list for filter dropdown
+        $teachers = $this->userModel->getTeachers();
+
         $this->view('admin/classes/index', [
             'title'        => 'Quản lý lớp học',
             'currentUser'  => $this->session->currentUser(),
@@ -48,6 +52,7 @@ class ClassController extends Controller
             'stats'        => $stats,
             'keyword'      => $keyword,
             'filterStatus' => $filterStatus,
+            'teacherIds'   => $teacherIds,
             'room'         => $room,
             'schedule'     => $schedule,
             'capacity'     => $maxCapacity,
@@ -56,6 +61,7 @@ class ClassController extends Controller
             'perPage'      => $perPage,
             'total'        => $total,
             'totalPages'   => $totalPages,
+            'teachers'     => $teachers,
         ], 'admin');
     }
 
