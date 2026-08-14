@@ -197,9 +197,9 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Phòng học</h6>
                         <div class="input-group">
                             <div class="input-group-text bg-white border-end-0">
-                                <input class="form-check-input mt-0" type="checkbox" <?= !empty($room) ? 'checked' : '' ?> onchange="document.getElementById('room_input').disabled = !this.checked; if(!this.checked) document.getElementById('room_input').value = '';">
+                                <input class="form-check-input mt-0" type="checkbox" name="room_enabled" <?= isset($_GET['room_enabled']) || !empty($room) ? 'checked' : '' ?> onchange="document.getElementById('room_input').disabled = !this.checked; if(!this.checked) document.getElementById('room_input').value = '';">
                             </div>
-                            <input type="text" id="room_input" name="room" class="form-control px-3 border-start-0" value="<?= e($room ?? '') ?>" placeholder="VD: Phòng 101" style="font-size:0.85rem;" <?= empty($room) ? 'disabled' : '' ?>>
+                            <input type="text" id="room_input" name="room" class="form-control px-3 border-start-0" value="<?= $room === 'empty' ? '' : e($room ?? '') ?>" placeholder="VD: Phòng 101" style="font-size:0.85rem;" <?= !(isset($_GET['room_enabled']) || !empty($room)) ? 'disabled' : '' ?>>
                         </div>
                     </div>
 
@@ -207,9 +207,9 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Lịch học</h6>
                         <div class="input-group">
                             <div class="input-group-text bg-white border-end-0">
-                                <input class="form-check-input mt-0" type="checkbox" <?= !empty($schedule) ? 'checked' : '' ?> onchange="document.getElementById('schedule_input').disabled = !this.checked; if(!this.checked) document.getElementById('schedule_input').value = '';">
+                                <input class="form-check-input mt-0" type="checkbox" name="schedule_enabled" <?= isset($_GET['schedule_enabled']) || !empty($schedule) ? 'checked' : '' ?> onchange="document.getElementById('schedule_input').disabled = !this.checked; if(!this.checked) document.getElementById('schedule_input').value = '';">
                             </div>
-                            <input type="text" id="schedule_input" name="schedule" class="form-control px-3 border-start-0" value="<?= e($schedule ?? '') ?>" placeholder="VD: Thứ 2,4,6" style="font-size:0.85rem;" <?= empty($schedule) ? 'disabled' : '' ?>>
+                            <input type="text" id="schedule_input" name="schedule" class="form-control px-3 border-start-0" value="<?= $schedule === 'empty' ? '' : e($schedule ?? '') ?>" placeholder="VD: Thứ 2,4,6" style="font-size:0.85rem;" <?= !(isset($_GET['schedule_enabled']) || !empty($schedule)) ? 'disabled' : '' ?>>
                         </div>
                     </div>
 

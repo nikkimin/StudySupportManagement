@@ -26,7 +26,10 @@ class UserController extends Controller
         $status     = $_GET['status'] ?? [];
         $gender     = $_GET['gender'] ?? [];
         $address    = trim($_GET['address'] ?? '');
+        if (isset($_GET['address_enabled']) && $address === '') $address = 'empty';
+        
         $birthDate  = trim($_GET['birth_date'] ?? '');
+        if (isset($_GET['birth_date_enabled']) && $birthDate === '') $birthDate = 'empty';
         $loginTime  = (int)($_GET['login_time'] ?? 0);
         $loginUnit  = trim($_GET['login_unit'] ?? 'DAY');
         $sort       = $_GET['sort'] ?? 'id_desc';
@@ -64,6 +67,7 @@ class UserController extends Controller
         $gender     = $_GET['gender'] ?? [];
         $mxh        = $_GET['mxh'] ?? [];
         $address    = trim($_GET['address'] ?? '');
+        if (isset($_GET['address_enabled']) && $address === '') $address = 'empty';
         $loginTime  = (int)($_GET['login_time'] ?? 0);
         $loginUnit  = trim($_GET['login_unit'] ?? 'DAY');
         $sort       = $_GET['sort'] ?? 'id_desc';
@@ -230,12 +234,16 @@ class UserController extends Controller
         }
 
         $this->userModel->create([
-            'full_name'  => $data['full_name'],
-            'email'      => strtolower($data['email']),
-            'phone'      => $data['phone'] ?: null,
-            'role'       => $data['role'],
-            'status'     => $data['status'],
-            'password'   => password_hash($password, PASSWORD_BCRYPT),
+            'full_name'   => $data['full_name'],
+            'email'       => strtolower($data['email']),
+            'phone'       => $data['phone'] ?: null,
+            'gender'      => $data['gender'] ?: null,
+            'birth_date'  => $data['birth_date'] ?: null,
+            'address'     => $data['address'] ?: null,
+            'social_link' => $data['social_link'] ?: null,
+            'role'        => $data['role'],
+            'status'      => $data['status'],
+            'password'    => password_hash($password, PASSWORD_BCRYPT),
             'created_at' => date('Y-m-d H:i:s'),
         ]);
 
@@ -283,12 +291,16 @@ class UserController extends Controller
         }
 
         $updateData = [
-            'full_name'  => $data['full_name'],
-            'email'      => strtolower($data['email']),
-            'phone'      => $data['phone'] ?: null,
-            'role'       => $data['role'],
-            'status'     => $data['status'],
-            'updated_at' => date('Y-m-d H:i:s'),
+            'full_name'   => $data['full_name'],
+            'email'       => strtolower($data['email']),
+            'phone'       => $data['phone'] ?: null,
+            'gender'      => $data['gender'] ?: null,
+            'birth_date'  => $data['birth_date'] ?: null,
+            'address'     => $data['address'] ?: null,
+            'social_link' => $data['social_link'] ?: null,
+            'role'        => $data['role'],
+            'status'      => $data['status'],
+            'updated_at'  => date('Y-m-d H:i:s'),
         ];
 
         if ($newPassword !== '') {
@@ -356,11 +368,15 @@ class UserController extends Controller
     private function collectFormData(): array
     {
         return [
-            'full_name' => trim($this->input('full_name', '')),
-            'email'     => trim($this->input('email', '')),
-            'phone'     => trim($this->input('phone', '')),
-            'role'      => $this->input('role', ROLE_STUDENT),
-            'status'    => $this->input('status', 'active'),
+            'full_name'   => trim($this->input('full_name', '')),
+            'email'       => trim($this->input('email', '')),
+            'phone'       => trim($this->input('phone', '')),
+            'gender'      => trim($this->input('gender', '')),
+            'birth_date'  => trim($this->input('birth_date', '')),
+            'address'     => trim($this->input('address', '')),
+            'social_link' => trim($this->input('social_link', '')),
+            'role'        => $this->input('role', ROLE_STUDENT),
+            'status'      => $this->input('status', 'active'),
         ];
     }
 

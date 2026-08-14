@@ -111,9 +111,13 @@ class NewsModel extends Model
         }
 
         if ($date !== '') {
-            $sql .= " AND (DATE(`created_at`) = ? OR DATE(`updated_at`) = ?)";
-            $params[] = $date;
-            $params[] = $date;
+            if ($date === 'empty') {
+                $sql .= " AND (`created_at` IS NULL OR `created_at` = '')";
+            } else {
+                $sql .= " AND (DATE(`created_at`) = ? OR DATE(`updated_at`) = ?)";
+                $params[] = $date;
+                $params[] = $date;
+            }
         }
 
         $sql .= " ORDER BY `created_at` DESC";

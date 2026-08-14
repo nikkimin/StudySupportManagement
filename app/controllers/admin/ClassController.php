@@ -24,7 +24,9 @@ class ClassController extends Controller
         $filterStatus = $_GET['status']    ?? [];
         $teacherIds   = $_GET['teacher_ids'] ?? [];
         $room         = trim($_GET['room'] ?? '');
+        if (isset($_GET['room_enabled']) && $room === '') $room = 'empty';
         $schedule     = trim($_GET['schedule'] ?? '');
+        if (isset($_GET['schedule_enabled']) && $schedule === '') $schedule = 'empty';
         $maxCapacity  = (int)($_GET['capacity'] ?? 0);
         $sort         = $_GET['sort']      ?? 'newest';
         $page         = max(1, (int) ($_GET['page'] ?? 1));

@@ -164,9 +164,13 @@ class DocumentModel extends Model
         }
 
         if ($date !== '') {
-            $sql .= " AND (DATE(d.`created_at`) = ? OR DATE(d.`updated_at`) = ?)";
-            $params[] = $date;
-            $params[] = $date;
+            if ($date === 'empty') {
+                $sql .= " AND (d.`created_at` IS NULL OR d.`created_at` = '')";
+            } else {
+                $sql .= " AND (DATE(d.`created_at`) = ? OR DATE(d.`updated_at`) = ?)";
+                $params[] = $date;
+                $params[] = $date;
+            }
         }
 
         $sql .= " ORDER BY d.`created_at` DESC";

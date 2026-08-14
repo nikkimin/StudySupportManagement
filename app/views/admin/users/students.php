@@ -154,9 +154,9 @@
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Địa chỉ</h6>
                         <div class="input-group">
                             <div class="input-group-text bg-white border-end-0">
-                                <input class="form-check-input mt-0" type="checkbox" <?= !empty($address) ? 'checked' : '' ?> onchange="document.getElementById('address_input').disabled = !this.checked; if(!this.checked) document.getElementById('address_input').value = '';">
+                                <input class="form-check-input mt-0" type="checkbox" name="address_enabled" <?= isset($_GET['address_enabled']) || !empty($address) ? 'checked' : '' ?> onchange="document.getElementById('address_input').disabled = !this.checked; if(!this.checked) document.getElementById('address_input').value = '';">
                             </div>
-                            <input type="text" id="address_input" name="address" class="form-control px-3 border-start-0" value="<?= e($address ?? '') ?>" placeholder="Tìm địa chỉ (hoặc 'empty')" style="font-size:0.85rem;" <?= empty($address) ? 'disabled' : '' ?>>
+                            <input type="text" id="address_input" name="address" class="form-control px-3 border-start-0" value="<?= $address === 'empty' ? '' : e($address ?? '') ?>" placeholder="Tìm địa chỉ (hoặc để trống)" style="font-size:0.85rem;" <?= !(isset($_GET['address_enabled']) || !empty($address)) ? 'disabled' : '' ?>>
                         </div>
                     </div>
 
@@ -164,9 +164,9 @@
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Ngày sinh</h6>
                         <div class="input-group">
                             <div class="input-group-text bg-white border-end-0">
-                                <input class="form-check-input mt-0" type="checkbox" <?= !empty($birthDate) ? 'checked' : '' ?> onchange="document.getElementById('birth_date_input').disabled = !this.checked; if(!this.checked) document.getElementById('birth_date_input').value = '';">
+                                <input class="form-check-input mt-0" type="checkbox" name="birth_date_enabled" <?= isset($_GET['birth_date_enabled']) || !empty($birthDate) ? 'checked' : '' ?> onchange="document.getElementById('birth_date_input').disabled = !this.checked; if(!this.checked) document.getElementById('birth_date_input').value = '';">
                             </div>
-                            <input type="date" id="birth_date_input" name="birth_date" class="form-control px-3 border-start-0" value="<?= e($birthDate ?? '') ?>" style="font-size:0.85rem;" <?= empty($birthDate) ? 'disabled' : '' ?>>
+                            <input type="date" id="birth_date_input" name="birth_date" class="form-control px-3 border-start-0" value="<?= $birthDate === 'empty' ? '' : e($birthDate ?? '') ?>" style="font-size:0.85rem;" <?= !(isset($_GET['birth_date_enabled']) || !empty($birthDate)) ? 'disabled' : '' ?>>
                         </div>
                     </div>
 

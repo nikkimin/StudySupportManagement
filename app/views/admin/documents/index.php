@@ -134,9 +134,9 @@
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Ngày tạo</h6>
                         <div class="input-group">
                             <div class="input-group-text bg-white border-end-0">
-                                <input class="form-check-input mt-0" type="checkbox" <?= !empty($date) ? 'checked' : '' ?> onchange="document.getElementById('date_input').disabled = !this.checked; if(!this.checked) document.getElementById('date_input').value = '';">
+                                <input class="form-check-input mt-0" type="checkbox" name="date_enabled" <?= isset($_GET['date_enabled']) || !empty($date) ? 'checked' : '' ?> onchange="document.getElementById('date_input').disabled = !this.checked; if(!this.checked) document.getElementById('date_input').value = '';">
                             </div>
-                            <input type="date" id="date_input" name="date" class="form-control px-3 border-start-0" value="<?= e($date ?? '') ?>" style="font-size:0.85rem;" <?= empty($date) ? 'disabled' : '' ?>>
+                            <input type="date" id="date_input" name="date" class="form-control px-3 border-start-0" value="<?= $date === 'empty' ? '' : e($date ?? '') ?>" style="font-size:0.85rem;" <?= !(isset($_GET['date_enabled']) || !empty($date)) ? 'disabled' : '' ?>>
                         </div>
                     </div>
                     

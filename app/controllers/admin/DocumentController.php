@@ -17,6 +17,7 @@ class DocumentController extends Controller
         $category     = $_GET['category'] ?? [];
         $status       = $_GET['status'] ?? [];
         $date         = $_GET['date'] ?? '';
+        if (isset($_GET['date_enabled']) && $date === '') $date = 'empty';
         $creatorIds   = $_GET['creator_ids'] ?? [];
         $creatorRoles = $_GET['creator_roles'] ?? [];
         $updatedTime  = (int)($_GET['updated_time'] ?? 0);

@@ -84,13 +84,21 @@ class ClassModel extends Model
         }
 
         if ($room !== '') {
-            $sql .= " AND cl.`room` LIKE ?";
-            $params[] = "%{$room}%";
+            if ($room === 'empty') {
+                $sql .= " AND (cl.`room` IS NULL OR cl.`room` = '')";
+            } else {
+                $sql .= " AND cl.`room` LIKE ?";
+                $params[] = "%{$room}%";
+            }
         }
 
         if ($schedule !== '') {
-            $sql .= " AND cl.`schedule` LIKE ?";
-            $params[] = "%{$schedule}%";
+            if ($schedule === 'empty') {
+                $sql .= " AND (cl.`schedule` IS NULL OR cl.`schedule` = '')";
+            } else {
+                $sql .= " AND cl.`schedule` LIKE ?";
+                $params[] = "%{$schedule}%";
+            }
         }
 
         $sql .= " GROUP BY cl.id";

@@ -22,6 +22,7 @@ class NewsController extends Controller
         $category    = $_GET['category'] ?? [];
         $status      = $_GET['status'] ?? [];
         $date        = $_GET['date'] ?? '';
+        if (isset($_GET['date_enabled']) && $date === '') $date = 'empty';
         $updatedTime = (int)($_GET['updated_time'] ?? 0);
         $updatedUnit = trim($_GET['updated_unit'] ?? 'DAY');
         $page        = max(1, (int) ($_GET['page'] ?? 1));
