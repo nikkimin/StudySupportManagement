@@ -17,29 +17,45 @@ class DocumentController extends Controller
         $category     = $_GET['category'] ?? [];
         $status       = $_GET['status'] ?? [];
         $date         = $_GET['date'] ?? '';
-        $creatorName  = trim($_GET['creator_name'] ?? '');
+        if (isset($_GET['date_enabled']) && $date === '') $date = 'empty';
+        $creatorIds   = $_GET['creator_ids'] ?? [];
+        $creatorRoles = $_GET['creator_roles'] ?? [];
+        $updatedTime  = (int)($_GET['updated_time'] ?? 0);
+        $updatedUnit  = trim($_GET['updated_unit'] ?? 'DAY');
         $page         = max(1, (int) ($_GET['page'] ?? 1));
 
         $currentUser = $this->session->currentUser();
-        $documents = $this->documentModel->getFilteredDocumentsForManagement($keyword, $status, $category, $date, null, $creatorName, $currentUser['id']);
+        // getFilteredDocumentsForManagement signature: $keyword, $status, $category, $date, $creatorIds, $creatorRoles, $updatedTime, $updatedUnit, $currentUserId
+        $documents = $this->documentModel->getFilteredDocumentsForManagement(
+            $keyword, $status, $category, $date, $creatorIds, $creatorRoles, $updatedTime, $updatedUnit, $currentUser['id']
+        );
         $total = count($documents);
 
         $perPage = self::PER_PAGE;
         $documents = array_slice($documents, ($page - 1) * $perPage, $perPage);
 
+        // Fetch list of potential creators for the filter dropdown
+        require_once __DIR__ . '/../../models/UserModel.php';
+        $userModel = new UserModel();
+        $creators = $userModel->getAdminsAndTeachers();
+
         $this->view('admin/documents/index', [
-            'title'       => 'Quản lý Tài liệu',
-            'currentUser' => $this->session->currentUser(),
-            'documents'   => $documents,
-            'keyword'     => $keyword,
-            'category'    => $category,
-            'status'      => $status,
-            'date'        => $date,
-            'creatorName' => $creatorName,
-            'page'        => $page,
-            'perPage'     => $perPage,
-            'total'       => $total,
-            'totalPages'  => (int) ceil($total / $perPage),
+            'title'        => 'Quản lý Tài liệu',
+            'currentUser'  => $currentUser,
+            'documents'    => $documents,
+            'keyword'      => $keyword,
+            'category'     => $category,
+            'status'       => $status,
+            'date'         => $date,
+            'creatorIds'   => $creatorIds,
+            'creatorRoles' => $creatorRoles,
+            'updatedTime'  => $updatedTime,
+            'updatedUnit'  => $updatedUnit,
+            'creators'     => $creators,
+            'page'         => $page,
+            'perPage'      => $perPage,
+            'total'        => $total,
+            'totalPages'   => (int) ceil($total / $perPage),
         ], 'admin');
     }
 

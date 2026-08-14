@@ -54,7 +54,9 @@ class EnrollmentModel extends Model
         string $keyword = '',
         array|string $status = '',
         array|string $courseIds = '',
-        array|string $classIds = ''
+        array|string $classIds = '',
+        int $recentTime = 0,
+        string $recentUnit = 'days'
     ): array {
         $sql = "SELECT e.*, c.name as course_name, cl.name as class_name, u.full_name as student_name, u.email as student_email
                 FROM enrollments e
@@ -72,12 +74,31 @@ class EnrollmentModel extends Model
         }
 
         if (is_array($status) && !empty($status)) {
-            $placeholders = implode(',', array_fill(0, count($status), '?'));
-            $sql .= " AND e.status IN ($placeholders)";
-            foreach ($status as $s) $params[] = $s;
+            $hasEmpty = in_array('empty', $status);
+            $sList = array_filter($status, fn($s) => $s !== 'empty');
+            
+            $statusConds = [];
+            if (!empty($sList)) {
+                $placeholders = implode(',', array_fill(0, count($sList), '?'));
+                $statusConds[] = "e.status IN ($placeholders)";
+                foreach ($sList as $s) $params[] = $s;
+            }
+            if ($hasEmpty) {
+                $statusConds[] = "e.status IS NULL OR e.status = ''";
+            }
+            if (!empty($statusConds)) {
+                $sql .= " AND (" . implode(" OR ", $statusConds) . ")";
+            }
         } elseif (is_string($status) && $status !== '') {
             $sql .= " AND e.status = ?";
             $params[] = $status;
+        }
+
+        if ($recentTime > 0) {
+            $unitMap = ['days' => 'DAY', 'months' => 'MONTH', 'years' => 'YEAR'];
+            $unit = $unitMap[$recentUnit] ?? 'DAY';
+            $sql .= " AND DATE(e.enrolled_at) >= DATE_SUB(CURDATE(), INTERVAL ? $unit)";
+            $params[] = $recentTime;
         }
 
         if (is_array($courseIds) && !empty($courseIds)) {

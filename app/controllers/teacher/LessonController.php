@@ -27,17 +27,34 @@ class LessonController extends Controller
     public function index(): void
     {
         $teacherId = (int) $this->session->currentUser()['id'];
-        $classId   = (int) ($_GET['class_id'] ?? 0);
-
+        
         // Lấy danh sách lớp của GV để filter
         $myClasses = $this->getAvailableClasses($teacherId);
 
-        if ($classId) {
-            $lessons = $this->lessonModel->getByClass($classId);
-            $currentClass = $this->classModel->find($classId);
-        } else {
-            $lessons = $this->isAdmin() ? $this->lessonModel->getAllWithDetails() : $this->lessonModel->getByTeacher($teacherId);
-            $currentClass = null;
+        // Fetch all lessons for teacher or admin
+        $lessons = $this->isAdmin() ? $this->lessonModel->getAllWithDetails() : $this->lessonModel->getByTeacher($teacherId);
+
+        $classIds = (array)($_GET['class_ids'] ?? []);
+        $status = (array)($_GET['status'] ?? []);
+
+        if (!empty($classIds) || !empty($status)) {
+            $lessons = array_filter($lessons, function($l) use ($classIds, $status) {
+                $passClass = true;
+                if (!empty($classIds)) {
+                    $hasEmpty = in_array('empty', $classIds);
+                    $cIds = array_filter($classIds, fn($c) => $c !== 'empty');
+                    $lClass = (string)($l['class_id'] ?? '');
+                    $passClass = in_array($lClass, $cIds) || ($hasEmpty && empty($lClass));
+                }
+                $passStatus = true;
+                if (!empty($status)) {
+                    $hasEmpty = in_array('empty', $status);
+                    $sIds = array_filter($status, fn($s) => $s !== 'empty');
+                    $lStatus = $l['status'] ?? 'upcoming';
+                    $passStatus = in_array($lStatus, $sIds) || ($hasEmpty && empty($l['status']));
+                }
+                return $passClass && $passStatus;
+            });
         }
 
         $this->view('teacher/lessons/index', [
@@ -45,8 +62,6 @@ class LessonController extends Controller
             'currentUser'  => $this->session->currentUser(),
             'lessons'      => $lessons,
             'myClasses'    => $myClasses,
-            'classId'      => $classId,
-            'currentClass' => $currentClass,
         ], $this->getLayout());
     }
 

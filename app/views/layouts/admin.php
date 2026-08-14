@@ -1295,10 +1295,29 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </div>
             </div>
 
-            <a href="<?= url('admin/users') ?>" class="sidebar-nav-link <?= activeGroup('admin/users') ? 'active' : '' ?>" data-label="Quản lý Người dùng">
-                <span class="material-symbols-outlined">people</span>
-                <span class="nav-label">Quản lý Người dùng</span>
-            </a>
+            <!-- Dropdown: Quản lý người dùng -->
+            <div class="sidebar-dropdown-wrapper position-relative">
+                <a href="javascript:void(0)" 
+                   class="sidebar-nav-link sidebar-dropdown-toggle <?= activeGroup('admin/users') ? 'active-parent expanded-open' : '' ?>" 
+                   id="usersDropdownToggle" 
+                   data-label="Quản lý Người dùng" 
+                   onclick="toggleSidebarDropdown(event, 'usersDropdown')">
+                    <span class="material-symbols-outlined">people</span>
+                    <span class="nav-label">Quản lý Người dùng</span>
+                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+                </a>
+                <div class="sidebar-submenu <?= activeGroup('admin/users') ? 'show' : '' ?>" id="usersDropdown">
+                    <div class="floating-menu-title">Quản lý Người dùng</div>
+                    <a href="<?= url('admin/users/students') ?>" class="sidebar-sub-link <?= activeGroup('admin/users/students') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">school</span>
+                        <span>Học viên</span>
+                    </a>
+                    <a href="<?= url('admin/users/staff') ?>" class="sidebar-sub-link <?= activeGroup('admin/users/staff') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">badge</span>
+                        <span>Nhân viên</span>
+                    </a>
+                </div>
+            </div>
             
             <!-- Dropdown: Nội dung của tôi -->
             <div class="sidebar-dropdown-wrapper position-relative">

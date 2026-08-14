@@ -37,9 +37,14 @@ class NewsModel extends Model
         return $this->all('created_at', 'DESC');
     }
 
-    /** Lấy danh sách tin tức cho admin với lọc keyword, status, category, date */
-    public function getFilteredNewsForAdmin(string $keyword = '', array|string $status = '', array|string $category = '', string $date = ''): array
-    {
+    public function getFilteredNewsForAdmin(
+        string $keyword = '', 
+        array|string $status = '', 
+        array|string $category = '', 
+        string $date = '',
+        int $updatedTime = 0,
+        string $updatedUnit = ''
+    ): array {
         $sql = "SELECT * FROM `{$this->table}` WHERE 1=1";
         $params = [];
 
@@ -50,26 +55,69 @@ class NewsModel extends Model
         }
 
         if (is_array($status) && !empty($status)) {
-            $placeholders = implode(',', array_fill(0, count($status), '?'));
-            $sql .= " AND `status` IN ($placeholders)";
-            foreach ($status as $s) $params[] = $s;
+            $hasEmpty = in_array('empty', $status);
+            $cleanStatus = array_filter($status, fn($s) => $s !== 'empty');
+            
+            $conds = [];
+            if (!empty($cleanStatus)) {
+                $placeholders = implode(',', array_fill(0, count($cleanStatus), '?'));
+                $conds[] = "`status` IN ($placeholders)";
+                foreach ($cleanStatus as $s) $params[] = $s;
+            }
+            if ($hasEmpty) {
+                $conds[] = "(`status` IS NULL OR `status` = '')";
+            }
+            if (!empty($conds)) {
+                $sql .= " AND (" . implode(' OR ', $conds) . ")";
+            }
         } elseif (is_string($status) && $status !== '') {
-            $sql .= " AND `status` = ?";
-            $params[] = $status;
+            if ($status === 'empty') {
+                $sql .= " AND (`status` IS NULL OR `status` = '')";
+            } else {
+                $sql .= " AND `status` = ?";
+                $params[] = $status;
+            }
         }
 
         if (is_array($category) && !empty($category)) {
-            $placeholders = implode(',', array_fill(0, count($category), '?'));
-            $sql .= " AND `category` IN ($placeholders)";
-            foreach ($category as $c) $params[] = $c;
+            $hasEmpty = in_array('empty', $category);
+            $cleanCategory = array_filter($category, fn($c) => $c !== 'empty');
+            
+            $conds = [];
+            if (!empty($cleanCategory)) {
+                $placeholders = implode(',', array_fill(0, count($cleanCategory), '?'));
+                $conds[] = "`category` IN ($placeholders)";
+                foreach ($cleanCategory as $c) $params[] = $c;
+            }
+            if ($hasEmpty) {
+                $conds[] = "(`category` IS NULL OR `category` = '')";
+            }
+            if (!empty($conds)) {
+                $sql .= " AND (" . implode(' OR ', $conds) . ")";
+            }
         } elseif (is_string($category) && $category !== '' && $category !== 'all') {
-            $sql .= " AND `category` = ?";
-            $params[] = $category;
+            if ($category === 'empty') {
+                $sql .= " AND (`category` IS NULL OR `category` = '')";
+            } else {
+                $sql .= " AND `category` = ?";
+                $params[] = $category;
+            }
+        }
+
+        if ($updatedTime > 0 && in_array($updatedUnit, ['DAY', 'MONTH', 'YEAR'])) {
+            $sql .= " AND (`created_at` >= NOW() - INTERVAL ? {$updatedUnit} OR `updated_at` >= NOW() - INTERVAL ? {$updatedUnit})";
+            $params[] = $updatedTime;
+            $params[] = $updatedTime;
         }
 
         if ($date !== '') {
-            $sql .= " AND DATE(`created_at`) = ?";
-            $params[] = $date;
+            if ($date === 'empty') {
+                $sql .= " AND (`created_at` IS NULL OR `created_at` = '')";
+            } else {
+                $sql .= " AND (DATE(`created_at`) = ? OR DATE(`updated_at`) = ?)";
+                $params[] = $date;
+                $params[] = $date;
+            }
         }
 
         $sql .= " ORDER BY `created_at` DESC";

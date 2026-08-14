@@ -81,6 +81,55 @@ $errors = $errors ?? [];
                 <div class="form-text">Nhập đủ 10 chữ số, bắt đầu bằng 0.</div>
             </div>
 
+            <!-- Giới tính -->
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Giới tính</label>
+                <select name="gender" class="form-select form-control-custom shadow-sm <?= isset($errors['gender']) ? 'is-invalid' : '' ?>">
+                    <option value="">-- Trống --</option>
+                    <option value="male" <?= ($old['gender'] ?? '') === 'male' ? 'selected' : '' ?>>Nam</option>
+                    <option value="female" <?= ($old['gender'] ?? '') === 'female' ? 'selected' : '' ?>>Nữ</option>
+                    <option value="other" <?= ($old['gender'] ?? '') === 'other' ? 'selected' : '' ?>>Khác</option>
+                </select>
+                <?php if (isset($errors['gender'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['gender']) ?></div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Ngày sinh -->
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ngày sinh</label>
+                <input type="date" name="birth_date"
+                       class="form-control form-control-custom shadow-sm <?= isset($errors['birth_date']) ? 'is-invalid' : '' ?>"
+                       value="<?= e($old['birth_date'] ?? '') ?>">
+                <?php if (isset($errors['birth_date'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['birth_date']) ?></div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Địa chỉ -->
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Địa chỉ</label>
+                <input type="text" name="address"
+                       class="form-control form-control-custom shadow-sm <?= isset($errors['address']) ? 'is-invalid' : '' ?>"
+                       placeholder="VD: Hà Nội"
+                       value="<?= e($old['address'] ?? '') ?>">
+                <?php if (isset($errors['address'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['address']) ?></div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Mạng xã hội -->
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Link mạng xã hội (tùy chọn)</label>
+                <input type="url" name="social_link"
+                       class="form-control form-control-custom shadow-sm <?= isset($errors['social_link']) ? 'is-invalid' : '' ?>"
+                       placeholder="https://facebook.com/..."
+                       value="<?= e($old['social_link'] ?? '') ?>">
+                <?php if (isset($errors['social_link'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['social_link']) ?></div>
+                <?php endif; ?>
+            </div>
+
             <!-- Mật khẩu -->
             <div class="mb-3">
                 <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
