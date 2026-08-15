@@ -233,7 +233,7 @@
                     <?php if (Session::get('user_role') === 'teacher' || Session::get('user_role') === 'admin'): ?>
                     <div class="d-flex align-items-center me-2">
                         <div class="form-check m-0">
-                            <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="noi-bo" id="cat-noi-bo-outer" <?= in_array('noi-bo', $selectedCategories) ? 'checked' : '' ?>>
+                            <input class="form-check-input cursor-pointer" type="checkbox" name="is_internal" value="1" id="cat-noi-bo-outer" <?= !empty($_GET['is_internal']) ? 'checked' : '' ?>>
                             <label class="form-check-label cursor-pointer text-nowrap fw-bold" style="color:var(--text-color);" for="cat-noi-bo-outer">Tài liệu nội bộ</label>
                         </div>
                     </div>

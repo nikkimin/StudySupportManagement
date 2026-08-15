@@ -4,13 +4,15 @@ class DocumentModel extends Model
 {
     protected string $table = 'documents';
 
-    public function getFilteredDocuments(string $keyword = '', array|string $category = 'all', bool $excludeNoiBo = true): array
+    public function getFilteredDocuments(string $keyword = '', array|string $category = 'all', bool $isInternalOnly = false, bool $canViewInternal = false): array
     {
         $sql = "SELECT * FROM `{$this->table}` WHERE `status` = 'published'";
         $params = [];
 
-        if ($excludeNoiBo) {
-            $sql .= " AND `category` != 'noi-bo'";
+        if (!$canViewInternal) {
+            $sql .= " AND `is_internal` = 0";
+        } elseif ($isInternalOnly) {
+            $sql .= " AND `is_internal` = 1";
         }
 
         if ($keyword !== '') {
@@ -41,7 +43,8 @@ class DocumentModel extends Model
         array|string $creatorRoles = '',
         int $updatedTime = 0,
         string $updatedUnit = '',
-        ?int $currentUserId = null
+        ?int $currentUserId = null,
+        int $isInternal = 0
     ): array {
         $sql = "SELECT d.*, u.full_name as created_by_name FROM `{$this->table}` d LEFT JOIN `users` u ON d.created_by = u.id WHERE 1=1";
         $params = [];
@@ -49,6 +52,10 @@ class DocumentModel extends Model
         if ($currentUserId !== null) {
             $sql .= " AND (d.`status` != 'draft' OR d.`created_by` = ?)";
             $params[] = $currentUserId;
+        }
+
+        if ($isInternal === 1) {
+            $sql .= " AND d.`is_internal` = 1";
         }
 
         if ($keyword !== '') {
@@ -177,11 +184,15 @@ class DocumentModel extends Model
         return $this->db->query($sql, $params);
     }
 
-    public function getBySlug(string $slug, bool $excludeNoiBo = true): ?array
+    public function getBySlug(string $slug, bool $canViewInternal = false): ?array
     {
-        $sql = "SELECT * FROM `{$this->table}` WHERE `slug` = ? AND `status` = 'published'";
-        if ($excludeNoiBo) {
-            $sql .= " AND `category` != 'noi-bo'";
+        $sql = "SELECT d.*, u.full_name as author_name 
+                FROM `{$this->table}` d 
+                LEFT JOIN `users` u ON d.created_by = u.id 
+                WHERE d.`slug` = ? AND d.`status` = 'published'";
+        
+        if (!$canViewInternal) {
+            $sql .= " AND d.`is_internal` = 0";
         }
         $sql .= " LIMIT 1";
         

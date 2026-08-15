@@ -237,8 +237,7 @@
                     <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Tài liệu Nội bộ</h6>
                         <label class="d-flex align-items-center gap-2 m-0 px-3 py-2 border rounded-3 bg-white shadow-sm" style="cursor:pointer;font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
-                            <?php $isNoiBoChecked = in_array('noi-bo', (array)($category ?? [])); ?>
-                            <input type="checkbox" name="category[]" value="noi-bo" <?= $isNoiBoChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                            <input type="checkbox" name="is_internal" value="1" <?= (!empty($_GET['is_internal'])) ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
                             <span>Hiển thị tài liệu nội bộ</span>
                         </label>
                     </div>
@@ -261,6 +260,7 @@
                 <tr>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Tiêu Đề</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Loại</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Danh Mục</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Người Tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Trạng Thái</th>
@@ -274,9 +274,7 @@
                     $catLabels = [
                         'tai-lieu' => 'Tài Liệu',
                         'video' => 'Video',
-                        'game' => 'Game',
-                        'listening-video' => 'Listening video',
-                        'noi-bo' => 'Nội bộ'
+                        'game' => 'Game'
                     ];
                     foreach ($documents as $doc): 
                     ?>
@@ -286,6 +284,13 @@
                         </td>
                         <td class="px-4 py-3 fw-bolder text-on-surface">
                             <?= e($doc['title']) ?>
+                        </td>
+                        <td class="px-4 py-3 fw-medium" style="font-size:0.9rem;">
+                            <?php if ($doc['is_internal']): ?>
+                                <span class="badge bg-secondary">Nội bộ</span>
+                            <?php else: ?>
+                                <span class="badge bg-success">Công khai</span>
+                            <?php endif; ?>
                         </td>
                         <td class="px-4 py-3 fw-medium text-outline" style="font-size:0.9rem;">
                             <?= e($catLabels[$doc['category']] ?? 'Không xác định') ?>

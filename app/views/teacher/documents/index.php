@@ -160,8 +160,9 @@
             <thead style="background-color: rgba(242,245,227,0.5);">
                 <tr>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">ID</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Tiêu Đề</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Danh Mục</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Tiêu Đề</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Loại</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Danh Mục</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Trạng Thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Ngày Tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Thao tác</th>
@@ -173,9 +174,7 @@
                     $catLabels = [
                         'tai-lieu' => 'Tài Liệu',
                         'video' => 'Video',
-                        'game' => 'Game',
-                        'listening-video' => 'Listening video',
-                        'noi-bo' => 'Nội bộ'
+                        'game' => 'Game'
                     ];
                     foreach ($documents as $doc): 
                     ?>
@@ -185,6 +184,13 @@
                         </td>
                         <td class="px-4 py-3 fw-bolder text-on-surface">
                             <?= e($doc['title']) ?>
+                        </td>
+                        <td class="px-4 py-3 fw-medium" style="font-size:0.9rem;">
+                            <?php if ($doc['is_internal']): ?>
+                                <span class="badge bg-secondary">Nội bộ</span>
+                            <?php else: ?>
+                                <span class="badge bg-success">Công khai</span>
+                            <?php endif; ?>
                         </td>
                         <td class="px-4 py-3 fw-medium text-outline" style="font-size:0.9rem;">
                             <?= e($catLabels[$doc['category']] ?? 'Không xác định') ?>

@@ -100,8 +100,16 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                         <option value="tai-lieu" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'tai-lieu') ? 'selected' : '' ?>>Tài Liệu</option>
                         <option value="video" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'video') ? 'selected' : '' ?>>Video</option>
                         <option value="game" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'game') ? 'selected' : '' ?>>Game</option>
-                        <option value="noi-bo" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'noi-bo') ? 'selected' : '' ?>>Nội bộ</option>
                     </select>
+                </div>
+
+                <div class="mb-4">
+                    <div class="form-check form-switch custom-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="is_internal" name="is_internal" value="1" <?= (!empty($old['is_internal'])) ? 'checked' : '' ?>>
+                        <label class="form-check-label fw-bold text-on-surface" for="is_internal" style="font-size:0.9rem;">
+                            Tài liệu Nội bộ
+                        </label>
+                    </div>
                 </div>
 
                 <div class="mb-4">
