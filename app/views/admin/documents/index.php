@@ -61,7 +61,7 @@
                                 <span class="text-truncate filter-dropdown-text" data-default="Tất cả danh mục">
                                     <?php 
                                     $selected = (array)($category ?? []);
-                                    $labels = ['tai-lieu' => 'Tài Liệu', 'video' => 'Video', 'game' => 'Game', 'listening-video' => 'Listening video', 'noi-bo' => 'Nội bộ', 'empty' => 'Trống (Không có)'];
+                                    $labels = ['tai-lieu' => 'Tài Liệu', 'video' => 'Video', 'game' => 'Game', 'empty' => 'Trống (Không có)'];
                                     $selectedNames = [];
                                     foreach ($selected as $s) {
                                         if (isset($labels[$s])) $selectedNames[] = $labels[$s];
@@ -154,7 +154,6 @@
                                     foreach ($creators as $c) {
                                         $creatorMap[$c['id']] = $c['full_name'];
                                     }
-                                    $creatorMap['empty'] = 'Trống (Không có)';
                                     
                                     foreach ($selectedCreators as $sc) {
                                         if (isset($creatorMap[$sc])) $selectedCreatorNames[] = $creatorMap[$sc];
@@ -193,7 +192,7 @@
                                 <span class="text-truncate filter-dropdown-text" data-default="Tất cả quyền">
                                     <?php 
                                     $selectedRoles = (array)($creatorRoles ?? []);
-                                    $roleLabels = ['admin' => 'Admin', 'teacher' => 'Giáo viên', 'empty' => 'Trống (Không có)'];
+                                    $roleLabels = ['admin' => 'Admin', 'teacher' => 'Giáo viên'];
                                     $selectedRoleNames = [];
                                     foreach ($selectedRoles as $r) {
                                         if (isset($roleLabels[$r])) $selectedRoleNames[] = $roleLabels[$r];
@@ -233,6 +232,15 @@
                                 <option value="YEAR" <?= ($updatedUnit ?? '') === 'YEAR' ? 'selected' : '' ?>>Năm</option>
                             </select>
                         </div>
+                    </div>
+
+                    <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Tài liệu Nội bộ</h6>
+                        <label class="d-flex align-items-center gap-2 m-0 px-3 py-2 border rounded-3 bg-white shadow-sm" style="cursor:pointer;font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                            <?php $isNoiBoChecked = in_array('noi-bo', (array)($category ?? [])); ?>
+                            <input type="checkbox" name="category[]" value="noi-bo" <?= $isNoiBoChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                            <span>Hiển thị tài liệu nội bộ</span>
+                        </label>
                     </div>
                 </div>
                 

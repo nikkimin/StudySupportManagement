@@ -20,7 +20,7 @@ class DocumentController extends Controller
         $page     = max(1, (int) ($_GET['page'] ?? 1));
 
         $currentUser = $this->session->currentUser();
-        $documents = $this->documentModel->getFilteredDocumentsForManagement($keyword, $status, $category, $date, null, '', $currentUser['id']);
+        $documents = $this->documentModel->getFilteredDocumentsForManagement($keyword, $status, $category, $date, '', '', 0, '', $currentUser['id']);
         $total = count($documents);
 
         $perPage = self::PER_PAGE;

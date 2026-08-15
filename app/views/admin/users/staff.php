@@ -28,7 +28,7 @@
                 <!-- Filter Toggle Button -->
                 <?php 
                     $isRoleFiltered = isset($_GET['role']) && (!is_array($_GET['role']) || count($_GET['role']) < 2);
-                    $hasFilters = ($isRoleFiltered || !empty($_GET['status']) || !empty($_GET['gender']) || !empty($_GET['mxh']) || !empty($_GET['address']) || !empty($_GET['login_time']));
+                    $hasFilters = ($isRoleFiltered || !empty($_GET['status']) || !empty($_GET['gender']) || !empty($_GET['address']) || !empty($_GET['login_time']));
                 ?>
                 <button class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
                         type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>"
@@ -36,7 +36,7 @@
                     <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
                     Lọc
                     <?php 
-                        $filterCount = ($isRoleFiltered ? count((array)($_GET['role'] ?? [])) : 0) + count((array)($status ?? [])) + count((array)($gender ?? [])) + count((array)($mxh ?? [])) + (!empty($address) ? 1 : 0) + (!empty($loginTime) ? 1 : 0);
+                        $filterCount = ($isRoleFiltered ? count((array)($_GET['role'] ?? [])) : 0) + count((array)($status ?? [])) + count((array)($gender ?? [])) + (!empty($address) ? 1 : 0) + (!empty($loginTime) ? 1 : 0);
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
                 </button>
@@ -194,47 +194,6 @@
                     </div>
 
                     <div class="col-12 col-md-3">
-                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Mạng xã hội</h6>
-                        <div class="dropdown">
-                            <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
-                                    type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
-                                    style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
-                                <span class="text-truncate filter-dropdown-text" data-default="Tất cả MXH">
-                                    <?php 
-                                    $selectedMxh = (array)($mxh ?? []);
-                                    $mxhLabels = ['facebook' => 'Facebook', 'zalo' => 'Zalo', 'discord' => 'Discord', 'x' => 'X (Twitter)', 'empty' => 'Trống (Không có)'];
-                                    $selectedMxhNames = [];
-                                    foreach ($selectedMxh as $m) {
-                                        if (isset($mxhLabels[$m])) $selectedMxhNames[] = $mxhLabels[$m];
-                                    }
-                                    if (empty($selectedMxhNames)) {
-                                        echo '<span class="text-muted">Tất cả MXH</span>';
-                                    } elseif (count($selectedMxhNames) === 1) {
-                                        echo e($selectedMxhNames[0]);
-                                    } else {
-                                        echo 'Đã chọn (' . count($selectedMxhNames) . ')';
-                                    }
-                                    ?>
-                                </span>
-                                <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
-                            </button>
-                            <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
-                                <div class="d-flex flex-column gap-2">
-                                    <?php
-                                    foreach ($mxhLabels as $val => $label):
-                                        $isChecked = in_array($val, (array)($mxh ?? []));
-                                    ?>
-                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                        <input type="checkbox" name="mxh[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
-                                        <span><?= $label ?></span>
-                                    </label>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Địa chỉ</h6>
                         <div class="input-group">
                             <div class="input-group-text bg-white border-end-0">
@@ -275,7 +234,7 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Họ tên & Email</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Vai trò</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">MXH</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Link</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Địa chỉ</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Giới tính</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Trạng thái</th>
@@ -328,18 +287,12 @@
                             </span>
                         </td>
 
-                        <!-- MXH -->
+                        <!-- Link -->
                         <td class="px-4 py-3 text-on-surface" style="font-size:0.85rem;">
                             <?php
                             $link = $u['social_link'] ?? '';
                             if (!empty($link)) {
-                                $display = 'Link';
-                                $lower = strtolower($link);
-                                if (str_contains($lower, 'facebook.com')) $display = 'Facebook';
-                                elseif (str_contains($lower, 'zalo.me')) $display = 'Zalo';
-                                elseif (str_contains($lower, 'discord.com') || str_contains($lower, 'discord.gg')) $display = 'Discord';
-                                elseif (str_contains($lower, 'x.com') || str_contains($lower, 'twitter.com')) $display = 'X';
-                                echo "<a href=\"".e($link)."\" target=\"_blank\" class=\"badge bg-surface-container-high text-on-surface text-decoration-none rounded-pill border\">$display</a>";
+                                echo "<a href=\"".e($link)."\" target=\"_blank\" class=\"badge bg-surface-container-high text-on-surface text-decoration-none rounded-pill border\">Link</a>";
                             } else {
                                 echo '<span class="text-outline fst-italic">Trống</span>';
                             }

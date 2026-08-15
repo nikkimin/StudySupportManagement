@@ -100,7 +100,6 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
                         <option value="tai-lieu" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'tai-lieu') ? 'selected' : '' ?>>Tài Liệu</option>
                         <option value="video" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'video') ? 'selected' : '' ?>>Video</option>
                         <option value="game" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'game') ? 'selected' : '' ?>>Game</option>
-                        <option value="listening-video" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'listening-video') ? 'selected' : '' ?>>Listening video</option>
                         <option value="noi-bo" <?= (strtolower(str_replace(' ', '-', $oldCategory)) === 'noi-bo') ? 'selected' : '' ?>>Nội bộ</option>
                     </select>
                 </div>

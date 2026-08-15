@@ -58,7 +58,7 @@
                                 <span class="text-truncate filter-dropdown-text" data-default="Tất cả danh mục">
                                     <?php 
                                     $selected = (array)($category ?? []);
-                                    $labels = ['tai-lieu' => 'Tài Liệu', 'video' => 'Video', 'game' => 'Game', 'listening-video' => 'Listening video', 'noi-bo' => 'Nội bộ'];
+                                    $labels = ['tai-lieu' => 'Tài Liệu', 'video' => 'Video', 'game' => 'Game'];
                                     $selectedNames = [];
                                     foreach ($selected as $s) {
                                         if (isset($labels[$s])) $selectedNames[] = $labels[$s];
@@ -132,6 +132,15 @@
                         <div>
                             <input type="date" name="date" class="form-control rounded-3 px-3" value="<?= e($date ?? '') ?>" style="font-size:0.85rem;">
                         </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Tài liệu Nội bộ</h6>
+                        <label class="d-flex align-items-center gap-2 m-0 px-3 py-2 border rounded-3 bg-white shadow-sm" style="cursor:pointer;font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                            <?php $isNoiBoChecked = in_array('noi-bo', (array)($category ?? [])); ?>
+                            <input type="checkbox" name="category[]" value="noi-bo" <?= $isNoiBoChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                            <span>Hiển thị tài liệu nội bộ</span>
+                        </label>
                     </div>
                 </div>
                 

@@ -229,6 +229,15 @@
                         <span class="input-group-text border-0 bg-transparent ps-3"><i class="fas fa-magnifying-glass text-muted"></i></span>
                         <input type="text" name="keyword" class="form-control border-0 bg-transparent" placeholder="Tìm kiếm tài liệu học tập..." value="<?= htmlspecialchars($_GET['keyword'] ?? '') ?>">
                     </div>
+
+                    <?php if (Session::get('user_role') === 'teacher' || Session::get('user_role') === 'admin'): ?>
+                    <div class="d-flex align-items-center me-2">
+                        <div class="form-check m-0">
+                            <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="noi-bo" id="cat-noi-bo-outer" <?= in_array('noi-bo', $selectedCategories) ? 'checked' : '' ?>>
+                            <label class="form-check-label cursor-pointer text-nowrap fw-bold" style="color:var(--text-color);" for="cat-noi-bo-outer">Tài liệu nội bộ</label>
+                        </div>
+                    </div>
+                    <?php endif; ?>
                     
                     <!-- Lọc Dropdown -->
                     <div class="dropdown">
@@ -250,16 +259,7 @@
                                 <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="game" id="cat-game" <?= in_array('game', $selectedCategories) ? 'checked' : '' ?>>
                                 <label class="form-check-label cursor-pointer w-100" for="cat-game">Game</label>
                             </div>
-                            <div class="form-check mb-2">
-                                <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="listening-video" id="cat-listening-video" <?= in_array('listening-video', $selectedCategories) ? 'checked' : '' ?>>
-                                <label class="form-check-label cursor-pointer w-100" for="cat-listening-video">Listening video</label>
-                            </div>
-                            <?php if (Session::get('user_role') === 'teacher' || Session::get('user_role') === 'admin'): ?>
-                            <div class="form-check mb-2">
-                                <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="noi-bo" id="cat-noi-bo" <?= in_array('noi-bo', $selectedCategories) ? 'checked' : '' ?>>
-                                <label class="form-check-label cursor-pointer w-100" for="cat-noi-bo">Nội bộ</label>
-                            </div>
-                            <?php endif; ?>
+
                             
                             <hr class="dropdown-divider my-3 opacity-25">
                             <button type="submit" class="btn btn-filter w-100 py-2">Áp dụng</button>
