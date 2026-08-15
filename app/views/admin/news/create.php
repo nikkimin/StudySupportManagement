@@ -100,8 +100,14 @@ $oldStatus = $old['status'] ?? 'draft';
                     </select>
                 </div>
 
-
                 <div class="mb-4">
+                    <div class="form-check form-switch custom-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="is_internal" name="is_internal" value="1" <?= (!empty($oldInput['is_internal'])) ? 'checked' : '' ?>>
+                        <label class="form-check-label fw-bold text-on-surface" for="is_internal" style="font-size:0.9rem;">
+                            Tin tức Nội bộ
+                        </label>
+                    </div>
+                </div>
                     <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Trạng thái</label>
                     <?php
                     $statuses = ['draft' => ['Nháp', 'var(--outline)'], 'published' => ['Chính thức', 'var(--secondary)']];

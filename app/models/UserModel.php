@@ -30,11 +30,10 @@ class UserModel extends Model
         int    $page    = 1,
         int    $perPage = 15,
         array|string $gender = '',
-        array|string $mxh = '',
         string $address = '',
         string $birthDate = ''
     ): array {
-        [$sql, $params] = $this->buildWhere($keyword, $role, $status, $loginTime, $loginUnit, $gender, $mxh, $address, $birthDate);
+        [$sql, $params] = $this->buildWhere($keyword, $role, $status, $loginTime, $loginUnit, $gender, $address, $birthDate);
 
         $orderBy = match ($sort) {
             'name_asc'  => '`full_name` ASC',
@@ -58,11 +57,10 @@ class UserModel extends Model
         int $loginTime = 0,
         string $loginUnit = '',
         array|string $gender = '',
-        array|string $mxh = '',
         string $address = '',
         string $birthDate = ''
     ): int {
-        [$sql, $params] = $this->buildWhere($keyword, $role, $status, $loginTime, $loginUnit, $gender, $mxh, $address, $birthDate);
+        [$sql, $params] = $this->buildWhere($keyword, $role, $status, $loginTime, $loginUnit, $gender, $address, $birthDate);
         $row = $this->db->queryOne(
             str_replace('SELECT *', 'SELECT COUNT(*) as total', $sql),
             $params
@@ -77,7 +75,6 @@ class UserModel extends Model
         int $loginTime = 0,
         string $loginUnit = '',
         array|string $gender = '',
-        array|string $mxh = '',
         string $address = '',
         string $birthDate = ''
     ): array {
@@ -137,26 +134,6 @@ class UserModel extends Model
             } else {
                 $sql .= " AND `gender` = ?";
                 $params[] = $gender;
-            }
-        }
-
-        if (is_array($mxh) && !empty($mxh)) {
-            $hasEmpty = in_array('empty', $mxh);
-            $cleanMxh = array_filter($mxh, fn($m) => $m !== 'empty');
-            
-            $conds = [];
-            foreach ($cleanMxh as $m) {
-                if ($m === 'facebook') $conds[] = "`social_link` LIKE '%facebook.com%'";
-                elseif ($m === 'zalo') $conds[] = "`social_link` LIKE '%zalo.me%'";
-                elseif ($m === 'discord') $conds[] = "(`social_link` LIKE '%discord.com%' OR `social_link` LIKE '%discord.gg%')";
-                elseif ($m === 'x') $conds[] = "(`social_link` LIKE '%x.com%' OR `social_link` LIKE '%twitter.com%')";
-            }
-            if ($hasEmpty) {
-                $conds[] = "(`social_link` IS NULL OR `social_link` = '')";
-            }
-            
-            if (!empty($conds)) {
-                $sql .= " AND (" . implode(' OR ', $conds) . ")";
             }
         }
 

@@ -15,9 +15,10 @@ class DocumentController extends Controller
         $category = $_GET['category'] ?? 'all';
 
         $role = $this->session->get('user_role');
-        $excludeNoiBo = !in_array($role, [ROLE_ADMIN, 'teacher']);
+        $canViewInternal = in_array($role, ['admin', 'teacher']);
+        $isInternalOnly = !empty($_GET['is_internal']);
 
-        $documentList = $documentModel->getFilteredDocuments($keyword, $category, $excludeNoiBo);
+        $documentList = $documentModel->getFilteredDocuments($keyword, $category, $isInternalOnly, $canViewInternal);
 
         return $this->view('documents/index', [
             'documentList' => $documentList,
@@ -30,10 +31,10 @@ class DocumentController extends Controller
     public function detail($slug)
     {
         $role = $this->session->get('user_role');
-        $excludeNoiBo = !in_array($role, [ROLE_ADMIN, 'teacher']);
+        $canViewInternal = in_array($role, ['admin', 'teacher']);
 
         $documentModel = new DocumentModel();
-        $document = $documentModel->getBySlug($slug, $excludeNoiBo);
+        $document = $documentModel->getBySlug($slug, $canViewInternal);
 
         if (!$document) {
             $this->abort(404, 'Tài liệu không tồn tại');

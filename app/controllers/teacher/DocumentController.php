@@ -18,9 +18,12 @@ class DocumentController extends Controller
         $status   = $_GET['status'] ?? [];
         $date     = $_GET['date'] ?? '';
         $page     = max(1, (int) ($_GET['page'] ?? 1));
-
+        $isInternal   = isset($_GET['is_internal']) ? 1 : 0;
+        
         $currentUser = $this->session->currentUser();
-        $documents = $this->documentModel->getFilteredDocumentsForManagement($keyword, $status, $category, $date, null, '', $currentUser['id']);
+        $documents = $this->documentModel->getFilteredDocumentsForManagement(
+            $keyword, $status, $category, $date, [], [], 0, '', $currentUser['id'], $isInternal
+        );
         $total = count($documents);
 
         $perPage = self::PER_PAGE;
@@ -38,6 +41,7 @@ class DocumentController extends Controller
             'perPage'     => $perPage,
             'total'       => $total,
             'totalPages'  => (int) ceil($total / $perPage),
+            'isInternal'  => $isInternal,
         ], 'teacher');
     }
 
@@ -85,6 +89,7 @@ class DocumentController extends Controller
             'content'    => $data['content'],
             'thumbnail'  => $data['thumbnail'],
             'category'   => $data['category'],
+            'is_internal'=> $data['is_internal'],
             'file_path'  => $data['file_path'],
             'status'     => in_array($data['status'], ['draft', 'pending']) ? $data['status'] : 'pending',
             'created_by' => $currentUser['id'],
@@ -151,6 +156,7 @@ class DocumentController extends Controller
             'summary'    => $data['summary'],
             'content'    => $data['content'],
             'category'   => $data['category'],
+            'is_internal'=> $data['is_internal'],
             'file_path'  => $data['file_path'],
             'status'     => in_array($data['status'], ['draft', 'pending']) ? $data['status'] : 'pending',
             'updated_at' => date('Y-m-d H:i:s'),
@@ -197,13 +203,14 @@ class DocumentController extends Controller
     private function collectFormData(): array
     {
         return [
-            'title'     => trim($this->input('title', '')),
-            'summary'   => trim($this->input('summary', '')),
-            'content'   => trim($_POST['content'] ?? ''),
-            'thumbnail' => trim($this->input('thumbnail', '')),
-            'file_path' => trim($this->input('file_path', '')),
-            'category'  => $this->input('category', 'tai-lieu'),
-            'status'    => $this->input('status', 'draft'),
+            'title'      => trim($this->input('title', '')),
+            'summary'    => trim($this->input('summary', '')),
+            'content'    => trim($_POST['content'] ?? ''),
+            'thumbnail'  => trim($this->input('thumbnail', '')),
+            'file_path'  => trim($this->input('file_path', '')),
+            'category'   => $this->input('category', 'tai-lieu'),
+            'is_internal'=> isset($_POST['is_internal']) ? 1 : 0,
+            'status'     => $this->input('status', 'draft'),
         ];
     }
 
@@ -228,7 +235,7 @@ class DocumentController extends Controller
     {
         $errors = [];
         if (mb_strlen($data['title']) < 3) $errors['title'] = 'Tiêu đề phải từ 3 ký tự trở lên.';
-        if (!in_array($data['category'], ['tai-lieu', 'video', 'game', 'listening-video', 'noi-bo'])) {
+        if (!in_array($data['category'], ['tai-lieu', 'video', 'game'])) {
             $errors['category'] = 'Danh mục lựa chọn không chính xác.';
         }
         return $errors;

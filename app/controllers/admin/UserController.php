@@ -65,7 +65,6 @@ class UserController extends Controller
         $role       = $_GET['role'] ?? ['admin', 'teacher'];
         $status     = $_GET['status'] ?? [];
         $gender     = $_GET['gender'] ?? [];
-        $mxh        = $_GET['mxh'] ?? [];
         $address    = trim($_GET['address'] ?? '');
         if (isset($_GET['address_enabled']) && $address === '') $address = 'empty';
         $loginTime  = (int)($_GET['login_time'] ?? 0);
@@ -81,8 +80,8 @@ class UserController extends Controller
             $role = ['admin', 'teacher'];
         }
 
-        $users      = $this->userModel->getFilteredUsers($keyword, $role, $status, $loginTime, $loginUnit, $sort, $page, self::PER_PAGE, $gender, $mxh, $address);
-        $total      = $this->userModel->countFiltered($keyword, $role, $status, $loginTime, $loginUnit, $gender, $mxh, $address);
+        $users      = $this->userModel->getFilteredUsers($keyword, $role, $status, $loginTime, $loginUnit, $sort, $page, self::PER_PAGE, $gender, $address);
+        $total      = $this->userModel->countFiltered($keyword, $role, $status, $loginTime, $loginUnit, $gender, $address);
 
         $this->view('admin/users/staff', [
             'title'       => 'Danh sách nhân viên',
@@ -92,7 +91,6 @@ class UserController extends Controller
             'role'        => $role,
             'status'      => $status,
             'gender'      => $gender,
-            'mxh'         => $mxh,
             'address'     => $address,
             'loginTime'   => $loginTime,
             'loginUnit'   => $loginUnit,

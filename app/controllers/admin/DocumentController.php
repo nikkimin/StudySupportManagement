@@ -23,11 +23,12 @@ class DocumentController extends Controller
         $updatedTime  = (int)($_GET['updated_time'] ?? 0);
         $updatedUnit  = trim($_GET['updated_unit'] ?? 'DAY');
         $page         = max(1, (int) ($_GET['page'] ?? 1));
+        $isInternal   = isset($_GET['is_internal']) ? 1 : 0;
 
         $currentUser = $this->session->currentUser();
-        // getFilteredDocumentsForManagement signature: $keyword, $status, $category, $date, $creatorIds, $creatorRoles, $updatedTime, $updatedUnit, $currentUserId
+        // getFilteredDocumentsForManagement signature: $keyword, $status, $category, $date, $creatorIds, $creatorRoles, $updatedTime, $updatedUnit, $currentUserId, $isInternal
         $documents = $this->documentModel->getFilteredDocumentsForManagement(
-            $keyword, $status, $category, $date, $creatorIds, $creatorRoles, $updatedTime, $updatedUnit, $currentUser['id']
+            $keyword, $status, $category, $date, $creatorIds, $creatorRoles, $updatedTime, $updatedUnit, $currentUser['id'], $isInternal
         );
         $total = count($documents);
 
@@ -56,6 +57,7 @@ class DocumentController extends Controller
             'perPage'      => $perPage,
             'total'        => $total,
             'totalPages'   => (int) ceil($total / $perPage),
+            'isInternal'   => $isInternal,
         ], 'admin');
     }
 
@@ -103,6 +105,7 @@ class DocumentController extends Controller
             'content'    => $data['content'],
             'thumbnail'  => $data['thumbnail'],
             'category'   => $data['category'],
+            'is_internal'=> $data['is_internal'],
             'file_path'  => $data['file_path'],
             'status'     => $data['status'],
             'created_by' => $currentUser['id'],
@@ -169,6 +172,7 @@ class DocumentController extends Controller
             'summary'    => $data['summary'],
             'content'    => $data['content'],
             'category'   => $data['category'],
+            'is_internal'=> $data['is_internal'],
             'file_path'  => $data['file_path'],
             'status'     => $data['status'],
             'updated_at' => date('Y-m-d H:i:s'),
@@ -217,11 +221,12 @@ class DocumentController extends Controller
         return [
             'title'     => trim($this->input('title', '')),
             'summary'   => trim($this->input('summary', '')),
-            'content'   => trim($_POST['content'] ?? ''),
-            'thumbnail' => trim($this->input('thumbnail', '')),
-            'file_path' => trim($this->input('file_path', '')),
-            'category'  => $this->input('category', 'tai-lieu'),
-            'status'    => $this->input('status', 'draft'),
+            'content'    => trim($_POST['content'] ?? ''),
+            'thumbnail'  => trim($this->input('thumbnail', '')),
+            'file_path'  => trim($this->input('file_path', '')),
+            'category'   => $this->input('category', 'tai-lieu'),
+            'is_internal'=> isset($_POST['is_internal']) ? 1 : 0,
+            'status'     => $this->input('status', 'draft'),
         ];
     }
 
@@ -246,7 +251,7 @@ class DocumentController extends Controller
     {
         $errors = [];
         if (mb_strlen($data['title']) < 3) $errors['title'] = 'Tiêu đề phải từ 3 ký tự trở lên.';
-        if (!in_array($data['category'], ['tai-lieu', 'video', 'game', 'listening-video', 'noi-bo'])) {
+        if (!in_array($data['category'], ['tai-lieu', 'video', 'game'])) {
             $errors['category'] = 'Danh mục lựa chọn không chính xác.';
         }
         return $errors;

@@ -7,10 +7,16 @@ class NewsModel extends Model
     protected string $table = 'news';
 
     /** Lấy danh sách tin tức kèm tìm kiếm và lọc chuyên đề (published only) */
-    public function getFilteredNews(string $keyword = '', array|string $category = 'all'): array
+    public function getFilteredNews(string $keyword = '', array|string $category = 'all', bool $isInternalOnly = false, bool $canViewInternal = false): array
     {
         $sql = "SELECT * FROM `{$this->table}` WHERE `status` = 'published'";
         $params = [];
+
+        if (!$canViewInternal) {
+            $sql .= " AND `is_internal` = 0";
+        } elseif ($isInternalOnly) {
+            $sql .= " AND `is_internal` = 1";
+        }
 
         if ($keyword !== '') {
             $sql .= " AND (`title` LIKE ? OR `summary` LIKE ?)";
@@ -43,10 +49,15 @@ class NewsModel extends Model
         array|string $category = '', 
         string $date = '',
         int $updatedTime = 0,
-        string $updatedUnit = ''
+        string $updatedUnit = '',
+        int $isInternal = 0
     ): array {
         $sql = "SELECT * FROM `{$this->table}` WHERE 1=1";
         $params = [];
+
+        if ($isInternal === 1) {
+            $sql .= " AND `is_internal` = 1";
+        }
 
         if ($keyword !== '') {
             $sql .= " AND (`title` LIKE ? OR `summary` LIKE ?)";
@@ -125,12 +136,16 @@ class NewsModel extends Model
     }
 
     /** Lấy một bài viết theo slug (published only) */
-    public function getBySlug(string $slug): ?array
+    public function getBySlug(string $slug, bool $canViewInternal = false): ?array
     {
-        $result = $this->db->query(
-            "SELECT * FROM `{$this->table}` WHERE `slug` = ? AND `status` = 'published' LIMIT 1",
-            [$slug]
-        );
+        $sql = "SELECT * FROM `{$this->table}` WHERE `slug` = ? AND `status` = 'published'";
+        
+        if (!$canViewInternal) {
+            $sql .= " AND `is_internal` = 0";
+        }
+        $sql .= " LIMIT 1";
+
+        $result = $this->db->query($sql, [$slug]);
         return $result ? $result[0] : null;
     }
 }

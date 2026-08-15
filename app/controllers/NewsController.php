@@ -12,8 +12,11 @@ class NewsController extends Controller
         
         $keyword = $_GET['keyword'] ?? '';
         $category = $_GET['category'] ?? 'all';
+        $role = $this->session->get('user_role');
+        $canViewInternal = in_array($role, ['admin', 'teacher']);
+        $isInternalOnly = !empty($_GET['is_internal']);
 
-        $newsList = $newsModel->getFilteredNews($keyword, $category);
+        $newsList = $newsModel->getFilteredNews($keyword, $category, $isInternalOnly, $canViewInternal);
 
         // Truyền thêm biến 'isNewsPage' => true
         return $this->view('news/index', [
@@ -25,8 +28,11 @@ class NewsController extends Controller
 
     public function detail($slug)
     {
+        $role = $this->session->get('user_role');
+        $canViewInternal = in_array($role, ['admin', 'teacher']);
+
         $newsModel = new NewsModel();
-        $article = $newsModel->getBySlug($slug);
+        $article = $newsModel->getBySlug($slug, $canViewInternal);
 
         if (!$article) {
             $this->abort(404, 'Tin tức không tồn tại');
