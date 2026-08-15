@@ -16,13 +16,17 @@ class DocumentController extends Controller
         $keyword  = trim($_GET['keyword'] ?? '');
         $category = $_GET['category'] ?? [];
         $status   = $_GET['status'] ?? [];
+        $queryStatus = $status;
+        if (!empty($queryStatus)) {
+            $queryStatus = (array)$queryStatus;
+        }
         $date     = $_GET['date'] ?? '';
         $page     = max(1, (int) ($_GET['page'] ?? 1));
         $isInternal   = isset($_GET['is_internal']) ? 1 : 0;
         
         $currentUser = $this->session->currentUser();
         $documents = $this->documentModel->getFilteredDocumentsForManagement(
-            $keyword, $status, $category, $date, [], [], 0, '', $currentUser['id'], $isInternal
+            $keyword, $queryStatus, $category, $date, [$currentUser['id']], [], 0, '', $currentUser['id'], $isInternal
         );
         $total = count($documents);
 
@@ -30,7 +34,7 @@ class DocumentController extends Controller
         $documents = array_slice($documents, ($page - 1) * $perPage, $perPage);
 
         $this->view('teacher/documents/index', [
-            'title'       => 'Quản lý kho tài liệu',
+            'title'       => 'Quản lý tài liệu',
             'currentUser' => $currentUser,
             'documents'   => $documents,
             'keyword'     => $keyword,
@@ -104,11 +108,11 @@ class DocumentController extends Controller
     {
         $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
-        if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {
-            $this->session->flash('error', 'Không tìm thấy tài liệu.');
+        if (!$document || $document['created_by'] != $currentUser['id']) {
+            $this->session->flash('error', 'Không tìm thấy tài liệu hoặc bạn không có quyền thao tác.');
             $this->redirect('teacher/documents');
-        return;
-    }
+            return;
+        }
 
     $this->view('teacher/documents/edit', [
         'title'       => 'Sửa Tài Liệu',
@@ -124,8 +128,8 @@ class DocumentController extends Controller
     {
         $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
-        if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {
-            $this->session->flash('error', 'Không tìm thấy tài liệu.');
+        if (!$document || $document['created_by'] != $currentUser['id']) {
+            $this->session->flash('error', 'Không tìm thấy tài liệu hoặc bạn không có quyền thao tác.');
             $this->redirect('teacher/documents');
             return;
         }
@@ -175,27 +179,35 @@ class DocumentController extends Controller
     {
         $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
-        if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {
+        if (!$document || $document['created_by'] != $currentUser['id']) {
             if ($this->isAjaxRequest()) {
                 header('Content-Type: application/json');
-                http_response_code(404);
-                echo json_encode(['success' => false, 'message' => 'Không tìm thấy tài liệu.']);
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Không tìm thấy tài liệu hoặc bạn không có quyền thao tác.']);
                 exit;
             }
-            $this->session->flash('error', 'Không tìm thấy tài liệu.');
+            $this->session->flash('error', 'Không tìm thấy tài liệu hoặc bạn không có quyền thao tác.');
             $this->redirect('teacher/documents');
             return;
         }
 
-        $this->documentModel->delete((int) $id);
+        $newTitle = $document['title'];
+        if (strpos($newTitle, '(Yêu cầu xóa)') === false) {
+            $newTitle .= ' (Yêu cầu xóa)';
+        }
+        
+        $this->documentModel->update((int) $id, [
+            'title'  => $newTitle,
+            'status' => 'pending'
+        ]);
         
         if ($this->isAjaxRequest()) {
             header('Content-Type: application/json');
-            echo json_encode(['success' => true, 'message' => 'Đã xóa tài liệu "' . e($document['title']) . '".']);
+            echo json_encode(['success' => true, 'message' => 'Đã gửi yêu cầu xóa tài liệu "' . e($document['title']) . '".']);
             exit;
         }
         
-        $this->session->flash('success', 'Đã xóa tài liệu "' . e($document['title']) . '".');
+        $this->session->flash('success', 'Đã gửi yêu cầu xóa tài liệu "' . e($document['title']) . '".');
         $this->redirect('teacher/documents');
     }
 
