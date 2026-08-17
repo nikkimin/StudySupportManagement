@@ -945,7 +945,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </a>
                 <a href="<?= url('teacher/documents') ?>" class="sidebar-sub-link <?= activeGroup('teacher/documents') ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">folder_managed</span>
-                    <span>Quản lý kho tài liệu</span>
+                    <span>Quản lý tài liệu</span>
                 </a>
             </div>
         </div>

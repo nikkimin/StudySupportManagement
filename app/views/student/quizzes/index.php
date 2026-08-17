@@ -319,58 +319,7 @@ foreach ($quizzes as $q) {
     }
 </style>
 
-<!-- ===== Banner Header ===== -->
-<div class="quiz-banner">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative" style="z-index:2;">
-        <div>
-            <h2 class="mb-1 text-white">
-                <span class="material-symbols-outlined align-middle me-2" style="font-size:1.6rem;">quiz</span>
-                Bài tập & Kiểm tra
-            </h2>
-            <p class="mb-0 text-white-50">Hoàn thành các bài tập được giao để đánh giá và nâng cao năng lực học tập của bạn.</p>
-        </div>
-    </div>
-</div>
 
-<!-- ===== Stats Bar ===== -->
-<div class="stats-bar">
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(26,52,100,0.1);">
-            <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.3rem;">assignment</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $totalQuizzes ?></div>
-            <div class="stat-label">Tổng bài tập</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(230,81,0,0.1);">
-            <span class="material-symbols-outlined" style="color:#E65100;font-size:1.3rem;">pending_actions</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $openCount ?></div>
-            <div class="stat-label">Chưa làm</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(46,125,50,0.1);">
-            <span class="material-symbols-outlined" style="color:#2E7D32;font-size:1.3rem;">check_circle</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $completedCount ?></div>
-            <div class="stat-label">Đã hoàn thành</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(198,40,40,0.1);">
-            <span class="material-symbols-outlined" style="color:#C62828;font-size:1.3rem;">event_busy</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $expiredCount ?></div>
-            <div class="stat-label">Đã hết hạn</div>
-        </div>
-    </div>
-</div>
 
 <?php if (empty($quizzes)): ?>
     <div class="empty-state">

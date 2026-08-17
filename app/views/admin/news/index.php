@@ -1,8 +1,4 @@
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Quản lý Tin tức</h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;">Quản lý và xuất bản các bài viết, sự kiện của trung tâm.</p>
-    </div>
+<div class="d-flex justify-content-end mb-5">
     <div class="d-flex gap-2">
         <a href="<?= url('tin-tuc') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-on-surface-variant d-inline-flex align-items-center gap-2" style="background-color: var(--surface-container-high); border: 1px solid var(--outline-variant);">
             <span class="material-symbols-outlined fs-5">visibility</span> Xem trang Tin tức
@@ -38,7 +34,7 @@
 
                 <!-- Filter Toggle Button -->
                 <?php 
-                    $hasFilters = (!empty($_GET['category']) || !empty($_GET['status']) || !empty($_GET['date']));
+                    $hasFilters = (!empty($_GET['category']) || !empty($_GET['status']) || !empty($_GET['date']) || !empty($_GET['updated_time']));
                 ?>
                 <button class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
                         type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>"
@@ -46,7 +42,7 @@
                     <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
                     Lọc
                     <?php 
-                        $filterCount = count((array)($_GET['category'] ?? [])) + count((array)($_GET['status'] ?? [])) + (!empty($_GET['date']) ? 1 : 0);
+                        $filterCount = count((array)($_GET['category'] ?? [])) + count((array)($_GET['status'] ?? [])) + (!empty($_GET['date']) ? 1 : 0) + (!empty($_GET['updated_time']) ? 1 : 0);
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
                 </button>
@@ -58,7 +54,7 @@
         <div class="collapse <?= $hasFilters ? 'show' : '' ?> mt-3" id="filterCollapse">
             <div class="card card-body border-0 shadow-sm rounded-4" style="background:var(--surface-container-lowest);">
                 <div class="row g-4">
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Danh mục</h6>
                         <div class="dropdown">
                             <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
@@ -67,12 +63,17 @@
                                 <span class="text-truncate filter-dropdown-text" data-default="Tất cả danh mục">
                                     <?php 
                                     $selected = (array)($_GET['category'] ?? []);
-                                    if (empty($selected)) {
+                                    $categoryLabels = ['Tin tức' => 'Tin tức', 'IELTS' => 'IELTS', 'Sự kiện' => 'Sự kiện', 'Khác' => 'Khác', 'empty' => 'Trống (Không có)'];
+                                    $selectedNames = [];
+                                    foreach ($selected as $s) {
+                                        if (isset($categoryLabels[$s])) $selectedNames[] = $categoryLabels[$s];
+                                    }
+                                    if (empty($selectedNames)) {
                                         echo '<span class="text-muted">Tất cả danh mục</span>';
-                                    } elseif (count($selected) === 1) {
-                                        echo e($selected[0]);
+                                    } elseif (count($selectedNames) === 1) {
+                                        echo e($selectedNames[0]);
                                     } else {
-                                        echo 'Đã chọn (' . count($selected) . ')';
+                                        echo 'Đã chọn (' . count($selectedNames) . ')';
                                     }
                                     ?>
                                 </span>
@@ -80,11 +81,11 @@
                             </button>
                             <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
                                 <div class="d-flex flex-column gap-2">
-                                    <?php foreach (['Tin tức', 'IELTS', 'Sự kiện', 'Khác'] as $val):
+                                    <?php foreach ($categoryLabels as $val => $lbl):
                                         $isChecked = in_array($val, (array)($_GET['category'] ?? [])); ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                        <input type="checkbox" name="category[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
-                                        <span><?= e($val) ?></span>
+                                        <input type="checkbox" name="category[]" value="<?= e($val) ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($lbl) ?></span>
                                     </label>
                                     <?php endforeach; ?>
                                 </div>
@@ -92,7 +93,7 @@
                         </div>
                     </div>
                     
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Trạng thái</h6>
                         <div class="dropdown">
                             <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
@@ -131,11 +132,34 @@
                         </div>
                     </div>
 
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Ngày tạo</h6>
-                        <div>
-                            <input type="date" name="date" class="form-control rounded-3 px-3" value="<?= e($_GET['date'] ?? '') ?>" style="font-size:0.85rem;">
+                        <div class="input-group">
+                            <div class="input-group-text bg-white border-end-0">
+                                <input class="form-check-input mt-0" type="checkbox" name="date_enabled" <?= isset($_GET['date_enabled']) || !empty($_GET['date']) ? 'checked' : '' ?> onchange="document.getElementById('date_input').disabled = !this.checked; if(!this.checked) document.getElementById('date_input').value = '';">
+                            </div>
+                            <input type="date" id="date_input" name="date" class="form-control px-3 border-start-0" value="<?= ($_GET['date'] ?? '') === 'empty' ? '' : e($_GET['date'] ?? '') ?>" style="font-size:0.85rem;" <?= !(isset($_GET['date_enabled']) || !empty($_GET['date'])) ? 'disabled' : '' ?>>
                         </div>
+                    </div>
+
+                    <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Cập nhật gần đây (trong vòng)</h6>
+                        <div class="d-flex gap-2">
+                            <input type="number" name="updated_time" class="form-control rounded-3 px-3" min="1" step="1" value="<?= (isset($updatedTime) && $updatedTime > 0) ? e($updatedTime) : '' ?>" placeholder="VD: 5" style="font-size:0.85rem; max-width: 100px;">
+                            <select name="updated_unit" class="form-select rounded-3" style="font-size:0.85rem;">
+                                <option value="DAY" <?= ($updatedUnit ?? '') === 'DAY' ? 'selected' : '' ?>>Ngày</option>
+                                <option value="MONTH" <?= ($updatedUnit ?? '') === 'MONTH' ? 'selected' : '' ?>>Tháng</option>
+                                <option value="YEAR" <?= ($updatedUnit ?? '') === 'YEAR' ? 'selected' : '' ?>>Năm</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Tin tức Nội bộ</h6>
+                        <label class="d-flex align-items-center gap-2 m-0 px-3 py-2 border rounded-3 bg-white shadow-sm" style="cursor:pointer;font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                            <input type="checkbox" name="is_internal" value="1" <?= (!empty($_GET['is_internal'])) ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                            <span>Hiển thị tin tức nội bộ</span>
+                        </label>
                     </div>
                 </div>
                 
@@ -156,6 +180,7 @@
                 <tr>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Tiêu Đề</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Loại</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Danh Mục</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Trạng Thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Tạo</th>
@@ -171,6 +196,13 @@
                         </td>
                         <td class="px-4 py-3 fw-bolder text-on-surface">
                             <?= e($article['title']) ?>
+                        </td>
+                        <td class="px-4 py-3 fw-medium" style="font-size:0.9rem;">
+                            <?php if (!empty($article['is_internal'])): ?>
+                                <span class="badge bg-secondary">Nội bộ</span>
+                            <?php else: ?>
+                                <span class="badge bg-success">Công khai</span>
+                            <?php endif; ?>
                         </td>
                         <td class="px-4 py-3 fw-medium text-outline" style="font-size:0.9rem;">
                             <?= e($article['category'] ?? 'Không xác định') ?>
@@ -205,7 +237,7 @@
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="6" class="text-center py-5">
+                        <td colspan="7" class="text-center py-5">
                             <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
                             <p class="mb-0 fw-medium text-outline">Chưa có tin tức nào.</p>
                         </td>

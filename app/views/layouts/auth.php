@@ -33,6 +33,8 @@
         .text-primary-custom { color: #16538E !important; }
         .text-light-green { color: #F49819 !important; }
         .bg-primary-custom { background-color: #16538E !important; }
+        .btn-primary-custom { background-color: #16538E !important; color: #ffffff !important; border: none !important; }
+        .btn-primary-custom:hover { background-color: #124373 !important; color: #ffffff !important; }
         .bg-footer { background-color: #EEF0FA; } 
         .lumina-gradient { background: linear-gradient(135deg, #16538E 0%, #1698DC 100%); }
         
@@ -238,6 +240,31 @@
             background-color: #1e2433 !important;
             border-color: rgba(255,255,255,0.1) !important;
             color: #e2e8f0 !important;
+        }
+
+        /* ── Modal ── */
+        [data-theme="dark"] .modal-content {
+            background-color: #0c1629 !important;
+            border-color: rgba(255,255,255,0.1) !important;
+            color: #e2e8f0 !important;
+        }
+        [data-theme="dark"] .modal-header {
+            border-bottom-color: rgba(255,255,255,0.1) !important;
+        }
+        [data-theme="dark"] .modal-footer {
+            border-top-color: rgba(255,255,255,0.1) !important;
+        }
+        [data-theme="dark"] .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+        [data-theme="dark"] .btn-light {
+            background-color: #1e2433 !important;
+            border-color: rgba(255,255,255,0.12) !important;
+            color: #f1f5f9 !important;
+        }
+        [data-theme="dark"] .btn-light:hover {
+            background-color: #2a3447 !important;
+            color: #ffffff !important;
         }
 
         /* ── HR ── */

@@ -19,48 +19,6 @@ class UserModel extends Model
         );
     }
 
-    public function saveRememberToken(int $id, string $tokenHash, int $expiryTs): void
-    {
-        $this->db->execute(
-            "UPDATE `users`
-             SET `remember_token` = ?, `remember_expires` = ?
-             WHERE `id` = ?",
-            [$tokenHash, date('Y-m-d H:i:s', $expiryTs), $id]
-        );
-    }
-
-    public function findByRememberToken(string $tokenHash): array|false
-    {
-        return $this->db->queryOne(
-            "SELECT * FROM `users`
-             WHERE `remember_token` = ?
-               AND `remember_expires` > NOW()
-               AND `status` = 'active'
-             LIMIT 1",
-            [$tokenHash]
-        );
-    }
-
-    public function clearRememberToken(int $id): void
-    {
-        $this->db->execute(
-            "UPDATE `users`
-             SET `remember_token` = NULL, `remember_expires` = NULL
-             WHERE `id` = ?",
-            [$id]
-        );
-    }
-
-    /** Xóa token ghi nhớ hết hạn >30 ngày — chống phình dữ liệu (Data Bloating) */
-    public function deleteExpiredRememberTokens(): void
-    {
-        $this->db->execute(
-            "UPDATE `users`
-             SET `remember_token` = NULL, `remember_expires` = NULL
-             WHERE `remember_expires` IS NOT NULL
-               AND `remember_expires` < NOW() - INTERVAL 30 DAY"
-        );
-    }
 
     public function getFilteredUsers(
         string $keyword = '',
@@ -70,9 +28,12 @@ class UserModel extends Model
         string $loginUnit = '',
         string $sort    = 'id_desc',
         int    $page    = 1,
-        int    $perPage = 15
+        int    $perPage = 15,
+        array|string $gender = '',
+        string $address = '',
+        string $birthDate = ''
     ): array {
-        [$sql, $params] = $this->buildWhere($keyword, $role, $status, $loginTime, $loginUnit);
+        [$sql, $params] = $this->buildWhere($keyword, $role, $status, $loginTime, $loginUnit, $gender, $address, $birthDate);
 
         $orderBy = match ($sort) {
             'name_asc'  => '`full_name` ASC',
@@ -94,9 +55,12 @@ class UserModel extends Model
         array|string $role = '',
         array|string $status = '',
         int $loginTime = 0,
-        string $loginUnit = ''
+        string $loginUnit = '',
+        array|string $gender = '',
+        string $address = '',
+        string $birthDate = ''
     ): int {
-        [$sql, $params] = $this->buildWhere($keyword, $role, $status, $loginTime, $loginUnit);
+        [$sql, $params] = $this->buildWhere($keyword, $role, $status, $loginTime, $loginUnit, $gender, $address, $birthDate);
         $row = $this->db->queryOne(
             str_replace('SELECT *', 'SELECT COUNT(*) as total', $sql),
             $params
@@ -109,7 +73,10 @@ class UserModel extends Model
         array|string $role,
         array|string $status = '',
         int $loginTime = 0,
-        string $loginUnit = ''
+        string $loginUnit = '',
+        array|string $gender = '',
+        string $address = '',
+        string $birthDate = ''
     ): array {
         $sql    = "SELECT * FROM `{$this->table}` WHERE 1=1";
         $params = [];
@@ -143,6 +110,50 @@ class UserModel extends Model
         if ($loginTime > 0 && in_array($loginUnit, ['MINUTE', 'HOUR', 'DAY'])) {
             $sql .= " AND `last_login_at` >= NOW() - INTERVAL ? {$loginUnit}";
             $params[] = $loginTime;
+        }
+
+        if (is_array($gender) && !empty($gender)) {
+            $hasEmpty = in_array('empty', $gender);
+            $cleanGender = array_filter($gender, fn($g) => $g !== 'empty');
+            
+            $conds = [];
+            if (!empty($cleanGender)) {
+                $placeholders = implode(',', array_fill(0, count($cleanGender), '?'));
+                $conds[] = "`gender` IN ($placeholders)";
+                foreach ($cleanGender as $g) $params[] = $g;
+            }
+            if ($hasEmpty) {
+                $conds[] = "(`gender` IS NULL OR `gender` = '')";
+            }
+            if (!empty($conds)) {
+                $sql .= " AND (" . implode(' OR ', $conds) . ")";
+            }
+        } elseif (is_string($gender) && $gender !== '') {
+            if ($gender === 'empty') {
+                $sql .= " AND (`gender` IS NULL OR `gender` = '')";
+            } else {
+                $sql .= " AND `gender` = ?";
+                $params[] = $gender;
+            }
+        }
+
+        if ($address !== '') {
+            if ($address === 'empty') {
+                $sql .= " AND (`address` IS NULL OR `address` = '')";
+            } else {
+                $sql .= " AND `address` LIKE ?";
+                $params[] = "%{$address}%";
+            }
+        }
+
+        if ($birthDate !== '') {
+            if ($birthDate === 'empty') {
+                $sql .= " AND (`birth_date` IS NULL OR `birth_date` = '')";
+            } else {
+                // If it's a specific date YYYY-MM-DD
+                $sql .= " AND `birth_date` = ?";
+                $params[] = $birthDate;
+            }
         }
 
         return [$sql, $params];
@@ -185,6 +196,9 @@ class UserModel extends Model
 
     public function getTeachers(): array { return $this->getByRole(ROLE_TEACHER); }
     public function getStudents(): array { return $this->getByRole(ROLE_STUDENT); }
+    public function getAdminsAndTeachers(): array {
+        return $this->db->query("SELECT id, full_name, email, role FROM users WHERE role IN ('admin', 'teacher') ORDER BY full_name ASC");
+    }
 
     public function updatePassword(int $id, string $hashedPassword): void
     {
@@ -201,6 +215,7 @@ class UserModel extends Model
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
     }
+
 
 
 

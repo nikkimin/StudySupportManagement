@@ -191,9 +191,13 @@ function csrfField(): string
 function logError(string $message, string $level = 'ERROR'): void
 {
     $date    = date('Y-m-d H:i:s');
-    $logFile = STORAGE_PATH . '/logs/' . date('Y-m-d') . '.log';
+    $logDir  = STORAGE_PATH . '/logs';
+    if (!is_dir($logDir)) {
+        @mkdir($logDir, 0755, true);
+    }
+    $logFile = $logDir . '/' . date('Y-m-d') . '.log';
     $line    = "[{$date}] [{$level}] {$message}" . PHP_EOL;
-    file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
+    @file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
 }
 
 function uploadImage(array $file, string $folder = 'uploads'): string|false

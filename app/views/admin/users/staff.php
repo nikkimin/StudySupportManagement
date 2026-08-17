@@ -1,53 +1,19 @@
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Quản lý Người dùng</h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;">Hệ thống quản lý tài khoản thành viên trong nền tảng Luminous Scholar.</p>
-    </div>
-    <a href="<?= url('admin/users/create') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2" style="background-color: var(--primary); box-shadow: 0 4px 15px rgba(26,52,100,0.2);">
-        <span class="material-symbols-outlined fs-5">person_add</span> Thêm Người Dùng
-    </a>
-</div>
-
-<!-- Stats -->
-<div class="row g-3 mb-4">
-<?php
-$statItems = [
-    ['Tổng người dùng', $stats['total']??0,         'group',        'var(--primary-container)',   'var(--on-primary-container)',   'Hệ thống', null],
-    ['Học viên',        $stats['student_count']??0, 'school',       'var(--secondary-container)', 'var(--on-secondary-container)', null, ($stats['total']??0)>0 ? round((($stats['student_count']??0)/($stats['total']??1))*100).'%' : '0%'],
-    ['Giáo viên',       $stats['teacher_count']??0, 'history_edu',  'var(--tertiary-container)',  'var(--on-tertiary-container)',  null, null],
-    ['Quản trị',        $stats['admin_count']??0,   'shield_person','var(--surface-container-high)','var(--outline)',              null, null],
-];
-foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
-?>
-<div class="col-6 col-xl-3">
-    <div class="card-custom h-100 d-flex flex-column justify-content-between border-0"
-         style="transition:transform .2s,box-shadow .2s;"
-         onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(26,52,100,0.12)'"
-         onmouseout="this.style.transform='';this.style.boxShadow=''">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-            <div class="rounded-circle d-flex align-items-center justify-content-center"
-                 style="width:48px;height:48px;background:<?= $bg ?>;color:<?= $clr ?>;">
-                <span class="material-symbols-outlined"><?= $icon ?></span>
-            </div>
-            <?php if ($note): ?>
-            <span class="badge rounded-pill fw-bold" style="background:var(--surface-container-high);color:var(--outline);font-size:0.65rem;padding:4px 10px;"><?= $note ?></span>
-            <?php elseif ($pct): ?>
-            <span class="fw-bold" style="color:var(--secondary);font-size:0.82rem;"><?= $pct ?></span>
-            <?php endif; ?>
-        </div>
-        <div>
-            <div class="fw-black mb-1" style="font-size:2.2rem;line-height:1;color:var(--on-surface);"><?= $val ?></div>
-            <div class="fw-bold text-uppercase" style="font-size:0.7rem;letter-spacing:0.08em;color:var(--outline);"><?= $lbl ?></div>
-        </div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Danh sách nhân viên</h1>
+    <div class="dropdown">
+        <button class="btn px-4 py-2 fw-bold rounded-pill text-white dropdown-toggle d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" style="background-color: var(--primary); box-shadow: 0 4px 15px rgba(26,52,100,0.2);">
+            <span class="material-symbols-outlined fs-5">person_add</span> Thêm Mới
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+            <li><a class="dropdown-item py-2" href="<?= url('admin/users/create') ?>"><span class="material-symbols-outlined align-middle me-2 fs-6">person</span> Thêm bình thường</a></li>
+            <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#quickAddStaffModal"><span class="material-symbols-outlined align-middle me-2 fs-6">bolt</span> Thêm nhanh</a></li>
+        </ul>
     </div>
 </div>
-<?php endforeach; ?>
-</div>
 
-<div class="card-custom p-0 overflow-hidden border-0">
-
+<div class="card-custom p-0 overflow-hidden border-0 mb-4">
     <!-- Filter -->
-    <form method="GET" action="<?= url('admin/users') ?>" class="px-4 py-3 border-bottom m-0 bg-surface-container-low" id="filterForm">
+    <form method="GET" action="<?= url('admin/users/staff') ?>" class="px-4 py-3 border-bottom m-0 bg-surface-container-low" id="filterForm">
         <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
             <div class="d-flex flex-column flex-md-row gap-2 flex-grow-1" style="max-width: 600px;">
                 <!-- Search -->
@@ -61,7 +27,8 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 
                 <!-- Filter Toggle Button -->
                 <?php 
-                    $hasFilters = (!empty($role) || !empty($status) || !empty($loginTime));
+                    $isRoleFiltered = isset($_GET['role']) && (!is_array($_GET['role']) || count($_GET['role']) < 2);
+                    $hasFilters = ($isRoleFiltered || !empty($_GET['status']) || !empty($_GET['gender']) || !empty($_GET['address']) || !empty($_GET['login_time']));
                 ?>
                 <button class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
                         type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>"
@@ -69,7 +36,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
                     Lọc
                     <?php 
-                        $filterCount = count((array)($role ?? [])) + count((array)($status ?? [])) + (!empty($loginTime) ? 1 : 0);
+                        $filterCount = ($isRoleFiltered ? count((array)($_GET['role'] ?? [])) : 0) + count((array)($status ?? [])) + count((array)($gender ?? [])) + (!empty($address) ? 1 : 0) + (!empty($loginTime) ? 1 : 0);
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
                 </button>
@@ -101,7 +68,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
         <div class="collapse <?= $hasFilters ? 'show' : '' ?> mt-3" id="filterCollapse">
             <div class="card card-body border-0 shadow-sm rounded-4" style="background:var(--surface-container-lowest);">
                 <div class="row g-4">
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Vai trò</h6>
                         <div class="dropdown">
                             <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
@@ -110,12 +77,12 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                                 <span class="text-truncate filter-dropdown-text" data-default="Tất cả vai trò">
                                     <?php 
                                     $selected = (array)($role ?? []);
-                                    $labels = ['admin' => 'Leadership', 'teacher' => 'Teacher', 'student' => 'Student'];
+                                    $labels = ['admin' => 'Admin', 'teacher' => 'Giáo viên'];
                                     $selectedNames = [];
                                     foreach ($selected as $s) {
                                         if (isset($labels[$s])) $selectedNames[] = $labels[$s];
                                     }
-                                    if (empty($selectedNames)) {
+                                    if (empty($selectedNames) || count($selectedNames) == 2) {
                                         echo '<span class="text-muted">Tất cả vai trò</span>';
                                     } elseif (count($selectedNames) === 1) {
                                         echo e($selectedNames[0]);
@@ -129,7 +96,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                             <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
                                 <div class="d-flex flex-column gap-2">
                                     <?php
-                                    $roleFilters = ['admin' => 'Leadership', 'teacher' => 'Teacher', 'student' => 'Student'];
+                                    $roleFilters = ['admin' => 'Admin', 'teacher' => 'Giáo viên'];
                                     foreach ($roleFilters as $val => $label):
                                         $isChecked = in_array($val, (array)($role ?? []));
                                     ?>
@@ -143,7 +110,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                         </div>
                     </div>
 
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Trạng thái</h6>
                         <div class="dropdown">
                             <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
@@ -185,7 +152,58 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                         </div>
                     </div>
 
-                    <div class="col-12 col-md-4">
+                    <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Giới tính</h6>
+                        <div class="dropdown">
+                            <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
+                                    type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                    style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                                <span class="text-truncate filter-dropdown-text" data-default="Tất cả giới tính">
+                                    <?php 
+                                    $selectedGender = (array)($gender ?? []);
+                                    $genderLabels = ['male' => 'Nam', 'female' => 'Nữ', 'other' => 'Khác', 'empty' => 'Trống (Không có)'];
+                                    $selectedGenderNames = [];
+                                    foreach ($selectedGender as $g) {
+                                        if (isset($genderLabels[$g])) $selectedGenderNames[] = $genderLabels[$g];
+                                    }
+                                    if (empty($selectedGenderNames)) {
+                                        echo '<span class="text-muted">Tất cả giới tính</span>';
+                                    } elseif (count($selectedGenderNames) === 1) {
+                                        echo e($selectedGenderNames[0]);
+                                    } else {
+                                        echo 'Đã chọn (' . count($selectedGenderNames) . ')';
+                                    }
+                                    ?>
+                                </span>
+                                <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
+                            </button>
+                            <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
+                                <div class="d-flex flex-column gap-2">
+                                    <?php
+                                    foreach ($genderLabels as $val => $label):
+                                        $isChecked = in_array($val, (array)($gender ?? []));
+                                    ?>
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="gender[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= $label ?></span>
+                                    </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Địa chỉ</h6>
+                        <div class="input-group">
+                            <div class="input-group-text bg-white border-end-0">
+                                <input class="form-check-input mt-0" type="checkbox" name="address_enabled" <?= isset($_GET['address_enabled']) || !empty($address) ? 'checked' : '' ?> onchange="document.getElementById('address_input').disabled = !this.checked; if(!this.checked) document.getElementById('address_input').value = '';">
+                            </div>
+                            <input type="text" id="address_input" name="address" class="form-control px-3 border-start-0" value="<?= $address === 'empty' ? '' : e($address ?? '') ?>" placeholder="Tìm địa chỉ (hoặc để trống)" style="font-size:0.85rem;" <?= !(isset($_GET['address_enabled']) || !empty($address)) ? 'disabled' : '' ?>>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Đăng nhập lần cuối (trong vòng)</h6>
                         <div class="d-flex gap-2">
                             <input type="number" name="login_time" class="form-control rounded-3 px-3" min="1" step="1" value="<?= $loginTime > 0 ? e($loginTime) : '' ?>" placeholder="VD: 5" style="font-size:0.85rem; max-width: 120px;">
@@ -200,7 +218,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                 
                 <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
                     <?php if ($search || $hasFilters): ?>
-                        <a href="<?= url('admin/users') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
+                        <a href="<?= url('admin/users/staff') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
                     <?php endif; ?>
                     <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Áp dụng</button>
                 </div>
@@ -216,8 +234,10 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Họ tên & Email</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Vai trò</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Link</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Địa chỉ</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Giới tính</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Trạng thái</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Đăng nhập lần cuối</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom text-end" style="font-size:0.75rem; letter-spacing:1px;">Thao tác</th>
                 </tr>
             </thead>
@@ -234,7 +254,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                         <!-- Họ tên & Email -->
                         <td class="px-4 py-3">
                             <div class="d-flex align-items-center gap-3">
-                                <?= renderAvatar($u['avatar'] ?? null, $u['full_name'], 44, '0.85rem', '', $u['role'] ?? 'student') ?>
+                                <?= renderAvatar($u['avatar'] ?? null, $u['full_name'], 44, '0.85rem', '', $u['role'] ?? 'teacher') ?>
                                 <div>
                                     <p class="mb-0 fw-bolder text-on-surface" style="font-size:0.95rem;"><?= e($u['full_name']) ?></p>
                                     <p class="mb-0 text-outline fw-medium" style="font-size:0.8rem;"><?= e($u['email']) ?></p>
@@ -256,7 +276,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                                 default   => 'background:var(--surface-container-high); color:var(--on-surface-variant); border-color:var(--outline-variant)',
                             };
                             $roleLabel = match($u['role']) {
-                                'admin'   => 'Leadership',
+                                'admin'   => 'Admin',
                                 'teacher' => 'Teacher',
                                 default   => 'Student',
                             };
@@ -265,6 +285,36 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                                   style="<?= $roleStyle ?>; font-size:0.65rem; padding:5px 12px; letter-spacing:0.5px;">
                                 <?= $roleLabel ?>
                             </span>
+                        </td>
+
+                        <!-- Link -->
+                        <td class="px-4 py-3 text-on-surface" style="font-size:0.85rem;">
+                            <?php
+                            $link = $u['social_link'] ?? '';
+                            if (!empty($link)) {
+                                echo "<a href=\"".e($link)."\" target=\"_blank\" class=\"badge bg-surface-container-high text-on-surface text-decoration-none rounded-pill border\">Link</a>";
+                            } else {
+                                echo '<span class="text-outline fst-italic">Trống</span>';
+                            }
+                            ?>
+                        </td>
+
+                        <!-- Địa chỉ -->
+                        <td class="px-4 py-3 text-on-surface" style="font-size:0.85rem;">
+                            <?= !empty($u['address']) ? e($u['address']) : '<span class="text-outline fst-italic">Trống</span>' ?>
+                        </td>
+
+                        <!-- Giới tính -->
+                        <td class="px-4 py-3">
+                            <?php if ($u['gender'] === 'male'): ?>
+                                <span class="badge bg-primary-custom rounded-pill">Nam</span>
+                            <?php elseif ($u['gender'] === 'female'): ?>
+                                <span class="badge bg-danger rounded-pill">Nữ</span>
+                            <?php elseif ($u['gender'] === 'other'): ?>
+                                <span class="badge bg-secondary rounded-pill">Khác</span>
+                            <?php else: ?>
+                                <span class="text-outline fst-italic" style="font-size:0.85rem;">Trống</span>
+                            <?php endif; ?>
                         </td>
 
                         <!-- Trạng thái -->
@@ -279,31 +329,6 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                                 <div class="rounded-circle" style="width:8px;height:8px;background-color:var(--outline);"></div>
                                 <span class="fw-bold text-outline" style="font-size:0.85rem;">Vô hiệu</span>
                             </div>
-                            <?php endif; ?>
-                        </td>
-
-                        <!-- Đăng nhập lần cuối -->
-                        <td class="px-4 py-3">
-                            <?php if (!empty($u['last_login_at'])): ?>
-                                <?php
-                                $ts   = strtotime($u['last_login_at']);
-                                $diff = time() - $ts;
-                                if ($diff < 60)          $ago = 'Vừa xong';
-                                elseif ($diff < 3600)    $ago = floor($diff/60) . ' phút trước';
-                                elseif ($diff < 86400)   $ago = floor($diff/3600) . ' giờ trước';
-                                elseif ($diff < 604800)  $ago = floor($diff/86400) . ' ngày trước';
-                                else                     $ago = date('d/m/Y', $ts);
-                                ?>
-                                <span class="fw-medium" style="font-size:0.82rem; color:var(--on-surface);"
-                                      title="<?= date('H:i:s d/m/Y', $ts) ?>">
-                                    <span class="material-symbols-outlined align-middle" style="font-size:0.9rem; color:var(--primary);">schedule</span>
-                                    <?= $ago ?>
-                                </span>
-                            <?php else: ?>
-                                <span class="text-outline" style="font-size:0.82rem;">
-                                    <span class="material-symbols-outlined align-middle" style="font-size:0.9rem;">remove</span>
-                                    Chưa đăng nhập
-                                </span>
                             <?php endif; ?>
                         </td>
 
@@ -328,9 +353,9 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="6" class="text-center py-5">
+                        <td colspan="8" class="text-center py-5">
                             <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
-                            <p class="mb-0 fw-medium text-outline">Không tìm thấy người dùng nào.</p>
+                            <p class="mb-0 fw-medium text-outline">Không tìm thấy nhân viên nào.</p>
                         </td>
                     </tr>
                 <?php endif; ?>
@@ -342,7 +367,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
     <div class="px-4 py-3 border-top d-flex justify-content-between align-items-center">
         <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;">
             Hiển thị <span class="fw-bold"><?= count($users ?? []) ?></span>
-            / <span class="fw-bold"><?= $total ?? 0 ?></span> người dùng
+            / <span class="fw-bold"><?= $total ?? 0 ?></span> nhân viên
         </p>
 
         <?php if (($totalPages ?? 1) > 1): ?>
@@ -352,7 +377,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                 <li class="page-item <?= ($page ?? 1) <= 1 ? 'disabled' : '' ?>">
                     <a class="page-link rounded-circle border-0 text-outline bg-transparent d-flex align-items-center justify-content-center"
                        style="width:32px;height:32px;"
-                       href="<?= url('admin/users?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) - 1]))) ?>">
+                       href="<?= url('admin/users/staff?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) - 1]))) ?>">
                         <span class="material-symbols-outlined fs-6">chevron_left</span>
                     </a>
                 </li>
@@ -362,7 +387,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                 <li class="page-item <?= $p === ($page ?? 1) ? 'active' : '' ?>">
                     <a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center <?= $p === ($page ?? 1) ? 'bg-primary-custom text-white shadow-sm' : 'bg-transparent text-outline' ?>"
                        style="width:32px;height:32px;"
-                       href="<?= url('admin/users?' . http_build_query(array_merge($_GET, ['page' => $p]))) ?>">
+                       href="<?= url('admin/users/staff?' . http_build_query(array_merge($_GET, ['page' => $p]))) ?>">
                         <?= $p ?>
                     </a>
                 </li>
@@ -372,7 +397,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                 <li class="page-item <?= ($page ?? 1) >= ($totalPages ?? 1) ? 'disabled' : '' ?>">
                     <a class="page-link rounded-circle border-0 text-outline bg-transparent d-flex align-items-center justify-content-center"
                        style="width:32px;height:32px;"
-                       href="<?= url('admin/users?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) + 1]))) ?>">
+                       href="<?= url('admin/users/staff?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) + 1]))) ?>">
                         <span class="material-symbols-outlined fs-6">chevron_right</span>
                     </a>
                 </li>
@@ -381,6 +406,55 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
         <?php endif; ?>
     </div>
 
+</div>
+
+<!-- Quick Add Modal -->
+<div class="modal fade" id="quickAddStaffModal" tabindex="-1" aria-labelledby="quickAddStaffModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold" id="quickAddStaffModalLabel">Thêm nhanh Nhân viên</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="<?= url('admin/users/staff/quick-add') ?>" method="POST" id="quickAddStaffForm">
+          <div class="modal-body p-4">
+              <div id="quickAddStaffRows">
+                  <div class="row g-2 mb-3 align-items-end quick-add-row">
+                      <div class="col-md-3">
+                          <label class="form-label fw-bold">Họ tên <span class="text-danger">*</span></label>
+                          <input type="text" name="users[0][name]" class="form-control rounded-3" required placeholder="Tên nhân viên">
+                      </div>
+                      <div class="col-md-3">
+                          <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
+                          <input type="email" name="users[0][email]" class="form-control rounded-3" required placeholder="Nhập email">
+                      </div>
+                      <div class="col-md-3">
+                          <label class="form-label fw-bold">Phân quyền</label>
+                          <select name="users[0][role]" class="form-select rounded-3">
+                              <option value="teacher">Giáo viên (Teacher)</option>
+                              <option value="admin">Quản trị (Admin)</option>
+                          </select>
+                      </div>
+                      <div class="col-md-2">
+                          <label class="form-label fw-bold">Mật khẩu</label>
+                          <input type="text" name="users[0][password]" class="form-control rounded-3" placeholder="123456">
+                      </div>
+                      <div class="col-md-1 text-end">
+                          <button type="button" class="btn btn-outline-danger border-0 remove-row-btn" disabled style="padding:0.375rem 0.5rem;"><span class="material-symbols-outlined fs-5 align-middle">delete</span></button>
+                      </div>
+                  </div>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" id="addMoreStaffRowBtn">
+                  <span class="material-symbols-outlined align-middle fs-6">add</span> Thêm nhân viên khác
+              </button>
+          </div>
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-outline-secondary rounded-pill fw-bold" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" class="btn btn-primary rounded-pill fw-bold">Thêm ngay</button>
+          </div>
+      </form>
+    </div>
+  </div>
 </div>
 
 <style>
@@ -418,4 +492,55 @@ document.querySelectorAll('.form-delete-user').forEach(form => {
         this.submit();
     });
 });
+
+let staffRowIdx = 1;
+document.getElementById('addMoreStaffRowBtn')?.addEventListener('click', function() {
+    const container = document.getElementById('quickAddStaffRows');
+    const newRow = document.createElement('div');
+    newRow.className = 'row g-2 mb-3 align-items-end quick-add-row';
+    newRow.innerHTML = `
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Họ tên <span class="text-danger">*</span></label>
+            <input type="text" name="users[${staffRowIdx}][name]" class="form-control rounded-3" required placeholder="Tên nhân viên">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
+            <input type="email" name="users[${staffRowIdx}][email]" class="form-control rounded-3" required placeholder="Nhập email">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Phân quyền</label>
+            <select name="users[${staffRowIdx}][role]" class="form-select rounded-3">
+                <option value="teacher">Giáo viên (Teacher)</option>
+                <option value="admin">Quản trị (Admin)</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-bold">Mật khẩu</label>
+            <input type="text" name="users[${staffRowIdx}][password]" class="form-control rounded-3" placeholder="123456">
+        </div>
+        <div class="col-md-1 text-end">
+            <button type="button" class="btn btn-outline-danger border-0 remove-row-btn" style="padding:0.375rem 0.5rem;"><span class="material-symbols-outlined fs-5 align-middle">delete</span></button>
+        </div>
+    `;
+    container.appendChild(newRow);
+    staffRowIdx++;
+    updateRemoveStaffButtons(container);
+});
+
+document.getElementById('quickAddStaffRows')?.addEventListener('click', function(e) {
+    if(e.target.closest('.remove-row-btn')) {
+        e.target.closest('.quick-add-row').remove();
+        updateRemoveStaffButtons(this);
+    }
+});
+
+function updateRemoveStaffButtons(container) {
+    const rows = container.querySelectorAll('.quick-add-row');
+    const btns = container.querySelectorAll('.remove-row-btn');
+    if(rows.length > 1) {
+        btns.forEach(btn => btn.disabled = false);
+    } else {
+        btns.forEach(btn => btn.disabled = true);
+    }
+}
 </script>

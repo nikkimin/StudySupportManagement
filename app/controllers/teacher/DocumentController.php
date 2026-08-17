@@ -16,18 +16,25 @@ class DocumentController extends Controller
         $keyword  = trim($_GET['keyword'] ?? '');
         $category = $_GET['category'] ?? [];
         $status   = $_GET['status'] ?? [];
+        $queryStatus = $status;
+        if (!empty($queryStatus)) {
+            $queryStatus = (array)$queryStatus;
+        }
         $date     = $_GET['date'] ?? '';
         $page     = max(1, (int) ($_GET['page'] ?? 1));
-
+        $isInternal   = isset($_GET['is_internal']) ? 1 : 0;
+        
         $currentUser = $this->session->currentUser();
-        $documents = $this->documentModel->getFilteredDocumentsForManagement($keyword, $status, $category, $date);
+        $documents = $this->documentModel->getFilteredDocumentsForManagement(
+            $keyword, $queryStatus, $category, $date, [$currentUser['id']], [], 0, '', $currentUser['id'], $isInternal
+        );
         $total = count($documents);
 
         $perPage = self::PER_PAGE;
         $documents = array_slice($documents, ($page - 1) * $perPage, $perPage);
 
         $this->view('teacher/documents/index', [
-            'title'       => 'Quản lý kho tài liệu',
+            'title'       => 'Quản lý tài liệu',
             'currentUser' => $currentUser,
             'documents'   => $documents,
             'keyword'     => $keyword,
@@ -38,6 +45,7 @@ class DocumentController extends Controller
             'perPage'     => $perPage,
             'total'       => $total,
             'totalPages'  => (int) ceil($total / $perPage),
+            'isInternal'  => $isInternal,
         ], 'teacher');
     }
 
@@ -85,6 +93,7 @@ class DocumentController extends Controller
             'content'    => $data['content'],
             'thumbnail'  => $data['thumbnail'],
             'category'   => $data['category'],
+            'is_internal'=> $data['is_internal'],
             'file_path'  => $data['file_path'],
             'status'     => in_array($data['status'], ['draft', 'pending']) ? $data['status'] : 'pending',
             'created_by' => $currentUser['id'],
@@ -97,12 +106,13 @@ class DocumentController extends Controller
 
     public function edit(string $id): void
     {
+        $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
-        if (!$document) {
-            $this->session->flash('error', 'Không tìm thấy tài liệu.');
+        if (!$document || $document['created_by'] != $currentUser['id']) {
+            $this->session->flash('error', 'Không tìm thấy tài liệu hoặc bạn không có quyền thao tác.');
             $this->redirect('teacher/documents');
-        return;
-    }
+            return;
+        }
 
     $this->view('teacher/documents/edit', [
         'title'       => 'Sửa Tài Liệu',
@@ -116,9 +126,10 @@ class DocumentController extends Controller
 
     public function update(string $id): void
     {
+        $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
-        if (!$document) {
-            $this->session->flash('error', 'Không tìm thấy tài liệu.');
+        if (!$document || $document['created_by'] != $currentUser['id']) {
+            $this->session->flash('error', 'Không tìm thấy tài liệu hoặc bạn không có quyền thao tác.');
             $this->redirect('teacher/documents');
             return;
         }
@@ -149,6 +160,7 @@ class DocumentController extends Controller
             'summary'    => $data['summary'],
             'content'    => $data['content'],
             'category'   => $data['category'],
+            'is_internal'=> $data['is_internal'],
             'file_path'  => $data['file_path'],
             'status'     => in_array($data['status'], ['draft', 'pending']) ? $data['status'] : 'pending',
             'updated_at' => date('Y-m-d H:i:s'),
@@ -165,28 +177,37 @@ class DocumentController extends Controller
 
     public function destroy(string $id): void
     {
+        $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
-        if (!$document) {
+        if (!$document || $document['created_by'] != $currentUser['id']) {
             if ($this->isAjaxRequest()) {
                 header('Content-Type: application/json');
-                http_response_code(404);
-                echo json_encode(['success' => false, 'message' => 'Không tìm thấy tài liệu.']);
+                http_response_code(403);
+                echo json_encode(['success' => false, 'message' => 'Không tìm thấy tài liệu hoặc bạn không có quyền thao tác.']);
                 exit;
             }
-            $this->session->flash('error', 'Không tìm thấy tài liệu.');
+            $this->session->flash('error', 'Không tìm thấy tài liệu hoặc bạn không có quyền thao tác.');
             $this->redirect('teacher/documents');
             return;
         }
 
-        $this->documentModel->delete((int) $id);
+        $newTitle = $document['title'];
+        if (strpos($newTitle, '(Yêu cầu xóa)') === false) {
+            $newTitle .= ' (Yêu cầu xóa)';
+        }
+        
+        $this->documentModel->update((int) $id, [
+            'title'  => $newTitle,
+            'status' => 'pending'
+        ]);
         
         if ($this->isAjaxRequest()) {
             header('Content-Type: application/json');
-            echo json_encode(['success' => true, 'message' => 'Đã xóa tài liệu "' . e($document['title']) . '".']);
+            echo json_encode(['success' => true, 'message' => 'Đã gửi yêu cầu xóa tài liệu "' . e($document['title']) . '".']);
             exit;
         }
         
-        $this->session->flash('success', 'Đã xóa tài liệu "' . e($document['title']) . '".');
+        $this->session->flash('success', 'Đã gửi yêu cầu xóa tài liệu "' . e($document['title']) . '".');
         $this->redirect('teacher/documents');
     }
 
@@ -194,13 +215,14 @@ class DocumentController extends Controller
     private function collectFormData(): array
     {
         return [
-            'title'     => trim($this->input('title', '')),
-            'summary'   => trim($this->input('summary', '')),
-            'content'   => trim($_POST['content'] ?? ''),
-            'thumbnail' => trim($this->input('thumbnail', '')),
-            'file_path' => trim($this->input('file_path', '')),
-            'category'  => $this->input('category', 'tai-lieu'),
-            'status'    => $this->input('status', 'draft'),
+            'title'      => trim($this->input('title', '')),
+            'summary'    => trim($this->input('summary', '')),
+            'content'    => trim($_POST['content'] ?? ''),
+            'thumbnail'  => trim($this->input('thumbnail', '')),
+            'file_path'  => trim($this->input('file_path', '')),
+            'category'   => $this->input('category', 'tai-lieu'),
+            'is_internal'=> isset($_POST['is_internal']) ? 1 : 0,
+            'status'     => $this->input('status', 'draft'),
         ];
     }
 
@@ -225,7 +247,7 @@ class DocumentController extends Controller
     {
         $errors = [];
         if (mb_strlen($data['title']) < 3) $errors['title'] = 'Tiêu đề phải từ 3 ký tự trở lên.';
-        if (!in_array($data['category'], ['tai-lieu', 'video', 'game', 'listening-video', 'noi-bo'])) {
+        if (!in_array($data['category'], ['tai-lieu', 'video', 'game'])) {
             $errors['category'] = 'Danh mục lựa chọn không chính xác.';
         }
         return $errors;

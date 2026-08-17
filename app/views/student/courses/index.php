@@ -6,14 +6,7 @@
 $myCourses ??= [];
 ?>
 
-<!-- Header -->
-<div class="mb-4">
-    <h2 class="fw-bolder mb-1" style="font-size:2rem;letter-spacing:-1px;color:var(--primary);">
-        <span class="material-symbols-outlined align-middle me-2" style="font-size:2rem;">menu_book</span>
-        Lớp học của tôi
-    </h2>
-    <p class="fw-medium mb-0" style="color:var(--on-surface-variant);">Danh sách các lớp học bạn đang theo học</p>
-</div>
+
 
 <?php if (empty($myCourses)): ?>
 <div class="rounded-4 text-center py-5" style="background:var(--surface-container-lowest);border:1px solid rgba(195,201,176,.2);">

@@ -13,11 +13,13 @@ class SupportController extends Controller
 
     public function index(): void
     {
-        $requests = $this->supportModel->getAllWithUser();
+        $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
+        $requests = $this->supportModel->getAllWithUser($sort);
         
         $this->view('admin/support/index', [
-            'title' => 'Quản lý yêu cầu hỗ trợ',
-            'requests' => $requests
+            'title'    => 'Quản lý yêu cầu hỗ trợ',
+            'requests' => $requests,
+            'sort'     => $sort,
         ], 'admin');
     }
 
@@ -39,6 +41,27 @@ class SupportController extends Controller
         $this->json([
             'success' => true,
             'message' => 'Đã đánh dấu hoàn thành'
+        ]);
+    }
+
+    public function delete(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->json(['success' => false, 'message' => 'Invalid method'], 405);
+            return;
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+        if ($id <= 0) {
+            $this->json(['success' => false, 'message' => 'ID không hợp lệ']);
+            return;
+        }
+
+        $this->supportModel->deleteRequest($id);
+        
+        $this->json([
+            'success' => true,
+            'message' => 'Đã xóa yêu cầu hỗ trợ'
         ]);
     }
 }

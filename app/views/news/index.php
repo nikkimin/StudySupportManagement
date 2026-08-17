@@ -171,7 +171,15 @@
                     <option value="Khác" <?= ($_GET['category'] ?? '') === 'Khác' ? 'selected' : '' ?>>Khác</option>
                 </select>
             </div>
+            <?php if (Session::get('user_role') === 'teacher' || Session::get('user_role') === 'admin'): ?>
             <div class="col-md-3">
+                <div class="form-check m-0 mb-2">
+                    <input class="form-check-input cursor-pointer" type="checkbox" name="is_internal" value="1" id="cat-noi-bo" <?= !empty($_GET['is_internal']) ? 'checked' : '' ?>>
+                    <label class="form-check-label cursor-pointer fw-bold" for="cat-noi-bo">Tin tức nội bộ</label>
+                </div>
+            </div>
+            <?php endif; ?>
+            <div class="col-md-auto ms-auto">
                 <button type="submit" class="btn btn-search-apply w-100">Áp dụng</button>
             </div>
         </form>

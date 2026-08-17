@@ -392,86 +392,131 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
     }
 </style>
 
-<!-- ===== Banner Header ===== -->
-<div class="quiz-banner">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 position-relative" style="z-index:2;">
-        <div>
-            <h2 class="mb-1">
-                <span class="material-symbols-outlined align-middle me-2" style="font-size:1.6rem;">quiz</span>
-                Bài kiểm tra
-            </h2>
-            <p class="mb-0">Tạo và quản lý bài kiểm tra cho các lớp của bạn</p>
-        </div>
-        <div class="d-flex gap-2 flex-wrap">
-            <a href="<?= url('teacher/quizzes/pending-writing') ?>" class="btn-writing d-inline-flex align-items-center gap-2">
-                <span class="material-symbols-outlined" style="font-size:1.1rem;">rate_review</span> Chấm bài viết
-            </a>
-            <a href="<?= url('teacher/quizzes/create') ?>" class="btn-create d-inline-flex align-items-center gap-2">
-                <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài kiểm tra
-            </a>
-        </div>
-    </div>
-</div>
 
-<!-- ===== Stats Bar ===== -->
-<div class="stats-bar">
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(26,35,126,0.1);">
-            <span class="material-symbols-outlined" style="color:#1a237e;font-size:1.3rem;">quiz</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $totalQuizzes ?></div>
-            <div class="stat-label">Tổng bài kiểm tra</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(46,125,50,0.1);">
-            <span class="material-symbols-outlined" style="color:#2E7D32;font-size:1.3rem;">check_circle</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $activeCount ?></div>
-            <div class="stat-label">Đang mở</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(198,40,40,0.1);">
-            <span class="material-symbols-outlined" style="color:#C62828;font-size:1.3rem;">visibility_off</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $hiddenCount ?></div>
-            <div class="stat-label">Tạm ẩn</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background: rgba(230,81,0,0.1);">
-            <span class="material-symbols-outlined" style="color:#E65100;font-size:1.3rem;">help_outline</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $totalQuestions ?></div>
-            <div class="stat-label">Tổng câu hỏi</div>
-        </div>
-    </div>
-</div>
 
 <?php if (!empty($quizzes)): ?>
 
-<!-- ===== Filter Pills ===== -->
-<?php if (count($classMap) > 1): ?>
-<div class="filter-pills">
-    <button onclick="filterClass('all')" id="tab_all" class="filter-pill active">
-        <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">apps</span>Tất cả lớp
-        <span class="pill-count"><?= count($quizzes) ?></span>
-    </button>
-    <?php foreach ($classMap as $cid => $cname):
-        $cnt = count(array_filter($quizzes, fn($q) => (int)$q['class_id'] === $cid));
-    ?>
-    <button onclick="filterClass(<?= $cid ?>)" id="tab_<?= $cid ?>" class="filter-pill">
-        <?= e($cname) ?>
-        <span class="pill-count"><?= $cnt ?></span>
-    </button>
-    <?php endforeach; ?>
+<!-- ===== Filter ===== -->
+<form method="GET" action="<?= url('teacher/quizzes') ?>" class="card card-body border-0 shadow-sm rounded-4 mb-4" style="background:var(--surface-container-lowest);">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold m-0" style="color:var(--on-surface);">Bộ lọc</h6>
+        <?php 
+            $hasFilters = (!empty($_GET['class_ids']) || !empty($_GET['status']));
+            $filterCount = count((array)($_GET['class_ids'] ?? [])) + count((array)($_GET['status'] ?? []));
+        ?>
+        <button class="btn rounded-pill fw-bold px-3 py-1 d-flex align-items-center gap-1"
+                type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>"
+                style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+            <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
+            Mở/Đóng
+            <?php if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>"; ?>
+        </button>
+    </div>
+    
+    <div class="collapse <?= $hasFilters ? 'show' : '' ?>" id="filterCollapse">
+        <div class="row g-4">
+            <div class="col-12 col-md-6">
+                <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Lớp học</h6>
+                <div class="dropdown">
+                    <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
+                            type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                            style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                        <span class="text-truncate filter-dropdown-text" data-default="Tất cả lớp">
+                            <?php 
+                            $selectedClasses = (array)($_GET['class_ids'] ?? []);
+                            $selectedClassNames = [];
+                            foreach ($selectedClasses as $sc) {
+                                if ($sc === 'empty') $selectedClassNames[] = 'Trống (Không có)';
+                                elseif (isset($classMap[$sc])) $selectedClassNames[] = $classMap[$sc];
+                            }
+                            if (empty($selectedClassNames)) {
+                                echo '<span class="text-muted">Tất cả lớp</span>';
+                            } elseif (count($selectedClassNames) === 1) {
+                                echo e($selectedClassNames[0]);
+                            } else {
+                                echo 'Đã chọn (' . count($selectedClassNames) . ')';
+                            }
+                            ?>
+                        </span>
+                        <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
+                    </button>
+                    <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
+                        <div class="d-flex flex-column gap-2">
+                            <?php 
+                            $allClasses = $classMap;
+                            $allClasses['empty'] = 'Trống (Không có)';
+                            foreach ($allClasses as $val => $lbl):
+                                $isChecked = in_array((string)$val, (array)($_GET['class_ids'] ?? [])); ?>
+                            <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                <input type="checkbox" name="class_ids[]" value="<?= e($val) ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                <span><?= e($lbl) ?></span>
+                            </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-12 col-md-6">
+                <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Trạng thái</h6>
+                <div class="dropdown">
+                    <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
+                            type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                            style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                        <span class="text-truncate filter-dropdown-text" data-default="Tất cả trạng thái">
+                            <?php 
+                            $selected = (array)($_GET['status'] ?? []);
+                            $labels = ['active' => 'Đang mở', 'inactive' => 'Tạm ẩn'];
+                            $selectedNames = [];
+                            foreach ($selected as $s) {
+                                if (isset($labels[$s])) $selectedNames[] = $labels[$s];
+                            }
+                            if (empty($selectedNames)) {
+                                echo '<span class="text-muted">Tất cả trạng thái</span>';
+                            } elseif (count($selectedNames) === 1) {
+                                echo e($selectedNames[0]);
+                            } else {
+                                echo 'Đã chọn (' . count($selectedNames) . ')';
+                            }
+                            ?>
+                        </span>
+                        <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
+                    </button>
+                    <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
+                        <div class="d-flex flex-column gap-2">
+                            <?php foreach ($labels as $val => $lbl):
+                                $isChecked = in_array($val, (array)($_GET['status'] ?? [])); ?>
+                            <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                <input type="checkbox" name="status[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                <span><?= $lbl ?></span>
+                            </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <?php if ($hasFilters): ?>
+                <a href="<?= url('teacher/quizzes') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
+            <?php endif; ?>
+            <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Áp dụng</button>
+        </div>
+    </div>
+</form>
+
+<div class="d-flex flex-column flex-md-row justify-content-end align-items-md-center gap-3 mb-4">
+
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="<?= url('teacher/quizzes/pending-writing') ?>" class="btn rounded-pill d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background:rgba(255,82,82,0.1);color:#d32f2f;border:1px solid rgba(255,82,82,0.3);font-size:0.9rem;text-decoration:none;">
+            <span class="material-symbols-outlined" style="font-size:1.1rem;">rate_review</span> Chấm bài viết
+        </a>
+        <a href="<?= url('teacher/quizzes/create') ?>" class="btn rounded-pill text-white d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background:var(--primary);border:none;box-shadow:0 4px 12px rgba(26,52,100,0.15);font-size:0.9rem;text-decoration:none;">
+            <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài kiểm tra
+        </a>
+    </div>
 </div>
-<?php endif; ?>
 
 <!-- Bộ đếm kết quả -->
 <p class="text-outline fw-medium mb-3" style="font-size:.82rem;" id="resultCount">
@@ -643,38 +688,29 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
 <?php endif; ?>
 
 <script>
-function filterClass(classId) {
-    // Cập nhật tab active
-    document.querySelectorAll('.filter-pill').forEach(btn => btn.classList.remove('active'));
-    document.getElementById('tab_' + classId)?.classList.add('active');
-
-    // Lọc cards
-    const items = document.querySelectorAll('.quiz-item');
-    let visible = 0;
-    items.forEach(item => {
-        const match = classId === 'all' || parseInt(item.dataset.classId) === classId;
-        item.style.display = match ? '' : 'none';
-        if (match) visible++;
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.form-delete-quiz').forEach(f => {
+        f.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!confirm(`Xóa bài kiểm tra "${this.dataset.title}"?\nDữ liệu không thể khôi phục!`)) return;
+            this.submit();
+        });
     });
 
-    // Cập nhật bộ đếm
-    const countEl = document.getElementById('visibleCount');
-    if (countEl) countEl.textContent = visible;
-
-    // Hiện/ẩn empty state
-    const emptyEl = document.getElementById('emptyFilter');
-    const gridEl  = document.getElementById('quizGrid');
-    if (emptyEl && gridEl) {
-        emptyEl.classList.toggle('d-none', visible > 0);
-        gridEl.classList.toggle('d-none', visible === 0);
-    }
-}
-
-document.querySelectorAll('.form-delete-quiz').forEach(f => {
-    f.addEventListener('submit', function(e) {
-        e.preventDefault();
-        if (!confirm(`Xóa bài kiểm tra "${this.dataset.title}"?\nDữ liệu không thể khôi phục!`)) return;
-        this.submit();
+    const items = document.querySelectorAll('.filter-checkbox-item');
+    items.forEach(item => {
+        item.addEventListener('change', function() {
+            const textSpan = this.closest('.dropdown').querySelector('.filter-dropdown-text');
+            const checked = this.closest('.dropdown-menu').querySelectorAll('input:checked');
+            
+            if (checked.length === 0) {
+                textSpan.innerHTML = '<span class="text-muted">' + textSpan.dataset.default + '</span>';
+            } else if (checked.length === 1) {
+                textSpan.textContent = checked[0].nextElementSibling.textContent;
+            } else {
+                textSpan.textContent = 'Đã chọn (' + checked.length + ')';
+            }
+        });
     });
 });
 </script>

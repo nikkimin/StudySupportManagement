@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 07, 2026 at 05:19 PM
+-- Generation Time: Aug 10, 2026 at 03:46 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -351,7 +351,7 @@ CREATE TABLE `news` (
 INSERT INTO `news` (`id`, `title`, `slug`, `summary`, `content`, `thumbnail`, `category`, `status`, `created_at`, `updated_at`) VALUES
 (1, 'Khai giảng khóa mới', 'khai-giang-khoa-moi', 'Thông báo khai giảng', 'Nội dung chi tiết', 'uploads/news/news1.jpg', 'Tin tức', 'published', '2026-05-15 10:00:00', NULL),
 (2, 'Sự kiện hội thảo IELTS', 'su-kien-hoi-thao', 'Sự kiện chia sẻ kinh nghiệm IELTS', 'Nội dung chi tiết', 'uploads/news/news2.jpg', 'Sự kiện', 'published', '2026-05-16 10:00:00', NULL),
-(3, 'Cách học từ vựng hiệu quả', 'cach-hoc-tu-vung', 'Mẹo học từ vựng', 'Nội dung chi tiết', 'uploads/news/news3.jpg', 'Tin tức', 'published', '2026-05-17 10:00:00', NULL);
+(3, 'Thông báo tự động', 'thong-bao-tu-dong', 'Mô tả: Hệ thống đã đăng news lên.', 'Nội dung chi tiết', 'uploads/news/news3.jpg', 'Tin tức', 'published', '2026-05-17 10:00:00', NULL);
 
 -- --------------------------------------------------------
 
@@ -596,8 +596,6 @@ CREATE TABLE `users` (
   `role` enum('admin','teacher','student') NOT NULL DEFAULT 'student',
   `status` enum('active','inactive') NOT NULL DEFAULT 'active',
   `last_login_at` datetime DEFAULT NULL COMMENT 'Thời gian đăng nhập cuối cùng',
-  `remember_token` varchar(255) DEFAULT NULL COMMENT 'Token cho chức năng "Remember Me"',
-  `remember_expires` datetime DEFAULT NULL COMMENT 'Thời gian hết hạn của remember token',
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -606,12 +604,12 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`, `gender`, `birth_date`, `social_link`, `avatar`, `role`, `status`, `last_login_at`, `remember_token`, `remember_expires`, `created_at`, `updated_at`) VALUES
-(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', NULL, NULL, NULL, NULL, NULL, 'admin', 'active', '2026-08-07 22:18:35', NULL, NULL, '2026-05-14 21:00:00', '2026-08-07 22:18:35'),
-(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', NULL, NULL, NULL, NULL, NULL, 'teacher', 'active', '2026-08-07 22:10:16', NULL, NULL, '2026-05-14 21:00:00', '2026-08-07 22:10:16'),
-(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-08-07 22:06:30', NULL, NULL, '2026-05-14 21:00:00', '2026-08-07 22:06:30'),
-(4, 'Student1', 'student1@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000004', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-07-15 10:00:00', NULL, NULL, '2026-05-14 21:00:00', '2026-07-15 10:00:00'),
-(5, 'Student2', 'student2@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-07-15 10:00:00', NULL, NULL, '2026-05-14 21:00:00', '2026-07-15 10:00:00');
+INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`, `gender`, `birth_date`, `social_link`, `avatar`, `role`, `status`, `last_login_at`, `created_at`, `updated_at`) VALUES
+(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', NULL, NULL, NULL, NULL, NULL, 'admin', 'active', '2026-08-07 22:18:35', '2026-05-14 21:00:00', '2026-08-07 22:18:35'),
+(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', NULL, NULL, NULL, NULL, NULL, 'teacher', 'active', '2026-08-07 22:10:16', '2026-05-14 21:00:00', '2026-08-07 22:10:16'),
+(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-08-07 22:06:30', '2026-05-14 21:00:00', '2026-08-07 22:06:30'),
+(4, 'Student1', 'student1@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000004', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-07-15 10:00:00', '2026-05-14 21:00:00', '2026-07-15 10:00:00'),
+(5, 'Student2', 'student2@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', NULL, NULL, NULL, NULL, NULL, 'student', 'active', '2026-07-15 10:00:00', '2026-05-14 21:00:00', '2026-07-15 10:00:00');
 
 -- --------------------------------------------------------
 
@@ -739,7 +737,7 @@ ALTER TABLE `materials`
 --
 ALTER TABLE `news`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `slug` (`slug`);
+  ADD UNIQUE KEY `slug` (`slug`),
 
 --
 -- Indexes for table `quizzes`
@@ -1041,6 +1039,11 @@ ALTER TABLE `lessons`
 --
 ALTER TABLE `materials`
   ADD CONSTRAINT `materials_ibfk_1` FOREIGN KEY (`lesson_id`) REFERENCES `lessons` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `news`
+--
+ALTER TABLE `news`
 
 --
 -- Constraints for table `quizzes`

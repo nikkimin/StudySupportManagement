@@ -20,8 +20,8 @@ $router->post('auth/login',       'AuthController', 'login');
 $router->get('auth/register',     'AuthController', 'registerForm');
 $router->post('auth/register',    'AuthController', 'register');
 $router->get('auth/logout',       'AuthController', 'logout');
-$router->get('auth/forgot',       'AuthController', 'forgotForm');
-$router->post('auth/forgot',      'AuthController', 'forgot');
+
+$router->post('auth/forgot-password-request', 'AuthController', 'forgotPasswordRequest');
 
 // ==========================================
 // TIN TỨC - PUBLIC
@@ -43,6 +43,10 @@ $router->get('admin/dashboard',             'AdminController', 'dashboard');
 
 // Quản lý người dùng
 $router->get('admin/users',                 'Admin\UserController', 'index');
+$router->get('admin/users/students',        'Admin\UserController', 'students');
+$router->post('admin/users/students/quick-add', 'Admin\UserController', 'quickAddStudent');
+$router->get('admin/users/staff',           'Admin\UserController', 'staff');
+$router->post('admin/users/staff/quick-add','Admin\UserController', 'quickAddStaff');
 $router->get('admin/users/create',          'Admin\UserController', 'create');
 $router->post('admin/users/create',         'Admin\UserController', 'store');
 $router->get('admin/users/edit/{id}',       'Admin\UserController', 'edit');
@@ -228,3 +232,4 @@ $router->post('api/support/submit',             'SupportController', 'submit');
 // Admin side
 $router->get('admin/support',                   'Admin\SupportController', 'index');
 $router->post('admin/support/complete',         'Admin\SupportController', 'complete');
+$router->post('admin/support/delete',           'Admin\SupportController', 'delete');

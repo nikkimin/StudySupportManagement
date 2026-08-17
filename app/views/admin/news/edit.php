@@ -101,6 +101,13 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
                 </div>
 
                 <div class="mb-4">
+                    <div class="form-check form-switch custom-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="is_internal" name="is_internal" value="1" <?= (!empty($old['is_internal'])) ? 'checked' : '' ?>>
+                        <label class="form-check-label fw-bold text-on-surface" for="is_internal" style="font-size:0.9rem;">
+                            Tin tức Nội bộ
+                        </label>
+                    </div>
+                </div>
                     <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Trạng thái</label>
                     <?php
                     $statuses = ['draft' => ['Nháp', 'var(--outline)'], 'published' => ['Chính thức', 'var(--secondary)']];
@@ -110,7 +117,7 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
                         <?php foreach ($statuses as $val => [$lbl, $color]): ?>
                         <label class="d-flex align-items-center gap-3 p-3 rounded-3 cursor-pointer hover-bg-surface"
                                style="border:1.5px solid <?= $curStatus === $val ? $color : 'var(--outline-variant)' ?>;background:<?= $curStatus === $val ? 'rgba(0,0,0,0.03)' : 'transparent' ?>;transition:all .2s;"
-                               onclick="document.querySelectorAll('.status-option').forEach(el=>el.style.border='1.5px solid var(--outline-variant)');this.style.border='1.5px solid <?= $color ?>';">
+                               onclick="document.querySelectorAll('.status-option').forEach(el=>el.style.border='1.5px solid var(--outline-variant)');this.style.border='1.5px solid <?= $color ?>'; var rb = this.querySelector('input[type=radio]'); if(rb) rb.checked=true;">
                             <input type="radio" name="status" value="<?= $val ?>"
                                    <?= $curStatus === $val ? 'checked' : '' ?>
                                    class="form-check-input status-option mt-0" style="border-color:<?= $color ?>;accent-color:<?= $color ?>;">

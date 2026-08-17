@@ -18,13 +18,17 @@ class NewsController extends Controller
 
     public function index(): void
     {
-        $keyword  = trim($_GET['search'] ?? '');
-        $category = $_GET['category'] ?? [];
-        $status   = $_GET['status'] ?? [];
-        $date     = $_GET['date'] ?? '';
-        $page     = max(1, (int) ($_GET['page'] ?? 1));
+        $keyword     = trim($_GET['search'] ?? '');
+        $category    = $_GET['category'] ?? [];
+        $status      = $_GET['status'] ?? [];
+        $date        = $_GET['date'] ?? '';
+        if (isset($_GET['date_enabled']) && $date === '') $date = 'empty';
+        $updatedTime = (int)($_GET['updated_time'] ?? 0);
+        $updatedUnit = trim($_GET['updated_unit'] ?? 'DAY');
+        $page        = max(1, (int) ($_GET['page'] ?? 1));
+        $isInternal  = isset($_GET['is_internal']) ? 1 : 0;
 
-        $news = $this->newsModel->getFilteredNewsForAdmin($keyword, $status, $category, $date);
+        $news = $this->newsModel->getFilteredNewsForAdmin($keyword, $status, $category, $date, $updatedTime, $updatedUnit, $isInternal);
         $total = count($news);
 
         // Simple pagination
@@ -39,10 +43,13 @@ class NewsController extends Controller
             'category'    => $category,
             'status'      => $status,
             'date'        => $date,
+            'updatedTime' => $updatedTime,
+            'updatedUnit' => $updatedUnit,
             'page'        => $page,
             'perPage'     => $perPage,
             'total'       => $total,
             'totalPages'  => (int) ceil($total / $perPage),
+            'isInternal'  => $isInternal,
         ], 'admin');
     }
 
@@ -92,8 +99,9 @@ class NewsController extends Controller
             'content'   => $data['content'],
             'thumbnail' => $data['thumbnail'],
             'category'  => $data['category'],
+            'is_internal'=> $data['is_internal'],
             'status'    => $data['status'],
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_at'=> date('Y-m-d H:i:s')
         ]);
 
         $this->session->flash('success', 'Đã tạo tin tức "' . e($data['title']) . '" thành công!');
@@ -157,6 +165,7 @@ class NewsController extends Controller
             'summary'    => $data['summary'],
             'content'    => $data['content'],
             'category'   => $data['category'],
+            'is_internal'=> $data['is_internal'],
             'status'     => $data['status'],
             'updated_at' => date('Y-m-d H:i:s'),
         ];
@@ -299,6 +308,7 @@ class NewsController extends Controller
             'content'   => trim($_POST['content'] ?? ''),
             'thumbnail' => trim($this->input('thumbnail', '')),
             'category'  => $this->input('category', 'Tin tức'),
+            'is_internal'=> isset($_POST['is_internal']) ? 1 : 0,
             'status'    => $this->input('status', 'draft'),
         ];
     }
