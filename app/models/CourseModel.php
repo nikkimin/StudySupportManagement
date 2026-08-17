@@ -12,7 +12,6 @@ class CourseModel extends Model
 
     public function getFiltered(
         string $keyword = '',
-        array|string $level   = '',
         array|string $status  = '',
         string $teacherName = '',
         string $priceRange = '',
@@ -31,15 +30,6 @@ class CourseModel extends Model
             $kw       = "%{$keyword}%";
             $params[] = $kw;
             $params[] = $kw;
-        }
-
-        if (is_array($level) && !empty($level)) {
-            $placeholders = implode(',', array_fill(0, count($level), '?'));
-            $sql .= " AND c.`level` IN ($placeholders)";
-            foreach ($level as $l) $params[] = $l;
-        } elseif (is_string($level) && $level !== '') {
-            $sql     .= " AND c.`level` = ?";
-            $params[] = $level;
         }
 
         if (is_array($status) && !empty($status)) {

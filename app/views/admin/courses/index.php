@@ -1,11 +1,5 @@
 <?php
 // Helpers hiển thị
-$levelLabel = ['beginner' => 'Sơ cấp', 'intermediate' => 'Trung cấp', 'advanced' => 'Nâng cao'];
-$levelColor = [
-    'beginner'     => 'background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--secondary)',
-    'intermediate' => 'background:var(--primary-container);color:var(--on-primary-container);border-color:var(--primary)',
-    'advanced'     => 'background:var(--tertiary-container);color:var(--on-tertiary-container);border-color:var(--tertiary)',
-];
 $statusLabel = ['draft' => 'Nháp', 'active' => 'Đang mở', 'inactive' => 'Tạm đóng'];
 $statusColor = [
     'draft'    => ['bg' => 'var(--surface-container-high)', 'dot' => 'var(--outline)', 'txt' => 'var(--on-surface-variant)'],
@@ -75,7 +69,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
 
                 <!-- Filter Toggle Button -->
                 <?php 
-                    $hasFilters = (!empty($level) || !empty($status) || !empty($teacherName) || !empty($priceRange) || !empty($maxStudent));
+                    $hasFilters = (!empty($status) || !empty($teacherName) || !empty($priceRange) || !empty($maxStudent));
                 ?>
                 <button class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
                         type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>"
@@ -83,7 +77,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
                     Lọc
                     <?php 
-                        $filterCount = count((array)($level ?? [])) + count((array)($status ?? [])) + (!empty($teacherName) ? 1 : 0) + (!empty($priceRange) ? 1 : 0) + (!empty($maxStudent) ? 1 : 0);
+                        $filterCount = count((array)($status ?? [])) + (!empty($teacherName) ? 1 : 0) + (!empty($priceRange) ? 1 : 0) + (!empty($maxStudent) ? 1 : 0);
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
                 </button>
@@ -118,45 +112,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
         <div class="collapse <?= $hasFilters ? 'show' : '' ?> mt-3" id="filterCollapse">
             <div class="card card-body border-0 shadow-sm rounded-4" style="background:var(--surface-container-lowest);">
                 <div class="row g-4">
-                    <div class="col-12 col-md-4">
-                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Trình độ</h6>
-                        <div class="dropdown">
-                            <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
-                                    type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
-                                    style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
-                                <span class="text-truncate filter-dropdown-text" data-default="Tất cả trình độ">
-                                    <?php 
-                                    $selected = (array)($level ?? []);
-                                    $labels = ['beginner' => 'Sơ cấp', 'intermediate' => 'Trung cấp', 'advanced' => 'Nâng cao'];
-                                    $selectedNames = [];
-                                    foreach ($selected as $s) {
-                                        if (isset($labels[$s])) $selectedNames[] = $labels[$s];
-                                    }
-                                    if (empty($selectedNames)) {
-                                        echo '<span class="text-muted">Tất cả trình độ</span>';
-                                    } elseif (count($selectedNames) === 1) {
-                                        echo e($selectedNames[0]);
-                                    } else {
-                                        echo 'Đã chọn (' . count($selectedNames) . ')';
-                                    }
-                                    ?>
-                                </span>
-                                <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
-                            </button>
-                            <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
-                                <div class="d-flex flex-column gap-2">
-                                    <?php foreach ($labels as $val => $lbl):
-                                        $isChecked = in_array($val, (array)($level ?? [])); ?>
-                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                        <input type="checkbox" name="level[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
-                                        <span><?= $lbl ?></span>
-                                    </label>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
+
                     <div class="col-12 col-md-4">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Trạng thái</h6>
                         <div class="dropdown">
@@ -238,8 +194,9 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                 <tr>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Tên khóa học</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trình độ</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Giáo viên</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Điểm đầu vào</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Điểm mục tiêu</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Thời gian</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Học phí</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Học viên</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trạng thái</th>
@@ -250,7 +207,6 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                 <?php if (!empty($courses)): ?>
                     <?php foreach ($courses as $c): ?>
                     <?php
-                        $lvl = $c['level'] ?? 'beginner';
                         $st  = $c['status'] ?? 'draft';
                         $sc  = $statusColor[$st] ?? $statusColor['draft'];
                     ?>
@@ -277,29 +233,28 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                             <?php endif; ?>
                         </td>
 
-                        <!-- Trình độ -->
+                        <!-- Điểm đầu vào -->
                         <td class="px-4 py-3">
-                            <span class="badge rounded-pill fw-bolder text-uppercase border"
-                                  style="<?= $levelColor[$lvl] ?? '' ?>;font-size:0.65rem;padding:5px 12px;letter-spacing:0.5px;">
-                                <?= $levelLabel[$lvl] ?? $lvl ?>
+                            <span class="fw-bold" style="font-size:0.85rem;">
+                                <?= e($c['entry_score'] ?: 'N/A') ?>
+                            </span>
+                        </td>
+                        
+                        <!-- Điểm mục tiêu -->
+                        <td class="px-4 py-3">
+                            <span class="fw-bold" style="color:var(--primary);font-size:0.85rem;">
+                                <?= e($c['target_score'] ?: 'N/A') ?>
                             </span>
                         </td>
 
-                        <!-- Giáo viên -->
-                        <td class="px-4 py-3">
-                            <?php if (!empty($c['teacher_name'])): ?>
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white"
-                                     style="width:28px;height:28px;background:var(--primary);font-size:0.7rem;flex-shrink:0;">
-                                    <?= mb_strtoupper(mb_substr($c['teacher_name'], 0, 1)) ?>
-                                </div>
-                                <span class="fw-medium" style="font-size:0.85rem;"><?= e($c['teacher_name']) ?></span>
-                            </div>
+                        <!-- Thời gian (Bắt đầu - Kết thúc) -->
+                        <td class="px-4 py-3 text-outline" style="font-size:0.8rem;">
+                            <?php if (!empty($c['start_date']) && !empty($c['end_date'])): ?>
+                                <?= date('d/m/Y', strtotime($c['start_date'])) ?> <br>
+                                <span class="material-symbols-outlined align-middle" style="font-size:1rem;">arrow_downward</span><br>
+                                <?= date('d/m/Y', strtotime($c['end_date'])) ?>
                             <?php else: ?>
-                            <span class="text-outline" style="font-size:0.82rem;">
-                                <span class="material-symbols-outlined align-middle" style="font-size:0.9rem;">person_off</span>
-                                Chưa phân công
-                            </span>
+                                <span>Chưa xác định</span>
                             <?php endif; ?>
                         </td>
 
@@ -352,7 +307,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="8" class="text-center py-5">
+                        <td colspan="9" class="text-center py-5">
                             <span class="material-symbols-outlined fs-1 text-outline-variant mb-3 d-block">menu_book</span>
                             <p class="mb-1 fw-bolder text-on-surface">Chưa có khóa học nào</p>
                             <p class="mb-3 fw-medium text-outline" style="font-size:0.9rem;">Bắt đầu bằng cách thêm chương trình đào tạo đầu tiên.</p>
