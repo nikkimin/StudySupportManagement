@@ -596,6 +596,13 @@ CREATE TABLE `users` (
   `role` enum('admin','teacher','student') NOT NULL DEFAULT 'student',
   `status` enum('active','inactive') NOT NULL DEFAULT 'active',
   `last_login_at` datetime DEFAULT NULL COMMENT 'Thời gian đăng nhập cuối cùng',
+  `identity_card` varchar(50) DEFAULT NULL,
+  `parent_phone` varchar(15) DEFAULT NULL,
+  `school_name` varchar(255) DEFAULT NULL,
+  `study_goal` text DEFAULT NULL,
+  `experience_years` int(11) DEFAULT NULL,
+  `certificates` text DEFAULT NULL,
+  `specialization` varchar(255) DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -1116,3 +1123,22 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `contracts`
+--
+
+CREATE TABLE `contracts` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `note` text DEFAULT NULL,
+  `type` enum('application','service','labor') NOT NULL,
+  `content` longtext DEFAULT NULL,
+  `file_path` varchar(255) DEFAULT NULL,
+  `status` enum('draft','signed','terminated') DEFAULT 'draft',
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+

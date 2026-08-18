@@ -1318,6 +1318,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     </a>
                 </div>
             </div>
+
+            <!-- Quản lý hợp đồng -->
+            <a href="<?= url('admin/contracts') ?>" class="sidebar-nav-link <?= activeGroup('admin/contracts') ? 'active' : '' ?>" data-label="Quản lý hợp đồng">
+                <span class="material-symbols-outlined">description</span>
+                <span class="nav-label">Quản lý hợp đồng</span>
+            </a>
+            
             
             <!-- Dropdown: Nội dung của tôi -->
             <div class="sidebar-dropdown-wrapper position-relative">
@@ -1423,6 +1430,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <a href="<?= url('admin/classes/create') ?>" class="sidebar-sub-link">
                         <span class="material-symbols-outlined fs-6">local_library</span>
                         <span>Lớp học mới</span>
+                    </a>
+                    <a href="<?= url('admin/contracts/create') ?>" class="sidebar-sub-link">
+                        <span class="material-symbols-outlined fs-6">description</span>
+                        <span>Hợp đồng mới</span>
                     </a>
                     <a href="<?= url('teacher/quizzes/create') ?>" class="sidebar-sub-link">
                         <span class="material-symbols-outlined fs-6">quiz</span>

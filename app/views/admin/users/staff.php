@@ -234,7 +234,6 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Họ tên & Email</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Vai trò</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Link</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Địa chỉ</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Giới tính</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Trạng thái</th>
@@ -287,17 +286,7 @@
                             </span>
                         </td>
 
-                        <!-- Link -->
-                        <td class="px-4 py-3 text-on-surface" style="font-size:0.85rem;">
-                            <?php
-                            $link = $u['social_link'] ?? '';
-                            if (!empty($link)) {
-                                echo "<a href=\"".e($link)."\" target=\"_blank\" class=\"badge bg-surface-container-high text-on-surface text-decoration-none rounded-pill border\">Link</a>";
-                            } else {
-                                echo '<span class="text-outline fst-italic">Trống</span>';
-                            }
-                            ?>
-                        </td>
+
 
                         <!-- Địa chỉ -->
                         <td class="px-4 py-3 text-on-surface" style="font-size:0.85rem;">

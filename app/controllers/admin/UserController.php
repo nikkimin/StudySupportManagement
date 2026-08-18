@@ -231,6 +231,19 @@ class UserController extends Controller
             return;
         }
 
+        $avatarPath = null;
+        if (!empty($_FILES['avatar']['tmp_name'])) {
+            $result = $this->uploadAvatar($_FILES['avatar']);
+            if ($result['error']) {
+                $errors['avatar'] = $result['error'];
+                $_SESSION['_errors']    = $errors;
+                $_SESSION['_old_input'] = $data;
+                $this->redirect('admin/users/create');
+                return;
+            }
+            $avatarPath = $result['path'];
+        }
+
         $this->userModel->create([
             'full_name'   => $data['full_name'],
             'email'       => strtolower($data['email']),
@@ -238,11 +251,18 @@ class UserController extends Controller
             'gender'      => $data['gender'] ?: null,
             'birth_date'  => $data['birth_date'] ?: null,
             'address'     => $data['address'] ?: null,
-            'social_link' => $data['social_link'] ?: null,
-            'role'        => $data['role'],
-            'status'      => $data['status'],
-            'password'    => password_hash($password, PASSWORD_BCRYPT),
-            'created_at' => date('Y-m-d H:i:s'),
+            'role'           => $data['role'],
+            'status'         => $data['status'],
+            'identity_card'  => $data['identity_card'] ?: null,
+            'parent_phone'   => $data['parent_phone'] ?: null,
+            'school_name'    => $data['school_name'] ?: null,
+            'study_goal'     => $data['study_goal'] ?: null,
+            'experience_years'=> $data['experience_years'] !== '' ? (int)$data['experience_years'] : null,
+            'certificates'   => $data['certificates'] ?: null,
+            'specialization' => $data['specialization'] ?: null,
+            'password'       => password_hash($password, PASSWORD_BCRYPT),
+            'avatar'         => $avatarPath,
+            'created_at'     => date('Y-m-d H:i:s'),
         ]);
 
         $this->session->flash('success', 'Đã tạo tài khoản "' . e($data['full_name']) . '" thành công!');
@@ -288,6 +308,25 @@ class UserController extends Controller
             return;
         }
 
+        $user = $this->userModel->find((int)$id);
+        $avatarPath = $user['avatar'] ?? null;
+        if (!empty($_FILES['avatar']['tmp_name'])) {
+            $result = $this->uploadAvatar($_FILES['avatar']);
+            if ($result['error']) {
+                $errors['avatar'] = $result['error'];
+                $_SESSION['_errors']    = $errors;
+                $_SESSION['_old_input'] = $data;
+                $this->redirect('admin/users/edit/' . $id);
+                return;
+            }
+            // Xóa avatar cũ
+            if ($avatarPath) {
+                $oldFile = BASE_PATH . '/public/' . $avatarPath;
+                if (file_exists($oldFile)) @unlink($oldFile);
+            }
+            $avatarPath = $result['path'];
+        }
+
         $updateData = [
             'full_name'   => $data['full_name'],
             'email'       => strtolower($data['email']),
@@ -295,10 +334,17 @@ class UserController extends Controller
             'gender'      => $data['gender'] ?: null,
             'birth_date'  => $data['birth_date'] ?: null,
             'address'     => $data['address'] ?: null,
-            'social_link' => $data['social_link'] ?: null,
-            'role'        => $data['role'],
-            'status'      => $data['status'],
-            'updated_at'  => date('Y-m-d H:i:s'),
+            'role'           => $data['role'],
+            'status'         => $data['status'],
+            'identity_card'  => $data['identity_card'] ?: null,
+            'parent_phone'   => $data['parent_phone'] ?: null,
+            'school_name'    => $data['school_name'] ?: null,
+            'study_goal'     => $data['study_goal'] ?: null,
+            'experience_years'=> $data['experience_years'] !== '' ? (int)$data['experience_years'] : null,
+            'certificates'   => $data['certificates'] ?: null,
+            'specialization' => $data['specialization'] ?: null,
+            'avatar'         => $avatarPath,
+            'updated_at'     => date('Y-m-d H:i:s'),
         ];
 
         if ($newPassword !== '') {
@@ -372,9 +418,15 @@ class UserController extends Controller
             'gender'      => trim($this->input('gender', '')),
             'birth_date'  => trim($this->input('birth_date', '')),
             'address'     => trim($this->input('address', '')),
-            'social_link' => trim($this->input('social_link', '')),
-            'role'        => $this->input('role', ROLE_STUDENT),
-            'status'      => $this->input('status', 'active'),
+            'role'           => $this->input('role', ROLE_STUDENT),
+            'status'         => $this->input('status', 'active'),
+            'identity_card'  => trim($this->input('identity_card', '')),
+            'parent_phone'   => trim($this->input('parent_phone', '')),
+            'school_name'    => trim($this->input('school_name', '')),
+            'study_goal'     => trim($this->input('study_goal', '')),
+            'experience_years'=> trim($this->input('experience_years', '')),
+            'certificates'   => trim($this->input('certificates', '')),
+            'specialization' => trim($this->input('specialization', '')),
         ];
     }
 
@@ -443,5 +495,36 @@ class UserController extends Controller
             exit;
         }
         return $user;
+    }
+
+    private function uploadAvatar(array $file): array
+    {
+        $allowed   = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        $maxSize   = 3 * 1024 * 1024; // 3MB
+        $uploadDir = BASE_PATH . '/public/uploads/avatars/';
+
+        if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
+
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            return ['error' => 'Lỗi khi tải file lên.', 'path' => null];
+        }
+        if ($file['size'] > $maxSize) {
+            return ['error' => 'Ảnh không được vượt quá 3MB.', 'path' => null];
+        }
+
+        $mime = mime_content_type($file['tmp_name']);
+        if (!in_array($mime, $allowed)) {
+            return ['error' => 'Chỉ chấp nhận ảnh JPG, PNG, GIF, WEBP.', 'path' => null];
+        }
+
+        $ext      = pathinfo($file['name'], PATHINFO_EXTENSION);
+        $filename = 'avatar_' . uniqid() . '_' . time() . '.' . strtolower($ext);
+        $destPath = $uploadDir . $filename;
+
+        if (!move_uploaded_file($file['tmp_name'], $destPath)) {
+            return ['error' => 'Không thể lưu file. Vui lòng thử lại.', 'path' => null];
+        }
+
+        return ['error' => null, 'path' => 'uploads/avatars/' . $filename];
     }
 }
