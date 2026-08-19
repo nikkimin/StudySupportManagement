@@ -265,7 +265,8 @@
         <table class="table mb-0 align-middle">
             <thead class="bg-surface-container">
                 <tr>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">ID</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">STT</th>
+                    <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Tiêu Đề</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Loại</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Danh Mục</th>
@@ -277,6 +278,7 @@
                 </tr>
             </thead>
             <tbody>
+                <?php $stt = isset($page, $limit) ? ($page - 1) * $limit + 1 : (isset($stt) ? $stt : 1); ?>
                 <?php if (!empty($documents)): ?>
                     <?php 
                     $catLabels = [
@@ -288,6 +290,9 @@
                     ?>
                     <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low">
                         <td class="px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td class="column-extra px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
                             #D-<?= str_pad($doc['id'], 4, '0', STR_PAD_LEFT) ?>
                         </td>
                         <td class="px-4 py-3 fw-bolder text-on-surface">
@@ -345,6 +350,9 @@
                 <?php else: ?>
                     <tr>
                         <td colspan="9" class="text-center py-5">
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td colspan="9" class="column-extra text-center py-5">
                             <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
                             <p class="mb-0 fw-medium text-outline">Không có tài liệu nào.</p>
                         </td>

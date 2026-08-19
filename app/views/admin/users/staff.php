@@ -238,7 +238,8 @@
         <table class="table mb-0 align-middle">
             <thead class="bg-surface-container">
                 <tr>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">ID</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">STT</th>
+                    <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Họ tên & Email</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Vai trò</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Địa chỉ</th>
@@ -250,12 +251,16 @@
                 </tr>
             </thead>
             <tbody>
+                <?php $stt = isset($page, $limit) ? ($page - 1) * $limit + 1 : (isset($stt) ? $stt : 1); ?>
                 <?php if (!empty($users)): ?>
                     <?php foreach ($users as $u): ?>
                     <tr class="hover-bg-surface-low border-bottom">
 
                         <!-- ID -->
                         <td class="px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td class="column-extra px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
                             #LS-<?= str_pad($u['id'], 4, '0', STR_PAD_LEFT) ?>
                         </td>
 
@@ -360,6 +365,9 @@
                 <?php else: ?>
                     <tr>
                         <td colspan="9" class="text-center py-5">
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td colspan="9" class="column-extra text-center py-5">
                             <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
                             <p class="mb-0 fw-medium text-outline">Không tìm thấy nhân viên nào.</p>
                         </td>

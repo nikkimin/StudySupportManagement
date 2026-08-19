@@ -47,7 +47,8 @@ $statusColors = [
         <table class="table table-hover align-middle">
             <thead class="table-light">
                 <tr>
-                    <th>ID</th>
+                    <th>STT</th>
+                    <th class="column-extra">ID</th>
                     <th>Học viên/Giáo viên</th>
                     <th>Loại</th>
                     <th>Trạng thái</th>
@@ -58,12 +59,19 @@ $statusColors = [
                 </tr>
             </thead>
             <tbody>
+                <?php $stt = isset($page, $limit) ? ($page - 1) * $limit + 1 : (isset($stt) ? $stt : 1); ?>
                 <?php if (empty($contracts)): ?>
-                    <tr><td colspan="8" class="text-center text-muted py-3">Không có dữ liệu</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted py-3">
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td colspan="8" class="column-extra text-center text-muted py-3">Không có dữ liệu</td></tr>
                 <?php else: ?>
                     <?php foreach ($contracts as $c): ?>
                     <tr>
-                        <td>#<?= $c['id'] ?></td>
+                        <td>
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td class="column-extra">#<?= $c['id'] ?></td>
                         <td><?= e($c['user_name']) ?> <br><small class="text-muted"><?= e($c['user_role']) ?></small></td>
                         <td>
                             <?php
