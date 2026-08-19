@@ -245,7 +245,8 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
         <table class="table mb-0 align-middle" style="border-collapse:collapse;">
             <thead class="bg-surface-container">
                 <tr>
-                    <th class="py-4 fw-black text-uppercase" style="padding-left:1.5rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">ID</th>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:1.5rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">STT</th>
+                    <th class="column-extra py-4 fw-black text-uppercase" style="padding-left:1.5rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">ID</th>
                     <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Lớp học</th>
                     <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Khóa học</th>
                     <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Giáo viên</th>
@@ -258,6 +259,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                 </tr>
             </thead>
             <tbody>
+                <?php $stt = isset($page, $limit) ? ($page - 1) * $limit + 1 : (isset($stt) ? $stt : 1); ?>
             <?php if (!empty($classes)): ?>
                 <?php foreach ($classes as $c):
                     $st  = $c['status'] ?? 'active';
@@ -282,6 +284,9 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     onmouseout="this.style.background=''">
 
                     <td class="py-4 fw-bold" style="padding-left:1.5rem;color:var(--outline);font-size:0.82rem;">
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td class="column-extra py-4 fw-bold" style="padding-left:1.5rem;color:var(--outline);font-size:0.82rem;">
                         LV-<?= str_pad($c['id'],4,'0',STR_PAD_LEFT) ?>
                     </td>
 
@@ -393,6 +398,9 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
             <?php else: ?>
                 <tr>
                     <td colspan="10" class="text-center py-5">
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td colspan="10" class="column-extra text-center py-5">
                         <span class="material-symbols-outlined d-block mb-2" style="font-size:3rem;color:var(--outline-variant);">class</span>
                         <p class="fw-bold mb-1">Chưa có lớp học nào</p>
                         <p class="fw-medium mb-3" style="font-size:0.875rem;color:var(--outline);">

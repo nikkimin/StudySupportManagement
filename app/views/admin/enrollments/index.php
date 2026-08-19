@@ -213,10 +213,14 @@
                 </tr>
             </thead>
             <tbody>
+                <?php $stt = isset($page, $limit) ? ($page - 1) * $limit + 1 : (isset($stt) ? $stt : 1); ?>
                 <?php if (!empty($enrollments)): ?>
                     <?php foreach ($enrollments as $en): ?>
                     <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low">
                         <td class="px-4 py-3 text-on-surface">
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td class="column-extra px-4 py-3 text-on-surface">
                             <div class="fw-bolder"><?= e($en['student_name'] ?? 'N/A') ?></div>
                             <div class="text-outline" style="font-size:0.8rem;"><?= e($en['student_email'] ?? '') ?></div>
                         </td>
@@ -256,6 +260,9 @@
                 <?php else: ?>
                     <tr>
                         <td colspan="7" class="text-center py-5">
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td colspan="7" class="column-extra text-center py-5">
                             <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
                             <p class="mb-0 fw-medium text-outline">Không có dữ liệu đăng ký nào.</p>
                         </td>

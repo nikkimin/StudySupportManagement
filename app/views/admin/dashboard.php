@@ -2,13 +2,13 @@
 /** @var array $overview */
 $overview = $overview ?? [];
 $metrics = [
-    ['label' => 'Học viên', 'value' => $overview['total_students'] ?? 0, 'icon' => 'school', 'color' => 'var(--primary)'],
-    ['label' => 'Giáo viên', 'value' => $overview['total_teachers'] ?? 0, 'icon' => 'co_present', 'color' => '#d97706'],
-    ['label' => 'Khóa học', 'value' => $overview['total_courses'] ?? 0, 'icon' => 'menu_book', 'color' => '#7c3aed'],
-    ['label' => 'Lớp đang hoạt động', 'value' => $overview['total_active_classes'] ?? 0, 'icon' => 'meeting_room', 'color' => '#0891b2'],
-    ['label' => 'Lượt ghi danh', 'value' => $overview['total_enrollments'] ?? 0, 'icon' => 'how_to_reg', 'color' => '#059669'],
-    ['label' => 'Tài liệu', 'value' => $overview['total_documents'] ?? 0, 'icon' => 'folder_open', 'color' => '#dc2626'],
-    ['label' => 'Tin tức', 'value' => $overview['total_news'] ?? 0, 'icon' => 'article', 'color' => '#2563eb'],
+    ['label' => 'Học viên', 'value' => $overview['total_students'] ?? 0, 'icon' => 'school', 'color' => 'var(--primary)', 'link' => url('admin/users/students')],
+    ['label' => 'Giáo viên', 'value' => $overview['total_teachers'] ?? 0, 'icon' => 'co_present', 'color' => '#d97706', 'link' => url('admin/users/staff')],
+    ['label' => 'Khóa học', 'value' => $overview['total_courses'] ?? 0, 'icon' => 'menu_book', 'color' => '#7c3aed', 'link' => url('admin/courses')],
+    ['label' => 'Lớp đang hoạt động', 'value' => $overview['total_active_classes'] ?? 0, 'icon' => 'meeting_room', 'color' => '#0891b2', 'link' => url('admin/classes')],
+    ['label' => 'Lượt ghi danh', 'value' => $overview['total_enrollments'] ?? 0, 'icon' => 'how_to_reg', 'color' => '#059669', 'link' => url('admin/enrollments')],
+    ['label' => 'Tài liệu', 'value' => $overview['total_documents'] ?? 0, 'icon' => 'folder_open', 'color' => '#dc2626', 'link' => url('admin/documents')],
+    ['label' => 'Tin tức', 'value' => $overview['total_news'] ?? 0, 'icon' => 'article', 'color' => '#2563eb', 'link' => url('admin/news')],
 ];
 $recentStudents = $overview['recent_students'] ?? [];
 $activeClasses = $overview['active_classes'] ?? [];
@@ -21,26 +21,29 @@ $recentDocuments = $overview['recent_documents'] ?? [];
 <div class="row g-3 mb-4">
     <?php foreach ($metrics as $metric): ?>
         <div class="col-6 col-md-4 col-xl">
-            <div class="card-custom h-100 p-3 position-relative overflow-hidden">
-                <div class="d-flex align-items-start justify-content-between gap-2">
-                    <div>
-                        <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.68rem;letter-spacing:.04em;"><?= e($metric['label']) ?></p>
-                        <p class="fw-bolder mb-0" style="font-size:1.75rem;line-height:1;color:var(--on-surface);"><?= number_format((int)$metric['value']) ?></p>
+            <a href="<?= e($metric['link']) ?>" class="text-decoration-none">
+                <div class="card-custom h-100 p-3 position-relative overflow-hidden" style="transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+                    <div class="d-flex align-items-start justify-content-between gap-2">
+                        <div>
+                            <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.68rem;letter-spacing:.04em;"><?= e($metric['label']) ?></p>
+                            <p class="fw-bolder mb-0" style="font-size:1.75rem;line-height:1;color:var(--on-surface);"><?= number_format((int)$metric['value']) ?></p>
+                        </div>
+                        <span class="material-symbols-outlined rounded-3 d-inline-flex align-items-center justify-content-center" style="width:38px;height:38px;background:color-mix(in srgb, <?= $metric['color'] ?> 13%, transparent);color:<?= $metric['color'] ?>;font-size:1.25rem;"><?= $metric['icon'] ?></span>
                     </div>
-                    <span class="material-symbols-outlined rounded-3 d-inline-flex align-items-center justify-content-center" style="width:38px;height:38px;background:color-mix(in srgb, <?= $metric['color'] ?> 13%, transparent);color:<?= $metric['color'] ?>;font-size:1.25rem;"><?= $metric['icon'] ?></span>
                 </div>
-            </div>
+            </a>
         </div>
     <?php endforeach; ?>
 </div>
 
 <div class="row g-4 mb-4">
     <div class="col-12 col-lg-7">
-        <div class="card-custom h-100 p-4">
+<a href="<?= url('admin/reports') ?>" class="text-decoration-none text-body">
+        <div class="card-custom h-100 p-4 position-relative" style="transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
             <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
                 <div>
                     <h2 class="fs-5 fw-bolder mb-1">Chất lượng học tập</h2>
-                    <p class="text-outline mb-0 small">Chỉ số tổng hợp trên toàn trung tâm.</p>
+                    <p class="text-outline mb-0 small">Xem báo cáo chi tiết về học vụ và điểm danh.</p>
                 </div>
                 <span class="material-symbols-outlined text-primary-custom">monitoring</span>
             </div>
@@ -67,6 +70,7 @@ $recentDocuments = $overview['recent_documents'] ?? [];
                 </div>
             </div>
         </div>
+        </a>
     </div>
     <div class="col-12 col-lg-5">
         <div class="card-custom h-100 p-4" style="background:linear-gradient(135deg,var(--primary-container),var(--surface-container-low));">

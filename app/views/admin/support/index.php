@@ -23,7 +23,8 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-4">ID</th>
+                            <th class="ps-4">STT</th>
+                    <th class="column-extra ps-4">ID</th>
                             <th>Người gửi</th>
                             <th>Tiêu đề</th>
                             <th>Nội dung</th>
@@ -34,9 +35,13 @@
                         </tr>
                     </thead>
                     <tbody>
+                <?php $stt = isset($page, $limit) ? ($page - 1) * $limit + 1 : (isset($stt) ? $stt : 1); ?>
                         <?php if (empty($requests)): ?>
                             <tr>
                                 <td colspan="8" class="text-center py-5 text-muted">
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td colspan="8" class="column-extra text-center py-5 text-muted">
                                     <span class="material-symbols-outlined fs-1 d-block mb-2">inbox</span>
                                     Chưa có yêu cầu hỗ trợ nào
                                 </td>
@@ -44,7 +49,10 @@
                         <?php else: ?>
                             <?php foreach ($requests as $req): ?>
                                 <tr>
-                                    <td class="ps-4">#<?= $req['id'] ?></td>
+                                    <td class="ps-4">
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td class="column-extra ps-4">#<?= $req['id'] ?></td>
                                     <td>
                                         <div class="fw-medium"><?= e($req['full_name']) ?></div>
                                         <div class="text-muted small"><?= e($req['email']) ?> - <?= e($req['role']) ?></div>
