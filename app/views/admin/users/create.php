@@ -24,7 +24,7 @@ $errors = $errors ?? [];
     </div>
 </div>
 
-<form action="<?= url('admin/users/create') ?>" method="POST" id="userForm" novalidate>
+<form action="<?= url('admin/users/store') ?>" method="POST" id="userForm" enctype="multipart/form-data" novalidate>
 
 <div class="row g-4">
 
@@ -81,6 +81,17 @@ $errors = $errors ?? [];
                 <div class="form-text">Nhập đủ 10 chữ số, bắt đầu bằng 0.</div>
             </div>
 
+            <!-- Ảnh đại diện -->
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện</label>
+                <input type="file" name="avatar" class="form-control form-control-custom shadow-sm <?= isset($errors['avatar']) ? 'is-invalid' : '' ?>" accept="image/*">
+                <?php if (isset($errors['avatar'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['avatar']) ?></div>
+                <?php else: ?>
+                    <div class="form-text">Chấp nhận ảnh JPG, PNG, GIF, WEBP. Tối đa 3MB.</div>
+                <?php endif; ?>
+            </div>
+
             <!-- Giới tính -->
             <div class="mb-4">
                 <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Giới tính</label>
@@ -118,16 +129,47 @@ $errors = $errors ?? [];
                 <?php endif; ?>
             </div>
 
-            <!-- Mạng xã hội -->
+            <!-- CCCD -->
             <div class="mb-4">
-                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Link mạng xã hội (tùy chọn)</label>
-                <input type="url" name="social_link"
-                       class="form-control form-control-custom shadow-sm <?= isset($errors['social_link']) ? 'is-invalid' : '' ?>"
-                       placeholder="https://facebook.com/..."
-                       value="<?= e($old['social_link'] ?? '') ?>">
-                <?php if (isset($errors['social_link'])): ?>
-                    <div class="invalid-feedback"><?= e($errors['social_link']) ?></div>
-                <?php endif; ?>
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Số CCCD/CMND</label>
+                <input type="text" name="identity_card"
+                       class="form-control form-control-custom shadow-sm <?= isset($errors['identity_card']) ? 'is-invalid' : '' ?>"
+                       placeholder="VD: 00120..."
+                       value="<?= e($old['identity_card'] ?? '') ?>">
+            </div>
+
+            <!-- Fields for Student -->
+            <div id="student_fields" class="role-fields mb-4 p-3 rounded bg-light border">
+                <h6 class="fw-bold mb-3 text-primary-custom"><span class="material-symbols-outlined fs-6 align-middle me-1">school</span>Thông tin Học viên</h6>
+                <div class="mb-3">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">SĐT Phụ huynh</label>
+                    <input type="tel" name="parent_phone" class="form-control form-control-custom shadow-sm" value="<?= e($old['parent_phone'] ?? '') ?>">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">Trường học/Lớp</label>
+                    <input type="text" name="school_name" class="form-control form-control-custom shadow-sm" value="<?= e($old['school_name'] ?? '') ?>">
+                </div>
+                <div class="mb-0">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">Mục tiêu học tập</label>
+                    <textarea name="study_goal" class="form-control form-control-custom shadow-sm" rows="2"><?= e($old['study_goal'] ?? '') ?></textarea>
+                </div>
+            </div>
+
+            <!-- Fields for Teacher -->
+            <div id="teacher_fields" class="role-fields mb-4 p-3 rounded bg-light border" style="display: none;">
+                <h6 class="fw-bold mb-3 text-secondary"><span class="material-symbols-outlined fs-6 align-middle me-1">menu_book</span>Thông tin Giáo viên</h6>
+                <div class="mb-3">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">Kinh nghiệm (năm)</label>
+                    <input type="number" name="experience_years" class="form-control form-control-custom shadow-sm" min="0" value="<?= e($old['experience_years'] ?? '') ?>">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">Chứng chỉ</label>
+                    <input type="text" name="certificates" class="form-control form-control-custom shadow-sm" placeholder="VD: IELTS 8.0, TESOL" value="<?= e($old['certificates'] ?? '') ?>">
+                </div>
+                <div class="mb-0">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">Chuyên môn</label>
+                    <input type="text" name="specialization" class="form-control form-control-custom shadow-sm" placeholder="VD: Reading 9.0" value="<?= e($old['specialization'] ?? '') ?>">
+                </div>
             </div>
 
             <!-- Mật khẩu -->
@@ -283,6 +325,23 @@ function togglePw(inputId, iconId) {
     icon.textContent = show ? 'visibility_off' : 'visibility';
     input.focus();
 }
+
+function toggleRoleFields() {
+    const role = document.querySelector('input[name="role"]:checked').value;
+    document.querySelectorAll('.role-fields').forEach(el => el.style.display = 'none');
+    if (role === 'student') {
+        document.getElementById('student_fields').style.display = 'block';
+    } else if (role === 'teacher') {
+        document.getElementById('teacher_fields').style.display = 'block';
+    }
+}
+
+// Attach event to role radio buttons
+document.querySelectorAll('input[name="role"]').forEach(el => {
+    el.addEventListener('change', toggleRoleFields);
+});
+// Initialize on load
+document.addEventListener('DOMContentLoaded', toggleRoleFields);
 
 // Validate mật khẩu khớp
 const pwInput  = document.getElementById('password');

@@ -58,7 +58,6 @@ class ProfileController extends Controller
         $address    = trim($this->input('address', ''));
         $gender     = trim($this->input('gender', ''));
         $birthDate  = trim($this->input('birth_date', ''));
-        $socialLink = trim($this->input('social_link', ''));
         $errors     = [];
 
         if (mb_strlen($fullName) < 2) {
@@ -103,7 +102,6 @@ class ProfileController extends Controller
                 'address'     => $address,
                 'gender'      => $gender,
                 'birth_date'  => $birthDate,
-                'social_link' => $socialLink,
             ];
             $this->session->flash('error', 'Vui lòng kiểm tra lại thông tin.');
             $this->redirect('profile');
@@ -116,7 +114,6 @@ class ProfileController extends Controller
             'address'     => $address ?: null,
             'gender'      => $gender ?: null,
             'birth_date'  => $birthDate ?: null,
-            'social_link' => $socialLink ?: null,
             'avatar'      => $avatarPath,
             'updated_at'  => date('Y-m-d H:i:s'),
         ]);

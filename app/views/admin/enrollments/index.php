@@ -35,6 +35,13 @@
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
                 </button>
+
+                <button class="btn btn-toggle-columns rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
+                        type="button" id="toggleAllColumnsBtn"
+                        style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">view_column</span>
+                    Hiển thị tất cả cột
+                </button>
             </div>
             <!-- Sort would go here if there was one -->
         </div>
@@ -201,6 +208,7 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Lớp học</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Trạng Thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Đăng Ký</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày cập nhật</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Thao tác</th>
                 </tr>
             </thead>
@@ -228,7 +236,10 @@
                             <?php endif; ?>
                         </td>
                         <td class="px-4 py-3 text-outline" style="font-size:0.85rem;">
-                            <?= date('d/m/Y', strtotime($en['enrolled_at'])) ?>
+                            <?= !empty($en['enrolled_at']) ? date('d/m/Y', strtotime($en['enrolled_at'])) : '<span class="fst-italic text-muted">Chưa có</span>' ?>
+                        </td>
+                        <td class="px-4 py-3 column-extra text-outline" style="font-size:0.85rem;">
+                            <?= !empty($en['updated_at']) ? date('d/m/Y H:i', strtotime($en['updated_at'])) : '<span class="text-muted fst-italic">Chưa cập nhật</span>' ?>
                         </td>
                         <td class="px-4 py-3 text-end">
                             <button type="button" class="btn btn-link text-primary p-2 rounded-circle hover-bg-surface text-decoration-none" 
@@ -244,7 +255,7 @@
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="6" class="text-center py-5">
+                        <td colspan="7" class="text-center py-5">
                             <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
                             <p class="mb-0 fw-medium text-outline">Không có dữ liệu đăng ký nào.</p>
                         </td>

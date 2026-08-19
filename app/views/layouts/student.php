@@ -1141,6 +1141,14 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        /* Column Toggle */
+        .column-extra { display: none !important; }
+        .show-all-columns .column-extra { display: table-cell !important; }
+        .btn-toggle-columns.active {
+            background-color: var(--primary-container) !important;
+            color: var(--on-primary-container) !important;
+            border-color: var(--primary) !important;
+        }
     </style>
 </head>
 <body>
@@ -1498,5 +1506,36 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </div>
         </div>
     </div>
+
+    <script>
+    // ═══ Toggle All Columns ═══
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleBtn = document.getElementById('toggleAllColumnsBtn');
+        const table = document.querySelector('.table-responsive table');
+        
+        if (toggleBtn && table) {
+            const storageKey = 'show_all_cols_' + window.location.pathname;
+            const savedState = localStorage.getItem(storageKey);
+            
+            if (savedState === 'true') {
+                table.classList.add('show-all-columns');
+                toggleBtn.classList.add('active');
+            }
+            
+            toggleBtn.addEventListener('click', function() {
+                table.classList.toggle('show-all-columns');
+                const isShowing = table.classList.contains('show-all-columns');
+                
+                if (isShowing) {
+                    this.classList.add('active');
+                    localStorage.setItem(storageKey, 'true');
+                } else {
+                    this.classList.remove('active');
+                    localStorage.setItem(storageKey, 'false');
+                }
+            });
+        }
+    });
+    </script>
 </body>
 </html>

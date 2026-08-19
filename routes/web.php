@@ -53,6 +53,15 @@ $router->get('admin/users/edit/{id}',       'Admin\UserController', 'edit');
 $router->post('admin/users/edit/{id}',      'Admin\UserController', 'update');
 $router->post('admin/users/delete/{id}',    'Admin\UserController', 'destroy');
 
+// Quản lý hợp đồng & đơn từ
+$router->get('admin/contracts',               'Admin\ContractController', 'index');
+$router->get('admin/contracts/create',        'Admin\ContractController', 'create');
+$router->post('admin/contracts/create',       'Admin\ContractController', 'store');
+$router->get('admin/contracts/edit/{id}',     'Admin\ContractController', 'edit');
+$router->post('admin/contracts/edit/{id}',    'Admin\ContractController', 'update');
+$router->get('admin/contracts/destroy/{id}',  'Admin\ContractController', 'destroy');
+$router->get('admin/contracts/show/{id}',    'Admin\ContractController', 'show');
+
 // Quản lý khóa học
 $router->get('admin/courses',               'Admin\CourseController', 'index');
 $router->get('admin/courses/create',        'Admin\CourseController', 'create');

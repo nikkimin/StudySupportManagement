@@ -1247,6 +1247,14 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        /* Column Toggle */
+        .column-extra { display: none !important; }
+        .show-all-columns .column-extra { display: table-cell !important; }
+        .btn-toggle-columns.active {
+            background-color: var(--primary-container) !important;
+            color: var(--on-primary-container) !important;
+            border-color: var(--primary) !important;
+        }
     </style>
 </head>
 <body>
@@ -1318,6 +1326,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     </a>
                 </div>
             </div>
+
+            <!-- Quản lý hợp đồng -->
+            <a href="<?= url('admin/contracts') ?>" class="sidebar-nav-link <?= activeGroup('admin/contracts') ? 'active' : '' ?>" data-label="Quản lý hợp đồng">
+                <span class="material-symbols-outlined">description</span>
+                <span class="nav-label">Quản lý hợp đồng</span>
+            </a>
+            
             
             <!-- Dropdown: Nội dung của tôi -->
             <div class="sidebar-dropdown-wrapper position-relative">
@@ -1423,6 +1438,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <a href="<?= url('admin/classes/create') ?>" class="sidebar-sub-link">
                         <span class="material-symbols-outlined fs-6">local_library</span>
                         <span>Lớp học mới</span>
+                    </a>
+                    <a href="<?= url('admin/contracts/create') ?>" class="sidebar-sub-link">
+                        <span class="material-symbols-outlined fs-6">description</span>
+                        <span>Hợp đồng mới</span>
                     </a>
                     <a href="<?= url('teacher/quizzes/create') ?>" class="sidebar-sub-link">
                         <span class="material-symbols-outlined fs-6">quiz</span>
@@ -1601,6 +1620,35 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     document.addEventListener('change', function(e) {
         if (e.target && e.target.classList.contains('filter-checkbox-item')) {
             updateFilterDropdownText(e.target.closest('.dropdown'));
+        }
+    });
+
+    // ═══ Toggle All Columns ═══
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleBtn = document.getElementById('toggleAllColumnsBtn');
+        const table = document.querySelector('.table-responsive table');
+        
+        if (toggleBtn && table) {
+            const storageKey = 'show_all_cols_' + window.location.pathname;
+            const savedState = localStorage.getItem(storageKey);
+            
+            if (savedState === 'true') {
+                table.classList.add('show-all-columns');
+                toggleBtn.classList.add('active');
+            }
+            
+            toggleBtn.addEventListener('click', function() {
+                table.classList.toggle('show-all-columns');
+                const isShowing = table.classList.contains('show-all-columns');
+                
+                if (isShowing) {
+                    this.classList.add('active');
+                    localStorage.setItem(storageKey, 'true');
+                } else {
+                    this.classList.remove('active');
+                    localStorage.setItem(storageKey, 'false');
+                }
+            });
         }
     });
     </script>

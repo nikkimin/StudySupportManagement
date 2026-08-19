@@ -67,38 +67,42 @@ $formAction = $isEdit
                               placeholder="Mô tả nội dung, mục tiêu và đối tượng học viên..."><?= e($old['description'] ?? '') ?></textarea>
                 </div>
 
-                <!-- Trình độ + Số buổi -->
+                <!-- Điểm đầu vào + Điểm mục tiêu -->
                 <div class="row g-3 mb-4">
                     <div class="col-12 col-sm-6">
                         <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
-                            Trình độ <span class="text-danger">*</span>
+                            Điểm đầu vào
                         </label>
-                        <select name="level"
-                                class="form-select form-control-custom shadow-sm <?= isset($errors['level']) ? 'is-invalid' : '' ?>">
-                            <?php foreach (['beginner' => 'Sơ cấp (Beginner)', 'intermediate' => 'Trung cấp (Intermediate)', 'advanced' => 'Nâng cao (Advanced)'] as $val => $lbl): ?>
-                            <option value="<?= $val ?>" <?= ($old['level'] ?? 'beginner') === $val ? 'selected' : '' ?>>
-                                <?= $lbl ?>
-                            </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <?php if (isset($errors['level'])): ?>
-                            <div class="invalid-feedback"><?= e($errors['level']) ?></div>
-                        <?php endif; ?>
+                        <input type="text" name="entry_score"
+                               class="form-control form-control-custom shadow-sm"
+                               placeholder="VD: IELTS 4.5"
+                               value="<?= e($old['entry_score'] ?? '') ?>">
                     </div>
 
                     <div class="col-12 col-sm-6">
-                        <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Số buổi học</label>
-                        <div class="input-group">
-                            <input type="number" name="duration" min="0"
-                                   class="form-control form-control-custom shadow-sm <?= isset($errors['duration']) ? 'is-invalid' : '' ?>"
-                                   placeholder="VD: 24"
-                                   value="<?= e($old['duration'] ?? '') ?>">
-                            <span class="input-group-text" style="background:var(--surface-container-high);border-color:var(--outline-variant);font-size:0.85rem;">buổi</span>
-                        </div>
-                        <?php if (isset($errors['duration'])): ?>
-                            <div class="invalid-feedback d-block"><?= e($errors['duration']) ?></div>
-                        <?php endif; ?>
+                        <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
+                            Điểm mục tiêu
+                        </label>
+                        <input type="text" name="target_score"
+                               class="form-control form-control-custom shadow-sm"
+                               placeholder="VD: IELTS 6.0"
+                               value="<?= e($old['target_score'] ?? '') ?>">
                     </div>
+                </div>
+
+                <!-- Số buổi học -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Số buổi học</label>
+                    <div class="input-group">
+                        <input type="number" name="duration" min="0"
+                               class="form-control form-control-custom shadow-sm <?= isset($errors['duration']) ? 'is-invalid' : '' ?>"
+                               placeholder="VD: 24"
+                               value="<?= e($old['duration'] ?? '') ?>">
+                        <span class="input-group-text" style="background:var(--surface-container-high);border-color:var(--outline-variant);font-size:0.85rem;">buổi</span>
+                    </div>
+                    <?php if (isset($errors['duration'])): ?>
+                        <div class="invalid-feedback d-block"><?= e($errors['duration']) ?></div>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Ngày bắt đầu + kết thúc -->

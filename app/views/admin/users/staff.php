@@ -40,6 +40,13 @@
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
                 </button>
+
+                <button class="btn btn-toggle-columns rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
+                        type="button" id="toggleAllColumnsBtn"
+                        style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">view_column</span>
+                    Hiển thị tất cả cột
+                </button>
             </div>
 
             <!-- Sort -->
@@ -234,10 +241,11 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Họ tên & Email</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Vai trò</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Link</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Địa chỉ</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Giới tính</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Trạng thái</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Ngày tạo</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Cập nhật</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom text-end" style="font-size:0.75rem; letter-spacing:1px;">Thao tác</th>
                 </tr>
             </thead>
@@ -287,17 +295,7 @@
                             </span>
                         </td>
 
-                        <!-- Link -->
-                        <td class="px-4 py-3 text-on-surface" style="font-size:0.85rem;">
-                            <?php
-                            $link = $u['social_link'] ?? '';
-                            if (!empty($link)) {
-                                echo "<a href=\"".e($link)."\" target=\"_blank\" class=\"badge bg-surface-container-high text-on-surface text-decoration-none rounded-pill border\">Link</a>";
-                            } else {
-                                echo '<span class="text-outline fst-italic">Trống</span>';
-                            }
-                            ?>
-                        </td>
+
 
                         <!-- Địa chỉ -->
                         <td class="px-4 py-3 text-on-surface" style="font-size:0.85rem;">
@@ -332,6 +330,14 @@
                             <?php endif; ?>
                         </td>
 
+                        <!-- Ngày tạo & Cập nhật -->
+                        <td class="px-4 py-3 column-extra text-on-surface" style="font-size:0.85rem;">
+                            <?= !empty($u['created_at']) ? date('d/m/Y H:i', strtotime($u['created_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
+                        </td>
+                        <td class="px-4 py-3 column-extra text-on-surface" style="font-size:0.85rem;">
+                            <?= !empty($u['updated_at']) ? date('d/m/Y H:i', strtotime($u['updated_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
+                        </td>
+
                         <!-- Thao tác -->
                         <td class="px-4 py-3 text-end">
                             <a href="<?= url('admin/users/edit/' . $u['id']) ?>"
@@ -353,7 +359,7 @@
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="8" class="text-center py-5">
+                        <td colspan="9" class="text-center py-5">
                             <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
                             <p class="mb-0 fw-medium text-outline">Không tìm thấy nhân viên nào.</p>
                         </td>

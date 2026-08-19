@@ -2,7 +2,6 @@
 class CourseController extends Controller
 {
     private const PER_PAGE      = 12;
-    private const VALID_LEVELS  = ['beginner', 'intermediate', 'advanced'];
     private const VALID_STATUS  = ['draft', 'active', 'inactive'];
 
     private CourseModel $courseModel;
@@ -28,7 +27,7 @@ class CourseController extends Controller
         $sort    = $_GET['sort']   ?? 'newest';
         $page    = max(1, (int) ($_GET['page'] ?? 1));
 
-        $allCourses = $this->courseModel->getFiltered($keyword, $level, $status, $teacherName, $priceRange, $maxStudent, $sort);
+        $allCourses = $this->courseModel->getFiltered($keyword, $status, $teacherName, $priceRange, $maxStudent, $sort);
 
         foreach ($allCourses as &$c) {
             if (!isset($c['student_count'])) {
@@ -50,7 +49,6 @@ class CourseController extends Controller
             'courses'     => $courses,
             'stats'       => $stats,
             'keyword'     => $keyword,
-            'level'       => $level,
             'status'      => $status,
             'teacherName' => $teacherName,
             'priceRange'  => $priceRange,
@@ -92,7 +90,8 @@ class CourseController extends Controller
         $this->courseModel->create([
             'name'        => $data['name'],
             'description' => $data['description'] ?: null,
-            'level'       => $data['level'],
+            'entry_score' => $data['entry_score'] ?: null,
+            'target_score'=> $data['target_score'] ?: null,
             'price'       => $data['price'],
             'duration'    => $data['duration'] ?: null,
             'start_date'  => $data['start_date'] ?: null,
@@ -139,7 +138,8 @@ class CourseController extends Controller
         $this->courseModel->update((int) $id, [
             'name'        => $data['name'],
             'description' => $data['description'] ?: null,
-            'level'       => $data['level'],
+            'entry_score' => $data['entry_score'] ?: null,
+            'target_score'=> $data['target_score'] ?: null,
             'price'       => $data['price'],
             'duration'    => $data['duration'] ?: null,
             'start_date'  => $data['start_date'] ?: null,
@@ -178,7 +178,8 @@ class CourseController extends Controller
         return [
             'name'        => trim($this->input('name', '')),
             'description' => trim($this->input('description', '')),
-            'level'       => $this->input('level', 'beginner'),
+            'entry_score' => trim($this->input('entry_score', '')),
+            'target_score'=> trim($this->input('target_score', '')),
             'price'       => (float) str_replace(',', '', $this->input('price', '0')),
             'duration'    => (int) $this->input('duration', '0'),
             'start_date'  => $this->input('start_date', ''),
@@ -194,10 +195,6 @@ class CourseController extends Controller
 
         if (mb_strlen($data['name']) < 3) {
             $errors['name'] = 'Tên khóa học phải có ít nhất 3 ký tự.';
-        }
-
-        if (!in_array($data['level'], self::VALID_LEVELS, true)) {
-            $errors['level'] = 'Trình độ không hợp lệ.';
         }
 
         if ($data['price'] < 0) {

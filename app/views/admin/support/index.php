@@ -3,6 +3,12 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0">Quản lý yêu cầu hỗ trợ</h4>
         <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-toggle-columns btn-sm rounded fw-bold px-3 py-1 d-flex align-items-center gap-1 flex-shrink-0"
+                    type="button" id="toggleAllColumnsBtn"
+                    style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);">
+                <span class="material-symbols-outlined" style="font-size:1rem;">view_column</span>
+                Hiển thị tất cả cột
+            </button>
             <label for="sortSelect" class="form-label fw-medium mb-0 text-secondary small">Sắp xếp:</label>
             <select id="sortSelect" class="form-select form-select-sm" style="width: auto;" onchange="window.location.href='?sort=' + this.value">
                 <option value="desc" <?= ($sort ?? 'desc') === 'desc' ? 'selected' : '' ?>>Mới nhất</option>
@@ -22,14 +28,15 @@
                             <th>Tiêu đề</th>
                             <th>Nội dung</th>
                             <th>Trạng thái</th>
-                            <th>Ngày gửi</th>
+                            <th class="column-extra">Ngày gửi</th>
+                            <th class="column-extra">Cập nhật</th>
                             <th class="text-end pe-4">Hành động</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php if (empty($requests)): ?>
                             <tr>
-                                <td colspan="7" class="text-center py-5 text-muted">
+                                <td colspan="8" class="text-center py-5 text-muted">
                                     <span class="material-symbols-outlined fs-1 d-block mb-2">inbox</span>
                                     Chưa có yêu cầu hỗ trợ nào
                                 </td>
@@ -55,7 +62,8 @@
                                             <span class="badge bg-warning text-dark rounded-pill">Đang xử lý</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td><?= date('d/m/Y H:i', strtotime($req['created_at'])) ?></td>
+                                    <td class="column-extra"><?= !empty($req['created_at']) ? date('d/m/Y H:i', strtotime($req['created_at'])) : '<span class="text-muted fst-italic">Chưa có</span>' ?></td>
+                                    <td class="column-extra"><?= !empty($req['updated_at']) ? date('d/m/Y H:i', strtotime($req['updated_at'])) : '<span class="text-muted fst-italic">Chưa có</span>' ?></td>
                                     <td class="text-end pe-4">
                                         <button class="btn btn-sm btn-light btn-icon" title="Xem chi tiết" onclick="viewDetails(<?= htmlspecialchars(json_encode($req)) ?>)">
                                             <span class="material-symbols-outlined fs-6">visibility</span>
