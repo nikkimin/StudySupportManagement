@@ -76,10 +76,15 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                         style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
                     <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
                     Lọc
-                    <?php 
-                        $filterCount = count((array)$filterStatus) + (!empty($room) ? 1 : 0) + (!empty($schedule) ? 1 : 0) + (!empty($capacity) ? 1 : 0);
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
+                </button>
+
+                <button class="btn btn-toggle-columns rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
+                        type="button" id="toggleAllColumnsBtn"
+                        style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">view_column</span>
+                    Hiển thị tất cả cột
                 </button>
             </div>
 
@@ -238,14 +243,16 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
         <table class="table mb-0 align-middle" style="border-collapse:collapse;">
             <thead class="bg-surface-container">
                 <tr>
-                    <?php foreach (['ID','Lớp học','Khóa học','Giáo viên','Phòng / Lịch học','Sĩ số','Trạng thái',''] as $i => $th): ?>
-                    <th class="py-4 fw-black text-uppercase <?= $i===6?'text-center':($i===7?'text-end':'') ?>"
-                        style="padding-left:<?= $i===0||$i===7?'1.5rem':'0.875rem' ?>;padding-right:<?= $i===7?'1.5rem':'0.875rem' ?>;
-                               font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);
-                               border-bottom:1px solid var(--outline-variant);white-space:nowrap;">
-                        <?= $th ?>
-                    </th>
-                    <?php endforeach; ?>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:1.5rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">ID</th>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Lớp học</th>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Khóa học</th>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Giáo viên</th>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Phòng / Lịch học</th>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Sĩ số</th>
+                    <th class="py-4 fw-black text-uppercase text-center" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Trạng thái</th>
+                    <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Ngày tạo</th>
+                    <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Cập nhật</th>
+                    <th class="py-4 fw-black text-uppercase text-end" style="padding-left:0.875rem;padding-right:1.5rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;"></th>
                 </tr>
             </thead>
             <tbody>
@@ -334,6 +341,18 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                         </span>
                     </td>
 
+                    <td class="px-3 py-4 column-extra">
+                        <span class="fw-medium" style="font-size:0.875rem;color:var(--on-surface);">
+                            <?= !empty($c['created_at']) ? date('d/m/Y H:i', strtotime($c['created_at'])) : '—' ?>
+                        </span>
+                    </td>
+
+                    <td class="px-3 py-4 column-extra">
+                        <span class="fw-medium" style="font-size:0.875rem;color:var(--on-surface);">
+                            <?= !empty($c['updated_at']) ? date('d/m/Y H:i', strtotime($c['updated_at'])) : '—' ?>
+                        </span>
+                    </td>
+
                     <td class="py-4 text-end" style="padding-right:1.5rem;">
                         <div class="d-flex justify-content-end gap-1">
                             <a href="<?= url('admin/classes/'.$c['id']) ?>"
@@ -371,7 +390,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                 <?php endforeach; ?>
             <?php else: ?>
                 <tr>
-                    <td colspan="7" class="text-center py-5">
+                    <td colspan="10" class="text-center py-5">
                         <span class="material-symbols-outlined d-block mb-2" style="font-size:3rem;color:var(--outline-variant);">class</span>
                         <p class="fw-bold mb-1">Chưa có lớp học nào</p>
                         <p class="fw-medium mb-3" style="font-size:0.875rem;color:var(--outline);">

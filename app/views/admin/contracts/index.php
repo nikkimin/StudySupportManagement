@@ -35,8 +35,11 @@ $statusColors = [
                 <option value="labor" <?= ($type ?? '') === 'labor' ? 'selected' : '' ?>>Hợp đồng lao động</option>
             </select>
         </div>
-        <div class="col-md-2">
-            <button type="submit" class="btn btn-secondary w-100">Lọc</button>
+        <div class="col-md-5 d-flex gap-2">
+            <button type="submit" class="btn btn-secondary">Lọc</button>
+            <button class="btn btn-outline-primary fw-bold px-3 d-flex align-items-center gap-1" type="button" id="toggleAllColumnsBtn">
+                <span class="material-symbols-outlined" style="font-size:1rem;">view_column</span> Hiển thị tất cả cột
+            </button>
         </div>
     </form>
 
@@ -49,13 +52,14 @@ $statusColors = [
                     <th>Loại</th>
                     <th>Trạng thái</th>
                     <th>Ngày tạo</th>
+                    <th class="column-extra">Ngày cập nhật</th>
                     <th>Ghi chú</th>
                     <th class="text-end">Hành động</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if (empty($contracts)): ?>
-                    <tr><td colspan="7" class="text-center text-muted py-3">Không có dữ liệu</td></tr>
+                    <tr><td colspan="8" class="text-center text-muted py-3">Không có dữ liệu</td></tr>
                 <?php else: ?>
                     <?php foreach ($contracts as $c): ?>
                     <tr>
@@ -69,6 +73,7 @@ $statusColors = [
                         </td>
                         <td><span class="badge bg-<?= $statusColors[$c['status']] ?? 'primary' ?>"><?= ucfirst($c['status']) ?></span></td>
                         <td><?= date('d/m/Y', strtotime($c['created_at'])) ?></td>
+                        <td class="column-extra"><?= !empty($c['updated_at']) ? date('d/m/Y H:i', strtotime($c['updated_at'])) : '<span class="text-muted fst-italic">Chưa cập nhật</span>' ?></td>
                         <td>
                             <?php if (!empty($c['note'])): ?>
                                 <span class="d-inline-block text-truncate" style="max-width: 150px;" title="<?= e($c['note']) ?>">

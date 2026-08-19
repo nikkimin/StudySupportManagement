@@ -81,6 +81,13 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
                 </button>
+
+                <button class="btn btn-toggle-columns rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
+                        type="button" id="toggleAllColumnsBtn"
+                        style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">view_column</span>
+                    Hiển thị tất cả cột
+                </button>
             </div>
 
             <!-- Sort -->
@@ -200,6 +207,8 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Học phí</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Học viên</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trạng thái</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày tạo</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Cập nhật</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Thao tác</th>
                 </tr>
             </thead>
@@ -285,6 +294,14 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                             </div>
                         </td>
 
+                        <!-- Ngày tạo & Cập nhật -->
+                        <td class="px-4 py-3 column-extra text-on-surface" style="font-size:0.85rem;">
+                            <?= !empty($c['created_at']) ? date('d/m/Y H:i', strtotime($c['created_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
+                        </td>
+                        <td class="px-4 py-3 column-extra text-on-surface" style="font-size:0.85rem;">
+                            <?= !empty($c['updated_at']) ? date('d/m/Y H:i', strtotime($c['updated_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
+                        </td>
+
                         <!-- Thao tác -->
                         <td class="px-4 py-3 text-end">
                             <a href="<?= url('admin/courses/edit/' . $c['id']) ?>"
@@ -307,8 +324,8 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="9" class="text-center py-5">
-                            <span class="material-symbols-outlined fs-1 text-outline-variant mb-3 d-block">menu_book</span>
+                        <td colspan="11" class="text-center py-5">
+                            <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
                             <p class="mb-1 fw-bolder text-on-surface">Chưa có khóa học nào</p>
                             <p class="mb-3 fw-medium text-outline" style="font-size:0.9rem;">Bắt đầu bằng cách thêm chương trình đào tạo đầu tiên.</p>
                             <a href="<?= url('admin/courses/create') ?>"
