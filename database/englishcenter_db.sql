@@ -744,7 +744,7 @@ ALTER TABLE `materials`
 --
 ALTER TABLE `news`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `slug` (`slug`),
+  ADD UNIQUE KEY `slug` (`slug`);
 
 --
 -- Indexes for table `quizzes`
@@ -1046,11 +1046,6 @@ ALTER TABLE `lessons`
 --
 ALTER TABLE `materials`
   ADD CONSTRAINT `materials_ibfk_1` FOREIGN KEY (`lesson_id`) REFERENCES `lessons` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `news`
---
-ALTER TABLE `news`
 
 --
 -- Constraints for table `quizzes`

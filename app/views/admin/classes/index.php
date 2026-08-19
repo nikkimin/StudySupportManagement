@@ -76,6 +76,8 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                         style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
                     <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
                     Lọc
+                    <?php 
+                        $filterCount = count((array)($filterStatus ?? [])) + (!empty($room) ? 1 : 0) + (!empty($schedule) ? 1 : 0) + (!empty($capacity) ? 1 : 0);
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
                 </button>
