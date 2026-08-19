@@ -1443,9 +1443,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                         <span class="material-symbols-outlined fs-6">description</span>
                         <span>Hợp đồng mới</span>
                     </a>
+                    <a href="<?= url('teacher/lessons/create') ?>" class="sidebar-sub-link">
+                        <span class="material-symbols-outlined fs-6">auto_stories</span>
+                        <span>Bài học mới</span>
+                    </a>
                     <a href="<?= url('teacher/quizzes/create') ?>" class="sidebar-sub-link">
                         <span class="material-symbols-outlined fs-6">quiz</span>
-                        <span>Bài kiểm tra mới</span>
+                        <span>Bài tập mới</span>
                     </a>
 
                 </div>

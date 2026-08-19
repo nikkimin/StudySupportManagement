@@ -24,8 +24,8 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 
 
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3"><div class="card-custom h-100 p-3"><p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Học viên</p><p class="fs-3 fw-bolder mb-0"><?= number_format((int)($overview['total_students'] ?? 0)) ?></p></div></div>
-    <div class="col-6 col-lg-3"><div class="card-custom h-100 p-3"><p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Ghi danh</p><p class="fs-3 fw-bolder mb-0"><?= number_format((int)($overview['total_enrollments'] ?? 0)) ?></p></div></div>
+    <div class="col-6 col-lg-3"><a href="<?= url('admin/users/students') ?>" class="text-decoration-none text-body"><div class="card-custom h-100 p-3" style="transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''"><p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Học viên</p><p class="fs-3 fw-bolder mb-0 text-primary-custom"><?= number_format((int)($overview['total_students'] ?? 0)) ?></p></div></a></div>
+    <div class="col-6 col-lg-3"><a href="<?= url('admin/enrollments') ?>" class="text-decoration-none text-body"><div class="card-custom h-100 p-3" style="transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''"><p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Ghi danh</p><p class="fs-3 fw-bolder mb-0 text-primary-custom"><?= number_format((int)($overview['total_enrollments'] ?? 0)) ?></p></div></a></div>
     <div class="col-6 col-lg-3"><div class="card-custom h-100 p-3"><p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Tỷ lệ đạt</p><p class="fs-3 fw-bolder mb-0"><?= (int)($overview['pass_rate'] ?? 0) ?>%</p></div></div>
     <div class="col-6 col-lg-3"><div class="card-custom h-100 p-3"><p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Chuyên cần</p><p class="fs-3 fw-bolder mb-0"><?= (int)($overview['attendance_rate'] ?? 0) ?>%</p></div></div>
 </div>
@@ -44,7 +44,8 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
         </section>
     </div>
     <div class="col-12 col-xl-4">
-        <section class="card-custom h-100 p-4">
+        <a href="<?= url('admin/users') ?>" class="text-decoration-none text-body">
+        <section class="card-custom h-100 p-4" style="transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
             <h2 class="fs-5 fw-bolder mb-1">Cơ cấu tài khoản</h2>
             <p class="text-outline small mb-4">Vai trò và trạng thái hoạt động.</p>
             <?php foreach (['student' => 'Học viên', 'teacher' => 'Giáo viên', 'admin' => 'Quản trị viên'] as $key => $label): ?>
@@ -58,6 +59,7 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
                 <div class="progress" style="height:7px;background:var(--surface-container-high);"><div class="progress-bar" style="width:<?= round(((int)($statuses['active'] ?? 0) / $statusTotal) * 100) ?>%;background:#059669;"></div></div>
             </div>
         </section>
+        </a>
     </div>
 </div>
 
@@ -106,32 +108,37 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 
 <div class="row g-4 mb-4">
     <div class="col-12 col-xl-7">
-        <section class="card-custom h-100 overflow-hidden">
+        <section class="card-custom h-100 overflow-hidden" style="transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+            <a href="<?= url('admin/classes') ?>" class="text-decoration-none text-body d-block">
             <div class="p-4 border-bottom d-flex justify-content-between align-items-center" style="border-color:var(--outline-variant)!important;"><div><h2 class="fs-5 fw-bolder mb-1">Khóa học & lớp học</h2><p class="text-outline small mb-0">Các khóa học có số học viên đang hoạt động cao nhất.</p></div><span class="badge rounded-pill" style="background:var(--primary-container);color:var(--on-primary-container);">TB <?= number_format((float)($courseAnalytics['average_students_per_class'] ?? 0), 1) ?> HV/lớp</span></div>
+            </a>
             <div class="table-responsive"><table class="table table-custom align-middle mb-0"><thead><tr><th class="px-4 py-3">Khóa học</th><th class="px-3 py-3">Giáo viên</th><th class="px-4 py-3 text-end">Học viên</th></tr></thead><tbody>
-                <?php foreach (($courseAnalytics['top_courses'] ?? []) as $course): ?><tr><td class="px-4 py-3"><strong><?= e($course['name']) ?></strong><small class="d-block text-outline text-capitalize"><?= e($course['level']) ?></small></td><td class="px-3 py-3 text-outline"><?= e($course['teacher_name'] ?? 'Chưa phân công') ?></td><td class="px-4 py-3 text-end fw-bold"><?= (int)$course['student_count'] ?></td></tr><?php endforeach; ?>
+                <?php foreach (($courseAnalytics['top_courses'] ?? []) as $course): ?><tr style="cursor:pointer;" onclick="window.location='<?= url('admin/courses/' . $course['id'] . '/show') ?>'"><td class="px-4 py-3"><strong><?= e($course['name']) ?></strong><small class="d-block text-outline text-capitalize"><?= e($course['level']) ?></small></td><td class="px-3 py-3 text-outline"><?= e($course['teacher_name'] ?? 'Chưa phân công') ?></td><td class="px-4 py-3 text-end fw-bold"><?= (int)$course['student_count'] ?></td></tr><?php endforeach; ?>
                 <?php if (empty($courseAnalytics['top_courses'])): ?><tr><td colspan="3" class="text-center text-outline py-4">Chưa có dữ liệu khóa học.</td></tr><?php endif; ?>
             </tbody></table></div>
         </section>
     </div>
     <div class="col-12 col-xl-5">
-        <section class="card-custom h-100 p-4">
+        <a href="<?= url('admin/documents') ?>" class="text-decoration-none text-body">
+        <section class="card-custom h-100 p-4" style="transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
             <h2 class="fs-5 fw-bolder mb-1">Tin tức & tài liệu</h2>
             <p class="text-outline small mb-4">Phân bố nội dung theo trạng thái và loại tài liệu.</p>
-            <div class="d-flex gap-3 mb-4"><div class="rounded-3 flex-grow-1 p-3" style="background:var(--surface-container);"><span class="text-outline small d-block">Tin đã xuất bản</span><strong class="fs-4"><?= (int)(($contentAnalytics['news_by_status'] ?? [])['published'] ?? 0) ?></strong></div><div class="rounded-3 flex-grow-1 p-3" style="background:var(--surface-container);"><span class="text-outline small d-block">Tin nháp</span><strong class="fs-4"><?= (int)(($contentAnalytics['news_by_status'] ?? [])['draft'] ?? 0) ?></strong></div></div>
+            <div class="d-flex gap-3 mb-4">
+                <div class="rounded-3 flex-grow-1 p-3" style="background:var(--surface-container);" onclick="window.location='<?= url('admin/news') ?>'; return false;">
+                    <span class="text-outline small d-block">Tin đã xuất bản</span><strong class="fs-4"><?= (int)(($contentAnalytics['news_by_status'] ?? [])['published'] ?? 0) ?></strong>
+                </div>
+                <div class="rounded-3 flex-grow-1 p-3" style="background:var(--surface-container);" onclick="window.location='<?= url('admin/news') ?>'; return false;">
+                    <span class="text-outline small d-block">Tin nháp</span><strong class="fs-4"><?= (int)(($contentAnalytics['news_by_status'] ?? [])['draft'] ?? 0) ?></strong>
+                </div>
+            </div>
             <?php foreach (($contentAnalytics['documents_by_category'] ?? []) as $document): ?><div class="d-flex justify-content-between align-items-center py-2 border-top" style="border-color:var(--outline-variant)!important;"><span class="text-capitalize"><?= e(str_replace('-', ' ', $document['category'])) ?></span><span class="badge rounded-pill" style="background:var(--primary-container);color:var(--on-primary-container);"><?= (int)$document['total'] ?></span></div><?php endforeach; ?>
             <?php if (empty($contentAnalytics['documents_by_category'])): ?><p class="text-outline small mb-0">Chưa có tài liệu để thống kê.</p><?php endif; ?>
         </section>
+        </a>
     </div>
 </div>
 
-<section class="card-custom overflow-hidden">
-    <div class="p-4 border-bottom d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2" style="border-color:var(--outline-variant)!important;"><div><h2 class="fs-5 fw-bolder mb-1">Danh sách học viên</h2><p class="text-outline small mb-0">Thông tin chi tiết các tài khoản học viên đã đăng ký.</p></div><a class="text-decoration-none fw-bold text-primary-custom" href="<?= url('admin/users/students') ?>">Quản lý người dùng</a></div>
-    <div class="table-responsive"><table class="table table-custom align-middle mb-0"><thead><tr><th class="px-4 py-3">Học viên</th><th class="px-3 py-3">Email</th><th class="px-3 py-3">Số điện thoại</th><th class="px-3 py-3">Trạng thái</th><th class="px-4 py-3 text-end">Ngày tạo</th></tr></thead><tbody>
-        <?php foreach ($students as $student): ?><tr><td class="px-4 py-3"><div class="d-flex align-items-center gap-2"><?= renderAvatar($student['avatar'] ?? null, $student['full_name'], 34, '.7rem', '', 'student') ?><strong><?= e($student['full_name']) ?></strong></div></td><td class="px-3 py-3 text-outline"><?= e($student['email']) ?></td><td class="px-3 py-3 text-outline"><?= e($student['phone'] ?: '—') ?></td><td class="px-3 py-3"><span class="badge rounded-pill" style="background:<?= ($student['status'] ?? '') === 'active' ? '#dcfce7' : '#f1f5f9' ?>;color:<?= ($student['status'] ?? '') === 'active' ? '#15803d' : '#64748b' ?>;"><?= ($student['status'] ?? '') === 'active' ? 'Hoạt động' : 'Ngừng hoạt động' ?></span></td><td class="px-4 py-3 text-end text-outline"><?= !empty($student['created_at']) ? date('d/m/Y', strtotime($student['created_at'])) : '—' ?></td></tr><?php endforeach; ?>
-        <?php if (!$students): ?><tr><td colspan="5" class="text-center text-outline py-4">Chưa có học viên để hiển thị.</td></tr><?php endif; ?>
-    </tbody></table></div>
-</section>
+
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
