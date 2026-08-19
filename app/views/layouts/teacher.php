@@ -1089,17 +1089,19 @@ function toggleSidebarDropdown(e, dropdownId) {
     const sidebar = document.getElementById('teacherSidebar');
     const dropdown = document.getElementById(dropdownId);
     const toggleBtn = e.currentTarget;
-    if (!dropdown || !sidebar) return;
+    
+    if (!dropdown || !sidebar || !toggleBtn) return;
 
     const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
 
     if (isCollapsed) {
         const isOpen = dropdown.classList.contains('floating-show');
-        document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
-        document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
+        document.querySelectorAll('.sidebar-submenu.floating-show').forEach(function(el) { el.classList.remove('floating-show'); });
+        document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(function(el) { el.classList.remove('is-open'); });
         if (!isOpen) {
             dropdown.classList.add('floating-show');
-            toggleBtn.closest('.sidebar-dropdown-wrapper')?.classList.add('is-open');
+            const wrapper = toggleBtn.closest('.sidebar-dropdown-wrapper');
+            if (wrapper) wrapper.classList.add('is-open');
         }
     } else {
         const isOpen = dropdown.classList.contains('show');
@@ -1169,7 +1171,9 @@ document.addEventListener('change', function(e) {
 });
 
 document.addEventListener('DOMContentLoaded', function() {
-    document.getElementById('supportForm')?.addEventListener('submit', function(e) {
+    const supportForm = document.getElementById('supportForm');
+    if (supportForm) {
+        supportForm.addEventListener('submit', function(e) {
         e.preventDefault();
         const fd = new FormData(this);
         const btn = this.querySelector('button[type="submit"]');
@@ -1198,6 +1202,8 @@ document.addEventListener('DOMContentLoaded', function() {
             alert('Lỗi kết nối server.');
         });
     });
+    }
+});
 
     // ═══ Toggle All Columns ═══
     document.addEventListener('DOMContentLoaded', function() {
