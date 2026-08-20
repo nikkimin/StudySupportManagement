@@ -289,27 +289,6 @@ document.addEventListener('DOMContentLoaded', function() {
     render();
 });
 
-function previewFiles(files) {
-    const preview = document.getElementById('filePreview');
-    preview.innerHTML = '';
-    [...files].forEach(f => {
-        const div = document.createElement('div');
-        div.className = 'd-flex align-items-center gap-3 p-2 rounded-3';
-        div.style.cssText = 'background:var(--surface-container-low);border:1px solid var(--outline-variant);';
-        div.innerHTML = '<span class="material-symbols-outlined" style="color:var(--primary);font-size:1.3rem;">attach_file</span><div class="flex-grow-1 overflow-hidden"><p class="mb-0 fw-medium text-truncate" style="font-size:0.82rem;">' + f.name + '</p><p class="mb-0 text-outline" style="font-size:0.72rem;">' + (f.size/1024).toFixed(0) + ' KB</p></div>';
-        preview.appendChild(div);
-    });
-}
-
-function handleDrop(e) {
-    e.preventDefault(); 
-    document.getElementById('uploadZone').style.borderColor = 'var(--outline-variant)';
-    document.getElementById('uploadZone').style.background = '';
-    const input = document.getElementById('fileInput');
-    input.files = e.dataTransfer.files;
-    previewFiles(e.dataTransfer.files);
-}
-
 </script>
             </div>
 
@@ -358,12 +337,67 @@ function handleDrop(e) {
                     <p class="fw-bold mb-1" style="font-size:0.9rem;">Kéo thả file vào đây hoặc bấm để chọn</p>
                     <p class="text-outline mb-0" style="font-size:0.78rem;">PDF, Word, MP3, MP4, ảnh · Tối đa 20MB/file</p>
                     <input type="file" id="fileInput" name="materials[]" multiple accept=".pdf,.doc,.docx,.mp3,.wav,.mp4,.jpg,.jpeg,.png" class="d-none"
-                           onchange="previewFiles(this.files)">
+                           onchange="handleFilesSelected(this.files)">
                 </div>
                 <div id="filePreview" class="mt-3 d-flex flex-column gap-2"></div>
             </div>
 
             <!-- Danh sách học viên -->
+
+<script>
+const dt = new DataTransfer();
+let customTitles = [];
+
+function handleFilesSelected(newFiles) {
+    for (let i = 0; i < newFiles.length; i++) {
+        dt.items.add(newFiles[i]);
+        customTitles.push(newFiles[i].name);
+    }
+    document.getElementById('fileInput').files = dt.files;
+    renderPreview();
+}
+
+function updateTitle(index, val) {
+    customTitles[index] = val;
+}
+
+function removeFile(index) {
+    event.stopPropagation();
+    dt.items.remove(index);
+    customTitles.splice(index, 1);
+    document.getElementById('fileInput').files = dt.files;
+    renderPreview();
+}
+
+function renderPreview() {
+    const preview = document.getElementById('filePreview');
+    preview.innerHTML = '';
+    [...dt.files].forEach((f, index) => {
+        const div = document.createElement('div');
+        div.className = 'd-flex align-items-center gap-3 p-3 rounded-3 mb-2';
+        div.style.cssText = 'background:var(--surface-container-low);border:1px solid var(--outline-variant);';
+        
+        div.innerHTML = `
+            <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.5rem;">attach_file</span>
+            <div class="flex-grow-1 overflow-hidden">
+                <p class="mb-1 fw-medium text-truncate" style="font-size:0.85rem;">${f.name} <span class="text-outline" style="font-size:0.75rem;">(${(f.size/1024).toFixed(0)} KB)</span></p>
+                <input type="text" name="material_titles[]" class="form-control form-control-sm" placeholder="Nhập tiêu đề cho file này (tuỳ chọn)..." value="${customTitles[index]}" oninput="updateTitle(${index}, this.value)">
+            </div>
+            <button type="button" class="btn btn-sm text-danger p-1" onclick="removeFile(${index})" title="Xóa file này">
+                <span class="material-symbols-outlined fs-5">close</span>
+            </button>
+        `;
+        preview.appendChild(div);
+    });
+}
+
+function handleDrop(e) {
+    e.preventDefault(); 
+    document.getElementById('uploadZone').style.borderColor = 'var(--outline-variant)';
+    document.getElementById('uploadZone').style.background = '';
+    handleFilesSelected(e.dataTransfer.files);
+}
+</script>
             <?php if (!empty($students)): ?>
             <div class="card-custom p-0 border-0 mb-4 overflow-hidden">
                 <div class="p-4 d-flex justify-content-between align-items-center" style="background: var(--surface-container-low); border-bottom: 1px solid var(--outline-variant);">

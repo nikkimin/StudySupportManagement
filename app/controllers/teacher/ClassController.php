@@ -46,6 +46,7 @@ class ClassController extends Controller
 
         $students = $this->classModel->getStudents((int) $id);
         $lessons  = $this->lessonModel->getByClass((int) $id);
+        $materials = $this->classModel->getMaterials((int) $id);
 
         $this->view('teacher/classes/show', [
             'title'       => 'Chi tiết lớp: ' . $class['name'],
@@ -53,6 +54,7 @@ class ClassController extends Controller
             'class'       => $class,
             'students'    => $students,
             'lessons'     => $lessons,
+            'materials'   => $materials,
         ], 'teacher');
     }
 }
