@@ -256,13 +256,21 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         }
 
         /* ── Buttons ── */
+        .bg-primary-custom { background-color: #DCEEFE !important; color: #0d1c38 !important; }
+        .btn-primary { background-color: #DCEEFE !important; border-color: #DCEEFE !important; color: #0d1c38 !important; }
+        .btn-primary:hover { background-color: #B8D8F8 !important; border-color: #B8D8F8 !important; color: #0d1c38 !important; }
+        .badge.bg-primary { background-color: #DCEEFE !important; color: #0d1c38 !important; }
+
+        [data-theme="dark"] .bg-primary-custom { background-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
         [data-theme="dark"] .btn-primary {
-            background-color: var(--primary) !important;
-            border-color: var(--primary) !important;
-            color: #0d1c38 !important;
+            background-color: var(--primary-container) !important;
+            border-color: var(--primary-container) !important;
+            color: var(--on-primary-container) !important;
         }
         [data-theme="dark"] .btn-primary:hover {
-            background-color: var(--primary-light) !important;
+            background-color: #0F3B66 !important;
+            border-color: #0F3B66 !important;
+            color: var(--on-primary-container) !important;
         }
         [data-theme="dark"] .btn-outline-primary {
             color: var(--primary) !important;
