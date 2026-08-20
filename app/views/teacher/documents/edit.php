@@ -115,16 +115,10 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                 <div class="mb-4">
                     <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Trạng thái</label>
                     <?php
-                    // Giáo viên thường không được trực tiếp publish, chỉ có Nháp hoặc Chờ duyệt.
-                    // Nếu tài liệu hiện đang 'published' thì vẫn hiển thị để biết, nhưng khi sửa thường admin phải duyệt lại.
                     $statuses = [
                         'draft' => ['Nháp', 'var(--outline)'], 
-                        'pending' => ['Chờ duyệt', '#F49819']
+                        'published' => ['Chính thức', 'var(--secondary)']
                     ];
-                    if ($oldStatus === 'published') {
-                        $statuses['published'] = ['Đã xuất bản (Chỉ Admin mới có thể đăng)', 'var(--secondary)'];
-                    }
-
                     $curStatus = $oldStatus;
                     ?>
                     <div class="d-flex flex-column gap-2">

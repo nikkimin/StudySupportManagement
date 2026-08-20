@@ -108,7 +108,7 @@ class DocumentController extends Controller
             'is_internal'=> $data['is_internal'],
             'file_path'  => $data['file_path'],
             'status'     => $data['status'],
-            'created_by' => $currentUser['id'],
+            'created_by' => ($data['creator_type'] ?? 'system') === 'admin' ? $currentUser['id'] : null,
             'created_at' => date('Y-m-d H:i:s'),
         ]);
 
@@ -175,6 +175,7 @@ class DocumentController extends Controller
             'is_internal'=> $data['is_internal'],
             'file_path'  => $data['file_path'],
             'status'     => $data['status'],
+            'created_by' => ($data['creator_type'] ?? 'system') === 'admin' ? $currentUser['id'] : null,
             'updated_at' => date('Y-m-d H:i:s'),
         ];
 
@@ -227,6 +228,7 @@ class DocumentController extends Controller
             'category'   => $this->input('category', 'tai-lieu'),
             'is_internal'=> isset($_POST['is_internal']) ? 1 : 0,
             'status'     => $this->input('status', 'draft'),
+            'creator_type' => $this->input('creator_type', 'system'),
         ];
     }
 

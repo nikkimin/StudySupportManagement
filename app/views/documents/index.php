@@ -314,6 +314,9 @@
                                         <span class="text-muted ms-2 small" style="font-size: 12px;">
                                             <i class="far fa-clock"></i> Ngày đăng: <?= date('H:i . d/m/Y', strtotime($doc['created_at'])) ?>
                                         </span>
+                                        <span class="text-muted ms-2 small" style="font-size: 12px;">
+                                            <i class="fas fa-user-edit"></i> Tạo bởi: <span class="fw-bold"><?= empty($doc['created_by']) ? 'Hệ thống' : 'Admin' ?></span>
+                                        </span>
                                     </div>
                                     
                                     <p class="text-secondary small mb-0" style="font-size: 13.5px; padding-right: 140px; line-height: 1.5;">

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $oldTitle = htmlspecialchars($old['title'] ?? $document['title'] ?? '', ENT_QUOTES, 'UTF-8');
 $oldSummary = htmlspecialchars($old['summary'] ?? $document['summary'] ?? '', ENT_QUOTES, 'UTF-8');
 $oldContent = $old['content'] ?? $document['content'] ?? '';
@@ -139,11 +139,33 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                 </div>
 
                 <div class="mb-4">
+                    <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Người tạo</label>
+                    <?php $oldCreatorType = $old['creator_type'] ?? (empty($document['created_by']) ? 'system' : 'admin'); ?>
+                    <div class="d-flex flex-column gap-2">
+                        <?php 
+                        $creatorOptions = [
+                            'system' => ['Hệ thống', 'var(--outline)'],
+                            'admin'  => ['Admin', 'var(--primary)']
+                        ];
+                        foreach ($creatorOptions as $cVal => [$cLbl, $cColor]): ?>
+                        <label class="d-flex align-items-center gap-3 p-3 rounded-3 cursor-pointer hover-bg-surface"
+                               style="border:1.5px solid <?= $oldCreatorType === $cVal ? $cColor : 'var(--outline-variant)' ?>;background:<?= $oldCreatorType === $cVal ? 'rgba(0,0,0,0.03)' : 'transparent' ?>;transition:all .2s;"
+                               onclick="document.querySelectorAll('.creator-option').forEach(el=>el.style.border='1.5px solid var(--outline-variant)');this.style.border='1.5px solid <?= $cColor ?>'; var rb = this.querySelector('input[type=radio]'); if(rb) rb.checked=true;">
+                            <input type="radio" name="creator_type" value="<?= $cVal ?>"
+                                   <?= $oldCreatorType === $cVal ? 'checked' : '' ?>
+                                   class="form-check-input creator-option mt-0" style="border-color:<?= $cColor ?>;accent-color:<?= $cColor ?>;">
+                            <div class="rounded-circle" style="width:8px;height:8px;background:<?= $cColor ?>;flex-shrink:0;"></div>
+                            <span class="fw-bold" style="font-size:0.9rem;color:<?= $cColor ?>;"><?= $cLbl ?></span>
+                        </label>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <div class="mb-4">
                     <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Trạng thái</label>
                     <?php
                     $statuses = [
                         'draft' => ['Nháp', 'var(--outline)'],
-                        'pending' => ['Chờ duyệt', '#F49819'],
                         'published' => ['Chính thức', 'var(--secondary)']
                     ];
                     $curStatus = $oldStatus;
