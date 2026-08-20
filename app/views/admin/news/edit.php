@@ -38,9 +38,21 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
 <?php endif; ?>
 
 <form action="<?= url('admin/news/update/' . $article['id']) ?>" method="POST" id="newsForm" enctype="multipart/form-data" novalidate>
-    <div class="row g-4">
+    
+    <!-- Switcher -->
+    <div class="d-flex justify-content-center mb-4">
+        <div class="btn-group" role="group" style="box-shadow: 0 4px 12px rgba(26,52,100,0.15); border-radius: 8px;">
+            <input type="radio" class="btn-check" name="view_mode" id="mode_content" autocomplete="off" checked onchange="toggleViewMode()">
+            <label class="btn btn-outline-primary px-5 py-2 fw-bold" for="mode_content" style="border-top-left-radius:8px; border-bottom-left-radius:8px;">Nội dung</label>
+
+            <input type="radio" class="btn-check" name="view_mode" id="mode_settings" autocomplete="off" onchange="toggleViewMode()">
+            <label class="btn btn-outline-primary px-5 py-2 fw-bold" for="mode_settings" style="border-top-right-radius:8px; border-bottom-right-radius:8px;">Cài đặt</label>
+        </div>
+    </div>
+    <div class="row g-4 justify-content-center" style="max-width: 1100px; margin: 0 auto;">
+
         <!-- CỘT TRÁI: Nội dung chính -->
-        <div class="col-12 col-lg-8">
+        <div class="col-12" id="section_content">
             <div class="card-custom p-4 mb-4">
                 <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
                     <span class="material-symbols-outlined text-primary-custom">article</span>
@@ -91,7 +103,7 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
         </div>
 
         <!-- CỘT PHẢI: Cài đặt -->
-        <div class="col-12 col-lg-4">
+        <div class="col-12 d-none" id="section_settings">
             
             <div class="card-custom p-4 mb-4">
                 <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
@@ -321,4 +333,14 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
         txt.style.opacity = '0.7';
         spinner.classList.remove('d-none');
     });
+
+    function toggleViewMode() {
+        if (document.getElementById('mode_content').checked) {
+            document.getElementById('section_content').classList.remove('d-none');
+            document.getElementById('section_settings').classList.add('d-none');
+        } else {
+            document.getElementById('section_content').classList.add('d-none');
+            document.getElementById('section_settings').classList.remove('d-none');
+        }
+    }
 </script>
