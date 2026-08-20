@@ -66,16 +66,21 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                 </div>
 
                 <div class="mb-4">
+                    
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                         <label class="form-label fw-bold mb-0" style="font-size:0.9rem;">Nội dung chi tiết</label>
                         <div class="btn-group">
-                            <button type="button" id="btn-upload-outside" class="btn btn-outline-primary btn-sm fw-bold">
+                            <button type="button" id="btn-add-image" class="btn btn-outline-primary btn-sm fw-bold">
                                 <i class="fas fa-images me-1"></i> + Ảnh
                             </button>
                             <button type="button" id="btn-add-youtube" class="btn btn-outline-danger btn-sm fw-bold">
                                 <i class="fab fa-youtube me-1"></i> + Video Youtube
                             </button>
+                            <button type="button" id="btn-add-pdf" class="btn btn-outline-success btn-sm fw-bold">
+                                <i class="fas fa-file-pdf me-1"></i> + File PDF/DOC
+                            </button>
                         </div>
+                    </div>
                     </div>
                     <textarea id="content" name="content" class="form-control" rows="15"><?= htmlspecialchars($oldContent, ENT_QUOTES, 'UTF-8') ?></textarea>
                     <p class="text-danger fw-medium mt-2 mb-0" style="font-size:0.8rem;">
@@ -294,57 +299,30 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
         }
     });
 
-    document.getElementById('btn-upload-outside').addEventListener('click', function() {
+    // 2. Các nút chèn nội dung có Title
+    document.getElementById('btn-add-image')?.addEventListener('click', function() {
+        var title = prompt('Nhập tiêu đề cho ảnh:');
+        if (!title) return;
+
         var input = document.createElement('input');
         input.setAttribute('type', 'file');
         input.setAttribute('accept', 'image/*');
-        input.setAttribute('multiple', 'multiple');
         input.click();
 
         input.onchange = function() {
             if (!input.files || input.files.length === 0) return;
-            for (var i = 0; i < input.files.length; i++) {
-                var file = input.files[i];
-                if (!file.type.startsWith('image/')) {
-                    alert('File "' + file.name + '" không phải là ảnh hợp lệ.');
-                    continue;
-                }
-                uploadImageOutside(file);
-            }
+            uploadMedia(input.files[0], 'image', title, '<?= url("admin/documents/upload-image") ?>');
         };
     });
 
-    function uploadImageOutside(file) {
-        var formData = new FormData();
-        formData.append('image', file);
-        
-        fetch('<?= url('admin/documents/upload-image') ?>', {
-            method: 'POST',
-            body: formData
-        })
-        .then(function(response) { 
-            if (!response.ok) throw new Error('Server trả về lỗi mã: ' + response.status);
-            return response.json(); 
-        })
-        .then(function(result) {
-            if (result.success && result.url) {
-                var imgHtml = '<img src="' + result.url + '" alt="image" style="max-width:100%; height:auto; display:block; margin:10px 0;" />';
-                editor.insertHtml(imgHtml);
-            } else {
-                alert(result.message || 'Không thể tải ảnh lên.');
-            }
-        })
-        .catch(function(error) {
-            console.error('Chi tiết lỗi upload:', error);
-            alert('Không thể tải ảnh lên. Vui lòng kiểm tra lại Route hoặc quyền ghi thư mục uploads.');
-        });
-    }
+    document.getElementById('btn-add-youtube')?.addEventListener('click', function() {
+        var title = prompt('Nhập tiêu đề cho video:');
+        if (!title) return;
 
-    document.getElementById('btn-add-youtube').addEventListener('click', function() {
-        var urlPrompt = prompt("Nhập đường dẫn Video Youtube hoặc mã nhúng:");
+        var urlPrompt = prompt('Nhập đường dẫn Video Youtube hoặc mã nhúng:');
         if (!urlPrompt) return;
 
-        var videoId = "";
+        var videoId = '';
         var regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
         var match = urlPrompt.match(regExp);
 
@@ -353,16 +331,64 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
         }
 
         if (videoId) {
-            var videoHtml = '<div class="video-container" style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; margin:20px 0;">' +
+            var videoHtml = '<div style="margin:20px 0; text-align:center;"><h4 style="margin-bottom:10px;">' + title + '</h4>' +
+                            '<div class="video-container" style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; max-width:800px; margin:0 auto;">' +
                             '<iframe src="https://www.youtube.com/embed/' + videoId + '" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allowfullscreen></iframe>' +
-                            '</div><p></p>';
+                            '</div></div><p></p>';
             editor.insertHtml(videoHtml);
-            alert("Đã chèn video thành công!");
+            alert('Đã chèn video thành công!');
         } else {
-            alert("Đường dẫn Youtube không hợp lệ. Vui lòng thử lại!");
+            alert('Đường dẫn Youtube không hợp lệ. Vui lòng thử lại!');
         }
     });
 
+    document.getElementById('btn-add-pdf')?.addEventListener('click', function() {
+        var title = prompt('Nhập tiêu đề cho file:');
+        if (!title) return;
+
+        var input = document.createElement('input');
+        input.setAttribute('type', 'file');
+        input.setAttribute('accept', '.pdf,.doc,.docx');
+        input.click();
+
+        input.onchange = function() {
+            if (!input.files || input.files.length === 0) return;
+            uploadMedia(input.files[0], 'file', title, '<?= url("admin/documents/upload-file") ?>');
+        };
+    });
+
+    function uploadMedia(file, type, title, uploadUrl) {
+        var formData = new FormData();
+        formData.append(type === 'image' ? 'image' : 'file', file);
+        
+        fetch(uploadUrl, {
+            method: 'POST',
+            body: formData
+        })
+        .then(function(response) { 
+            if (!response.ok) throw new Error('Server error: ' + response.status);
+            return response.json(); 
+        })
+        .then(function(result) {
+            if (result.success && result.url) {
+                var html = '';
+                if (type === 'image') {
+                    html = '<div style="margin:20px 0; text-align:center;"><h4 style="margin-bottom:10px;">' + title + '</h4><img src="' + result.url + '" alt="' + title + '" style="max-width:100%; height:auto; display:inline-block;" /></div><p></p>';
+                } else {
+                    html = '<div style="margin:15px 0; padding:15px; background:#f0f4f8; border-left:4px solid #1976d2;"><h4 style="margin:0 0 5px 0;">' + title + '</h4><a href="' + result.url + '" target="_blank" style="text-decoration:none; font-weight:bold; color:#1976d2;">📄 Xem / Tải file</a></div><p></p>';
+                }
+                editor.insertHtml(html);
+            } else {
+                alert(result.message || 'Không thể tải lên.');
+            }
+        })
+        .catch(function(error) {
+            console.error('Upload error:', error);
+            alert('Lỗi tải lên. Vui lòng kiểm tra lại.');
+        });
+    }
+
+    // Submit handler
     document.getElementById('docForm').addEventListener('submit', function () {
         const btn = document.getElementById('submitBtn');
         const txt = document.getElementById('submitText');

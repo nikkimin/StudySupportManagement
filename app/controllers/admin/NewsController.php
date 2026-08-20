@@ -374,4 +374,49 @@ class NewsController extends Controller
     {
         return slugify($title);
     }
+
+    public function uploadFile(): void
+    {
+        header('Content-Type: application/json');
+
+        if (empty($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Upload file thất bại']);
+            exit;
+        }
+
+        $file = $_FILES['file'];
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        
+        if (!in_array($ext, ['pdf', 'doc', 'docx'])) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Chỉ hỗ trợ file PDF, DOC, DOCX']);
+            exit;
+        }
+
+        if ($file['size'] > 10 * 1024 * 1024) { // 10MB
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'File không được vượt quá 10MB']);
+            exit;
+        }
+
+        $uploadDir = PUBLIC_PATH . '/uploads/news_files/';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $filename = uniqid('file_') . '.' . $ext;
+        $filepath = $uploadDir . $filename;
+
+        if (move_uploaded_file($file['tmp_name'], $filepath)) {
+            echo json_encode([
+                'success' => true,
+                'url'     => url('uploads/news_files/' . $filename)
+            ]);
+        } else {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Lưu file thất bại']);
+        }
+        exit;
+    }
 }

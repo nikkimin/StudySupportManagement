@@ -66,11 +66,20 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
                 </div>
 
                 <div class="mb-4">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
+                    
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                         <label class="form-label fw-bold mb-0" style="font-size:0.9rem;">Nội dung chi tiết</label>
-                        <button type="button" id="btn-upload-outside" class="btn btn-outline-primary btn-sm rounded-pill fw-bold px-3">
-                            <i class="fas fa-images me-1"></i> Chèn ảnh
-                        </button>
+                        <div class="btn-group">
+                            <button type="button" id="btn-add-image" class="btn btn-outline-primary btn-sm fw-bold">
+                                <i class="fas fa-images me-1"></i> + Ảnh
+                            </button>
+                            <button type="button" id="btn-add-youtube" class="btn btn-outline-danger btn-sm fw-bold">
+                                <i class="fab fa-youtube me-1"></i> + Video Youtube
+                            </button>
+                            <button type="button" id="btn-add-pdf" class="btn btn-outline-success btn-sm fw-bold">
+                                <i class="fas fa-file-pdf me-1"></i> + File PDF/DOC
+                            </button>
+                        </div>
                     </div>
                     <textarea id="content" name="content" class="form-control" rows="15"><?= htmlspecialchars($oldContent, ENT_QUOTES, 'UTF-8') ?></textarea>
                     <p class="text-outline fw-medium mt-2 mb-0" style="font-size:0.8rem;">
@@ -238,51 +247,68 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
     });
     observer.observe(document.documentElement, { attributes: true });
 
-    // 2. Bắt sự kiện khi click vào nút "Thêm ảnh" độc lập ở bên ngoài
-    document.getElementById('btn-upload-outside').addEventListener('click', function() {
+    
+    // 2. Các nút chèn nội dung có Title
+    document.getElementById('btn-add-image').addEventListener('click', function() {
+        var title = prompt('Nhập tiêu đề cho ảnh:');
+        if (!title) return;
+
         var input = document.createElement('input');
         input.setAttribute('type', 'file');
         input.setAttribute('accept', 'image/*');
-        input.setAttribute('multiple', 'multiple'); // Vẫn cho phép chọn nhiều ảnh cùng lúc
         input.click();
 
         input.onchange = function() {
             if (!input.files || input.files.length === 0) return;
-            
-            for (var i = 0; i < input.files.length; i++) {
-                var file = input.files[i];
-                if (!file.type.startsWith('image/')) {
-                    alert('File "' + file.name + '" không phải là ảnh hợp lệ.');
-                    continue;
-                }
-                uploadImageOutside(file);
-            }
+            uploadMedia(input.files[0], 'image', title, '<?= url("admin/news/upload-image") ?>');
         };
     });
 
-    // 3. Hàm xử lý upload ảnh bằng Fetch API và chèn trực tiếp vào vị trí con trỏ chuột trong CKEditor
-    function uploadImageOutside(file) {
-        var formData = new FormData();
-        formData.append('image', file);
+    
 
-        fetch('<?= url('admin/news/upload-image') ?>', {
+    document.getElementById('btn-add-pdf').addEventListener('click', function() {
+        var title = prompt('Nhập tiêu đề cho file:');
+        if (!title) return;
+
+        var input = document.createElement('input');
+        input.setAttribute('type', 'file');
+        input.setAttribute('accept', '.pdf,.doc,.docx');
+        input.click();
+
+        input.onchange = function() {
+            if (!input.files || input.files.length === 0) return;
+            uploadMedia(input.files[0], 'file', title, '<?= url("admin/news/upload-file") ?>');
+        };
+    });
+
+    function uploadMedia(file, type, title, uploadUrl) {
+        var formData = new FormData();
+        formData.append(type === 'image' ? 'image' : 'file', file);
+        
+        fetch(uploadUrl, {
             method: 'POST',
             body: formData
         })
-        .then(function(response) { return response.json(); })
+        .then(function(response) { 
+            if (!response.ok) throw new Error('Server error: ' + response.status);
+            return response.json(); 
+        })
         .then(function(result) {
             if (result.success && result.url) {
-                // Tạo chuỗi HTML thẻ img
-                var imgHtml = '<img src="' + result.url + '" alt="image" style="max-width:100%; height:auto; display:block; margin:10px 0;" />';
-                
-                // Đẩy thẳng thẻ HTML này vào vị trí con trỏ chuột đang nhấp nháy trong CKEditor
-                editor.insertHtml(imgHtml);
+                var html = '';
+                if (type === 'image') {
+                    html = '<div style="margin:20px 0; text-align:center;"><h4 style="margin-bottom:10px;">' + title + '</h4><img src="' + result.url + '" alt="' + title + '" style="max-width:100%; height:auto; display:inline-block;" /></div><p></p>';
+                } else {
+                    html = '<div style="margin:15px 0; padding:15px; background:#f0f4f8; border-left:4px solid #1976d2;"><h4 style="margin:0 0 5px 0;">' + title + '</h4><a href="' + result.url + '" target="_blank" style="text-decoration:none; font-weight:bold; color:#1976d2;">📄 Xem / Tải file</a></div><p></p>';
+                }
+                editor.insertHtml(html);
             } else {
-                alert(result.message || 'Không thể tải ảnh lên.');
+                alert(result.message || 'Không thể tải lên.');
             }
         })
-        .catch(function() {
-            alert('Không thể tải ảnh lên. Vui lòng thử lại.');
+        .catch(function(error) {
+            console.error('Upload error:', error);
+            alert('Lỗi tải lên. Vui lòng kiểm tra lại.');
         });
     }
 
