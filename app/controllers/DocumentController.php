@@ -2,6 +2,15 @@
 
 class DocumentController extends Controller
 {
+    private function getDashboardLayout(): string
+    {
+        $role = $this->session->get('user_role');
+        if ($role === 'teacher') return 'teacher';
+        if ($role === 'student') return 'student';
+        if ($role === 'admin') return 'admin';
+        return 'auth';
+    }
+
     public function __construct()
     {
         parent::__construct();
@@ -25,7 +34,7 @@ class DocumentController extends Controller
             'title' => 'Tài Liệu Học Tập - EduCenter',
             'currentCategory' => $category,
             'isDocumentPage' => true 
-        ], 'auth');
+        ], $this->getDashboardLayout());
     }
 
     public function detail($slug)
@@ -44,6 +53,7 @@ class DocumentController extends Controller
             'document' => $document,
             'title' => htmlspecialchars($document['title']) . ' - EduCenter',
             'isDocumentPage' => true
-        ], 'auth');
+        ], $this->getDashboardLayout());
     }
 }
+
