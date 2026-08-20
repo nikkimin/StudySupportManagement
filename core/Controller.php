@@ -22,16 +22,16 @@ abstract class Controller
         }
 
         if ($layout === 'none') {
-            require_once $viewFile;
+            require $viewFile;
         } else {
             $layoutFile = APP_PATH . "/views/layouts/{$layout}.php";
             if (!file_exists($layoutFile)) {
                 $this->abort(500, "Layout không tồn tại: {$layout}");
             }
             ob_start();
-            require_once $viewFile;
+            require $viewFile;
             $content = ob_get_clean();
-            require_once $layoutFile;
+            require $layoutFile;
         }
     }
 

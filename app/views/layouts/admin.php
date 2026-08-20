@@ -1256,6 +1256,50 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             border-color: var(--primary) !important;
         }
     </style>
+<style>
+.custom-breadcrumb {
+    background: transparent;
+    padding: 0;
+}
+.custom-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+    content: "chevron_right";
+    font-family: 'Material Symbols Outlined';
+    font-size: 1.1rem;
+    vertical-align: text-bottom;
+    color: var(--outline);
+    font-weight: 500;
+    line-height: 1;
+}
+.custom-breadcrumb .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+}
+.custom-breadcrumb .breadcrumb-item a {
+    color: var(--on-surface-variant);
+    transition: all 0.2s ease;
+    border-radius: 6px;
+    padding: 4px 8px;
+    text-decoration: none;
+    font-weight: 500;
+}
+.custom-breadcrumb .breadcrumb-item a:hover {
+    color: var(--primary);
+    background: rgba(22, 83, 142, 0.08);
+}
+.custom-breadcrumb .breadcrumb-item.active a {
+    color: var(--primary);
+    font-weight: 700;
+    background: rgba(22, 83, 142, 0.04);
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item a:hover {
+    background: rgba(123, 174, 232, 0.15);
+    color: #7baee8;
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item.active a {
+    color: #7baee8;
+    background: rgba(123, 174, 232, 0.08);
+}
+</style>
 </head>
 <body>
 
@@ -1465,11 +1509,64 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     <div class="main-wrapper <?= $mainClass ?>" id="adminMainWrapper">
         <!-- Topbar -->
         <header class="topbar">
+            <!-- Toggle Button & Breadcrumbs -->
             <div class="d-flex align-items-center gap-3">
-                <!-- Toggle Button -->
-                <button class="sidebar-toggle-btn" id="sidebarToggle" onclick="toggleAdminSidebar()">
+                <button class="sidebar-toggle-btn flex-shrink-0" id="sidebarToggle" onclick="toggleAdminSidebar()">
                     <span class="material-symbols-outlined fs-4" id="adminSidebarIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
                 </button>
+                
+                <?php
+                // Generate Breadcrumbs
+                $uri = $_SERVER['REQUEST_URI'];
+                $uri = strtok($uri, '?');
+                $base_url = url('');
+                $base_path = parse_url($base_url, PHP_URL_PATH);
+                if ($base_path && strpos($uri, rtrim($base_path, '/')) === 0) {
+                    $uri_rel = substr($uri, strlen(rtrim($base_path, '/')));
+                } else {
+                    $uri_rel = $uri;
+                }
+                $parts = array_values(array_filter(explode('/', $uri_rel)));
+                
+                $titles = [
+                    'admin' => 'Bảng điều khiển',
+                    'news' => 'Tin tức',
+                    'documents' => 'Tài liệu',
+                    'classes' => 'Lớp học',
+                    'users' => 'Tài khoản',
+                    'courses' => 'Khóa học',
+                    'contracts' => 'Hợp đồng',
+                    'create' => 'Thêm mới',
+                    'edit' => 'Chỉnh sửa',
+                    'show' => 'Chi tiết',
+                    'settings' => 'Cài đặt'
+                ];
+                
+                echo '<nav aria-label="breadcrumb" class="d-none d-md-block"><ol class="breadcrumb mb-0" style="font-size:0.95rem;">';
+                $accumulated = '';
+                foreach ($parts as $i => $p) {
+                    $accumulated .= '/' . $p;
+                    $title = $titles[$p] ?? ucfirst($p);
+                    if (is_numeric($p)) continue; // skip ids
+                    
+                    // check if this is the last visible item
+                    $isLast = false;
+                    if ($i == count($parts) - 1) $isLast = true;
+                    if (isset($parts[$i+1]) && is_numeric($parts[$i+1]) && $i+1 == count($parts)-1) $isLast = true;
+                    
+                    if ($isLast) {
+                        echo '<li class="breadcrumb-item active text-on-surface fw-bold" aria-current="page">' . $title . '</li>';
+                    } else {
+                        // special link rules
+                        $href = url(ltrim($accumulated, '/'));
+                        if ($p === 'admin' || $p === 'teacher' || $p === 'student') { $href = url($p . '/dashboard'); } if (false) {
+                            // admin itself is dashboard
+                        }
+                        echo '<li class="breadcrumb-item"><a href="' . $href . '" class="text-on-surface-variant text-decoration-none fw-medium hover-primary" style="transition: color 0.2s;">' . $title . '</a></li>';
+                    }
+                }
+                echo '</ol></nav>';
+                ?>
             </div>
             
             <!-- User Menu -->

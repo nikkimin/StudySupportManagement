@@ -7,7 +7,7 @@ $users = $users ?? [];
 $oldContent = isset($old['content']) ? (is_array($old['content']) ? $old['content'] : json_decode($old['content'], true)) : [];
 ?>
 <div class="d-flex align-items-center gap-3 mb-4">
-    <a href="<?= url('admin/contracts') ?>" class="btn btn-light rounded-circle p-2"><span class="material-symbols-outlined">arrow_back</span></a>
+    
     <h2 class="fw-bolder mb-0">Tạo mới Hợp đồng / Đơn</h2>
 </div>
 

@@ -306,4 +306,45 @@ class DocumentController extends Controller
             ]);
         }
     }
+
+    public function uploadFile(): void
+    {
+        if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
+            header('Content-Type: application/json');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Không tìm thấy file hoặc file tải lên bị lỗi.'
+            ]);
+            return;
+        }
+
+        $file = $_FILES['file'];
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+
+        if (!in_array($ext, ['pdf', 'doc', 'docx'])) {
+            header('Content-Type: application/json');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Định dạng file không hợp lệ. Chỉ chấp nhận tệp PDF, DOC, DOCX.'
+            ]);
+            return;
+        }
+
+        $uploadedRelativePath = $this->handleFileUpload($file, 'editor', 'doc_editor_file_');
+
+        if ($uploadedRelativePath) {
+            $baseUrl = url($uploadedRelativePath); 
+            header('Content-Type: application/json');
+            echo json_encode([
+                'success' => true,
+                'url'     => $baseUrl
+            ]);
+        } else {
+            header('Content-Type: application/json');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Không thể lưu file vào thư mục server.'
+            ]);
+        }
+    }
 }

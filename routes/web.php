@@ -99,6 +99,7 @@ $router->get('admin/news', 'Admin\NewsController', 'index');
 $router->get('admin/news/create', 'Admin\NewsController', 'create');
 $router->post('admin/news/store', 'Admin\NewsController', 'store');
 $router->post('admin/news/upload-image',    'Admin\NewsController', 'uploadImage');
+$router->post('admin/news/upload-file',    'Admin\NewsController', 'uploadFile');
 $router->get('admin/news/edit/{id}', 'Admin\NewsController', 'edit');
 $router->post('admin/news/update/{id}', 'Admin\NewsController', 'update');
 $router->post('admin/news/delete/{id}', 'Admin\NewsController', 'destroy');
@@ -109,6 +110,7 @@ $router->get('admin/documents',             'Admin\DocumentController', 'index')
 $router->get('admin/documents/create',      'Admin\DocumentController', 'create');
 $router->post('admin/documents/store',       'Admin\DocumentController', 'store');
 $router->post('admin/documents/upload-image', 'Admin\DocumentController', 'uploadImage');
+$router->post('admin/documents/upload-file', 'Admin\DocumentController', 'uploadFile');
 $router->get('admin/documents/edit/{id}',    'Admin\DocumentController', 'edit');
 $router->post('admin/documents/update/{id}', 'Admin\DocumentController', 'update');
 $router->post('admin/documents/delete/{id}', 'Admin\DocumentController', 'destroy');

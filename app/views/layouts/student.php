@@ -399,6 +399,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            transition: margin-left .3s cubic-bezier(.4,0,.2,1);
+        }
+        .student-main-wrapper.main-collapsed {
+            margin-left: 72px;
         }
 
         /* ─── Topbar ─── */
@@ -1150,6 +1154,50 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             border-color: var(--primary) !important;
         }
     </style>
+<style>
+.custom-breadcrumb {
+    background: transparent;
+    padding: 0;
+}
+.custom-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+    content: "chevron_right";
+    font-family: 'Material Symbols Outlined';
+    font-size: 1.1rem;
+    vertical-align: text-bottom;
+    color: var(--outline);
+    font-weight: 500;
+    line-height: 1;
+}
+.custom-breadcrumb .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+}
+.custom-breadcrumb .breadcrumb-item a {
+    color: var(--on-surface-variant);
+    transition: all 0.2s ease;
+    border-radius: 6px;
+    padding: 4px 8px;
+    text-decoration: none;
+    font-weight: 500;
+}
+.custom-breadcrumb .breadcrumb-item a:hover {
+    color: var(--primary);
+    background: rgba(22, 83, 142, 0.08);
+}
+.custom-breadcrumb .breadcrumb-item.active a {
+    color: var(--primary);
+    font-weight: 700;
+    background: rgba(22, 83, 142, 0.04);
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item a:hover {
+    background: rgba(123, 174, 232, 0.15);
+    color: #7baee8;
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item.active a {
+    color: #7baee8;
+    background: rgba(123, 174, 232, 0.08);
+}
+</style>
 </head>
 <body>
 
@@ -1270,10 +1318,71 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
         <!-- Topbar -->
         <header class="student-topbar" style="justify-content: space-between;">
-            <!-- Nút Toggle Sidebar (trái) -->
-            <button class="topbar-toggle-btn" id="sidebarToggleBtn" title="Đóng/Mở menu">
-                <span class="material-symbols-outlined" id="sidebarToggleIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
-            </button>
+<!-- Toggle Button & Breadcrumbs -->
+            <div class="d-flex align-items-center gap-3">
+                <button class="topbar-toggle-btn flex-shrink-0" id="sidebarToggleBtn" title="Đóng/Mở menu" onclick="document.getElementById('studentSidebar').classList.toggle('sidebar-collapsed');">
+                    <span class="material-symbols-outlined fs-4" id="toggleIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
+                </button>
+                
+                <?php
+                // Generate Breadcrumbs
+                $uri = $_SERVER['REQUEST_URI'];
+                $uri = strtok($uri, '?');
+                $base_url = url('');
+                $base_path = parse_url($base_url, PHP_URL_PATH);
+                if ($base_path && strpos($uri, rtrim($base_path, '/')) === 0) {
+                    $uri_rel = substr($uri, strlen(rtrim($base_path, '/')));
+                } else {
+                    $uri_rel = $uri;
+                }
+                $parts = array_values(array_filter(explode('/', $uri_rel)));
+                
+                $titles = [
+                    'admin' => 'Bảng điều khiển',
+                    'teacher' => 'Bảng điều khiển',
+                    'student' => 'Bảng điều khiển',
+                    'dashboard' => 'Bảng điều khiển',
+                    'news' => 'Tin tức',
+                    'documents' => 'Tài liệu',
+                    'classes' => 'Lớp học',
+                    'users' => 'Tài khoản',
+                    'courses' => 'Khóa học',
+                    'contracts' => 'Hợp đồng',
+                    'create' => 'Thêm mới',
+                    'edit' => 'Chỉnh sửa',
+                    'show' => 'Chi tiết',
+                    'settings' => 'Cài đặt',
+                    'lessons' => 'Buổi học',
+                    'quizzes' => 'Bài tập',
+                    'materials' => 'Tài liệu',
+                    'profile' => 'Hồ sơ'
+                ];
+                
+                echo '<nav aria-label="breadcrumb" class="d-none d-md-block"><ol class="breadcrumb mb-0" style="font-size:0.95rem;">';
+                $accumulated = '';
+                foreach ($parts as $i => $p) {
+                    $accumulated .= '/' . $p;
+                    $title = $titles[$p] ?? ucfirst($p);
+                    if (is_numeric($p)) continue; // skip ids
+                    
+                    $isLast = false;
+                    if ($i == count($parts) - 1) $isLast = true;
+                    if (isset($parts[$i+1]) && is_numeric($parts[$i+1]) && $i+1 == count($parts)-1) $isLast = true;
+                    
+                    $href = url(ltrim($accumulated, '/'));
+                    if ($p === 'admin' || $p === 'teacher' || $p === 'student') {
+                        $href = url($p . '/dashboard');
+                    }
+
+                    if ($isLast) {
+                        echo '<li class="breadcrumb-item active text-on-surface fw-bold" aria-current="page">' . $title . '</li>';
+                    } else {
+                        echo '<li class="breadcrumb-item"><a href="' . $href . '" class="text-on-surface-variant text-decoration-none fw-medium hover-primary" style="transition: color 0.2s;">' . $title . '</a></li>';
+                    }
+                }
+                echo '</ol></nav>';
+                ?>
+            </div>
 
             <!-- Phải: Notif + User -->
             <div class="d-flex align-items-center gap-3">
@@ -1292,6 +1401,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
                 <div class="topbar-divider"></div>
 
+
+
+
+
+
+
+
                 <div class="d-flex align-items-center gap-3">
                     <div class="text-end">
                         <div class="topbar-user-name"><?= e($currentUser['full_name'] ?? $currentUser['name'] ?? 'Học viên') ?></div>
@@ -1303,50 +1419,43 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </div>
             </div>
         </header>
-
         <!-- Content -->
         <main class="student-content">
             <?= flashMessage() ?>
             <?= $content ?>
         </main>
-
-
     </div>
-
     <!-- Mobile Overlay -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
     <script>
         const sidebar     = document.getElementById('studentSidebar');
         const mainWrapper = document.getElementById('studentMainWrapper');
         const toggleBtn   = document.getElementById('sidebarToggleBtn');
-        const toggleIcon  = document.getElementById('sidebarToggleIcon');
+        const toggleIcon  = document.getElementById('toggleIcon');
         const overlay     = document.getElementById('sidebarOverlay');
         const isMobile    = () => window.innerWidth <= 991;
-
-        toggleBtn.addEventListener('click', () => {
+        if (toggleBtn) toggleBtn.addEventListener('click', () => {
             if (isMobile()) {
                 sidebar.classList.toggle('sidebar-open');
                 overlay.classList.toggle('show');
-                toggleIcon.textContent = sidebar.classList.contains('sidebar-open') ? 'chevron_left' : 'chevron_right';
+                if (toggleIcon) toggleIcon.textContent = sidebar.classList.contains('sidebar-open') ? 'chevron_left' : 'chevron_right';
             } else {
                 sidebar.classList.toggle('sidebar-collapsed');
                 mainWrapper.classList.toggle('main-collapsed');
                 const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
-                toggleIcon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
+                if (toggleIcon) toggleIcon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
                 document.cookie = "student_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
                 document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
                 document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
             }
         });
 
-        overlay.addEventListener('click', () => {
+        if (overlay) overlay.addEventListener('click', () => {
             sidebar.classList.remove('sidebar-open');
             overlay.classList.remove('show');
-            toggleIcon.textContent = 'chevron_right';
+            if (toggleIcon) toggleIcon.textContent = 'chevron_right';
             document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
             document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
         });

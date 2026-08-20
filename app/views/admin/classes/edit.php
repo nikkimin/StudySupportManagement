@@ -8,9 +8,7 @@ $enrolled     = count($students ?? []);
         <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Sửa Lớp học</h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;"><?= e($class['name']) ?> — <?= e($class['course_name'] ?? '') ?></p>
     </div>
-    <a href="<?= url('admin/classes') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-on-surface d-inline-flex align-items-center gap-2" style="background-color: var(--surface-container-high); border: none;">
-        <span class="material-symbols-outlined fs-5">arrow_back</span> Quay lại
-    </a>
+    
 </div>
 
 <form method="POST" action="<?= url("admin/classes/edit/{$class['id']}") ?>" enctype="multipart/form-data">
@@ -410,7 +408,7 @@ function handleDrop(e) {
         </div>
 
         <!-- Cột phải -->
-        <div class="col-lg-4">
+        <div class="col-lg-4" style="position: sticky; top: 20px; align-self: start; z-index: 100;">
             <!-- Trạng thái -->
             <div class="card-custom p-4 border-0 mb-4">
                 <div class="d-flex align-items-center gap-2 mb-4 pb-3 border-bottom" style="border-color: var(--outline-variant)!important;">

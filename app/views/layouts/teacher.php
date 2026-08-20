@@ -1,4 +1,4 @@
-<?php 
+﻿<?php 
 $sidebarState = $_COOKIE['teacher_sidebar_state'] ?? 'expanded';
 $sidebarClass = ($sidebarState === 'collapsed') ? 'sidebar-collapsed' : '';
 $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
@@ -24,12 +24,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             --on-secondary-container: #16538E;
             --tertiary: #D9800A;
             --tertiary-container: #E2EFFE;
+            --on-tertiary-container: #0d1c38;
             --surface: #F0F6FC;
             --on-surface: #0d1c38;
-            --surface-variant: #EEF0F5;
             --on-surface-variant: #2A4070;
             --surface-container-lowest: #ffffff;
             --surface-container-low: #F5F7FF;
+            --surface-container: #EEF0FA;
             --surface-container-high: #E8EBF5;
             --outline: #6B7A99;
             --outline-variant: #C5CCE0;
@@ -859,6 +860,50 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             border-color: var(--primary) !important;
         }
     </style>
+<style>
+.custom-breadcrumb {
+    background: transparent;
+    padding: 0;
+}
+.custom-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+    content: "chevron_right";
+    font-family: 'Material Symbols Outlined';
+    font-size: 1.1rem;
+    vertical-align: text-bottom;
+    color: var(--outline);
+    font-weight: 500;
+    line-height: 1;
+}
+.custom-breadcrumb .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+}
+.custom-breadcrumb .breadcrumb-item a {
+    color: var(--on-surface-variant);
+    transition: all 0.2s ease;
+    border-radius: 6px;
+    padding: 4px 8px;
+    text-decoration: none;
+    font-weight: 500;
+}
+.custom-breadcrumb .breadcrumb-item a:hover {
+    color: var(--primary);
+    background: rgba(22, 83, 142, 0.08);
+}
+.custom-breadcrumb .breadcrumb-item.active a {
+    color: var(--primary);
+    font-weight: 700;
+    background: rgba(22, 83, 142, 0.04);
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item a:hover {
+    background: rgba(123, 174, 232, 0.15);
+    color: #7baee8;
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item.active a {
+    color: #7baee8;
+    background: rgba(123, 174, 232, 0.08);
+}
+</style>
 </head>
 <body>
 
@@ -992,10 +1037,9 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <span>Bài tập mới</span>
                 </a>
                 <a href="<?= url('teacher/documents/create') ?>" class="sidebar-sub-link">
-                    <!-- <!-- upload_file --> -->
+                    <span class="material-symbols-outlined fs-6">upload_file</span>
                     <span>Tài liệu mới</span>
                 </a>
-
             </div>
         </div>
         <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
@@ -1012,8 +1056,45 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <button class="sidebar-toggle-btn" onclick="toggleTeacherSidebar()">
                 <span class="material-symbols-outlined fs-4" id="sidebarToggleIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
             </button>
-            <!-- Breadcrumb hiển thị trang hiện tại -->
-            <span class="fw-medium text-on-surface-variant" style="font-size:0.9rem;"><?= e($title ?? 'Dashboard') ?></span>
+
+            <?php
+            $uri = $_SERVER['REQUEST_URI'];
+            $uri = strtok($uri, '?');
+            $base_url = url('');
+            $base_path = parse_url($base_url, PHP_URL_PATH);
+            if ($base_path && strpos($uri, rtrim($base_path, '/')) === 0) {
+                $uri_rel = substr($uri, strlen(rtrim($base_path, '/')));
+            } else {
+                $uri_rel = $uri;
+            }
+            $parts = array_values(array_filter(explode('/', $uri_rel)));
+            $bcTitles = [
+                'teacher' => 'Bảng điều khiển', 'dashboard' => 'Tổng quan',
+                'classes' => 'Lớp học', 'lessons' => 'Bài học',
+                'quizzes' => 'Bài tập', 'assignments' => 'Bài tập',
+                'documents' => 'Tài liệu', 'grades' => 'Điểm số',
+                'schedule' => 'Lịch dạy', 'attendance' => 'Điểm danh',
+                'create' => 'Thêm mới', 'edit' => 'Chỉnh sửa',
+                'show' => 'Chi tiết', 'profile' => 'Hồ sơ',
+            ];
+            echo '<nav aria-label="breadcrumb" class="d-none d-md-block custom-breadcrumb"><ol class="breadcrumb mb-0" style="font-size:0.95rem;">';
+            $accumulated = '';
+            foreach ($parts as $i => $p) {
+                $accumulated .= '/' . $p;
+                $title = $bcTitles[$p] ?? ucfirst($p);
+                if (is_numeric($p)) continue;
+                $isLast = ($i == count($parts) - 1);
+                if (isset($parts[$i+1]) && is_numeric($parts[$i+1]) && $i+1 == count($parts)-1) $isLast = true;
+                $href = url(ltrim($accumulated, '/'));
+                if ($p === 'teacher') { $href = url('teacher/dashboard'); }
+                if ($isLast) {
+                    echo '<li class="breadcrumb-item active fw-bold" aria-current="page"><a>' . $title . '</a></li>';
+                } else {
+                    echo '<li class="breadcrumb-item"><a href="' . $href . '" class="text-on-surface-variant text-decoration-none fw-medium">' . $title . '</a></li>';
+                }
+            }
+            echo '</ol></nav>';
+            ?>
         </div>
         <div class="d-flex align-items-center gap-3">
 
