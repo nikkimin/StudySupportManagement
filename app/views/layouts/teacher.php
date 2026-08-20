@@ -971,19 +971,19 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </div>
         </div>
 
-        <!-- Dropdown: Quản lý đào tạo -->
+        <!-- Dropdown: Đào tạo -->
         <div class="sidebar-dropdown-wrapper position-relative">
             <a href="javascript:void(0)" 
                class="sidebar-nav-link sidebar-dropdown-toggle <?= $isTrainingActive ? 'active-parent expanded-open' : '' ?>" 
                id="trainingDropdownToggle" 
-               data-label="Quản lý đào tạo" 
+               data-label="Đào tạo" 
                onclick="toggleSidebarDropdown(event, 'trainingDropdown')">
                 <span class="material-symbols-outlined">school</span>
-                <span class="nav-label">Quản lý đào tạo</span>
+                <span class="nav-label">Đào tạo</span>
                 <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
             </a>
             <div class="sidebar-submenu <?= $isTrainingActive ? 'show' : '' ?>" id="trainingDropdown">
-                <div class="floating-menu-title">Quản lý đào tạo</div>
+                <div class="floating-menu-title">Đào tạo</div>
                 <a href="<?= url('teacher/classes') ?>" class="sidebar-sub-link <?= activeGroup('teacher/classes') ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">local_library</span>
                     <span>Lớp học của tôi</span>
@@ -999,19 +999,22 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </div>
         </div>
 
-        <!-- Dropdown: Nội dung của tôi -->
+        <?php
+        $isLibraryActive = activeGroup('teacher/lessons') || activeGroup('teacher/quizzes') || activeGroup('teacher/documents') || activeGroup('tin-tuc');
+        ?>
+        <!-- Dropdown: Thư viện -->
         <div class="sidebar-dropdown-wrapper position-relative">
             <a href="javascript:void(0)" 
-               class="sidebar-nav-link sidebar-dropdown-toggle <?= $isMyContentActive ? 'active-parent expanded-open' : '' ?>" 
-               id="myContentDropdownToggle" 
-               data-label="Nội dung của tôi" 
-               onclick="toggleSidebarDropdown(event, 'myContentDropdown')">
+               class="sidebar-nav-link sidebar-dropdown-toggle <?= $isLibraryActive ? 'active-parent expanded-open' : '' ?>" 
+               id="libraryDropdownToggle" 
+               data-label="Thư viện" 
+               onclick="toggleSidebarDropdown(event, 'libraryDropdown')">
                 <span class="material-symbols-outlined">folder_special</span>
-                <span class="nav-label">Nội dung của tôi</span>
+                <span class="nav-label">Thư viện</span>
                 <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
             </a>
-            <div class="sidebar-submenu <?= $isMyContentActive ? 'show' : '' ?>" id="myContentDropdown">
-                <div class="floating-menu-title">Nội dung của tôi</div>
+            <div class="sidebar-submenu <?= $isLibraryActive ? 'show' : '' ?>" id="libraryDropdown">
+                <div class="floating-menu-title">Thư viện</div>
                 <a href="<?= url('teacher/lessons') ?>" class="sidebar-sub-link <?= activeGroup('teacher/lessons') ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">auto_stories</span>
                     <span>Bài học</span>
@@ -1022,15 +1025,14 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </a>
                 <a href="<?= url('teacher/documents') ?>" class="sidebar-sub-link <?= activeGroup('teacher/documents') ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">folder_managed</span>
-                    <span>Quản lý tài liệu</span>
+                    <span>Tài liệu</span>
+                </a>
+                <a href="<?= url('tin-tuc') ?>" class="sidebar-sub-link <?= activeGroup('tin-tuc') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">article</span>
+                    <span>Tin tức</span>
                 </a>
             </div>
         </div>
-
-        <a href="<?= url('tin-tuc') ?>" class="sidebar-nav-link <?= activeGroup('tin-tuc') ? 'active' : '' ?>" data-label="Tin tức">
-            <span class="material-symbols-outlined">article</span>
-            <span class="nav-label">Tin tức</span>
-        </a>
 
         </nav>
 
