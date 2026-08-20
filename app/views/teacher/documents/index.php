@@ -322,14 +322,7 @@
 </style>
 
 <script>
-function deleteDocument(id) {
-    if (confirm('Bạn chắc chắn muốn xóa tài liệu này?')) {
-        fetch('<?= url("teacher/documents/delete") ?>/' + id, {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
+,
             body: ''
         })
         .then(response => response.json())
@@ -347,3 +340,4 @@ function deleteDocument(id) {
     }
 }
 </script>
+

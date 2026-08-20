@@ -8,7 +8,7 @@ $myCourses ??= [];
 
 
 
-<?php if (empty($myCourses)): ?>
+<div class="container-fluid px-0"><div class="row"><div class="col-12"><?php if (empty($myCourses)): ?>
 <div class="rounded-4 text-center py-5" style="background:var(--surface-container-lowest);border:1px solid rgba(195,201,176,.2);">
     <span class="material-symbols-outlined d-block mb-3" style="font-size:4rem;color:var(--outline-variant);">school</span>
     <h5 class="fw-bold mb-2">Bạn chưa được xếp vào lớp nào</h5>
@@ -93,4 +93,4 @@ $myCourses ??= [];
     </div>
     <?php endforeach; ?>
 </div>
-<?php endif; ?>
+<?php endif; ?></div></div></div>

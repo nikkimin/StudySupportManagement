@@ -992,7 +992,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <span>Bài tập mới</span>
                 </a>
                 <a href="<?= url('teacher/documents/create') ?>" class="sidebar-sub-link">
-                    <span class="material-symbols-outlined fs-6">upload_file</span>
+                    <!-- <!-- upload_file --> -->
                     <span>Tài liệu mới</span>
                 </a>
 
@@ -1264,3 +1264,4 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 </body>
 </html>
+
