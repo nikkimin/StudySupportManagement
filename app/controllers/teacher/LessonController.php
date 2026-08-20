@@ -159,7 +159,7 @@ class LessonController extends Controller
                 $firstMaterials = $this->lessonModel->getMaterials((int) $lessonId);
             } else {
                 // Các lớp sau: copy file từ lớp đầu tiên
-                $this->copyMaterialsToLesson((int) $lessonId, $firstMaterials);
+                
             }
 
 
@@ -268,38 +268,6 @@ class LessonController extends Controller
         }
         return $errors;
     }
-
-    
-        }
-    }
-
-    private function copyMaterialsToLesson(int $lessonId, array $firstMaterials): void
-    {
-        if (empty($firstMaterials)) return;
-
-        $uploadDir = BASE_PATH . '/public/uploads/lessons/' . $lessonId . '/';
-        if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
-
-        foreach ($firstMaterials as $mat) {
-            $srcPath = BASE_PATH . '/public/' . $mat['file_path'];
-            if (!file_exists($srcPath)) continue;
-
-            $ext      = pathinfo($srcPath, PATHINFO_EXTENSION);
-            $fileName = uniqid() . '.' . strtolower($ext);
-            $destPath = $uploadDir . $fileName;
-
-            if (copy($srcPath, $destPath)) {
-                $this->lessonModel->addMaterial(
-                    $lessonId,
-                    $mat['title'],
-                    'uploads/lessons/' . $lessonId . '/' . $fileName,
-                    $mat['file_type'],
-                    $mat['file_size']
-                );
-            }
-        }
-    }
-
 
     private function flashErrors(array $errors): void
     {

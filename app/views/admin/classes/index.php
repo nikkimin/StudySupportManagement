@@ -16,42 +16,6 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
     </a>
 </div>
 
-<!-- Stats -->
-<div class="row g-3 mb-4">
-<?php
-$statItems = [
-    ['Tổng lớp học',   $stats['total']??0,     'class',        'var(--primary-container)',   'var(--on-primary-container)',   'Tháng này', null],
-    ['Đang hoạt động', $stats['active']??0,     'rocket_launch','var(--secondary-container)', 'var(--on-secondary-container)', null, ($stats['total']??0)>0 ? round((($stats['active']??0)/($stats['total']??1))*100).'%' : '0%'],
-    ['Tạm dừng',       $stats['inactive']??0,   'pause_circle', 'var(--tertiary-container)',  'var(--on-tertiary-container)',  null, null],
-    ['Đã kết thúc',    $stats['completed']??0,  'check_circle', 'var(--surface-container-high)','var(--outline)',              null, null],
-];
-foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
-?>
-<div class="col-6 col-xl-3">
-    <div class="card-custom h-100 d-flex flex-column justify-content-between border-0"
-         style="transition:transform .2s,box-shadow .2s;"
-         onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(26,52,100,0.12)'"
-         onmouseout="this.style.transform='';this.style.boxShadow=''">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-            <div class="rounded-circle d-flex align-items-center justify-content-center"
-                 style="width:48px;height:48px;background:<?= $bg ?>;color:<?= $clr ?>;">
-                <span class="material-symbols-outlined"><?= $icon ?></span>
-            </div>
-            <?php if ($note): ?>
-            <span class="badge rounded-pill fw-bold" style="background:var(--surface-container-high);color:var(--outline);font-size:0.65rem;padding:4px 10px;"><?= $note ?></span>
-            <?php elseif ($pct): ?>
-            <span class="fw-bold" style="color:var(--secondary);font-size:0.82rem;"><?= $pct ?></span>
-            <?php endif; ?>
-        </div>
-        <div>
-            <div class="fw-black mb-1" style="font-size:2.2rem;line-height:1;color:var(--on-surface);"><?= $val ?></div>
-            <div class="fw-bold text-uppercase" style="font-size:0.7rem;letter-spacing:0.08em;color:var(--outline);"><?= $lbl ?></div>
-        </div>
-    </div>
-</div>
-<?php endforeach; ?>
-</div>
-
 <!-- Filter -->
 <form method="GET" action="<?= url('admin/classes') ?>" id="filterForm">
     <div class="p-4 mb-4 rounded-4" style="background:var(--surface-container-low);">
