@@ -6,7 +6,7 @@
     
 </div>
 
-<form method="POST" action="<?= url('admin/classes/create') ?>">
+<form method="POST" action="<?= url('admin/classes/create') ?>" enctype="multipart/form-data">
     <?= csrfField() ?>
 
     <div class="row g-4">
@@ -281,6 +281,81 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
             </div>
+            <div class="card-custom p-5 border-0 mb-4">
+                <div class="d-flex align-items-center gap-2 mb-4 pb-3 border-bottom" style="border-color: var(--outline-variant)!important;">
+                    <span class="material-symbols-outlined text-primary fs-4">folder_open</span>
+                    <h5 class="fw-bold mb-0">Tài liệu dạy học</h5>
+                </div>
+                
+                <div class="upload-zone" id="uploadZone"
+                     style="border:2px dashed var(--outline-variant);border-radius:6px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;"
+                     ondragover="this.style.borderColor='var(--primary)';this.style.background='rgba(26,52,100,0.04)';event.preventDefault();"
+                     ondragleave="this.style.borderColor='var(--outline-variant)';this.style.background='';"
+                     ondrop="handleDrop(event)"
+                     onclick="document.getElementById('fileInput').click()">
+                    <span class="material-symbols-outlined d-block mb-2" style="font-size:2rem;color:var(--outline);">upload_file</span>
+                    <p class="fw-bold mb-1" style="font-size:0.9rem;">Kéo thả file vào đây hoặc bấm để chọn</p>
+                    <p class="text-outline mb-0" style="font-size:0.78rem;">PDF, Word, MP3, MP4, ảnh · Tối đa 20MB/file</p>
+                    <input type="file" id="fileInput" name="materials[]" multiple accept=".pdf,.doc,.docx,.mp3,.wav,.mp4,.jpg,.jpeg,.png" class="d-none"
+                           onchange="handleFilesSelected(this.files)">
+                </div>
+                <div id="filePreview" class="mt-3 d-flex flex-column gap-2"></div>
+            </div>
+            
+            <script>
+            const dt = new DataTransfer();
+            let customTitles = [];
+
+            function handleFilesSelected(newFiles) {
+                for (let i = 0; i < newFiles.length; i++) {
+                    dt.items.add(newFiles[i]);
+                    customTitles.push(newFiles[i].name);
+                }
+                document.getElementById('fileInput').files = dt.files;
+                renderPreview();
+            }
+
+            function updateTitle(index, val) {
+                customTitles[index] = val;
+            }
+
+            function removeFile(index) {
+                event.stopPropagation();
+                dt.items.remove(index);
+                customTitles.splice(index, 1);
+                document.getElementById('fileInput').files = dt.files;
+                renderPreview();
+            }
+
+            function renderPreview() {
+                const preview = document.getElementById('filePreview');
+                preview.innerHTML = '';
+                [...dt.files].forEach((f, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'd-flex align-items-center gap-3 p-3 rounded-3 mb-2';
+                    div.style.cssText = 'background:var(--surface-container-low);border:1px solid var(--outline-variant);';
+                    
+                    div.innerHTML = `
+                        <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.5rem;">attach_file</span>
+                        <div class="flex-grow-1 overflow-hidden">
+                            <p class="mb-1 fw-medium text-truncate" style="font-size:0.85rem;">${f.name} <span class="text-outline" style="font-size:0.75rem;">(${(f.size/1024).toFixed(0)} KB)</span></p>
+                            <input type="text" name="material_titles[]" class="form-control form-control-sm" placeholder="Nhập tiêu đề cho file này (tuỳ chọn)..." value="${customTitles[index]}" oninput="updateTitle(${index}, this.value)">
+                        </div>
+                        <button type="button" class="btn btn-sm text-danger p-1" onclick="removeFile(${index})" title="Xóa file này">
+                            <span class="material-symbols-outlined fs-5">close</span>
+                        </button>
+                    `;
+                    preview.appendChild(div);
+                });
+            }
+
+            function handleDrop(e) {
+                e.preventDefault(); 
+                document.getElementById('uploadZone').style.borderColor = 'var(--outline-variant)';
+                document.getElementById('uploadZone').style.background = '';
+                handleFilesSelected(e.dataTransfer.files);
+            }
+            </script>
         </div>
 
         <!-- Cột phải -->

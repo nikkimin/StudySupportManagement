@@ -150,6 +150,14 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                     Bài học (<?= count($lessons) ?>)
                 </button>
             </li>
+            <li class="nav-item">
+                <button class="nav-link fw-bold rounded-pill px-4"
+                        style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:0.875rem;"
+                        onclick="showTab('materials',this)">
+                    <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">folder</span>
+                    Tài liệu giảng dạy (<?= count($materials ?? []) ?>)
+                </button>
+            </li>
         </ul>
 
         <!-- Tab: Học viên -->
@@ -274,6 +282,41 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
             </div>
             <?php endif; ?>
         </div>
+        
+        <!-- Tab: Tài liệu giảng dạy -->
+        <div id="tab-materials" class="card-custom p-0 overflow-hidden border-0" style="display:none;">
+            <?php if (!empty($materials)): ?>
+            <div class="d-flex flex-column">
+                <?php foreach ($materials as $mat):
+                    $icon = "description"; $iconColor = "#E53935";
+                    if (str_contains($mat['file_type'], 'pdf')) { $icon = 'picture_as_pdf'; $iconColor = '#d32f2f'; }
+                    elseif (str_contains($mat['file_type'], 'word')) { $icon = 'description'; $iconColor = '#1976d2'; }
+                    $sizeKB = round(($mat['file_size'] ?? 0) / 1024);
+                ?>
+                <div class="d-flex align-items-center gap-3 px-4 py-3"
+                     style="border-bottom:1px solid var(--surface-container-high);">
+                    <span class="material-symbols-outlined" style="color:<?= $iconColor ?>;font-size:1.8rem;flex-shrink:0;"><?= $icon ?></span>
+                    <div class="flex-grow-1 overflow-hidden">
+                        <div class="fw-bold text-truncate" style="font-size:0.875rem;"><?= e($mat['title']) ?></div>
+                        <div class="text-outline" style="font-size:0.75rem;"><?= $sizeKB ?> KB</div>
+                    </div>
+                    <a href="<?= url($mat['file_path']) ?>" target="_blank"
+                       class="btn btn-sm rounded-pill fw-bold px-3"
+                       style="background:var(--primary-container);color:var(--on-primary-container);border:none;font-size:0.72rem;">
+                        <span class="material-symbols-outlined align-middle me-1" style="font-size:1rem;">download</span>
+                        Tải xuống
+                    </a>
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <?php else: ?>
+            <div class="text-center py-5">
+                <span class="material-symbols-outlined d-block mb-2" style="font-size:3rem;color:var(--outline-variant);">folder_off</span>
+                <p class="fw-bold mb-1">Chưa có tài liệu nào.</p>
+            </div>
+            <?php endif; ?>
+        </div>
+        
     </div>
 </div>
 

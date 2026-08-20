@@ -386,6 +386,7 @@ class ClassController extends Controller
         if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
 
         $files = $_FILES['materials'];
+        $titles = $_POST['material_titles'] ?? [];
         $count = count($files['name']);
 
         for ($i = 0; $i < $count; $i++) {
@@ -402,11 +403,13 @@ class ClassController extends Controller
 
             $fileName = uniqid() . '_' . preg_replace('/[^a-zA-Z0-9.\-_]/', '', $files['name'][$i]);
             $dest     = $uploadDir . $fileName;
+            
+            $title = !empty($titles[$i]) ? $titles[$i] : $files['name'][$i];
 
             if (move_uploaded_file($files['tmp_name'][$i], $dest)) {
                 $this->classModel->addMaterial(
                     $classId,
-                    $files['name'][$i],
+                    $title,
                     'uploads/classes/' . $classId . '/' . $fileName,
                     $files['type'][$i] ?: $mime,
                     $files['size'][$i]
