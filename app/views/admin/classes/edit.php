@@ -13,7 +13,7 @@ $enrolled     = count($students ?? []);
     </a>
 </div>
 
-<form method="POST" action="<?= url("admin/classes/edit/{$class['id']}") ?>">
+<form method="POST" action="<?= url("admin/classes/edit/{$class['id']}") ?>" enctype="multipart/form-data">
     <?= csrfField() ?>
 
     <div class="row g-4">
@@ -290,7 +290,79 @@ document.addEventListener('DOMContentLoaded', function() {
     
     render();
 });
+
+function previewFiles(files) {
+    const preview = document.getElementById('filePreview');
+    preview.innerHTML = '';
+    [...files].forEach(f => {
+        const div = document.createElement('div');
+        div.className = 'd-flex align-items-center gap-3 p-2 rounded-3';
+        div.style.cssText = 'background:var(--surface-container-low);border:1px solid var(--outline-variant);';
+        div.innerHTML = '<span class="material-symbols-outlined" style="color:var(--primary);font-size:1.3rem;">attach_file</span><div class="flex-grow-1 overflow-hidden"><p class="mb-0 fw-medium text-truncate" style="font-size:0.82rem;">' + f.name + '</p><p class="mb-0 text-outline" style="font-size:0.72rem;">' + (f.size/1024).toFixed(0) + ' KB</p></div>';
+        preview.appendChild(div);
+    });
+}
+
+function handleDrop(e) {
+    e.preventDefault(); 
+    document.getElementById('uploadZone').style.borderColor = 'var(--outline-variant)';
+    document.getElementById('uploadZone').style.background = '';
+    const input = document.getElementById('fileInput');
+    input.files = e.dataTransfer.files;
+    previewFiles(e.dataTransfer.files);
+}
+
 </script>
+            </div>
+
+            
+            <!-- Tài liệu dạy học -->
+            <div class="card-custom p-5 border-0 mb-4">
+                <div class="d-flex align-items-center gap-2 mb-4 pb-3 border-bottom" style="border-color: var(--outline-variant)!important;">
+                    <span class="material-symbols-outlined text-primary fs-4">folder_open</span>
+                    <h5 class="fw-bold mb-0">Tài liệu dạy học</h5>
+                </div>
+                
+                <?php if (!empty($materials)): ?>
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-on-surface-variant mb-3">Tài liệu đã tải lên:</label>
+                    <div class="d-flex flex-column gap-2">
+                        <?php foreach ($materials as $mat):
+                            $icon = "description"; $iconColor = "#E53935";
+                            if (str_contains($mat['file_type'], 'pdf')) { $icon = 'picture_as_pdf'; $iconColor = '#d32f2f'; }
+                            elseif (str_contains($mat['file_type'], 'word')) { $icon = 'description'; $iconColor = '#1976d2'; }
+                            $sizeKB = round(($mat['file_size'] ?? 0) / 1024);
+                        ?>
+                        <div class="d-flex align-items-center gap-3 p-3 rounded-3"
+                             style="background:var(--surface-container-low);border:1px solid var(--outline-variant);">
+                            <span class="material-symbols-outlined" style="color:<?= $iconColor ?>;font-size:1.4rem;flex-shrink:0;"><?= $icon ?></span>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <p class="mb-0 fw-medium text-truncate" style="font-size:0.85rem;"><?= e($mat['title']) ?></p>
+                                <p class="mb-0 text-outline" style="font-size:0.75rem;"><?= $sizeKB ?>KB</p>
+                            </div>
+                            <label class="d-flex align-items-center gap-1 text-danger fw-medium" style="font-size:0.78rem;cursor:pointer;">
+                                <input type="checkbox" name="delete_material[]" value="<?= $mat['id'] ?>" class="form-check-input mt-0" style="accent-color:#E53935;">
+                                Xóa
+                            </label>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+                <?php endif; ?>
+
+                <div class="upload-zone" id="uploadZone"
+                     style="border:2px dashed var(--outline-variant);border-radius:6px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;"
+                     ondragover="this.style.borderColor='var(--primary)';this.style.background='rgba(26,52,100,0.04)';event.preventDefault();"
+                     ondragleave="this.style.borderColor='var(--outline-variant)';this.style.background='';"
+                     ondrop="handleDrop(event)"
+                     onclick="document.getElementById('fileInput').click()">
+                    <span class="material-symbols-outlined d-block mb-2" style="font-size:2rem;color:var(--outline);">upload_file</span>
+                    <p class="fw-bold mb-1" style="font-size:0.9rem;">Kéo thả file vào đây hoặc bấm để chọn</p>
+                    <p class="text-outline mb-0" style="font-size:0.78rem;">PDF, Word, MP3, MP4, ảnh · Tối đa 20MB/file</p>
+                    <input type="file" id="fileInput" name="materials[]" multiple accept=".pdf,.doc,.docx,.mp3,.wav,.mp4,.jpg,.jpeg,.png" class="d-none"
+                           onchange="previewFiles(this.files)">
+                </div>
+                <div id="filePreview" class="mt-3 d-flex flex-column gap-2"></div>
             </div>
 
             <!-- Danh sách học viên -->

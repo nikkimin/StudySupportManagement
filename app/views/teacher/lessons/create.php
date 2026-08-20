@@ -18,7 +18,7 @@ $fileIcons = [
 ?>
 
 <div class="d-flex align-items-center gap-3 mb-4">
-    <a href="<?= url('teacher/lessons' . (!empty($lesson['class_id']) ? '?class_id='.$lesson['class_id'] : '')) ?>"
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons' . (!empty($lesson['class_id']) ? '?class_id='.$lesson['class_id'] : '')) ?>"
        class="btn p-2 rounded-circle border-0"
        style="background:var(--surface-container-high);">
         <span class="material-symbols-outlined fs-5">arrow_back</span>
@@ -137,58 +137,7 @@ $fileIcons = [
             </div>
         </div>
 
-        <!-- Tài liệu đính kèm -->
-        <div class="card-custom p-4">
-            <h6 class="fw-bolder text-outline text-uppercase mb-3" style="font-size:0.72rem;letter-spacing:1px;">
-                Tài liệu đính kèm
-            </h6>
-
-            <?php if ($isEdit && !empty($materials)): ?>
-            <!-- Tài liệu hiện có -->
-            <div class="mb-3">
-                <p class="fw-medium mb-2" style="font-size:0.85rem;color:var(--on-surface-variant);">Tài liệu đã tải lên:</p>
-                <div class="d-flex flex-column gap-2">
-                    <?php foreach ($materials as $mat):
-                        $mime = $mat['file_type'] ?? 'default';
-                        [$icon, $iconColor] = $fileIcons[$mime] ?? $fileIcons['default'];
-                        $sizeKB = round(($mat['file_size'] ?? 0) / 1024);
-                    ?>
-                    <div class="d-flex align-items-center gap-3 p-3 rounded-3"
-                         style="background:var(--surface-container-low);border:1px solid var(--outline-variant);">
-                        <span class="material-symbols-outlined" style="color:<?= $iconColor ?>;font-size:1.4rem;flex-shrink:0;"><?= $icon ?></span>
-                        <div class="flex-grow-1 overflow-hidden">
-                            <p class="mb-0 fw-medium text-truncate" style="font-size:0.85rem;"><?= e($mat['title']) ?></p>
-                            <p class="mb-0 text-outline" style="font-size:0.75rem;"><?= $sizeKB ?>KB</p>
-                        </div>
-                        <label class="d-flex align-items-center gap-1 text-danger fw-medium" style="font-size:0.78rem;cursor:pointer;">
-                            <input type="checkbox" name="delete_material[]" value="<?= $mat['id'] ?>" class="form-check-input mt-0" style="accent-color:#E53935;">
-                            Xóa
-                        </label>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-                <hr style="border-color:var(--outline-variant);margin:1rem 0;">
-            </div>
-            <?php endif; ?>
-
-            <!-- Upload mới -->
-            <div class="upload-zone" id="uploadZone"
-                 style="border:2px dashed var(--outline-variant);border-radius:6px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;"
-                 ondragover="this.style.borderColor='var(--primary)';this.style.background='rgba(26,52,100,0.04)';event.preventDefault();"
-                 ondragleave="this.style.borderColor='var(--outline-variant)';this.style.background='';"
-                 ondrop="handleDrop(event)"
-                 onclick="document.getElementById('fileInput').click()">
-                <span class="material-symbols-outlined d-block mb-2" style="font-size:2rem;color:var(--outline);">upload_file</span>
-                <p class="fw-bold mb-1" style="font-size:0.9rem;">Kéo thả file vào đây hoặc bấm để chọn</p>
-                <p class="text-outline mb-0" style="font-size:0.78rem;">PDF, Word, MP3, MP4, ảnh · Tối đa 20MB/file</p>
-                <input type="file" id="fileInput" name="materials[]" multiple accept=".pdf,.doc,.docx,.mp3,.wav,.mp4,.jpg,.jpeg,.png" class="d-none"
-                       onchange="previewFiles(this.files)">
-            </div>
-
-            <!-- Preview files chọn -->
-            <div id="filePreview" class="mt-3 d-flex flex-column gap-2"></div>
-
-            <!-- Link video YouTube -->
+        <!-- Link video YouTube -->
             <div class="mt-3">
                 <label class="form-label fw-bold mb-2 d-flex align-items-center gap-1" style="font-size:0.85rem;">
                     <span class="material-symbols-outlined" style="font-size:1rem;color:#E53935;">smart_display</span>
@@ -246,7 +195,7 @@ $fileIcons = [
                 </span>
                 <span id="submitSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
             </button>
-            <a href="<?= url('teacher/lessons') ?>"
+            <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons') ?>"
                class="btn w-100 py-2 fw-bold rounded-pill mt-2"
                style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;">
                 Hủy bỏ

@@ -31,7 +31,7 @@ unset($_SESSION['_errors']);
 </style>
 
 <nav class="mb-4">
-    <a href="<?= url("teacher/quizzes/{$quiz['id']}") ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
         <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại chi tiết
     </a>
 </nav>
@@ -48,7 +48,7 @@ unset($_SESSION['_errors']);
 </div>
 <?php endif; ?>
 
-<form method="POST" action="<?= url("teacher/quizzes/update/{$quiz['id']}") ?>" id="quizForm" enctype="multipart/form-data">
+<form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/update/{$quiz['id']}") ?>" id="quizForm" enctype="multipart/form-data">
 
 <!-- Thông tin chung -->
 <div class="card-custom mb-4">
@@ -139,7 +139,7 @@ unset($_SESSION['_errors']);
 <div id="sectionsContainer"></div>
 
 <div class="d-flex justify-content-end gap-3 mt-4 pt-3" style="border-top:1px solid rgba(195,201,176,.2);">
-    <a href="<?= url("teacher/quizzes/{$quiz['id']}") ?>"
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>"
        class="btn rounded-pill px-4 py-2 fw-bold"
        style="background:var(--surface-container-high);color:var(--on-surface-variant);">Huỷ bỏ</a>
     <button type="submit"

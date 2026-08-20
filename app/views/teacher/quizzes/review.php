@@ -11,7 +11,7 @@ $pct     = $total > 0 ? round(($correct / $total) * 100) : 0;
 
 <!-- Breadcrumb -->
 <nav class="mb-4">
-    <a href="<?= url("teacher/quizzes/{$attempt['quiz_id']}/submissions") ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$attempt['quiz_id']}/submissions") ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
         <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại danh sách kết quả
     </a>
 </nav>

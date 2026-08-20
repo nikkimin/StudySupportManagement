@@ -1276,7 +1276,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <?php
         $isMyContentActive   = activeGroup('admin/documents') || activeGroup('admin/news') || activeGroup('admin/courses');
         $isReportsActive     = activeGroup('admin/dashboard') || activeGroup('admin/reports');
-        $isClassManageActive = activeGroup('admin/classes') || activeGroup('teacher/quizzes') || activeGroup('teacher/lessons') || activeGroup('admin/enrollments') || activeGroup('admin/enrollment');
+        $isClassManageActive = activeGroup('admin/classes') || activeGroup('teacher/quizzes') || activeGroup('teacher/lessons') || activeGroup('admin/quizzes') || activeGroup('admin/lessons') || activeGroup('admin/enrollments') || activeGroup('admin/enrollment');
         ?>
         <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
             <!-- Dropdown: Báo cáo -->
@@ -1374,11 +1374,11 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </a>
                 <div class="sidebar-submenu <?= $isClassManageActive ? 'show' : '' ?>" id="classManageDropdown">
                     <div class="floating-menu-title">Quản lý lớp học</div>
-                    <a href="<?= url('teacher/quizzes') ?>" class="sidebar-sub-link <?= activeGroup('teacher/quizzes') ? 'active' : '' ?>">
+                    <a href="<?= url('admin/quizzes') ?>" class="sidebar-sub-link <?= activeGroup('admin/quizzes') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">assignment</span>
                         <span>Bài tập</span>
                     </a>
-                    <a href="<?= url('teacher/lessons') ?>" class="sidebar-sub-link <?= activeGroup('teacher/lessons') ? 'active' : '' ?>">
+                    <a href="<?= url('admin/lessons') ?>" class="sidebar-sub-link <?= activeGroup('admin/lessons') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">auto_stories</span>
                         <span>Bài học</span>
                     </a>

@@ -224,6 +224,8 @@ class ClassController extends Controller
             'created_at'  => date('Y-m-d H:i:s'),
         ]);
 
+        $newId = $this->classModel->db->lastInsertId();
+        $this->handleFileUploads((int) $newId);
         $this->session->flash('success', 'Đã tạo lớp "' . e($data['name']) . '" thành công!');
         $this->redirect('admin/classes');
     }
@@ -238,6 +240,7 @@ class ClassController extends Controller
             'title'       => 'Sửa lớp học',
             'currentUser' => $this->session->currentUser(),
             'class'       => $class,
+            'materials'   => $this->classModel->getMaterials((int) $id),
             'courses'     => $this->courseModel->getActive(),
             'teachers'    => $this->userModel->getTeachers(),
             'old'         => $_SESSION['_old_input'] ?? $class,
@@ -270,6 +273,17 @@ class ClassController extends Controller
             'status'       => $data['status'],
         ]);
 
+        $this->handleFileUploads((int) $id);
+
+        $deleteIds = $_POST['delete_material'] ?? [];
+        foreach ($deleteIds as $mid) {
+            $filePath = $this->classModel->deleteMaterial((int) $mid);
+            if ($filePath) {
+                $fullPath = BASE_PATH . '/public/' . $filePath;
+                if (file_exists($fullPath)) @unlink($fullPath);
+            }
+        }
+
         $this->session->flash('success', 'Đã cập nhật lớp "' . e($data['name']) . '".');
         $this->redirect('admin/classes');
     }
@@ -280,6 +294,12 @@ class ClassController extends Controller
     {
         $class        = $this->findOr404((int) $id);
         $studentCount = $this->classModel->countStudents((int) $id);
+
+        $materials = $this->classModel->getMaterials((int) $id);
+        foreach ($materials as $mat) {
+            $fullPath = BASE_PATH . '/public/' . $mat['file_path'];
+            if (file_exists($fullPath)) @unlink($fullPath);
+        }
 
         if ($studentCount > 0) {
             $this->session->flash('error',
@@ -351,5 +371,47 @@ class ClassController extends Controller
             exit;
         }
         return $class;
+    }
+
+    private function handleFileUploads(int $classId): void
+    {
+        if (empty($_FILES['materials']['name'][0])) return;
+
+        $allowedTypes = ['application/pdf', 'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'audio/mpeg', 'audio/mp3', 'audio/wav',
+            'video/mp4', 'image/jpeg', 'image/png'];
+
+        $uploadDir = BASE_PATH . '/public/uploads/classes/' . $classId . '/';
+        if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
+
+        $files = $_FILES['materials'];
+        $count = count($files['name']);
+
+        for ($i = 0; $i < $count; $i++) {
+            if ($files['error'][$i] !== UPLOAD_ERR_OK) continue;
+            if ($files['size'][$i] > 20 * 1024 * 1024) continue; // max 20MB
+
+            $mime = mime_content_type($files['tmp_name'][$i]);
+            if (!in_array($mime, $allowedTypes)) {
+                $ext = strtolower(pathinfo($files['name'][$i], PATHINFO_EXTENSION));
+                if (!in_array($ext, ['pdf', 'doc', 'docx', 'mp3', 'mp4', 'jpg', 'png'])) {
+                    continue;
+                }
+            }
+
+            $fileName = uniqid() . '_' . preg_replace('/[^a-zA-Z0-9.\-_]/', '', $files['name'][$i]);
+            $dest     = $uploadDir . $fileName;
+
+            if (move_uploaded_file($files['tmp_name'][$i], $dest)) {
+                $this->classModel->addMaterial(
+                    $classId,
+                    $files['name'][$i],
+                    'uploads/classes/' . $classId . '/' . $fileName,
+                    $files['type'][$i] ?: $mime,
+                    $files['size'][$i]
+                );
+            }
+        }
     }
 }

@@ -41,7 +41,7 @@ if (!empty($lesson['video_url'])) {
 
 <!-- Header -->
 <div class="d-flex align-items-center gap-3 mb-4">
-    <a href="<?= url('teacher/lessons?class_id=' . ($lesson['class_id'] ?? '')) ?>"
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons?class_id=' . ($lesson['class_id'] ?? '')) ?>"
        class="btn p-2 rounded-circle border-0" style="background:var(--surface-container-high);" title="Quay lại">
         <span class="material-symbols-outlined fs-5">arrow_back</span>
     </a>
@@ -75,7 +75,7 @@ if (!empty($lesson['video_url'])) {
             Điểm danh
         </a>
         <?php endif; ?>
-        <a href="<?= url('teacher/lessons/edit/' . $lesson['id']) ?>"
+        <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/edit/' . $lesson['id']) ?>"
            class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1"
            style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:.82rem;">
             <span class="material-symbols-outlined" style="font-size:.95rem;">edit</span>
@@ -189,7 +189,7 @@ if (!empty($lesson['video_url'])) {
                     Điểm danh buổi này
                 </a>
                 <?php endif; ?>
-                <a href="<?= url('teacher/lessons/edit/' . $lesson['id']) ?>"
+                <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/edit/' . $lesson['id']) ?>"
                    class="btn rounded-pill fw-bold d-flex align-items-center gap-2 px-3 py-2 border-0 text-start"
                    style="background:var(--surface-container-low);color:var(--on-surface);font-size:.82rem;transition:background .15s;"
                    onmouseover="this.style.background='var(--primary-container)';this.style.color='var(--on-primary-container)'"
@@ -197,7 +197,7 @@ if (!empty($lesson['video_url'])) {
                     <span class="material-symbols-outlined" style="font-size:.95rem;">edit_note</span>
                     Chỉnh sửa bài học
                 </a>
-                <a href="<?= url('teacher/lessons?class_id=' . ($lesson['class_id'] ?? '')) ?>"
+                <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons?class_id=' . ($lesson['class_id'] ?? '')) ?>"
                    class="btn rounded-pill fw-bold d-flex align-items-center gap-2 px-3 py-2 border-0 text-start"
                    style="background:var(--surface-container-low);color:var(--on-surface);font-size:.82rem;transition:background .15s;"
                    onmouseover="this.style.background='var(--surface-container-high)'"

@@ -23,7 +23,7 @@ $passScore = (float) $quiz['pass_score'];
 
 <!-- Breadcrumb -->
 <nav class="mb-4">
-    <a href="<?= url("teacher/quizzes/{$quiz['id']}") ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
         <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại chi tiết bài kiểm tra
     </a>
 </nav>
@@ -151,7 +151,7 @@ $passScore = (float) $quiz['pass_score'];
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm rounded-3" style="font-size:.85rem;">
                                 <?php foreach ($s['attempts'] as $ai => $att): ?>
                                 <li>
-                                    <a class="dropdown-item d-flex justify-content-between align-items-center gap-3 py-2" href="<?= url("teacher/quizzes/review/{$att['id']}") ?>">
+                                    <a class="dropdown-item d-flex justify-content-between align-items-center gap-3 py-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/review/{$att['id']}") ?>">
                                         <span>Lần <?= $ai + 1 ?></span>
                                         <span class="fw-bold" style="color:<?= $att['score'] !== null && (float)$att['score'] >= $passScore ? 'var(--secondary)' : 'var(--error)' ?>;">
                                             <?= $att['score'] !== null ? $att['score'] . '/10' : 'Đang làm' ?>

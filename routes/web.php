@@ -140,6 +140,14 @@ $router->get('teacher/lessons/edit/{id}',       'Teacher\LessonController', 'edi
 $router->post('teacher/lessons/edit/{id}',      'Teacher\LessonController', 'update');
 $router->post('teacher/lessons/delete/{id}',    'Teacher\LessonController', 'destroy');
 
+$router->get('admin/lessons',                 'Teacher\LessonController', 'index');
+$router->get('admin/lessons/create',          'Teacher\LessonController', 'create');
+$router->post('admin/lessons/create',         'Teacher\LessonController', 'store');
+$router->get('admin/lessons/{id}',            'Teacher\LessonController', 'show');
+$router->get('admin/lessons/edit/{id}',       'Teacher\LessonController', 'edit');
+$router->post('admin/lessons/edit/{id}',      'Teacher\LessonController', 'update');
+$router->post('admin/lessons/delete/{id}',    'Teacher\LessonController', 'destroy');
+
 // Điểm danh
 $router->get('teacher/attendance',                       'Teacher\AttendanceController', 'selectClass');
 $router->post('teacher/attendance/save',                 'Teacher\AttendanceController', 'save');
@@ -181,6 +189,20 @@ $router->post('teacher/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggl
 $router->post('teacher/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
 $router->get('teacher/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
 $router->get('teacher/quizzes/review/{id}',     'Teacher\QuizController', 'review');
+
+$router->get('admin/quizzes',                 'Teacher\QuizController', 'index');
+$router->get('admin/quizzes/create',          'Teacher\QuizController', 'create');
+$router->post('admin/quizzes/create',         'Teacher\QuizController', 'store');
+$router->get('admin/quizzes/edit/{id}',           'Teacher\QuizController', 'edit');
+$router->post('admin/quizzes/update/{id}',        'Teacher\QuizController', 'update');
+$router->get('admin/quizzes/pending-writing',      'Teacher\QuizController', 'pendingWriting');
+$router->get('admin/quizzes/grade-writing/{id}',   'Teacher\QuizController', 'showGradeWriting');
+$router->post('admin/quizzes/grade-writing',        'Teacher\QuizController', 'gradeWriting');
+$router->get('admin/quizzes/{id}',                 'Teacher\QuizController', 'show');
+$router->post('admin/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggle');
+$router->post('admin/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
+$router->get('admin/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
+$router->get('admin/quizzes/review/{id}',     'Teacher\QuizController', 'review');
 
 // ==========================================
 // STUDENT - Học viên

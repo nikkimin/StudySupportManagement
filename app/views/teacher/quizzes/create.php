@@ -74,7 +74,7 @@
 
 <!-- Back -->
 <nav class="mb-4">
-    <a href="<?= url('teacher/quizzes') ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
         <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại danh sách
     </a>
 </nav>
@@ -91,7 +91,7 @@
 </div>
 <?php endif; ?>
 
-<form method="POST" action="<?= url('teacher/quizzes/create') ?>" id="quizForm" enctype="multipart/form-data">
+<form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/create') ?>" id="quizForm" enctype="multipart/form-data">
 
 <!-- ── BƯỚC 1: Thông tin chung ── -->
 <div class="card-custom mb-4">
@@ -204,7 +204,7 @@
 
 <!-- Submit -->
 <div class="d-flex justify-content-end gap-3 mt-4 pt-3" style="border-top:1px solid rgba(195,201,176,.2);">
-    <a href="<?= url('teacher/quizzes') ?>"
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>"
        class="btn rounded-pill px-4 py-2 fw-bold"
        style="background:var(--surface-container-high);color:var(--on-surface-variant);">Huỷ bỏ</a>
     <button type="submit"
