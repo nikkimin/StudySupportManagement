@@ -50,14 +50,16 @@ function e(mixed $value): string
 }
 
 
-function formatDate(string $date, string $format = 'd/m/Y'): string
+function formatDate(?string $date, string $format = 'd/m/Y'): string
 {
+    if (empty($date)) return '';
     return date($format, strtotime($date));
 }
 
 
-function formatDateTime(string $datetime): string
+function formatDateTime(?string $datetime): string
 {
+    if (empty($datetime)) return '';
     return date('H:i - d/m/Y', strtotime($datetime));
 }
 
