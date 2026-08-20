@@ -340,10 +340,7 @@
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="10" class="text-center py-5">
-                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
-                        </td>
-                        <td colspan="10" class="column-extra text-center py-5">
+                        <td colspan="100" class=" text-center py-5">
                             <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
                             <p class="mb-0 fw-medium text-outline">Không tìm thấy học viên nào.</p>
                         </td>

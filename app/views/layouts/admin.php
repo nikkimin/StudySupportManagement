@@ -431,6 +431,20 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         }
 
         /* ── Contrast fix: nền sáng/trắng → chữ tối | nền tối → chữ sáng ── */
+                /* Fix contrast for inline background primary */
+        [data-theme="dark"] [style*="background-color: var(--primary)"],
+        [data-theme="dark"] [style*="background-color:var(--primary)"],
+        [data-theme="dark"] [style*="background: var(--primary)"],
+        [data-theme="dark"] [style*="background:var(--primary)"] {
+            color: #0d1c38 !important;
+        }
+        [data-theme="dark"] [style*="background-color: var(--primary)"] *,
+        [data-theme="dark"] [style*="background-color:var(--primary)"] *,
+        [data-theme="dark"] [style*="background: var(--primary)"] *,
+        [data-theme="dark"] [style*="background:var(--primary)"] * {
+            color: #0d1c38 !important;
+        }
+
         /* btn-light: đổi sang nền tối trong dark mode */
         [data-theme="dark"] .btn-light {
             background-color: var(--surface-container-high) !important;

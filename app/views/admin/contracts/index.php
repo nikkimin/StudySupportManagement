@@ -61,10 +61,7 @@ $statusColors = [
             <tbody>
                 <?php $stt = isset($page, $limit) ? ($page - 1) * $limit + 1 : (isset($stt) ? $stt : 1); ?>
                 <?php if (empty($contracts)): ?>
-                    <tr><td colspan="8" class="text-center text-muted py-3">
-                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
-                        </td>
-                        <td colspan="8" class="column-extra text-center text-muted py-3">Không có dữ liệu</td></tr>
+                    <tr><td colspan="100" class=" text-center text-muted py-3">Không có dữ liệu</td></tr>
                 <?php else: ?>
                     <?php foreach ($contracts as $c): ?>
                     <tr>

@@ -13,7 +13,7 @@ class LessonModel extends Model
         return $this->db->query(//lấy danh sách bài học của 1 lớp, kèm số lượng điểm danh và tài liệu đính kèm
             "SELECT l.*,
                     (SELECT COUNT(*) FROM `attendances` a WHERE a.lesson_id = l.id) AS attendance_count, 
-                    (SELECT COUNT(*) FROM `materials`   m WHERE m.lesson_id = l.id) AS material_count
+                    (SELECT COUNT(*) FROM `materials`   m WHERE m.class_id = l.class_id) AS material_count
              FROM `lessons` l
              WHERE l.class_id = ?
              ORDER BY l.order_num ASC, l.lesson_date ASC",

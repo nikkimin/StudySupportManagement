@@ -361,10 +361,7 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                 <?php endforeach; ?>
             <?php else: ?>
                 <tr>
-                    <td colspan="10" class="text-center py-5">
-                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
-                        </td>
-                        <td colspan="10" class="column-extra text-center py-5">
+                    <td colspan="100" class=" text-center py-5">
                         <span class="material-symbols-outlined d-block mb-2" style="font-size:3rem;color:var(--outline-variant);">class</span>
                         <p class="fw-bold mb-1">Chưa có lớp học nào</p>
                         <p class="fw-medium mb-3" style="font-size:0.875rem;color:var(--outline);">

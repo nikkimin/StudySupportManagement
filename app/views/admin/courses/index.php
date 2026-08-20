@@ -329,10 +329,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="11" class="text-center py-5">
-                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
-                        </td>
-                        <td colspan="11" class="column-extra text-center py-5">
+                        <td colspan="100" class=" text-center py-5">
                             <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
                             <p class="mb-1 fw-bolder text-on-surface">Chưa có khóa học nào</p>
                             <p class="mb-3 fw-medium text-outline" style="font-size:0.9rem;">Bắt đầu bằng cách thêm chương trình đào tạo đầu tiên.</p>
