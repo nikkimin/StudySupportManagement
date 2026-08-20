@@ -3,6 +3,7 @@
  * Layout: Student
  * Converted from HocVienDashBoard.html (Tailwind) → Bootstrap 5 + Custom CSS
  */
+$currentUser = $currentUser ?? [];
 $sidebarState = $_COOKIE['student_sidebar_state'] ?? 'expanded';
 $sidebarClass = ($sidebarState === 'collapsed') ? 'sidebar-collapsed' : '';
 $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
@@ -873,17 +874,22 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         }
 
         /* ── Buttons ── */
-        [data-theme="dark"] .btn-primary { background-color: var(--primary) !important; border-color: var(--primary) !important; color: #0d1c38 !important; }
-        [data-theme="dark"] .btn-primary:hover { filter: brightness(1.15); }
+        .bg-primary-custom { background-color: #DCEEFE !important; color: #0d1c38 !important; }
+        .btn-primary { background-color: #DCEEFE !important; border-color: #DCEEFE !important; color: #0d1c38 !important; }
+        .btn-primary:hover { background-color: #B8D8F8 !important; border-color: #B8D8F8 !important; color: #0d1c38 !important; }
+        .badge.bg-primary { background-color: #DCEEFE !important; color: #0d1c38 !important; }
+
+        [data-theme="dark"] .bg-primary-custom { background-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
+        [data-theme="dark"] .btn-primary { background-color: var(--primary-container) !important; border-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
+        [data-theme="dark"] .btn-primary:hover { background-color: #0F3B66 !important; border-color: #0F3B66 !important; color: var(--on-primary-container) !important; }
         [data-theme="dark"] .btn-outline-primary { color: var(--primary) !important; border-color: var(--primary) !important; }
         [data-theme="dark"] .btn-outline-primary:hover { background: var(--primary-container) !important; color: var(--on-primary-container) !important; }
         [data-theme="dark"] .btn-outline-secondary { color: var(--outline) !important; border-color: var(--outline-variant) !important; }
         [data-theme="dark"] .btn-outline-secondary:hover { background: var(--surface-container-high) !important; color: var(--on-surface) !important; }
-        [data-theme="dark"] .bg-primary-custom { background-color: var(--primary) !important; color: #0d1c38 !important; }
         /* Forest gradient button stays as-is — dark enough already */
 
         /* ── Badges ── */
-        [data-theme="dark"] .badge.bg-primary { background-color: var(--primary) !important; color: #0d1c38; }
+        [data-theme="dark"] .badge.bg-primary { background-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
         [data-theme="dark"] .badge.bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
         [data-theme="dark"] .badge.bg-warning { background-color: #3a2e00 !important; color: #F49819 !important; }
         [data-theme="dark"] .badge.bg-danger  { background-color: #4a0000 !important; color: #FF8A80 !important; }

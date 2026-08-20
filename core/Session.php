@@ -100,11 +100,12 @@ class Session
     public static function currentUser(): array
     {
         return [
-            'id'     => self::get('user_id'),
-            'name'   => self::get('user_name'),
-            'email'  => self::get('user_email'),
-            'role'   => self::get('user_role'),
-            'avatar' => self::get('user_avatar'),
+            'id'        => self::get('user_id'),
+            'name'      => self::get('user_name'),
+            'full_name' => self::get('user_name'),
+            'email'     => self::get('user_email'),
+            'role'      => self::get('user_role'),
+            'avatar'    => self::get('user_avatar'),
         ];
     }
 }

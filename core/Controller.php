@@ -12,6 +12,10 @@ abstract class Controller
     /** Render view với layout */
     protected function view(string $view, array $data = [], string $layout = 'none'): void
     {
+        // Tự động inject currentUser nếu đã đăng nhập và chưa được truyền
+        if (!isset($data['currentUser']) && Session::isLoggedIn()) {
+            $data['currentUser'] = Session::currentUser();
+        }
 
         extract($data);
 

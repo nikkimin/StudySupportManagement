@@ -293,7 +293,7 @@
                                             </a>
                                         </h5>
                                         <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="btn-enter-learning">
-                                            Vào học <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
+                                            Xem chi tiết <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
                                         </a>
                                     </div>
                                     

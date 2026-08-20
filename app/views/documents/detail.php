@@ -213,10 +213,7 @@
     }
 </style>
 
-<div class="doc-detail-banner">
-    <h1 class="display-4 fw-bold">Tài liệu học tập</h1>
-    <p class="text-light opacity-75">Nội dung chi tiết tài liệu</p>
-</div>
+
 
 <div class="doc-detail-container">
     <div class="container py-5 flex-grow-1">
