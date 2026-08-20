@@ -104,6 +104,23 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
 
         <!-- CỘT PHẢI: Phân loại & File -->
         <div class="col-12 d-none" id="section_settings">
+
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-custom">image</span>
+                    Hình ảnh đại diện
+                </h5>
+                <div class="mb-3">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện (URL / Nội bộ)</label>
+                    <input type="text" class="form-control form-control-custom shadow-sm" name="thumbnail" 
+                           placeholder="uploads/documents/..." value="<?= $oldThumbnail ?>">
+                </div>
+                <div>
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Hoặc chọn từ máy tính</label>
+                    <input type="file" class="form-control form-control-custom shadow-sm" name="thumbnail_file" accept="image/*">
+                </div>
+            </div>
+
             
             <div class="card-custom p-4 mb-4">
                 <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
@@ -158,7 +175,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
             <div class="card-custom p-4 mb-4">
                 <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
                     <span class="material-symbols-outlined text-primary-custom">attach_file</span>
-                    File đính kèm & Hình ảnh
+                    Đường dẫn File (Tuỳ chọn)
                 </h5>
                 
                 <div class="mb-4">
@@ -168,23 +185,12 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                     <p class="text-outline fw-medium mt-1 mb-0" style="font-size:0.8rem;">Hệ thống sẽ tự động convert link Youtube.</p>
                 </div>
 
-                <hr style="border-color:var(--outline-variant);">
-
-                <div class="mb-3">
-                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện (URL / Nội bộ)</label>
-                    <input type="text" class="form-control form-control-custom shadow-sm" name="thumbnail" 
-                           placeholder="uploads/documents/..." value="<?= $oldThumbnail ?>">
-                </div>
-                <div>
-                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Hoặc chọn từ máy tính</label>
-                    <input type="file" class="form-control form-control-custom shadow-sm" name="thumbnail_file" accept="image/*">
-                </div>
-            </div>
+                
         </div>
     </div>
 
     <!-- Action buttons -->
-    <div class="d-flex gap-3 justify-content-end mt-4 pt-4" style="border-top:1px solid var(--outline-variant);">
+    <div class="position-sticky bottom-0 p-3 d-flex gap-3 justify-content-end mt-4" style="border-top:1px solid var(--outline-variant); z-index: 1000; background: var(--surface, #ffffff); box-shadow: 0 -4px 15px rgba(0,0,0,0.05); margin-left: -1rem; margin-right: -1rem; border-radius: 8px;">
         <a href="<?= url('admin/documents') ?>"
            class="btn px-4 py-2 fw-bold rounded-pill"
            style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;">

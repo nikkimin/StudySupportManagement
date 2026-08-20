@@ -410,7 +410,7 @@ function handleDrop(e) {
         </div>
 
         <!-- Cột phải -->
-        <div class="col-lg-4">
+        <div class="col-lg-4" style="position: sticky; top: 20px; align-self: start; z-index: 100;">
             <!-- Trạng thái -->
             <div class="card-custom p-4 border-0 mb-4">
                 <div class="d-flex align-items-center gap-2 mb-4 pb-3 border-bottom" style="border-color: var(--outline-variant)!important;">

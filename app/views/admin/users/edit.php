@@ -313,7 +313,7 @@ $user   = $user   ?? [];
 </div>
 
 <!-- Buttons -->
-<div class="d-flex gap-3 justify-content-end mt-4 pt-4" style="border-top:1px solid var(--outline-variant);">
+<div class="position-sticky bottom-0 p-3 d-flex gap-3 justify-content-end mt-4" style="border-top:1px solid var(--outline-variant); z-index: 1000; background: var(--surface, #ffffff); box-shadow: 0 -4px 15px rgba(0,0,0,0.05); margin-left: -1rem; margin-right: -1rem; border-radius: 8px;">
     <a href="<?= url('admin/users') ?>"
        class="btn px-4 py-2 fw-bold rounded-pill"
        style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;">
