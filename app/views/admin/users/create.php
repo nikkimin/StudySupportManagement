@@ -9,11 +9,7 @@ $errors = $errors ?? [];
 
 <!-- Header -->
 <div class="d-flex align-items-center gap-3 mb-5">
-    <a href="<?= url('admin/users') ?>"
-       class="btn p-2 rounded-circle border-0"
-       style="background:var(--surface-container-high);" title="Quay lại">
-        <span class="material-symbols-outlined fs-5">arrow_back</span>
-    </a>
+    
     <div>
         <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:2rem;letter-spacing:-0.5px;">
             Thêm người dùng mới

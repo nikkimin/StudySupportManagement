@@ -10,11 +10,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
 
 <!-- Header -->
 <div class="d-flex align-items-center gap-3 mb-5">
-    <a href="<?= url('admin/documents') ?>"
-       class="btn p-2 rounded-circle hover-bg-surface text-on-surface-variant border-0"
-       style="background:var(--surface-container-high);" title="Quay lại">
-        <span class="material-symbols-outlined fs-5">arrow_back</span>
-    </a>
+    
     <div>
         <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:2rem;letter-spacing:-0.5px;">Chỉnh sửa Tài Liệu</h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.95rem;">Cập nhật thông tin tài liệu, video học tập.</p>

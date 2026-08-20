@@ -3,9 +3,7 @@
         <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Thêm Lớp học</h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;">Khởi tạo lớp học mới và thiết lập lộ trình giảng dạy.</p>
     </div>
-    <a href="<?= url('admin/classes') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-on-surface d-inline-flex align-items-center gap-2" style="background-color: var(--surface-container-high); border: none;">
-        <span class="material-symbols-outlined fs-5">arrow_back</span> Quay lại
-    </a>
+    
 </div>
 
 <form method="POST" action="<?= url('admin/classes/create') ?>">

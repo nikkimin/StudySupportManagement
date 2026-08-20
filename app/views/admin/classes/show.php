@@ -20,11 +20,7 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
 
 <!-- Header -->
 <div class="d-flex align-items-center gap-3 mb-4">
-    <a href="<?= url('admin/classes') ?>"
-       class="btn p-2 rounded-circle border-0"
-       style="background:var(--surface-container-high);" title="Quay lại">
-        <span class="material-symbols-outlined fs-5">arrow_back</span>
-    </a>
+    
     <div class="flex-grow-1">
         <div class="d-flex align-items-center gap-3 flex-wrap">
             <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;letter-spacing:-0.5px;">
