@@ -100,9 +100,6 @@ function slugify(string $text): string
 function avatar(?string $path, ?string $role = null): string
 {
     $default = 'default_images/default.jpg';
-    if ($role === 'student') $default = 'default_images/student_default.jpg';
-    if ($role === 'teacher') $default = 'default_images/teacher_default.png';
-    if ($role === 'admin') $default = 'default_images/admin_default.png';
     return get_image($path, $default);
 }
 
@@ -110,9 +107,6 @@ function avatar(?string $path, ?string $role = null): string
 function renderAvatar(?string $avatar, string $fullName, int $size = 36, string $fontSize = '0.75rem', string $extraClass = '', ?string $role = null): string
 {
     $default = 'default_images/default.jpg';
-    if ($role === 'student') $default = 'default_images/student_default.jpg';
-    if ($role === 'teacher') $default = 'default_images/teacher_default.png';
-    if ($role === 'admin') $default = 'default_images/admin_default.png';
     $src = get_image($avatar, $default);
     return sprintf(
         '<img src="%s" alt="%s" class="rounded-circle object-fit-cover flex-shrink-0 %s" style="width:%dpx;height:%dpx;border:1px solid var(--outline-variant);" />',

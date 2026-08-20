@@ -1,4 +1,5 @@
 <?php 
+$currentUser = $currentUser ?? [];
 $sidebarState = $_COOKIE['teacher_sidebar_state'] ?? 'expanded';
 $sidebarClass = ($sidebarState === 'collapsed') ? 'sidebar-collapsed' : '';
 $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';

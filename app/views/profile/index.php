@@ -36,9 +36,6 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                     <?php
                         $role = $user['role'] ?? null;
                         $defaultAvatar = 'default_images/default.jpg';
-                        if ($role === 'student') $defaultAvatar = 'default_images/student_default.jpg';
-                        if ($role === 'teacher') $defaultAvatar = 'default_images/teacher_default.png';
-                        if ($role === 'admin') $defaultAvatar = 'default_images/admin_default.png';
                     ?>
                     <img src="<?= get_image($user['avatar'] ?? '', $defaultAvatar) ?>" alt="Avatar"
                          class="rounded-circle border border-3"
