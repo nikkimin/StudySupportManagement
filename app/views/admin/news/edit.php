@@ -9,7 +9,11 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
 
 <!-- Header -->
 <div class="d-flex align-items-center gap-3 mb-5">
-    
+    <a href="<?= url('admin/news') ?>"
+       class="btn p-2 rounded-circle hover-bg-surface text-on-surface-variant border-0"
+       style="background:var(--surface-container-high);" title="Quay lại">
+        <span class="material-symbols-outlined fs-5">arrow_back</span>
+    </a>
     <div>
         <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:2rem;letter-spacing:-0.5px;">Chỉnh sửa Tin Tức</h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.95rem;">Cập nhật nội dung bài viết, sự kiện hiện tại.</p>
@@ -105,13 +109,8 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
                     <span class="material-symbols-outlined text-primary-custom">image</span>
                     Hình ảnh đại diện
                 </h5>
-                <div class="mb-3">
-                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Đường dẫn URL / Nội bộ</label>
-                    <input type="text" class="form-control form-control-custom shadow-sm" name="thumbnail" 
-                           placeholder="uploads/news/..." value="<?= $oldThumbnail ?>">
-                </div>
                 <div>
-                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Hoặc chọn từ máy tính</label>
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện</label>
                     <input type="file" class="form-control form-control-custom shadow-sm" name="thumbnail_file" accept="image/*">
                 </div>
             </div>
@@ -185,45 +184,6 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
     </div>
 </form>
 
-
-<!-- Modal Chèn Nội Dung CKEditor -->
-<div class="modal fade" id="insertMediaModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header border-bottom-0 pb-0">
-        <h5 class="modal-title fw-bold" id="insertMediaTitle">Chèn Nội Dung</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="insertMediaForm">
-            <input type="hidden" id="insertMediaType" value="">
-            
-            <div class="mb-3">
-                <label class="form-label fw-bold" style="font-size:0.9rem;">Tiêu đề <span class="text-danger">*</span></label>
-                <input type="text" class="form-control form-control-custom shadow-sm" id="insertMediaTitleInput" placeholder="Nhập tiêu đề..." required>
-            </div>
-
-            <div class="mb-3" id="insertMediaFileGroup">
-                <label class="form-label fw-bold" style="font-size:0.9rem;" id="insertMediaFileLabel">Chọn File</label>
-                <input type="file" class="form-control form-control-custom shadow-sm" id="insertMediaFileInput">
-            </div>
-
-            <div class="mb-3 d-none" id="insertMediaLinkGroup">
-                <label class="form-label fw-bold" style="font-size:0.9rem;">Đường dẫn Video Youtube</label>
-                <input type="text" class="form-control form-control-custom shadow-sm" id="insertMediaLinkInput" placeholder="https://youtu.be/...">
-            </div>
-        </form>
-      </div>
-      <div class="modal-footer border-top-0 pt-0">
-        <button type="button" class="btn btn-light rounded-pill fw-bold" data-bs-dismiss="modal">Hủy</button>
-        <button type="button" class="btn btn-primary rounded-pill fw-bold px-4" id="btnConfirmInsertMedia">
-            Chèn vào bài viết
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <style>
 .form-control-custom, .form-select {
     border-radius: 6px !important;
@@ -282,156 +242,52 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
         } catch(e) {}
     }
 
-    editor.on('instanceReady', function() {
-        applyEditorTheme();
-    });
-
-    // Theo dõi sự thay đổi của attribute data-theme trên thẻ html
-    var observer = new MutationObserver(function(mutations) {
-        mutations.forEach(function(mutation) {
-            if (mutation.attributeName === 'data-theme') {
-                applyEditorTheme();
-            }
-        });
-    });
-    observer.observe(document.documentElement, { attributes: true });
+    
 
     
-    
-    // 2. Các nút chèn nội dung có Title (Sử dụng Modal)
-    document.getElementById('btn-add-image')?.addEventListener('click', function() {
-        openInsertModal('image', 'Chèn Ảnh', 'image/*');
+
+    document.getElementById('btn-add-image').addEventListener('click', function() {
+        openInsertModal('image', 'content');
     });
 
-    document.getElementById('btn-add-youtube')?.addEventListener('click', function() {
-        openInsertModal('youtube', 'Chèn Video Youtube', '');
+    document.getElementById('btn-add-youtube').addEventListener('click', function() {
+        openInsertModal('video', 'content');
     });
 
-    document.getElementById('btn-add-pdf')?.addEventListener('click', function() {
-        openInsertModal('file', 'Chèn File PDF/DOC', '.pdf,.doc,.docx');
+    document.getElementById('btn-add-pdf').addEventListener('click', function() {
+        openInsertModal('pdf', 'content');
     });
 
-    const insertMediaModalEl = document.getElementById('insertMediaModal');
-    let insertMediaModal;
-    document.addEventListener('DOMContentLoaded', function() {
-        if (insertMediaModalEl && typeof bootstrap !== 'undefined') {
-            insertMediaModal = new bootstrap.Modal(insertMediaModalEl);
-        }
-    });
-
-    const insertMediaType = document.getElementById('insertMediaType');
-    const insertMediaTitleInput = document.getElementById('insertMediaTitleInput');
-    const insertMediaFileGroup = document.getElementById('insertMediaFileGroup');
-    const insertMediaFileInput = document.getElementById('insertMediaFileInput');
-    const insertMediaLinkGroup = document.getElementById('insertMediaLinkGroup');
-    const insertMediaLinkInput = document.getElementById('insertMediaLinkInput');
-    const btnConfirmInsertMedia = document.getElementById('btnConfirmInsertMedia');
-
-    function openInsertModal(type, title, accept) {
-        if(!insertMediaModal) return;
-        document.getElementById('insertMediaTitle').textContent = title;
-        insertMediaType.value = type;
-        insertMediaTitleInput.value = '';
-        insertMediaFileInput.value = '';
-        insertMediaLinkInput.value = '';
-
-        if (type === 'youtube') {
-            insertMediaFileGroup.classList.add('d-none');
-            insertMediaLinkGroup.classList.remove('d-none');
-        } else {
-            insertMediaFileGroup.classList.remove('d-none');
-            insertMediaLinkGroup.classList.add('d-none');
-            insertMediaFileInput.setAttribute('accept', accept);
-        }
+    function uploadMedia(file, type, title, uploadUrl) {
+        var formData = new FormData();
+        formData.append(type === 'image' ? 'image' : 'file', file);
         
-        insertMediaModal.show();
-    }
-
-    if (btnConfirmInsertMedia) {
-        btnConfirmInsertMedia.addEventListener('click', function() {
-            const type = insertMediaType.value;
-            const title = insertMediaTitleInput.value.trim();
-            
-            if (!title) {
-                alert('Vui lòng nhập tiêu đề!');
-                insertMediaTitleInput.focus();
-                return;
-            }
-
-            if (type === 'youtube') {
-                const urlPrompt = insertMediaLinkInput.value.trim();
-                if (!urlPrompt) {
-                    alert('Vui lòng nhập link Youtube!');
-                    insertMediaLinkInput.focus();
-                    return;
-                }
-
-                let videoId = '';
-                const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
-                const match = urlPrompt.match(regExp);
-                if (match && match[1].length === 11) {
-                    videoId = match[1];
-                }
-
-                if (videoId) {
-                    const videoHtml = '<div style="margin:20px 0; text-align:center;"><h4 style="margin-bottom:10px;">' + title + '</h4>' +
-                                    '<div class="video-container" style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; max-width:800px; margin:0 auto;">' +
-                                    '<iframe src="https://www.youtube.com/embed/' + videoId + '" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allowfullscreen></iframe>' +
-                                    '</div></div><p></p>';
-                    editor.insertHtml(videoHtml);
-                    insertMediaModal.hide();
+        fetch(uploadUrl, {
+            method: 'POST',
+            body: formData
+        })
+        .then(function(response) { 
+            if (!response.ok) throw new Error('Server error: ' + response.status);
+            return response.json(); 
+        })
+        .then(function(result) {
+            if (result.success && result.url) {
+                var html = '';
+                if (type === 'image') {
+                    html = '<div style="margin:20px 0; text-align:center;"><h4 style="margin-bottom:10px;">' + title + '</h4><img src="' + result.url + '" alt="' + title + '" style="max-width:100%; height:auto; display:inline-block;" /></div><p></p>';
                 } else {
-                    alert('Đường dẫn Youtube không hợp lệ. Vui lòng thử lại!');
+                    html = '<div style="margin:15px 0; padding:15px; background:#f0f4f8; border-left:4px solid #1976d2;"><h4 style="margin:0 0 5px 0;">' + title + '</h4><a href="' + result.url + '" target="_blank" style="text-decoration:none; font-weight:bold; color:#1976d2;">📄 Xem / Tải file</a></div><p></p>';
                 }
+                editor.insertHtml(html);
             } else {
-                const file = insertMediaFileInput.files[0];
-                if (!file) {
-                    alert('Vui lòng chọn file!');
-                    return;
-                }
-                
-                btnConfirmInsertMedia.disabled = true;
-                btnConfirmInsertMedia.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Đang tải...';
-
-                let uploadUrl = (type === 'image') ? '<?= url("admin/news/upload-image") ?>' : '<?= url("admin/news/upload-file") ?>';
-                
-                const formData = new FormData();
-                formData.append(type === 'image' ? 'image' : 'file', file);
-                
-                fetch(uploadUrl, {
-                    method: 'POST',
-                    body: formData
-                })
-                .then(response => { 
-                    if (!response.ok) throw new Error('Server error: ' + response.status);
-                    return response.json(); 
-                })
-                .then(result => {
-                    if (result.success && result.url) {
-                        let html = '';
-                        if (type === 'image') {
-                            html = '<div style="margin:20px 0; text-align:center;"><h4 style="margin-bottom:10px;">' + title + '</h4><img src="' + result.url + '" alt="' + title + '" style="max-width:100%; height:auto; display:inline-block;" /></div><p></p>';
-                        } else {
-                            html = '<div style="margin:15px 0; padding:15px; background:#f0f4f8; border-left:4px solid #1976d2;"><h4 style="margin:0 0 5px 0;">' + title + '</h4><a href="' + result.url + '" target="_blank" style="text-decoration:none; font-weight:bold; color:#1976d2;">📄 Xem / Tải file</a></div><p></p>';
-                        }
-                        editor.insertHtml(html);
-                        insertMediaModal.hide();
-                    } else {
-                        alert(result.message || 'Không thể tải lên.');
-                    }
-                })
-                .catch(error => {
-                    console.error('Upload error:', error);
-                    alert('Lỗi tải lên. Vui lòng kiểm tra lại.');
-                })
-                .finally(() => {
-                    btnConfirmInsertMedia.disabled = false;
-                    btnConfirmInsertMedia.innerHTML = 'Chèn vào bài viết';
-                });
+                alert(result.message || 'Không thể tải lên.');
             }
+        })
+        .catch(function(error) {
+            console.error('Upload error:', error);
+            alert('Lỗi tải lên. Vui lòng kiểm tra lại.');
         });
     }
-
 
     // Submit handler cho spinner
     document.getElementById('newsForm').addEventListener('submit', function () {
@@ -452,4 +308,139 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
             document.getElementById('section_settings').classList.remove('d-none');
         }
     }
+</script>
+<!-- Modal Chèn Nội Dung CKEditor -->
+<div class="modal fade" id="insertMediaModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold" id="insertMediaTitle">Chèn Nội Dung</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="insertMediaForm">
+            <input type="hidden" id="insertMediaType" value="">
+            
+            <div class="mb-3">
+                <label class="form-label fw-bold" style="font-size:0.9rem;">Tiêu đề <span class="text-danger">*</span></label>
+                <input type="text" class="form-control form-control-custom shadow-sm" id="insertMediaTitleInput" placeholder="Nhập tiêu đề..." required>
+            </div>
+
+            <div class="mb-3" id="insertMediaFileGroup">
+                <label class="form-label fw-bold" style="font-size:0.9rem;" id="insertMediaFileLabel">Chọn File</label>
+                <input type="file" class="form-control form-control-custom shadow-sm" id="insertMediaFileInput">
+            </div>
+
+            <div class="mb-3 d-none" id="insertMediaLinkGroup">
+                <label class="form-label fw-bold" style="font-size:0.9rem;">Đường dẫn Video Youtube</label>
+                <input type="text" class="form-control form-control-custom shadow-sm" id="insertMediaLinkInput" placeholder="https://youtu.be/...">
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light rounded-pill fw-bold" data-bs-dismiss="modal">Hủy</button>
+        <button type="button" class="btn btn-primary rounded-pill fw-bold px-4" id="btnConfirmInsertMedia">
+            Chèn vào bài viết
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modalEl = document.getElementById('insertMediaModal');
+    if (!modalEl) return;
+    var insertModal = new bootstrap.Modal(modalEl);
+
+    var currentEditorId = null;
+    var currentType = null;
+
+    function openInsertModal(type, editorId) {
+        currentType = type;
+        currentEditorId = editorId;
+        document.getElementById('insertMediaTitleInput').value = '';
+        document.getElementById('insertMediaType').value = type;
+        document.getElementById('insertMediaFileInput').value = '';
+        document.getElementById('insertMediaLinkInput').value = '';
+
+        var fileGroup = document.getElementById('insertMediaFileGroup');
+        var linkGroup = document.getElementById('insertMediaLinkGroup');
+        var fileLabel = document.getElementById('insertMediaFileLabel');
+        var title = document.getElementById('insertMediaTitle');
+
+        if (type === 'image') {
+            title.textContent = 'Chèn Hình Ảnh';
+            fileLabel.textContent = 'Chọn file ảnh';
+            fileGroup.classList.remove('d-none');
+            linkGroup.classList.add('d-none');
+            document.getElementById('insertMediaFileInput').accept = 'image/*';
+        } else if (type === 'video') {
+            title.textContent = 'Chèn Video Youtube';
+            fileGroup.classList.add('d-none');
+            linkGroup.classList.remove('d-none');
+        } else if (type === 'pdf') {
+            title.textContent = 'Chèn File PDF';
+            fileLabel.textContent = 'Chọn file PDF';
+            fileGroup.classList.remove('d-none');
+            linkGroup.classList.add('d-none');
+            document.getElementById('insertMediaFileInput').accept = '.pdf';
+        }
+
+        insertModal.show();
+    }
+
+    // Make openInsertModal globally accessible
+    window.openInsertModal = openInsertModal;
+
+    document.getElementById('btnConfirmInsertMedia').addEventListener('click', function () {
+        var titleVal = document.getElementById('insertMediaTitleInput').value.trim();
+        if (!titleVal) {
+            document.getElementById('insertMediaTitleInput').focus();
+            return;
+        }
+
+        var editor = (typeof CKEDITOR !== 'undefined' && currentEditorId) ? CKEDITOR.instances[currentEditorId] : null;
+        if (!editor) return;
+
+        if (currentType === 'image') {
+            var file = document.getElementById('insertMediaFileInput').files[0];
+            if (!file) return;
+            var fd = new FormData();
+            fd.append('upload', file);
+            fd.append('_token', document.querySelector('input[name="_token"]') ? document.querySelector('input[name="_token"]').value : '');
+            fetch('/admin/upload/image', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.url) {
+                        editor.insertHtml('<figure><img src="' + data.url + '" alt="' + titleVal + '" style="max-width:100%;"><figcaption>' + titleVal + '</figcaption></figure>');
+                    }
+                    insertModal.hide();
+                })
+                .catch(() => { insertModal.hide(); });
+        } else if (currentType === 'video') {
+            var link = document.getElementById('insertMediaLinkInput').value.trim();
+            if (!link) return;
+            // Convert youtube link to embed
+            var embedUrl = link.replace('watch?v=', 'embed/').replace('youtu.be/', 'www.youtube.com/embed/');
+            editor.insertHtml('<figure style="text-align:center;"><figcaption>' + titleVal + '</figcaption><iframe width="560" height="315" src="' + embedUrl + '" frameborder="0" allowfullscreen></iframe></figure>');
+            insertModal.hide();
+        } else if (currentType === 'pdf') {
+            var pdfFile = document.getElementById('insertMediaFileInput').files[0];
+            if (!pdfFile) return;
+            var fd2 = new FormData();
+            fd2.append('upload', pdfFile);
+            fd2.append('_token', document.querySelector('input[name="_token"]') ? document.querySelector('input[name="_token"]').value : '');
+            fetch('/admin/upload/file', { method: 'POST', body: fd2 })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.url) {
+                        editor.insertHtml('<p><a href="' + data.url + '" target="_blank">📄 ' + titleVal + '</a></p>');
+                    }
+                    insertModal.hide();
+                })
+                .catch(() => { insertModal.hide(); });
+        }
+    });
+});
 </script>
