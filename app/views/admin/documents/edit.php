@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 $oldTitle = htmlspecialchars($old['title'] ?? $document['title'] ?? '', ENT_QUOTES, 'UTF-8');
 $oldSummary = htmlspecialchars($old['summary'] ?? $document['summary'] ?? '', ENT_QUOTES, 'UTF-8');
 $oldContent = $old['content'] ?? $document['content'] ?? '';
@@ -78,7 +78,6 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                 </div>
 
                 <div class="mb-4">
-                    
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                         <label class="form-label fw-bold mb-0" style="font-size:0.9rem;">Nội dung chi tiết</label>
                         <div class="btn-group">
@@ -92,7 +91,6 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                                 <i class="fas fa-file-pdf me-1"></i> + File PDF/DOC
                             </button>
                         </div>
-                    </div>
                     </div>
                     <textarea id="content" name="content" class="form-control" rows="15"><?= htmlspecialchars($oldContent, ENT_QUOTES, 'UTF-8') ?></textarea>
                     <p class="text-danger fw-medium mt-2 mb-0" style="font-size:0.8rem;">
@@ -116,7 +114,6 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                 </div>
             </div>
 
-            
             <div class="card-custom p-4 mb-4">
                 <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
                     <span class="material-symbols-outlined text-primary-custom">category</span>
@@ -145,8 +142,8 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                     <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Trạng thái</label>
                     <?php
                     $statuses = [
-                        'draft' => ['Nháp', 'var(--outline)'], 
-                        'pending' => ['Chờ duyệt', '#F49819'], 
+                        'draft' => ['Nháp', 'var(--outline)'],
+                        'pending' => ['Chờ duyệt', '#F49819'],
                         'published' => ['Chính thức', 'var(--secondary)']
                     ];
                     $curStatus = $oldStatus;
@@ -166,9 +163,8 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                     </div>
                 </div>
             </div>
-
-
-
+        </div>
+    </div>
 
     <!-- Action buttons -->
     <div class="position-sticky bottom-0 p-3 d-flex gap-3 justify-content-end mt-4" style="border-top:1px solid var(--outline-variant); z-index: 1000; background: var(--surface, #ffffff); box-shadow: 0 -4px 15px rgba(0,0,0,0.05); margin-left: -1rem; margin-right: -1rem; border-radius: 8px;">
@@ -231,7 +227,6 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
         var uiColor = (theme === 'dark') ? '#1e2433' : '#f8f9fa';
         var bgColor = (theme === 'dark') ? '#161b27' : '#ffffff';
         var textColor = (theme === 'dark') ? '#e2e8f0' : '#212529';
-        
         try {
             editor.setUiColor(uiColor);
             var iframeDoc = editor.document;
@@ -245,80 +240,17 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
         } catch(e) {}
     }
 
-    
+    document.getElementById('btn-add-image')?.addEventListener('click', function() {
+        openInsertModal('image', 'content');
+    });
 
     document.getElementById('btn-add-youtube')?.addEventListener('click', function() {
-        var title = prompt('Nhập tiêu đề cho video:');
-        if (!title) return;
-
-        var urlPrompt = prompt('Nhập đường dẫn Video Youtube hoặc mã nhúng:');
-        if (!urlPrompt) return;
-
-        var videoId = '';
-        var regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
-        var match = urlPrompt.match(regExp);
-
-        if (match && match[1].length === 11) {
-            videoId = match[1];
-        }
-
-        if (videoId) {
-            var videoHtml = '<div style="margin:20px 0; text-align:center;"><h4 style="margin-bottom:10px;">' + title + '</h4>' +
-                            '<div class="video-container" style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; max-width:800px; margin:0 auto;">' +
-                            '<iframe src="https://www.youtube.com/embed/' + videoId + '" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allowfullscreen></iframe>' +
-                            '</div></div><p></p>';
-            editor.insertHtml(videoHtml);
-            alert('Đã chèn video thành công!');
-        } else {
-            alert('Đường dẫn Youtube không hợp lệ. Vui lòng thử lại!');
-        }
+        openInsertModal('video', 'content');
     });
 
     document.getElementById('btn-add-pdf')?.addEventListener('click', function() {
-        var title = prompt('Nhập tiêu đề cho file:');
-        if (!title) return;
-
-        var input = document.createElement('input');
-        input.setAttribute('type', 'file');
-        input.setAttribute('accept', '.pdf,.doc,.docx');
-        input.click();
-
-        input.onchange = function() {
-            if (!input.files || input.files.length === 0) return;
-            uploadMedia(input.files[0], 'file', title, '<?= url("admin/documents/upload-file") ?>');
-        };
+        openInsertModal('pdf', 'content');
     });
-
-    function uploadMedia(file, type, title, uploadUrl) {
-        var formData = new FormData();
-        formData.append(type === 'image' ? 'image' : 'file', file);
-        
-        fetch(uploadUrl, {
-            method: 'POST',
-            body: formData
-        })
-        .then(function(response) { 
-            if (!response.ok) throw new Error('Server error: ' + response.status);
-            return response.json(); 
-        })
-        .then(function(result) {
-            if (result.success && result.url) {
-                var html = '';
-                if (type === 'image') {
-                    html = '<div style="margin:20px 0; text-align:center;"><h4 style="margin-bottom:10px;">' + title + '</h4><img src="' + result.url + '" alt="' + title + '" style="max-width:100%; height:auto; display:inline-block;" /></div><p></p>';
-                } else {
-                    html = '<div style="margin:15px 0; padding:15px; background:#f0f4f8; border-left:4px solid #1976d2;"><h4 style="margin:0 0 5px 0;">' + title + '</h4><a href="' + result.url + '" target="_blank" style="text-decoration:none; font-weight:bold; color:#1976d2;">📄 Xem / Tải file</a></div><p></p>';
-                }
-                editor.insertHtml(html);
-            } else {
-                alert(result.message || 'Không thể tải lên.');
-            }
-        })
-        .catch(function(error) {
-            console.error('Upload error:', error);
-            alert('Lỗi tải lên. Vui lòng kiểm tra lại.');
-        });
-    }
 
     // Submit handler
     document.getElementById('docForm').addEventListener('submit', function () {
@@ -340,6 +272,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
         }
     }
 </script>
+
 <!-- Modal Chèn Nội Dung CKEditor -->
 <div class="modal fade" id="insertMediaModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
@@ -411,11 +344,11 @@ document.addEventListener('DOMContentLoaded', function () {
             fileGroup.classList.add('d-none');
             linkGroup.classList.remove('d-none');
         } else if (type === 'pdf') {
-            title.textContent = 'Chèn File PDF';
-            fileLabel.textContent = 'Chọn file PDF';
+            title.textContent = 'Chèn File PDF/DOC';
+            fileLabel.textContent = 'Chọn file PDF/DOC';
             fileGroup.classList.remove('d-none');
             linkGroup.classList.add('d-none');
-            document.getElementById('insertMediaFileInput').accept = '.pdf';
+            document.getElementById('insertMediaFileInput').accept = '.pdf,.doc,.docx';
         }
 
         insertModal.show();
@@ -431,20 +364,21 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        var editor = (typeof CKEDITOR !== 'undefined' && currentEditorId) ? CKEDITOR.instances[currentEditorId] : null;
-        if (!editor) return;
+        var ckEditor = (typeof CKEDITOR !== 'undefined' && currentEditorId) ? CKEDITOR.instances[currentEditorId] : null;
+        if (!ckEditor) return;
 
         if (currentType === 'image') {
             var file = document.getElementById('insertMediaFileInput').files[0];
             if (!file) return;
             var fd = new FormData();
-            fd.append('upload', file);
-            fd.append('_token', document.querySelector('input[name="_token"]') ? document.querySelector('input[name="_token"]').value : '');
-            fetch('/admin/upload/image', { method: 'POST', body: fd })
+            fd.append('image', file);
+            fetch('<?= url("admin/documents/upload-image") ?>', { method: 'POST', body: fd })
                 .then(r => r.json())
                 .then(data => {
-                    if (data.url) {
-                        editor.insertHtml('<figure><img src="' + data.url + '" alt="' + titleVal + '" style="max-width:100%;"><figcaption>' + titleVal + '</figcaption></figure>');
+                    if (data.success && data.url) {
+                        ckEditor.insertHtml('<div style="margin:20px 0; text-align:center;"><h4 style="margin-bottom:10px;">' + titleVal + '</h4><img src="' + data.url + '" alt="' + titleVal + '" style="max-width:100%; height:auto; display:inline-block;" /></div><p></p>');
+                    } else {
+                        alert(data.message || 'Không thể tải ảnh lên.');
                     }
                     insertModal.hide();
                 })
@@ -452,21 +386,34 @@ document.addEventListener('DOMContentLoaded', function () {
         } else if (currentType === 'video') {
             var link = document.getElementById('insertMediaLinkInput').value.trim();
             if (!link) return;
-            // Convert youtube link to embed
-            var embedUrl = link.replace('watch?v=', 'embed/').replace('youtu.be/', 'www.youtube.com/embed/');
-            editor.insertHtml('<figure style="text-align:center;"><figcaption>' + titleVal + '</figcaption><iframe width="560" height="315" src="' + embedUrl + '" frameborder="0" allowfullscreen></iframe></figure>');
-            insertModal.hide();
+            var videoId = '';
+            var regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+            var match = link.match(regExp);
+            if (match && match[1].length === 11) {
+                videoId = match[1];
+            }
+            if (videoId) {
+                var videoHtml = '<div style="margin:20px 0; text-align:center;"><h4 style="margin-bottom:10px;">' + titleVal + '</h4>' +
+                    '<div class="video-container" style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; max-width:800px; margin:0 auto;">' +
+                    '<iframe src="https://www.youtube.com/embed/' + videoId + '" style="position:absolute; top:0; left:0; width:100%; height:100%; border:0;" allowfullscreen></iframe>' +
+                    '</div></div><p></p>';
+                ckEditor.insertHtml(videoHtml);
+                insertModal.hide();
+            } else {
+                alert('Đường dẫn Youtube không hợp lệ. Vui lòng thử lại!');
+            }
         } else if (currentType === 'pdf') {
             var pdfFile = document.getElementById('insertMediaFileInput').files[0];
             if (!pdfFile) return;
             var fd2 = new FormData();
-            fd2.append('upload', pdfFile);
-            fd2.append('_token', document.querySelector('input[name="_token"]') ? document.querySelector('input[name="_token"]').value : '');
-            fetch('/admin/upload/file', { method: 'POST', body: fd2 })
+            fd2.append('file', pdfFile);
+            fetch('<?= url("admin/documents/upload-file") ?>', { method: 'POST', body: fd2 })
                 .then(r => r.json())
                 .then(data => {
-                    if (data.url) {
-                        editor.insertHtml('<p><a href="' + data.url + '" target="_blank">📄 ' + titleVal + '</a></p>');
+                    if (data.success && data.url) {
+                        ckEditor.insertHtml('<div style="margin:15px 0; padding:15px; background:#f0f4f8; border-left:4px solid #1976d2;"><h4 style="margin:0 0 5px 0;">' + titleVal + '</h4><a href="' + data.url + '" target="_blank" style="text-decoration:none; font-weight:bold; color:#1976d2;">📄 Xem / Tải file</a></div><p></p>');
+                    } else {
+                        alert(data.message || 'Không thể tải file lên.');
                     }
                     insertModal.hide();
                 })

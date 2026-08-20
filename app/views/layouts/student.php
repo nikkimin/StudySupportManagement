@@ -399,6 +399,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            transition: margin-left .3s cubic-bezier(.4,0,.2,1);
+        }
+        .student-main-wrapper.main-collapsed {
+            margin-left: 72px;
         }
 
         /* ─── Topbar ─── */
@@ -1397,6 +1401,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
                 <div class="topbar-divider"></div>
 
+
+
+
+
+
+
+
                 <div class="d-flex align-items-center gap-3">
                     <div class="text-end">
                         <div class="topbar-user-name"><?= e($currentUser['full_name'] ?? $currentUser['name'] ?? 'Học viên') ?></div>
@@ -1408,50 +1419,43 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </div>
             </div>
         </header>
-
         <!-- Content -->
         <main class="student-content">
             <?= flashMessage() ?>
             <?= $content ?>
         </main>
-
-
     </div>
-
     <!-- Mobile Overlay -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
     <script>
         const sidebar     = document.getElementById('studentSidebar');
         const mainWrapper = document.getElementById('studentMainWrapper');
         const toggleBtn   = document.getElementById('sidebarToggleBtn');
-        const toggleIcon  = document.getElementById('sidebarToggleIcon');
+        const toggleIcon  = document.getElementById('toggleIcon');
         const overlay     = document.getElementById('sidebarOverlay');
         const isMobile    = () => window.innerWidth <= 991;
-
-        toggleBtn.addEventListener('click', () => {
+        if (toggleBtn) toggleBtn.addEventListener('click', () => {
             if (isMobile()) {
                 sidebar.classList.toggle('sidebar-open');
                 overlay.classList.toggle('show');
-                toggleIcon.textContent = sidebar.classList.contains('sidebar-open') ? 'chevron_left' : 'chevron_right';
+                if (toggleIcon) toggleIcon.textContent = sidebar.classList.contains('sidebar-open') ? 'chevron_left' : 'chevron_right';
             } else {
                 sidebar.classList.toggle('sidebar-collapsed');
                 mainWrapper.classList.toggle('main-collapsed');
                 const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
-                toggleIcon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
+                if (toggleIcon) toggleIcon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
                 document.cookie = "student_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
                 document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
                 document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
             }
         });
 
-        overlay.addEventListener('click', () => {
+        if (overlay) overlay.addEventListener('click', () => {
             sidebar.classList.remove('sidebar-open');
             overlay.classList.remove('show');
-            toggleIcon.textContent = 'chevron_right';
+            if (toggleIcon) toggleIcon.textContent = 'chevron_right';
             document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
             document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
         });
