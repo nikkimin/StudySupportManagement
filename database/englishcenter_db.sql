@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 19, 2026 at 11:23 AM
+-- Generation Time: Aug 20, 2026 at 07:12 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -130,7 +130,7 @@ INSERT INTO `classes` (`id`, `name`, `course_id`, `teacher_id`, `room`, `schedul
 (4, 'Lớp Chính - Tiếng Anh Giao Tiếp', 1, 23, 'Phòng 232', 'Thứ 2,4,6 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
 (5, 'Lớp Luyện Thi - Tiếng Anh Giao Tiếp', 1, 18, 'Phòng 134', 'Thứ 3,5,7 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
 (6, 'Lớp Chính - Luyện Thi IELTS', 2, 19, 'Phòng 126', 'Thứ 2,4,6 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
-(7, 'Lớp Luyện Thi - Luyện Thi IELTS', 2, 2, 'Phòng 186', 'Thứ 3,5,7 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
+(7, 'Lớp Luyện Thi - Luyện Thi IELTS', 2, 2, 'Phòng 186', 'Thứ 3, 5, 7 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
 (8, 'Lớp Chính - Tiếng Anh Thương Mại', 3, 15, 'Phòng 208', 'Thứ 2,4,6 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
 (9, 'Lớp Luyện Thi - Tiếng Anh Thương Mại', 3, 17, 'Phòng 240', 'Thứ 3,5,7 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
 (10, 'Lớp Chính - KHÓA HỌC BEGINNER', 4, 20, 'Phòng 253', 'Thứ 2,4,6 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
@@ -323,18 +323,19 @@ CREATE TABLE `documents` (
   `created_by` int(10) UNSIGNED DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp(),
-  `is_internal` tinyint(1) DEFAULT 0
+  `is_internal` tinyint(1) DEFAULT 0,
+  `author` varchar(100) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `documents`
 --
 
-INSERT INTO `documents` (`id`, `title`, `slug`, `summary`, `content`, `thumbnail`, `category`, `file_path`, `status`, `created_by`, `created_at`, `updated_at`, `is_internal`) VALUES
-(1, 'Tài liệu IELTS', 'tai-lieu-ielts', 'Tài liệu IELTS cơ bản', 'Nội dung chi tiết', 'uploads/images/doc1.jpg', 'tai-lieu', NULL, 'published', 1, '2026-05-15 10:00:00', NULL, 0),
-(2, 'Video Luyện Nghe', 'video-luyen-nghe', 'Video luyện nghe tiếng Anh', 'Nội dung chi tiết', 'uploads/images/doc2.jpg', 'video', NULL, 'published', 1, '2026-05-15 10:00:00', NULL, 0),
-(3, 'Trò Chơi Tiếng Anh', 'tro-choi-tieng-anh', 'Game học từ vựng', 'Nội dung chi tiết', 'uploads/images/doc3.jpg', 'game', NULL, 'published', 1, '2026-05-15 10:00:00', NULL, 0),
-(14, 'Nội quy lớp học', 'noi-quy-lop-hoc', 'Nội quy', '<p><img alt=\"image\" src=\"http://localhost/EnglishDoAn/uploads/documents/editor/doc_editor_6a85666e0108d.jpg\" style=\"max-width:100%; height:auto; display:block; margin:10px 0;\" /></p>', '', 'tai-lieu', '', 'published', 1, '2026-08-19 15:17:06', NULL, 0);
+INSERT INTO `documents` (`id`, `title`, `slug`, `summary`, `content`, `thumbnail`, `category`, `file_path`, `status`, `created_by`, `created_at`, `updated_at`, `is_internal`, `author`) VALUES
+(1, 'Tài liệu IELTS', 'tai-lieu-ielts', 'Tài liệu IELTS cơ bản', 'Nội dung chi tiết', 'uploads/images/doc1.jpg', 'tai-lieu', NULL, 'published', 1, '2026-05-15 10:00:00', NULL, 0, NULL),
+(2, 'Video Luyện Nghe', 'video-luyen-nghe', 'Video luyện nghe tiếng Anh', 'Nội dung chi tiết', 'uploads/images/doc2.jpg', 'video', NULL, 'published', 1, '2026-05-15 10:00:00', NULL, 0, NULL),
+(3, 'Trò Chơi Tiếng Anh', 'tro-choi-tieng-anh', 'Game học từ vựng', 'Nội dung chi tiết', 'uploads/images/doc3.jpg', 'game', NULL, 'published', 1, '2026-05-15 10:00:00', NULL, 0, NULL),
+(14, 'Nội quy lớp học', 'noi-quy-lop-hoc', 'Nội quy', '<p><img alt=\"image\" src=\"http://localhost/EnglishDoAn/uploads/documents/editor/doc_editor_6a85666e0108d.jpg\" style=\"max-width:100%; height:auto; display:block; margin:10px 0;\" /></p>', '', 'tai-lieu', '', 'published', 1, '2026-08-19 15:17:06', NULL, 0, NULL);
 
 -- --------------------------------------------------------
 
@@ -510,7 +511,7 @@ INSERT INTO `lessons` (`id`, `course_id`, `class_id`, `title`, `content`, `video
 
 CREATE TABLE `materials` (
   `id` int(10) UNSIGNED NOT NULL,
-  `lesson_id` int(10) UNSIGNED NOT NULL,
+  `class_id` int(10) UNSIGNED NOT NULL,
   `title` varchar(255) NOT NULL,
   `file_path` varchar(500) NOT NULL,
   `file_type` varchar(50) DEFAULT NULL,
@@ -522,10 +523,9 @@ CREATE TABLE `materials` (
 -- Dumping data for table `materials`
 --
 
-INSERT INTO `materials` (`id`, `lesson_id`, `title`, `file_path`, `file_type`, `file_size`, `created_at`) VALUES
-(1, 1, 'Tài liệu PDF 1', 'uploads/materials/1.pdf', 'application/pdf', 102400, '2026-05-15 10:00:00'),
-(2, 2, 'Tài liệu PDF 2', 'uploads/materials/2.pdf', 'application/pdf', 102400, '2026-05-15 10:00:00'),
-(3, 3, 'Tài liệu PDF 3', 'uploads/materials/3.pdf', 'application/pdf', 102400, '2026-05-15 10:00:00');
+INSERT INTO `materials` (`id`, `class_id`, `title`, `file_path`, `file_type`, `file_size`, `created_at`) VALUES
+(1, 7, 'Minitest 7.docx', 'uploads/classes/7/6a872f1568eb5_Minitest7.docx', 'application/vnd.openxmlformats-officedocument.word', 37465, '2026-08-20 23:45:09'),
+(2, 7, 'Progress Test 1 (Units 1-21) - Practice Test.docx', 'uploads/classes/7/6a872f156ceab_ProgressTest1Units1-21-PracticeTest.docx', 'application/vnd.openxmlformats-officedocument.word', 1825441, '2026-08-20 23:45:09');
 
 -- --------------------------------------------------------
 
@@ -542,20 +542,21 @@ CREATE TABLE `news` (
   `thumbnail` varchar(255) DEFAULT NULL,
   `category` varchar(100) DEFAULT 'Tin tức',
   `status` enum('published','draft') DEFAULT 'published',
-  `created_by` int(10) UNSIGNED DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp(),
-  `is_internal` tinyint(1) DEFAULT 0
+  `is_internal` tinyint(1) DEFAULT 0,
+  `author` varchar(100) DEFAULT NULL,
+  `created_by` int(10) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `news`
 --
 
-INSERT INTO `news` (`id`, `title`, `slug`, `summary`, `content`, `thumbnail`, `category`, `status`, `created_at`, `updated_at`, `is_internal`) VALUES
-(1, 'Khai giảng khóa mới', 'khai-giang-khoa-moi', 'Thông báo khai giảng', 'Nội dung chi tiết', 'uploads/news/news1.jpg', 'Tin tức', 'published', '2026-05-15 10:00:00', NULL, 0),
-(2, 'Sự kiện hội thảo IELTS', 'su-kien-hoi-thao', 'Sự kiện chia sẻ kinh nghiệm IELTS', 'Nội dung chi tiết', 'uploads/news/news2.jpg', 'Sự kiện', 'published', '2026-05-16 10:00:00', NULL, 0),
-(3, 'Thông báo tự động', 'thong-bao-tu-dong', 'Mô tả: Hệ thống đã đăng news lên.', 'Nội dung chi tiết', 'uploads/news/news3.jpg', 'Tin tức', 'published', '2026-05-17 10:00:00', NULL, 0);
+INSERT INTO `news` (`id`, `title`, `slug`, `summary`, `content`, `thumbnail`, `category`, `status`, `created_at`, `updated_at`, `is_internal`, `author`, `created_by`) VALUES
+(1, 'Khai giảng khóa mới', 'khai-giang-khoa-moi', 'Thông báo khai giảng', 'Nội dung chi tiết', 'uploads/news/news1.jpg', 'Tin tức', 'published', '2026-05-15 10:00:00', NULL, 0, NULL, NULL),
+(2, 'Sự kiện hội thảo IELTS', 'su-kien-hoi-thao', 'Sự kiện chia sẻ kinh nghiệm IELTS', 'Nội dung chi tiết', 'uploads/news/news2.jpg', 'Sự kiện', 'published', '2026-05-16 10:00:00', NULL, 0, NULL, NULL),
+(3, 'Thông báo tự động', 'thong-bao-tu-dong', 'Mô tả: Hệ thống đã đăng news lên.', 'Nội dung chi tiết', 'uploads/news/news3.jpg', 'Tin tức', 'published', '2026-05-17 10:00:00', NULL, 0, NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -587,7 +588,7 @@ CREATE TABLE `quizzes` (
 INSERT INTO `quizzes` (`id`, `class_id`, `title`, `description`, `quiz_type`, `max_plays`, `pass_score`, `show_result`, `duration_minutes`, `max_attempts`, `is_active`, `due_date`, `created_at`, `updated_at`) VALUES
 (1, 1, 'Quiz 1', 'Quiz kiểm tra 1', 'standard', 0, 5.0, 1, 30, 1, 1, '2026-05-21 23:59:59', '2026-05-20 20:00:00', NULL),
 (2, 1, 'Quiz 2', 'Quiz kiểm tra 2', 'standard', 0, 5.0, 1, 30, 1, 1, '2026-05-23 23:59:59', '2026-05-22 20:00:00', NULL),
-(3, 1, 'Quiz 3', 'Quiz kiểm tra 3', 'standard', 0, 5.0, 1, 30, 1, 1, '2026-05-25 23:59:59', '2026-05-24 20:00:00', NULL);
+(3, 1, 'Quiz 3', 'Quiz kiểm tra 3', 'standard', 0, 5.0, 1, 30, 1, 1, '2026-05-25 23:59:00', '2026-05-24 20:00:00', '2026-08-20 15:35:19');
 
 -- --------------------------------------------------------
 
@@ -659,7 +660,9 @@ CREATE TABLE `quiz_classes` (
 INSERT INTO `quiz_classes` (`quiz_id`, `class_id`) VALUES
 (1, 1),
 (2, 1),
-(3, 1);
+(3, 1),
+(3, 2),
+(3, 3);
 
 -- --------------------------------------------------------
 
@@ -708,7 +711,8 @@ CREATE TABLE `quiz_questions` (
 INSERT INTO `quiz_questions` (`id`, `quiz_id`, `section_id`, `question_text`, `question_type`, `image_url`, `min_words`, `order_num`) VALUES
 (1, 1, NULL, 'Câu hỏi 1', 'mcq', NULL, 0, 1),
 (2, 1, NULL, 'Câu hỏi 2', 'mcq', NULL, 0, 2),
-(3, 1, NULL, 'Câu hỏi 3', 'mcq', NULL, 0, 3);
+(3, 1, NULL, 'Câu hỏi 3', 'mcq', NULL, 0, 3),
+(4, 3, 1, '22', 'writing', NULL, 150, 1);
 
 -- --------------------------------------------------------
 
@@ -727,6 +731,13 @@ CREATE TABLE `quiz_sections` (
   `audio_url` varchar(500) DEFAULT NULL,
   `audio_max_plays` tinyint(3) UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `quiz_sections`
+--
+
+INSERT INTO `quiz_sections` (`id`, `quiz_id`, `order_num`, `title`, `instruction`, `content_type`, `content_text`, `audio_url`, `audio_max_plays`) VALUES
+(1, 3, 1, '4444', '44', 'none', NULL, NULL, 0);
 
 -- --------------------------------------------------------
 
@@ -816,9 +827,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`, `gender`, `birth_date`, `social_link`, `avatar`, `role`, `status`, `last_login_at`, `identity_card`, `parent_phone`, `school_name`, `study_goal`, `experience_years`, `certificates`, `specialization`, `created_at`, `updated_at`) VALUES
-(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', 'Hồng Bàng, Hải Phòng', 'Nữ', '1994-08-20', 'https://facebook.com/quntrvin13', 'https://ui-avatars.com/api/?name=Qu%E1%BA%A3n+Tr%E1%BB%8B+Vi%C3%AAn&background=random', 'admin', 'active', '2026-08-19 16:07:35', '031014294177', NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-19 16:07:35'),
-(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', 'Cầu Giấy, Hà Nội', 'Nữ', '2004-05-27', 'https://facebook.com/gingvin12', 'https://ui-avatars.com/api/?name=Gi%E1%BA%A3ng+Vi%C3%AAn&background=random', 'teacher', 'active', '2026-08-19 16:21:08', '031045804297', NULL, NULL, NULL, 1, 'IELTS 7.5, TESOL', 'IELTS Reading', '2026-05-14 21:00:00', '2026-08-19 16:21:08'),
-(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', 'Lê Chân, Hải Phòng', 'Nữ', '2009-08-15', 'https://facebook.com/hcvin21', 'https://ui-avatars.com/api/?name=H%E1%BB%8Dc+Vi%C3%AAn&background=random', 'student', 'active', '2026-08-19 16:06:30', '031024183923', '0934640031', 'THPT Thái Phiên', 'TOEIC 800+', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-19 16:06:30'),
+(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', 'Hồng Bàng, Hải Phòng', 'Nữ', '1994-08-20', 'https://facebook.com/quntrvin13', 'https://ui-avatars.com/api/?name=Qu%E1%BA%A3n+Tr%E1%BB%8B+Vi%C3%AAn&background=random', 'admin', 'active', '2026-08-20 23:55:03', '031014294177', NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-20 23:55:03'),
+(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', 'Cầu Giấy, Hà Nội', 'Nữ', '2004-05-27', 'https://facebook.com/gingvin12', 'https://ui-avatars.com/api/?name=Gi%E1%BA%A3ng+Vi%C3%AAn&background=random', 'teacher', 'active', '2026-08-20 23:45:15', '031045804297', NULL, NULL, NULL, 1, 'IELTS 7.5, TESOL', 'IELTS Reading', '2026-05-14 21:00:00', '2026-08-20 23:45:15'),
+(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', 'Lê Chân, Hải Phòng', 'Nữ', '2009-08-15', 'https://facebook.com/hcvin21', 'https://ui-avatars.com/api/?name=H%E1%BB%8Dc+Vi%C3%AAn&background=random', 'student', 'active', '2026-08-20 23:25:30', '031024183923', '0934640031', 'THPT Thái Phiên', 'TOEIC 800+', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-20 23:25:30'),
 (4, 'Student1', 'student1@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000004', 'Thanh Xuân, Hà Nội', 'Nữ', '1992-06-24', 'https://facebook.com/student162', 'https://ui-avatars.com/api/?name=Student1&background=random', 'student', 'active', '2026-07-15 10:00:00', '031044966627', '0965972229', 'THPT Chuyên Trần Phú', 'Giao tiếp cơ bản phục vụ công việc', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-19 15:36:35'),
 (5, 'Student2', 'student2@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Quận 1, TP.HCM', 'Nam', '2003-05-09', 'https://facebook.com/student276', 'https://ui-avatars.com/api/?name=Student2&background=random', 'student', 'active', '2026-07-15 10:00:00', '031011402708', '0964605352', 'THPT Thái Phiên', 'Đạt điểm cao kỳ thi THPT', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-19 15:36:35'),
 (6, 'Bùi Hoàng Nam', 'hoangnam.bui@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0934112345', 'Lê Chân, Hải Phòng', 'Nam', '2004-10-30', 'https://facebook.com/bihongnam98', 'https://ui-avatars.com/api/?name=B%C3%B9i+Ho%C3%A0ng+Nam&background=random', 'student', 'active', NULL, '031063385254', '0988648348', 'THPT Thái Phiên', 'Đạt điểm cao kỳ thi THPT', NULL, NULL, NULL, '2026-08-19 15:14:55', '2026-08-19 15:36:35'),
@@ -1005,7 +1016,7 @@ ALTER TABLE `lessons`
 --
 ALTER TABLE `materials`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `lesson_id` (`lesson_id`);
+  ADD KEY `materials_ibfk_class` (`class_id`);
 
 --
 -- Indexes for table `news`
@@ -1150,7 +1161,7 @@ ALTER TABLE `courses`
 -- AUTO_INCREMENT for table `documents`
 --
 ALTER TABLE `documents`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `enrollments`
@@ -1174,7 +1185,7 @@ ALTER TABLE `lessons`
 -- AUTO_INCREMENT for table `materials`
 --
 ALTER TABLE `materials`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `news`
@@ -1210,13 +1221,13 @@ ALTER TABLE `quiz_options`
 -- AUTO_INCREMENT for table `quiz_questions`
 --
 ALTER TABLE `quiz_questions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `quiz_sections`
 --
 ALTER TABLE `quiz_sections`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `submissions`
@@ -1319,7 +1330,7 @@ ALTER TABLE `lessons`
 -- Constraints for table `materials`
 --
 ALTER TABLE `materials`
-  ADD CONSTRAINT `materials_ibfk_1` FOREIGN KEY (`lesson_id`) REFERENCES `lessons` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `materials_ibfk_class` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `quizzes`
