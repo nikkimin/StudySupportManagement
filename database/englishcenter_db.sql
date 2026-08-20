@@ -542,6 +542,7 @@ CREATE TABLE `news` (
   `thumbnail` varchar(255) DEFAULT NULL,
   `category` varchar(100) DEFAULT 'Tin tức',
   `status` enum('published','draft') DEFAULT 'published',
+  `created_by` int(10) UNSIGNED DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp(),
   `is_internal` tinyint(1) DEFAULT 0

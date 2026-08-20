@@ -235,6 +235,7 @@
                         echo htmlspecialchars($catLabels[$catClean] ?? $document['category'] ?? 'Không xác định'); 
                     ?>
                 </span>
+                <span class="ms-3"><i class="fas fa-user-edit me-1"></i>Tạo bởi: <strong><?php echo empty($document['created_by']) ? 'Hệ thống' : 'Admin'; ?></strong></span>
                 <span class="badge ms-3" style="background-color: #1A3464; color: #ffffff; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem;">
                     <?php echo $document['status'] === 'published' ? 'Chính thức' : 'Nháp'; ?>
                 </span>

@@ -115,12 +115,11 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
                 <div class="mb-4">
                     <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Trạng thái</label>
                     <?php
-                    // Giáo viên chỉ có quyền Lưu Nháp hoặc Gửi chờ duyệt
                     $statuses = [
                         'draft' => ['Nháp', 'var(--outline)'], 
-                        'pending' => ['Chờ duyệt', '#F49819']
+                        'published' => ['Chính thức', 'var(--secondary)']
                     ];
-                    $curStatus = $oldStatus === 'published' ? 'pending' : $oldStatus; // Nếu là published thì reset về pending
+                    $curStatus = $oldStatus;
                     ?>
                     <div class="d-flex flex-column gap-2">
                         <?php foreach ($statuses as $val => [$lbl, $color]): ?>

@@ -104,7 +104,7 @@
                                 <span class="text-truncate filter-dropdown-text" data-default="Tất cả trạng thái">
                                     <?php 
                                     $selected = (array)($status ?? []);
-                                    $labels = ['published' => 'Chính thức', 'pending' => 'Chờ duyệt', 'draft' => 'Nháp'];
+                                    $labels = ['published' => 'Chính thức', 'draft' => 'Nháp'];
                                     $selectedNames = [];
                                     foreach ($selected as $s) {
                                         if (isset($labels[$s])) $selectedNames[] = $labels[$s];
@@ -209,11 +209,7 @@
                                 <div class="rounded-circle" style="width:8px;height:8px;background-color:var(--primary);"></div>
                                 <span class="fw-bold text-on-surface" style="font-size:0.85rem;">Chính thức</span>
                             </div>
-                            <?php elseif ($doc['status'] === 'pending'): ?>
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="rounded-circle" style="width:8px;height:8px;background-color:#F49819;"></div>
-                                <span class="fw-bold text-warning" style="font-size:0.85rem;">Chờ duyệt</span>
-                            </div>
+
                             <?php else: ?>
                             <div class="d-flex align-items-center gap-2">
                                 <div class="rounded-circle" style="width:8px;height:8px;background-color:var(--outline);"></div>

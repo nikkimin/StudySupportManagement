@@ -208,6 +208,7 @@
                 <h5 class="card-title fw-bold mb-2"><?= htmlspecialchars($news['title']) ?></h5>
                 <p class="text-muted small mb-3">
                     <i class="far fa-clock me-1"></i><?= date('d/m/Y', strtotime($news['created_at'])) ?>
+                    <span class="ms-3"><i class="fas fa-user-edit me-1"></i>Tạo bởi: <span class="fw-bold"><?= empty($news['created_by']) ? 'Hệ thống' : 'Admin' ?></span></span>
                 </p>
                 <p class="card-text small flex-grow-1">
                     <?= htmlspecialchars($news['summary']) ?>

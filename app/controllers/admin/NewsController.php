@@ -101,6 +101,7 @@ class NewsController extends Controller
             'category'  => $data['category'],
             'is_internal'=> $data['is_internal'],
             'status'    => $data['status'],
+            'created_by'=> ($data['creator_type'] ?? 'system') === 'admin' ? ($this->session->currentUser()['id'] ?? null) : null,
             'created_at'=> date('Y-m-d H:i:s')
         ]);
 
@@ -167,6 +168,7 @@ class NewsController extends Controller
             'category'   => $data['category'],
             'is_internal'=> $data['is_internal'],
             'status'     => $data['status'],
+            'created_by' => ($data['creator_type'] ?? 'system') === 'admin' ? ($this->session->currentUser()['id'] ?? null) : null,
             'updated_at' => date('Y-m-d H:i:s'),
         ];
 
@@ -310,6 +312,7 @@ class NewsController extends Controller
             'category'  => $this->input('category', 'Tin tức'),
             'is_internal'=> isset($_POST['is_internal']) ? 1 : 0,
             'status'    => $this->input('status', 'draft'),
+            'creator_type' => $this->input('creator_type', 'system'),
         ];
     }
 
