@@ -368,9 +368,11 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
 
     const insertMediaModalEl = document.getElementById('insertMediaModal');
     let insertMediaModal;
-    if (insertMediaModalEl) {
-        insertMediaModal = new bootstrap.Modal(insertMediaModalEl);
-    }
+    document.addEventListener('DOMContentLoaded', function() {
+        if (insertMediaModalEl && typeof bootstrap !== 'undefined') {
+            insertMediaModal = new bootstrap.Modal(insertMediaModalEl);
+        }
+    });
 
     const insertMediaType = document.getElementById('insertMediaType');
     const insertMediaTitleInput = document.getElementById('insertMediaTitleInput');

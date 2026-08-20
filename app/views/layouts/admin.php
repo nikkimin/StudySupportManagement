@@ -1515,7 +1515,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     } else {
                         // special link rules
                         $href = url(ltrim($accumulated, '/'));
-                        if ($p === 'admin' && isset($parts[$i+1])) {
+                        if ($p === 'admin' || $p === 'teacher' || $p === 'student') { $href = url($p . '/dashboard'); } if (false) {
                             // admin itself is dashboard
                         }
                         echo '<li class="breadcrumb-item"><a href="' . $href . '" class="text-on-surface-variant text-decoration-none fw-medium hover-primary" style="transition: color 0.2s;">' . $title . '</a></li>';

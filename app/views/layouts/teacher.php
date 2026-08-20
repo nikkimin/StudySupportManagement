@@ -1012,8 +1012,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <button class="sidebar-toggle-btn" onclick="toggleTeacherSidebar()">
                 <span class="material-symbols-outlined fs-4" id="sidebarToggleIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
             </button>
-            <!-- Breadcrumb hiển thị trang hiện tại -->
-            <span class="fw-medium text-on-surface-variant" style="font-size:0.9rem;"><?= e($title ?? 'Dashboard') ?></span>
+            
         </div>
         <div class="d-flex align-items-center gap-3">
 
