@@ -323,7 +323,7 @@ $myClasses ??= [];
 ?>
 
 <!-- ===== Filter ===== -->
-<form method="GET" action="<?= url('teacher/lessons') ?>" class="card card-body border-0 shadow-sm rounded-4 mb-4" style="background:var(--surface-container-lowest);">
+<form method="GET" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons') ?>" class="card card-body border-0 shadow-sm rounded-4 mb-4" style="background:var(--surface-container-lowest);">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h6 class="fw-bold m-0" style="color:var(--on-surface);">Bộ lọc</h6>
         <?php 
@@ -429,7 +429,7 @@ $myClasses ??= [];
         
         <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
             <?php if ($hasFilters): ?>
-                <a href="<?= url('teacher/lessons') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
+                <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
             <?php endif; ?>
             <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Áp dụng</button>
         </div>
@@ -437,7 +437,7 @@ $myClasses ??= [];
 </form>
 
 <div class="d-flex flex-column flex-md-row justify-content-end align-items-md-center gap-3 mb-4">
-    <a href="<?= url('teacher/lessons/create') ?>" class="btn rounded-pill text-white d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background:var(--primary);border:none;box-shadow:0 4px 12px rgba(26,52,100,0.15);font-size:0.9rem;">
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/create') ?>" class="btn rounded-pill text-white d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background:var(--primary);border:none;box-shadow:0 4px 12px rgba(26,52,100,0.15);font-size:0.9rem;">
         <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài học mới
     </a>
 </div>
@@ -470,7 +470,7 @@ $myClasses ??= [];
             <!-- Body -->
             <div class="lesson-card-body">
                 <h5 class="lesson-card-title">
-                    <a href="<?= url('teacher/lessons/' . $l['id']) ?>"><?= e($l['title']) ?></a>
+                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/' . $l['id']) ?>"><?= e($l['title']) ?></a>
                 </h5>
 
                 <!-- Meta chips -->
@@ -513,7 +513,7 @@ $myClasses ??= [];
 
                 <!-- Actions -->
                 <div class="lesson-card-actions">
-                    <a href="<?= url('teacher/lessons/' . $l['id']) ?>" class="btn-action btn-view" title="Xem chi tiết">
+                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/' . $l['id']) ?>" class="btn-action btn-view" title="Xem chi tiết">
                         <span class="material-symbols-outlined" style="font-size:0.9rem;">visibility</span> Xem
                     </a>
                     <?php if ($st !== 'taught'): ?>
@@ -522,10 +522,10 @@ $myClasses ??= [];
                         <span class="material-symbols-outlined" style="font-size:0.9rem;">how_to_reg</span> Điểm danh
                     </a>
                     <?php endif; ?>
-                    <a href="<?= url('teacher/lessons/edit/' . $l['id']) ?>" class="btn-action btn-edit" title="Sửa">
+                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/edit/' . $l['id']) ?>" class="btn-action btn-edit" title="Sửa">
                         <span class="material-symbols-outlined" style="font-size:0.9rem;">edit</span>
                     </a>
-                    <form action="<?= url('teacher/lessons/delete/' . $l['id']) ?>" method="POST"
+                    <form action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/delete/' . $l['id']) ?>" method="POST"
                           class="d-inline form-delete-lesson" data-title="<?= e($l['title']) ?>">
                         <button type="submit" class="btn-action btn-del" title="Xóa">
                             <span class="material-symbols-outlined" style="font-size:0.9rem;">delete</span>
@@ -549,7 +549,7 @@ $myClasses ??= [];
     <p class="text-outline fw-medium mb-4" style="font-size:0.9rem;max-width:400px;margin:0 auto;">
         Chưa có bài học nào được tìm thấy. Hãy bắt đầu tạo bài học đầu tiên!
     </p>
-    <a href="<?= url('teacher/lessons/create') ?>"
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/create') ?>"
        class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2"
        style="background:var(--primary);border:none;box-shadow:0 4px 15px rgba(26,52,100,0.2);">
         <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài học đầu tiên

@@ -33,7 +33,7 @@ $pending = $pending ?? [];
     </span>
     <p class="fw-bold mb-1" style="font-size:1rem;">Không có bài viết nào chờ chấm</p>
     <p class="text-outline mb-4" style="font-size:.88rem;">Tất cả bài viết đã được chấm điểm.</p>
-    <a href="<?= url('teacher/quizzes') ?>"
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>"
        class="btn rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2"
        style="background:var(--primary);color:white;">
         <span class="material-symbols-outlined fs-6">arrow_back</span> Về danh sách bài kiểm tra
@@ -104,7 +104,7 @@ foreach ($pending as $row) {
         </div>
 
         <!-- Nút chấm -->
-        <a href="<?= url('teacher/quizzes/grade-writing/' . $sub['submission_id']) ?>"
+        <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/grade-writing/' . $sub['submission_id']) ?>"
            class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1 flex-shrink-0"
            style="background:var(--primary);color:white;font-size:.82rem;box-shadow:0 4px 10px rgba(26,52,100,.2);">
             <span class="material-symbols-outlined fs-6">rate_review</span>

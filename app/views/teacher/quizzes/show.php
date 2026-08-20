@@ -9,7 +9,7 @@ $className = $className ?? '';
 ?>
 <!-- Breadcrumb -->
 <nav class="mb-4">
-    <a href="<?= url('teacher/quizzes') ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
         <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại danh sách
     </a>
 </nav>
@@ -33,16 +33,16 @@ $className = $className ?? '';
             <?php endif; ?>
         </div>
         <div class="d-flex gap-2 flex-shrink-0 flex-wrap">
-            <a href="<?= url("teacher/quizzes/{$quiz['id']}/submissions") ?>" class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1 text-white" style="background:var(--primary);font-size:.85rem;box-shadow:0 4px 12px rgba(26,52,100,.2);">
+            <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}/submissions") ?>" class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1 text-white" style="background:var(--primary);font-size:.85rem;box-shadow:0 4px 12px rgba(26,52,100,.2);">
                 <span class="material-symbols-outlined fs-6">assignment_turned_in</span> Xem kết quả HS
             </a>
-            <a href="<?= url('teacher/quizzes/pending-writing') ?>" class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="background:rgba(186,26,26,.1);color:var(--error);font-size:.85rem;">
+            <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>" class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="background:rgba(186,26,26,.1);color:var(--error);font-size:.85rem;">
                 <span class="material-symbols-outlined fs-6">rate_review</span> Chấm bài viết
             </a>
-            <a href="<?= url("teacher/quizzes/edit/{$quiz['id']}") ?>" class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="background:var(--secondary-container);color:var(--on-secondary-container);font-size:.85rem;">
+            <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/edit/{$quiz['id']}") ?>" class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="background:var(--secondary-container);color:var(--on-secondary-container);font-size:.85rem;">
                 <span class="material-symbols-outlined fs-6">edit</span> Sửa
             </a>
-            <form method="POST" action="<?= url("teacher/quizzes/toggle/{$quiz['id']}") ?>">
+            <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/toggle/{$quiz['id']}") ?>">
                 <button class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="background:var(--surface-container-high);font-size:.85rem;" type="submit">
                     <span class="material-symbols-outlined fs-6"><?= $quiz['is_active'] ? 'visibility_off' : 'visibility' ?></span>
                     <?= $quiz['is_active'] ? 'Tạm ẩn' : 'Kích hoạt' ?>

@@ -397,7 +397,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
 <?php if (!empty($quizzes)): ?>
 
 <!-- ===== Filter ===== -->
-<form method="GET" action="<?= url('teacher/quizzes') ?>" class="card card-body border-0 shadow-sm rounded-4 mb-4" style="background:var(--surface-container-lowest);">
+<form method="GET" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>" class="card card-body border-0 shadow-sm rounded-4 mb-4" style="background:var(--surface-container-lowest);">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h6 class="fw-bold m-0" style="color:var(--on-surface);">Bộ lọc</h6>
         <?php 
@@ -499,7 +499,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
         
         <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
             <?php if ($hasFilters): ?>
-                <a href="<?= url('teacher/quizzes') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
+                <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
             <?php endif; ?>
             <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Áp dụng</button>
         </div>
@@ -509,10 +509,10 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
 <div class="d-flex flex-column flex-md-row justify-content-end align-items-md-center gap-3 mb-4">
 
     <div class="d-flex gap-2 flex-wrap">
-        <a href="<?= url('teacher/quizzes/pending-writing') ?>" class="btn rounded-pill d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background:rgba(255,82,82,0.1);color:#d32f2f;border:1px solid rgba(255,82,82,0.3);font-size:0.9rem;text-decoration:none;">
+        <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>" class="btn rounded-pill d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background:rgba(255,82,82,0.1);color:#d32f2f;border:1px solid rgba(255,82,82,0.3);font-size:0.9rem;text-decoration:none;">
             <span class="material-symbols-outlined" style="font-size:1.1rem;">rate_review</span> Chấm bài viết
         </a>
-        <a href="<?= url('teacher/quizzes/create') ?>" class="btn rounded-pill text-white d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background:var(--primary);border:none;box-shadow:0 4px 12px rgba(26,52,100,0.15);font-size:0.9rem;text-decoration:none;">
+        <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/create') ?>" class="btn rounded-pill text-white d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background:var(--primary);border:none;box-shadow:0 4px 12px rgba(26,52,100,0.15);font-size:0.9rem;text-decoration:none;">
             <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài kiểm tra
         </a>
     </div>
@@ -555,7 +555,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
             <!-- Body -->
             <div class="quiz-card-body">
                 <h5 class="quiz-card-title">
-                    <a href="<?= url("teacher/quizzes/{$quiz['id']}") ?>"><?= e($quiz['title']) ?></a>
+                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>"><?= e($quiz['title']) ?></a>
                 </h5>
 
                 <!-- Meta chips -->
@@ -605,13 +605,13 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
                             <li>
-                                <a class="dropdown-item d-flex align-items-center gap-2" href="<?= url("teacher/quizzes/{$quiz['id']}") ?>">
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>">
                                     <span class="material-symbols-outlined text-primary">visibility</span>
                                     Xem chi tiết bài quiz
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item d-flex align-items-center gap-2" href="<?= url("teacher/quizzes/{$quiz['id']}/submissions") ?>">
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}/submissions") ?>">
                                     <span class="material-symbols-outlined text-success">assessment</span>
                                     Xem kết quả
                                 </a>
@@ -626,13 +626,13 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
                             <li>
-                                <a class="dropdown-item d-flex align-items-center gap-2" href="<?= url("teacher/quizzes/edit/{$quiz['id']}") ?>">
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/edit/{$quiz['id']}") ?>">
                                     <span class="material-symbols-outlined text-warning">edit</span>
                                     Sửa
                                 </a>
                             </li>
                             <li>
-                                <form method="POST" action="<?= url("teacher/quizzes/toggle/{$quiz['id']}") ?>" class="m-0">
+                                <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/toggle/{$quiz['id']}") ?>" class="m-0">
                                     <button type="submit" class="dropdown-item d-flex align-items-center gap-2 w-100 text-start border-0 bg-transparent" title="<?= $quiz['is_active'] ? 'Tạm ẩn' : 'Kích hoạt' ?>">
                                         <span class="material-symbols-outlined text-info"><?= $quiz['is_active'] ? 'visibility_off' : 'visibility' ?></span>
                                         Ẩn/hiện bài quiz
@@ -643,7 +643,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
                     </div>
 
                     <!-- Nút Xóa -->
-                    <form method="POST" action="<?= url("teacher/quizzes/delete/{$quiz['id']}") ?>"
+                    <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/delete/{$quiz['id']}") ?>"
                           class="form-delete-quiz" data-title="<?= e($quiz['title']) ?>">
                         <button type="submit" class="btn-action btn-del" title="Xóa">
                             <span class="material-symbols-outlined" style="font-size:0.95rem;">delete</span> Xóa
@@ -678,7 +678,7 @@ $totalQuestions = array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0)
     <p class="text-outline fw-medium mb-4" style="font-size:0.9rem;max-width:400px;margin:0 auto;">
         Tạo bài kiểm tra trắc nghiệm đầu tiên cho lớp học của bạn.
     </p>
-    <a href="<?= url('teacher/quizzes/create') ?>"
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/create') ?>"
        class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2"
        style="background:var(--primary);border:none;box-shadow:0 4px 15px rgba(26,52,100,0.2);">
         <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài kiểm tra đầu tiên
