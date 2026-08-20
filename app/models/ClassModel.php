@@ -252,4 +252,35 @@ class ClassModel extends Model
              ORDER BY cl.name ASC"
         );
     }
+
+    // ── Tài liệu đính kèm ─────────────────────────────────────────
+
+    public function getMaterials(int $classId): array
+    {
+        return $this->db->query(
+            "SELECT * FROM `materials` WHERE class_id = ? ORDER BY created_at ASC",
+            [$classId]
+        );
+    }
+
+    public function addMaterial(int $classId, string $title, string $filePath, string $fileType, int $fileSize): void
+    {
+        $this->db->execute(
+            "INSERT INTO `materials` (class_id, title, file_path, file_type, file_size, created_at)
+             VALUES (?, ?, ?, ?, ?, NOW())",
+            [$classId, $title, $filePath, $fileType, $fileSize]
+        );
+    }
+
+    public function deleteMaterial(int $materialId): ?string
+    {
+        $mat = $this->db->queryOne(
+            "SELECT file_path FROM `materials` WHERE id = ?", [$materialId]
+        );
+        if ($mat) {
+            $this->db->execute("DELETE FROM `materials` WHERE id = ?", [$materialId]);
+            return $mat['file_path'];
+        }
+        return null;
+    }
 }
