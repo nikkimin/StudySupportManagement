@@ -38,10 +38,7 @@
                 <?php $stt = isset($page, $limit) ? ($page - 1) * $limit + 1 : (isset($stt) ? $stt : 1); ?>
                         <?php if (empty($requests)): ?>
                             <tr>
-                                <td colspan="8" class="text-center py-5 text-muted">
-                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
-                        </td>
-                        <td colspan="8" class="column-extra text-center py-5 text-muted">
+                                <td colspan="100" class=" text-center py-5 text-muted">
                                     <span class="material-symbols-outlined fs-1 d-block mb-2">inbox</span>
                                     Chưa có yêu cầu hỗ trợ nào
                                 </td>

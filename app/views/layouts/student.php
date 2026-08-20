@@ -984,6 +984,20 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         [data-theme="dark"] .table .text-muted { color: var(--outline) !important; }
 
         /* ── Contrast fix: nền sáng/trắng → chữ tối | nền tối → chữ sáng ── */
+                /* Fix contrast for inline background primary */
+        [data-theme="dark"] [style*="background-color: var(--primary)"],
+        [data-theme="dark"] [style*="background-color:var(--primary)"],
+        [data-theme="dark"] [style*="background: var(--primary)"],
+        [data-theme="dark"] [style*="background:var(--primary)"] {
+            color: #0d1c38 !important;
+        }
+        [data-theme="dark"] [style*="background-color: var(--primary)"] *,
+        [data-theme="dark"] [style*="background-color:var(--primary)"] *,
+        [data-theme="dark"] [style*="background: var(--primary)"] *,
+        [data-theme="dark"] [style*="background:var(--primary)"] * {
+            color: #0d1c38 !important;
+        }
+
         [data-theme="dark"] .btn-light {
             background-color: var(--surface-container-high) !important;
             border-color: var(--outline-variant) !important;
