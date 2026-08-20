@@ -1150,6 +1150,50 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             border-color: var(--primary) !important;
         }
     </style>
+<style>
+.custom-breadcrumb {
+    background: transparent;
+    padding: 0;
+}
+.custom-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+    content: "chevron_right";
+    font-family: 'Material Symbols Outlined';
+    font-size: 1.1rem;
+    vertical-align: text-bottom;
+    color: var(--outline);
+    font-weight: 500;
+    line-height: 1;
+}
+.custom-breadcrumb .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+}
+.custom-breadcrumb .breadcrumb-item a {
+    color: var(--on-surface-variant);
+    transition: all 0.2s ease;
+    border-radius: 6px;
+    padding: 4px 8px;
+    text-decoration: none;
+    font-weight: 500;
+}
+.custom-breadcrumb .breadcrumb-item a:hover {
+    color: var(--primary);
+    background: rgba(22, 83, 142, 0.08);
+}
+.custom-breadcrumb .breadcrumb-item.active a {
+    color: var(--primary);
+    font-weight: 700;
+    background: rgba(22, 83, 142, 0.04);
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item a:hover {
+    background: rgba(123, 174, 232, 0.15);
+    color: #7baee8;
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item.active a {
+    color: #7baee8;
+    background: rgba(123, 174, 232, 0.08);
+}
+</style>
 </head>
 <body>
 
