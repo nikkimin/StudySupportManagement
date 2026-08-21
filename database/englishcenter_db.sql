@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 20, 2026 at 07:12 PM
+-- Generation Time: Aug 21, 2026 at 06:58 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -39,12 +39,6 @@ CREATE TABLE `assignments` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `assignments`
---
-
--- (Không có dữ liệu assignments ban đầu sau khi xóa Lớp Giao Tiếp A1)
-
 -- --------------------------------------------------------
 
 --
@@ -59,12 +53,6 @@ CREATE TABLE `attendance` (
   `status` enum('present','absent','late','excused') NOT NULL DEFAULT 'present',
   `note` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `attendance`
---
-
--- (Không có dữ liệu attendance ban đầu sau khi xóa Lớp Giao Tiếp A1)
 
 -- --------------------------------------------------------
 
@@ -81,12 +69,6 @@ CREATE TABLE `attendances` (
   `note` varchar(255) DEFAULT NULL,
   `recorded_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `attendances`
---
-
--- (Không có dữ liệu attendances ban đầu sau khi xóa Lớp Giao Tiếp A1)
 
 -- --------------------------------------------------------
 
@@ -145,12 +127,6 @@ CREATE TABLE `class_sessions` (
   `status` enum('upcoming','completed','cancelled') NOT NULL DEFAULT 'upcoming',
   `note` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `class_sessions`
---
-
--- (Không có dữ liệu class_sessions ban đầu sau khi xóa Lớp Giao Tiếp A1)
 
 -- --------------------------------------------------------
 
@@ -249,7 +225,6 @@ CREATE TABLE `courses` (
   `name` varchar(200) NOT NULL,
   `description` text DEFAULT NULL,
   `thumbnail` varchar(255) DEFAULT NULL,
-  `teacher_id` int(10) UNSIGNED DEFAULT NULL,
   `level` enum('beginner','intermediate','advanced') DEFAULT 'beginner',
   `entry_score` varchar(50) DEFAULT NULL,
   `target_score` varchar(50) DEFAULT NULL,
@@ -266,15 +241,15 @@ CREATE TABLE `courses` (
 -- Dumping data for table `courses`
 --
 
-INSERT INTO `courses` (`id`, `name`, `description`, `thumbnail`, `teacher_id`, `level`, `entry_score`, `target_score`, `price`, `duration`, `start_date`, `end_date`, `status`, `created_at`, `updated_at`) VALUES
-(4, 'KHÓA HỌC BEGINNER', 'Khóa học xây gốc tiếng Anh', NULL, NULL, 'beginner', 'Mất gốc', 'Cơ bản', 2000000.00, 20, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-19 15:32:41'),
-(5, 'KHÓA HỌC PRE IELTS', 'Khóa học tiền IELTS mục tiêu 0-3.0', NULL, NULL, 'beginner', 'cơ bản', '3.0', 3000000.00, 30, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-19 15:33:03'),
-(6, 'KHÓA HỌC FRESHMAN', 'Khóa học IELTS mục tiêu 3.0-3.5', NULL, NULL, 'intermediate', '3.0', '3.5', 4000000.00, 40, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-19 15:30:46'),
-(7, 'KHÓA HỌC SOPHOMORE', 'Khóa học IELTS mục tiêu 3.5-4.5', NULL, NULL, 'intermediate', '3.5', '4.5', 4500000.00, 45, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-19 15:30:46'),
-(8, 'KHÓA HỌC JUNIOR', 'Khóa học IELTS mục tiêu 4.5-5.5', NULL, NULL, 'intermediate', '4.5', '5.5', 5000000.00, 50, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-19 15:30:46'),
-(9, 'KHÓA HỌC SENIOR', 'Khóa học IELTS mục tiêu 5.5-6.5', NULL, NULL, 'advanced', '5.5', '6.5', 5500000.00, 55, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-19 15:30:46'),
-(10, 'KHÓA HỌC EXPERT', 'Khóa học IELTS chuyên sâu mục tiêu 6.5-7.0', NULL, NULL, 'advanced', '6.5', '7.0', 6000000.00, 60, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-19 15:30:46'),
-(11, 'KHÓA HỌC MASTER', 'Khóa học IELTS cấp tốc mục tiêu 7.0-7.5', NULL, NULL, 'advanced', '7.0', '7.5', 7000000.00, 60, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-19 15:30:46');
+INSERT INTO `courses` (`id`, `name`, `description`, `thumbnail`, `level`, `entry_score`, `target_score`, `price`, `duration`, `start_date`, `end_date`, `status`, `created_at`, `updated_at`) VALUES
+(4, 'IELTS BEGINNER', '<h4>Giới thiệu kh&oacute;a học</h4>\r\n\r\n<p>Kh&oacute;a học được thiết kế đặc biệt d&agrave;nh cho c&aacute;c học vi&ecirc;n mất gốc, ph&aacute;t &acirc;m chưa chuẩn, c&ograve;n sai nhiều &acirc;m cơ bản, kh&ocirc;ng nắm được c&aacute;c nguy&ecirc;n tắc về ph&aacute;t &acirc;m, nhấn trọng &acirc;m v&agrave; ngữ điệu. Kh&oacute;a học sẽ gi&uacute;p c&aacute;c bạn trang bị nền tảng tiếng Anh vững chắc ở cả 03 th&agrave;nh tố: Từ vựng, Ngữ &acirc;m, Ngữ ph&aacute;p.</p>\r\n\r\n<h4>A. Lợi &iacute;ch kh&oacute;a học</h4>\r\n\r\n<ul>\r\n	<li>H&igrave;nh th&agrave;nh phương ph&aacute;p học tập ph&ugrave; hợp, động lực học tiếng Anh để đạt c&aacute;c mục ti&ecirc;u cao hơn.</li>\r\n	<li>Củng cố lại nền tảng, tạo hứng th&uacute; v&agrave; tự tin n&oacute;i tiếng Anh ở mức độ cơ bản.</li>\r\n	<li>17 chủ điểm ngữ ph&aacute;p tiếng Anh cơ bản cho học sinh THCS, THPT k&egrave;m lượng từ vựng theo 10 chủ đề từ vựng trong cuộc sống.</li>\r\n	<li>Nắm chắc tối thiểu 200 từ vựng về c&aacute;c chủ đề th&ocirc;ng dụng, quen thuộc trong đời sống.</li>\r\n</ul>\r\n\r\n<h4>B. Gi&aacute;o tr&igrave;nh & Nội dung</h4>\r\n\r\n<p><strong>Gi&aacute;o tr&igrave;nh:</strong> Basic English for Beginner</p>\r\n\r\n<p><strong>Thời lượng:</strong> 17 buổi (15 buổi học + 1 buổi midterm test + 1 buổi final test)</p>\r\n\r\n<ul>\r\n	<li><strong>Từ vựng:</strong> 200 từ vựng căn bản về c&aacute;c chủ đề th&ocirc;ng dụng, quen thuộc trong đời sống.</li>\r\n	<li><strong>Ngữ ph&aacute;p:</strong> 17 chủ điểm ngữ ph&aacute;p căn bản.</li>\r\n	<li><strong>Ph&aacute;t &acirc;m:</strong> L&agrave;m quen bảng phi&ecirc;n &acirc;m quốc tế IPA. T&igrave;m hiểu nguy&ecirc;n tắc trọng &acirc;m, nối &acirc;m v&agrave; ngữ điệu trong tiếng Anh.</li>\r\n	<li><strong>Kỹ năng:</strong> L&agrave;m quen với c&aacute;c kỹ năng ở mức cơ bản trong c&aacute;c chủ đề kh&aacute; quen thuộc trong cuộc sống hằng ng&agrave;y.</li>\r\n</ul>\r\n\r\n<h4>C. B&agrave;i tập v&agrave; Bổ trợ</h4>\r\n\r\n<p><strong>Tests:</strong> Mini skill test (online and offline): 10 tests, Midterm test + Final test (offline): 2 tests</p>\r\n\r\n<p><strong>Bổ trợ:</strong> Bổ trợ: 1 buổi/tuần</p>\r\n\r\n<p><strong>T&agrave;i liệu:</strong> Elementary Solutions, Primary Grammar</p>\r\n\r\n<h4>D. M&ocirc; h&igrave;nh lớp học</h4>\r\n\r\n<p><strong>M&ocirc; h&igrave;nh:</strong> 1 giảng vi&ecirc;n - (10-12) học vi&ecirc;n</p>\r\n\r\n<ul>\r\n	<li>Học vi&ecirc;n sau khi l&ecirc;n lớp phải ho&agrave;n th&agrave;nh đầy đủ b&agrave;i tập về nh&agrave; trước buổi học kỹ năng đ&oacute; tiếp theo.</li>\r\n	<li>Trong mỗi buổi học, học vi&ecirc;n được y&ecirc;u cầu ghi ch&eacute;p theo chỉ dẫn của giảng vi&ecirc;n. Học vi&ecirc;n phải t&iacute;ch cực tham gia c&aacute;c hoạt động nh&oacute;m tr&ecirc;n lớp để đạt kết quả tốt nhất.</li>\r\n	<li>Học vi&ecirc;n viết lại hoặc ghi &acirc;m lại b&agrave;i n&oacute;i nếu được gi&aacute;o vi&ecirc;n y&ecirc;u cầu.</li>\r\n	<li>Trong qu&aacute; tr&igrave;nh l&agrave;m b&agrave;i tập ở nh&agrave;, tất cả những thắc mắc đều được gi&aacute;o vi&ecirc;n trực tiếp giải đ&aacute;p bằng điện thoại, email hoặc Zalo group lớp. C&aacute;c c&acirc;u hỏi d&agrave;i hoặc cần v&iacute; dụ minh hoạ cụ thể sẽ được giải đ&aacute;p bằng email.</li>\r\n</ul>', NULL, 'beginner', NULL, '1.5', 2000000.00, 17, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-21 23:31:42'),
+(5, 'PRE-IELTS', '<h4>Giới thiệu kh&oacute;a học</h4>\r\n\r\n<p>Kh&oacute;a học được thiết kế đặc biệt d&agrave;nh cho c&aacute;c học vi&ecirc;n chưa c&oacute; phương ph&aacute;p học tập hiệu quả, kh&ocirc;ng biết phải thu thập vốn từ như thế n&agrave;o, chưa biết bắt đầu từ đ&acirc;u. Kh&oacute;a học sẽ gi&uacute;p c&aacute;c bạn trang bị nền tảng tiếng Anh vững ở cả 3 th&agrave;nh tố: Từ vựng, Ngữ &acirc;m v&agrave; Ngữ ph&aacute;p.</p>\r\n\r\n<h4>A. Lợi &iacute;ch kh&oacute;a học</h4>\r\n\r\n<ul>\r\n	<li>Tiếp cận gần hơn với m&ocirc;n học tiếng Anh của m&igrave;nh.</li>\r\n	<li>C&aacute;c kỹ năng như ph&aacute;t &acirc;m cơ bản, củng cố th&ecirc;m vốn từ vựng, l&agrave;m quen việc ph&aacute;t &acirc;m v&agrave; c&aacute;c phản xạ trong giao tiếp sẽ dần được ho&agrave;n thiện.</li>\r\n	<li>Trang bị th&ecirc;m nhiều kiến thức, tự tin, ph&aacute;t triển bản th&acirc;n v&agrave; thoải m&aacute;i tham gia c&aacute;c hoạt động ngoại kh&oacute;a giao lưu trong m&ocirc;i trường tiếng Anh.</li>\r\n</ul>\r\n\r\n<h4>B. Gi&aacute;o tr&igrave;nh & Nội dung</h4>\r\n\r\n<p><strong>Gi&aacute;o tr&igrave;nh:</strong> Solutions Elementary (Oxford), Mc Millan IELTS Introduction,&hellip;</p>\r\n\r\n<p><strong>Thời lượng:</strong> 27 buổi (25 buổi học + 1 buổi midterm test + 1 buổi final test)</p>\r\n\r\n<ul>\r\n	<li><strong>Từ vựng:</strong> 300 từ vựng thuộc 15 chủ điểm thường xuy&ecirc;n xuất hiện trong b&agrave;i thi IELTS.</li>\r\n	<li><strong>Ngữ ph&aacute;p:</strong> 10 chủ điểm ngữ ph&aacute;p căn bản nhất phục vụ cho b&agrave;i thi IELTS.</li>\r\n	<li><strong>Ph&aacute;t &acirc;m:</strong> Luyện tập 44 &acirc;m quan trọng trong IPA. Mở rộng ph&aacute;t &acirc;m về quy tắc trọng &acirc;m, nối &acirc;m v&agrave; ngữ điệu trong tiếng Anh.</li>\r\n	<li><strong>Kỹ năng:</strong> L&agrave;m quen với c&aacute;c dạng b&agrave;i cơ bản nhất trong b&agrave;i thi IELTS.</li>\r\n</ul>\r\n\r\n<h4>C. B&agrave;i tập v&agrave; Bổ trợ</h4>\r\n\r\n<p><strong>Tests:</strong> Mini skill test (online and offline): 15 tests, Midterm test + Final test (offline): 2 tests</p>\r\n\r\n<p><strong>Bổ trợ:</strong> Bổ trợ: 1 buổi/tuần</p>\r\n\r\n<p><strong>T&agrave;i liệu:</strong> Listen carefully, Basic tactics for Listening, Basic Reading, Pronunciation in Use, Grammar in Use</p>\r\n\r\n<h4>D. M&ocirc; h&igrave;nh lớp học</h4>\r\n\r\n<p><strong>M&ocirc; h&igrave;nh:</strong> 1 giảng vi&ecirc;n - (10-12) học vi&ecirc;n</p>\r\n\r\n<ul>\r\n	<li>Học vi&ecirc;n sau khi l&ecirc;n lớp phải ho&agrave;n th&agrave;nh đầy đủ b&agrave;i tập về nh&agrave; trước buổi học kỹ năng đ&oacute; tiếp theo.</li>\r\n	<li>Trong mỗi buổi học, học vi&ecirc;n được y&ecirc;u cầu ghi ch&eacute;p theo chỉ dẫn của giảng vi&ecirc;n. Học vi&ecirc;n phải t&iacute;ch cực tham gia c&aacute;c hoạt động nh&oacute;m tr&ecirc;n lớp để đạt kết quả tốt nhất.</li>\r\n	<li>Học vi&ecirc;n viết lại hoặc ghi &acirc;m lại b&agrave;i n&oacute;i nếu được gi&aacute;o vi&ecirc;n y&ecirc;u cầu.</li>\r\n	<li>Trong qu&aacute; tr&igrave;nh l&agrave;m b&agrave;i tập ở nh&agrave;, tất cả những thắc mắc đều được gi&aacute;o vi&ecirc;n trực tiếp giải đ&aacute;p bằng điện thoại, email hoặc Zalo group lớp. C&aacute;c c&acirc;u hỏi d&agrave;i hoặc cần v&iacute; dụ minh hoạ cụ thể sẽ được giải đ&aacute;p bằng email.</li>\r\n</ul>', NULL, 'beginner', '1.5', '3.0', 3000000.00, 27, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-21 23:31:42'),
+(6, 'IELTS FRESHMAN', '<h4>Giới thiệu kh&oacute;a học</h4>\r\n\r\n<p>Kh&oacute;a học được thiết kế đặc biệt d&agrave;nh cho c&aacute;c học vi&ecirc;n từng tiếp x&uacute;c với IELTS nhưng kh&ocirc;ng nắm r&otilde; được cấu tr&uacute;c b&agrave;i thi, ngữ ph&aacute;p c&ograve;n yếu, chưa biết c&aacute;ch nhận dạng v&agrave; sử dụng c&aacute;c cấu tr&uacute;c c&acirc;u phổ biến; kỹ năng Nghe chưa tốt, chưa nắm bắt được th&ocirc;ng tin; kỹ năng Đọc gặp nhiều kh&oacute; khăn, hạn chế, kh&oacute; hiểu. Kh&oacute;a học sẽ gi&uacute;p c&aacute;c bạn học vi&ecirc;n đạt điểm 3.5-4.0 IELTS, trang bị nền tảng tiếng Anh cơ bản cho cả 4 kỹ năng.</p>\r\n\r\n<h4>A. Lợi &iacute;ch kh&oacute;a học</h4>\r\n\r\n<ul>\r\n	<li>Kh&oacute;a học x&acirc;y dựng nền tảng kiến thức vững chắc, gi&uacute;p định h&igrave;nh cấu tr&uacute;c b&agrave;i thi IELTS v&agrave; bước đầu x&acirc;y dựng c&aacute;c kỹ năng Nghe - N&oacute;i - Đọc - Viết.</li>\r\n	<li>Củng cố v&agrave; ho&agrave;n thiện c&aacute;c phần ngữ ph&aacute;p quan trọng của IELTS.</li>\r\n	<li>Cải thiện khả năng ph&aacute;t &acirc;m, gi&uacute;p học vi&ecirc;n c&oacute; khả năng ph&aacute;t triển &yacute; tưởng v&agrave; tăng cường khả năng phản xạ n&oacute;i tiếng Anh tr&ocirc;i chảy về c&aacute;c chủ đề trong b&agrave;i thi IELTS.</li>\r\n	<li>Sử dụng nhiều t&agrave;i liệu v&agrave; g&oacute;i học bổ trợ như: t&agrave;i liệu bổ trợ, gi&aacute;o vi&ecirc;n hướng dẫn bổ trợ gi&uacute;p học vi&ecirc;n c&oacute; th&ecirc;m nhiều thời gian học tập.</li>\r\n</ul>\r\n\r\n<h4>B. Gi&aacute;o tr&igrave;nh & Nội dung</h4>\r\n\r\n<p><strong>Gi&aacute;o tr&igrave;nh:</strong> Mindset Foundation (Cambridge), Get Ready for IELTS, Mc Millan IELTS Foundation,...</p>\r\n\r\n<p><strong>Thời lượng:</strong> 20 buổi (18 buổi học + 1 buổi midterm test + 1 buổi final test)</p>\r\n\r\n<ul>\r\n	<li><strong>Từ vựng:</strong> 300 từ vựng thuộc 15 chủ điểm thường xuy&ecirc;n xuất hiện trong b&agrave;i thi IELTS.</li>\r\n	<li><strong>Ngữ ph&aacute;p:</strong> Nắm vững nội dung chủ điểm như: th&igrave;, cấu tr&uacute;c c&acirc;u, mệnh đề quan hệ, từ nối, ph&acirc;n biệt c&aacute;c dạng từ: danh từ-động từ-t&iacute;nh từ, trạng từ, giới từ&hellip;</li>\r\n	<li><strong>Ph&aacute;t &acirc;m:</strong> 34 &acirc;m quan trọng trong IPA. Nguy&ecirc;n tắc trọng &acirc;m trong tiếng Anh. C&aacute;ch sử dụng nhịp điệu trong tiếng Anh.</li>\r\n	<li><strong>Kỹ năng:</strong> L&agrave;m quen với c&aacute;c dạng b&agrave;i cơ bản của b&agrave;i thi IELTS, tiếp cận với những dạng c&acirc;u hỏi thường gặp trong phần thi Listening, Reading. Luyện tập n&oacute;i cơ bản với một số chủ điểm quen thuộc trong cuộc sống. Ngo&agrave;i ra sẽ luyện tập viết c&aacute;c c&acirc;u cơ bản v&agrave; note-taking trong qu&aacute; tr&igrave;nh học.</li>\r\n</ul>\r\n\r\n<h4>C. B&agrave;i tập v&agrave; Bổ trợ</h4>\r\n\r\n<p><strong>Tests:</strong> Mini skill test (online and offline): 15 tests, Midterm test + Final test (offline): 2 tests</p>\r\n\r\n<p><strong>Bổ trợ:</strong> Bổ trợ: 1 buổi/tuần</p>\r\n\r\n<p><strong>T&agrave;i liệu:</strong> Mindset Foundation, Select Readings Pre-Intermediate, Develop Listening</p>\r\n\r\n<h4>D. M&ocirc; h&igrave;nh lớp học</h4>\r\n\r\n<p><strong>M&ocirc; h&igrave;nh:</strong> 1 giảng vi&ecirc;n - (10-12) học vi&ecirc;n</p>\r\n\r\n<ul>\r\n	<li>Học vi&ecirc;n sau khi l&ecirc;n lớp phải ho&agrave;n th&agrave;nh đầy đủ b&agrave;i tập về nh&agrave; trước buổi học kỹ năng đ&oacute; tiếp theo.</li>\r\n	<li>Trong mỗi buổi học, học vi&ecirc;n được y&ecirc;u cầu ghi ch&eacute;p theo chỉ dẫn của giảng vi&ecirc;n. Học vi&ecirc;n phải t&iacute;ch cực tham gia c&aacute;c hoạt động nh&oacute;m tr&ecirc;n lớp để đạt kết quả tốt nhất.</li>\r\n	<li>Học vi&ecirc;n viết lại hoặc ghi &acirc;m lại b&agrave;i n&oacute;i nếu được gi&aacute;o vi&ecirc;n y&ecirc;u cầu.</li>\r\n	<li>Trong qu&aacute; tr&igrave;nh l&agrave;m b&agrave;i tập ở nh&agrave;, tất cả những thắc mắc đều được gi&aacute;o vi&ecirc;n trực tiếp giải đ&aacute;p bằng điện thoại, email hoặc Zalo group lớp. C&aacute;c c&acirc;u hỏi d&agrave;i hoặc cần v&iacute; dụ minh hoạ cụ thể sẽ được giải đ&aacute;p bằng email.</li>\r\n</ul>', NULL, 'intermediate', '3.0', '3.5', 4000000.00, 20, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-21 23:31:42'),
+(7, 'IELTS SOPHOMORE', '<h4>Giới thiệu khóa học</h4>\n<p>Khóa học trang bị cho các bạn học viên kiến thức Anh ngữ sâu rộng, phát triển đồng bộ các kỹ năng cả về từ vựng, ngữ pháp, phát âm chuẩn để có thể thành thạo sử dụng tiếng Anh. Giúp học viên xây dựng nền tảng tiếng Anh học thuật vững chắc.</p>\n<h4>A. Lợi ích khóa học</h4>\n<ul>\n<li>Luyện tập khả năng phát âm khó và phức tạp hơn như nối âm, ngữ điệu, nói câu dài và đoạn văn.</li>\n<li>Tích lũy từ vựng học thuật nâng cao theo chủ đề.</li>\n<li>Cải thiện hệ thống ngữ pháp nâng cao sử dụng trong IELTS.</li>\n<li>Làm quen các dạng đề cơ bản của đề thi IELTS.</li>\n<li>Thành thạo kỹ thuật bắt \"Keyword\" trong bài Reading.</li>\n<li>Luyện thi 4 kỹ năng: Nghe, Nói, Đọc, Viết ở mức độ trung bình, phù hợp với học viên trình độ IELTS đầu vào 3.5-4.0 IELTS.</li>\n</ul>\n<h4>B. Giáo trình & Nội dung</h4>\n<p><strong>Giáo trình:</strong> Mindset For IELTS (Cambridge), Bridge to IELTS, IELTS Express, National GeoGraphic IELTS Express (Intermediate & Upper - Intermediate),…</p>\n<p><strong>Thời lượng:</strong> 20 buổi (18 buổi học + 1 buổi midterm test + 1 buổi final test)</p>\n<ul>\n<li><strong>Từ vựng:</strong> 300 từ vựng thuộc 10 chủ đề phổ biến khác nhau: daily life, house and home, travel and holidays, food, health and medicine, language,...</li>\n<li><strong>Ngữ pháp:</strong> Hệ thống các điểm ngữ pháp căn bản cho bài thi IELTS. Cung cấp các hướng dẫn ngữ pháp quan trọng từ đại học Cambridge. Học viên được thực hành qua các bài tập về các về: thì của động từ, số đếm, câu điều kiện, mệnh đề, ...</li>\n<li><strong>Phát âm:</strong> Chuẩn hóa hệ thống phát âm, sắp xếp ý tưởng, vận dụng từ vựng, đặc biệt nhấn mạnh vào những phần học viên hay mắc lỗi.</li>\n<li><strong>Kỹ năng:</strong> Học viên sẽ được làm quen với các dạng câu hỏi khác nhau trong phần thi IELTS Listening và IELTS Reading: Gap fills, multiple choice, classification, labeling a diagram,… và một số chiến lược làm bài cơ bản. Luyện tập nói những câu cơ bản trong chủ đề hằng ngày hay xuất hiện ở phần Part 1 IELTS Speaking. Giới thiệu về Writing task 1, thực hành viết câu đơn giản và note-taking trong quá trình học. Học viên được luyện cách so sánh đơn giản và miêu tả thông tin từ biểu đồ.</li>\n</ul>\n<h4>C. Bài tập và Bổ trợ</h4>\n<p><strong>Tests:</strong> Mini skill test (online and offline): 15 tests, Midterm test + Final test (offline): 2 tests</p>\n<p><strong>Bổ trợ:</strong> Bổ trợ: 1 buổi/tuần</p>\n<p><strong>Tài liệu:</strong> Mindset for IELTS 1, Complete IELTS band 4.0-5.0</p>\n<h4>D. Mô hình lớp học</h4>\n<p><strong>Mô hình:</strong> 1 giảng viên - (10-12) học viên</p>\n<ul>\n<li>Học viên sau khi lên lớp phải hoàn thành đầy đủ bài tập về nhà trước buổi học kỹ năng đó tiếp theo.</li>\n<li>Trong mỗi buổi học, học viên được yêu cầu ghi chép theo chỉ dẫn của giảng viên. Học viên phải tích cực tham gia các hoạt động nhóm trên lớp để đạt kết quả tốt nhất.</li>\n<li>Học viên viết lại hoặc ghi âm lại bài nói nếu được giáo viên yêu cầu.</li>\n<li>Trong quá trình làm bài tập ở nhà, tất cả những thắc mắc đều được giáo viên trực tiếp giải đáp bằng điện thoại, email hoặc Zalo group lớp. Các câu hỏi dài hoặc cần ví dụ minh hoạ cụ thể sẽ được giải đáp bằng email.</li>\n</ul>\n', NULL, 'intermediate', '3.5', '4.5', 4500000.00, 20, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-21 23:31:42'),
+(8, 'IELTS JUNIOR', '<h4>Giới thiệu khóa học</h4>\n<p>Khóa học dành cho các bạn học viên mong muốn chinh phục IELTS 5.5-6.0, phát triển tất cả các kỹ năng toàn diện để học viên dễ dàng nâng cao điểm số IELTS của mình.</p>\n<h4>A. Lợi ích khóa học</h4>\n<ul>\n<li>Khóa học được thiết kế đặc biệt, tập trung vào luyện thi đọc học thuật, viết luận văn, phát triển kỹ năng nghe - nói, giúp học viên xây dựng được chiến lược làm bài thi hiệu quả.</li>\n<li>Học viên được trải nghiệm các bài thi thử thường xuyên theo tuần/ quý, từ đó dễ dàng chinh phục mục tiêu 4.5 - 6.0 IELTS.</li>\n<li>Cải thiện từ vựng, ngữ pháp, phát âm IELTS và sự linh hoạt khi áp dụng Speaking & Writing.</li>\n<li>Cải thiện khả năng Listening thông qua luyện tập các dạng đề chính.</li>\n<li>Tập trung cải thiện từ vựng và sự thành thạo khi luyện Speaking.</li>\n<li>Phân tích và áp dụng thành thạo kỹ thuật làm bài Reading & Listening cho tất cả các dạng đề.</li>\n</ul>\n<h4>B. Giáo trình & Nội dung</h4>\n<p><strong>Giáo trình:</strong> Mindset for IELTS (Cambridge), Complete IELTS, Cambridge 10-17,…</p>\n<p><strong>Thời lượng:</strong> 30 buổi (28 buổi học + 1 buổi midterm test + 1 buổi final test)</p>\n<ul>\n<li><strong>Từ vựng:</strong> 150 từ vựng thuộc 08 chủ đề phổ biến khác nhau: relationships, places and building, food and drink, leisure time, nature world,...</li>\n<li><strong>Ngữ pháp:</strong> Hệ thống các điểm ngữ pháp căn bản cho bài thi IELTS: thì của động từ, số đếm, câu điều kiện, mệnh đề.... cung cấp các hướng dẫn ngữ pháp quan trọng từ đại học Cambridge.</li>\n<li><strong>Phát âm:</strong> Chuẩn hóa hệ thống phát âm, sắp xếp ý tưởng, vận dụng từ vựng, đặc biệt nhấn mạnh vào những phần học viên hay mắc lỗi.</li>\n<li><strong>Kỹ năng:</strong> Học viên sẽ được thực hành với các dạng câu hỏi khác nhau trong phần thi IELTS Listening và IELTS Reading: Gap fills, multiple choice, classification, labeling a diagram,… và một số chiến lược làm bài hiệu quả. Tập trung chuyên sâu vào Speaking part 1 và 2. Hướng dẫn chiến thuật làm bài, cấu trúc câu trả lời, sắp xếp ý tưởng, sử dụng từ vựng. Ngoài ra, học viên được giới thiệu cơ bản về part 3 trong thời gian thực hành trên lớp. Khóa học giới thiệu về Writing task 1, task 2 và chiến lược làm bài cơ bản. Luyện tập viết task 1 cho 2 dạng: pie chart và line/bar graph dưới dạng các câu so sánh cơ bản. Thực hành viết task 2 dạng Problem – Solution.</li>\n</ul>\n<h4>C. Bài tập và Bổ trợ</h4>\n<p><strong>Tests:</strong> Mini skill test (online and offline): 20 tests, Midterm test + Final test (offline): 2 tests</p>\n<p><strong>Bổ trợ:</strong> Bổ trợ: 1 buổi/tuần</p>\n<p><strong>Tài liệu:</strong> Mindset for IELTS 2, Complete IELTS band 5.0-6.5, Cambridge IELTS (10-17)</p>\n<h4>D. Mô hình lớp học</h4>\n<p><strong>Mô hình:</strong> 1 giảng viên - (10-12) học viên</p>\n<ul>\n<li>Học viên sau khi lên lớp phải hoàn thành đầy đủ bài tập về nhà trước buổi học kỹ năng đó tiếp theo.</li>\n<li>Trong mỗi buổi học, học viên được yêu cầu ghi chép theo chỉ dẫn của giảng viên. Học viên phải tích cực tham gia các hoạt động nhóm trên lớp để đạt kết quả tốt nhất.</li>\n<li>Học viên viết lại hoặc ghi âm lại bài nói nếu được giáo viên yêu cầu.</li>\n<li>Trong quá trình làm bài tập ở nhà, tất cả những thắc mắc đều được giáo viên trực tiếp giải đáp bằng điện thoại, email hoặc Zalo group lớp. Các câu hỏi dài hoặc cần ví dụ minh hoạ cụ thể sẽ được giải đáp bằng email.</li>\n</ul>\n', NULL, 'intermediate', '4.5', '5.5', 5000000.00, 30, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-21 23:31:42'),
+(9, 'IELTS SENIOR', '<h4>Giới thiệu khóa học</h4>\n<p>Khóa học giúp tối ưu hóa điểm thi từng kỹ năng chuyên nghiệp, phát triển toàn diện cả 4 kỹ năng Nghe, Nói, Đọc, Viết qua việc cọ xát liên tục bằng các bài thi thử, phát triển vốn từ vựng theo chủ đề, từ đó tăng cường khả năng nghe, nói, phản xạ Anh ngữ và tự tin đối diện với giám khảo chấm thi, dễ dàng chinh phục mục tiêu.</p>\n<h4>A. Lợi ích khóa học</h4>\n<ul>\n<li>Tăng tốc cải thiện hệ thống từ vựng, ngữ pháp và phát âm để tăng tốc điểm số.</li>\n<li>Tăng cường và cải thiện khả năng Listening thông qua luyện tập tăng tốc độ nghe và luyện tập các dạng đề.</li>\n<li>Tăng cường khả năng Speaking với tất cả các topic thông dụng nhất; luyện nói, thuyết trình, thảo luận các chủ đề chính.</li>\n<li>Áp dụng chiến lược, chiến thuật đơn giản, đạt điểm cao trong quá trình làm đề thi.</li>\n<li>Sử dụng nhiều tài liệu và gói học bổ trợ như: tài liệu bổ trợ, giáo viên hướng dẫn bổ trợ giúp học viên có thêm nhiều thời gian học.</li>\n</ul>\n<h4>B. Giáo trình & Nội dung</h4>\n<p><strong>Giáo trình:</strong> Mindset for IELTS (Cambridge), Complete IELTS, Cambridge 10-17, National Geographic Achieve IELTS 1,….</p>\n<p><strong>Thời lượng:</strong> 35 buổi (33 buổi học + 1 buổi midterm test + 1 buổi final test)</p>\n<ul>\n<li><strong>Từ vựng:</strong> Phát triển vốn từ vựng với các chủ đề thường gặp xuyên suốt 35 bài học tại lớp. Cung cấp các từ vựng phổ biến bổ trợ luyện tập Speaking.</li>\n<li><strong>Ngữ pháp:</strong> Bổ sung những điểm ngữ pháp nâng cao, xen kẽ các điểm ngữ pháp cần thiết giúp nâng cao điểm Writing và Speaking trên 6.5.</li>\n<li><strong>Phát âm:</strong> Chuẩn hóa hệ thống phát âm, sắp xếp ý tưởng, vận dụng từ vựng, đặc biệt nhấn mạnh vào những phần học viên hay mắc lỗi.</li>\n<li><strong>Kỹ năng:</strong> Toàn bộ các dạng câu hỏi trong bài thi Listening và Reading đều được luyện tập theo các chủ đề với độ dài và độ khó như bài thi thật. Học viên được luyện tập cả 3 phần trong bài thi Speaking vào mỗi buổi học nhằm biết được phương pháp hình thành nên bài nói theo đúng format bài thi IELTS. Hướng dẫn nhận dạng tất cả các dạng câu hỏi và cách thức xây dựng câu trả lời để đạt điểm tối đa trong phần thi Speaking. Khóa học sẽ tập trung vào tất cả các dạng bài Writing reports và essays, cách sử dụng các điểm từ ngữ để làm bài viết trở nên mượt mà hơn và xây dựng được vốn từ vựng theo từng chủ đề. Học viên sẽ được thực hành 6 bài viết Task 1 và 4 bài viết Task 2 do giảng viên trực tiếp chấm điểm và nhận xét.</li>\n</ul>\n<h4>C. Bài tập và Bổ trợ</h4>\n<p><strong>Tests:</strong> Mini skill test (online and offline): 25 tests, Midterm test + Final test (offline): 2 tests</p>\n<p><strong>Bổ trợ:</strong> Bổ trợ: 1 buổi/tuần</p>\n<p><strong>Tài liệu:</strong> Mindset for IELTS 3, Complete IELTS band 6.5-7.5, Cambridge IELTS (10-17), TEST builder 2</p>\n<h4>D. Mô hình lớp học</h4>\n<p><strong>Mô hình:</strong> 1 giảng viên - (9-10) học viên</p>\n<ul>\n<li>Học viên sau khi lên lớp phải hoàn thành đầy đủ bài tập về nhà trước buổi học kỹ năng đó tiếp theo.</li>\n<li>Trong mỗi buổi học, học viên được yêu cầu ghi chép theo chỉ dẫn của giảng viên. Học viên phải tích cực tham gia các hoạt động nhóm trên lớp để đạt kết quả tốt nhất.</li>\n<li>Học viên viết lại hoặc ghi âm lại bài nói nếu được giáo viên yêu cầu.</li>\n<li>Trong quá trình làm bài tập ở nhà, tất cả những thắc mắc đều được giáo viên trực tiếp giải đáp bằng điện thoại, email hoặc Zalo group lớp. Các câu hỏi dài hoặc cần ví dụ minh hoạ cụ thể sẽ được giải đáp bằng email.</li>\n</ul>\n', NULL, 'advanced', '5.5', '6.5', 5500000.00, 35, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-21 23:14:29'),
+(10, 'IELTS EXPERT', '<h4>Giới thiệu khóa học</h4>\n<p>Khóa học dành cho các bạn có vốn kiến thức tốt về cả tiếng Anh và format kỳ thi IELTS, mong muốn đạt mức điểm cao, sử dụng tiếng Anh trôi chảy hơn để phục vụ các mục đích đi du học, xin học bổng.</p>\n<h4>A. Lợi ích khóa học</h4>\n<ul>\n<li>Khóa học tập trung phát triển các kỹ năng tiếng Anh học thuật nâng cao; Viết luận, Nghe, Nói, Phản xạ Anh ngữ.</li>\n<li>Khóa học tập trung vào luyện tập các dạng bài thi sát với bài thi thật và khó hơn, lạ hơn, để giúp học viên tự tin khi đi thi và đạt điểm số cao từ 7.0 – 7.5 trong kỳ thi IELTS.</li>\n<li>Học viên được chỉnh sửa Ngữ âm và luyện tập sử dụng các cách diễn đạt nâng cao một cách tự nhiên để đạt điểm số cao trong phần thi Nói.</li>\n</ul>\n<h4>B. Giáo trình & Nội dung</h4>\n<p><strong>Giáo trình:</strong> Mindset for IELTS (Cambridge), Complete IELTS, Cambridge 10-17, McMillan Improve your Skills for IELTS 7.0,…</p>\n<p><strong>Thời lượng:</strong> 20 buổi (18 buổi học + 1 buổi midterm test + 1 buổi final test)</p>\n<ul>\n<li><strong>Từ vựng:</strong> Phát triển vốn từ vựng với các chủ đề thường gặp xuyên suốt 20 bài học tại lớp. Cung cấp các từ vựng phổ biến bổ trợ luyện tập Speaking.</li>\n<li><strong>Ngữ pháp:</strong> Bổ sung những điểm ngữ pháp nâng cao, xen kẽ các điểm ngữ pháp cần thiết giúp nâng cao điểm Writing và Speaking trên 7.0.</li>\n<li><strong>Phát âm:</strong> Chuẩn hóa hệ thống phát âm, sắp xếp ý tưởng, vận dụng từ vựng đắt giá, đặc biệt nhấn mạnh vào những phần học viên hay mắc lỗi.</li>\n<li><strong>Kỹ năng:</strong> Toàn bộ các dạng câu hỏi trong bài thi Listening và Reading đều được luyện tập theo các chủ đề với độ dài và độ khó như bài thi thật. Học viên được luyện tập cả 3 phần trong bài thi Speaking vào mỗi buổi học nhằm biết được phương pháp hình thành nên bài nói theo đúng format bài thi IELTS. Hướng dẫn nhận dạng tất cả các dạng câu hỏi và cách thức xây dựng câu trả lời để đạt điểm tối đa trong phần thi Speaking. Khóa học sẽ tập trung vào tất cả các dạng bài Writing reports và essays, cách sử dụng các điểm từ ngữ để làm bài viết trở nên mượt mà hơn và xây dựng được vốn từ vựng theo từng chủ đề. Học viên sẽ được thực hành 6 bài viết Task 1 và 4 bài viết Task 2 do giảng viên trực tiếp chấm điểm và nhận xét.</li>\n</ul>\n<h4>C. Bài tập và Bổ trợ</h4>\n<p><strong>Tests:</strong> Mini skill test (online and offline): 15 tests, Midterm test + Final test (offline): 2 tests</p>\n<p><strong>Bổ trợ:</strong> Bổ trợ: 1 buổi/tuần</p>\n<p><strong>Tài liệu:</strong> Mindset for IELTS 3, Complete IELTS band 6.5-7.5, Cambridge IELTS (10-17), TEST builder 2</p>\n<h4>D. Mô hình lớp học</h4>\n<p><strong>Mô hình:</strong> 1 giảng viên - (9-10) học viên</p>\n<ul>\n<li>Học viên sau khi lên lớp phải hoàn thành đầy đủ bài tập về nhà trước buổi học kỹ năng đó tiếp theo.</li>\n<li>Trong mỗi buổi học, học viên được yêu cầu ghi chép theo chỉ dẫn của giảng viên. Học viên phải tích cực tham gia các hoạt động nhóm trên lớp để đạt kết quả tốt nhất.</li>\n<li>Học viên viết lại hoặc ghi âm lại bài nói nếu được giáo viên yêu cầu.</li>\n<li>Trong quá trình làm bài tập ở nhà, tất cả những thắc mắc đều được giáo viên trực tiếp giải đáp bằng điện thoại, email hoặc Zalo group lớp. Các câu hỏi dài hoặc cần ví dụ minh hoạ cụ thể sẽ được giải đáp bằng email.</li>\n</ul>\n', NULL, 'advanced', '6.5', '7.0', 6000000.00, 20, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-21 23:14:29'),
+(11, 'IELTS MASTER', '<h4>Giới thiệu khóa học</h4>\n<p>Khóa học cung cấp cho các bạn học viên phương pháp, bí quyết làm bài ưu việt cho từng dạng bài thi cụ thể. Đồng thời, phát triển khả năng Anh ngữ vượt trội giúp học viên tự tin đi du học, tham gia giảng dạy hoặc phục vụ công việc.</p>\n<h4>A. Lợi ích khóa học</h4>\n<ul>\n<li>Ôn luyện kỹ chiến dịch làm từng dạng bài trong đề thi IELTS, tập trung chuyên sâu vào 2 kỹ năng Speaking & Writing.</li>\n<li>Chú trọng phân tích các lỗi hay mắc phải ở band 6.5-7.0 IELTS để có hướng cải thiện để đạt được 7.5+ IELTS.</li>\n<li>Tăng ít nhất 700 từ vựng và cấu trúc ngữ pháp học thuật để đạt band 7.5+ IELTS.</li>\n<li>Thực hành luyện tập cả 4 kỹ năng ngay trên lớp.</li>\n<li>Áp dụng chiến lược, chiến thuật để đạt band 7.5+.</li>\n<li>Học viên được hoàn thiện ngữ âm, được giáo viên bản ngữ hướng dẫn các cách diễn đạt với ngôn ngữ và thành ngữ phong phú, nâng cao và tự nhiên.</li>\n</ul>\n<h4>B. Giáo trình & Nội dung</h4>\n<p><strong>Giáo trình:</strong> Mindset for IELTS (Cambridge), Complete IELTS, Cambridge 10-17, McMillan Direct to IELTS,…</p>\n<p><strong>Thời lượng:</strong> 20 buổi (18 buổi học + 1 buổi midterm test + 1 buổi final test)</p>\n<ul>\n<li><strong>Từ vựng:</strong> Nâng cấp 300 từ vựng theo chủ đề.</li>\n<li><strong>Ngữ pháp:</strong> Bổ sung những điểm ngữ pháp nâng cao.</li>\n<li><strong>Phát âm:</strong> Nhấn mạnh vào những phần học viên hay mắc lỗi. Tham gia mock-test liên tục.</li>\n<li><strong>Kỹ năng:</strong> Toàn bộ các dạng câu hỏi trong bài thi Listening và Reading đều được luyện tập theo các chủ đề với độ dài và độ khó như bài thi thật. Học viên sẽ được thực hành 8 bài viết Task 1 và 8 bài viết Task 2 do giảng viên trực tiếp chấm điểm và nhận xét.</li>\n</ul>\n<h4>C. Bài tập và Bổ trợ</h4>\n<p><strong>Tests:</strong> Mini skill test (online and offline): 15 tests, Midterm test + Final test (offline): 2 tests</p>\n<p><strong>Bổ trợ:</strong> Bổ trợ: 1 buổi/tuần</p>\n<p><strong>Tài liệu:</strong> The official Cambridge Guide to IELTS, Road to IELTS</p>\n<h4>D. Mô hình lớp học</h4>\n<p><strong>Mô hình:</strong> 1 giảng viên - (5-6) học viên</p>\n<ul>\n<li>Học viên sau khi lên lớp phải hoàn thành đầy đủ bài tập về nhà trước buổi học kỹ năng đó tiếp theo.</li>\n<li>Trong mỗi buổi học, học viên được yêu cầu ghi chép theo chỉ dẫn của giảng viên. Học viên phải tích cực tham gia các hoạt động nhóm trên lớp để đạt kết quả tốt nhất.</li>\n</ul>\n', NULL, 'advanced', '7.0', '7.5', 7000000.00, 20, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-21 23:31:42');
 
 -- --------------------------------------------------------
 
@@ -328,7 +303,6 @@ CREATE TABLE `enrollments` (
 -- Dumping data for table `enrollments`
 --
 
--- Mỗi học viên chỉ có 1 đăng ký học duy nhất (1 khóa học + 1 lớp học)
 INSERT INTO `enrollments` (`id`, `student_id`, `course_id`, `class_id`, `enrolled_at`, `status`) VALUES
 (12, 6, 9, 21, '2026-08-19 15:43:52', 'active'),
 (14, 7, 6, 14, '2026-08-19 15:43:52', 'active'),
@@ -381,12 +355,6 @@ CREATE TABLE `grades` (
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `grades`
---
-
--- (Không có dữ liệu grades sau khi xóa 3 khóa học cũ)
-
 -- --------------------------------------------------------
 
 --
@@ -408,12 +376,6 @@ CREATE TABLE `lessons` (
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `lessons`
---
-
--- (Không có dữ liệu lessons sau khi xóa 3 khóa học cũ)
-
 -- --------------------------------------------------------
 
 --
@@ -429,12 +391,6 @@ CREATE TABLE `materials` (
   `file_size` int(10) UNSIGNED DEFAULT NULL COMMENT 'bytes',
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `materials`
---
-
-
 
 -- --------------------------------------------------------
 
@@ -490,12 +446,6 @@ CREATE TABLE `quizzes` (
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `quizzes`
---
-
-
-
 -- --------------------------------------------------------
 
 --
@@ -513,12 +463,6 @@ CREATE TABLE `quiz_attempts` (
   `submitted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `quiz_attempts`
---
-
-
-
 -- --------------------------------------------------------
 
 --
@@ -532,12 +476,6 @@ CREATE TABLE `quiz_attempt_answers` (
   `selected_option_id` int(10) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `quiz_attempt_answers`
---
-
-
-
 -- --------------------------------------------------------
 
 --
@@ -548,12 +486,6 @@ CREATE TABLE `quiz_classes` (
   `quiz_id` int(10) UNSIGNED NOT NULL,
   `class_id` int(10) UNSIGNED NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `quiz_classes`
---
-
-
 
 -- --------------------------------------------------------
 
@@ -568,12 +500,6 @@ CREATE TABLE `quiz_options` (
   `is_correct` tinyint(1) NOT NULL DEFAULT 0,
   `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `quiz_options`
---
-
-
 
 -- --------------------------------------------------------
 
@@ -591,12 +517,6 @@ CREATE TABLE `quiz_questions` (
   `min_words` smallint(6) NOT NULL DEFAULT 0,
   `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `quiz_questions`
---
-
-
 
 -- --------------------------------------------------------
 
@@ -616,12 +536,6 @@ CREATE TABLE `quiz_sections` (
   `audio_max_plays` tinyint(3) UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `quiz_sections`
---
-
-
-
 -- --------------------------------------------------------
 
 --
@@ -639,12 +553,6 @@ CREATE TABLE `submissions` (
   `submitted_at` datetime NOT NULL DEFAULT current_timestamp(),
   `graded_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `submissions`
---
-
-
 
 -- --------------------------------------------------------
 
@@ -705,8 +613,8 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`, `gender`, `birth_date`, `social_link`, `avatar`, `role`, `status`, `last_login_at`, `identity_card`, `parent_phone`, `school_name`, `study_goal`, `experience_years`, `certificates`, `specialization`, `created_at`, `updated_at`) VALUES
-(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', 'Hồng Bàng, Hải Phòng', 'Nữ', '1994-08-20', 'https://facebook.com/quntrvin13', 'https://ui-avatars.com/api/?name=Qu%E1%BA%A3n+Tr%E1%BB%8B+Vi%C3%AAn&background=random', 'admin', 'active', '2026-08-20 23:55:03', '031014294177', NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-20 23:55:03'),
-(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', 'Cầu Giấy, Hà Nội', 'Nữ', '2004-05-27', 'https://facebook.com/gingvin12', 'https://ui-avatars.com/api/?name=Gi%E1%BA%A3ng+Vi%C3%AAn&background=random', 'teacher', 'active', '2026-08-20 23:45:15', '031045804297', NULL, NULL, NULL, 1, 'IELTS 7.5, TESOL', 'IELTS Reading', '2026-05-14 21:00:00', '2026-08-20 23:45:15'),
+(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', 'Hồng Bàng, Hải Phòng', 'Nữ', '1994-08-20', 'https://facebook.com/quntrvin13', 'https://ui-avatars.com/api/?name=Qu%E1%BA%A3n+Tr%E1%BB%8B+Vi%C3%AAn&background=random', 'admin', 'active', '2026-08-21 23:27:49', '031014294177', NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-21 23:27:49'),
+(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', 'Cầu Giấy, Hà Nội', 'Nữ', '2004-05-27', 'https://facebook.com/gingvin12', 'https://ui-avatars.com/api/?name=Gi%E1%BA%A3ng+Vi%C3%AAn&background=random', 'teacher', 'active', '2026-08-21 22:25:56', '031045804297', NULL, NULL, NULL, 1, 'IELTS 7.5, TESOL', 'IELTS Reading', '2026-05-14 21:00:00', '2026-08-21 22:25:56'),
 (3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', 'Lê Chân, Hải Phòng', 'Nữ', '2009-08-15', 'https://facebook.com/hcvin21', 'https://ui-avatars.com/api/?name=H%E1%BB%8Dc+Vi%C3%AAn&background=random', 'student', 'active', '2026-08-20 23:25:30', '031024183923', '0934640031', 'THPT Thái Phiên', 'TOEIC 800+', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-20 23:25:30'),
 (4, 'Student1', 'student1@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000004', 'Thanh Xuân, Hà Nội', 'Nữ', '1992-06-24', 'https://facebook.com/student162', 'https://ui-avatars.com/api/?name=Student1&background=random', 'student', 'active', '2026-07-15 10:00:00', '031044966627', '0965972229', 'THPT Chuyên Trần Phú', 'Giao tiếp cơ bản phục vụ công việc', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-19 15:36:35'),
 (5, 'Student2', 'student2@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Quận 1, TP.HCM', 'Nam', '2003-05-09', 'https://facebook.com/student276', 'https://ui-avatars.com/api/?name=Student2&background=random', 'student', 'active', '2026-07-15 10:00:00', '031011402708', '0964605352', 'THPT Thái Phiên', 'Đạt điểm cao kỳ thi THPT', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-19 15:36:35'),
@@ -788,12 +696,6 @@ CREATE TABLE `writing_submissions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `writing_submissions`
---
-
-
-
---
 -- Indexes for dumped tables
 --
 
@@ -848,8 +750,7 @@ ALTER TABLE `contracts`
 --
 ALTER TABLE `courses`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_status` (`status`),
-  ADD KEY `idx_teacher_id` (`teacher_id`);
+  ADD KEY `idx_status` (`status`);
 
 --
 -- Indexes for table `documents`
@@ -1164,12 +1065,6 @@ ALTER TABLE `classes`
 --
 ALTER TABLE `class_sessions`
   ADD CONSTRAINT `class_sessions_ibfk_1` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `courses`
---
-ALTER TABLE `courses`
-  ADD CONSTRAINT `courses_ibfk_1` FOREIGN KEY (`teacher_id`) REFERENCES `users` (`id`) ON DELETE SET NULL;
 
 --
 -- Constraints for table `documents`
