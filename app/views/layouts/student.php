@@ -1173,7 +1173,26 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             color: var(--on-primary-container) !important;
             border-color: var(--primary) !important;
         }
-    </style>
+    
+        /* ═══ Custom Scrollbar cho Sidebar ═══ */
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(255, 255, 255, 0.4);
+        }
+        .sidebar:not(.sidebar-collapsed) nav {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+        }
+</style>
 <style>
 .custom-breadcrumb {
     background: transparent;
@@ -1752,60 +1771,30 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         const BASE = '<?= rtrim(BASE_URL, '/') ?>';
         const ROLE_PREFIX = BASE + '/student/';
         const DASHBOARD_URL = BASE + '/student/dashboard';
-        const HISTORY_KEY = 'student_nav_history';
-
+        
         const currentHref = window.location.href.split('?')[0].split('#')[0];
-        const isDashboard = currentHref.toLowerCase() === DASHBOARD_URL.toLowerCase()
-                         || currentHref.toLowerCase() === DASHBOARD_URL.toLowerCase() + '/';
-
-        // Track current page into role-scoped history (only non-dashboard pages)
-        if (!isDashboard && currentHref.toLowerCase().startsWith(ROLE_PREFIX.toLowerCase())) {
-            let hist = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]');
-            if (hist[hist.length - 1] !== currentHref) {
-                hist.push(currentHref);
-                if (hist.length > 50) hist.shift();
-                sessionStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
-            }
+        let relativePath = currentHref.toLowerCase().startsWith(ROLE_PREFIX.toLowerCase()) ? currentHref.substring(ROLE_PREFIX.length) : '';
+        if (relativePath.endsWith('/')) {
+            relativePath = relativePath.slice(0, -1);
         }
+        const segments = relativePath.split('/').filter(Boolean);
+        const isHomeLevel = segments.length <= 1;
 
-        // Set icon on page load based on current page
         document.addEventListener('DOMContentLoaded', function() {
             const backIcon = document.getElementById('backIcon');
             if (!backIcon) return;
-            if (isDashboard) {
-                backIcon.textContent = 'home';
-            } else {
-                backIcon.textContent = 'arrow_back';
-            }
+            backIcon.textContent = isHomeLevel ? 'home' : 'arrow_back';
         });
 
         window.handleBackButton = function() {
-            if (isDashboard) {
-                location.reload();
+            if (isHomeLevel) {
+                window.location.href = DASHBOARD_URL;
                 return;
             }
 
-            // Not on dashboard: go back within role-scoped history
-            const href = currentHref;
-            let hist = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]');
-            if (hist.length > 0 && hist[hist.length - 1] === href) {
-                hist.pop();
-                sessionStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
-            }
-            let target = null;
-            for (let i = hist.length - 1; i >= 0; i--) {
-                if (hist[i].toLowerCase().startsWith(ROLE_PREFIX.toLowerCase())) {
-                    target = hist[i];
-                    hist = hist.slice(0, i);
-                    sessionStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
-                    break;
-                }
-            }
-            if (target && target !== href) {
-                window.location.href = target;
-            } else {
-                window.location.href = DASHBOARD_URL;
-            }
+            segments.pop();
+            const targetUrl = ROLE_PREFIX + segments.join('/');
+            window.location.href = targetUrl;
         };
     })();
     </script>

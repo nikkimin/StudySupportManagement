@@ -21,13 +21,12 @@ class CourseController extends Controller
         $keyword = trim($_GET['search'] ?? '');
         $level   = $_GET['level']  ?? [];
         $status  = $_GET['status'] ?? [];
-        $teacherName = trim($_GET['teacher_name'] ?? '');
         $priceRange  = trim($_GET['price_range'] ?? '');
         $maxStudent  = (int)($_GET['max_student'] ?? 0);
         $sort    = $_GET['sort']   ?? 'newest';
         $page    = max(1, (int) ($_GET['page'] ?? 1));
 
-        $allCourses = $this->courseModel->getFiltered($keyword, $status, $teacherName, $priceRange, $maxStudent, $sort);
+        $allCourses = $this->courseModel->getFiltered($keyword, $status, '', $priceRange, $maxStudent, $sort);
 
         foreach ($allCourses as &$c) {
             if (!isset($c['student_count'])) {
@@ -50,7 +49,6 @@ class CourseController extends Controller
             'stats'       => $stats,
             'keyword'     => $keyword,
             'status'      => $status,
-            'teacherName' => $teacherName,
             'priceRange'  => $priceRange,
             'maxStudent'  => $maxStudent,
             'sort'        => $sort,
@@ -68,7 +66,6 @@ class CourseController extends Controller
         $this->view('admin/courses/create', [
             'title'       => 'Thêm khóa học',
             'currentUser' => $this->session->currentUser(),
-            'teachers'    => $this->userModel->getTeachers(),
             'old'         => $_SESSION['_old_input'] ?? [],
             'errors'      => $_SESSION['_errors']    ?? [],
         ], 'admin');
@@ -98,7 +95,6 @@ class CourseController extends Controller
             'duration'    => $data['duration'] ?: null,
             'start_date'  => $data['start_date'] ?: null,
             'end_date'    => $data['end_date']   ?: null,
-            'teacher_id'  => $data['teacher_id'] ?: null,
             'status'      => $data['status'],
             'created_at'  => date('Y-m-d H:i:s'),
         ]);
@@ -117,7 +113,6 @@ class CourseController extends Controller
             'title'       => 'Sửa khóa học',
             'currentUser' => $this->session->currentUser(),
             'course'      => $course,
-            'teachers'    => $this->userModel->getTeachers(),
             'old'         => $_SESSION['_old_input'] ?? $course,
             'errors'      => $_SESSION['_errors']    ?? [],
         ], 'admin');
@@ -148,7 +143,6 @@ class CourseController extends Controller
             'duration'    => $data['duration'] ?: null,
             'start_date'  => $data['start_date'] ?: null,
             'end_date'    => $data['end_date']   ?: null,
-            'teacher_id'  => $data['teacher_id'] ?: null,
             'status'      => $data['status'],
             'updated_at'  => date('Y-m-d H:i:s'),
         ]);
@@ -182,14 +176,14 @@ class CourseController extends Controller
     {
         return [
             'name'        => trim($this->input('name', '')),
-            'description' => trim($this->input('description', '')),
+            'description' => trim($_POST['description'] ?? ''),
             'entry_score' => trim($this->input('entry_score', '')),
             'target_score'=> trim($this->input('target_score', '')),
             'price'       => (float) str_replace(',', '', $this->input('price', '0')),
             'duration'    => (int) $this->input('duration', '0'),
             'start_date'  => $this->input('start_date', ''),
             'end_date'    => $this->input('end_date', ''),
-            'teacher_id'  => (int) $this->input('teacher_id', '0'),
+            
             'status'      => $this->input('status', 'draft'),
         ];
     }

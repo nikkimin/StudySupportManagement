@@ -56,9 +56,6 @@
                         <h5 class="course-card-title fw-bold text-uppercase mb-2 text-dark" style="font-size: 1rem;">
                             <?= e($course['name']) ?>
                         </h5>
-                        <p class="course-card-desc text-secondary mb-0" style="font-size: 0.85rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; height: 5.1em;">
-                            <?= e($course['description'] ?? 'Chưa có mô tả ngắn về khóa học.') ?>
-                        </p>
                     </div>
                 </a>
             </div>
