@@ -18,10 +18,9 @@ class CourseModel extends Model
         int $maxStudent = 0,
         string $sort    = 'newest'
     ): array {
-        $sql    = "SELECT c.*, u.full_name AS teacher_name,
+        $sql    = "SELECT c.*, 
                           (SELECT COUNT(*) FROM `enrollments` e WHERE e.course_id = c.id AND e.status = 'active') as student_count
                    FROM `courses` c
-                   LEFT JOIN `users` u ON c.teacher_id = u.id
                    WHERE 1=1";
         $params = [];
 
@@ -39,11 +38,6 @@ class CourseModel extends Model
         } elseif (is_string($status) && $status !== '') {
             $sql     .= " AND c.`status` = ?";
             $params[] = $status;
-        }
-
-        if ($teacherName !== '') {
-            $sql .= " AND u.`full_name` LIKE ?";
-            $params[] = "%{$teacherName}%";
         }
 
         if ($priceRange !== '') {
@@ -98,18 +92,9 @@ class CourseModel extends Model
     public function getAllWithTeacher(): array
     {
         return $this->db->query(
-            "SELECT c.*, u.full_name AS teacher_name
+            "SELECT c.*
              FROM `courses` c
-             LEFT JOIN `users` u ON c.teacher_id = u.id
              ORDER BY c.created_at DESC"
-        );
-    }
-
-    public function getByTeacher(int $teacherId): array
-    {
-        return $this->db->query(
-            "SELECT * FROM `courses` WHERE `teacher_id` = ? ORDER BY `created_at` DESC",
-            [$teacherId]
         );
     }
 
@@ -128,9 +113,8 @@ class CourseModel extends Model
     public function getActive(): array
     {
         return $this->db->query(
-            "SELECT c.*, u.full_name AS teacher_name
+            "SELECT c.*
              FROM `courses` c
-             LEFT JOIN `users` u ON c.teacher_id = u.id
              WHERE c.`status` = 'active'
              ORDER BY c.`name` ASC"
         );
@@ -140,9 +124,8 @@ class CourseModel extends Model
     {
         $kw = "%{$keyword}%";
         return $this->db->query(
-            "SELECT c.*, u.full_name AS teacher_name
+            "SELECT c.*
              FROM `courses` c
-             LEFT JOIN `users` u ON c.teacher_id = u.id
              WHERE c.name LIKE ? OR c.description LIKE ?
              ORDER BY c.created_at DESC",
             [$kw, $kw]

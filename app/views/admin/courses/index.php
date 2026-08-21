@@ -36,7 +36,7 @@ $statusColor = [
 
                 <!-- Filter Toggle Button -->
                 <?php 
-                    $hasFilters = (!empty($status) || !empty($teacherName) || !empty($priceRange) || !empty($maxStudent));
+                    $hasFilters = (!empty($status) || !empty($priceRange) || !empty($maxStudent));
                 ?>
                 <button class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
                         type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>"
@@ -44,7 +44,7 @@ $statusColor = [
                     <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
                     Lọc
                     <?php 
-                        $filterCount = count((array)($status ?? [])) + (!empty($teacherName) ? 1 : 0) + (!empty($priceRange) ? 1 : 0) + (!empty($maxStudent) ? 1 : 0);
+                        $filterCount = count((array)($status ?? [])) + (!empty($priceRange) ? 1 : 0) + (!empty($maxStudent) ? 1 : 0);
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
                 </button>
@@ -136,11 +136,7 @@ $statusColor = [
                         </select>
                     </div>
 
-                    <div class="col-12 col-md-4">
-                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Giáo viên</h6>
-                        <div>
-                            <input type="text" name="teacher_name" class="form-control rounded-3 px-3" value="<?= e($teacherName ?? '') ?>" placeholder="Nhập tên giáo viên" style="font-size:0.85rem;">
-                        </div>
+                    
                     </div>
 
                     <div class="col-12 col-md-4">
@@ -200,20 +196,9 @@ $statusColor = [
                             #<?= str_pad($c['id'], 3, '0', STR_PAD_LEFT) ?>
                         </td>
 
-                        <!-- Tên + mô tả -->
+                        <!-- Tên khóa học -->
                         <td class="px-4 py-3" style="max-width:280px;">
                             <p class="mb-0 fw-bolder text-on-surface" style="font-size:0.95rem;"><?= e($c['name']) ?></p>
-                            <?php if (!empty($c['description'])): ?>
-                            <p class="mb-0 text-outline fw-medium text-truncate" style="font-size:0.78rem;max-width:240px;">
-                                <?= e($c['description']) ?>
-                            </p>
-                            <?php endif; ?>
-                            <?php if (!empty($c['duration'])): ?>
-                            <p class="mb-0 mt-1" style="font-size:0.75rem;color:var(--primary);">
-                                <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">schedule</span>
-                                <?= $c['duration'] ?> buổi
-                            </p>
-                            <?php endif; ?>
                         </td>
 
                         <!-- Điểm đầu vào -->
