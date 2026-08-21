@@ -7,7 +7,7 @@ class SupportController extends Controller
     public function __construct()
     {
         parent::__construct();
-        $this->requireRole('admin');
+        $this->requireRole('admin', 'manager');
         $this->supportModel = new SupportRequestModel();
     }
 
@@ -25,6 +25,7 @@ class SupportController extends Controller
 
     public function complete(): void
     {
+        $this->requireRole('admin');
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['success' => false, 'message' => 'Invalid method'], 405);
             return;
@@ -46,6 +47,7 @@ class SupportController extends Controller
 
     public function delete(): void
     {
+        $this->requireRole('admin');
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['success' => false, 'message' => 'Invalid method'], 405);
             return;

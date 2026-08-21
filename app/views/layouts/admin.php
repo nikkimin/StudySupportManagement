@@ -686,7 +686,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             border-right: none;
             box-shadow: 4px 0 20px rgba(13, 28, 56, 0.25);
             transition: width .3s cubic-bezier(.4,0,.2,1);
-            overflow-x: hidden;
+            overflow: visible;
         }
         
         .sidebar-nav-link {
@@ -1321,6 +1321,89 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     color: #7baee8;
     background: rgba(123, 174, 232, 0.08);
 }
+
+/* Custom Footer Styling */
+.footer-custom {
+    background-color: #002d57 !important; /* Xanh Navy thương hiệu (Light mode) */
+    color: #e2e8f0 !important;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    padding: 64px 40px;
+}
+
+.footer-custom .footer-title {
+    color: #ffffff !important;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+}
+
+/* Đường gạch ngang nhỏ dưới tiêu đề giống mẫu */
+.footer-custom .footer-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.2);
+    width: 100%;
+}
+
+.footer-custom .text-orange {
+    color: #F49819 !important; /* Màu cam thương hiệu */
+}
+
+/* Danh sách link */
+.footer-custom .footer-links-list {
+    margin-bottom: 0;
+}
+
+.footer-custom .footer-links-list li {
+    margin-bottom: 8px;
+}
+
+.footer-custom .footer-links-list a {
+    color: #cbd5e1 !important;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.footer-custom .footer-links-list a:hover {
+    color: #F49819 !important; /* Đổi màu sang cam khi hover */
+    padding-left: 4px;
+}
+
+/* Đồng bộ Dark Mode cho Footer */
+[data-theme="dark"] .footer-custom {
+    background-color: #070d18 !important; /* Màu đen tối cho chế độ tối */
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Sidebar Collapse Button Floating Style */
+.sidebar-collapse-btn {
+    position: fixed;
+    top: 50%;
+    left: var(--sidebar-width);
+    transform: translateX(-50%) translateY(-50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background-color: #F49819;
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1300;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    transition: left 0.3s cubic-bezier(.4,0,.2,1), background-color 0.2s ease, transform 0.2s ease;
+}
+.sidebar-collapse-btn:hover {
+    background-color: #e08510 !important;
+    color: #ffffff !important;
+    border-color: #e08510 !important;
+    transform: translateX(50%) translateY(-50%) scale(1.12);
+}
+[data-theme="dark"] .sidebar-collapse-btn {
+    background-color: #F49819;
+    border-color: rgba(255, 255, 255, 0.2);
+}
 </style>
 </head>
 <body>
@@ -1469,6 +1552,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         
         <!-- Bottom Action -->
         <div class="mt-auto border-top pt-3 sidebar-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+            <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
             <div class="sidebar-dropdown-wrapper position-relative mb-2">
                 <a href="javascript:void(0)" 
                    class="sidebar-cta-btn sidebar-dropdown-toggle" 
@@ -1520,12 +1604,18 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
                 </div>
             </div>
-            <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
+            <?php endif; ?>
+             <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
                 <span class="material-symbols-outlined">logout</span>
                 <span class="nav-label">Đăng xuất</span>
             </a>
         </div>
     </aside>
+
+    <!-- Sidebar Collapse Button (outside aside to avoid z-index clipping) -->
+    <button class="sidebar-collapse-btn shadow-sm" onclick="toggleAdminSidebar()" title="Đóng/Mở menu">
+        <span class="material-symbols-outlined" id="adminSidebarIcon" style="font-size: 1rem;"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
+    </button>
 
     <!-- ═══ Main Wrapper ═══ -->
     <div class="main-wrapper <?= $mainClass ?>" id="adminMainWrapper">
@@ -1533,62 +1623,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <header class="topbar">
             <!-- Toggle Button & Breadcrumbs -->
             <div class="d-flex align-items-center gap-3">
-                <button class="sidebar-toggle-btn flex-shrink-0" id="sidebarToggle" onclick="toggleAdminSidebar()">
-                    <span class="material-symbols-outlined fs-4" id="adminSidebarIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
+                <!-- Back Button -->
+                <button class="sidebar-toggle-btn" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
+                    <span class="material-symbols-outlined fs-4" id="backIcon">arrow_back</span>
                 </button>
-                
-                <?php
-                // Generate Breadcrumbs
-                $uri = $_SERVER['REQUEST_URI'];
-                $uri = strtok($uri, '?');
-                $base_url = url('');
-                $base_path = parse_url($base_url, PHP_URL_PATH);
-                if ($base_path && strpos($uri, rtrim($base_path, '/')) === 0) {
-                    $uri_rel = substr($uri, strlen(rtrim($base_path, '/')));
-                } else {
-                    $uri_rel = $uri;
-                }
-                $parts = array_values(array_filter(explode('/', $uri_rel)));
-                
-                $titles = [
-                    'admin' => 'Bảng điều khiển',
-                    'news' => 'Tin tức',
-                    'documents' => 'Tài liệu',
-                    'classes' => 'Lớp học',
-                    'users' => 'Tài khoản',
-                    'courses' => 'Khóa học',
-                    'contracts' => 'Hợp đồng',
-                    'create' => 'Thêm mới',
-                    'edit' => 'Chỉnh sửa',
-                    'show' => 'Chi tiết',
-                    'settings' => 'Cài đặt'
-                ];
-                
-                echo '<nav aria-label="breadcrumb" class="d-none d-md-block"><ol class="breadcrumb mb-0" style="font-size:0.95rem;">';
-                $accumulated = '';
-                foreach ($parts as $i => $p) {
-                    $accumulated .= '/' . $p;
-                    $title = $titles[$p] ?? ucfirst($p);
-                    if (is_numeric($p)) continue; // skip ids
-                    
-                    // check if this is the last visible item
-                    $isLast = false;
-                    if ($i == count($parts) - 1) $isLast = true;
-                    if (isset($parts[$i+1]) && is_numeric($parts[$i+1]) && $i+1 == count($parts)-1) $isLast = true;
-                    
-                    if ($isLast) {
-                        echo '<li class="breadcrumb-item active text-on-surface fw-bold" aria-current="page">' . $title . '</li>';
-                    } else {
-                        // special link rules
-                        $href = url(ltrim($accumulated, '/'));
-                        if ($p === 'admin' || $p === 'teacher' || $p === 'student') { $href = url($p . '/dashboard'); } if (false) {
-                            // admin itself is dashboard
-                        }
-                        echo '<li class="breadcrumb-item"><a href="' . $href . '" class="text-on-surface-variant text-decoration-none fw-medium hover-primary" style="transition: color 0.2s;">' . $title . '</a></li>';
-                    }
-                }
-                echo '</ol></nav>';
-                ?>
+                <div id="topbarPageTitle" class="h5 mb-0 fw-bold ms-1 text-on-surface d-flex align-items-center gap-2 text-truncate" style="max-width: 500px;">
+                    <?= e(trim(explode('|', $title ?? '')[0])) ?>
+                </div>
             </div>
             
             <!-- User Menu -->
@@ -1616,8 +1657,44 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
             <?= $content ?>
         </main>
+        <!-- Footer -->
+        <?php require_once __DIR__ . '/../partials/footer.php'; ?>
         
-
+        <script>
+            (function(){
+                const topbarTitle = document.getElementById('topbarPageTitle');
+                const mainContent = document.querySelector('.main-wrapper > main');
+                if (topbarTitle && mainContent) {
+                    const titles = mainContent.querySelectorAll('h2, h3');
+                    for (const title of titles) {
+                        if (title.closest('.modal')) continue;
+                        
+                        let isMainTitle = false;
+                        const inlineSize = title.style.fontSize;
+                        if (inlineSize && inlineSize.includes('rem') && parseFloat(inlineSize) >= 1.5) {
+                            isMainTitle = true;
+                        } else if (title.classList.contains('fs-1') || title.classList.contains('fs-2') || title.classList.contains('fs-3') || title.classList.contains('fs-4') || inlineSize.includes('20px')) {
+                            isMainTitle = true;
+                        } else if (title.classList.contains('fw-bolder') || title.classList.contains('fw-black')) {
+                            const computed = parseFloat(window.getComputedStyle(title).fontSize);
+                            if (computed >= 22) isMainTitle = true;
+                        }
+                        
+                        if (isMainTitle) {
+                            topbarTitle.innerHTML = title.innerHTML;
+                            topbarTitle.style.setProperty('display', 'flex', 'important');
+                            const icons = topbarTitle.querySelectorAll('.material-symbols-outlined, i');
+                            icons.forEach(icon => {
+                                icon.className = icon.className.replace(/fs-\d/g, '').trim();
+                                icon.style.fontSize = '1.4rem';
+                            });
+                            title.style.display = 'none';
+                            break;
+                        }
+                    }
+                }
+            })();
+        </script>
     </div>
     
     <!-- Bootstrap JS -->
@@ -1630,6 +1707,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         const main    = document.getElementById('adminMainWrapper');
         const overlay = document.getElementById('sidebarOverlay');
         const icon    = document.getElementById('adminSidebarIcon') || document.querySelector('#sidebarToggle .material-symbols-outlined');
+        const collapseBtn = document.querySelector('.sidebar-collapse-btn');
 
         if (window.innerWidth < 992) {
             // Mobile: slide in/out
@@ -1643,6 +1721,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
             document.cookie = "admin_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
             if (icon) icon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
+            if (collapseBtn) collapseBtn.style.left = isCollapsed ? '72px' : 'var(--sidebar-width)';
             document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
             document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
         }
@@ -1775,6 +1854,61 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             });
         }
     });
+    </script>
+    <script>
+    (function() {
+        const BASE = '<?= rtrim(BASE_URL, '/') ?>';
+        const ROLE_PREFIX = BASE + '/admin/';
+        const DASHBOARD_URL = BASE + '/admin/dashboard';
+        const HISTORY_KEY = 'admin_nav_history';
+
+        const currentHref = window.location.href.split('?')[0].split('#')[0];
+        const isDashboard = currentHref.toLowerCase() === DASHBOARD_URL.toLowerCase()
+                         || currentHref.toLowerCase() === DASHBOARD_URL.toLowerCase() + '/';
+
+        if (!isDashboard && currentHref.toLowerCase().startsWith(ROLE_PREFIX.toLowerCase())) {
+            let hist = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]');
+            if (hist[hist.length - 1] !== currentHref) {
+                hist.push(currentHref);
+                if (hist.length > 50) hist.shift();
+                sessionStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const backIcon = document.getElementById('backIcon');
+            if (!backIcon) return;
+            backIcon.textContent = isDashboard ? 'home' : 'arrow_back';
+        });
+
+        window.handleBackButton = function() {
+            if (isDashboard) {
+                location.reload();
+                return;
+            }
+
+            const href = currentHref;
+            let hist = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]');
+            if (hist.length > 0 && hist[hist.length - 1] === href) {
+                hist.pop();
+                sessionStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+            }
+            let target = null;
+            for (let i = hist.length - 1; i >= 0; i--) {
+                if (hist[i].toLowerCase().startsWith(ROLE_PREFIX.toLowerCase())) {
+                    target = hist[i];
+                    hist = hist.slice(0, i);
+                    sessionStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+                    break;
+                }
+            }
+            if (target && target !== href) {
+                window.location.href = target;
+            } else {
+                window.location.href = DASHBOARD_URL;
+            }
+        };
+    })();
     </script>
 </body>
 </html>

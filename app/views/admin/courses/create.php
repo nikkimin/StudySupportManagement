@@ -15,18 +15,7 @@ $formAction = $isEdit
     : url('admin/courses/create');
 ?>
 
-<!-- Header -->
-<div class="d-flex align-items-center gap-3 mb-5">
-    
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:2rem;letter-spacing:-0.5px;">
-            <?= $isEdit ? 'Chỉnh sửa khóa học' : 'Thêm khóa học mới' ?>
-        </h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.95rem;">
-            <?= $isEdit ? 'Cập nhật thông tin chương trình đào tạo.' : 'Tạo chương trình đào tạo mới cho trung tâm.' ?>
-        </p>
-    </div>
-</div>
+
 
 <form action="<?= $formAction ?>" method="POST" id="courseForm" novalidate>
 

@@ -24,7 +24,7 @@ class DocumentController extends Controller
         $category = $_GET['category'] ?? 'all';
 
         $role = $this->session->get('user_role');
-        $canViewInternal = in_array($role, ['admin', 'teacher']);
+        $canViewInternal = in_array($role, ['admin', 'teacher', 'manager']);
         $isInternalOnly = !empty($_GET['is_internal']);
 
         $documentList = $documentModel->getFilteredDocuments($keyword, $category, $isInternalOnly, $canViewInternal);
@@ -40,7 +40,7 @@ class DocumentController extends Controller
     public function detail($slug)
     {
         $role = $this->session->get('user_role');
-        $canViewInternal = in_array($role, ['admin', 'teacher']);
+        $canViewInternal = in_array($role, ['admin', 'teacher', 'manager']);
 
         $documentModel = new DocumentModel();
         $document = $documentModel->getBySlug($slug, $canViewInternal);

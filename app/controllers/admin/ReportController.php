@@ -6,7 +6,7 @@ class ReportController extends Controller
     public function __construct()
     {
         parent::__construct();
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $this->reportModel = new ReportModel();
     }
 

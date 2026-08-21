@@ -216,7 +216,7 @@ class ReportModel extends Model
 
     private function getRoleDistribution(): array
     {
-        $distribution = ['student' => 0, 'teacher' => 0, 'admin' => 0];
+        $distribution = ['student' => 0, 'teacher' => 0, 'manager' => 0, 'admin' => 0];
         foreach ($this->db->query("SELECT role, COUNT(*) AS total FROM users GROUP BY role") as $row) {
             $distribution[$row['role']] = (int)$row['total'];
         }

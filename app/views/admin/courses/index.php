@@ -9,11 +9,13 @@ $statusColor = [
 ?>
 
 <div class="d-flex justify-content-end mb-5">
+    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
     <a href="<?= url('admin/courses/create') ?>"
        class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2"
        style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);">
         <span class="material-symbols-outlined fs-5">add_circle</span> Thêm khóa học
     </a>
+    <?php endif; ?>
 </div>
 
 
@@ -175,7 +177,9 @@ $statusColor = [
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trạng thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Cập nhật</th>
+                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Thao tác</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -273,6 +277,7 @@ $statusColor = [
                         </td>
 
                         <!-- Thao tác -->
+                        <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                         <td class="px-4 py-3 text-end">
                             <a href="<?= url('admin/courses/edit/' . $c['id']) ?>"
                                class="btn btn-link text-primary-custom p-2 rounded-circle hover-bg-surface text-decoration-none"
@@ -290,6 +295,7 @@ $statusColor = [
                                 </button>
                             </form>
                         </td>
+                        <?php endif; ?>
                     </tr>
                     <?php endforeach; ?>
                 <?php else: ?>

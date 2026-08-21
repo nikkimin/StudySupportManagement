@@ -8,18 +8,7 @@ $oldStatus = $old['status'] ?? 'draft';
 $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
 ?>
 
-<!-- Header -->
-<div class="d-flex align-items-center gap-3 mb-5">
-    <a href="<?= url('admin/documents') ?>"
-       class="btn p-2 rounded-circle hover-bg-surface text-on-surface-variant border-0"
-       style="background:var(--surface-container-high);" title="Quay lại">
-        <span class="material-symbols-outlined fs-5">arrow_back</span>
-    </a>
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:2rem;letter-spacing:-0.5px;">Thêm Tài Liệu Mới</h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.95rem;">Upload và chia sẻ tài liệu học tập, video, game cho học viên.</p>
-    </div>
-</div>
+
 
 <?php if (Session::hasFlash('error')): ?>
     <div class="alert alert-danger alert-dismissible fade show" role="alert">

@@ -8,7 +8,7 @@ class ContractController extends Controller
     public function __construct()
     {
         parent::__construct();
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $this->contractModel = new ContractModel();
         $this->userModel = new UserModel();
     }
@@ -36,6 +36,7 @@ class ContractController extends Controller
 
     public function create(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $users = $this->userModel->all('full_name', 'ASC');
         
         $this->view('admin/contracts/create', [
@@ -50,6 +51,7 @@ class ContractController extends Controller
 
     public function store(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $content = $_POST['content'] ?? [];
         $contentJson = is_array($content) ? json_encode($content, JSON_UNESCAPED_UNICODE) : trim((string)$content);
 
@@ -83,6 +85,7 @@ class ContractController extends Controller
 
     public function edit(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $contract = $this->contractModel->find((int)$id);
         if (!$contract) {
             $this->session->flash('error', 'Không tìm thấy hợp đồng.');
@@ -105,6 +108,7 @@ class ContractController extends Controller
 
     public function update(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $contract = $this->contractModel->find((int)$id);
         if (!$contract) {
             $this->session->flash('error', 'Không tìm thấy hợp đồng.');
@@ -141,6 +145,7 @@ class ContractController extends Controller
 
     public function destroy(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $this->contractModel->delete((int)$id);
         $this->session->flash('success', 'Đã xóa hợp đồng.');
         $this->redirect('admin/contracts');

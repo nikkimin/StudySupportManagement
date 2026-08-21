@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Teacher - Form tạo bài kiểm tra
  * Hỗ trợ 3 loại: Standard / Listening / Reading
@@ -72,18 +72,10 @@
 .sec-type-pill.active { border-color:var(--primary); background:var(--primary-container); color:var(--on-primary-container); }
 </style>
 
-<!-- Back -->
-<nav class="mb-4">
-    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
-        <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại danh sách
-    </a>
-</nav>
-
 <h2 class="fw-bolder mb-1" style="font-size:1.8rem;letter-spacing:-.5px;">
     <span class="material-symbols-outlined fs-3 text-primary-custom align-middle me-2">add_circle</span>
     Tạo bài kiểm tra mới
 </h2>
-<p class="text-outline mb-4">Thiết lập thông tin, chọn loại bài và thêm nội dung.</p>
 
 <?php if (!empty($errors)): ?>
 <div class="alert alert-danger rounded-3 mb-4">

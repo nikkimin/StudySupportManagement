@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * views/teacher/lessons/create.php
  * Dùng chung cho tạo mới và chỉnh sửa.
@@ -17,21 +17,7 @@ $fileIcons = [
 ];
 ?>
 
-<div class="d-flex align-items-center gap-3 mb-4">
-    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons' . (!empty($lesson['class_id']) ? '?class_id='.$lesson['class_id'] : '')) ?>"
-       class="btn p-2 rounded-circle border-0"
-       style="background:var(--surface-container-high);">
-        <span class="material-symbols-outlined fs-5">arrow_back</span>
-    </a>
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">
-            <?= $isEdit ? 'Chỉnh sửa bài học' : 'Tạo bài học mới' ?>
-        </h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.9rem;">
-            <?= $isEdit ? 'Cập nhật nội dung và tài liệu.' : 'Thêm buổi học mới vào lớp.' ?>
-        </p>
-    </div>
-</div>
+
 
 <form action="<?= url($isEdit ? 'teacher/lessons/edit/'.$lesson['id'] : 'teacher/lessons/create') ?>"
       method="POST" enctype="multipart/form-data" id="lessonForm" novalidate>

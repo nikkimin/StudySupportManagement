@@ -77,7 +77,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             flex-direction: column;
             padding: 20px 18px;
             z-index: 1040;
-            overflow-y: auto;
+            overflow: visible;
         }
 
         .sidebar-brand-title {
@@ -1217,6 +1217,93 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     color: #7baee8;
     background: rgba(123, 174, 232, 0.08);
 }
+
+/* Custom Footer Styling */
+.footer-custom {
+    background-color: #002d57 !important; /* Xanh Navy thương hiệu (Light mode) */
+    color: #e2e8f0 !important;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    padding: 64px 40px;
+}
+
+.footer-custom .footer-title {
+    color: #ffffff !important;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+}
+
+/* Đường gạch ngang nhỏ dưới tiêu đề giống mẫu */
+.footer-custom .footer-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.2);
+    width: 100%;
+}
+
+.footer-custom .text-orange {
+    color: #F49819 !important; /* Màu cam thương hiệu */
+}
+
+/* Danh sách link */
+.footer-custom .footer-links-list {
+    margin-bottom: 0;
+}
+
+.footer-custom .footer-links-list li {
+    margin-bottom: 8px;
+}
+
+.footer-custom .footer-links-list a {
+    color: #cbd5e1 !important;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.footer-custom .footer-links-list a:hover {
+    color: #F49819 !important; /* Đổi màu sang cam khi hover */
+    padding-left: 4px;
+}
+
+/* Đồng bộ Dark Mode cho Footer */
+[data-theme="dark"] .footer-custom {
+    background-color: #070d18 !important; /* Màu đen tối cho chế độ tối */
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Sidebar Collapse Button Floating Style - Square */
+.sidebar-collapse-btn {
+    position: fixed;
+    top: 50%;
+    left: var(--sidebar-width);
+    transform: translateX(-50%) translateY(-50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background-color: #F49819;
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1300;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    transition: left 0.3s cubic-bezier(.4,0,.2,1), background-color 0.2s ease, transform 0.2s ease;
+}
+.sidebar-collapsed ~ .sidebar-collapse-btn,
+.student-sidebar.sidebar-collapsed ~ .sidebar-collapse-btn {
+    left: 72px;
+}
+.sidebar-collapse-btn:hover {
+    background-color: #e08510 !important;
+    color: #ffffff !important;
+    border-color: #e08510 !important;
+    transform: translateX(-50%) translateY(-50%) scale(1.12);
+}
+[data-theme="dark"] .sidebar-collapse-btn {
+    background-color: #F49819;
+    border-color: rgba(255, 255, 255, 0.2);
+}
 </style>
 </head>
 <body>
@@ -1333,6 +1420,11 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </div>
     </aside>
 
+    <!-- Sidebar Collapse Button (outside aside to avoid z-index clipping) -->
+    <button class="sidebar-collapse-btn shadow-sm" id="sidebarToggleBtn" title="Đóng/Mở menu">
+        <span class="material-symbols-outlined" id="toggleIcon" style="font-size: 1rem;"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
+    </button>
+
     <!-- ═══ Main Wrapper ═══ -->
     <div class="student-main-wrapper <?= $mainClass ?>" id="studentMainWrapper">
 
@@ -1340,68 +1432,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <header class="student-topbar" style="justify-content: space-between;">
 <!-- Toggle Button & Breadcrumbs -->
             <div class="d-flex align-items-center gap-3">
-                <button class="topbar-toggle-btn flex-shrink-0" id="sidebarToggleBtn" title="Đóng/Mở menu" onclick="document.getElementById('studentSidebar').classList.toggle('sidebar-collapsed');">
-                    <span class="material-symbols-outlined fs-4" id="toggleIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
+                <!-- Back Button -->
+                <button class="topbar-toggle-btn flex-shrink-0" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
+                    <span class="material-symbols-outlined fs-4" id="backIcon">arrow_back</span>
                 </button>
-                
-                <?php
-                // Generate Breadcrumbs
-                $uri = $_SERVER['REQUEST_URI'];
-                $uri = strtok($uri, '?');
-                $base_url = url('');
-                $base_path = parse_url($base_url, PHP_URL_PATH);
-                if ($base_path && strpos($uri, rtrim($base_path, '/')) === 0) {
-                    $uri_rel = substr($uri, strlen(rtrim($base_path, '/')));
-                } else {
-                    $uri_rel = $uri;
-                }
-                $parts = array_values(array_filter(explode('/', $uri_rel)));
-                
-                $titles = [
-                    'admin' => 'Bảng điều khiển',
-                    'teacher' => 'Bảng điều khiển',
-                    'student' => 'Bảng điều khiển',
-                    'dashboard' => 'Bảng điều khiển',
-                    'news' => 'Tin tức',
-                    'documents' => 'Tài liệu',
-                    'classes' => 'Lớp học',
-                    'users' => 'Tài khoản',
-                    'courses' => 'Khóa học',
-                    'contracts' => 'Hợp đồng',
-                    'create' => 'Thêm mới',
-                    'edit' => 'Chỉnh sửa',
-                    'show' => 'Chi tiết',
-                    'settings' => 'Cài đặt',
-                    'lessons' => 'Buổi học',
-                    'quizzes' => 'Bài tập',
-                    'materials' => 'Tài liệu',
-                    'profile' => 'Hồ sơ'
-                ];
-                
-                echo '<nav aria-label="breadcrumb" class="d-none d-md-block"><ol class="breadcrumb mb-0" style="font-size:0.95rem;">';
-                $accumulated = '';
-                foreach ($parts as $i => $p) {
-                    $accumulated .= '/' . $p;
-                    $title = $titles[$p] ?? ucfirst($p);
-                    if (is_numeric($p)) continue; // skip ids
-                    
-                    $isLast = false;
-                    if ($i == count($parts) - 1) $isLast = true;
-                    if (isset($parts[$i+1]) && is_numeric($parts[$i+1]) && $i+1 == count($parts)-1) $isLast = true;
-                    
-                    $href = url(ltrim($accumulated, '/'));
-                    if ($p === 'admin' || $p === 'teacher' || $p === 'student') {
-                        $href = url($p . '/dashboard');
-                    }
-
-                    if ($isLast) {
-                        echo '<li class="breadcrumb-item active text-on-surface fw-bold" aria-current="page">' . $title . '</li>';
-                    } else {
-                        echo '<li class="breadcrumb-item"><a href="' . $href . '" class="text-on-surface-variant text-decoration-none fw-medium hover-primary" style="transition: color 0.2s;">' . $title . '</a></li>';
-                    }
-                }
-                echo '</ol></nav>';
-                ?>
+                <div id="topbarPageTitle" class="h5 mb-0 fw-bold ms-1 text-on-surface d-flex align-items-center gap-2 text-truncate" style="max-width: 500px;">
+                    <?= e(trim(explode('|', $title ?? '')[0])) ?>
+                </div>
             </div>
 
             <!-- Phải: Notif + User -->
@@ -1444,6 +1481,45 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <?= flashMessage() ?>
             <?= $content ?>
         </main>
+        <script>
+            (function(){
+                const topbarTitle = document.getElementById('topbarPageTitle');
+                const mainContent = document.querySelector('.student-content');
+                if (topbarTitle && mainContent) {
+                    const titles = mainContent.querySelectorAll('h2, h3');
+                    for (const title of titles) {
+                        if (title.closest('.modal')) continue;
+                        
+                        // Check if it's a main page title by font-size or classes
+                        let isMainTitle = false;
+                        const inlineSize = title.style.fontSize;
+                        if (inlineSize && inlineSize.includes('rem') && parseFloat(inlineSize) >= 1.5) {
+                            isMainTitle = true;
+                        } else if (title.classList.contains('fs-1') || title.classList.contains('fs-2') || title.classList.contains('fs-3') || title.classList.contains('fs-4') || inlineSize.includes('20px')) {
+                            // Some titles don't have inline style but have fs-* classes or inline px
+                            isMainTitle = true;
+                        } else if (title.classList.contains('fw-bolder') || title.classList.contains('fw-black')) {
+                            // Final fallback: check computed style just in case
+                            const computed = parseFloat(window.getComputedStyle(title).fontSize);
+                            if (computed >= 22) isMainTitle = true;
+                        }
+                        
+                        if (isMainTitle) {
+                            topbarTitle.innerHTML = title.innerHTML;
+                            topbarTitle.style.setProperty('display', 'flex', 'important');
+                            // Normalize icon sizes in topbar
+                            const icons = topbarTitle.querySelectorAll('.material-symbols-outlined, i');
+                            icons.forEach(icon => {
+                                icon.className = icon.className.replace(/fs-\d/g, '').trim();
+                                icon.style.fontSize = '1.4rem';
+                            });
+                            title.style.display = 'none';
+                            break;
+                        }
+                    }
+                }
+            })();
+        </script>
     </div>
     <!-- Mobile Overlay -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -1469,6 +1545,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 document.cookie = "student_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
                 document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
                 document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
+                // Update fixed collapse button position
+                if (toggleBtn) toggleBtn.style.left = isCollapsed ? '72px' : 'var(--sidebar-width)';
             }
         });
 
@@ -1665,6 +1743,68 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             });
         }
     });
+    </script>
+    <script>
+    (function() {
+        const BASE = '<?= rtrim(BASE_URL, '/') ?>';
+        const ROLE_PREFIX = BASE + '/student/';
+        const DASHBOARD_URL = BASE + '/student/dashboard';
+        const HISTORY_KEY = 'student_nav_history';
+
+        const currentHref = window.location.href.split('?')[0].split('#')[0];
+        const isDashboard = currentHref.toLowerCase() === DASHBOARD_URL.toLowerCase()
+                         || currentHref.toLowerCase() === DASHBOARD_URL.toLowerCase() + '/';
+
+        // Track current page into role-scoped history (only non-dashboard pages)
+        if (!isDashboard && currentHref.toLowerCase().startsWith(ROLE_PREFIX.toLowerCase())) {
+            let hist = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]');
+            if (hist[hist.length - 1] !== currentHref) {
+                hist.push(currentHref);
+                if (hist.length > 50) hist.shift();
+                sessionStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+            }
+        }
+
+        // Set icon on page load based on current page
+        document.addEventListener('DOMContentLoaded', function() {
+            const backIcon = document.getElementById('backIcon');
+            if (!backIcon) return;
+            if (isDashboard) {
+                backIcon.textContent = 'home';
+            } else {
+                backIcon.textContent = 'arrow_back';
+            }
+        });
+
+        window.handleBackButton = function() {
+            if (isDashboard) {
+                location.reload();
+                return;
+            }
+
+            // Not on dashboard: go back within role-scoped history
+            const href = currentHref;
+            let hist = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]');
+            if (hist.length > 0 && hist[hist.length - 1] === href) {
+                hist.pop();
+                sessionStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+            }
+            let target = null;
+            for (let i = hist.length - 1; i >= 0; i--) {
+                if (hist[i].toLowerCase().startsWith(ROLE_PREFIX.toLowerCase())) {
+                    target = hist[i];
+                    hist = hist.slice(0, i);
+                    sessionStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+                    break;
+                }
+            }
+            if (target && target !== href) {
+                window.location.href = target;
+            } else {
+                window.location.href = DASHBOARD_URL;
+            }
+        };
+    })();
     </script>
 </body>
 </html>

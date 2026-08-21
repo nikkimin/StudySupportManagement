@@ -121,10 +121,50 @@
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         }
         
-        /* Footer */
+        /* Custom Footer Styling */
         .footer-custom {
-            border-radius: 0; 
+            background-color: #002d57 !important; /* Xanh Navy thương hiệu (Light mode) */
+            color: #e2e8f0 !important;
+            font-size: 0.9rem;
+            line-height: 1.6;
             padding: 64px 40px;
+        }
+
+        .footer-custom .footer-title {
+            color: #ffffff !important;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Đường gạch ngang nhỏ dưới tiêu đề giống mẫu */
+        .footer-custom .footer-divider {
+            height: 1px;
+            background-color: rgba(255, 255, 255, 0.2);
+            width: 100%;
+        }
+
+        .footer-custom .text-orange {
+            color: #F49819 !important; /* Màu cam thương hiệu */
+        }
+
+        /* Danh sách link */
+        .footer-custom .footer-links-list {
+            margin-bottom: 0;
+        }
+
+        .footer-custom .footer-links-list li {
+            margin-bottom: 8px;
+        }
+
+        .footer-custom .footer-links-list a {
+            color: #cbd5e1 !important;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .footer-custom .footer-links-list a:hover {
+            color: #F49819 !important; /* Đổi màu sang cam khi hover */
+            padding-left: 4px;
         }
 
         /* ============================================================
@@ -271,14 +311,16 @@
         [data-theme="dark"] hr { border-color: rgba(255,255,255,0.12) !important; }
 
         /* ── Footer ── */
-        [data-theme="dark"] .bg-footer-custom { background-color: #0a0e1a !important; }
+        [data-theme="dark"] .footer-custom {
+            background-color: #070d18 !important; /* Màu đen tối cho chế độ tối */
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
         [data-theme="dark"] .footer-custom h5,
         [data-theme="dark"] .footer-custom h6 { color: #f1f5f9 !important; }
         [data-theme="dark"] .footer-custom p,
         [data-theme="dark"] .footer-custom a,
         [data-theme="dark"] .footer-custom div { color: #cbd5e1 !important; }
         [data-theme="dark"] .footer-custom a:hover { color: #F49819 !important; }
-        [data-theme="dark"] .social-icons a { color: #cbd5e1 !important; }
 
         /* ── Search section (tin-tức / tài-liệu) ── */
         [data-theme="dark"] .search-section {
@@ -412,7 +454,7 @@
         <?php 
         // Tạo một mảng chứa các trang muốn hiển thị FULL màn hình public rộng rãi
         // Tự động kiểm tra dựa trên biến kiểm tra từ Controller hoặc URL URI hiện tại
-        $fullWidthPages = ['tin-tuc', 'news', 'tai-lieu', 'document'];
+        $fullWidthPages = ['tin-tuc', 'news', 'tai-lieu', 'document', 'courses'];
         $isFullWidth = false;
 
         foreach ($fullWidthPages as $page) {
@@ -426,6 +468,7 @@
         if (isset($isNewsPage) && $isNewsPage === true) $isFullWidth = true;
         if (isset($isDocumentPage) && $isDocumentPage === true) $isFullWidth = true;
         if (isset($isLoginPage) && $isLoginPage === true) $isFullWidth = true;
+        if (isset($isCoursePage) && $isCoursePage === true) $isFullWidth = true;
         ?>
 
         <?php if ($isFullWidth): ?>
@@ -452,9 +495,7 @@
         <?php endif; ?>
     </main>
 
-    <?php if (!$isLogin): ?>
-        <?php require_once __DIR__ . '/../partials/footer.php'; ?>
-    <?php endif; ?>
+    <?php require_once __DIR__ . '/../partials/footer.php'; ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

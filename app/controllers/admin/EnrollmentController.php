@@ -6,7 +6,7 @@ class EnrollmentController extends Controller
 
     public function __construct() {
         parent::__construct();
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $this->enrollmentModel = new EnrollmentModel();
     }
 
@@ -47,11 +47,16 @@ class EnrollmentController extends Controller
         ], 'admin');
     }
 
-    public function assign(): void { }
+    public function assign(): void {
+        $this->requireRole(ROLE_ADMIN);
+    }
     
-    public function remove(): void { }
+    public function remove(): void {
+        $this->requireRole(ROLE_ADMIN);
+    }
 
     public function update(string $id): void {
+        $this->requireRole(ROLE_ADMIN);
         $id = (int) $id;
         $enrollment = $this->enrollmentModel->find($id);
         if (!$enrollment) {
@@ -123,6 +128,7 @@ class EnrollmentController extends Controller
     }
 
     public function delete(string $id): void {
+        $this->requireRole(ROLE_ADMIN);
         $enrollment = $this->enrollmentModel->find((int) $id);
         if (!$enrollment) {
             if ($this->isAjaxRequest()) {
