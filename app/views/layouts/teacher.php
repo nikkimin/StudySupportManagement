@@ -1000,15 +1000,21 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     box-shadow: 0 2px 10px rgba(0,0,0,0.35);
     transition: left 0.3s cubic-bezier(.4,0,.2,1), background-color 0.2s ease, transform 0.2s ease;
 }
+.sidebar.sidebar-collapsed ~ .sidebar-collapse-btn {
+    left: var(--sidebar-collapsed-width);
+}
 .sidebar-collapse-btn:hover {
     background-color: #e08510 !important;
     color: #ffffff !important;
     border-color: #e08510 !important;
-    transform: translateX(50%) translateY(-50%) scale(1.12);
+    transform: translateX(-50%) translateY(-50%) scale(1.12);
 }
 [data-theme="dark"] .sidebar-collapse-btn {
     background-color: #F49819;
     border-color: rgba(255, 255, 255, 0.2);
+}
+@media (max-width: 991.98px) {
+    .sidebar-collapse-btn { display: none !important; }
 }
 </style>
 </head>
