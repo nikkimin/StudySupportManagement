@@ -1623,8 +1623,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <!-- Toggle Button & Breadcrumbs -->
             <div class="d-flex align-items-center gap-3">
                 <!-- Back Button -->
-                <button class="sidebar-toggle-btn" onclick="history.back()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
-                    <span class="material-symbols-outlined fs-4">arrow_back</span>
+                <button class="sidebar-toggle-btn" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
+                    <span class="material-symbols-outlined fs-4" id="backIcon">arrow_back</span>
                 </button>
             </div>
             
@@ -1812,6 +1812,61 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             });
         }
     });
+    </script>
+    <script>
+    (function() {
+        const BASE = '<?= rtrim(BASE_URL, '/') ?>';
+        const ROLE_PREFIX = BASE + '/admin/';
+        const DASHBOARD_URL = BASE + '/admin/dashboard';
+        const HISTORY_KEY = 'admin_nav_history';
+
+        const currentHref = window.location.href.split('?')[0].split('#')[0];
+        const isDashboard = currentHref.toLowerCase() === DASHBOARD_URL.toLowerCase()
+                         || currentHref.toLowerCase() === DASHBOARD_URL.toLowerCase() + '/';
+
+        if (!isDashboard && currentHref.toLowerCase().startsWith(ROLE_PREFIX.toLowerCase())) {
+            let hist = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]');
+            if (hist[hist.length - 1] !== currentHref) {
+                hist.push(currentHref);
+                if (hist.length > 50) hist.shift();
+                sessionStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const backIcon = document.getElementById('backIcon');
+            if (!backIcon) return;
+            backIcon.textContent = isDashboard ? 'home' : 'arrow_back';
+        });
+
+        window.handleBackButton = function() {
+            if (isDashboard) {
+                location.reload();
+                return;
+            }
+
+            const href = currentHref;
+            let hist = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]');
+            if (hist.length > 0 && hist[hist.length - 1] === href) {
+                hist.pop();
+                sessionStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+            }
+            let target = null;
+            for (let i = hist.length - 1; i >= 0; i--) {
+                if (hist[i].toLowerCase().startsWith(ROLE_PREFIX.toLowerCase())) {
+                    target = hist[i];
+                    hist = hist.slice(0, i);
+                    sessionStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+                    break;
+                }
+            }
+            if (target && target !== href) {
+                window.location.href = target;
+            } else {
+                window.location.href = DASHBOARD_URL;
+            }
+        };
+    })();
     </script>
 </body>
 </html>
