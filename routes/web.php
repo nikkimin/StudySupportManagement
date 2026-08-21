@@ -13,6 +13,12 @@ $router->get('', 'HomeController', 'index');
 $router->get('home', 'HomeController', 'index');
 
 // ==========================================
+// KHÓA HỌC - PUBLIC
+// ==========================================
+$router->get('courses', 'CourseController', 'index');
+$router->get('courses/{id}', 'CourseController', 'show');
+
+// ==========================================
 // XÁC THỰC - AUTH
 // ==========================================
 $router->get('auth/login',        'AuthController', 'loginForm');

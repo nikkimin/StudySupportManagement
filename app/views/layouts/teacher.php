@@ -55,7 +55,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .card-custom { background-color:var(--surface-container-lowest); border:1px solid rgba(195,201,176,0.2); border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px; }
 
         /* Sidebar — dark navy like admin */
-        .sidebar { width:var(--sidebar-width); background:linear-gradient(180deg, #0d1c38 0%, #16538E 60%, #1a497a 100%); position:fixed; top:0; left:0; height:100vh; z-index:1040; display:flex; flex-direction:column; border-right:none; box-shadow:4px 0 20px rgba(13,28,56,0.25); transition:width .3s cubic-bezier(.4,0,.2,1); overflow-x:hidden; }
+        .sidebar { width:var(--sidebar-width); background:linear-gradient(180deg, #0d1c38 0%, #16538E 60%, #1a497a 100%); position:fixed; top:0; left:0; height:100vh; z-index:1040; display:flex; flex-direction:column; border-right:none; box-shadow:4px 0 20px rgba(13,28,56,0.25); transition:width .3s cubic-bezier(.4,0,.2,1); overflow:visible; }
         .sidebar.sidebar-collapsed { width:var(--sidebar-collapsed-width); padding-left:8px; padding-right:8px; overflow:visible!important; }
         .sidebar.sidebar-collapsed nav { overflow:visible!important; }
         .sidebar.sidebar-collapsed .nav-label { opacity:0; width:0; overflow:hidden; pointer-events:none; }
@@ -927,6 +927,89 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     color: #7baee8;
     background: rgba(123, 174, 232, 0.08);
 }
+
+/* Custom Footer Styling */
+.footer-custom {
+    background-color: #002d57 !important; /* Xanh Navy thương hiệu (Light mode) */
+    color: #e2e8f0 !important;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    padding: 64px 40px;
+}
+
+.footer-custom .footer-title {
+    color: #ffffff !important;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+}
+
+/* Đường gạch ngang nhỏ dưới tiêu đề giống mẫu */
+.footer-custom .footer-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.2);
+    width: 100%;
+}
+
+.footer-custom .text-orange {
+    color: #F49819 !important; /* Màu cam thương hiệu */
+}
+
+/* Danh sách link */
+.footer-custom .footer-links-list {
+    margin-bottom: 0;
+}
+
+.footer-custom .footer-links-list li {
+    margin-bottom: 8px;
+}
+
+.footer-custom .footer-links-list a {
+    color: #cbd5e1 !important;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.footer-custom .footer-links-list a:hover {
+    color: #F49819 !important; /* Đổi màu sang cam khi hover */
+    padding-left: 4px;
+}
+
+/* Đồng bộ Dark Mode cho Footer */
+[data-theme="dark"] .footer-custom {
+    background-color: #070d18 !important; /* Màu đen tối cho chế độ tối */
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Sidebar Collapse Button Floating Style */
+.sidebar-collapse-btn {
+    position: absolute;
+    top: 50%;
+    right: -12px;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: #16538E;
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1100;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    transition: all 0.2s ease;
+}
+.sidebar-collapse-btn:hover {
+    background-color: #F49819 !important;
+    color: #ffffff !important;
+    border-color: #F49819 !important;
+    transform: translateY(-50%) scale(1.1);
+}
+[data-theme="dark"] .sidebar-collapse-btn {
+    background-color: #070d18;
+    border-color: rgba(255, 255, 255, 0.1);
+}
 </style>
 </head>
 <body>
@@ -1069,54 +1152,20 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <span class="nav-label">Đăng xuất</span>
         </a>
     </div>
+    <!-- Sidebar Collapse Button -->
+    <button class="sidebar-collapse-btn shadow-sm" onclick="toggleTeacherSidebar()" title="Đóng/Mở menu">
+        <span class="material-symbols-outlined" id="sidebarToggleIcon" style="font-size: 1rem;"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
+    </button>
 </aside>
 
 <!-- Main -->
 <div class="main-wrapper <?= $mainClass ?>" id="teacherMainWrapper">
     <header class="topbar">
         <div class="d-flex align-items-center gap-3">
-            <button class="sidebar-toggle-btn" onclick="toggleTeacherSidebar()">
-                <span class="material-symbols-outlined fs-4" id="sidebarToggleIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
+            <!-- Back Button -->
+            <button class="sidebar-toggle-btn" onclick="history.back()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
+                <span class="material-symbols-outlined fs-4">arrow_back</span>
             </button>
-
-            <?php
-            $uri = $_SERVER['REQUEST_URI'];
-            $uri = strtok($uri, '?');
-            $base_url = url('');
-            $base_path = parse_url($base_url, PHP_URL_PATH);
-            if ($base_path && strpos($uri, rtrim($base_path, '/')) === 0) {
-                $uri_rel = substr($uri, strlen(rtrim($base_path, '/')));
-            } else {
-                $uri_rel = $uri;
-            }
-            $parts = array_values(array_filter(explode('/', $uri_rel)));
-            $bcTitles = [
-                'teacher' => 'Bảng điều khiển', 'dashboard' => 'Tổng quan',
-                'classes' => 'Lớp học', 'lessons' => 'Bài học',
-                'quizzes' => 'Bài tập', 'assignments' => 'Bài tập',
-                'documents' => 'Tài liệu', 'grades' => 'Điểm số',
-                'schedule' => 'Lịch dạy', 'attendance' => 'Điểm danh',
-                'create' => 'Thêm mới', 'edit' => 'Chỉnh sửa',
-                'show' => 'Chi tiết', 'profile' => 'Hồ sơ',
-            ];
-            echo '<nav aria-label="breadcrumb" class="d-none d-md-block custom-breadcrumb"><ol class="breadcrumb mb-0" style="font-size:0.95rem;">';
-            $accumulated = '';
-            foreach ($parts as $i => $p) {
-                $accumulated .= '/' . $p;
-                $title = $bcTitles[$p] ?? ucfirst($p);
-                if (is_numeric($p)) continue;
-                $isLast = ($i == count($parts) - 1);
-                if (isset($parts[$i+1]) && is_numeric($parts[$i+1]) && $i+1 == count($parts)-1) $isLast = true;
-                $href = url(ltrim($accumulated, '/'));
-                if ($p === 'teacher') { $href = url('teacher/dashboard'); }
-                if ($isLast) {
-                    echo '<li class="breadcrumb-item active fw-bold" aria-current="page"><a>' . $title . '</a></li>';
-                } else {
-                    echo '<li class="breadcrumb-item"><a href="' . $href . '" class="text-on-surface-variant text-decoration-none fw-medium">' . $title . '</a></li>';
-                }
-            }
-            echo '</ol></nav>';
-            ?>
         </div>
         <div class="d-flex align-items-center gap-3">
 
@@ -1152,8 +1201,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <?= flashMessage() ?>
         <?= $content ?>
     </main>
-
-
+    <!-- Footer -->
+    <?php require_once __DIR__ . '/../partials/footer.php'; ?>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
