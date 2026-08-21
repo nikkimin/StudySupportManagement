@@ -3,9 +3,11 @@
         <a href="<?= url('tai-lieu') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-on-surface-variant d-inline-flex align-items-center gap-2" style="background-color: var(--surface-container-high); border: 1px solid var(--outline-variant);">
             <span class="material-symbols-outlined fs-5">visibility</span> Xem trang Tài liệu
         </a>
+        <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
         <a href="<?= url('admin/documents/create') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2" style="background-color: var(--primary); box-shadow: 0 4px 15px rgba(26,52,100,0.2);">
             <span class="material-symbols-outlined fs-5">upload_file</span> Thêm Tài liệu
         </a>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -199,7 +201,7 @@
                                 <span class="text-truncate filter-dropdown-text" data-default="Tất cả quyền">
                                     <?php 
                                     $selectedRoles = (array)($creatorRoles ?? []);
-                                    $roleLabels = ['admin' => 'Admin', 'teacher' => 'Giáo viên'];
+                                    $roleLabels = ['admin' => 'Admin', 'teacher' => 'Giáo viên', 'manager' => 'Quản lý'];
                                     $selectedRoleNames = [];
                                     foreach ($selectedRoles as $r) {
                                         if (isset($roleLabels[$r])) $selectedRoleNames[] = $roleLabels[$r];
@@ -274,7 +276,9 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Trạng Thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Cập nhật</th>
+                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Thao tác</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -331,6 +335,7 @@
                         <td class="px-4 py-3 column-extra text-outline" style="font-size:0.85rem;">
                             <?= !empty($doc['updated_at']) ? date('d/m/Y H:i', strtotime($doc['updated_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
                         </td>
+                        <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                         <td class="px-4 py-3 text-end">
                             <a href="<?= url('admin/documents/edit/' . $doc['id']) ?>"
                                class="btn btn-link text-primary-custom p-2 rounded-circle hover-bg-surface text-decoration-none"
@@ -341,6 +346,7 @@
                                 <span class="material-symbols-outlined fs-5">delete</span>
                             </button>
                         </td>
+                        <?php endif; ?>
                     </tr>
                     <?php endforeach; ?>
                 <?php else: ?>

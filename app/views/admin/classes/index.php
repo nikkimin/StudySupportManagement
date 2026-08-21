@@ -11,9 +11,11 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
 
 <!-- Header -->
 <div class="d-flex justify-content-end mb-5">
+    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
     <a href="<?= url('admin/classes/create') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2" style="background: linear-gradient(135deg, #1A3464, #1565C0); box-shadow: 0 4px 15px rgba(26,52,100,0.3);">
         <span class="material-symbols-outlined fs-5">add_circle</span> Thêm lớp học
     </a>
+    <?php endif; ?>
 </div>
 
 <!-- Filter -->
@@ -334,6 +336,7 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                                title="Chi tiết">
                                 <span class="material-symbols-outlined" style="font-size:1.05rem;">visibility</span>
                             </a>
+                            <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                             <a href="<?= url('admin/classes/edit/'.$c['id']) ?>"
                                class="rounded-circle d-flex align-items-center justify-content-center border-0 text-decoration-none"
                                style="width:34px;height:34px;background:transparent;color:var(--outline);transition:all .15s;"
@@ -354,6 +357,7 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                                     <span class="material-symbols-outlined" style="font-size:1.05rem;">delete_sweep</span>
                                 </button>
                             </form>
+                            <?php endif; ?>
                             <?php endif; ?>
                         </div>
                     </td>

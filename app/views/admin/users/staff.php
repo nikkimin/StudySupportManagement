@@ -1,5 +1,6 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h3 mb-0 text-gray-800">Danh sách nhân viên</h1>
+    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
     <div class="dropdown">
         <button class="btn px-4 py-2 fw-bold rounded-pill text-white dropdown-toggle d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" style="background-color: var(--primary); box-shadow: 0 4px 15px rgba(26,52,100,0.2);">
             <span class="material-symbols-outlined fs-5">person_add</span> Thêm Mới
@@ -9,6 +10,7 @@
             <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#quickAddStaffModal"><span class="material-symbols-outlined align-middle me-2 fs-6">bolt</span> Thêm nhanh</a></li>
         </ul>
     </div>
+    <?php endif; ?>
 </div>
 
 <div class="card-custom p-0 overflow-hidden border-0 mb-4">
@@ -84,12 +86,12 @@
                                 <span class="text-truncate filter-dropdown-text" data-default="Tất cả vai trò">
                                     <?php 
                                     $selected = (array)($role ?? []);
-                                    $labels = ['admin' => 'Admin', 'teacher' => 'Giáo viên'];
+                                    $labels = ['admin' => 'Admin', 'teacher' => 'Giáo viên', 'manager' => 'Quản lý'];
                                     $selectedNames = [];
                                     foreach ($selected as $s) {
                                         if (isset($labels[$s])) $selectedNames[] = $labels[$s];
                                     }
-                                    if (empty($selectedNames) || count($selectedNames) == 2) {
+                                    if (empty($selectedNames) || count($selectedNames) == 3) {
                                         echo '<span class="text-muted">Tất cả vai trò</span>';
                                     } elseif (count($selectedNames) === 1) {
                                         echo e($selectedNames[0]);
@@ -103,7 +105,7 @@
                             <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
                                 <div class="d-flex flex-column gap-2">
                                     <?php
-                                    $roleFilters = ['admin' => 'Admin', 'teacher' => 'Giáo viên'];
+                                    $roleFilters = ['admin' => 'Admin', 'teacher' => 'Giáo viên', 'manager' => 'Quản lý'];
                                     foreach ($roleFilters as $val => $label):
                                         $isChecked = in_array($val, (array)($role ?? []));
                                     ?>
@@ -247,7 +249,9 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Trạng thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Ngày tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Cập nhật</th>
+                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom text-end" style="font-size:0.75rem; letter-spacing:1px;">Thao tác</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -286,11 +290,13 @@
                             $roleStyle = match($u['role']) {
                                 'admin'   => 'background:var(--secondary-container); color:var(--on-secondary-container); border-color:var(--outline-variant)',
                                 'teacher' => 'background:var(--primary-container); color:var(--on-primary-container); border-color:var(--outline-variant)',
+                                'manager' => 'background:var(--tertiary-container); color:var(--on-tertiary-container); border-color:var(--outline-variant)',
                                 default   => 'background:var(--surface-container-high); color:var(--on-surface-variant); border-color:var(--outline-variant)',
                             };
                             $roleLabel = match($u['role']) {
                                 'admin'   => 'Admin',
                                 'teacher' => 'Teacher',
+                                'manager' => 'Manager',
                                 default   => 'Student',
                             };
                             ?>
@@ -344,6 +350,7 @@
                         </td>
 
                         <!-- Thao tác -->
+                        <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                         <td class="px-4 py-3 text-end">
                             <a href="<?= url('admin/users/edit/' . $u['id']) ?>"
                                class="btn btn-link text-primary-custom p-2 rounded-circle hover-bg-surface text-decoration-none"
@@ -359,6 +366,7 @@
                             </form>
                             <?php endif; ?>
                         </td>
+                        <?php endif; ?>
 
                     </tr>
                     <?php endforeach; ?>
@@ -443,6 +451,7 @@
                           <label class="form-label fw-bold">Phân quyền</label>
                           <select name="users[0][role]" class="form-select rounded-3">
                               <option value="teacher">Giáo viên (Teacher)</option>
+                              <option value="manager">Quản lý (Manager)</option>
                               <option value="admin">Quản trị (Admin)</option>
                           </select>
                       </div>
@@ -522,6 +531,7 @@ document.getElementById('addMoreStaffRowBtn')?.addEventListener('click', functio
             <label class="form-label fw-bold">Phân quyền</label>
             <select name="users[${staffRowIdx}][role]" class="form-select rounded-3">
                 <option value="teacher">Giáo viên (Teacher)</option>
+                <option value="manager">Quản lý (Manager)</option>
                 <option value="admin">Quản trị (Admin)</option>
             </select>
         </div>

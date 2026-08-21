@@ -2,14 +2,14 @@
 class UserController extends Controller
 {
     private const PER_PAGE    = 15;
-    private const VALID_ROLES = ['admin', 'teacher', 'student'];
+    private const VALID_ROLES = ['admin', 'teacher', 'student', 'manager'];
 
     private UserModel $userModel;
 
     public function __construct()
     {
         parent::__construct();
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $this->userModel = new UserModel();
     }
 
@@ -62,7 +62,7 @@ class UserController extends Controller
     public function staff(): void
     {
         $keyword    = trim($_GET['search'] ?? '');
-        $role       = $_GET['role'] ?? ['admin', 'teacher'];
+        $role       = $_GET['role'] ?? ['admin', 'teacher', 'manager'];
         $status     = $_GET['status'] ?? [];
         $gender     = $_GET['gender'] ?? [];
         $address    = trim($_GET['address'] ?? '');
@@ -72,12 +72,12 @@ class UserController extends Controller
         $sort       = $_GET['sort'] ?? 'id_desc';
         $page       = max(1, (int) ($_GET['page'] ?? 1));
         
-        // Ensure role is only admin or teacher
+        // Ensure role is only admin, teacher, or manager
         if (is_array($role)) {
-            $role = array_intersect($role, ['admin', 'teacher']);
-            if (empty($role)) $role = ['admin', 'teacher'];
-        } elseif (!in_array($role, ['admin', 'teacher'])) {
-            $role = ['admin', 'teacher'];
+            $role = array_intersect($role, ['admin', 'teacher', 'manager']);
+            if (empty($role)) $role = ['admin', 'teacher', 'manager'];
+        } elseif (!in_array($role, ['admin', 'teacher', 'manager'])) {
+            $role = ['admin', 'teacher', 'manager'];
         }
 
         $users      = $this->userModel->getFilteredUsers($keyword, $role, $status, $loginTime, $loginUnit, $sort, $page, self::PER_PAGE, $gender, $address);
@@ -104,6 +104,7 @@ class UserController extends Controller
 
     public function quickAddStudent(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $users = $this->rawPost('users');
         if (!is_array($users) || empty($users)) {
             $this->session->flash('error', 'Dữ liệu không hợp lệ.');
@@ -153,6 +154,7 @@ class UserController extends Controller
 
     public function quickAddStaff(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $users = $this->rawPost('users');
         if (!is_array($users) || empty($users)) {
             $this->session->flash('error', 'Dữ liệu không hợp lệ.');
@@ -169,7 +171,7 @@ class UserController extends Controller
             $role = trim($u['role'] ?? 'teacher');
             $password = trim($u['password'] ?? '') ?: '123456';
 
-            if (!$name || !$email || !filter_var($email, FILTER_VALIDATE_EMAIL) || !in_array($role, ['admin', 'teacher'])) {
+            if (!$name || !$email || !filter_var($email, FILTER_VALIDATE_EMAIL) || !in_array($role, ['admin', 'teacher', 'manager'])) {
                 $errorCount++;
                 continue;
             }
@@ -205,6 +207,7 @@ class UserController extends Controller
 
     public function create(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $this->view('admin/users/create', [
             'title'       => 'Thêm người dùng',
             'currentUser' => $this->session->currentUser(),
@@ -216,6 +219,7 @@ class UserController extends Controller
 
     public function store(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         ini_set('display_errors', 1);
         error_reporting(E_ALL);
         set_exception_handler(fn($e) => die('<pre style="color:red">'.$e->getMessage().'<br>'.$e->getFile().':'.$e->getLine().'</pre>'));
@@ -273,6 +277,7 @@ class UserController extends Controller
 
     public function edit(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $user = $this->findUserOr404((int) $id);
 
         $this->view('admin/users/edit', [
@@ -287,6 +292,7 @@ class UserController extends Controller
 
     public function update(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $user        = $this->findUserOr404((int) $id);
         $data        = $this->collectFormData();
         $newPassword = $this->rawPost('password');
@@ -360,6 +366,7 @@ class UserController extends Controller
 
     public function toggleStatus(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $user = $this->findUserOr404((int) $id);
 
         if ((int) $id === (int) $this->session->currentUser()['id']) {
@@ -383,6 +390,7 @@ class UserController extends Controller
 
     public function destroy(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $user    = $this->findUserOr404((int) $id);
         $current = $this->session->currentUser();
 

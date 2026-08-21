@@ -11,7 +11,7 @@ $initials = count($words) >= 2
 $avatarColors = ['#16538E','#1698DC','#F49819','#20A4F3','#0d1c38'];
 $avatarBg     = $avatarColors[crc32($name) % count($avatarColors)];
 
-$roleLabel = ['admin'=>'Quản trị viên','teacher'=>'Giáo viên','student'=>'Học viên'];
+$roleLabel = ['admin'=>'Quản trị viên','teacher'=>'Giáo viên','student'=>'Học viên','manager'=>'Quản lý'];
 $joinDate  = !empty($user['created_at']) ? date('d/m/Y', strtotime($user['created_at'])) : '—';
 $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user['last_login_at'])) : 'Chưa ghi nhận';
 ?>

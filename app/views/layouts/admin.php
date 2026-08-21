@@ -1469,6 +1469,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         
         <!-- Bottom Action -->
         <div class="mt-auto border-top pt-3 sidebar-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+            <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
             <div class="sidebar-dropdown-wrapper position-relative mb-2">
                 <a href="javascript:void(0)" 
                    class="sidebar-cta-btn sidebar-dropdown-toggle" 
@@ -1520,6 +1521,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
                 </div>
             </div>
+            <?php endif; ?>
             <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
                 <span class="material-symbols-outlined">logout</span>
                 <span class="nav-label">Đăng xuất</span>

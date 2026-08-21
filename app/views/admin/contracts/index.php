@@ -13,9 +13,11 @@ $statusColors = [
 ?>
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="fw-bolder">Quản lý Hợp đồng & Đơn từ</h2>
+    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
     <a href="<?= url('admin/contracts/create') ?>" class="btn btn-primary fw-bold">
         <span class="material-symbols-outlined align-middle me-1">add</span> Tạo mới
     </a>
+    <?php endif; ?>
 </div>
 
 <?php if (isset($_SESSION['_flash_success'])): ?>
@@ -92,12 +94,14 @@ $statusColors = [
                             <a href="<?= url('admin/contracts/show/' . $c['id']) ?>" target="_blank" class="btn btn-sm btn-info text-white" title="Xem">
                                 <span class="material-symbols-outlined fs-6">visibility</span>
                             </a>
+                            <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                             <a href="<?= url('admin/contracts/edit/' . $c['id']) ?>" class="btn btn-sm btn-warning" title="Sửa">
                                 <span class="material-symbols-outlined fs-6">edit</span>
                             </a>
                             <a href="<?= url('admin/contracts/destroy/' . $c['id']) ?>" class="btn btn-sm btn-danger" title="Xóa" onclick="return confirm('Bạn có chắc chắn muốn xóa?')">
                                 <span class="material-symbols-outlined fs-6">delete</span>
                             </a>
+                            <?php endif; ?>
                         </td>
                     </tr>
                     <?php endforeach; ?>

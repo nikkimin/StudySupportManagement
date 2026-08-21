@@ -22,7 +22,7 @@ class NewsController extends Controller
         $keyword = $_GET['keyword'] ?? '';
         $category = $_GET['category'] ?? 'all';
         $role = $this->session->get('user_role');
-        $canViewInternal = in_array($role, ['admin', 'teacher']);
+        $canViewInternal = in_array($role, ['admin', 'teacher', 'manager']);
         $isInternalOnly = !empty($_GET['is_internal']);
 
         $newsList = $newsModel->getFilteredNews($keyword, $category, $isInternalOnly, $canViewInternal);
@@ -38,7 +38,7 @@ class NewsController extends Controller
     public function detail($slug)
     {
         $role = $this->session->get('user_role');
-        $canViewInternal = in_array($role, ['admin', 'teacher']);
+        $canViewInternal = in_array($role, ['admin', 'teacher', 'manager']);
 
         $newsModel = new NewsModel();
         $article = $newsModel->getBySlug($slug, $canViewInternal);

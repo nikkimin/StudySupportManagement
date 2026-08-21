@@ -167,6 +167,7 @@ class UserModel extends Model
                 SUM(CASE WHEN role = 'admin' THEN 1 ELSE 0 END) as admin_count,
                 SUM(CASE WHEN role = 'teacher' THEN 1 ELSE 0 END) as teacher_count,
                 SUM(CASE WHEN role = 'student' THEN 1 ELSE 0 END) as student_count,
+                SUM(CASE WHEN role = 'manager' THEN 1 ELSE 0 END) as manager_count,
                 SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active
             FROM `users`
         ");
@@ -175,6 +176,7 @@ class UserModel extends Model
             'admin_count'   => (int)($row['admin_count'] ?? 0),
             'teacher_count' => (int)($row['teacher_count'] ?? 0),
             'student_count' => (int)($row['student_count'] ?? 0),
+            'manager_count' => (int)($row['manager_count'] ?? 0),
             'active'        => (int)($row['active'] ?? 0),
         ];
     }
@@ -197,7 +199,7 @@ class UserModel extends Model
     public function getTeachers(): array { return $this->getByRole(ROLE_TEACHER); }
     public function getStudents(): array { return $this->getByRole(ROLE_STUDENT); }
     public function getAdminsAndTeachers(): array {
-        return $this->db->query("SELECT id, full_name, email, role FROM users WHERE role IN ('admin', 'teacher') ORDER BY full_name ASC");
+        return $this->db->query("SELECT id, full_name, email, role FROM users WHERE role IN ('admin', 'teacher', 'manager') ORDER BY full_name ASC");
     }
 
     public function updatePassword(int $id, string $hashedPassword): void

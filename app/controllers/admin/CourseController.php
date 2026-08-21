@@ -10,7 +10,7 @@ class CourseController extends Controller
     public function __construct()
     {
         parent::__construct();
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $this->courseModel = new CourseModel();
         $this->userModel   = new UserModel();
     }
@@ -64,6 +64,7 @@ class CourseController extends Controller
 
     public function create(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $this->view('admin/courses/create', [
             'title'       => 'Thêm khóa học',
             'currentUser' => $this->session->currentUser(),
@@ -76,6 +77,7 @@ class CourseController extends Controller
 
     public function store(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $data   = $this->collectFormData();
         $errors = $this->validateCourse($data);
 
@@ -108,6 +110,7 @@ class CourseController extends Controller
 
     public function edit(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $course = $this->findOr404((int) $id);
 
         $this->view('admin/courses/create', [
@@ -123,6 +126,7 @@ class CourseController extends Controller
 
     public function update(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $course = $this->findOr404((int) $id);
         $data   = $this->collectFormData();
         $errors = $this->validateCourse($data);
@@ -156,6 +160,7 @@ class CourseController extends Controller
 
     public function destroy(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $course = $this->findOr404((int) $id);
 
         $studentCount = $this->courseModel->countStudents((int) $id);

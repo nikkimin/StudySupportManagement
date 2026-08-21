@@ -64,3 +64,4 @@ define('CSRF_TOKEN_NAME', '_csrf_token');
 define('ROLE_ADMIN',   'admin');
 define('ROLE_TEACHER', 'teacher');
 define('ROLE_STUDENT', 'student');
+define('ROLE_MANAGER', 'manager');

@@ -4,7 +4,7 @@ $report = $report ?? [];
 $overview = $report['overview'] ?? [];
 $trend = $report['enrollment_trend'] ?? ['labels' => [], 'values' => []];
 $growth = $report['enrollment_growth'] ?? null;
-$roles = $report['role_distribution'] ?? ['student' => 0, 'teacher' => 0, 'admin' => 0];
+$roles = $report['role_distribution'] ?? ['student' => 0, 'teacher' => 0, 'manager' => 0, 'admin' => 0];
 $statuses = $report['account_status_distribution'] ?? ['active' => 0, 'inactive' => 0];
 $academic = $report['academic'] ?? [];
 $quiz = $academic['quiz'] ?? ['graded' => 0, 'passed' => 0, 'pass_rate' => 0];
@@ -48,7 +48,7 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
         <section class="card-custom h-100 p-4" style="transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
             <h2 class="fs-5 fw-bolder mb-1">Cơ cấu tài khoản</h2>
             <p class="text-outline small mb-4">Vai trò và trạng thái hoạt động.</p>
-            <?php foreach (['student' => 'Học viên', 'teacher' => 'Giáo viên', 'admin' => 'Quản trị viên'] as $key => $label): ?>
+            <?php foreach (['student' => 'Học viên', 'teacher' => 'Giáo viên', 'manager' => 'Quản lý', 'admin' => 'Quản trị viên'] as $key => $label): ?>
                 <div class="mb-3">
                     <div class="d-flex justify-content-between mb-1"><span class="fw-bold small"><?= $label ?></span><span class="small"><?= (int)($roles[$key] ?? 0) ?></span></div>
                     <div class="progress" style="height:7px;background:var(--surface-container-high);"><div class="progress-bar" style="width:<?= round(((int)($roles[$key] ?? 0) / $roleTotal) * 100) ?>%;background:var(--primary);"></div></div>

@@ -175,6 +175,7 @@ class AuthController extends Controller
     {
         $map = [
             ROLE_ADMIN   => 'admin/dashboard',
+            ROLE_MANAGER => 'admin/dashboard',
             ROLE_TEACHER => 'teacher/dashboard',
             ROLE_STUDENT => 'student/dashboard',
         ];

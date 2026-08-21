@@ -246,6 +246,7 @@ $user   = $user   ?? [];
             $roles = [
                 'student' => ['Học viên',    'school',                'var(--on-primary-container)', 'var(--primary-container)'],
                 'teacher' => ['Giáo viên',   'menu_book',             'var(--on-secondary-container)', 'var(--secondary-container)'],
+                'manager' => ['Quản lý',     'manage_accounts',       'var(--on-secondary-container)', 'var(--secondary-container)'],
                 'admin'   => ['Quản trị viên','admin_panel_settings', 'var(--on-tertiary-container)', 'var(--tertiary-container)'],
             ];
             $curRole = $old['role'] ?? 'student';

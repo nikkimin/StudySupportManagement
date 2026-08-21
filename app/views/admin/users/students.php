@@ -1,5 +1,6 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1 class="h3 mb-0 text-gray-800">Danh sách học viên</h1>
+    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
     <div class="dropdown">
         <button class="btn px-4 py-2 fw-bold rounded-pill text-white dropdown-toggle d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" style="background-color: var(--primary); box-shadow: 0 4px 15px rgba(26,52,100,0.2);">
             <span class="material-symbols-outlined fs-5">person_add</span> Thêm Mới
@@ -9,6 +10,7 @@
             <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#quickAddStudentModal"><span class="material-symbols-outlined align-middle me-2 fs-6">bolt</span> Thêm nhanh</a></li>
         </ul>
     </div>
+    <?php endif; ?>
 </div>
 
 <div class="card-custom p-0 overflow-hidden border-0 mb-4">
@@ -215,7 +217,9 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Đăng nhập lần cuối</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Ngày tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Cập nhật</th>
+                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom text-end" style="font-size:0.75rem; letter-spacing:1px;">Thao tác</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -320,6 +324,7 @@
                         </td>
 
                         <!-- Thao tác -->
+                        <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                         <td class="px-4 py-3 text-end">
                             <a href="<?= url('admin/users/edit/' . $u['id']) ?>"
                                class="btn btn-link text-primary-custom p-2 rounded-circle hover-bg-surface text-decoration-none"
@@ -335,6 +340,7 @@
                             </form>
                             <?php endif; ?>
                         </td>
+                        <?php endif; ?>
 
                     </tr>
                     <?php endforeach; ?>
