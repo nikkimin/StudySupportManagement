@@ -982,33 +982,33 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
 /* Sidebar Collapse Button Floating Style */
 .sidebar-collapse-btn {
-    position: absolute;
+    position: fixed;
     top: 50%;
-    right: -12px;
-    transform: translateY(-50%);
-    width: 24px;
-    height: 24px;
+    left: var(--sidebar-width);
+    transform: translateX(-50%) translateY(-50%);
+    width: 26px;
+    height: 26px;
     border-radius: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background-color: #16538E;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background-color: #F49819;
     color: #ffffff !important;
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 1100;
+    z-index: 1300;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    transition: all 0.2s ease;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    transition: left 0.3s cubic-bezier(.4,0,.2,1), background-color 0.2s ease, transform 0.2s ease;
 }
 .sidebar-collapse-btn:hover {
-    background-color: #F49819 !important;
+    background-color: #e08510 !important;
     color: #ffffff !important;
-    border-color: #F49819 !important;
-    transform: translateY(-50%) scale(1.1);
+    border-color: #e08510 !important;
+    transform: translateX(50%) translateY(-50%) scale(1.12);
 }
 [data-theme="dark"] .sidebar-collapse-btn {
-    background-color: #070d18;
-    border-color: rgba(255, 255, 255, 0.1);
+    background-color: #F49819;
+    border-color: rgba(255, 255, 255, 0.2);
 }
 </style>
 </head>
@@ -1153,11 +1153,12 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </a>
         </button>
     </div>
-    <!-- Sidebar Collapse Button -->
-    <button class="sidebar-collapse-btn shadow-sm" onclick="toggleTeacherSidebar()" title="Đóng/Mở menu">
-        <span class="material-symbols-outlined" id="sidebarToggleIcon" style="font-size: 1rem;"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
-    </button>
 </aside>
+
+<!-- Sidebar Collapse Button (outside aside to avoid z-index clipping) -->
+<button class="sidebar-collapse-btn shadow-sm" onclick="toggleTeacherSidebar()" title="Đóng/Mở menu">
+    <span class="material-symbols-outlined" id="sidebarToggleIcon" style="font-size: 1rem;"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
+</button>
 
 <!-- Main -->
 <div class="main-wrapper <?= $mainClass ?>" id="teacherMainWrapper">
@@ -1165,8 +1166,11 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <div class="d-flex align-items-center gap-3">
             <!-- Back Button -->
             <button class="sidebar-toggle-btn" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
-    <span class="material-symbols-outlined fs-4" id="backIcon">arrow_back</span>
-</button>
+                <span class="material-symbols-outlined fs-4" id="backIcon">arrow_back</span>
+            </button>
+            <div id="topbarPageTitle" class="h5 mb-0 fw-bold ms-1 text-on-surface d-flex align-items-center gap-2 text-truncate" style="max-width: 500px;">
+                <?= e(trim(explode('|', $title ?? '')[0])) ?>
+            </div>
         </div>
         <div class="d-flex align-items-center gap-3">
 
@@ -1204,6 +1208,42 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     </main>
     <!-- Footer -->
     <?php require_once __DIR__ . '/../partials/footer.php'; ?>
+    
+    <script>
+        (function(){
+            const topbarTitle = document.getElementById('topbarPageTitle');
+            const mainContent = document.querySelector('main.flex-grow-1');
+            if (topbarTitle && mainContent) {
+                const titles = mainContent.querySelectorAll('h2, h3');
+                for (const title of titles) {
+                    if (title.closest('.modal')) continue;
+                    
+                    let isMainTitle = false;
+                    const inlineSize = title.style.fontSize;
+                    if (inlineSize && inlineSize.includes('rem') && parseFloat(inlineSize) >= 1.5) {
+                        isMainTitle = true;
+                    } else if (title.classList.contains('fs-1') || title.classList.contains('fs-2') || title.classList.contains('fs-3') || title.classList.contains('fs-4') || inlineSize.includes('20px')) {
+                        isMainTitle = true;
+                    } else if (title.classList.contains('fw-bolder') || title.classList.contains('fw-black')) {
+                        const computed = parseFloat(window.getComputedStyle(title).fontSize);
+                        if (computed >= 22) isMainTitle = true;
+                    }
+                    
+                    if (isMainTitle) {
+                        topbarTitle.innerHTML = title.innerHTML;
+                        topbarTitle.style.setProperty('display', 'flex', 'important');
+                        const icons = topbarTitle.querySelectorAll('.material-symbols-outlined, i');
+                        icons.forEach(icon => {
+                            icon.className = icon.className.replace(/fs-\d/g, '').trim();
+                            icon.style.fontSize = '1.4rem';
+                        });
+                        title.style.display = 'none';
+                        break;
+                    }
+                }
+            }
+        })();
+    </script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -1213,6 +1253,7 @@ function toggleTeacherSidebar() {
     const m = document.getElementById('teacherMainWrapper');
     const o = document.getElementById('sidebarOverlay');
     const icon = document.getElementById('sidebarToggleIcon');
+    const collapseBtn = document.querySelector('.sidebar-collapse-btn');
     if (window.innerWidth < 992) {
         s.classList.toggle('mobile-open');
         o.classList.toggle('show');
@@ -1223,6 +1264,7 @@ function toggleTeacherSidebar() {
         const isCollapsed = s.classList.contains('sidebar-collapsed');
         document.cookie = "teacher_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
         if (icon) icon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
+        if (collapseBtn) collapseBtn.style.left = isCollapsed ? '72px' : 'var(--sidebar-width)';
         document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
         document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
     }

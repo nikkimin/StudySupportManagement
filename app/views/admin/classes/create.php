@@ -1,11 +1,3 @@
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Thêm Lớp học</h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;">Khởi tạo lớp học mới và thiết lập lộ trình giảng dạy.</p>
-    </div>
-    
-</div>
-
 <form method="POST" action="<?= url('admin/classes/create') ?>" enctype="multipart/form-data">
     <?= csrfField() ?>
 

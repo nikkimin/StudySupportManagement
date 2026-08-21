@@ -7,13 +7,6 @@
 $quiz      = $quiz      ?? [];
 $className = $className ?? '';
 ?>
-<!-- Breadcrumb -->
-<nav class="mb-4">
-    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
-        <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại danh sách
-    </a>
-</nav>
-
 <!-- Header -->
 <div class="card-custom mb-4">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">

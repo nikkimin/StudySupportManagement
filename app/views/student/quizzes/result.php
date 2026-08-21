@@ -28,12 +28,6 @@ if ($isPureWriting && !$hasPending) {
 }
 ?>
 
-<nav class="mb-4">
-    <a href="<?= url('student/quizzes') ?>" class="text-decoration-none fw-medium d-inline-flex align-items-center gap-1" style="font-size:.9rem;color:var(--outline);">
-        <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại danh sách
-    </a>
-</nav>
-
 <!-- Header kết quả -->
 <?php if ($isPending): ?>
 <div class="rounded-4 p-4 p-md-5 mb-4 text-center text-white"

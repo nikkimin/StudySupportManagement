@@ -21,12 +21,7 @@ $notDone = $totalStudents - $doneCount;
 $passScore = (float) $quiz['pass_score'];
 ?>
 
-<!-- Breadcrumb -->
-<nav class="mb-4">
-    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
-        <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại chi tiết bài kiểm tra
-    </a>
-</nav>
+
 
 <!-- Header -->
 <div class="card-custom mb-4">
