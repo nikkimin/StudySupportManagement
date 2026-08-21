@@ -129,6 +129,18 @@ class EnrollmentModel extends Model
         return $this->db->query($sql, $params);
     }
 
+    public function checkCourseConflict(int $studentId, int $courseId, int $excludeEnrollmentId = 0): bool
+    {
+        if ($courseId <= 0) return false;
+        $row = $this->db->queryOne(
+            "SELECT id FROM enrollments
+             WHERE student_id = ? AND course_id = ? AND id != ? AND status = 'active'
+             LIMIT 1",
+            [$studentId, $courseId, $excludeEnrollmentId]
+        );
+        return (bool) $row;
+    }
+
     public function checkClassConflict(int $studentId, int $classId, int $excludeEnrollmentId = 0): bool
     {
         if ($classId <= 0) return false;

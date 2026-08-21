@@ -43,10 +43,7 @@ CREATE TABLE `assignments` (
 -- Dumping data for table `assignments`
 --
 
-INSERT INTO `assignments` (`id`, `class_id`, `teacher_id`, `title`, `description`, `file_path`, `due_date`, `max_score`, `created_at`) VALUES
-(1, 1, 2, 'Bài tập 1', 'Làm bài tập 1', NULL, '2026-05-21 23:59:59', 10.00, '2026-05-20 20:00:00'),
-(2, 1, 2, 'Bài tập 2', 'Làm bài tập 2', NULL, '2026-05-23 23:59:59', 10.00, '2026-05-22 20:00:00'),
-(3, 1, 2, 'Bài tập 3', 'Làm bài tập 3', NULL, '2026-05-25 23:59:59', 10.00, '2026-05-24 20:00:00');
+-- (Không có dữ liệu assignments ban đầu sau khi xóa Lớp Giao Tiếp A1)
 
 -- --------------------------------------------------------
 
@@ -67,12 +64,7 @@ CREATE TABLE `attendance` (
 -- Dumping data for table `attendance`
 --
 
-INSERT INTO `attendance` (`id`, `class_id`, `student_id`, `date`, `status`, `note`) VALUES
-(1, 1, 3, '2026-05-20', 'present', NULL),
-(2, 1, 3, '2026-05-22', 'present', NULL),
-(3, 1, 3, '2026-05-24', 'present', NULL),
-(4, 1, 4, '2026-05-20', 'present', NULL),
-(5, 1, 5, '2026-05-20', 'present', NULL);
+-- (Không có dữ liệu attendance ban đầu sau khi xóa Lớp Giao Tiếp A1)
 
 -- --------------------------------------------------------
 
@@ -94,12 +86,7 @@ CREATE TABLE `attendances` (
 -- Dumping data for table `attendances`
 --
 
-INSERT INTO `attendances` (`id`, `class_id`, `lesson_id`, `student_id`, `status`, `note`, `recorded_at`) VALUES
-(1, 1, 1, 3, 'present', NULL, '2026-05-20 19:30:00'),
-(2, 1, 2, 3, 'present', NULL, '2026-05-22 19:30:00'),
-(3, 1, 3, 3, 'present', NULL, '2026-05-24 19:30:00'),
-(4, 1, 1, 4, 'present', NULL, '2026-05-20 19:30:00'),
-(5, 1, 1, 5, 'present', NULL, '2026-05-20 19:30:00');
+-- (Không có dữ liệu attendances ban đầu sau khi xóa Lớp Giao Tiếp A1)
 
 -- --------------------------------------------------------
 
@@ -124,15 +111,6 @@ CREATE TABLE `classes` (
 --
 
 INSERT INTO `classes` (`id`, `name`, `course_id`, `teacher_id`, `room`, `schedule`, `max_students`, `status`, `created_at`) VALUES
-(1, 'Lớp Giao Tiếp A1', 1, 2, 'Phòng 101', 'Thứ 2,4,6 18:00 - 19:30', 30, 'active', '2026-05-15 15:00:00'),
-(2, 'Lớp IELTS 6.5', 2, 2, 'Phòng 102', 'Thứ 3,5,7 18:00 - 19:30', 30, 'active', '2026-05-15 15:00:00'),
-(3, 'Lớp Business English', 3, 2, 'Phòng 103', 'Thứ 7, CN 09:00 - 11:00', 30, 'active', '2026-05-15 15:00:00'),
-(4, 'Lớp Chính - Tiếng Anh Giao Tiếp', 1, 23, 'Phòng 232', 'Thứ 2,4,6 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
-(5, 'Lớp Luyện Thi - Tiếng Anh Giao Tiếp', 1, 18, 'Phòng 134', 'Thứ 3,5,7 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
-(6, 'Lớp Chính - Luyện Thi IELTS', 2, 19, 'Phòng 126', 'Thứ 2,4,6 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
-(7, 'Lớp Luyện Thi - Luyện Thi IELTS', 2, 2, 'Phòng 186', 'Thứ 3, 5, 7 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
-(8, 'Lớp Chính - Tiếng Anh Thương Mại', 3, 15, 'Phòng 208', 'Thứ 2,4,6 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
-(9, 'Lớp Luyện Thi - Tiếng Anh Thương Mại', 3, 17, 'Phòng 240', 'Thứ 3,5,7 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
 (10, 'Lớp Chính - KHÓA HỌC BEGINNER', 4, 20, 'Phòng 253', 'Thứ 2,4,6 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
 (11, 'Lớp Luyện Thi - KHÓA HỌC BEGINNER', 4, 15, 'Phòng 253', 'Thứ 3,5,7 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
 (12, 'Lớp Chính - KHÓA HỌC PRE IELTS', 5, 19, 'Phòng 298', 'Thứ 2,4,6 | 18:00 - 20:00', 30, 'active', '2026-08-19 15:43:52'),
@@ -172,10 +150,7 @@ CREATE TABLE `class_sessions` (
 -- Dumping data for table `class_sessions`
 --
 
-INSERT INTO `class_sessions` (`id`, `class_id`, `session_date`, `start_time`, `end_time`, `topic`, `room`, `status`, `note`) VALUES
-(1, 1, '2026-05-20', '18:00:00', '19:30:00', 'Session 1', 'Phòng 101', 'completed', NULL),
-(2, 1, '2026-05-22', '18:00:00', '19:30:00', 'Session 2', 'Phòng 101', 'upcoming', NULL),
-(3, 1, '2026-05-24', '18:00:00', '19:30:00', 'Session 3', 'Phòng 101', 'upcoming', NULL);
+-- (Không có dữ liệu class_sessions ban đầu sau khi xóa Lớp Giao Tiếp A1)
 
 -- --------------------------------------------------------
 
@@ -292,9 +267,6 @@ CREATE TABLE `courses` (
 --
 
 INSERT INTO `courses` (`id`, `name`, `description`, `thumbnail`, `teacher_id`, `level`, `entry_score`, `target_score`, `price`, `duration`, `start_date`, `end_date`, `status`, `created_at`, `updated_at`) VALUES
-(1, 'Tiếng Anh Giao Tiếp', 'Khóa học giao tiếp cơ bản', NULL, 2, 'beginner', NULL, NULL, 2500000.00, 30, '2026-04-10', '2026-07-10', 'active', '2026-05-14 21:00:00', NULL),
-(2, 'Luyện Thi IELTS', 'Khóa luyện thi IELTS chuyên sâu', NULL, 2, 'advanced', NULL, NULL, 5000000.00, 60, '2026-04-15', '2026-10-15', 'active', '2026-05-14 21:00:00', NULL),
-(3, 'Tiếng Anh Thương Mại', 'Khóa học dành cho người đi làm', NULL, 2, 'intermediate', NULL, NULL, 3500000.00, 40, '2026-05-01', '2026-08-31', 'active', '2026-05-14 21:00:00', NULL),
 (4, 'KHÓA HỌC BEGINNER', 'Khóa học xây gốc tiếng Anh', NULL, NULL, 'beginner', 'Mất gốc', 'Cơ bản', 2000000.00, 20, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-19 15:32:41'),
 (5, 'KHÓA HỌC PRE IELTS', 'Khóa học tiền IELTS mục tiêu 0-3.0', NULL, NULL, 'beginner', 'cơ bản', '3.0', 3000000.00, 30, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-19 15:33:03'),
 (6, 'KHÓA HỌC FRESHMAN', 'Khóa học IELTS mục tiêu 3.0-3.5', NULL, NULL, 'intermediate', '3.0', '3.5', 4000000.00, 40, NULL, NULL, 'active', '2026-08-19 15:14:55', '2026-08-19 15:30:46'),
@@ -356,94 +328,41 @@ CREATE TABLE `enrollments` (
 -- Dumping data for table `enrollments`
 --
 
+-- Mỗi học viên chỉ có 1 đăng ký học duy nhất (1 khóa học + 1 lớp học)
 INSERT INTO `enrollments` (`id`, `student_id`, `course_id`, `class_id`, `enrolled_at`, `status`) VALUES
-(1, 3, 1, 1, '2026-05-15 10:00:00', 'active'),
-(2, 3, 2, 2, '2026-05-15 10:00:00', 'active'),
-(3, 3, 3, 3, '2026-05-15 10:00:00', 'active'),
-(4, 4, 1, 1, '2026-05-15 10:00:00', 'active'),
-(5, 5, 1, 1, '2026-05-15 10:00:00', 'active'),
-(6, 3, 1, 5, '2026-08-19 15:43:52', 'active'),
-(7, 3, 7, 16, '2026-08-19 15:43:52', 'active'),
-(8, 4, 2, 7, '2026-08-19 15:43:52', 'active'),
-(9, 4, 8, 18, '2026-08-19 15:43:52', 'active'),
-(10, 5, 1, 5, '2026-08-19 15:43:52', 'active'),
-(11, 5, 5, 13, '2026-08-19 15:43:52', 'active'),
 (12, 6, 9, 21, '2026-08-19 15:43:52', 'active'),
-(13, 6, 11, 24, '2026-08-19 15:43:52', 'active'),
 (14, 7, 6, 14, '2026-08-19 15:43:52', 'active'),
-(15, 7, 7, 16, '2026-08-19 15:43:52', 'active'),
 (16, 8, 5, 12, '2026-08-19 15:43:52', 'active'),
-(17, 8, 8, 18, '2026-08-19 15:43:52', 'active'),
 (18, 9, 7, 16, '2026-08-19 15:43:52', 'active'),
-(19, 9, 11, 24, '2026-08-19 15:43:52', 'active'),
-(20, 10, 2, 6, '2026-08-19 15:43:52', 'active'),
-(21, 10, 7, 17, '2026-08-19 15:43:52', 'active'),
 (22, 11, 5, 12, '2026-08-19 15:43:52', 'active'),
-(23, 11, 9, 21, '2026-08-19 15:43:52', 'active'),
 (24, 12, 6, 14, '2026-08-19 15:43:52', 'active'),
-(25, 12, 6, 15, '2026-08-19 15:43:52', 'active'),
 (26, 13, 11, 24, '2026-08-19 15:43:52', 'active'),
-(27, 13, 11, 25, '2026-08-19 15:43:52', 'active'),
 (28, 26, 8, 19, '2026-08-19 15:50:16', 'active'),
-(29, 26, 11, 25, '2026-08-19 15:50:16', 'active'),
 (30, 27, 8, 18, '2026-08-19 15:50:16', 'active'),
-(31, 28, 2, 6, '2026-08-19 15:50:16', 'active'),
-(32, 28, 7, 16, '2026-08-19 15:50:16', 'active'),
-(33, 29, 3, 3, '2026-08-19 15:50:16', 'active'),
 (34, 30, 5, 13, '2026-08-19 15:50:16', 'active'),
 (35, 31, 7, 16, '2026-08-19 15:50:16', 'active'),
 (36, 32, 4, 10, '2026-08-19 15:50:16', 'active'),
 (37, 33, 5, 12, '2026-08-19 15:50:16', 'active'),
-(38, 34, 1, 1, '2026-08-19 15:50:16', 'active'),
 (39, 34, 6, 14, '2026-08-19 15:50:16', 'active'),
-(40, 35, 1, 4, '2026-08-19 15:50:16', 'active'),
-(41, 35, 11, 24, '2026-08-19 15:50:16', 'active'),
 (42, 36, 7, 17, '2026-08-19 15:50:16', 'active'),
-(43, 36, 10, 23, '2026-08-19 15:50:16', 'active'),
 (44, 37, 11, 25, '2026-08-19 15:50:16', 'active'),
 (45, 38, 5, 12, '2026-08-19 15:50:16', 'active'),
-(46, 39, 3, 8, '2026-08-19 15:50:16', 'active'),
-(47, 39, 9, 20, '2026-08-19 15:50:16', 'active'),
 (48, 40, 4, 11, '2026-08-19 15:50:16', 'active'),
-(49, 40, 5, 13, '2026-08-19 15:50:16', 'active'),
-(50, 41, 1, 5, '2026-08-19 15:50:16', 'active'),
-(51, 42, 1, 1, '2026-08-19 15:50:16', 'active'),
 (52, 42, 4, 11, '2026-08-19 15:50:16', 'active'),
 (53, 43, 5, 12, '2026-08-19 15:50:16', 'active'),
 (54, 44, 8, 19, '2026-08-19 15:50:16', 'active'),
 (55, 45, 7, 17, '2026-08-19 15:50:16', 'active'),
-(56, 45, 10, 22, '2026-08-19 15:50:16', 'active'),
-(57, 46, 3, 3, '2026-08-19 15:50:16', 'active'),
 (58, 46, 8, 18, '2026-08-19 15:50:16', 'active'),
 (59, 47, 11, 25, '2026-08-19 15:50:16', 'active'),
-(60, 48, 3, 3, '2026-08-19 15:50:16', 'active'),
 (61, 48, 11, 25, '2026-08-19 15:50:16', 'active'),
 (62, 49, 5, 12, '2026-08-19 15:50:16', 'active'),
-(63, 49, 7, 17, '2026-08-19 15:50:16', 'active'),
-(64, 50, 1, 1, '2026-08-19 15:50:16', 'active'),
-(65, 51, 1, 1, '2026-08-19 15:50:16', 'active'),
 (66, 51, 10, 22, '2026-08-19 15:50:16', 'active'),
 (67, 52, 8, 19, '2026-08-19 15:50:16', 'active'),
-(68, 53, 2, 6, '2026-08-19 15:50:16', 'active'),
-(69, 53, 8, 19, '2026-08-19 15:50:16', 'active'),
 (70, 54, 7, 17, '2026-08-19 15:50:16', 'active'),
-(71, 54, 11, 24, '2026-08-19 15:50:16', 'active'),
 (72, 55, 7, 17, '2026-08-19 15:50:16', 'active'),
-(73, 55, 11, 25, '2026-08-19 15:50:16', 'active'),
 (74, 56, 8, 18, '2026-08-19 15:50:16', 'active'),
-(75, 56, 8, 19, '2026-08-19 15:50:16', 'active'),
 (76, 57, 10, 22, '2026-08-19 15:50:16', 'active'),
-(77, 58, 1, 5, '2026-08-19 15:50:16', 'active'),
-(78, 59, 10, 23, '2026-08-19 15:50:16', 'active'),
-(79, 60, 1, 5, '2026-08-19 15:50:16', 'active'),
-(80, 60, 3, 8, '2026-08-19 15:50:16', 'active'),
-(81, 61, 3, 9, '2026-08-19 15:50:16', 'active'),
-(82, 61, 6, 15, '2026-08-19 15:50:16', 'active'),
-(83, 62, 3, 3, '2026-08-19 15:50:16', 'active'),
-(84, 62, 3, 9, '2026-08-19 15:50:16', 'active'),
-(85, 63, 8, 19, '2026-08-19 15:50:16', 'active'),
-(86, 64, 1, 4, '2026-08-19 15:50:16', 'active'),
-(87, 64, 1, 5, '2026-08-19 15:50:16', 'active');
+(78, 59, 10, 23, '2026-08-19 15:50:16', 'active');
 
 -- --------------------------------------------------------
 
@@ -466,12 +385,7 @@ CREATE TABLE `grades` (
 -- Dumping data for table `grades`
 --
 
-INSERT INTO `grades` (`id`, `student_id`, `class_id`, `midterm_score`, `final_score`, `avg_score`, `grade_letter`, `updated_at`) VALUES
-(1, 3, 1, 8.00, 9.00, 8.50, 'B', '2026-05-30 10:00:00'),
-(2, 3, 2, 9.00, 9.50, 9.25, 'A', '2026-05-30 10:00:00'),
-(3, 3, 3, 7.00, 8.00, 7.50, 'C', '2026-05-30 10:00:00'),
-(4, 4, 1, 8.50, 9.00, 8.75, 'B', '2026-05-30 10:00:00'),
-(5, 5, 1, 7.50, 8.50, 8.00, 'B', '2026-05-30 10:00:00');
+-- (Không có dữ liệu grades sau khi xóa 3 khóa học cũ)
 
 -- --------------------------------------------------------
 
@@ -498,10 +412,7 @@ CREATE TABLE `lessons` (
 -- Dumping data for table `lessons`
 --
 
-INSERT INTO `lessons` (`id`, `course_id`, `class_id`, `title`, `content`, `video_url`, `order_num`, `lesson_date`, `status`, `is_public`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, 'Bài học 1: Chào hỏi', 'Nội dung bài 1', 'https://youtube.com/example1', 1, '2026-05-20', 'taught', 1, '2026-05-15 10:00:00', NULL),
-(2, 1, 1, 'Bài học 2: Sở thích', 'Nội dung bài 2', 'https://youtube.com/example2', 2, '2026-05-22', 'upcoming', 1, '2026-05-15 10:00:00', NULL),
-(3, 1, 1, 'Bài học 3: Gia đình', 'Nội dung bài 3', 'https://youtube.com/example3', 3, '2026-05-24', 'upcoming', 1, '2026-05-15 10:00:00', NULL);
+-- (Không có dữ liệu lessons sau khi xóa 3 khóa học cũ)
 
 -- --------------------------------------------------------
 
@@ -991,7 +902,7 @@ ALTER TABLE `documents`
 --
 ALTER TABLE `enrollments`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uq_student_class` (`student_id`,`class_id`),
+  ADD UNIQUE KEY `uq_student_course` (`student_id`,`course_id`),
   ADD KEY `course_id` (`course_id`),
   ADD KEY `class_id` (`class_id`);
 
