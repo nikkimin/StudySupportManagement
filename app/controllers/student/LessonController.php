@@ -42,7 +42,7 @@ class LessonController extends Controller
         }
 
         $allLessons = $this->lessonModel->getByClass((int) $lesson['class_id']);
-        $materials  = $this->lessonModel->getMaterials((int) $id);
+        $materials  = $this->classModel->getMaterials((int) $lesson['class_id']);
         $class      = $this->classModel->find((int) $lesson['class_id']);
 
         $this->view('student/lessons/show', [

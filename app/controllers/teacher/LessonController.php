@@ -71,12 +71,14 @@ class LessonController extends Controller
     {
         $lesson = $this->findOr404((int) $id);
         $class  = $this->classModel->find((int) $lesson['class_id']);
+        $materials = $this->classModel->getMaterials((int) $lesson['class_id']);
 
         $this->view('teacher/lessons/show', [
             'lesson'     => $lesson,
             'classId'    => $lesson['class_id'],
             'isEdit'     => true,
-            'class'       => $class,
+            'class'      => $class,
+            'materials'  => $materials,
         ], $this->getLayout());
     }
 
@@ -152,14 +154,7 @@ class LessonController extends Controller
             ]);
 
             if ($firstLessonId === null) {
-                // Lớp đầu tiên: upload file gốc bằng move_uploaded_file()
-                $this->handleFileUploads((int) $lessonId);
                 $firstLessonId = $lessonId;
-                
-                $firstMaterials = $this->lessonModel->getMaterials((int) $lessonId);
-            } else {
-                // Các lớp sau: copy file từ lớp đầu tiên
-                
             }
 
 
