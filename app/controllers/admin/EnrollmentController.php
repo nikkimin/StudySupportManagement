@@ -79,6 +79,14 @@ class EnrollmentController extends Controller
             return;
         }
 
+        $studentId = (int) $enrollment['student_id'];
+
+        // Kiểm tra trùng khóa học: mỗi học viên chỉ được đăng ký 1 khóa học duy nhất
+        if ($this->enrollmentModel->checkCourseConflict($studentId, $courseId, $id)) {
+            $this->sendResponse(false, 'Lỗi: Học viên đã đăng ký khóa học này rồi! Mỗi học viên chỉ được đăng ký một khóa học duy nhất.');
+            return;
+        }
+
         $classModel = new ClassModel();
         if ($classId > 0) {
             $class = $classModel->find($classId);
@@ -87,10 +95,9 @@ class EnrollmentController extends Controller
                 return;
             }
 
-            // Kiểm tra trùng lớp học: bắt lỗi nếu chọn đúng lớp bị trùng với lớp khác đang học
-            $studentId = (int) $enrollment['student_id'];
+            // Kiểm tra trùng lớp học
             if ($this->enrollmentModel->checkClassConflict($studentId, $classId, $id)) {
-                $this->sendResponse(false, 'Lỗi: Học viên đã được đăng ký/đang học lớp này ở một đăng ký khác (Trùng với lớp khác đang học)!');
+                $this->sendResponse(false, 'Lỗi: Học viên đã được đăng ký/đang học lớp này ở một đăng ký khác!');
                 return;
             }
 
