@@ -1304,6 +1304,9 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     background-color: #F49819;
     border-color: rgba(255, 255, 255, 0.2);
 }
+@media (max-width: 991.98px) {
+    .sidebar-collapse-btn { display: none !important; }
+}
 </style>
 </head>
 <body>
