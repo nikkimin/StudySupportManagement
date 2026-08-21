@@ -434,9 +434,7 @@ CREATE TABLE `materials` (
 -- Dumping data for table `materials`
 --
 
-INSERT INTO `materials` (`id`, `class_id`, `title`, `file_path`, `file_type`, `file_size`, `created_at`) VALUES
-(1, 7, 'Minitest 7.docx', 'uploads/classes/7/6a872f1568eb5_Minitest7.docx', 'application/vnd.openxmlformats-officedocument.word', 37465, '2026-08-20 23:45:09'),
-(2, 7, 'Progress Test 1 (Units 1-21) - Practice Test.docx', 'uploads/classes/7/6a872f156ceab_ProgressTest1Units1-21-PracticeTest.docx', 'application/vnd.openxmlformats-officedocument.word', 1825441, '2026-08-20 23:45:09');
+
 
 -- --------------------------------------------------------
 
@@ -496,10 +494,7 @@ CREATE TABLE `quizzes` (
 -- Dumping data for table `quizzes`
 --
 
-INSERT INTO `quizzes` (`id`, `class_id`, `title`, `description`, `quiz_type`, `max_plays`, `pass_score`, `show_result`, `duration_minutes`, `max_attempts`, `is_active`, `due_date`, `created_at`, `updated_at`) VALUES
-(1, 1, 'Quiz 1', 'Quiz kiểm tra 1', 'standard', 0, 5.0, 1, 30, 1, 1, '2026-05-21 23:59:59', '2026-05-20 20:00:00', NULL),
-(2, 1, 'Quiz 2', 'Quiz kiểm tra 2', 'standard', 0, 5.0, 1, 30, 1, 1, '2026-05-23 23:59:59', '2026-05-22 20:00:00', NULL),
-(3, 1, 'Quiz 3', 'Quiz kiểm tra 3', 'standard', 0, 5.0, 1, 30, 1, 1, '2026-05-25 23:59:00', '2026-05-24 20:00:00', '2026-08-20 15:35:19');
+
 
 -- --------------------------------------------------------
 
@@ -522,12 +517,7 @@ CREATE TABLE `quiz_attempts` (
 -- Dumping data for table `quiz_attempts`
 --
 
-INSERT INTO `quiz_attempts` (`id`, `quiz_id`, `student_id`, `total_questions`, `correct_count`, `score`, `started_at`, `submitted_at`) VALUES
-(1, 1, 3, 3, 1, 3.3, '2026-05-21 10:00:00', '2026-05-21 10:15:00'),
-(2, 2, 3, 3, 2, 6.7, '2026-05-23 10:00:00', '2026-05-23 10:15:00'),
-(3, 3, 3, 3, 3, 10.0, '2026-05-25 10:00:00', '2026-05-25 10:15:00'),
-(4, 1, 4, 3, 2, 6.7, '2026-05-21 10:00:00', '2026-05-21 10:15:00'),
-(5, 1, 5, 3, 3, 10.0, '2026-05-21 10:00:00', '2026-05-21 10:15:00');
+
 
 -- --------------------------------------------------------
 
@@ -546,12 +536,7 @@ CREATE TABLE `quiz_attempt_answers` (
 -- Dumping data for table `quiz_attempt_answers`
 --
 
-INSERT INTO `quiz_attempt_answers` (`id`, `attempt_id`, `question_id`, `selected_option_id`) VALUES
-(1, 1, 1, 1),
-(2, 1, 2, NULL),
-(3, 1, 3, NULL),
-(4, 4, 1, 1),
-(5, 5, 1, 1);
+
 
 -- --------------------------------------------------------
 
@@ -568,12 +553,7 @@ CREATE TABLE `quiz_classes` (
 -- Dumping data for table `quiz_classes`
 --
 
-INSERT INTO `quiz_classes` (`quiz_id`, `class_id`) VALUES
-(1, 1),
-(2, 1),
-(3, 1),
-(3, 2),
-(3, 3);
+
 
 -- --------------------------------------------------------
 
@@ -593,10 +573,7 @@ CREATE TABLE `quiz_options` (
 -- Dumping data for table `quiz_options`
 --
 
-INSERT INTO `quiz_options` (`id`, `question_id`, `option_text`, `is_correct`, `order_num`) VALUES
-(1, 1, 'Đáp án A', 1, 1),
-(2, 1, 'Đáp án B', 0, 2),
-(3, 1, 'Đáp án C', 0, 3);
+
 
 -- --------------------------------------------------------
 
@@ -619,11 +596,7 @@ CREATE TABLE `quiz_questions` (
 -- Dumping data for table `quiz_questions`
 --
 
-INSERT INTO `quiz_questions` (`id`, `quiz_id`, `section_id`, `question_text`, `question_type`, `image_url`, `min_words`, `order_num`) VALUES
-(1, 1, NULL, 'Câu hỏi 1', 'mcq', NULL, 0, 1),
-(2, 1, NULL, 'Câu hỏi 2', 'mcq', NULL, 0, 2),
-(3, 1, NULL, 'Câu hỏi 3', 'mcq', NULL, 0, 3),
-(4, 3, 1, '22', 'writing', NULL, 150, 1);
+
 
 -- --------------------------------------------------------
 
@@ -647,8 +620,7 @@ CREATE TABLE `quiz_sections` (
 -- Dumping data for table `quiz_sections`
 --
 
-INSERT INTO `quiz_sections` (`id`, `quiz_id`, `order_num`, `title`, `instruction`, `content_type`, `content_text`, `audio_url`, `audio_max_plays`) VALUES
-(1, 3, 1, '4444', '44', 'none', NULL, NULL, 0);
+
 
 -- --------------------------------------------------------
 
@@ -672,12 +644,7 @@ CREATE TABLE `submissions` (
 -- Dumping data for table `submissions`
 --
 
-INSERT INTO `submissions` (`id`, `assignment_id`, `student_id`, `file_path`, `note`, `score`, `feedback`, `submitted_at`, `graded_at`) VALUES
-(1, 1, 3, 'uploads/submissions/1.pdf', 'Nộp bài tập 1', 9.00, 'Tốt', '2026-05-21 10:00:00', '2026-05-21 15:00:00'),
-(2, 2, 3, 'uploads/submissions/2.pdf', 'Nộp bài tập 2', 8.50, 'Khá', '2026-05-23 10:00:00', '2026-05-23 15:00:00'),
-(3, 3, 3, 'uploads/submissions/3.pdf', 'Nộp bài tập 3', 9.50, 'Rất tốt', '2026-05-25 10:00:00', '2026-05-25 15:00:00'),
-(4, 1, 4, 'uploads/submissions/4.pdf', 'Nộp bài tập 1', 8.50, 'Khá', '2026-05-21 10:00:00', '2026-05-21 15:00:00'),
-(5, 1, 5, 'uploads/submissions/5.pdf', 'Nộp bài tập 1', 9.00, 'Tốt', '2026-05-21 10:00:00', '2026-05-21 15:00:00');
+
 
 -- --------------------------------------------------------
 
@@ -824,12 +791,7 @@ CREATE TABLE `writing_submissions` (
 -- Dumping data for table `writing_submissions`
 --
 
-INSERT INTO `writing_submissions` (`id`, `attempt_id`, `question_id`, `answer_text`, `word_count`, `score`, `feedback`, `graded_at`, `submitted_at`) VALUES
-(1, 1, 1, 'Trả lời viết 1', 10, 10.00, 'Tốt', '2026-05-21 15:00:00', '2026-05-21 10:00:00'),
-(2, 2, 1, 'Trả lời viết 2', 10, 8.00, 'Khá', '2026-05-23 15:00:00', '2026-05-23 10:00:00'),
-(3, 3, 1, 'Trả lời viết 3', 10, 9.00, 'Rất tốt', '2026-05-25 15:00:00', '2026-05-25 10:00:00'),
-(4, 4, 1, 'Trả lời viết 1 của Student1', 10, 8.50, 'Khá', '2026-05-21 15:00:00', '2026-05-21 10:00:00'),
-(5, 5, 1, 'Trả lời viết 1 của Student2', 10, 9.00, 'Tốt', '2026-05-21 15:00:00', '2026-05-21 10:00:00');
+
 
 --
 -- Indexes for dumped tables
