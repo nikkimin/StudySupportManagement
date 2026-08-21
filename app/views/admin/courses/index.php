@@ -165,8 +165,7 @@ $statusColor = [
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">STT</th>
                     <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Tên khóa học</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Điểm đầu vào</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Điểm mục tiêu</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Lộ trình điểm</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Thời gian</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Học phí</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Học viên</th>
@@ -201,28 +200,29 @@ $statusColor = [
                             <p class="mb-0 fw-bolder text-on-surface" style="font-size:0.95rem;"><?= e($c['name']) ?></p>
                         </td>
 
-                        <!-- Điểm đầu vào -->
+                        <!-- Lộ trình điểm -->
                         <td class="px-4 py-3">
-                            <span class="fw-bold" style="font-size:0.85rem;">
-                                <?= e($c['entry_score'] ?: 'N/A') ?>
-                            </span>
-                        </td>
-                        
-                        <!-- Điểm mục tiêu -->
-                        <td class="px-4 py-3">
-                            <span class="fw-bold" style="color:var(--primary);font-size:0.85rem;">
-                                <?= e($c['target_score'] ?: 'N/A') ?>
-                            </span>
+                            <div class="d-flex align-items-center gap-2 fw-bold" style="font-size:0.85rem;">
+                                <span class="text-outline"><?= e($c['entry_score'] ?: 'N/A') ?></span>
+                                <span class="material-symbols-outlined text-outline" style="font-size: 1rem;">arrow_right_alt</span>
+                                <span style="color:var(--primary);"><?= e($c['target_score'] ?: 'N/A') ?></span>
+                            </div>
                         </td>
 
-                        <!-- Thời gian (Bắt đầu - Kết thúc) -->
-                        <td class="px-4 py-3 text-outline" style="font-size:0.8rem;">
-                            <?php if (!empty($c['start_date']) && !empty($c['end_date'])): ?>
-                                <?= date('d/m/Y', strtotime($c['start_date'])) ?> <br>
-                                <span class="material-symbols-outlined align-middle" style="font-size:1rem;">arrow_downward</span><br>
-                                <?= date('d/m/Y', strtotime($c['end_date'])) ?>
+                        <!-- Thời gian / Số buổi -->
+                        <td class="px-4 py-3 text-outline" style="font-size:0.85rem;">
+                            <?php if (!empty($c['duration'])): ?>
+                                <span class="fw-bold text-on-surface"><?= $c['duration'] ?> buổi</span>
                             <?php else: ?>
-                                <span>Chưa xác định</span>
+                                <span>-</span>
+                            <?php endif; ?>
+                            
+                            <?php if (!empty($c['start_date']) && !empty($c['end_date'])): ?>
+                                <div style="font-size:0.75rem; margin-top:4px;">
+                                    <?= date('d/m/y', strtotime($c['start_date'])) ?> 
+                                    <span class="material-symbols-outlined align-middle mx-1" style="font-size:0.8rem;">arrow_forward</span> 
+                                    <?= date('d/m/y', strtotime($c['end_date'])) ?>
+                                </div>
                             <?php endif; ?>
                         </td>
 
