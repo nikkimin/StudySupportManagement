@@ -57,9 +57,15 @@
                 <div class="row g-4 mb-4">
                     <div class="col-md-6">
                         <label class="form-label fw-bold text-on-surface-variant mb-2">Phòng học</label>
-                        <input type="text" name="room" class="form-control form-control-custom form-control-lg px-4"
-                               placeholder="VD: Phòng 101, Tầng 2..."
-                               value="<?= old('room') ?>">
+                        <select name="room" class="form-select form-select-lg form-control-custom px-4">
+                            <option value="">— Chưa xếp phòng —</option>
+                            <?php for ($r = 1; $r <= 10; $r++): 
+                                $roomName = "Phòng " . $r;
+                                $selected = (old('room') === $roomName) ? 'selected' : '';
+                            ?>
+                            <option value="<?= $roomName ?>" <?= $selected ?>><?= $roomName ?></option>
+                            <?php endfor; ?>
+                        </select>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold text-on-surface-variant mb-2">Sĩ số tối đa</label>
@@ -146,7 +152,7 @@ document.addEventListener('DOMContentLoaded', function() {
             let daysPart = parts[0] ? parts[0].trim() : '';
             let timePart = parts[1] ? parts[1].trim() : '';
             
-            let tStart = '18:00', tEnd = '20:00';
+            let tStart = '18:00', tEnd = '21:00';
             if (timePart.includes('-')) {
                 let tArr = timePart.split('-');
                 tStart = tArr[0].trim();
@@ -188,19 +194,28 @@ document.addEventListener('DOMContentLoaded', function() {
         activeDays.forEach(day => {
             let slots = scheduleData[day];
             
-            let slotsHtml = slots.map((slot, index) => `
+            let slotsHtml = slots.map((slot, index) => {
+                let selectedShift = 'tối';
+                if (slot.start === '08:00' && slot.end === '11:00') selectedShift = 'sáng';
+                else if (slot.start === '14:00' && slot.end === '17:00') selectedShift = 'chiều';
+                else if (slot.start === '18:00' && slot.end === '21:00') selectedShift = 'tối';
+                
+                return `
                 <div class="time-slot-row d-flex align-items-center gap-3 mb-2">
                     <div class="d-flex align-items-center gap-2 flex-grow-1">
-                        <span class="text-muted" style="font-size: .8rem;">Từ</span>
-                        <input type="time" class="form-control form-control-sm border-0 bg-transparent fw-bold p-0 text-center" style="width: 70px;" value="${slot.start}" onchange="updateTime('${day}', ${index}, 'start', this.value)">
-                        <span class="text-muted" style="font-size: .8rem;">Đến</span>
-                        <input type="time" class="form-control form-control-sm border-0 bg-transparent fw-bold p-0 text-center" style="width: 70px;" value="${slot.end}" onchange="updateTime('${day}', ${index}, 'end', this.value)">
+                        <span class="text-muted" style="font-size: .8rem;">Ca học</span>
+                        <select class="form-select form-select-sm border-0 bg-transparent fw-bold p-0" style="width: auto; cursor: pointer; padding-right: 24px !important;" onchange="updateShift('${day}', ${index}, this.value)">
+                            <option value="sáng" ${selectedShift === 'sáng' ? 'selected' : ''}>Sáng (8h-11h)</option>
+                            <option value="chiều" ${selectedShift === 'chiều' ? 'selected' : ''}>Chiều (14h-17h)</option>
+                            <option value="tối" ${selectedShift === 'tối' ? 'selected' : ''}>Tối (18h-21h)</option>
+                        </select>
                     </div>
                     <button type="button" class="btn btn-sm text-danger p-1" onclick="removeSlot('${day}', ${index})" title="Xóa ca này">
                         <span class="material-symbols-outlined fs-5">close</span>
                     </button>
                 </div>
-            `).join('');
+                `;
+            }).join('');
             
             let cardHtml = `
             <div class="day-config-card">
@@ -228,9 +243,10 @@ document.addEventListener('DOMContentLoaded', function() {
         
         let finalSaveParts = [];
         for (const [timeStr, days] of Object.entries(timeToDays)) {
-            let shortDays = days.map(d => d.replace('Thứ ', ''));
-            let daysStr = "Thứ " + shortDays.join(', ');
-            daysStr = daysStr.replace('Thứ Chủ nhật', 'CN');
+            let shortDays = days.map(d => d === 'Chủ nhật' ? 'CN' : d.replace('Thứ ', ''));
+            let daysStr = shortDays.length === 1 && shortDays[0] === 'CN'
+                ? 'CN'
+                : "Thứ " + shortDays.join(', ');
             finalSaveParts.push(`${daysStr} | ${timeStr}`);
         }
         scheduleInput.value = finalSaveParts.join(' ; ');
@@ -240,18 +256,24 @@ document.addEventListener('DOMContentLoaded', function() {
         if (scheduleData[day]) {
             delete scheduleData[day];
         } else {
-            scheduleData[day] = [{start: '18:00', end: '20:00'}];
+            scheduleData[day] = [{start: '18:00', end: '21:00'}];
         }
         render();
     };
     
     window.addSlot = function(day) {
-        scheduleData[day].push({start: '18:00', end: '20:00'});
+        scheduleData[day].push({start: '18:00', end: '21:00'});
         render();
     };
     
-    window.updateTime = function(day, index, type, val) {
-        scheduleData[day][index][type] = val;
+    window.updateShift = function(day, index, val) {
+        if (val === 'sáng') {
+            scheduleData[day][index] = {start: '08:00', end: '11:00'};
+        } else if (val === 'chiều') {
+            scheduleData[day][index] = {start: '14:00', end: '17:00'};
+        } else {
+            scheduleData[day][index] = {start: '18:00', end: '21:00'};
+        }
         render();
     };
     
@@ -268,6 +290,38 @@ document.addEventListener('DOMContentLoaded', function() {
             toggleDayBtn(this.getAttribute('data-day'));
         });
     });
+    
+    // Auto-fill class name on course select
+    const courseSelect = document.querySelector('select[name="course_id"]');
+    const nameInput = document.querySelector('input[name="name"]');
+    let lastPrefix = '';
+
+    if (courseSelect && nameInput) {
+        courseSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            const selectedText = selectedOption.value ? selectedOption.text.trim() : '';
+            const val = this.value;
+            
+            if (!val) {
+                if (lastPrefix && nameInput.value.startsWith(lastPrefix)) {
+                    nameInput.value = nameInput.value.substring(lastPrefix.length);
+                }
+                lastPrefix = '';
+                return;
+            }
+            
+            const newPrefix = selectedText + ' - ';
+            
+            if (nameInput.value === '' || (lastPrefix && nameInput.value.startsWith(lastPrefix))) {
+                nameInput.value = newPrefix + nameInput.value.substring(lastPrefix ? lastPrefix.length : 0);
+            } else if (!nameInput.value.startsWith(newPrefix)) {
+                nameInput.value = newPrefix + nameInput.value;
+            }
+            
+            lastPrefix = newPrefix;
+            nameInput.focus();
+        });
+    }
     
     render();
 });

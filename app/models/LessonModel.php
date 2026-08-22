@@ -28,10 +28,12 @@ class LessonModel extends Model
         return $this->db->query(
             "SELECT l.*,
                     cl.name  AS class_name,
-                    c.name   AS course_name
+                      c.name   AS course_name,
+                      cs.status AS class_session_status
              FROM `lessons` l
              JOIN `classes` cl ON l.class_id = cl.id
              JOIN `courses` c  ON cl.course_id = c.id
+                  LEFT JOIN `class_sessions` cs ON cs.id = l.class_session_id
              WHERE cl.teacher_id = ?
              ORDER BY l.lesson_date DESC, l.order_num DESC",
             [$teacherId]
@@ -43,10 +45,12 @@ class LessonModel extends Model
         return $this->db->query(
             "SELECT l.*,
                     cl.name  AS class_name,
-                    c.name   AS course_name
+                      c.name   AS course_name,
+                      cs.status AS class_session_status
              FROM `lessons` l
              LEFT JOIN `classes` cl ON l.class_id = cl.id
              LEFT JOIN `courses` c  ON cl.course_id = c.id
+                  LEFT JOIN `class_sessions` cs ON cs.id = l.class_session_id
              ORDER BY l.lesson_date DESC, l.order_num DESC"
         );
     }

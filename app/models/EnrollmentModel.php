@@ -9,9 +9,10 @@ class EnrollmentModel extends Model
         return $this->db->query(
             "SELECT e.id as enrollment_id, e.enrolled_at, e.status as enroll_status,
                     c.id as course_id, c.name as course_name, c.description, c.thumbnail,
-                    c.level, c.start_date, c.end_date,
+                    c.level, c.duration,
                     cl.id as class_id, cl.name as class_name, cl.schedule, cl.room,
-                    u.full_name as teacher_name
+                    u.full_name as teacher_name,
+                    (SELECT COUNT(*) FROM attendances a WHERE a.student_id = e.student_id AND a.class_id = cl.id AND a.is_completed = 1) AS completed_count
              FROM enrollments e
              JOIN courses c  ON e.course_id = c.id
              LEFT JOIN classes cl ON e.class_id = cl.id

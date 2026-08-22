@@ -6,8 +6,8 @@ class ClassSessionModel extends Model
     public function getByStudent(int $studentId): array
     {
         return $this->db->query(
-            "SELECT cs.*, cl.name AS class_name, cl.room,
-                    c.name AS course_name, u.full_name AS teacher_name
+            "SELECT cs.*, cl.name AS class_name, cl.room, cl.schedule AS class_schedule,
+                    c.name AS course_name, c.entry_score, c.target_score, u.full_name AS teacher_name
              FROM class_sessions cs
              JOIN classes cl ON cs.class_id = cl.id
              JOIN courses c  ON cl.course_id = c.id
@@ -69,8 +69,11 @@ class ClassSessionModel extends Model
     {
         return $this->db->query(
             "SELECT cs.*, cl.name AS class_name, 
-                    COALESCE(cs.room, cl.room) AS room,
-                    c.name AS course_name
+                    COALESCE(cs.room, cl.room) AS room, cl.schedule AS class_schedule,
+                          c.name AS course_name, c.entry_score, c.target_score,
+                          (SELECT l.status FROM lessons l
+                        WHERE l.class_session_id = cs.id
+                        ORDER BY l.id DESC LIMIT 1) AS lesson_status
              FROM class_sessions cs
              JOIN classes cl ON cs.class_id = cl.id
              JOIN courses c  ON cl.course_id = c.id

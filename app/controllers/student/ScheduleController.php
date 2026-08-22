@@ -52,14 +52,19 @@ class ScheduleController extends Controller
             $isOnline = preg_match('/(zoom|meet|teams|online)/i', $room);
             
             $scheduleData[$date][] = [
-                'id'      => $session['id'],
-                'course'  => $session['course_name'] . ' (' . $session['class_name'] . ')',
-                'time'    => substr($session['start_time'], 0, 5) . ' - ' . substr($session['end_time'], 0, 5),
-                'room'    => $room ?: 'Chưa xếp phòng',
-                'teacher' => $session['teacher_name'] ?: 'Chưa phân công',
-                'type'    => 'class', // Có thể mở rộng để chứa type 'exam', 'deadline'
-                'status'  => $session['status'],
-                'isOnline'=> $isOnline
+                'id'             => $session['id'],
+                'class_id'       => $session['class_id'],
+                'course_name'    => $session['course_name'],
+                'class_name'     => $session['class_name'],
+                'course_level'   => (!empty($session['entry_score']) || !empty($session['target_score'])) ? ($session['entry_score'] . ' - ' . $session['target_score']) : 'N/A',
+                'class_schedule' => $session['class_schedule'] ?: 'Chưa xếp lịch',
+                'time'           => substr($session['start_time'], 0, 5) . ' - ' . substr($session['end_time'], 0, 5),
+                'room'           => $room ?: 'Chưa xếp phòng',
+                'teacher'        => $session['teacher_name'] ?: 'Chưa phân công',
+                'status'         => $session['status'],
+                'start_time'     => $session['start_time'],
+                'topic'          => $session['topic'] ?: 'Chưa có bài học',
+                'isOnline'       => $isOnline
             ];
         }
 

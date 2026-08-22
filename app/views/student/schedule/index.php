@@ -1,4 +1,3 @@
-﻿@ -0,0 +1,380 @@
 <?php
 /**
  * Student Schedule View
@@ -213,21 +212,38 @@ if (empty($upcomingThisMonth)) {
                     ?>
                     </tr><tr>
                     <?php endif; ?>
+                        <?php
+                        // Tính màu ô lịch
+                        $cellStyle = 'background-color: #ffffff !important; border: 1.5px solid var(--outline-variant) !important;';
+                        $numColor = 'var(--on-surface-variant)';
+                        if ($isToday) {
+                            // xanh lá -> Hôm nay
+                            $cellStyle = 'background-color: #e8f5e9 !important; border: 2px solid #2e7d32 !important;';
+                            $numColor = '#1b5e20';
+                        } elseif (!empty($events)) {
+                            $allCompleted = true;
+                            foreach ($events as $ev) {
+                                if (($ev['status'] ?? '') !== 'completed') {
+                                    $allCompleted = false;
+                                    break;
+                                }
+                            }
+                            if ($allCompleted) {
+                                // xanh biển theo theme -> đã kết thúc
+                                $cellStyle = 'background-color: #E2EFFE !important; border: 1.5px solid var(--primary) !important;';
+                                $numColor = 'var(--primary)';
+                            } else {
+                                // vàng cam như theme -> sắp tới
+                                $cellStyle = 'background-color: rgba(244, 152, 25, 0.12) !important; border: 1.5px solid var(--primary-container) !important;';
+                                $numColor = '#d87a00';
+                            }
+                        }
+                        ?>
+                        <?php $eventJson = e(json_encode($events, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)); ?>
                         <td class="border-0 p-1">
-                            <div class="cal-cell <?= $isToday ? 'today' : '' ?>" style="background:var(--surface-container);">
-                                <span class="cal-day-num"><?= $d ?></span>
-                                <?php foreach (array_slice($events, 0, 2) as $ev):
-                                    $chipClass = match($ev['type'] ?? 'class') {
-                                        'exam'     => 'exam',
-                                        'deadline' => 'deadline',
-                                        default    => 'primary',
-                                    };
-                                ?>
-                                    <span class="cal-event-chip <?= $chipClass ?>"><?= e($ev['course'] ?? 'Lớp học') ?></span>
-                                <?php endforeach; ?>
-                                <?php if (count($events) > 2): ?>
-                                    <span class="cal-event-chip secondary">+<?= count($events)-2 ?> khác</span>
-                                <?php endif; ?>
+                            <div class="cal-cell<?= !empty($events) ? ' has-events' : '' ?>" style="<?= $cellStyle ?> min-height: 110px; border-radius: 8px; padding: 8px;"
+                                 <?= !empty($events) ? 'role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#sessionDetailModal" data-date="' . e(sprintf('%04d-%02d-%02d', $year, $month, $d)) . '" data-events="' . $eventJson . '"' : '' ?>>
+                                <span class="cal-day-num" style="color: <?= $numColor ?>; font-weight: bold;"><?= $d ?></span>
                             </div>
                         </td>
                     <?php endfor; ?>
@@ -379,3 +395,46 @@ if (empty($upcomingThisMonth)) {
 
     </div><!-- /col-4 -->
 </div><!-- /row -->
+
+<!-- Modal -->
+<div class="modal fade" id="sessionDetailModal" tabindex="-1" aria-labelledby="sessionDetailModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow" style="overflow: hidden; background: var(--surface-container-lowest, #ffffff);">
+      <div class="modal-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <p class="mb-1 text-muted text-uppercase fw-semibold" style="font-size:.65rem;letter-spacing:1px;">Lịch học ngày</p>
+                        <h4 id="modal-date-title" class="fw-bolder mb-0" style="color:var(--primary);font-size:1.35rem;"></h4>
+                    </div>
+                    <span class="material-symbols-outlined" style="font-size:2rem;color:var(--primary);">school</span>
+                </div>
+                <div id="modal-session-list" class="d-flex flex-column gap-2"></div>
+                <div class="d-flex justify-content-end mt-4">
+                    <button type="button" class="btn rounded-pill fw-bold px-4 py-2 border-0" data-bs-dismiss="modal" style="background:var(--surface-container);color:var(--on-surface-variant);font-size:.85rem;">Đóng</button>
+                </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('sessionDetailModal');
+    if (modal) {
+        modal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const sessions = JSON.parse(button.getAttribute('data-events') || '[]');
+            const statusLabels = {upcoming: 'Sắp tới', completed: 'Hoàn thành', cancelled: 'Đã hủy'};
+            modal.querySelector('#modal-date-title').textContent = button.getAttribute('data-date');
+            modal.querySelector('#modal-session-list').innerHTML = sessions.map(session => `
+                <a href="${session.class_id ? '<?= url('student/courses/') ?>' + Number(session.class_id) : '#'}" class="text-decoration-none p-3 rounded-3" style="background:var(--surface-container-low);border:1px solid var(--outline-variant);color:var(--on-surface);">
+                    <div class="d-flex justify-content-between gap-2"><strong>${escapeHtml(session.course_name)} - ${escapeHtml(session.class_name)}</strong><span class="badge rounded-pill" style="background:var(--primary-container);color:var(--on-primary-container);">${statusLabels[session.status] || 'Sắp tới'}</span></div>
+                    <div class="small text-muted mt-2">${escapeHtml((session.start_time || '').slice(0, 5))} - ${escapeHtml((session.end_time || '').slice(0, 5))} | ${escapeHtml(session.room)}</div>
+                </a>`).join('');
+        });
+    }
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character]));
+    }
+});
+</script>

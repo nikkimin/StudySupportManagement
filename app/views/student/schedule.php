@@ -1,4 +1,3 @@
-﻿@ -0,0 +1,380 @@
 <?php
 /**
  * Student Schedule View
@@ -204,6 +203,20 @@ if (empty($upcomingThisMonth)) {
                         </td>
                     <?php endfor; ?>
 
+                    <?php
+                    if (!function_exists('getShiftName')) {
+                        function getShiftName($startTime) {
+                            $hour = (int)date('H', strtotime($startTime));
+                            if ($hour < 12) {
+                                return 'ca sáng';
+                            } elseif ($hour < 18) {
+                                return 'ca chiều';
+                            } else {
+                                return 'ca tối';
+                            }
+                        }
+                    }
+                    ?>
                     <?php for ($d = 1; $d <= $daysInMonth; $d++):
                         $isToday = ($d === $todayD && $month === $todayM && $year === $todayY);
                         $events  = $scheduledDays[$d] ?? [];
@@ -213,21 +226,57 @@ if (empty($upcomingThisMonth)) {
                     ?>
                     </tr><tr>
                     <?php endif; ?>
+                        <?php
+                        // Tính màu ô lịch
+                        $cellStyle = 'background-color: #ffffff !important; border: 1.5px solid var(--outline-variant) !important;';
+                        $numColor = 'var(--on-surface-variant)';
+                        if ($isToday) {
+                            // xanh lá -> Hôm nay
+                            $cellStyle = 'background-color: #e8f5e9 !important; border: 2px solid #2e7d32 !important;';
+                            $numColor = '#1b5e20';
+                        } elseif (!empty($events)) {
+                            $allCompleted = true;
+                            foreach ($events as $ev) {
+                                if (($ev['status'] ?? '') !== 'completed') {
+                                    $allCompleted = false;
+                                    break;
+                                }
+                            }
+                            if ($allCompleted) {
+                                // xanh biển theo theme -> đã kết thúc
+                                $cellStyle = 'background-color: #E2EFFE !important; border: 1.5px solid var(--primary) !important;';
+                                $numColor = 'var(--primary)';
+                            } else {
+                                // vàng cam như theme -> sắp tới
+                                $cellStyle = 'background-color: rgba(244, 152, 25, 0.12) !important; border: 1.5px solid var(--primary-container) !important;';
+                                $numColor = '#d87a00';
+                            }
+                        }
+                        ?>
                         <td class="border-0 p-1">
-                            <div class="cal-cell <?= $isToday ? 'today' : '' ?>" style="background:var(--surface-container);">
-                                <span class="cal-day-num"><?= $d ?></span>
-                                <?php foreach (array_slice($events, 0, 2) as $ev):
-                                    $chipClass = match($ev['type'] ?? 'class') {
-                                        'exam'     => 'exam',
-                                        'deadline' => 'deadline',
-                                        default    => 'primary',
-                                    };
+                            <div class="cal-cell" style="<?= $cellStyle ?> min-height: 110px; border-radius: 8px; padding: 8px;">
+                                <span class="cal-day-num" style="color: <?= $numColor ?>; font-weight: bold;"><?= $d ?></span>
+                                <div class="d-flex flex-column gap-1 mt-1">
+                                <?php foreach ($events as $ev):
+                                    $statusLabel = ['upcoming' => 'Sắp tới', 'completed' => 'Hoàn thành', 'cancelled' => 'Đã hủy'][$ev['status'] ?? 'upcoming'] ?? 'Sắp tới';
+                                    $shift = getShiftName($ev['start_time']);
                                 ?>
-                                    <span class="cal-event-chip <?= $chipClass ?>"><?= e($ev['course'] ?? 'Lớp học') ?></span>
+                                    <div class="cal-event-chip rounded-3 text-truncate text-center" 
+                                         style="cursor: pointer; border-radius: 8px !important; padding: 4px 6px; font-size: 0.72rem; font-weight: 700; background-color: var(--primary); color: white; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: block;"
+                                         data-bs-toggle="modal"
+                                         data-bs-target="#sessionDetailModal"
+                                         data-course="<?= e($ev['course_name']) ?>"
+                                         data-class="<?= e($ev['class_name']) ?>"
+                                         data-level="<?= e($ev['course_level']) ?>"
+                                         data-room="<?= e($ev['room']) ?>"
+                                         data-schedule="<?= e($ev['class_schedule']) ?>"
+                                         data-status="<?= $statusLabel ?>"
+                                         data-topic="<?= e($ev['topic']) ?>"
+                                         data-url="<?= url('student/courses/' . $ev['class_id']) ?>">
+                                        <?= e($ev['room']) ?> - <?= $shift ?>
+                                    </div>
                                 <?php endforeach; ?>
-                                <?php if (count($events) > 2): ?>
-                                    <span class="cal-event-chip secondary">+<?= count($events)-2 ?> khác</span>
-                                <?php endif; ?>
+                                </div>
                             </div>
                         </td>
                     <?php endfor; ?>
@@ -379,3 +428,121 @@ if (empty($upcomingThisMonth)) {
 
     </div><!-- /col-4 -->
 </div><!-- /row -->
+
+<!-- Modal -->
+<div class="modal fade" id="sessionDetailModal" tabindex="-1" aria-labelledby="sessionDetailModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow" style="overflow: hidden; background: var(--surface-container-lowest, #ffffff);">
+      <div class="modal-body p-4">
+        
+        <!-- Header Section -->
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="rounded-3 d-flex align-items-center justify-content-center" 
+               style="background-color: var(--primary-container, #F49819); width: 56px; height: 56px; color: white;">
+            <span class="material-symbols-outlined" style="font-size: 28px;">school</span>
+          </div>
+          <span id="modal-status-badge" class="badge rounded-pill px-3 py-2 fw-bold" 
+                style="background-color: #E2EFFE; color: #16538E; font-size: 0.8rem;">
+            Sắp diễn ra
+          </span>
+        </div>
+
+        <!-- Class & Course Info -->
+        <h4 id="modal-class-title" class="fw-bolder mb-1" style="color: var(--primary); font-size: 1.35rem;">
+          PRE-IELTS - Lớp Sáng
+        </h4>
+        
+        <div class="d-flex align-items-center gap-2 mb-4">
+          <span id="modal-course-name" class="fw-bold" style="color: var(--on-surface-variant); font-size: 0.9rem;">
+            PRE-IELTS
+          </span>
+          <span id="modal-level-badge" class="badge rounded-pill px-2 py-1" 
+                style="background-color: var(--surface-container); color: var(--on-surface-variant); font-size: 0.75rem;">
+            N/A
+          </span>
+        </div>
+
+        <!-- Details Info -->
+        <div class="d-flex flex-column gap-3 py-3 mb-4" style="border-top: 1px solid var(--outline-variant); border-bottom: 1px solid var(--outline-variant);">
+          <div class="d-flex align-items-center gap-3">
+            <span class="material-symbols-outlined text-muted" style="font-size: 1.25rem;">meeting_room</span>
+            <div>
+              <p class="mb-0 text-muted text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Phòng học</p>
+              <p id="modal-room-text" class="mb-0 fw-bold" style="font-size: 0.9rem; color: var(--on-surface);"></p>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="material-symbols-outlined text-muted" style="font-size: 1.25rem;">calendar_today</span>
+            <div>
+              <p class="mb-0 text-muted text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Lịch học</p>
+              <p id="modal-schedule-text" class="mb-0 fw-bold" style="font-size: 0.9rem; color: var(--on-surface);"></p>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="material-symbols-outlined text-muted" style="font-size: 1.25rem;">book_5</span>
+            <div>
+              <p class="mb-0 text-muted text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Bài học</p>
+              <p id="modal-topic-text" class="mb-0 fw-bold" style="font-size: 0.9rem; color: var(--on-surface);"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn rounded-pill fw-bold px-4 py-2 border-0" 
+                  data-bs-dismiss="modal" 
+                  style="background-color: var(--surface-container); color: var(--on-surface-variant); font-size: 0.85rem;">
+            Đóng
+          </button>
+          <a id="modal-join-btn" href="#" class="btn rounded-pill fw-bold px-4 py-2 text-white border-0" 
+             style="background-color: var(--primary); font-size: 0.85rem;">
+            Vào ngay
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('sessionDetailModal');
+    if (modal) {
+        modal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const course = button.getAttribute('data-course');
+            const className = button.getAttribute('data-class');
+            const level = button.getAttribute('data-level');
+            const room = button.getAttribute('data-room');
+            const schedule = button.getAttribute('data-schedule');
+            const status = button.getAttribute('data-status');
+            const topic = button.getAttribute('data-topic');
+            const url = button.getAttribute('data-url');
+
+            modal.querySelector('#modal-class-title').textContent = course + ' — ' + className;
+            modal.querySelector('#modal-course-name').textContent = course;
+            modal.querySelector('#modal-level-badge').textContent = level;
+            modal.querySelector('#modal-room-text').textContent = room;
+            modal.querySelector('#modal-schedule-text').textContent = schedule;
+            modal.querySelector('#modal-topic-text').textContent = topic;
+            modal.querySelector('#modal-status-badge').textContent = status;
+            
+            // Set badge color depending on status
+            const statusBadge = modal.querySelector('#modal-status-badge');
+            if (status === 'Hoàn thành') {
+                statusBadge.style.backgroundColor = '#E8F5E9';
+                statusBadge.style.color = '#2E7D32';
+            } else if (status === 'Đã hủy') {
+                statusBadge.style.backgroundColor = '#FFEBEE';
+                statusBadge.style.color = '#C62828';
+            } else {
+                statusBadge.style.backgroundColor = '#FFF3E0';
+                statusBadge.style.color = '#E65100';
+            }
+
+            modal.querySelector('#modal-join-btn').setAttribute('href', url);
+        });
+    }
+});
+</script>
