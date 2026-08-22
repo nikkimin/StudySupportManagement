@@ -1,4 +1,4 @@
-<div class="container py-5">
+﻿<div class="container py-5">
     <!-- Nút quay lại -->
     <div class="mb-4">
         <a href="<?= url('courses') ?>" class="btn btn-outline-secondary rounded-pill px-4 btn-sm">
@@ -82,10 +82,6 @@
 .course-description ul {
     padding-left: 1.2rem;
 }
-[data-theme="dark"] .card {
-    background: #161b27 !important;
-    border: 1px solid rgba(255,255,255,0.05) !important;
-}
 [data-theme="dark"] .text-dark,
 [data-theme="dark"] h1,
 [data-theme="dark"] h4,
@@ -93,19 +89,4 @@
 [data-theme="dark"] h6,
 [data-theme="dark"] strong,
 [data-theme="dark"] table th,
-[data-theme="dark"] table td {
-    color: #f1f5f9 !important;
-}
-[data-theme="dark"] .text-secondary {
-    color: #cbd5e1 !important;
-}
-[data-theme="dark"] .text-primary-custom {
-    color: #F49819 !important;
-}
-[data-theme="dark"] .table-light {
-    background-color: #1e2433 !important;
-}
-[data-theme="dark"] .bg-light {
-    background-color: #1e2433 !important;
-}
 </style>
