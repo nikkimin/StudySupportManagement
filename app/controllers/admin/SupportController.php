@@ -7,6 +7,7 @@ class SupportController extends Controller
     public function __construct()
     {
         parent::__construct();
+        if (!Session::has(CSRF_TOKEN_NAME)) Session::generateCsrf();
         $this->requireRole('admin', 'manager');
         $this->supportModel = new SupportRequestModel();
     }
@@ -14,18 +15,58 @@ class SupportController extends Controller
     public function index(): void
     {
         $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
-        $requests = $this->supportModel->getAllWithUser($sort);
+        $requests = $this->supportModel->getAllWithFilters([
+            'status' => trim($_GET['status'] ?? ''),
+            'request_type' => trim($_GET['request_type'] ?? ''),
+            'category' => trim($_GET['category'] ?? ''),
+        ]);
+        $activeClasses = (new ClassModel())->getAllWithCourse();
+        $activeClasses = array_values(array_filter($activeClasses, fn($class) => $class['status'] === 'active'));
         
         $this->view('admin/support/index', [
             'title'    => 'Quản lý yêu cầu hỗ trợ',
             'requests' => $requests,
             'sort'     => $sort,
+            'currentUser' => $this->session->currentUser(),
+            'activeClasses' => $activeClasses,
         ], 'admin');
     }
+
+    public function approve(): void
+    {
+        $this->requireRole(ROLE_MANAGER);
+        $this->requireCsrf();
+        if (!$this->isPost()) $this->json(['success' => false, 'message' => 'Invalid method'], 405);
+        $id = (int)($_POST['id'] ?? 0);
+        $ok = $id > 0 && $this->supportModel->approve($id, (int)$this->session->get('user_id'));
+        $this->json(['success' => $ok, 'message' => $ok ? 'Đã duyệt yêu cầu.' : 'Yêu cầu không ở trạng thái chờ duyệt.'], $ok ? 200 : 422);
+    }
+
+    public function reject(): void
+    {
+        $this->requireRole(ROLE_MANAGER);
+        $this->requireCsrf();
+        if (!$this->isPost()) $this->json(['success' => false, 'message' => 'Invalid method'], 405);
+        $id = (int)($_POST['id'] ?? 0);
+        $reason = trim($_POST['reason'] ?? '');
+        if ($id <= 0 || $reason === '') $this->json(['success' => false, 'message' => 'Bắt buộc nhập lý do từ chối.'], 422);
+        $ok = $this->supportModel->reject($id, (int)$this->session->get('user_id'), $reason);
+        $this->json(['success' => $ok, 'message' => $ok ? 'Đã từ chối yêu cầu.' : 'Yêu cầu không ở trạng thái chờ duyệt.'], $ok ? 200 : 422);
+    }
+        public function start(): void
+        {
+            $this->requireRole(ROLE_ADMIN);
+            $this->requireCsrf();
+            if (!$this->isPost()) $this->json(['success' => false, 'message' => 'Invalid method'], 405);
+            $id = (int)($_POST['id'] ?? 0);
+            $ok = $id > 0 && $this->supportModel->startProcessing($id, (int)$this->session->get('user_id'));
+            $this->json(['success' => $ok, 'message' => $ok ? 'Đã tiếp nhận yêu cầu.' : 'Yêu cầu không thể tiếp nhận.'], $ok ? 200 : 422);
+        }
 
     public function complete(): void
     {
         $this->requireRole('admin');
+        $this->requireCsrf();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['success' => false, 'message' => 'Invalid method'], 405);
             return;
@@ -37,7 +78,63 @@ class SupportController extends Controller
             return;
         }
 
-        $this->supportModel->markCompleted($id);
+        $request = $this->supportModel->getById($id);
+        if (!$request || !$this->supportModel->canComplete($id)) {
+            $this->json(['success' => false, 'message' => 'Yêu cầu đào tạo phải được Manager duyệt trước.'], 422);
+        }
+
+        $studentId = (int)($request['user_id'] ?? 0);
+        $linkedGuest = false;
+        if (!$studentId && !empty($request['guest_email'])) {
+            $userModel = new UserModel();
+            $user = $userModel->findByEmail($request['guest_email']);
+            if (!$user && !empty($request['guest_phone'])) $user = $userModel->findByPhone($request['guest_phone']);
+            if ($user && $user['role'] !== ROLE_STUDENT) {
+                $this->json(['success' => false, 'message' => 'Thông tin guest đang trùng tài khoản không phải học viên.'], 422);
+            }
+            $studentId = (int)($user['id'] ?? 0);
+            $linkedGuest = $studentId > 0;
+        }
+
+        $enrollmentModel = new EnrollmentModel();
+        $db = Database::getInstance();
+        try {
+            $db->beginTransaction();
+        } catch (Throwable $exception) {
+            $this->json(['success' => false, 'message' => 'Không thể bắt đầu giao dịch xử lý.'], 500);
+        }
+        try {
+        if ($request['request_type'] === 'course_registration') {
+            $classId = (int)($_POST['class_id'] ?? 0);
+            if (!$studentId || !$classId) throw new RuntimeException('Cần liên kết tài khoản học viên và chọn lớp trước khi hoàn tất.');
+            $error = $enrollmentModel->validateEnrollment($studentId, (int)$request['course_id'], $classId);
+            if ($error) throw new RuntimeException($error);
+            $enrollmentModel->create(['student_id' => $studentId, 'course_id' => $request['course_id'], 'class_id' => $classId, 'status' => 'active']);
+        } elseif ($request['request_type'] === 'class_transfer') {
+            $classId = (int)($_POST['class_id'] ?? 0);
+            if (!$studentId || !$classId) throw new RuntimeException('Cần chọn lớp mới trước khi hoàn tất.');
+            $target = (new ClassModel())->find($classId);
+            if (!$target || $target['status'] !== 'active' || (int)$target['course_id'] !== (int)$request['course_id']) {
+                throw new RuntimeException('Lớp mới phải đang mở và thuộc cùng khóa học.');
+            }
+            $existing = $enrollmentModel->findActiveByClass($studentId, (int)$request['current_class_id']);
+            if (!$existing) throw new RuntimeException('Không tìm thấy enrollment đang hoạt động.');
+            $validationError = $enrollmentModel->validateEnrollment($studentId, (int)$request['course_id'], $classId, (int)$existing['id']);
+            if ($validationError) throw new RuntimeException($validationError);
+            $enrollmentModel->update($existing['id'], ['class_id' => $classId, 'course_id' => $target['course_id']]);
+        }
+
+        if ($linkedGuest && !$this->supportModel->linkRequester($id, $studentId)) {
+            throw new RuntimeException('Không thể liên kết tài khoản học viên.');
+        }
+        if (!$this->supportModel->complete($id, (int)$this->session->get('user_id'), trim($_POST['admin_note'] ?? ''))) {
+            throw new RuntimeException('Không thể cập nhật trạng thái yêu cầu.');
+        }
+        $db->commit();
+        } catch (Throwable $exception) {
+            if ($db->getConnection()->inTransaction()) $db->rollback();
+            $this->json(['success' => false, 'message' => $exception->getMessage() ?: 'Không thể hoàn tất yêu cầu. Vui lòng kiểm tra dữ liệu và thử lại.'], 422);
+        }
         
         $this->json([
             'success' => true,
@@ -48,6 +145,7 @@ class SupportController extends Controller
     public function delete(): void
     {
         $this->requireRole('admin');
+        $this->requireCsrf();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['success' => false, 'message' => 'Invalid method'], 405);
             return;
@@ -65,5 +163,12 @@ class SupportController extends Controller
             'success' => true,
             'message' => 'Đã xóa yêu cầu hỗ trợ'
         ]);
+    }
+
+    private function requireCsrf(): void
+    {
+        if (!$this->session->verifyCsrf((string)($_POST[CSRF_TOKEN_NAME] ?? ''))) {
+            $this->json(['success' => false, 'message' => 'Phiên gửi không hợp lệ. Vui lòng tải lại trang.'], 419);
+        }
     }
 }

@@ -268,8 +268,20 @@ $router->post('profile/password',               'ProfileController', 'changePass
 // User side
 $router->get('support/show',                    'SupportController', 'show');
 $router->post('api/support/submit',             'SupportController', 'submit');
+$router->get('course-registration',             'SupportController', 'courseRegistrationForm');
+$router->post('course-registration/submit',     'SupportController', 'courseRegistrationSubmit');
+$router->get('student/course-registration',     'SupportController', 'courseRegistrationForm');
+$router->post('student/course-registration/submit', 'SupportController', 'courseRegistrationSubmit');
+$router->get('student/class-transfer',          'SupportController', 'classTransferForm');
+$router->post('student/class-transfer/submit',  'SupportController', 'classTransferSubmit');
+$router->get('support/requests',                'SupportController', 'requests');
+$router->get('support/create',                  'SupportController', 'form');
+$router->post('support/create',                 'SupportController', 'generalSubmit');
 
 // Admin side
 $router->get('admin/support',                   'Admin\SupportController', 'index');
 $router->post('admin/support/complete',         'Admin\SupportController', 'complete');
+$router->post('admin/support/approve',          'Admin\SupportController', 'approve');
+$router->post('admin/support/reject',           'Admin\SupportController', 'reject');
+$router->post('admin/support/start',            'Admin\\SupportController', 'start');
 $router->post('admin/support/delete',           'Admin\SupportController', 'delete');

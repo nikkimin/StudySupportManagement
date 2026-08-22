@@ -1574,9 +1574,9 @@ $roleLabel = match ($currentUser['role'] ?? '') {
 
 
 
-            <a href="<?= url('admin/support') ?>" class="sidebar-nav-link <?= activeGroup('admin/support') ? 'active' : '' ?>" data-label="Hỗ trợ">
+            <a href="<?= url('admin/support') ?>" class="sidebar-nav-link <?= activeGroup('admin/support') ? 'active' : '' ?>" data-label="Yêu cầu hỗ trợ">
                 <span class="material-symbols-outlined">support_agent</span>
-                <span class="nav-label">Hỗ trợ</span>
+                <span class="nav-label">Yêu cầu hỗ trợ</span>
             </a>
         </nav>
         

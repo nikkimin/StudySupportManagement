@@ -1,5 +1,8 @@
 <?php
 $requests     = $requests ?? [];
+$currentUser = $currentUser ?? [];
+$activeClasses = $activeClasses ?? [];
+$isManager = ($currentUser['role'] ?? '') === ROLE_MANAGER;
 $activeTab = $_GET['tab'] ?? 'all';
 $filteredReqs = $requests;
 if ($activeTab === 'pending')   $filteredReqs = array_filter($requests, fn($r) => $r['status'] !== 'completed');
@@ -7,8 +10,14 @@ if ($activeTab === 'completed') $filteredReqs = array_filter($requests, fn($r) =
 
 $statusColor = [
     'pending'   => ['bg' => '#fef3c7', 'dot' => '#d97706', 'txt' => '#92400e'],
+    'in_progress' => ['bg' => '#dbeafe', 'dot' => '#2563eb', 'txt' => '#1e40af'],
+    'approved'  => ['bg' => '#dcfce7', 'dot' => '#16a34a', 'txt' => '#166534'],
+    'rejected'  => ['bg' => '#fee2e2', 'dot' => '#dc2626', 'txt' => '#991b1b'],
     'completed' => ['bg' => 'var(--secondary-container)', 'dot' => 'var(--secondary)', 'txt' => 'var(--on-secondary-container)'],
 ];
+$statusFilter = trim($_GET['status'] ?? '');
+$typeFilter = trim($_GET['request_type'] ?? '');
+$categoryFilter = trim($_GET['category'] ?? '');
 ?>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -21,6 +30,29 @@ $statusColor = [
 <div class="card-custom p-0 overflow-hidden border-0">
     <!-- Filter -->
     <div class="px-4 py-3 border-bottom m-0 d-flex flex-wrap align-items-center justify-content-between gap-3" style="background-color:var(--surface-container-low);">
+        <form class="d-flex flex-wrap gap-2" method="get">
+            <select name="category" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+                <option value="">Tất cả nhóm</option>
+                <option value="training" <?= $categoryFilter === 'training' ? 'selected' : '' ?>>Học vụ</option>
+                <option value="account" <?= $categoryFilter === 'account' ? 'selected' : '' ?>>Tài khoản</option>
+                <option value="technical" <?= $categoryFilter === 'technical' ? 'selected' : '' ?>>Kỹ thuật</option>
+                <option value="billing" <?= $categoryFilter === 'billing' ? 'selected' : '' ?>>Thanh toán/Hợp đồng</option>
+                <option value="feedback" <?= $categoryFilter === 'feedback' ? 'selected' : '' ?>>Góp ý/Khiếu nại</option>
+                <option value="other" <?= $categoryFilter === 'other' ? 'selected' : '' ?>>Khác</option>
+            </select>
+            <select name="status" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+                <option value="">Tất cả trạng thái</option>
+                <?php foreach (['pending' => 'Chờ xử lý', 'in_progress' => 'Đang xử lý', 'approved' => 'Đã duyệt', 'rejected' => 'Từ chối', 'completed' => 'Hoàn thành'] as $value => $label): ?>
+                    <option value="<?= $value ?>" <?= $statusFilter === $value ? 'selected' : '' ?>><?= $label ?></option>
+                <?php endforeach; ?>
+            </select>
+            <select name="request_type" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+                <option value="">Tất cả loại</option>
+                <?php foreach (['course_registration' => 'Đăng ký khóa học', 'class_transfer' => 'Chuyển lớp', 'account_login' => 'Đăng nhập', 'account_password' => 'Mật khẩu', 'account_profile' => 'Hồ sơ', 'technical_website' => 'Website', 'technical_document' => 'Tài liệu', 'technical_video' => 'Video', 'technical_quiz' => 'Quiz', 'payment' => 'Thanh toán', 'contract' => 'Hợp đồng', 'feedback_service' => 'Dịch vụ', 'feedback_teacher' => 'Giảng viên', 'feedback_class' => 'Lớp học', 'other' => 'Khác'] as $value => $label): ?>
+                    <option value="<?= $value ?>" <?= $typeFilter === $value ? 'selected' : '' ?>><?= $label ?></option>
+                <?php endforeach; ?>
+            </select>
+        </form>
         <div class="d-flex gap-2">
             <a href="?sort=<?= urlencode($sort ?? 'desc') ?>&tab=all" class="btn rounded-pill fw-medium px-3 <?= $activeTab === 'all' ? 'btn-primary' : 'btn-light border' ?>" style="font-size:0.85rem;">
                 Tất cả (<?= count($requests) ?>)
@@ -68,8 +100,8 @@ $statusColor = [
                 <?php else: ?>
                     <?php foreach ($filteredReqs as $req):
                         $done = $req['status'] === 'completed';
-                        $sc = $done ? $statusColor['completed'] : $statusColor['pending'];
-                        $lbl = $done ? 'Đã hoàn thành' : 'Đang xử lý';
+                        $sc = $statusColor[$req['status']] ?? $statusColor['pending'];
+                        $lbl = ['pending' => 'Chờ duyệt', 'approved' => 'Đã duyệt', 'rejected' => 'Từ chối', 'completed' => 'Đã hoàn thành'][$req['status']] ?? $req['status'];
                     ?>
                     <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low">
                         <td class="px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
@@ -109,9 +141,20 @@ $statusColor = [
                                             <span style="font-size: 0.85rem;">Xem</span>
                                         </button>
                                     </li>
-                                    <?php if (!$done): ?>
+                                    <?php if ($isManager && $req['status'] === 'pending'): ?>
+                                    <li><button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="approveRequest(<?= (int)$req['id'] ?>)">
+                                        <span class="material-symbols-outlined fs-6 text-success">check_circle</span><span style="font-size:0.85rem;">Duyệt</span>
+                                    </button></li>
+                                    <li><button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="rejectRequest(<?= (int)$req['id'] ?>)">
+                                        <span class="material-symbols-outlined fs-6 text-danger">cancel</span><span style="font-size:0.85rem;">Từ chối</span>
+                                    </button></li>
+                                    <?php elseif (!$isManager && in_array($req['category'] ?? '', ['account', 'technical'], true) && $req['status'] === 'pending'): ?>
+                                    <li><button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="startRequest(<?= (int)$req['id'] ?>)">
+                                        <span class="material-symbols-outlined fs-6 text-primary">play_circle</span><span style="font-size:0.85rem;">Tiếp nhận</span>
+                                    </button></li>
+                                    <?php elseif (!$isManager && (in_array($req['status'], ['approved', 'in_progress'], true) || (in_array($req['category'] ?? '', ['billing', 'feedback', 'other', 'system'], true) && $req['status'] === 'pending'))): ?>
                                     <li>
-                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="markCompleted(<?= $req['id'] ?>)">
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openProcess(<?= htmlspecialchars(json_encode($req)) ?>)">
                                             <span class="material-symbols-outlined fs-6 text-success">check_circle</span>
                                             <span style="font-size: 0.85rem;">Hoàn thành</span>
                                         </button>
@@ -174,6 +217,14 @@ $statusColor = [
         </div>
       </div>
       <div class="modal-footer border-0" style="padding:16px 28px 24px;background:var(--surface-container-low);">
+                <?= csrfField() ?>
+                <div id="processFields" class="me-auto d-none" style="min-width:320px;">
+                    <select id="processClassId" class="form-select form-select-sm">
+                        <option value="">Chọn lớp xử lý</option>
+                    </select>
+                    <input id="processAdminNote" class="form-control form-control-sm mt-2" placeholder="Ghi chú Admin (không bắt buộc)">
+                </div>
+                <button type="button" id="processButton" class="btn btn-primary rounded-pill px-4 fw-bold d-none" onclick="completeCurrentRequest()">Hoàn tất</button>
         <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Đóng</button>
       </div>
     </div>
@@ -181,25 +232,62 @@ $statusColor = [
 </div>
 
 <script>
+const activeClasses = <?= json_encode($activeClasses, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+const csrfToken = <?= json_encode($_SESSION[CSRF_TOKEN_NAME] ?? '') ?>;
+let currentRequest = null;
+
 function viewDetails(req) {
+    currentRequest = req;
   document.getElementById('detailTitle').textContent = req.title;
-  document.getElementById('detailStatus').innerHTML = req.status === 'completed'
-    ? '<span class="badge bg-success rounded-pill fw-bold">Đã hoàn thành</span>'
-    : '<span class="badge bg-warning text-dark rounded-pill fw-bold">Đang xử lý</span>';
-  document.getElementById('detailSenderName').textContent = req.full_name;
-  document.getElementById('detailSenderMeta').textContent = req.email + ' · ' + req.role;
+    const labels = {pending:'Chờ xử lý', in_progress:'Đang xử lý', approved:'Đã duyệt', rejected:'Từ chối', completed:'Đã hoàn thành'};
+    document.getElementById('detailStatus').innerHTML = '<span class="badge bg-secondary rounded-pill fw-bold">' + (labels[req.status] || req.status) + '</span>';
+    document.getElementById('detailSenderName').textContent = req.full_name || req.guest_name || 'Khách';
+    document.getElementById('detailSenderMeta').textContent = (req.email || req.guest_email || req.guest_phone || '') + (req.role ? ' · ' + req.role : '');
   document.getElementById('detailContent').textContent = req.content;
   document.getElementById('detailCreatedAt').textContent = req.created_at || '—';
+    const processFields = document.getElementById('processFields');
+    const processButton = document.getElementById('processButton');
+    const needsClass = ['course_registration', 'class_transfer'].includes(req.request_type);
+    const canComplete = <?= $isManager ? 'false' : 'true' ?> && (req.status === 'approved' || req.status === 'in_progress' || (['billing', 'feedback', 'other', 'system'].includes(req.category) && req.status === 'pending'));
+    processFields.classList.toggle('d-none', !canComplete);
+    processButton.classList.toggle('d-none', !canComplete);
+    document.getElementById('processClassId').classList.toggle('d-none', !needsClass);
+    document.getElementById('processClassId').innerHTML = '<option value="">Chọn lớp xử lý</option>';
+    activeClasses.filter(item => !req.course_id || Number(item.course_id) === Number(req.course_id)).forEach(item => {
+        const option = new Option(item.name + (item.schedule ? ' - ' + item.schedule : ''), item.id);
+        document.getElementById('processClassId').add(option);
+    });
   new bootstrap.Modal(document.getElementById('detailModal')).show();
 }
-function markCompleted(id) {
-  if (!confirm('Đánh dấu yêu cầu này là Đã hoàn thành?')) return;
-  fetch('<?= url('admin/support/complete') ?>', {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'id='+id})
+
+function openProcess(req) { viewDetails(req); }
+function completeCurrentRequest() {
+    if (!currentRequest) return;
+    const needsClass = ['course_registration', 'class_transfer'].includes(currentRequest.request_type);
+    const classId = document.getElementById('processClassId').value;
+    if (needsClass && !classId) { alert('Vui lòng chọn lớp xử lý.'); return; }
+    if (!confirm('Đánh dấu yêu cầu này là Đã hoàn thành?')) return;
+    const body = new URLSearchParams({id: currentRequest.id, class_id: classId, admin_note: document.getElementById('processAdminNote').value, _csrf_token: csrfToken});
+    fetch('<?= url('admin/support/complete') ?>', {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body})
     .then(r=>r.json()).then(d=>{if(d.success)window.location.reload();else alert(d.message||'Lỗi xử lý');});
+}
+function approveRequest(id) {
+    fetch('<?= url('admin/support/approve') ?>', {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'id='+id+'&_csrf_token='+encodeURIComponent(csrfToken)})
+        .then(r=>r.json()).then(d=>{if(d.success)window.location.reload();else alert(d.message||'Lỗi xử lý');});
+}
+function rejectRequest(id) {
+    const reason = prompt('Nhập lý do từ chối:');
+    if (!reason) return;
+    fetch('<?= url('admin/support/reject') ?>', {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'id='+id+'&reason='+encodeURIComponent(reason)+'&_csrf_token='+encodeURIComponent(csrfToken)})
+        .then(r=>r.json()).then(d=>{if(d.success)window.location.reload();else alert(d.message||'Lỗi xử lý');});
+}
+function startRequest(id) {
+    fetch('<?= url('admin/support/start') ?>', {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'id='+id+'&_csrf_token='+encodeURIComponent(csrfToken)})
+        .then(r=>r.json()).then(d=>{if(d.success)window.location.reload();else alert(d.message||'Lỗi xử lý');});
 }
 function deleteRequest(id) {
   if (!confirm('Bạn có chắc chắn muốn xóa yêu cầu hỗ trợ này?')) return;
-  fetch('<?= url('admin/support/delete') ?>', {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'id='+id})
+    fetch('<?= url('admin/support/delete') ?>', {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'id='+id+'&_csrf_token='+encodeURIComponent(csrfToken)})
     .then(r=>r.json()).then(d=>{if(d.success)window.location.reload();else alert(d.message||'Lỗi xử lý');});
 }
 </script>

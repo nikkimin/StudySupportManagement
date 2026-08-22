@@ -36,6 +36,7 @@
                     <ul class="list-unstyled footer-links-list">
                         <li><a href="<?= url('tin-tuc') ?>">Tin tức</a></li>
                         <li><a href="<?= url('tai-lieu') ?>">Tài liệu</a></li>
+                        <li><a href="<?= url('course-registration') ?>">Đăng ký học</a></li>
                     </ul>
                 </div>
             </div>

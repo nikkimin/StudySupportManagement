@@ -11,6 +11,14 @@ class UserModel extends Model
         );
     }
 
+    public function findByPhone(string $phone): array|false
+    {
+        return $this->db->queryOne(
+            "SELECT * FROM `users` WHERE `phone` = ? LIMIT 1",
+            [trim($phone)]
+        );
+    }
+
     public function touchLastLogin(int $id): void
     {
         $this->db->execute(

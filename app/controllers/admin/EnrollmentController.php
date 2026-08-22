@@ -109,6 +109,12 @@ class EnrollmentController extends Controller
                     return;
                 }
             }
+
+            $validationError = $this->enrollmentModel->validateEnrollment($studentId, $courseId, $classId, $id);
+            if ($validationError) {
+                $this->sendResponse(false, $validationError);
+                return;
+            }
         }
 
         $this->enrollmentModel->update($id, [

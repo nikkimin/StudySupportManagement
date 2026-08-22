@@ -1431,6 +1431,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     </a>
                 </div>
             </div>
+            <a href="<?= url('support/requests') ?>" class="s-nav-link <?= activeGroup('support/requests') ? 'active' : '' ?>" data-label="Yêu cầu hỗ trợ">
+                <span class="material-symbols-outlined">support_agent</span>
+                <span class="nav-label">Yêu cầu hỗ trợ</span>
+            </a>
         </nav>
 
         <!-- CTA -->
@@ -1480,12 +1484,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 <!-- Theme Toggle -->
                 <button class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
                     <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
-                </button>
-
-                <!-- Nút Báo lỗi -->
-                <button type="button" class="btn btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-medium" title="Báo lỗi" style="font-size:0.8rem; border:1px solid var(--outline-variant); color: #e53935; background: transparent;" data-bs-toggle="modal" data-bs-target="#supportModal">
-                    <span class="material-symbols-outlined" style="font-size:1.1rem;">bug_report</span>
-                    <span>Báo lỗi</span>
                 </button>
 
                 <div class="topbar-divider"></div>
@@ -1723,8 +1721,9 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <div class="modal-dialog">
             <div class="modal-content">
                 <form id="supportForm">
+                    <?= csrfField() ?>
                     <div class="modal-header">
-                        <h5 class="modal-title">Báo lỗi / Yêu cầu hỗ trợ</h5>
+                        <h5 class="modal-title">Yêu cầu hỗ trợ</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">

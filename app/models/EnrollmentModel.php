@@ -154,4 +154,79 @@ class EnrollmentModel extends Model
         return (bool) $row;
     }
 
+    public function checkLevelRequirement(int $studentId, int $courseId): ?string
+    {
+        $course = $this->db->queryOne(
+            "SELECT level, entry_score FROM courses WHERE id = ?",
+            [$courseId]
+        );
+        if (!$course) return 'Khóa học không tồn tại.';
+
+        $requiredScore = $this->scoreLowerBound($course['entry_score'] ?? null);
+        if ($requiredScore !== null) {
+            $student = $this->db->queryOne("SELECT current_score FROM users WHERE id = ?", [$studentId]);
+            $currentScore = $this->scoreLowerBound($student['current_score'] ?? null);
+            if ($currentScore === null || $currentScore < $requiredScore) {
+                return 'Điểm hiện tại chưa đạt điều kiện đầu vào của khóa học.';
+            }
+        }
+
+        $levels = ['beginner' => 0, 'intermediate' => 1, 'advanced' => 2];
+        $level = $course['level'] ?? 'beginner';
+        $requiredLevel = array_search($levels[$level] - 1, $levels, true);
+        if ($requiredLevel === false) return null;
+
+        $completed = $this->db->queryOne(
+            "SELECT e.id FROM enrollments e
+             JOIN courses c ON c.id = e.course_id
+             JOIN classes cl ON cl.id = e.class_id
+             WHERE e.student_id = ? AND c.level = ? AND cl.status = 'completed'
+             LIMIT 1",
+            [$studentId, $requiredLevel]
+        );
+        return $completed ? null : 'Học viên phải hoàn thành khóa học cấp độ thấp hơn trước.';
+    }
+
+    private function scoreLowerBound(?string $score): ?float
+    {
+        if ($score === null || trim($score) === '') return null;
+        if (!preg_match('/\d+(?:\.\d+)?/', $score, $matches)) return null;
+        return (float)$matches[0];
+    }
+
+    public function validateEnrollment(int $studentId, int $courseId, int $classId, int $excludeEnrollmentId = 0): ?string
+    {
+        $class = $this->db->queryOne(
+            "SELECT cl.*, c.level FROM classes cl JOIN courses c ON c.id = cl.course_id WHERE cl.id = ? AND cl.course_id = ?",
+            [$classId, $courseId]
+        );
+        if (!$class || $class['status'] !== 'active') return 'Lớp học không hợp lệ hoặc chưa được mở.';
+
+        $active = $this->db->queryOne(
+            "SELECT e.id FROM enrollments e
+             LEFT JOIN classes cl ON cl.id = e.class_id
+             WHERE e.student_id = ? AND e.status = 'active' AND e.id != ?
+               AND (e.class_id IS NULL OR cl.status <> 'completed')
+             LIMIT 1",
+            [$studentId, $excludeEnrollmentId]
+        );
+        if ($active) return 'Đã có một lớp học đã đăng ký.';
+
+        $count = $this->db->queryOne(
+            "SELECT COUNT(*) AS total FROM enrollments WHERE class_id = ? AND status = 'active' AND id != ?",
+            [$classId, $excludeEnrollmentId]
+        );
+        if ((int)($count['total'] ?? 0) >= (int)$class['max_students']) return 'Lớp học đã đạt sĩ số tối đa.';
+
+        return $this->checkLevelRequirement($studentId, $courseId);
+    }
+
+    public function findActiveByClass(int $studentId, int $classId): array|false
+    {
+        return $this->db->queryOne(
+            "SELECT * FROM enrollments WHERE student_id = ? AND class_id = ? AND status = 'active' LIMIT 1",
+            [$studentId, $classId]
+        );
+    }
+
 }
