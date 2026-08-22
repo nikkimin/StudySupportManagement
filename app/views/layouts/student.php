@@ -1519,6 +1519,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <?= flashMessage() ?>
             <?= $content ?>
         </main>
+        <?php require_once __DIR__ . '/../partials/footer.php'; ?>
         <script>
             (function(){
                 const topbarTitle = document.getElementById('topbarPageTitle');

@@ -6,6 +6,7 @@
 $lesson    = $lesson    ?? [];
 $materials = $materials ?? [];
 $class     = $class     ?? [];
+$displayClasses = $lesson['display_classes'] ?? [];
 
 $statusLabel = ['upcoming'=>'Sắp dạy','taught'=>'Đã dạy','cancelled'=>'Đã hủy'];
 $statusStyle = [
@@ -56,8 +57,12 @@ if (!empty($lesson['video_url'])) {
             </span>
         </div>
         <div class="d-flex gap-3 flex-wrap" style="font-size:.8rem;color:var(--outline);">
-            <?php if (!empty($class['name'])): ?>
-            <span><span class="material-symbols-outlined align-middle" style="font-size:.9rem;">school</span> <?= e($class['name']) ?></span>
+            <?php if (!empty($displayClasses)): ?>
+                <?php foreach ($displayClasses as $displayClass): ?>
+                <span><span class="material-symbols-outlined align-middle" style="font-size:.9rem;">school</span> <?= e($displayClass['class_name'] ?? '') ?><?php if (!empty($displayClass['lesson_date'])): ?> - <?= date('d/m/Y', strtotime($displayClass['lesson_date'])) ?><?php endif; ?><?php if (!empty($displayClass['class_session_start'])): ?> (<?= e(substr($displayClass['class_session_start'], 0, 5)) ?><?php if (!empty($displayClass['class_session_end'])): ?> - <?= e(substr($displayClass['class_session_end'], 0, 5)) ?><?php endif; ?>)<?php endif; ?></span>
+                <?php endforeach; ?>
+            <?php elseif (!empty($class['name'])): ?>
+                <span><span class="material-symbols-outlined align-middle" style="font-size:.9rem;">school</span> <?= e($class['name']) ?></span>
             <?php endif; ?>
             <?php if (!empty($lesson['lesson_date'])): ?>
             <span><span class="material-symbols-outlined align-middle" style="font-size:.9rem;">calendar_today</span> <?= date('d/m/Y', strtotime($lesson['lesson_date'])) ?></span>
@@ -160,7 +165,7 @@ if (!empty($lesson['video_url'])) {
             <h6 class="fw-black text-uppercase mb-3" style="font-size:.7rem;letter-spacing:.1em;color:var(--outline);">Thông tin buổi học</h6>
             <?php
             $infos = [
-                ['school',         'Lớp học',   $class['name'] ?? '—'],
+                ['school',         'Lớp học',   !empty($displayClasses) ? implode(', ', array_column($displayClasses, 'class_name')) : ($class['name'] ?? '—')],
                 ['calendar_today', 'Ngày dạy',  !empty($lesson['lesson_date']) ? date('d/m/Y', strtotime($lesson['lesson_date'])) : '—'],
                 ['format_list_numbered','Thứ tự','Buổi ' . ($lesson['order_num'] ?? '?')],
                 ['attach_file',    'Tài liệu',  count($materials) . ' file đính kèm'],

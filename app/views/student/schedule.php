@@ -409,7 +409,7 @@ if (empty($upcomingThisMonth)) {
                     <div class="schedule-event-card">
                         <div class="event-dot" style="background:var(--primary);"></div>
                         <div class="flex-grow-1 overflow-hidden">
-                            <p class="fw-bolder mb-0 text-truncate" style="font-size:.9rem;"><?= e($evt['course']) ?></p>
+                            <p class="fw-bolder mb-0 text-truncate" style="font-size:.9rem;"><?= e($evt['course_name'] ?? $evt['course'] ?? 'Lớp học sắp tới') ?></p>
                             <p class="mb-0 fw-medium" style="font-size:.78rem;color:var(--outline);">
                                 <?= date('d/m', strtotime($evt['date'])) ?> &bull; <?= e($evt['time'] ?? '') ?>
                             </p>

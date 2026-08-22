@@ -19,6 +19,12 @@ class SupportController extends Controller
     {
         $this->requireLogin();
         $id = (int)($_GET['id'] ?? 0);
+        if ($id <= 0) {
+            $this->session->flash('error', 'ID yêu cầu hỗ trợ không hợp lệ.');
+            $this->redirect('');
+            return;
+        }
+
         $userId = (int)$this->session->get('user_id');
 
         $request = $this->supportModel->getById($id);

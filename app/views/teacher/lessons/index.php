@@ -152,6 +152,7 @@ $myClasses ??= [];
         margin-bottom: 8px;
         line-height: 1.4;
         display: -webkit-box;
+        line-clamp: 2;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
@@ -186,6 +187,7 @@ $myClasses ??= [];
         color: var(--outline);
         line-height: 1.5;
         display: -webkit-box;
+        line-clamp: 2;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
@@ -482,12 +484,25 @@ $myClasses ??= [];
                     </span>
                     <?php endif; ?>
 
-                    <?php if (!empty($l['class_name'])): ?>
+                    <?php foreach (($l['display_classes'] ?? [[
+                        'class_name' => $l['class_name'] ?? null,
+                        'lesson_date' => $l['lesson_date'] ?? null,
+                        'class_session_start' => $l['class_session_start'] ?? null,
+                        'class_session_end' => $l['class_session_end'] ?? null,
+                    ]]) as $displayClass): ?>
+                    <?php if (!empty($displayClass['class_name'])): ?>
                     <span class="meta-chip">
                         <span class="material-symbols-outlined">school</span>
-                        <?= e($l['class_name']) ?>
+                        <?= e($displayClass['class_name']) ?>
+                        <?php if (!empty($displayClass['lesson_date'])): ?>
+                            - <?= date('d/m/Y', strtotime($displayClass['lesson_date'])) ?>
+                        <?php endif; ?>
+                        <?php if (!empty($displayClass['class_session_start'])): ?>
+                            (<?= e(substr($displayClass['class_session_start'], 0, 5)) ?><?php if (!empty($displayClass['class_session_end'])): ?> - <?= e(substr($displayClass['class_session_end'], 0, 5)) ?><?php endif; ?>)
+                        <?php endif; ?>
                     </span>
                     <?php endif; ?>
+                    <?php endforeach; ?>
 
                     <?php if (!empty($l['material_count'])): ?>
                     <span class="meta-chip chip-primary">

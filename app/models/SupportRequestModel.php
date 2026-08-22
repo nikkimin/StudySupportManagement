@@ -18,11 +18,6 @@ class SupportRequestModel extends Model
             (user_id, title, content, request_type, guest_name, guest_email, guest_phone, course_id, shift, reason) 
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [$userId, $title, $content, $requestType, $guestName, $guestEmail, $guestPhone, $courseId, $shift, $reason]
-    public function createRequest(int $userId, string $title, string $content): int
-    {
-        $this->db->execute(
-            "INSERT INTO support_requests (user_id, title, content) VALUES (?, ?, ?)",
-            [$userId, $title, $content]
         );
         return (int) $this->db->lastInsertId();
     }
@@ -32,7 +27,7 @@ class SupportRequestModel extends Model
         return $this->db->queryOne(
             "SELECT * FROM support_requests WHERE id = ?",
             [$id]
-        );
+        ) ?: null;
     }
 
     public function getAllWithUser(string $sort = 'DESC'): array
@@ -44,7 +39,6 @@ class SupportRequestModel extends Model
             "SELECT sr.*, u.full_name, u.email, u.role
              FROM support_requests sr
              LEFT JOIN users u ON sr.user_id = u.id
-             JOIN users u ON sr.user_id = u.id
              ORDER BY sr.created_at {$direction}"
         );
     }
