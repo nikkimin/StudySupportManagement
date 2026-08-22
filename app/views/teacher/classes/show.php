@@ -16,47 +16,14 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
 
 <!-- Breadcrumb + Header --> 
 <div class="d-flex align-items-center gap-3 mb-4">
-    <a href="<?= url('teacher/classes') ?>"
-       class="btn p-2 rounded-circle border-0"
-       style="background:var(--surface-container-high);" title="Quay lại">
-        <span class="material-symbols-outlined fs-5">arrow_back</span> <!-- Nút quay lại danh sách lớp -->
-    </a>
     <div>
         <h2 class="fw-black mb-0" style="font-size:1.8rem;letter-spacing:-0.02em;color:var(--primary);">
             <?= e($class['name']) ?>
         </h2>
-        <p class="mb-0 fw-medium" style="font-size:0.9rem;color:var(--on-surface-variant);">
-            <?= e($class['course_name'] ?? '—') ?>
-            <?php if (!empty($class['course_level'])): ?>
-            · <span class="fw-bold"><?= $levelLabel[$class['course_level']] ?? '' ?></span>
-            <?php endif; ?>
-        </p>
     </div>
 </div>
 
-<!-- Stats nhanh -->
-<div class="row g-3 mb-4">
-    <?php
-    $quickStats = [
-        ['groups',    $totalStudents,    'Học viên',         'var(--primary-container)',   'var(--on-primary-container)'],
-        ['menu_book', count($lessons),   'Tổng buổi học',    'var(--secondary-container)', 'var(--on-secondary-container)'],
-        ['check_circle', $taughtLessons, 'Buổi đã dạy',      'var(--tertiary-container)',  'var(--on-tertiary-container)'],
-        ['schedule',  count($lessons)-$taughtLessons, 'Buổi còn lại', 'var(--surface-container-high)','var(--outline)'],
-    ];
-    foreach ($quickStats as [$icon,$val,$lbl,$bg,$clr]): //Hiển thị các chỉ số nhanh về lớp học như số lượng học viên, tổng buổi học, buổi đã dạy và buổi còn lại
-    ?>
-    <div class="col-6 col-md-3">
-        <div class="card-custom border-0 text-center py-3 px-2">
-            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-2"
-                 style="width:42px;height:42px;background:<?= $bg ?>;color:<?= $clr ?>;">
-                <span class="material-symbols-outlined" style="font-size:1.1rem;"><?= $icon ?></span>
-            </div>
-            <div class="fw-black" style="font-size:1.6rem;line-height:1;color:var(--on-surface);"><?= $val ?></div>
-            <div class="fw-bold text-uppercase mt-1" style="font-size:0.6rem;letter-spacing:0.08em;color:var(--outline);"><?= $lbl ?></div>
-        </div>
-    </div>
-    <?php endforeach; ?>
-</div>
+
 
 <div class="row g-4">
 
@@ -103,30 +70,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
             </div>
         </div>
 
-        <!-- Nút nhanh cho GV -->
-        <div class="card-custom border-0">
-            <h6 class="fw-black text-uppercase mb-3" style="font-size:0.7rem;letter-spacing:0.1em;color:var(--outline);">
-                Thao tác nhanh
-            </h6>
-            <div class="d-flex flex-column gap-2">
-                <?php
-                $actions = [
-                    ['teacher/lessons?class_id='.$class['id'], 'menu_book',  'Quản lý bài học',  'var(--primary-container)',   'var(--on-primary-container)'],
-                    ['teacher/attendance/'.$class['id'],       'how_to_reg', 'Điểm danh',         'var(--secondary-container)', 'var(--on-secondary-container)'],
-                ];
-                foreach ($actions as [$path,$icon,$label,$hBg,$hClr]):
-                ?>
-                <a href="<?= url($path) ?>"
-                   class="btn rounded-pill fw-bold d-flex align-items-center gap-2 px-4 py-2 border-0 text-start"
-                   style="background:var(--surface-container-low);color:var(--on-surface);font-size:0.875rem;transition:all .15s;"
-                   onmouseover="this.style.background='<?= $hBg ?>';this.style.color='<?= $hClr ?>'"
-                   onmouseout="this.style.background='var(--surface-container-low)';this.style.color='var(--on-surface)'">
-                    <span class="material-symbols-outlined" style="font-size:1rem;"><?= $icon ?></span>
-                    <?= $label ?>
-                </a>
-                <?php endforeach; ?>
-            </div>
-        </div>
+
     </div>
 
     <!-- CỘT PHẢI: Tabs học viên + bài học -->

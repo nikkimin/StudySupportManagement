@@ -23,14 +23,10 @@ $avgPct = $totalStudents > 0
 
 <!-- Header -->
 <div class="d-flex align-items-center gap-3 mb-4">
-    <a href="<?= url('teacher/attendance/' . $class['id']) ?>"
-       class="btn p-2 rounded-circle border-0" style="background:var(--surface-container-high);">
-        <span class="material-symbols-outlined fs-5">arrow_back</span>
-    </a>
     <div class="flex-grow-1">
         <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Báo cáo chuyên cần</h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size:.9rem;">
-            Lớp <strong><?= e($class['name']) ?></strong> — <?= e($class['course_name'] ?? '') ?>
+            <strong><?= (strpos(mb_strtolower($class['name']), 'lớp') === 0 ? '' : 'Lớp ') . e($class['name']) ?></strong>
         </p>
     </div>
     <a href="<?= url('teacher/attendance/' . $class['id']) ?>"

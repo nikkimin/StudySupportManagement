@@ -27,15 +27,16 @@ class AttendanceModel extends Model
     {
         foreach ($records as $rec) {
             $this->db->execute(
-                "INSERT INTO `attendances` (class_id, lesson_id, student_id, status, note, recorded_at)
-                 VALUES (?, ?, ?, ?, ?, NOW())
-                 ON DUPLICATE KEY UPDATE status = VALUES(status), note = VALUES(note), recorded_at = NOW()",
+                "INSERT INTO `attendances` (class_id, lesson_id, student_id, status, note, is_completed, recorded_at)
+                 VALUES (?, ?, ?, ?, ?, ?, NOW())
+                 ON DUPLICATE KEY UPDATE status = VALUES(status), note = VALUES(note), is_completed = VALUES(is_completed), recorded_at = NOW()",
                 [
                     $classId,
                     $lessonId,
                     (int) $rec['student_id'],
                     $rec['status'] ?? 'present',
                     $rec['note'] ?? null,
+                    (int) ($rec['is_completed'] ?? 0),
                 ]
             );
         }

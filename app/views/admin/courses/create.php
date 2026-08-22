@@ -90,24 +90,7 @@ $formAction = $isEdit
                     <?php endif; ?>
                 </div>
 
-                <!-- Ngày bắt đầu + kết thúc -->
-                <div class="row g-3">
-                    <div class="col-12 col-sm-6">
-                        <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ngày khai giảng</label>
-                        <input type="date" name="start_date"
-                               class="form-control form-control-custom shadow-sm"
-                               value="<?= e($old['start_date'] ?? '') ?>">
-                    </div>
-                    <div class="col-12 col-sm-6">
-                        <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ngày kết thúc (dự kiến)</label>
-                        <input type="date" name="end_date"
-                               class="form-control form-control-custom shadow-sm <?= isset($errors['end_date']) ? 'is-invalid' : '' ?>"
-                               value="<?= e($old['end_date'] ?? '') ?>">
-                        <?php if (isset($errors['end_date'])): ?>
-                            <div class="invalid-feedback"><?= e($errors['end_date']) ?></div>
-                        <?php endif; ?>
-                    </div>
-                </div>
+
             </div>
         </div>
 
@@ -207,20 +190,7 @@ document.getElementById('courseForm').addEventListener('submit', function () {
     spinner.classList.remove('d-none');
 });
 
-// Validate ngày kết thúc > ngày bắt đầu phía client
-const startDate = document.querySelector('[name="start_date"]');
-const endDate   = document.querySelector('[name="end_date"]');
-if (startDate && endDate) {
-    endDate.addEventListener('change', function () {
-        if (startDate.value && this.value && this.value < startDate.value) {
-            this.setCustomValidity('Ngày kết thúc phải sau ngày bắt đầu');
-            this.classList.add('is-invalid');
-        } else {
-            this.setCustomValidity('');
-            this.classList.remove('is-invalid');
-        }
-    });
-}
+
 </script>
 <script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
 <script>

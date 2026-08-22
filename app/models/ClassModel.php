@@ -146,7 +146,9 @@ class ClassModel extends Model
             "SELECT u.id, u.full_name, u.email, u.phone, u.avatar, u.status,
                     e.id AS enrollment_id,
                     e.enrolled_at,
-                    e.status AS enrollment_status
+                    e.status AS enrollment_status,
+                    (SELECT COUNT(*) FROM attendances a WHERE a.student_id = u.id AND a.class_id = e.class_id AND a.is_completed = 1) AS completed_count,
+                    (SELECT co.duration FROM courses co WHERE co.id = e.course_id) AS course_duration
              FROM `enrollments` e
              JOIN `users` u ON e.student_id = u.id
              WHERE e.class_id = ?
@@ -240,6 +242,16 @@ class ClassModel extends Model
              WHERE cl.teacher_id = ? AND cl.status = 'active'
              ORDER BY cl.name ASC",
             [$teacherId]
+        );
+    }
+
+    public function getAllWithCourse(): array
+    {
+        return $this->db->query(
+            "SELECT cl.*, c.name AS course_name, c.level AS course_level
+             FROM `classes` cl
+             JOIN `courses` c ON cl.course_id = c.id
+             ORDER BY cl.name ASC"
         );
     }
 
