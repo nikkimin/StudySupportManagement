@@ -107,6 +107,9 @@ $requiresAdminConfirmation = ($user['role'] ?? '') === 'admin' || ($old['role'] 
                 <?php endif; ?>
             </div>
 
+            <!-- Ngày sinh -->
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ngày sinh</label>
             <div class="mb-4">
                 <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ngay sinh</label>
                 <input type="date" name="birth_date"
@@ -117,6 +120,12 @@ $requiresAdminConfirmation = ($user['role'] ?? '') === 'admin' || ($old['role'] 
                 <?php endif; ?>
             </div>
 
+            <!-- Địa chỉ -->
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Địa chỉ</label>
+                <input type="text" name="address"
+                       class="form-control form-control-custom shadow-sm <?= isset($errors['address']) ? 'is-invalid' : '' ?>"
+                       placeholder="VD: Hà Nội"
             <div class="mb-4">
                 <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Dia chi</label>
                 <input type="text" name="address"
@@ -381,6 +390,7 @@ document.querySelectorAll('input[name="role"]').forEach(el => {
 // Initialize on load
 document.addEventListener('DOMContentLoaded', toggleRoleFields);
 
+document.getElementById('userForm').addEventListener('submit', function() {
 document.getElementById('userForm').addEventListener('submit', function(event) {
     const pw  = document.getElementById('password').value;
     const cfm = document.getElementById('password_confirm').value;

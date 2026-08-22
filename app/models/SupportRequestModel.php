@@ -4,8 +4,15 @@ class SupportRequestModel extends Model
 {
     protected string $table = 'support_requests';
 
-    public function createRequest(int $userId, string $title, string $content): int
+    public function createRequest(?int $userId, string $title, string $content, string $requestType = 'support', array $extra = []): int
     {
+        $guestName = $extra['guest_name'] ?? null;
+        $guestEmail = $extra['guest_email'] ?? null;
+        $guestPhone = $extra['guest_phone'] ?? null;
+        $courseId = $extra['course_id'] ?? null;
+        $shift = $extra['shift'] ?? null;
+        $reason = $extra['reason'] ?? null;
+
         $this->db->execute(
             "INSERT INTO support_requests (user_id, title, content, request_type, category) VALUES (?, ?, ?, 'system', 'system')",
             [$userId, $title, $content]
@@ -79,7 +86,7 @@ class SupportRequestModel extends Model
              LEFT JOIN classes cl ON sr.current_class_id = cl.id
              WHERE sr.id = ?",
             [$id]
-        );
+        ) ?: null;
     }
 
     public function getAllWithUser(string $sort = 'DESC'): array

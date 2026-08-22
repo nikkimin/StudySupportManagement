@@ -20,7 +20,8 @@ SET time_zone = "+00:00";
 --
 -- Database: `englishcenter_db`
 --
-
+CREATE Database englishcenter_db;
+use englishcenter_db;
 -- --------------------------------------------------------
 
 --
@@ -691,6 +692,7 @@ INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`,
 (61, 'Nguyen Gia Huong', 'huonggianguyen35456@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0964988396', 'Thủy Nguyên, Hải Phòng', 'Nam', '2009-08-26', 'https://facebook.com/huonggianguyen35456', 'https://ui-avatars.com/api/?name=Nguyen+Gia+Huong&background=random', 'student', 'active', NULL, '031088402299', '0925949640', 'Đại học Y Dược Hải Phòng', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
 (62, 'Hoang Lan Tuan', 'tuanlanhoang36759@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0936671507', 'Lê Chân, Hải Phòng', 'Nữ', '2010-08-15', 'https://facebook.com/tuanlanhoang36759', 'https://ui-avatars.com/api/?name=Hoang+Lan+Tuan&background=random', 'student', 'active', NULL, '031063231040', '0965496023', 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
 (63, 'Vu Hong Cuong', 'cuonghongvu37918@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0988937734', 'Thủy Nguyên, Hải Phòng', 'Nữ', '2003-03-12', 'https://facebook.com/cuonghongvu37918', 'https://ui-avatars.com/api/?name=Vu+Hong+Cuong&background=random', 'student', 'active', NULL, '031075146646', '0968010668', 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
+(64, 'Phan Van Uyen', 'uyenvanphan38460@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0923386701', 'Hồng Bàng, Hải Phòng', 'Nam', '2002-10-28', 'https://facebook.com/uyenvanphan38460', 'https://ui-avatars.com/api/?name=Phan+Van+Uyen&background=random', 'student', 'active', NULL, '031067044015', '0966718106', 'Đại học Hàng Hải', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL);
 (64, 'Phan Van Uyen', 'uyenvanphan38460@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0923386701', 'Hồng Bàng, Hải Phòng', 'Nam', '2002-10-28', 'https://facebook.com/uyenvanphan38460', 'https://ui-avatars.com/api/?name=Phan+Van+Uyen&background=random', 'student', 'active', NULL, '031067044015', '0966718106', 'Đại học Hàng Hải', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
 (65, 'Quan Ly Trung Tam', 'manager@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Hong Bang, Hai Phong', NULL, NULL, NULL, NULL, 'manager', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-22 00:00:00', NULL);
 
@@ -1041,6 +1043,7 @@ ALTER TABLE `support_requests`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=65;
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=66;
 
 --

@@ -20,6 +20,7 @@ $errors = $errors ?? [];
     </div>
 </div>
 
+<form action="<?= url('admin/users/store') ?>" method="POST" id="userForm" enctype="multipart/form-data" novalidate>
 <form action="<?= url('admin/users/create') ?>" method="POST" id="userForm" enctype="multipart/form-data" novalidate>
 
 <div class="row g-4">

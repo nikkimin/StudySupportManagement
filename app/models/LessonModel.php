@@ -25,11 +25,13 @@ class LessonModel extends Model
 
     public function getByTeacher(int $teacherId): array
     {
-        return $this->db->query(
+                $lessons = $this->db->query(
             "SELECT l.*,
                     cl.name  AS class_name,
                       c.name   AS course_name,
-                      cs.status AS class_session_status
+                                            cs.status AS class_session_status,
+                                            cs.start_time AS class_session_start,
+                                            cs.end_time AS class_session_end
              FROM `lessons` l
              JOIN `classes` cl ON l.class_id = cl.id
              JOIN `courses` c  ON cl.course_id = c.id
@@ -38,22 +40,96 @@ class LessonModel extends Model
              ORDER BY l.lesson_date DESC, l.order_num DESC",
             [$teacherId]
         );
+
+        return $this->collapseDisplayDuplicates($lessons);
     }
 
     public function getAllWithDetails(): array
     {
-        return $this->db->query(
+                $lessons = $this->db->query(
             "SELECT l.*,
                     cl.name  AS class_name,
                       c.name   AS course_name,
-                      cs.status AS class_session_status
+                                            cs.status AS class_session_status,
+                                            cs.start_time AS class_session_start,
+                                            cs.end_time AS class_session_end
              FROM `lessons` l
              LEFT JOIN `classes` cl ON l.class_id = cl.id
              LEFT JOIN `courses` c  ON cl.course_id = c.id
                   LEFT JOIN `class_sessions` cs ON cs.id = l.class_session_id
              ORDER BY l.lesson_date DESC, l.order_num DESC"
         );
+
+            return $this->collapseDisplayDuplicates($lessons);
     }
+
+        /**
+         * The current schema stores one row per class. Keep one card for lessons
+         * created in the same batch and expose all of their class/session data.
+         */
+        private function collapseDisplayDuplicates(array $lessons): array
+        {
+            $grouped = [];
+            foreach ($lessons as $lesson) {
+                $key = implode('|', [
+                    $lesson['course_id'] ?? '',
+                    $lesson['title'] ?? '',
+                    $lesson['content'] ?? '',
+                    $lesson['video_url'] ?? '',
+                    $lesson['created_at'] ?? '',
+                ]);
+
+                if (!isset($grouped[$key])) {
+                    $lesson['display_classes'] = [];
+                    $lesson['display_class_ids'] = [];
+                    $grouped[$key] = $lesson;
+                }
+
+                $grouped[$key]['display_classes'][] = [
+                    'id' => $lesson['id'] ?? null,
+                    'class_id' => $lesson['class_id'] ?? null,
+                    'class_name' => $lesson['class_name'] ?? null,
+                    'class_session_id' => $lesson['class_session_id'] ?? null,
+                    'lesson_date' => $lesson['lesson_date'] ?? null,
+                    'status' => $lesson['status'] ?? 'upcoming',
+                    'class_session_start' => $lesson['class_session_start'] ?? null,
+                    'class_session_end' => $lesson['class_session_end'] ?? null,
+                ];
+                if (!empty($lesson['class_id'])) {
+                    $grouped[$key]['display_class_ids'][] = (int) $lesson['class_id'];
+                }
+            }
+
+            return array_values($grouped);
+        }
+
+        public function getDisplayGroup(int $lessonId): array
+        {
+            $lesson = $this->find($lessonId);
+            if (!$lesson) {
+                return [];
+            }
+
+            $lessons = $this->db->query(
+                "SELECT l.*,
+                        cl.name AS class_name,
+                        cs.status AS class_session_status,
+                        cs.start_time AS class_session_start,
+                        cs.end_time AS class_session_end
+                 FROM lessons l
+                 LEFT JOIN classes cl ON cl.id = l.class_id
+                 LEFT JOIN class_sessions cs ON cs.id = l.class_session_id
+                 WHERE l.course_id = ?
+                   AND l.title = ?
+                   AND COALESCE(l.content, '') = COALESCE(?, '')
+                   AND COALESCE(l.video_url, '') = COALESCE(?, '')
+                   AND l.created_at = ?
+                 ORDER BY l.id ASC",
+                [$lesson['course_id'], $lesson['title'], $lesson['content'], $lesson['video_url'], $lesson['created_at']]
+            );
+
+            return $this->collapseDisplayDuplicates($lessons)[0] ?? $lesson;
+        }
 
     // ── Đếm theo giáo viên ────────────────────────────────────────
 

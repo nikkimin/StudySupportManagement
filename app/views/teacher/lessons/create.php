@@ -63,7 +63,7 @@ foreach ($allSessions as $s) {
                 <?php if (isset($errors['course_id'])): ?>
                 <div class="text-danger mb-2" style="font-size:0.82rem;"><?= e($errors['course_id']) ?></div>
                 <?php endif; ?>
-                <select name="course_id" id="courseSelect" class="form-select form-control-custom shadow-sm" <?= !$isEdit && currentRole() !== 'admin' ? 'disabled' : '' ?> required>
+                <select name="course_id" id="courseSelect" class="form-select form-control-custom shadow-sm" required>
                     <option value="">Chọn khóa học...</option>
                     <?php foreach (($courses ?? []) as $course): ?>
                     <option value="<?= (int)$course['id'] ?>" <?= $selectedCourseId === (int)$course['id'] ? 'selected' : '' ?>>
@@ -99,7 +99,7 @@ foreach ($allSessions as $s) {
                 <div class="dropdown" id="classDropdownWrapper">
                         <button class="btn form-control form-control-custom text-start d-flex justify-content-between align-items-center shadow-sm"
                             type="button" id="classDropdownBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" style="border-radius: 8px; border-color: var(--outline-variant); font-size: 0.88rem; padding: 10px 16px;">
-                        <span id="selectedClassesText" style="max-width: 90%;white-space:normal;overflow-wrap:anywhere;line-height:1.4;">Chọn lớp học...</span>
+                        <span id="selectedClassesText" style="max-width: 90%;white-space:pre-line;overflow-wrap:anywhere;line-height:1.4;">Chọn lớp học...</span>
                         <span class="material-symbols-outlined fs-6">arrow_drop_down</span>
                     </button>
                     <div class="dropdown-menu p-3 shadow-lg rounded-3 w-100" aria-labelledby="classDropdownBtn" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--outline-variant);">
@@ -118,7 +118,7 @@ foreach ($allSessions as $s) {
                                        <?= $isChecked ? 'checked' : '' ?>
                                        class="form-check-input class-check-dropdown" id="cls-check-<?= $cls['id'] ?>" style="width: 16px; height: 16px; accent-color: var(--primary);">
                                 <label class="form-check-label fw-bold cursor-pointer w-100 ps-1" for="cls-check-<?= $cls['id'] ?>" style="font-size:0.85rem; color: var(--on-surface);">
-                                    <?= e($cls['name']) ?> <?php if (!empty($cls['course_name'])): ?><span class="text-muted fw-normal" style="font-size: 0.76rem;">— <?= e($cls['course_name']) ?></span><?php endif; ?>
+                                    <?= e($cls['name']) ?>
                                 </label>
                             </div>
                             <?php endforeach; ?>
@@ -176,35 +176,18 @@ foreach ($allSessions as $s) {
                 <?php endif; ?>
             </div>
         </div>
-    </div>
 
     <!-- CỘT PHẢI -->
     <div class="col-12 col-lg-4">
 
-        <!-- Trạng thái -->
+        <!-- Trạng thái theo buổi dạy -->
         <div class="card-custom p-4">
             <h6 class="fw-bolder text-outline text-uppercase mb-3" style="font-size:0.72rem;letter-spacing:1px;">
-                Trạng thái buổi học
+                Trạng thái theo buổi dạy
             </h6>
-            <?php
-            $statuses = [
-                'upcoming'  => ['Sắp dạy',  '#1565C0', '#E3F2FD', 'schedule'],
-                'taught'    => ['Đã dạy',   '#2E7D32', '#E8F5E9', 'check_circle'],
-                'cancelled' => ['Đã hủy',   '#C62828', '#FFEBEE', 'cancel'],
-            ];
-            $curStatus = $old['status'] ?? 'upcoming';
-            ?>
-            <div class="d-flex flex-column gap-2">
-                <?php foreach ($statuses as $val => [$lbl, $color, $bg, $icon]): ?>
-                <label class="d-flex align-items-center gap-3 p-3 rounded-3"
-                       style="border:1.5px solid <?= $curStatus === $val ? $color : 'var(--outline-variant)' ?>;background:<?= $curStatus === $val ? $bg : 'transparent' ?>;cursor:pointer;transition:all .15s;">
-                    <input type="radio" name="status" value="<?= $val ?>"
-                           <?= $curStatus === $val ? 'checked' : '' ?>
-                           class="form-check-input mt-0" style="accent-color:<?= $color ?>;">
-                    <span class="material-symbols-outlined" style="color:<?= $color ?>;font-size:1.1rem;"><?= $icon ?></span>
-                    <span class="fw-bold" style="color:<?= $color ?>;font-size:0.88rem;"><?= $lbl ?></span>
-                </label>
-                <?php endforeach; ?>
+            <p class="text-muted mb-3" style="font-size:0.78rem;">Mỗi lớp và ca học có thể có trạng thái riêng.</p>
+            <div id="statusSelectsContainer" class="d-flex flex-column gap-3">
+                <div class="text-muted" style="font-size:0.85rem;">Vui lòng chọn lớp học trước...</div>
             </div>
 
             <hr style="border-color:var(--outline-variant);margin:1.2rem 0;">
@@ -269,7 +252,8 @@ document.getElementById('lessonForm').addEventListener('submit', function() { //
 });
 
 const sessionsByClass = <?= json_encode($sessionsByClass ?? []) ?>;
-const initialSessionIndices = <?= json_encode($isEdit && isset($lesson['class_id']) ? [(int)$lesson['class_id'] => (int)($currentIndex ?? 0)] : ($old['session_indices'] ?? [])) ?>;
+const initialSessionIndices = <?= json_encode($old['session_indices'] ?? []) ?>;
+const initialStatusIndices = <?= json_encode($old['status_indices'] ?? []) ?>;
 
 function filterClassesByCourse() {
     const courseSelect = document.getElementById('courseSelect');
@@ -293,13 +277,14 @@ function updateSessionDropdown() {
     const selectedIds = Array.from(checkedBoxes).map(cb => parseInt(cb.value));
 
     if (selectedIds.length > 3) {
-        checkedBoxes.forEach((checkbox, index) => {
-            if (index < checkedBoxes.length - 3) checkbox.checked = false;
-        });
+        checkedBoxes[selectedIds.length - 1].checked = false;
         return updateSessionDropdown();
     }
 
     container.innerHTML = '';
+
+    const statusContainer = document.getElementById('statusSelectsContainer');
+    if (statusContainer) statusContainer.innerHTML = '';
 
     if (selectedIds.length === 0) {
         const empty = document.createElement('div');
@@ -307,6 +292,7 @@ function updateSessionDropdown() {
         empty.style.fontSize = '0.85rem';
         empty.textContent = 'Vui lòng chọn lớp học trước...';
         container.appendChild(empty);
+        if (statusContainer) statusContainer.innerHTML = '<div class="text-muted" style="font-size:0.85rem;">Vui lòng chọn lớp học trước...</div>';
         
         const selectedTextEl = document.getElementById('selectedClassesText');
         if (selectedTextEl) selectedTextEl.textContent = 'Chọn lớp học...';
@@ -316,7 +302,7 @@ function updateSessionDropdown() {
     // Update selected text
     const names = Array.from(checkedBoxes).map(cb => cb.closest('.class-option-item').querySelector('label').textContent.trim());
     const selectedTextEl = document.getElementById('selectedClassesText');
-    if (selectedTextEl) selectedTextEl.textContent = names.join(', ');
+    if (selectedTextEl) selectedTextEl.textContent = names.join('\n');
 
     selectedIds.forEach(cid => {
         const sessions = sessionsByClass[cid] || [];
@@ -333,6 +319,28 @@ function updateSessionDropdown() {
         wrapper.appendChild(label);
         wrapper.appendChild(select);
         container.appendChild(wrapper);
+
+        if (statusContainer) {
+            const statusWrapper = document.createElement('div');
+            const statusLabel = document.createElement('label');
+            statusLabel.className = 'form-label fw-bold mb-1';
+            statusLabel.style.fontSize = '0.82rem';
+            statusLabel.textContent = label.textContent;
+            const statusSelect = document.createElement('select');
+            statusSelect.name = `status_indices[${cid}]`;
+            statusSelect.className = 'form-select form-control-custom shadow-sm';
+            statusSelect.required = true;
+            [['upcoming', 'Sắp dạy'], ['taught', 'Đã dạy'], ['cancelled', 'Đã hủy']].forEach(([value, text]) => {
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = text;
+                statusSelect.appendChild(option);
+            });
+            statusSelect.value = initialStatusIndices[cid] || 'upcoming';
+            statusWrapper.appendChild(statusLabel);
+            statusWrapper.appendChild(statusSelect);
+            statusContainer.appendChild(statusWrapper);
+        }
         if (sessions.length === 0) {
             const opt = document.createElement('option');
             opt.value = '';

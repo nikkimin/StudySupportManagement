@@ -144,18 +144,18 @@ $router->get('teacher/schedule',                'Teacher\ScheduleController', 'i
 $router->get('teacher/lessons',                 'Teacher\LessonController', 'index');
 $router->get('teacher/lessons/create',          'Teacher\LessonController', 'create');
 $router->post('teacher/lessons/create',         'Teacher\LessonController', 'store');
-$router->get('teacher/lessons/{id}',            'Teacher\LessonController', 'show');
 $router->get('teacher/lessons/edit/{id}',       'Teacher\LessonController', 'edit');
 $router->post('teacher/lessons/edit/{id}',      'Teacher\LessonController', 'update');
 $router->post('teacher/lessons/delete/{id}',    'Teacher\LessonController', 'destroy');
+$router->get('teacher/lessons/{id}',            'Teacher\LessonController', 'show');
 
 $router->get('admin/lessons',                 'Teacher\LessonController', 'index');
 $router->get('admin/lessons/create',          'Teacher\LessonController', 'create');
 $router->post('admin/lessons/create',         'Teacher\LessonController', 'store');
-$router->get('admin/lessons/{id}',            'Teacher\LessonController', 'show');
 $router->get('admin/lessons/edit/{id}',       'Teacher\LessonController', 'edit');
 $router->post('admin/lessons/edit/{id}',      'Teacher\LessonController', 'update');
 $router->post('admin/lessons/delete/{id}',    'Teacher\LessonController', 'destroy');
+$router->get('admin/lessons/{id}',            'Teacher\LessonController', 'show');
 
 // Điểm danh
 $router->get('teacher/attendance',                       'Teacher\AttendanceController', 'selectClass');

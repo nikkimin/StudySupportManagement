@@ -1187,6 +1187,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <span class="material-symbols-outlined">logout</span>
             <span class="nav-label">Đăng xuất</span>
         </a>
+        </button>
     </div>
 </aside>
 
