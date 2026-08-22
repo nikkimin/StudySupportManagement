@@ -19,6 +19,28 @@ $fileIcons = [
 
 
 
+<?php
+// Tự động load danh sách ca học của các lớp để tính buổi dạy
+$db = \Database::getInstance();
+$classIdsList = array_column($myClasses, 'id');
+$allSessions = [];
+if (!empty($classIdsList)) {
+    $placeholders = implode(',', array_fill(0, count($classIdsList), '?'));
+    $allSessions = $db->query(
+        "SELECT id, class_id, session_date, start_time, end_time, status, topic
+         FROM class_sessions
+         WHERE class_id IN ($placeholders)
+         ORDER BY session_date ASC, start_time ASC",
+        $classIdsList
+    );
+}
+
+$sessionsByClass = [];
+foreach ($allSessions as $s) {
+    $sessionsByClass[(int)$s['class_id']][] = $s;
+}
+?>
+
 <form action="<?= url($isEdit ? 'teacher/lessons/edit/'.$lesson['id'] : 'teacher/lessons/create') ?>"
       method="POST" enctype="multipart/form-data" id="lessonForm" novalidate>
 
@@ -33,12 +55,28 @@ $fileIcons = [
                 Thông tin buổi học
             </h6>
 
-            <!-- Chọn lớp -->
-            <?php if (!$isEdit): ?>
+            <?php $selectedCourseId = (int)($old['course_id'] ?? ($lesson['course_id'] ?? 0)); ?>
             <div class="mb-4">
                 <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
-                    Chọn lớp học <span class="text-danger">*</span>
-                    <span class="text-outline fw-medium ms-1" style="font-size:0.78rem;">(có thể chọn nhiều lớp)</span>
+                    Khóa học <span class="text-danger">*</span>
+                </label>
+                <?php if (isset($errors['course_id'])): ?>
+                <div class="text-danger mb-2" style="font-size:0.82rem;"><?= e($errors['course_id']) ?></div>
+                <?php endif; ?>
+                <select name="course_id" id="courseSelect" class="form-select form-control-custom shadow-sm" <?= !$isEdit && currentRole() !== 'admin' ? 'disabled' : '' ?> required>
+                    <option value="">Chọn khóa học...</option>
+                    <?php foreach (($courses ?? []) as $course): ?>
+                    <option value="<?= (int)$course['id'] ?>" <?= $selectedCourseId === (int)$course['id'] ? 'selected' : '' ?>>
+                        <?= e($course['name']) ?>
+                    </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <!-- Chọn lớp -->
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
+                    Chọn lớp học <span class="text-muted fw-normal" style="font-size:0.78rem;">(tối đa 3 lớp trong cùng khóa học)</span> <span class="text-danger">*</span>
                 </label>
                 <?php if (isset($errors['class_ids'])): ?>
                 <div class="text-danger mb-2" style="font-size:0.82rem;"><?= e($errors['class_ids']) ?></div>
@@ -46,51 +84,48 @@ $fileIcons = [
                 <?php if (isset($errors['class_id'])): ?>
                 <div class="text-danger mb-2" style="font-size:0.82rem;"><?= e($errors['class_id']) ?></div>
                 <?php endif; ?>
-                <div class="d-flex flex-column gap-2" id="classCheckboxes">
-                    <?php
-                    // Lấy danh sách class_ids đã chọn (old input hoặc từ query string)
-                    $selectedIds = [];
-                    if (!empty($old['class_ids']) && is_array($old['class_ids'])) {
-                        $selectedIds = array_map('intval', $old['class_ids']);
-                    } elseif (!empty($old['class_id'])) {
-                        $selectedIds = [(int)$old['class_id']];
-                    } elseif (!empty($_GET['class_id'])) {
-                        $selectedIds = [(int)$_GET['class_id']];
-                    }
-                    ?>
-                    <?php foreach ($myClasses as $cls): //duyệt qua danh sách lớp của giáo viên để hiển thị checkbox, với mỗi lớp sẽ có một label chứa checkbox và thông tin tên lớp, nếu lớp đó có id nằm trong danh sách $selectedIds thì sẽ được đánh dấu là checked và có style khác để phân biệt
-                        $isChecked = in_array((int)$cls['id'], $selectedIds);
-                    ?>
-                    <label class="d-flex align-items-center gap-3 p-3 rounded-3 class-checkbox-item"
-                           style="border:1.5px solid <?= $isChecked ? 'var(--primary)' : 'var(--outline-variant)' ?>;
-                                  background:<?= $isChecked ? 'rgba(26,52,100,0.04)' : 'transparent' ?>;
-                                  cursor:pointer;transition:all .15s;">
-                        <input type="checkbox" name="class_ids[]" value="<?= $cls['id'] ?>"
-                               <?= $isChecked ? 'checked' : '' ?>
-                               class="form-check-input mt-0 class-check" style="accent-color:var(--primary);width:18px;height:18px;">
-                        <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.1rem;">school</span>
-                        <div class="flex-grow-1">
-                            <span class="fw-bold" style="font-size:0.88rem;"><?= e($cls['name']) ?></span>
-                            <?php if (!empty($cls['course_name'])): ?>
-                            <span class="text-outline" style="font-size:0.78rem;"> — <?= e($cls['course_name']) ?></span>
-                            <?php endif; ?>
+                
+                <?php
+                // Lấy danh sách class_ids đã chọn
+                $selectedIds = [];
+                if (!empty($old['class_ids']) && is_array($old['class_ids'])) {
+                    $selectedIds = array_map('intval', $old['class_ids']);
+                } elseif (!empty($old['class_id'])) {
+                    $selectedIds = [(int)$old['class_id']];
+                } elseif (!empty($_GET['class_id'])) {
+                    $selectedIds = [(int)$_GET['class_id']];
+                }
+                ?>
+                <div class="dropdown" id="classDropdownWrapper">
+                        <button class="btn form-control form-control-custom text-start d-flex justify-content-between align-items-center shadow-sm"
+                            type="button" id="classDropdownBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" style="border-radius: 8px; border-color: var(--outline-variant); font-size: 0.88rem; padding: 10px 16px;">
+                        <span id="selectedClassesText" style="max-width: 90%;white-space:normal;overflow-wrap:anywhere;line-height:1.4;">Chọn lớp học...</span>
+                        <span class="material-symbols-outlined fs-6">arrow_drop_down</span>
+                    </button>
+                    <div class="dropdown-menu p-3 shadow-lg rounded-3 w-100" aria-labelledby="classDropdownBtn" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--outline-variant);">
+                        <!-- Search input -->
+                        <div class="input-group input-group-sm mb-3">
+                            <span class="input-group-text" style="background:transparent; border-right:none;"><span class="material-symbols-outlined" style="font-size:1.1rem;">search</span></span>
+                            <input type="text" id="classSearchInput" class="form-control" placeholder="Tìm kiếm lớp..." style="border-left:none;">
                         </div>
-                    </label>
-                    <?php endforeach; ?>
+                        
+                        <div id="classCheckboxList" class="d-flex flex-column gap-1">
+                            <?php foreach ($myClasses as $cls):
+                                $isChecked = in_array((int)$cls['id'], $selectedIds);
+                            ?>
+                            <div class="form-check py-1 class-option-item rounded px-2" data-name="<?= e(strtolower($cls['name'])) ?>" data-course-id="<?= (int)$cls['course_id'] ?>" style="transition: background 0.15s;">
+                                <input type="checkbox" name="class_ids[]" value="<?= $cls['id'] ?>"
+                                       <?= $isChecked ? 'checked' : '' ?>
+                                       class="form-check-input class-check-dropdown" id="cls-check-<?= $cls['id'] ?>" style="width: 16px; height: 16px; accent-color: var(--primary);">
+                                <label class="form-check-label fw-bold cursor-pointer w-100 ps-1" for="cls-check-<?= $cls['id'] ?>" style="font-size:0.85rem; color: var(--on-surface);">
+                                    <?= e($cls['name']) ?> <?php if (!empty($cls['course_name'])): ?><span class="text-muted fw-normal" style="font-size: 0.76rem;">— <?= e($cls['course_name']) ?></span><?php endif; ?>
+                                </label>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
                 </div>
-                <?php if (count($myClasses) > 1): ?>
-                <button type="button" class="btn btn-sm mt-2 fw-bold rounded-pill px-3"
-                        style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;font-size:0.78rem;"
-                        onclick="toggleAllClasses()">
-                    <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">select_all</span>
-                    Chọn / Bỏ chọn tất cả
-                </button>
-                <?php endif; ?>
             </div>
-            <?php else: ?>
-            <input type="hidden" name="class_id" value="<?= $lesson['class_id'] ?>">
-            <?php endif; ?>
-
             <!-- Tiêu đề -->
             <div class="mb-4">
                 <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
@@ -106,12 +141,15 @@ $fileIcons = [
                 <?php endif; ?>
             </div>
 
-            <!-- Ngày dạy -->
+            <!-- Buổi dạy -->
             <div class="mb-4">
-                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ngày dạy</label>
-                <input type="date" name="lesson_date"
-                       class="form-control form-control-custom shadow-sm"
-                       value="<?= e($old['lesson_date'] ?? '') ?>">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Chọn buổi dạy <span class="text-danger">*</span></label>
+                <div id="sessionSelectsContainer" class="d-flex flex-column gap-3">
+                    <div class="text-muted" style="font-size:0.85rem;">Vui lòng chọn lớp học trước...</div>
+                </div>
+                <?php if (isset($errors['session_index']) || isset($errors['session_indices'])): ?>
+                <div class="text-danger mt-2" style="font-size:0.82rem;"><?= e($errors['session_index'] ?? $errors['session_indices']) ?></div>
+                <?php endif; ?>
             </div>
 
             <!-- Nội dung giáo án -->
@@ -230,27 +268,131 @@ document.getElementById('lessonForm').addEventListener('submit', function() { //
     document.getElementById('submitSpinner').classList.remove('d-none');
 });
 
-// Toggle chọn/bỏ chọn tất cả lớp
-function toggleAllClasses() {
-    const checks = document.querySelectorAll('.class-check');
-    const allChecked = [...checks].every(c => c.checked);
-    checks.forEach(c => {
-        c.checked = !allChecked;
-        c.dispatchEvent(new Event('change'));
+const sessionsByClass = <?= json_encode($sessionsByClass ?? []) ?>;
+const initialSessionIndices = <?= json_encode($isEdit && isset($lesson['class_id']) ? [(int)$lesson['class_id'] => (int)($currentIndex ?? 0)] : ($old['session_indices'] ?? [])) ?>;
+
+function filterClassesByCourse() {
+    const courseSelect = document.getElementById('courseSelect');
+    const courseId = courseSelect ? courseSelect.value : '';
+    document.querySelectorAll('.class-option-item').forEach(item => {
+        const matches = !courseId || item.dataset.courseId === courseId;
+        item.style.setProperty('display', matches ? 'block' : 'none', 'important');
+        if (!matches) {
+            const checkbox = item.querySelector('.class-check-dropdown');
+            if (checkbox) checkbox.checked = false;
+        }
+    });
+    updateSessionDropdown();
+}
+
+function updateSessionDropdown() {
+    const container = document.getElementById('sessionSelectsContainer');
+    if (!container) return;
+
+    const checkedBoxes = document.querySelectorAll('.class-check-dropdown:checked');
+    const selectedIds = Array.from(checkedBoxes).map(cb => parseInt(cb.value));
+
+    if (selectedIds.length > 3) {
+        checkedBoxes.forEach((checkbox, index) => {
+            if (index < checkedBoxes.length - 3) checkbox.checked = false;
+        });
+        return updateSessionDropdown();
+    }
+
+    container.innerHTML = '';
+
+    if (selectedIds.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'text-muted';
+        empty.style.fontSize = '0.85rem';
+        empty.textContent = 'Vui lòng chọn lớp học trước...';
+        container.appendChild(empty);
+        
+        const selectedTextEl = document.getElementById('selectedClassesText');
+        if (selectedTextEl) selectedTextEl.textContent = 'Chọn lớp học...';
+        return;
+    }
+
+    // Update selected text
+    const names = Array.from(checkedBoxes).map(cb => cb.closest('.class-option-item').querySelector('label').textContent.trim());
+    const selectedTextEl = document.getElementById('selectedClassesText');
+    if (selectedTextEl) selectedTextEl.textContent = names.join(', ');
+
+    selectedIds.forEach(cid => {
+        const sessions = sessionsByClass[cid] || [];
+        const select = document.createElement('select');
+        select.name = `session_indices[${cid}]`;
+        select.className = 'form-select form-control-custom shadow-sm';
+        select.required = true;
+        const classItem = document.querySelector(`.class-check-dropdown[value="${cid}"]`).closest('.class-option-item');
+        const label = document.createElement('label');
+        label.className = 'form-label fw-bold mb-1';
+        label.style.fontSize = '0.82rem';
+        label.textContent = classItem.querySelector('label').textContent.trim();
+        const wrapper = document.createElement('div');
+        wrapper.appendChild(label);
+        wrapper.appendChild(select);
+        container.appendChild(wrapper);
+        if (sessions.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = 'Lớp này chưa có lịch học nào.';
+            select.appendChild(opt);
+        } else {
+            sessions.forEach((s, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                const d = new Date(`${s.session_date}T00:00:00`);
+                const dateStr = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+                opt.textContent = `Buổi ${idx + 1} (${dateStr})`;
+                select.appendChild(opt);
+            });
+            const initialIndex = Number(initialSessionIndices[cid] ?? -1);
+            if (initialIndex >= 0 && sessions[initialIndex]) select.value = String(initialIndex);
+        }
     });
 }
 
-// Highlight checkbox item khi check/uncheck
-document.querySelectorAll('.class-check').forEach(cb => {
-    cb.addEventListener('change', function() {
-        const label = this.closest('.class-checkbox-item');
-        if (this.checked) {
-            label.style.borderColor = 'var(--primary)';
-            label.style.background = 'rgba(26,52,100,0.04)';
-        } else {
-            label.style.borderColor = 'var(--outline-variant)';
-            label.style.background = 'transparent';
-        }
+// Bind search input filtering
+const searchInput = document.getElementById('classSearchInput');
+if (searchInput) {
+    searchInput.addEventListener('input', function() {
+        const q = this.value.toLowerCase().trim();
+        document.querySelectorAll('.class-option-item').forEach(item => {
+            const name = item.getAttribute('data-name');
+            if (name.includes(q)) {
+                item.style.setProperty('display', 'block', 'important');
+            } else {
+                item.style.setProperty('display', 'none', 'important');
+            }
+        });
     });
+}
+
+const courseSelect = document.getElementById('courseSelect');
+if (courseSelect) courseSelect.addEventListener('change', filterClassesByCourse);
+
+// Bind dropdown checkbox change
+document.querySelectorAll('.class-check-dropdown').forEach(cb => {
+    cb.addEventListener('change', function() {
+        const item = this.closest('.class-option-item');
+        if (this.checked) {
+            item.style.backgroundColor = 'rgba(26,52,100,0.06)';
+        } else {
+            item.style.backgroundColor = 'transparent';
+        }
+        updateSessionDropdown();
+    });
+});
+
+// Run initial loading
+document.addEventListener('DOMContentLoaded', function () {
+    // Style checked items initially
+    document.querySelectorAll('.class-check-dropdown:checked').forEach(cb => {
+        const item = cb.closest('.class-option-item');
+        if (item) item.style.backgroundColor = 'rgba(26,52,100,0.06)';
+    });
+    updateSessionDropdown();
+    filterClassesByCourse();
 });
 </script>

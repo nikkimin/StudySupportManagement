@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $students        ??= [];
 $lessons         ??= [];
 $recordMap       ??= [];
@@ -10,14 +10,10 @@ $statusOpts = ['present' => ['Có mặt','#2E7D32','#E8F5E9'], 'late' => ['Muộ
 
 <!-- Header -->
 <div class="d-flex align-items-center gap-3 mb-4">
-    <a href="<?= url('teacher/attendance') ?>"
-       class="btn p-2 rounded-circle border-0" style="background:var(--surface-container-high);">
-        <span class="material-symbols-outlined fs-5">arrow_back</span>
-    </a>
     <div class="flex-grow-1">
         <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Điểm danh</h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.9rem;">
-            Lớp <strong><?= e($class['name']) ?></strong> — <?= e($class['course_name'] ?? '') ?>
+            <strong><?= (strpos(mb_strtolower($class['name']), 'lớp') === 0 ? '' : 'Lớp ') . e($class['name']) ?></strong>
         </p>
     </div>
     <a href="<?= url('teacher/attendance/' . $class['id'] . '/report') ?>"
@@ -152,6 +148,7 @@ $statusOpts = ['present' => ['Có mặt','#2E7D32','#E8F5E9'], 'late' => ['Muộ
                                 <th class="px-4 py-3 text-outline text-uppercase fw-bolder" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);">Học viên</th>
                                 <th class="px-4 py-3 text-outline text-uppercase fw-bolder text-center" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);">Trạng thái</th>
                                 <th class="px-4 py-3 text-outline text-uppercase fw-bolder" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);">Ghi chú</th>
+                                <th class="px-4 py-3 text-outline text-uppercase fw-bolder text-center" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);">Hoàn thành buổi học</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -198,11 +195,28 @@ $statusOpts = ['present' => ['Có mặt','#2E7D32','#E8F5E9'], 'late' => ['Muộ
 
                                 <!-- Ghi chú -->
                                 <td class="px-4 py-3">
-                                    <input type="text" name="note[<?= $s['id'] ?>]"
-                                           class="form-control"
-                                           style="border-radius:4px;border-color:var(--outline-variant);font-size:0.82rem;padding:6px 10px;"
-                                           placeholder="Ghi chú..."
-                                           value="<?= e($existing['note'] ?? '') ?>">
+                                    <select name="note[<?= $s['id'] ?>]"
+                                            class="form-select"
+                                            style="border-radius:4px;border-color:var(--outline-variant);font-size:0.82rem;padding:6px 10px;">
+                                        <option value="" <?= empty($existing['note']) ? 'selected' : '' ?>>-- Ghi chú --</option>
+                                        <?php
+                                        $fixedNotes = ['Có phép', 'Không phép', 'Phụ đạo'];
+                                        $currentNote = $existing['note'] ?? '';
+                                        ?>
+                                        <?php foreach ($fixedNotes as $opt): ?>
+                                            <option value="<?= $opt ?>" <?= $currentNote === $opt ? 'selected' : '' ?>><?= $opt ?></option>
+                                        <?php endforeach; ?>
+                                        <?php if (!empty($currentNote) && !in_array($currentNote, $fixedNotes)): ?>
+                                            <option value="<?= e($currentNote) ?>" selected><?= e($currentNote) ?> (Cũ)</option>
+                                        <?php endif; ?>
+                                    </select>
+                                </td>
+
+                                <!-- Hoàn thành buổi học -->
+                                <td class="px-4 py-3 text-center">
+                                    <input type="checkbox" name="is_completed[<?= $s['id'] ?>]" value="1"
+                                           <?= !empty($existing['is_completed']) ? 'checked' : '' ?>
+                                           class="form-check-input" style="width:18px;height:18px;accent-color:var(--primary);">
                                 </td>
                             </tr>
                             <?php endforeach; ?>

@@ -51,11 +51,24 @@ $myCourses ??= [];
             <div class="p-4 flex-grow-1 d-flex flex-column">
                 <!-- Status + lớp -->
                 <div class="d-flex justify-content-between align-items-center mb-3">
+                    <?php
+                    $duration = (int)($course['duration'] ?? 0);
+                    $completed = (int)($course['completed_count'] ?? 0);
+                    $isCompleted = ($duration > 0 && $completed >= $duration);
+                    if ($isCompleted):
+                    ?>
+                    <span class="badge rounded-pill px-3 py-1 fw-bold"
+                          style="font-size:.7rem;background:rgba(40,167,69,0.1);color:#2e7d32;">
+                        <span class="material-symbols-outlined align-middle" style="font-size:.8rem;">check_circle</span>
+                        Đã xong
+                    </span>
+                    <?php else: ?>
                     <span class="badge rounded-pill px-3 py-1 fw-bold"
                           style="font-size:.7rem;background:rgba(26,52,100,.1);color:var(--primary);">
                         <span class="material-symbols-outlined align-middle" style="font-size:.8rem;">check_circle</span>
                         Đang học
                     </span>
+                    <?php endif; ?>
                     <span class="fw-bold" style="font-size:.8rem;color:var(--outline);">
                         <span class="material-symbols-outlined align-middle" style="font-size:.9rem;">layers</span>
                         <?= e($course['class_name']) ?>
@@ -76,8 +89,8 @@ $myCourses ??= [];
                         GV: <strong><?= e($course['teacher_name']) ?></strong>
                     </li>
                     <li class="d-flex align-items-center gap-2" style="color:var(--on-surface-variant);">
-                        <span class="material-symbols-outlined flex-shrink-0" style="font-size:1rem;color:var(--tertiary);">calendar_month</span>
-                        <?= formatDate($course['start_date']) ?> — <?= formatDate($course['end_date']) ?>
+                        <span class="material-symbols-outlined flex-shrink-0" style="font-size:1rem;color:var(--tertiary);">schedule</span>
+                        Thời lượng: <strong><?= $duration ?> buổi</strong> (Đã học <?= $completed ?>/<?= $duration ?>)
                     </li>
                     <li class="d-flex align-items-center gap-2" style="color:var(--on-surface-variant);">
                         <span class="material-symbols-outlined flex-shrink-0" style="font-size:1rem;color:var(--secondary);">meeting_room</span>

@@ -216,14 +216,6 @@ $statusColor = [
                             <?php else: ?>
                                 <span>-</span>
                             <?php endif; ?>
-                            
-                            <?php if (!empty($c['start_date']) && !empty($c['end_date'])): ?>
-                                <div style="font-size:0.75rem; margin-top:4px;">
-                                    <?= date('d/m/y', strtotime($c['start_date'])) ?> 
-                                    <span class="material-symbols-outlined align-middle mx-1" style="font-size:0.8rem;">arrow_forward</span> 
-                                    <?= date('d/m/y', strtotime($c['end_date'])) ?>
-                                </div>
-                            <?php endif; ?>
                         </td>
 
                         <!-- Học phí -->

@@ -1,4 +1,3 @@
-﻿@ -0,0 +1,380 @@
 <?php
 /**
  * Teacher Schedule View
@@ -128,23 +127,14 @@ if (empty($upcomingThisMonth)) {
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
     <div>
         <h2 class="fw-bolder mb-1" style="font-size:2.5rem;letter-spacing:-1px;color:var(--primary);">Lịch dạy</h2>
-        <p class="fw-medium mb-0" style="color:var(--on-surface-variant);font-size:1.05rem;">
-            Quản lý lịch trình giảng dạy và các ca dạy sắp tới của bạn.
-        </p>
-    </div>
-    <div class="d-flex gap-2">
-        <button class="btn rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2"
-                style="background:var(--secondary-container);color:var(--on-secondary-container);">
-            <span class="material-symbols-outlined fs-6">file_download</span> Xuất lịch
-        </button>
     </div>
 </div>
 
 <!-- Main Grid -->
 <div class="row g-4 align-items-start">
 
-    <!-- ═══ Calendar Main (col-8) ═══ -->
-    <div class="col-12 col-lg-8">
+    <!-- ═══ Calendar Main (col-12) ═══ -->
+    <div class="col-12 col-lg-12">
         <div class="rounded-4 p-4 p-md-5" style="background:var(--surface-container-lowest);box-shadow:0 4px 20px rgba(25,29,18,.05);">
 
             <!-- Month Navigation -->
@@ -213,21 +203,33 @@ if (empty($upcomingThisMonth)) {
                     ?>
                     </tr><tr>
                     <?php endif; ?>
+                        <?php
+                        // Tính màu ô lịch
+                        $cellStyle = 'background-color: #ffffff !important; border: 1.5px solid var(--outline-variant) !important;';
+                        $numColor = 'var(--on-surface-variant)';
+                        if ($isToday) {
+                            // xanh lá -> Hôm nay
+                            $cellStyle = 'background-color: #e8f5e9 !important; border: 2px solid #2e7d32 !important;';
+                            $numColor = '#1b5e20';
+                        } elseif (!empty($events)) {
+                            $allCompleted = true;
+                            foreach ($events as $ev) {
+                                if (($ev['status'] ?? '') !== 'completed') {
+                                    $allCompleted = false;
+                                    break;
+                                }
+                            }
+                            $cellStyle = $allCompleted
+                                ? 'background-color: #E2EFFE !important; border: 1.5px solid var(--primary) !important;'
+                                : 'background-color: rgba(244, 152, 25, 0.12) !important; border: 1.5px solid var(--primary-container) !important;';
+                            $numColor = $allCompleted ? 'var(--primary)' : '#d87a00';
+                        }
+                        ?>
+                        <?php $eventJson = e(json_encode($events, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)); ?>
                         <td class="border-0 p-1">
-                            <div class="cal-cell <?= $isToday ? 'today' : '' ?>" style="background:var(--surface-container);">
-                                <span class="cal-day-num"><?= $d ?></span>
-                                <?php foreach (array_slice($events, 0, 2) as $ev):
-                                    $chipClass = match($ev['type'] ?? 'class') {
-                                        'exam'     => 'exam',
-                                        'deadline' => 'deadline',
-                                        default    => 'primary',
-                                    };
-                                ?>
-                                    <span class="cal-event-chip <?= $chipClass ?>"><?= e($ev['course'] ?? 'Lớp dạy') ?></span>
-                                <?php endforeach; ?>
-                                <?php if (count($events) > 2): ?>
-                                    <span class="cal-event-chip secondary">+<?= count($events)-2 ?> khác</span>
-                                <?php endif; ?>
+                            <div class="cal-cell<?= !empty($events) ? ' has-events' : '' ?>" style="<?= $cellStyle ?> min-height: 110px; border-radius: 8px; padding: 8px;"
+                                 <?= !empty($events) ? 'role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#sessionDetailModal" data-date="' . e(sprintf('%04d-%02d-%02d', $year, $month, $d)) . '" data-events="' . $eventJson . '"' : '' ?>>
+                                <span class="cal-day-num" style="color: <?= $numColor ?>; font-weight: bold;"><?= $d ?></span>
                             </div>
                         </td>
                     <?php endfor; ?>
@@ -251,113 +253,128 @@ if (empty($upcomingThisMonth)) {
         </div>
     </div>
 
-    <!-- ═══ Right Panel (col-4) ═══ -->
-    <div class="col-12 col-lg-4 d-flex flex-column gap-4">
 
-        <!-- Detail Card -->
-        <div class="detail-card">
-            <div class="position-absolute top-0 end-0 p-3 opacity-10">
-                <span class="material-symbols-outlined" style="font-size:5rem;">school</span>
-            </div>
-            <div class="position-relative" style="z-index:1;">
-                <div class="d-flex justify-content-between align-items-start mb-4">
-                    <div>
-                        <span class="badge rounded-pill fw-bolder text-uppercase px-3 py-2" style="background:var(--primary-container);color:var(--on-primary-container);font-size:.65rem;letter-spacing:1px;">
-                            Sắp tới
-                        </span>
-                        <h4 class="fw-bolder mt-2 mb-0" style="font-size:1.4rem;">
-                            <?= e($upcomingThisMonth[0]['course'] ?? 'Chưa có lịch dạy') ?>
-                        </h4>
-                    </div>
-                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                         style="width:44px;height:44px;background:var(--surface-container);">
-                        <span class="material-symbols-outlined" style="color:var(--primary);">book</span>
-                    </div>
-                </div>
-
-                <div class="d-flex flex-column gap-3 mb-4">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                             style="width:40px;height:40px;background:var(--surface-container-low);">
-                            <span class="material-symbols-outlined" style="font-size:1rem;color:var(--primary);">schedule</span>
-                        </div>
-                        <div>
-                            <p class="mb-0 fw-bolder text-uppercase" style="font-size:.62rem;letter-spacing:1px;color:var(--outline);">Giờ học</p>
-                            <p class="mb-0 fw-bold" style="font-size:.95rem;">
-                                <?= e($upcomingThisMonth[0]['time'] ?? '18:30 - 20:30') ?>
-                            </p>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                             style="width:40px;height:40px;background:var(--surface-container-low);">
-                            <span class="material-symbols-outlined" style="font-size:1rem;color:var(--primary);">location_on</span>
-                        </div>
-                        <div>
-                            <p class="mb-0 fw-bolder text-uppercase" style="font-size:.62rem;letter-spacing:1px;color:var(--outline);">Phòng học</p>
-                            <p class="mb-0 fw-bold" style="font-size:.95rem;">
-                                <?= e($upcomingThisMonth[0]['room'] ?? 'Phòng học') ?>
-                            </p>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                             style="width:40px;height:40px;background:var(--surface-container-low);">
-                            <span class="material-symbols-outlined" style="font-size:1rem;color:var(--primary);">person</span>
-                        </div>
-                        <div>
-                            <p class="mb-0 fw-bolder text-uppercase" style="font-size:.62rem;letter-spacing:1px;color:var(--outline);">Nội dung</p>
-                            <p class="mb-0 fw-bold" style="font-size:.95rem;">
-                                <?= e($upcomingThisMonth[0]['topic'] ?? 'Chưa có bài') ?>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pt-3" style="border-top: 1px solid rgba(195,201,176,.3);">
-                    <a href="<?= url('teacher/classes') ?>"
-                       class="btn w-100 rounded-pill fw-bolder py-3 d-flex align-items-center justify-content-center gap-2 text-white"
-                       style="background:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,.25);">
-                        <span class="material-symbols-outlined fs-6">videocam</span>
-                        Vào lớp dạy
-                    </a>
-                    <p class="text-center fw-medium mt-2 mb-0" style="font-size:.75rem;color:var(--outline);">
-                        Link phòng học sẽ hiển thị trước 5 phút.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-
-
-        <!-- Upcoming Events List -->
-        <div>
-            <h5 class="fw-bolder mb-3 d-flex align-items-center gap-2" style="font-size:1rem;">
-                <span class="rounded-pill d-inline-block" style="width:5px;height:22px;background:var(--tertiary-container);"></span>
-                Lịch sắp tới
-            </h5>
-            <div class="d-flex flex-column gap-2">
-                <?php if (!empty($upcomingThisMonth)): ?>
-                    <?php foreach($upcomingThisMonth as $evt): ?>
-                    <div class="schedule-event-card">
-                        <div class="event-dot" style="background:var(--primary);"></div>
-                        <div class="flex-grow-1 overflow-hidden">
-                            <p class="fw-bolder mb-0 text-truncate" style="font-size:.9rem;"><?= e($evt['course']) ?></p>
-                            <p class="mb-0 fw-medium" style="font-size:.78rem;color:var(--outline);">
-                                <?= date('d/m', strtotime($evt['date'])) ?> &bull; <?= e($evt['time'] ?? '') ?>
-                            </p>
-                        </div>
-                        <span class="material-symbols-outlined flex-shrink-0" style="font-size:1.1rem;color:var(--outline);">chevron_right</span>
-                    </div>
-                    <?php endforeach; ?>
-                <?php else: ?>
-                    <div class="text-center py-4 rounded-4 border border-dashed" style="border-color:rgba(195,201,176,.5)!important;background:rgba(242,245,227,.5);">
-                        <span class="material-symbols-outlined mb-2" style="font-size:2rem;color:var(--outline);">event_upcoming</span>
-                        <p class="mb-0 fw-medium" style="color:var(--outline);font-size:.85rem;">Không có lịch dạy sắp tới.</p>
-                    </div>
-                <?php endif; ?>
-            </div>
-        </div>
-
-    </div><!-- /col-4 -->
 </div><!-- /row -->
+
+<!-- Modal -->
+<div class="modal fade" id="sessionDetailModal" tabindex="-1" aria-labelledby="sessionDetailModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow" style="overflow: hidden; background: var(--surface-container-lowest, #ffffff);">
+      <div class="modal-body p-4">
+        
+        <!-- Header Section -->
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div class="rounded-3 d-flex align-items-center justify-content-center" 
+               style="background-color: var(--primary-container, #F49819); width: 56px; height: 56px; color: white;">
+            <span class="material-symbols-outlined" style="font-size: 28px;">school</span>
+          </div>
+          <span id="modal-status-badge" class="badge rounded-pill px-3 py-2 fw-bold" 
+                style="background-color: #E2EFFE; color: #16538E; font-size: 0.8rem;">
+            Sắp diễn ra
+          </span>
+        </div>
+
+        <!-- Class & Course Info -->
+        <h4 id="modal-class-title" class="fw-bolder mb-1" style="color: var(--primary); font-size: 1.35rem;">
+          PRE-IELTS - Lớp Sáng
+        </h4>
+        
+        <div class="d-flex align-items-center gap-2 mb-4">
+          <span id="modal-course-name" class="fw-bold" style="color: var(--on-surface-variant); font-size: 0.9rem;">
+            PRE-IELTS
+          </span>
+          <span id="modal-level-badge" class="badge rounded-pill px-2 py-1" 
+                style="background-color: var(--surface-container); color: var(--on-surface-variant); font-size: 0.75rem;">
+            N/A
+          </span>
+        </div>
+
+        <!-- Details Info -->
+        <div class="d-flex flex-column gap-3 py-3 mb-4" style="border-top: 1px solid var(--outline-variant); border-bottom: 1px solid var(--outline-variant);">
+          <div class="d-flex align-items-center gap-3">
+            <span class="material-symbols-outlined text-muted" style="font-size: 1.25rem;">meeting_room</span>
+            <div>
+              <p class="mb-0 text-muted text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Phòng học</p>
+              <p id="modal-room-text" class="mb-0 fw-bold" style="font-size: 0.9rem; color: var(--on-surface);"></p>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="material-symbols-outlined text-muted" style="font-size: 1.25rem;">calendar_today</span>
+            <div>
+              <p class="mb-0 text-muted text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Lịch dạy</p>
+              <p id="modal-schedule-text" class="mb-0 fw-bold" style="font-size: 0.9rem; color: var(--on-surface);"></p>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="material-symbols-outlined text-muted" style="font-size: 1.25rem;">book_5</span>
+            <div>
+              <p class="mb-0 text-muted text-uppercase fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">Bài học</p>
+              <p id="modal-topic-text" class="mb-0 fw-bold" style="font-size: 0.9rem; color: var(--on-surface);"></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="modal-session-list" class="d-flex flex-column gap-2 mb-4"></div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn rounded-pill fw-bold px-4 py-2 border-0" 
+                  data-bs-dismiss="modal" 
+                  style="background-color: var(--surface-container); color: var(--on-surface-variant); font-size: 0.85rem;">
+            Đóng
+          </button>
+          <a id="modal-join-btn" href="#" class="btn rounded-pill fw-bold px-4 py-2 text-white border-0" 
+             style="background-color: var(--primary); font-size: 0.85rem;">
+            Vào ngay
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('sessionDetailModal');
+    if (modal) {
+        modal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const sessions = JSON.parse(button.getAttribute('data-events') || '[]');
+            const first = sessions[0] || {};
+            const statusLabels = {upcoming: 'Sắp tới', completed: 'Hoàn thành', cancelled: 'Đã hủy'};
+
+            modal.querySelector('#modal-class-title').textContent = `${first.course_name || ''} — ${first.class_name || ''}`;
+            modal.querySelector('#modal-course-name').textContent = first.course_name || '';
+            modal.querySelector('#modal-level-badge').textContent = first.course_level || 'N/A';
+            modal.querySelector('#modal-room-text').textContent = first.room || '';
+            modal.querySelector('#modal-schedule-text').textContent = first.class_schedule || '';
+            modal.querySelector('#modal-topic-text').textContent = first.topic || '';
+            modal.querySelector('#modal-status-badge').textContent = statusLabels[first.status] || 'Sắp tới';
+            modal.querySelector('#modal-session-list').innerHTML = sessions.map(session => `
+                <a href="<?= url('teacher/attendance/') ?>${Number(session.class_id) || 0}?lesson_id=${Number(session.id) || 0}" class="text-decoration-none p-3 rounded-3" style="background:var(--surface-container-low);border:1px solid var(--outline-variant);color:var(--on-surface);">
+                    <div class="d-flex justify-content-between gap-2"><strong>${escapeHtml(session.course_name)} - ${escapeHtml(session.class_name)}</strong><span class="badge rounded-pill" style="background:var(--primary-container);color:var(--on-primary-container);">${statusLabels[session.status] || 'Sắp tới'}</span></div>
+                    <div class="small text-muted mt-2">${escapeHtml((session.start_time || '').slice(0, 5))} - ${escapeHtml((session.end_time || '').slice(0, 5))} | ${escapeHtml(session.room)}</div>
+                </a>`).join('');
+            
+            // Set badge color depending on status
+            const statusBadge = modal.querySelector('#modal-status-badge');
+            const status = statusLabels[first.status] || 'Sắp tới';
+            if (status === 'Hoàn thành') {
+                statusBadge.style.backgroundColor = '#E8F5E9';
+                statusBadge.style.color = '#2E7D32';
+            } else if (status === 'Đã hủy') {
+                statusBadge.style.backgroundColor = '#FFEBEE';
+                statusBadge.style.color = '#C62828';
+            } else {
+                statusBadge.style.backgroundColor = '#FFF3E0';
+                statusBadge.style.color = '#E65100';
+            }
+            modal.querySelector('#modal-join-btn').setAttribute('href', `<?= url('teacher/attendance/') ?>${Number(first.class_id) || 0}?lesson_id=${Number(first.id) || 0}`);
+        });
+    }
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character]));
+    }
+});
+</script>

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $levelLabel = ['beginner' => 'Sơ cấp', 'intermediate' => 'Trung cấp', 'advanced' => 'Nâng cao'];
 $statusLabel = ['active' => 'Đang mở', 'inactive' => 'Tạm đóng', 'completed' => 'Hoàn thành'];
 $statusColor = [
@@ -219,10 +219,22 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
                                 </td>
                                 <!-- Trạng thái -->
                                 <td class="px-4 py-3">
+                                    <?php
+                                    $duration = (int)($s['course_duration'] ?? 0);
+                                    $completed = (int)($s['completed_count'] ?? 0);
+                                    $isCompleted = ($duration > 0 && $completed >= $duration);
+                                    if ($isCompleted):
+                                    ?>
+                                    <span class="badge rounded-pill fw-bold"
+                                          style="background:rgba(40,167,69,0.1);color:#2e7d32;font-size:0.72rem;padding:4px 12px;">
+                                        Đã xong
+                                    </span>
+                                    <?php else: ?>
                                     <span class="badge rounded-pill fw-bold"
                                           style="background:<?= $ec['bg'] ?>;color:<?= $ec['txt'] ?>;font-size:0.72rem;padding:4px 12px;">
                                         <?= ['active' => 'Đang học', 'pending' => 'Chờ duyệt', 'cancelled' => 'Đã hủy'][$es] ?? $es ?>
                                     </span>
+                                    <?php endif; ?>
                                 </td>
                                 <!-- Xóa -->
                                 <td class="px-4 py-3 text-end">
@@ -263,7 +275,7 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
                 <div>
                     <h5 class="fw-bolder mb-0">Thêm học viên vào lớp</h5>
                     <p class="text-outline fw-medium mb-0" style="font-size:0.85rem;">
-                        Lớp <strong><?= e($class['name']) ?></strong> · Còn <?= $maxStudents - $studentCount ?> chỗ trống
+                        <?= (strpos(mb_strtolower($class['name']), 'lớp') === 0 ? '' : 'Lớp ') ?><strong><?= e($class['name']) ?></strong> · Còn <?= $maxStudents - $studentCount ?> chỗ trống
                     </p>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>

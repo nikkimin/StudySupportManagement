@@ -93,8 +93,6 @@ class CourseController extends Controller
             'target_score'=> $data['target_score'] ?: null,
             'price'       => $data['price'],
             'duration'    => $data['duration'] ?: null,
-            'start_date'  => $data['start_date'] ?: null,
-            'end_date'    => $data['end_date']   ?: null,
             'status'      => $data['status'],
             'created_at'  => date('Y-m-d H:i:s'),
         ]);
@@ -141,8 +139,6 @@ class CourseController extends Controller
             'target_score'=> $data['target_score'] ?: null,
             'price'       => $data['price'],
             'duration'    => $data['duration'] ?: null,
-            'start_date'  => $data['start_date'] ?: null,
-            'end_date'    => $data['end_date']   ?: null,
             'status'      => $data['status'],
             'updated_at'  => date('Y-m-d H:i:s'),
         ]);
@@ -181,8 +177,6 @@ class CourseController extends Controller
             'target_score'=> trim($this->input('target_score', '')),
             'price'       => (float) str_replace(',', '', $this->input('price', '0')),
             'duration'    => (int) $this->input('duration', '0'),
-            'start_date'  => $this->input('start_date', ''),
-            'end_date'    => $this->input('end_date', ''),
             
             'status'      => $this->input('status', 'draft'),
         ];
@@ -206,12 +200,6 @@ class CourseController extends Controller
 
         if (!in_array($data['status'], self::VALID_STATUS, true)) {
             $errors['status'] = 'Trạng thái không hợp lệ.';
-        }
-
-        if ($data['start_date'] && $data['end_date']) {
-            if ($data['end_date'] < $data['start_date']) {
-                $errors['end_date'] = 'Ngày kết thúc phải sau ngày bắt đầu.';
-            }
         }
 
         return $errors;

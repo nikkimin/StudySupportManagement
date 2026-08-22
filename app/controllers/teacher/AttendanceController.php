@@ -159,13 +159,15 @@ class AttendanceController extends Controller
 
         $statuses = $_POST['status']   ?? [];
         $notes    = $_POST['note']     ?? [];
+        $completedInputs = $_POST['is_completed'] ?? [];
         $records  = [];
 
         foreach ($statuses as $studentId => $status) {
             $records[] = [
-                'student_id' => (int) $studentId,
-                'status'     => in_array($status, ['present', 'absent', 'late']) ? $status : 'present',
-                'note'       => trim($notes[$studentId] ?? ''),
+                'student_id'   => (int) $studentId,
+                'status'       => in_array($status, ['present', 'absent', 'late']) ? $status : 'present',
+                'note'         => trim($notes[$studentId] ?? ''),
+                'is_completed' => isset($completedInputs[$studentId]) ? 1 : 0,
             ];
         }
 
