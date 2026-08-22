@@ -52,7 +52,7 @@
                 </div>
 
                 <!-- Nút CTA đăng ký -->
-                <a href="<?= url('support/show') ?>" class="btn btn-primary-custom w-100 py-2.5 rounded-pill fw-bold text-uppercase shadow-sm">
+                <a href="<?= url('course-registration?course_id=' . (int)$course['id']) ?>" class="btn btn-primary-custom w-100 py-2.5 rounded-pill fw-bold text-uppercase shadow-sm">
                     Đăng ký tư vấn ngay
                 </a>
             </div>

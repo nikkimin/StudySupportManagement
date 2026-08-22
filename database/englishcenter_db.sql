@@ -86,7 +86,7 @@ CREATE TABLE `classes` (
   `room` varchar(50) DEFAULT NULL,
   `schedule` varchar(200) DEFAULT NULL COMMENT 'Ví dụ: Thứ 2, 4, 6 | 18:00-20:00',
   `max_students` smallint(6) DEFAULT 30,
-  `status` enum('active','inactive','completed') NOT NULL DEFAULT 'active',
+  `status` enum('active','inactive','completed','pending') NOT NULL DEFAULT 'pending',
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -227,7 +227,7 @@ CREATE TABLE `courses` (
   `duration` int(11) DEFAULT NULL COMMENT 'Số buổi học',
   `start_date` date DEFAULT NULL,
   `end_date` date DEFAULT NULL,
-  `status` enum('active','inactive','draft') NOT NULL DEFAULT 'draft',
+  `status` enum('active','inactive','draft','pending') NOT NULL DEFAULT 'draft',
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -558,21 +558,29 @@ CREATE TABLE `submissions` (
 
 CREATE TABLE `support_requests` (
   `id` int(10) UNSIGNED NOT NULL,
-  `user_id` int(10) UNSIGNED NULL,
-  `request_type` enum('general','course_register','class_transfer') NOT NULL DEFAULT 'general',
-  `guest_name` varchar(255) DEFAULT NULL,
-  `guest_email` varchar(255) DEFAULT NULL,
-  `guest_phone` varchar(20) DEFAULT NULL,
+  `user_id` int(10) UNSIGNED DEFAULT NULL,
+  `title` varchar(255) NOT NULL,
+  `content` text NOT NULL,
+  `status` enum('pending','in_progress','approved','rejected','completed') NOT NULL DEFAULT 'pending',
+  `request_type` enum('course_registration','class_transfer','course_opening','class_opening','schedule','grade','account_login','account_password','account_profile','technical_website','technical_document','technical_video','technical_quiz','payment','contract','feedback_service','feedback_teacher','feedback_class','other','system') NOT NULL DEFAULT 'system',
+  `category` enum('training','account','technical','billing','feedback','other','system') NOT NULL DEFAULT 'other',
+  `guest_name` varchar(100) DEFAULT NULL,
+  `guest_email` varchar(150) DEFAULT NULL,
+  `guest_phone` varchar(15) DEFAULT NULL,
   `course_id` int(10) UNSIGNED DEFAULT NULL,
-  `shift` enum('morning','afternoon','evening') DEFAULT NULL,
+  `current_class_id` int(10) UNSIGNED DEFAULT NULL,
+  `requested_schedule` varchar(50) DEFAULT NULL,
   `reason` text DEFAULT NULL,
-  `title` varchar(255) NOT NULL,
-  `content` text NOT NULL,
-  `manager_status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
-  `user_id` int(10) UNSIGNED NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `content` text NOT NULL,
-  `status` enum('pending','completed') NOT NULL DEFAULT 'pending',
+  `admin_note` text DEFAULT NULL,
+  `rejection_reason` text DEFAULT NULL,
+  `reviewed_by` int(10) UNSIGNED DEFAULT NULL,
+  `reviewed_at` datetime DEFAULT NULL,
+  `completed_by` int(10) UNSIGNED DEFAULT NULL,
+  `completed_at` datetime DEFAULT NULL,
+  `page_url` varchar(500) DEFAULT NULL,
+  `device_info` varchar(255) DEFAULT NULL,
+  `contract_reference` varchar(100) DEFAULT NULL,
+  `attachments` text DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -606,6 +614,8 @@ CREATE TABLE `users` (
   `last_login_at` datetime DEFAULT NULL COMMENT 'Thời gian đăng nhập cuối cùng',
   `identity_card` varchar(50) DEFAULT NULL,
   `parent_phone` varchar(15) DEFAULT NULL,
+  `entry_score` varchar(50) DEFAULT NULL COMMENT 'Điểm đầu vào',
+  `current_score` varchar(50) DEFAULT NULL COMMENT 'Điểm hiện tại',
   `school_name` varchar(255) DEFAULT NULL,
   `study_goal` text DEFAULT NULL,
   `experience_years` int(11) DEFAULT NULL,
@@ -876,7 +886,11 @@ ALTER TABLE `submissions`
 ALTER TABLE `support_requests`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_support_user` (`user_id`),
-  ADD KEY `idx_support_status` (`status`);
+  ADD KEY `idx_support_status` (`status`),
+  ADD KEY `idx_support_request_type` (`request_type`),
+  ADD KEY `idx_support_category` (`category`),
+  ADD KEY `idx_support_course` (`course_id`),
+  ADD KEY `idx_support_current_class` (`current_class_id`);
 
 --
 -- Indexes for table `users`
@@ -1172,7 +1186,11 @@ ALTER TABLE `submissions`
 -- Constraints for table `support_requests`
 --
 ALTER TABLE `support_requests`
-  ADD CONSTRAINT `support_requests_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `support_requests_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `support_requests_course_fk` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `support_requests_current_class_fk` FOREIGN KEY (`current_class_id`) REFERENCES `classes` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `support_requests_reviewed_by_fk` FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `support_requests_completed_by_fk` FOREIGN KEY (`completed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
 
 --
 -- Constraints for table `writing_submissions`

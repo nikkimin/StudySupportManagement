@@ -130,6 +130,7 @@ class ClassController extends Controller
         $added   = 0;
         $skipped = 0;
         $names   = [];
+        $enrollmentModel = new EnrollmentModel();
 
         foreach ($studentIds as $studentId) {
             $studentId = (int) $studentId;
@@ -143,6 +144,16 @@ class ClassController extends Controller
 
             // Bỏ qua nếu hết chỗ
             if ($added >= $maxLeft) {
+                $skipped++;
+                continue;
+            }
+
+            $validationError = $enrollmentModel->validateEnrollment(
+                $studentId,
+                (int)$class['course_id'],
+                (int)$id
+            );
+            if ($validationError) {
                 $skipped++;
                 continue;
             }

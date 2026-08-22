@@ -85,6 +85,11 @@
                                 <i class="fas fa-key me-1"></i>Quên mật khẩu?
                             </button>
                         </div>
+                        <div class="text-center mt-2">
+                            <a href="<?= url('course-registration') ?>" class="btn btn-link text-primary text-decoration-none fw-bold p-0" style="font-size:0.9rem;">
+                                Đăng ký học ngay
+                            </a>
+                        </div>
                     </form>
 
                     <!-- Divider -->

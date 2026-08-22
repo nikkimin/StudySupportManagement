@@ -233,6 +233,15 @@ class ClassModel extends Model
 
     // ── Lấy lớp theo giáo viên ────────────────────────────────────
 
+    public function getActiveByCourse(int $courseId): array
+    {
+        return $this->db->query(
+            "SELECT id, name, course_id, schedule, room, max_students
+             FROM classes WHERE course_id = ? AND status = 'active' ORDER BY name ASC",
+            [$courseId]
+        );
+    }
+
     public function getByTeacher(int $teacherId): array
     {
         return $this->db->query(

@@ -109,6 +109,8 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                     $infos[] = ['school', 'Trường/Lớp', e($user['school_name'] ?? 'Chưa cập nhật')];
                     $infos[] = ['family_restroom', 'SĐT Phụ huynh', e($user['parent_phone'] ?? 'Chưa cập nhật')];
                     $infos[] = ['track_changes', 'Mục tiêu học tập', e($user['study_goal'] ?? 'Chưa cập nhật')];
+                    $infos[] = ['login', 'Điểm đầu vào', e($user['entry_score'] ?? 'Chưa cập nhật')];
+                    $infos[] = ['trending_up', 'Điểm hiện tại', e($user['current_score'] ?? 'Chưa cập nhật')];
                 }
                 foreach ($infos as [$icon, $label, $val]):
                 ?>
@@ -566,4 +568,4 @@ document.getElementById('pwForm')?.addEventListener('submit', function(e) {
         if (sp) sp.classList.remove('d-none');
     }
 });
-</script>
+</script>
