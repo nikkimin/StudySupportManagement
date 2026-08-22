@@ -2,7 +2,6 @@
 class CourseController extends Controller
 {
     private const PER_PAGE      = 12;
-    private const VALID_LEVELS  = ['beginner', 'intermediate', 'advanced'];
     private const VALID_STATUS  = ['draft', 'active', 'inactive'];
 
     private CourseModel $courseModel;
@@ -11,7 +10,7 @@ class CourseController extends Controller
     public function __construct()
     {
         parent::__construct();
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $this->courseModel = new CourseModel();
         $this->userModel   = new UserModel();
     }
@@ -22,13 +21,12 @@ class CourseController extends Controller
         $keyword = trim($_GET['search'] ?? '');
         $level   = $_GET['level']  ?? [];
         $status  = $_GET['status'] ?? [];
-        $teacherName = trim($_GET['teacher_name'] ?? '');
         $priceRange  = trim($_GET['price_range'] ?? '');
         $maxStudent  = (int)($_GET['max_student'] ?? 0);
         $sort    = $_GET['sort']   ?? 'newest';
         $page    = max(1, (int) ($_GET['page'] ?? 1));
 
-        $allCourses = $this->courseModel->getFiltered($keyword, $level, $status, $teacherName, $priceRange, $maxStudent, $sort);
+        $allCourses = $this->courseModel->getFiltered($keyword, $status, '', $priceRange, $maxStudent, $sort);
 
         foreach ($allCourses as &$c) {
             if (!isset($c['student_count'])) {
@@ -50,9 +48,7 @@ class CourseController extends Controller
             'courses'     => $courses,
             'stats'       => $stats,
             'keyword'     => $keyword,
-            'level'       => $level,
             'status'      => $status,
-            'teacherName' => $teacherName,
             'priceRange'  => $priceRange,
             'maxStudent'  => $maxStudent,
             'sort'        => $sort,
@@ -66,10 +62,10 @@ class CourseController extends Controller
 
     public function create(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $this->view('admin/courses/create', [
             'title'       => 'Thêm khóa học',
             'currentUser' => $this->session->currentUser(),
-            'teachers'    => $this->userModel->getTeachers(),
             'old'         => $_SESSION['_old_input'] ?? [],
             'errors'      => $_SESSION['_errors']    ?? [],
         ], 'admin');
@@ -78,6 +74,7 @@ class CourseController extends Controller
 
     public function store(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $data   = $this->collectFormData();
         $errors = $this->validateCourse($data);
 
@@ -92,12 +89,12 @@ class CourseController extends Controller
         $this->courseModel->create([
             'name'        => $data['name'],
             'description' => $data['description'] ?: null,
-            'level'       => $data['level'],
+            'entry_score' => $data['entry_score'] ?: null,
+            'target_score'=> $data['target_score'] ?: null,
             'price'       => $data['price'],
             'duration'    => $data['duration'] ?: null,
             'start_date'  => $data['start_date'] ?: null,
             'end_date'    => $data['end_date']   ?: null,
-            'teacher_id'  => $data['teacher_id'] ?: null,
             'status'      => $data['status'],
             'created_at'  => date('Y-m-d H:i:s'),
         ]);
@@ -109,13 +106,13 @@ class CourseController extends Controller
 
     public function edit(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $course = $this->findOr404((int) $id);
 
         $this->view('admin/courses/create', [
             'title'       => 'Sửa khóa học',
             'currentUser' => $this->session->currentUser(),
             'course'      => $course,
-            'teachers'    => $this->userModel->getTeachers(),
             'old'         => $_SESSION['_old_input'] ?? $course,
             'errors'      => $_SESSION['_errors']    ?? [],
         ], 'admin');
@@ -124,6 +121,7 @@ class CourseController extends Controller
 
     public function update(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $course = $this->findOr404((int) $id);
         $data   = $this->collectFormData();
         $errors = $this->validateCourse($data);
@@ -139,12 +137,12 @@ class CourseController extends Controller
         $this->courseModel->update((int) $id, [
             'name'        => $data['name'],
             'description' => $data['description'] ?: null,
-            'level'       => $data['level'],
+            'entry_score' => $data['entry_score'] ?: null,
+            'target_score'=> $data['target_score'] ?: null,
             'price'       => $data['price'],
             'duration'    => $data['duration'] ?: null,
             'start_date'  => $data['start_date'] ?: null,
             'end_date'    => $data['end_date']   ?: null,
-            'teacher_id'  => $data['teacher_id'] ?: null,
             'status'      => $data['status'],
             'updated_at'  => date('Y-m-d H:i:s'),
         ]);
@@ -156,6 +154,7 @@ class CourseController extends Controller
 
     public function destroy(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $course = $this->findOr404((int) $id);
 
         $studentCount = $this->courseModel->countStudents((int) $id);
@@ -177,13 +176,14 @@ class CourseController extends Controller
     {
         return [
             'name'        => trim($this->input('name', '')),
-            'description' => trim($this->input('description', '')),
-            'level'       => $this->input('level', 'beginner'),
+            'description' => trim($_POST['description'] ?? ''),
+            'entry_score' => trim($this->input('entry_score', '')),
+            'target_score'=> trim($this->input('target_score', '')),
             'price'       => (float) str_replace(',', '', $this->input('price', '0')),
             'duration'    => (int) $this->input('duration', '0'),
             'start_date'  => $this->input('start_date', ''),
             'end_date'    => $this->input('end_date', ''),
-            'teacher_id'  => (int) $this->input('teacher_id', '0'),
+            
             'status'      => $this->input('status', 'draft'),
         ];
     }
@@ -194,10 +194,6 @@ class CourseController extends Controller
 
         if (mb_strlen($data['name']) < 3) {
             $errors['name'] = 'Tên khóa học phải có ít nhất 3 ký tự.';
-        }
-
-        if (!in_array($data['level'], self::VALID_LEVELS, true)) {
-            $errors['level'] = 'Trình độ không hợp lệ.';
         }
 
         if ($data['price'] < 0) {

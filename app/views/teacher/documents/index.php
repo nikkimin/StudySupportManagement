@@ -1,8 +1,4 @@
-<div class="d-flex align-items-center justify-content-between mb-4">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Quản lý kho tài liệu</h2>
-        <p class="text-on-surface-variant mb-0" style="font-size: 1.05rem;">Quản lý và cập nhật tài liệu học tập, video và game cho học viên.</p>
-    </div>
+<div class="d-flex justify-content-end mb-4">
     <div class="d-flex gap-2">
         <a href="<?= url('tai-lieu') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-on-surface-variant d-inline-flex align-items-center gap-2" style="background-color: var(--surface-container-high); border: 1px solid var(--outline-variant);">
             <span class="material-symbols-outlined fs-5">visibility</span> Xem trang Tài liệu
@@ -45,6 +41,13 @@
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
                 </button>
+
+                <button class="btn btn-toggle-columns rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
+                        type="button" id="toggleAllColumnsBtn"
+                        style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">view_column</span>
+                    Hiển thị tất cả cột
+                </button>
             </div>
             <!-- Sort would go here if there was one -->
         </div>
@@ -62,7 +65,7 @@
                                 <span class="text-truncate filter-dropdown-text" data-default="Tất cả danh mục">
                                     <?php 
                                     $selected = (array)($category ?? []);
-                                    $labels = ['tai-lieu' => 'Tài Liệu', 'video' => 'Video', 'game' => 'Game', 'listening-video' => 'Listening video', 'noi-bo' => 'Nội bộ'];
+                                    $labels = ['tai-lieu' => 'Tài Liệu', 'video' => 'Video', 'game' => 'Game'];
                                     $selectedNames = [];
                                     foreach ($selected as $s) {
                                         if (isset($labels[$s])) $selectedNames[] = $labels[$s];
@@ -101,7 +104,7 @@
                                 <span class="text-truncate filter-dropdown-text" data-default="Tất cả trạng thái">
                                     <?php 
                                     $selected = (array)($status ?? []);
-                                    $labels = ['published' => 'Chính thức', 'pending' => 'Chờ duyệt', 'draft' => 'Nháp'];
+                                    $labels = ['published' => 'Chính thức', 'draft' => 'Nháp'];
                                     $selectedNames = [];
                                     foreach ($selected as $s) {
                                         if (isset($labels[$s])) $selectedNames[] = $labels[$s];
@@ -137,6 +140,15 @@
                             <input type="date" name="date" class="form-control rounded-3 px-3" value="<?= e($date ?? '') ?>" style="font-size:0.85rem;">
                         </div>
                     </div>
+
+                    <div class="col-12 col-md-4">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Tài liệu Nội bộ</h6>
+                        <label class="d-flex align-items-center gap-2 m-0 px-3 py-2 border rounded-3 bg-white shadow-sm" style="cursor:pointer;font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                            <?php $isNoiBoChecked = in_array('noi-bo', (array)($category ?? [])); ?>
+                            <input type="checkbox" name="category[]" value="noi-bo" <?= $isNoiBoChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                            <span>Hiển thị tài liệu nội bộ</span>
+                        </label>
+                    </div>
                 </div>
                 
                 <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
@@ -155,10 +167,12 @@
             <thead style="background-color: rgba(242,245,227,0.5);">
                 <tr>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">ID</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Tiêu Đề</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Danh Mục</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Tiêu Đề</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Loại</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Danh Mục</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Trạng Thái</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Ngày Tạo</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Ngày Tạo</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Cập nhật</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">Thao tác</th>
                 </tr>
             </thead>
@@ -168,9 +182,7 @@
                     $catLabels = [
                         'tai-lieu' => 'Tài Liệu',
                         'video' => 'Video',
-                        'game' => 'Game',
-                        'listening-video' => 'Listening video',
-                        'noi-bo' => 'Nội bộ'
+                        'game' => 'Game'
                     ];
                     foreach ($documents as $doc): 
                     ?>
@@ -181,6 +193,13 @@
                         <td class="px-4 py-3 fw-bolder text-on-surface">
                             <?= e($doc['title']) ?>
                         </td>
+                        <td class="px-4 py-3 fw-medium" style="font-size:0.9rem;">
+                            <?php if ($doc['is_internal']): ?>
+                                <span class="badge bg-secondary">Nội bộ</span>
+                            <?php else: ?>
+                                <span class="badge bg-success">Công khai</span>
+                            <?php endif; ?>
+                        </td>
                         <td class="px-4 py-3 fw-medium text-outline" style="font-size:0.9rem;">
                             <?= e($catLabels[$doc['category']] ?? 'Không xác định') ?>
                         </td>
@@ -190,11 +209,7 @@
                                 <div class="rounded-circle" style="width:8px;height:8px;background-color:var(--primary);"></div>
                                 <span class="fw-bold text-on-surface" style="font-size:0.85rem;">Chính thức</span>
                             </div>
-                            <?php elseif ($doc['status'] === 'pending'): ?>
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="rounded-circle" style="width:8px;height:8px;background-color:#F49819;"></div>
-                                <span class="fw-bold text-warning" style="font-size:0.85rem;">Chờ duyệt</span>
-                            </div>
+
                             <?php else: ?>
                             <div class="d-flex align-items-center gap-2">
                                 <div class="rounded-circle" style="width:8px;height:8px;background-color:var(--outline);"></div>
@@ -202,8 +217,11 @@
                             </div>
                             <?php endif; ?>
                         </td>
-                        <td class="px-4 py-3 text-outline" style="font-size:0.85rem;">
-                            <?= date('d/m/Y H:i', strtotime($doc['created_at'])) ?>
+                        <td class="px-4 py-3 column-extra text-outline" style="font-size:0.85rem;">
+                            <?= !empty($doc['created_at']) ? date('d/m/Y H:i', strtotime($doc['created_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
+                        </td>
+                        <td class="px-4 py-3 column-extra text-outline" style="font-size:0.85rem;">
+                            <?= !empty($doc['updated_at']) ? date('d/m/Y H:i', strtotime($doc['updated_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
                         </td>
                         <td class="px-4 py-3 text-end">
                             <a href="<?= url('teacher/documents/edit/' . $doc['id']) ?>"
@@ -219,7 +237,7 @@
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="6" class="text-center py-5">
+                        <td colspan="8" class="text-center py-5">
                             <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
                             <p class="mb-0 fw-medium text-outline">Không có tài liệu nào.</p>
                         </td>
@@ -300,14 +318,7 @@
 </style>
 
 <script>
-function deleteDocument(id) {
-    if (confirm('Bạn chắc chắn muốn xóa tài liệu này?')) {
-        fetch('<?= url("teacher/documents/delete") ?>/' + id, {
-            method: 'POST',
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
+,
             body: ''
         })
         .then(response => response.json())
@@ -325,3 +336,4 @@ function deleteDocument(id) {
     }
 }
 </script>
+

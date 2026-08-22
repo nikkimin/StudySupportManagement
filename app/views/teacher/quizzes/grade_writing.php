@@ -40,7 +40,7 @@ $embedImg = $imageUrl !== '' ? (embedUrl($imageUrl) ?? '') : '';
 
 <!-- Breadcrumb -->
 <nav class="mb-4">
-    <a href="<?= url('teacher/quizzes/pending-writing') ?>"
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>"
        class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1"
        style="font-size:.9rem;">
         <span class="material-symbols-outlined fs-6">arrow_back</span> Danh sách chờ chấm
@@ -143,7 +143,7 @@ $embedImg = $imageUrl !== '' ? (embedUrl($imageUrl) ?? '') : '';
                 Chấm điểm
             </h6>
 
-            <form method="POST" action="<?= url('teacher/quizzes/grade-writing') ?>">
+            <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/grade-writing') ?>">
                 <input type="hidden" name="submission_id" value="<?= (int)$sub['id'] ?>">
 
                 <!-- Điểm nhanh -->
@@ -180,7 +180,7 @@ $embedImg = $imageUrl !== '' ? (embedUrl($imageUrl) ?? '') : '';
                             style="background:var(--primary);box-shadow:0 4px 12px rgba(26,52,100,.25);">
                         <span class="material-symbols-outlined fs-6">save</span> Lưu điểm
                     </button>
-                    <a href="<?= url('teacher/quizzes/pending-writing') ?>"
+                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>"
                        class="btn rounded-pill fw-bold py-2 d-flex align-items-center justify-content-center gap-2"
                        style="background:var(--surface-container-high);color:var(--on-surface-variant);">
                         Bỏ qua

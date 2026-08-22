@@ -256,13 +256,21 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         }
 
         /* ── Buttons ── */
+        .bg-primary-custom { background-color: #DCEEFE !important; color: #0d1c38 !important; }
+        .btn-primary { background-color: #DCEEFE !important; border-color: #DCEEFE !important; color: #0d1c38 !important; }
+        .btn-primary:hover { background-color: #B8D8F8 !important; border-color: #B8D8F8 !important; color: #0d1c38 !important; }
+        .badge.bg-primary { background-color: #DCEEFE !important; color: #0d1c38 !important; }
+
+        [data-theme="dark"] .bg-primary-custom { background-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
         [data-theme="dark"] .btn-primary {
-            background-color: var(--primary) !important;
-            border-color: var(--primary) !important;
-            color: #0d1c38 !important;
+            background-color: var(--primary-container) !important;
+            border-color: var(--primary-container) !important;
+            color: var(--on-primary-container) !important;
         }
         [data-theme="dark"] .btn-primary:hover {
-            background-color: var(--primary-light) !important;
+            background-color: #0F3B66 !important;
+            border-color: #0F3B66 !important;
+            color: var(--on-primary-container) !important;
         }
         [data-theme="dark"] .btn-outline-primary {
             color: var(--primary) !important;
@@ -431,6 +439,20 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         }
 
         /* ── Contrast fix: nền sáng/trắng → chữ tối | nền tối → chữ sáng ── */
+                /* Fix contrast for inline background primary */
+        [data-theme="dark"] [style*="background-color: var(--primary)"],
+        [data-theme="dark"] [style*="background-color:var(--primary)"],
+        [data-theme="dark"] [style*="background: var(--primary)"],
+        [data-theme="dark"] [style*="background:var(--primary)"] {
+            color: #0d1c38 !important;
+        }
+        [data-theme="dark"] [style*="background-color: var(--primary)"] *,
+        [data-theme="dark"] [style*="background-color:var(--primary)"] *,
+        [data-theme="dark"] [style*="background: var(--primary)"] *,
+        [data-theme="dark"] [style*="background:var(--primary)"] * {
+            color: #0d1c38 !important;
+        }
+
         /* btn-light: đổi sang nền tối trong dark mode */
         [data-theme="dark"] .btn-light {
             background-color: var(--surface-container-high) !important;
@@ -664,7 +686,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             border-right: none;
             box-shadow: 4px 0 20px rgba(13, 28, 56, 0.25);
             transition: width .3s cubic-bezier(.4,0,.2,1);
-            overflow-x: hidden;
+            overflow: visible;
         }
         
         .sidebar-nav-link {
@@ -1247,7 +1269,167 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
-    </style>
+        /* Column Toggle */
+        .column-extra { display: none !important; }
+        .show-all-columns .column-extra { display: table-cell !important; }
+        .btn-toggle-columns.active {
+            background-color: var(--primary-container) !important;
+            color: var(--on-primary-container) !important;
+            border-color: var(--primary) !important;
+        }
+    
+        /* ═══ Custom Scrollbar cho Sidebar ═══ */
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(255, 255, 255, 0.4);
+        }
+        .sidebar:not(.sidebar-collapsed) nav {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+        }
+</style>
+<style>
+.custom-breadcrumb {
+    background: transparent;
+    padding: 0;
+}
+.custom-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+    content: "chevron_right";
+    font-family: 'Material Symbols Outlined';
+    font-size: 1.1rem;
+    vertical-align: text-bottom;
+    color: var(--outline);
+    font-weight: 500;
+    line-height: 1;
+}
+.custom-breadcrumb .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+}
+.custom-breadcrumb .breadcrumb-item a {
+    color: var(--on-surface-variant);
+    transition: all 0.2s ease;
+    border-radius: 6px;
+    padding: 4px 8px;
+    text-decoration: none;
+    font-weight: 500;
+}
+.custom-breadcrumb .breadcrumb-item a:hover {
+    color: var(--primary);
+    background: rgba(22, 83, 142, 0.08);
+}
+.custom-breadcrumb .breadcrumb-item.active a {
+    color: var(--primary);
+    font-weight: 700;
+    background: rgba(22, 83, 142, 0.04);
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item a:hover {
+    background: rgba(123, 174, 232, 0.15);
+    color: #7baee8;
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item.active a {
+    color: #7baee8;
+    background: rgba(123, 174, 232, 0.08);
+}
+
+/* Custom Footer Styling */
+.footer-custom {
+    background-color: #002d57 !important; /* Xanh Navy thương hiệu (Light mode) */
+    color: #e2e8f0 !important;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    padding: 64px 40px;
+}
+
+.footer-custom .footer-title {
+    color: #ffffff !important;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+}
+
+/* Đường gạch ngang nhỏ dưới tiêu đề giống mẫu */
+.footer-custom .footer-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.2);
+    width: 100%;
+}
+
+.footer-custom .text-orange {
+    color: #F49819 !important; /* Màu cam thương hiệu */
+}
+
+/* Danh sách link */
+.footer-custom .footer-links-list {
+    margin-bottom: 0;
+}
+
+.footer-custom .footer-links-list li {
+    margin-bottom: 8px;
+}
+
+.footer-custom .footer-links-list a {
+    color: #cbd5e1 !important;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.footer-custom .footer-links-list a:hover {
+    color: #F49819 !important; /* Đổi màu sang cam khi hover */
+    padding-left: 4px;
+}
+
+/* Đồng bộ Dark Mode cho Footer */
+[data-theme="dark"] .footer-custom {
+    background-color: #070d18 !important; /* Màu đen tối cho chế độ tối */
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Sidebar Collapse Button Floating Style */
+.sidebar-collapse-btn {
+    position: fixed;
+    top: 50%;
+    left: var(--sidebar-width);
+    transform: translateX(-50%) translateY(-50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background-color: #F49819;
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1300;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    transition: left 0.3s cubic-bezier(.4,0,.2,1), background-color 0.2s ease, transform 0.2s ease;
+}
+.sidebar.sidebar-collapsed ~ .sidebar-collapse-btn {
+    left: var(--sidebar-collapsed-width);
+}
+.sidebar-collapse-btn:hover {
+    background-color: #e08510 !important;
+    color: #ffffff !important;
+    border-color: #e08510 !important;
+    transform: translateX(-50%) translateY(-50%) scale(1.12);
+}
+[data-theme="dark"] .sidebar-collapse-btn {
+    background-color: #F49819;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+@media (max-width: 991.98px) {
+    .sidebar-collapse-btn { display: none !important; }
+}
+</style>
 </head>
 <body>
 
@@ -1266,9 +1448,9 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         
         <!-- Navigation -->
         <?php
-        $isMyContentActive   = activeGroup('admin/documents') || activeGroup('admin/news') || activeGroup('admin/courses');
+        $isMyContentActive   = activeGroup('admin/documents') || activeGroup('admin/news');
         $isReportsActive     = activeGroup('admin/dashboard') || activeGroup('admin/reports');
-        $isClassManageActive = activeGroup('admin/classes') || activeGroup('teacher/quizzes') || activeGroup('teacher/lessons');
+        $isClassManageActive = activeGroup('admin/classes') || activeGroup('teacher/quizzes') || activeGroup('teacher/lessons') || activeGroup('admin/quizzes') || activeGroup('admin/lessons') || activeGroup('admin/enrollments') || activeGroup('admin/enrollment') || activeGroup('admin/courses');
         ?>
         <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
             <!-- Dropdown: Báo cáo -->
@@ -1295,10 +1477,36 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </div>
             </div>
 
-            <a href="<?= url('admin/users') ?>" class="sidebar-nav-link <?= activeGroup('admin/users') ? 'active' : '' ?>" data-label="Quản lý Người dùng">
-                <span class="material-symbols-outlined">people</span>
-                <span class="nav-label">Quản lý Người dùng</span>
+            <!-- Dropdown: Người dùng -->
+            <div class="sidebar-dropdown-wrapper position-relative">
+                <a href="javascript:void(0)" 
+                   class="sidebar-nav-link sidebar-dropdown-toggle <?= activeGroup('admin/users') ? 'active-parent expanded-open' : '' ?>" 
+                   id="usersDropdownToggle" 
+                   data-label="Người dùng" 
+                   onclick="toggleSidebarDropdown(event, 'usersDropdown')">
+                    <span class="material-symbols-outlined">people</span>
+                    <span class="nav-label">Người dùng</span>
+                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+                </a>
+                <div class="sidebar-submenu <?= activeGroup('admin/users') ? 'show' : '' ?>" id="usersDropdown">
+                    <div class="floating-menu-title">Người dùng</div>
+                    <a href="<?= url('admin/users/students') ?>" class="sidebar-sub-link <?= activeGroup('admin/users/students') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">school</span>
+                        <span>Học viên</span>
+                    </a>
+                    <a href="<?= url('admin/users/staff') ?>" class="sidebar-sub-link <?= activeGroup('admin/users/staff') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">badge</span>
+                        <span>Nhân viên</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Hợp đồng -->
+            <a href="<?= url('admin/contracts') ?>" class="sidebar-nav-link <?= activeGroup('admin/contracts') ? 'active' : '' ?>" data-label="Hợp đồng">
+                <span class="material-symbols-outlined">description</span>
+                <span class="nav-label">Hợp đồng</span>
             </a>
+            
             
             <!-- Dropdown: Nội dung của tôi -->
             <div class="sidebar-dropdown-wrapper position-relative">
@@ -1321,30 +1529,30 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                         <span class="material-symbols-outlined fs-6">article</span>
                         <span>Tin tức</span>
                     </a>
-                    <a href="<?= url('admin/courses') ?>" class="sidebar-sub-link <?= activeGroup('admin/courses') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">auto_stories</span>
-                        <span>Khóa học</span>
-                    </a>
                 </div>
             </div>
-            <!-- Dropdown: Quản lý lớp học -->
+            <!-- Dropdown: Đào tạo -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isClassManageActive ? 'active-parent expanded-open' : '' ?>" 
                    id="classManageDropdownToggle" 
-                   data-label="Quản lý lớp học" 
+                   data-label="Đào tạo" 
                    onclick="toggleSidebarDropdown(event, 'classManageDropdown')">
                     <span class="material-symbols-outlined">local_library</span>
-                    <span class="nav-label">Quản lý lớp học</span>
+                    <span class="nav-label">Đào tạo</span>
                     <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
                 </a>
                 <div class="sidebar-submenu <?= $isClassManageActive ? 'show' : '' ?>" id="classManageDropdown">
-                    <div class="floating-menu-title">Quản lý lớp học</div>
-                    <a href="<?= url('teacher/quizzes') ?>" class="sidebar-sub-link <?= activeGroup('teacher/quizzes') ? 'active' : '' ?>">
+                    <div class="floating-menu-title">Đào tạo</div>
+                    <a href="<?= url('admin/courses') ?>" class="sidebar-sub-link <?= activeGroup('admin/courses') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">auto_stories</span>
+                        <span>Khóa học</span>
+                    </a>
+                    <a href="<?= url('admin/quizzes') ?>" class="sidebar-sub-link <?= activeGroup('admin/quizzes') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">assignment</span>
                         <span>Bài tập</span>
                     </a>
-                    <a href="<?= url('teacher/lessons') ?>" class="sidebar-sub-link <?= activeGroup('teacher/lessons') ? 'active' : '' ?>">
+                    <a href="<?= url('admin/lessons') ?>" class="sidebar-sub-link <?= activeGroup('admin/lessons') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">auto_stories</span>
                         <span>Bài học</span>
                     </a>
@@ -1352,18 +1560,16 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                         <span class="material-symbols-outlined fs-6">local_library</span>
                         <span>Lớp học</span>
                     </a>
+                    <a href="<?= url('admin/enrollments') ?>" class="sidebar-sub-link <?= (activeGroup('admin/enrollments') || activeGroup('admin/enrollment')) ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">how_to_reg</span>
+                        <span>Đăng ký học</span>
+                    </a>
                 </div>
             </div>
 
-            <a href="<?= url('admin/enrollments') ?>" class="sidebar-nav-link <?= activeGroup('admin/enrollment') ? 'active' : '' ?>" data-label="Quản lý Đăng ký">
-                <span class="material-symbols-outlined">how_to_reg</span>
-                <span class="nav-label">Quản lý Đăng ký</span>
-            </a>
-            <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Thông báo">
-                <span class="material-symbols-outlined">notifications</span>
-                <span class="nav-label">Thông báo</span>
-            </a>
-            <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Hỗ trợ">
+
+
+            <a href="<?= url('admin/support') ?>" class="sidebar-nav-link <?= activeGroup('admin/support') ? 'active' : '' ?>" data-label="Hỗ trợ">
                 <span class="material-symbols-outlined">support_agent</span>
                 <span class="nav-label">Hỗ trợ</span>
             </a>
@@ -1371,6 +1577,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         
         <!-- Bottom Action -->
         <div class="mt-auto border-top pt-3 sidebar-bottom" style="border-color: rgba(255,255,255,0.1) !important;">
+            <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
             <div class="sidebar-dropdown-wrapper position-relative mb-2">
                 <a href="javascript:void(0)" 
                    class="sidebar-cta-btn sidebar-dropdown-toggle" 
@@ -1407,32 +1614,52 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                         <span class="material-symbols-outlined fs-6">local_library</span>
                         <span>Lớp học mới</span>
                     </a>
+                    <a href="<?= url('admin/contracts/create') ?>" class="sidebar-sub-link">
+                        <span class="material-symbols-outlined fs-6">description</span>
+                        <span>Hợp đồng mới</span>
+                    </a>
+                    <a href="<?= url('teacher/lessons/create') ?>" class="sidebar-sub-link">
+                        <span class="material-symbols-outlined fs-6">auto_stories</span>
+                        <span>Bài học mới</span>
+                    </a>
+                    <a href="<?= url('teacher/quizzes/create') ?>" class="sidebar-sub-link">
+                        <span class="material-symbols-outlined fs-6">quiz</span>
+                        <span>Bài tập mới</span>
+                    </a>
+
                 </div>
             </div>
-            <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
+            <?php endif; ?>
+             <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
                 <span class="material-symbols-outlined">logout</span>
                 <span class="nav-label">Đăng xuất</span>
             </a>
         </div>
     </aside>
 
+    <!-- Sidebar Collapse Button (outside aside to avoid z-index clipping) -->
+    <button class="sidebar-collapse-btn shadow-sm" onclick="toggleAdminSidebar()" title="Đóng/Mở menu">
+        <span class="material-symbols-outlined" id="adminSidebarIcon" style="font-size: 1rem;"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
+    </button>
+
     <!-- ═══ Main Wrapper ═══ -->
     <div class="main-wrapper <?= $mainClass ?>" id="adminMainWrapper">
         <!-- Topbar -->
         <header class="topbar">
+            <!-- Toggle Button & Breadcrumbs -->
             <div class="d-flex align-items-center gap-3">
-                <!-- Toggle Button -->
-                <button class="sidebar-toggle-btn" id="sidebarToggle" onclick="toggleAdminSidebar()">
-                    <span class="material-symbols-outlined fs-4" id="adminSidebarIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
+                <!-- Back Button -->
+                <button class="sidebar-toggle-btn" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
+                    <span class="material-symbols-outlined fs-4" id="backIcon">arrow_back</span>
                 </button>
+                <div id="topbarPageTitle" class="h5 mb-0 fw-bold ms-1 text-on-surface d-flex align-items-center gap-2 text-truncate" style="max-width: 500px;">
+                    <?= e(trim(explode('|', $title ?? '')[0])) ?>
+                </div>
             </div>
             
             <!-- User Menu -->
             <div class="d-flex align-items-center gap-4">
-                <button class="btn btn-link link-secondary p-0 position-relative text-decoration-none">
-                    <span class="material-symbols-outlined fs-5">notifications</span>
-                    <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
-                </button>
+
                 <!-- Theme Toggle -->
                 <button class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
                     <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
@@ -1455,8 +1682,44 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
             <?= $content ?>
         </main>
+        <!-- Footer -->
+        <?php require_once __DIR__ . '/../partials/footer.php'; ?>
         
-
+        <script>
+            (function(){
+                const topbarTitle = document.getElementById('topbarPageTitle');
+                const mainContent = document.querySelector('.main-wrapper > main');
+                if (topbarTitle && mainContent) {
+                    const titles = mainContent.querySelectorAll('h2, h3');
+                    for (const title of titles) {
+                        if (title.closest('.modal')) continue;
+                        
+                        let isMainTitle = false;
+                        const inlineSize = title.style.fontSize;
+                        if (inlineSize && inlineSize.includes('rem') && parseFloat(inlineSize) >= 1.5) {
+                            isMainTitle = true;
+                        } else if (title.classList.contains('fs-1') || title.classList.contains('fs-2') || title.classList.contains('fs-3') || title.classList.contains('fs-4') || inlineSize.includes('20px')) {
+                            isMainTitle = true;
+                        } else if (title.classList.contains('fw-bolder') || title.classList.contains('fw-black')) {
+                            const computed = parseFloat(window.getComputedStyle(title).fontSize);
+                            if (computed >= 22) isMainTitle = true;
+                        }
+                        
+                        if (isMainTitle) {
+                            topbarTitle.innerHTML = title.innerHTML;
+                            topbarTitle.style.setProperty('display', 'flex', 'important');
+                            const icons = topbarTitle.querySelectorAll('.material-symbols-outlined, i');
+                            icons.forEach(icon => {
+                                icon.className = icon.className.replace(/fs-\d/g, '').trim();
+                                icon.style.fontSize = '1.4rem';
+                            });
+                            title.style.display = 'none';
+                            break;
+                        }
+                    }
+                }
+            })();
+        </script>
     </div>
     
     <!-- Bootstrap JS -->
@@ -1469,6 +1732,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         const main    = document.getElementById('adminMainWrapper');
         const overlay = document.getElementById('sidebarOverlay');
         const icon    = document.getElementById('adminSidebarIcon') || document.querySelector('#sidebarToggle .material-symbols-outlined');
+        const collapseBtn = document.querySelector('.sidebar-collapse-btn');
 
         if (window.innerWidth < 992) {
             // Mobile: slide in/out
@@ -1482,6 +1746,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
             document.cookie = "admin_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
             if (icon) icon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
+            if (collapseBtn) collapseBtn.style.left = isCollapsed ? '72px' : 'var(--sidebar-width)';
             document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
             document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
         }
@@ -1504,17 +1769,18 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         const sidebar = document.getElementById('adminSidebar');
         const dropdown = document.getElementById(dropdownId);
         const toggleBtn = e.currentTarget;
-        if (!dropdown || !sidebar) return;
+        if (!dropdown || !sidebar || !toggleBtn) return;
 
         const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
 
         if (isCollapsed) {
             const isOpen = dropdown.classList.contains('floating-show');
-            document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
-            document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
+            document.querySelectorAll('.sidebar-submenu.floating-show').forEach(function(el) { el.classList.remove('floating-show'); });
+            document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(function(el) { el.classList.remove('is-open'); });
             if (!isOpen) {
                 dropdown.classList.add('floating-show');
-                toggleBtn.closest('.sidebar-dropdown-wrapper')?.classList.add('is-open');
+                const wrapper = toggleBtn.closest('.sidebar-dropdown-wrapper');
+                if (wrapper) wrapper.classList.add('is-open');
             }
         } else {
             const isOpen = dropdown.classList.contains('show');
@@ -1560,6 +1826,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         }
     })();
 
+
+
     // Helper JS cho dropdown bộ lọc nhiều lựa chọn (multiselect filter dropdown)
     function updateFilterDropdownText(dropdown) {
         if (!dropdown) return;
@@ -1582,6 +1850,67 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             updateFilterDropdownText(e.target.closest('.dropdown'));
         }
     });
+
+    // ═══ Toggle All Columns ═══
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleBtn = document.getElementById('toggleAllColumnsBtn');
+        const table = document.querySelector('.table-responsive table');
+        
+        if (toggleBtn && table) {
+            const storageKey = 'show_all_cols_' + window.location.pathname;
+            const savedState = localStorage.getItem(storageKey);
+            
+            if (savedState === 'true') {
+                table.classList.add('show-all-columns');
+                toggleBtn.classList.add('active');
+            }
+            
+            toggleBtn.addEventListener('click', function() {
+                table.classList.toggle('show-all-columns');
+                const isShowing = table.classList.contains('show-all-columns');
+                
+                if (isShowing) {
+                    this.classList.add('active');
+                    localStorage.setItem(storageKey, 'true');
+                } else {
+                    this.classList.remove('active');
+                    localStorage.setItem(storageKey, 'false');
+                }
+            });
+        }
+    });
+    </script>
+    <script>
+    (function() {
+        const BASE = '<?= rtrim(BASE_URL, '/') ?>';
+        const ROLE_PREFIX = BASE + '/admin/';
+        const DASHBOARD_URL = BASE + '/admin/dashboard';
+        
+        const currentHref = window.location.href.split('?')[0].split('#')[0];
+        let relativePath = currentHref.toLowerCase().startsWith(ROLE_PREFIX.toLowerCase()) ? currentHref.substring(ROLE_PREFIX.length) : '';
+        if (relativePath.endsWith('/')) {
+            relativePath = relativePath.slice(0, -1);
+        }
+        const segments = relativePath.split('/').filter(Boolean);
+        const isHomeLevel = segments.length <= 1;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const backIcon = document.getElementById('backIcon');
+            if (!backIcon) return;
+            backIcon.textContent = isHomeLevel ? 'home' : 'arrow_back';
+        });
+
+        window.handleBackButton = function() {
+            if (isHomeLevel) {
+                window.location.href = DASHBOARD_URL;
+                return;
+            }
+
+            segments.pop();
+            const targetUrl = ROLE_PREFIX + segments.join('/');
+            window.location.href = targetUrl;
+        };
+    })();
     </script>
 </body>
 </html>

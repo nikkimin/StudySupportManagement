@@ -6,15 +6,6 @@
 $myCourses ??= [];
 ?>
 
-<!-- Header -->
-<div class="mb-4">
-    <h2 class="fw-bolder mb-1" style="font-size:2rem;letter-spacing:-1px;color:var(--primary);">
-        <span class="material-symbols-outlined align-middle me-2" style="font-size:2rem;">menu_book</span>
-        Lớp học của tôi
-    </h2>
-    <p class="fw-medium mb-0" style="color:var(--on-surface-variant);">Danh sách các lớp học bạn đang theo học</p>
-</div>
-
 <?php if (empty($myCourses)): ?>
 <div class="rounded-4 text-center py-5" style="background:var(--surface-container-lowest);border:1px solid rgba(195,201,176,.2);">
     <span class="material-symbols-outlined d-block mb-3" style="font-size:4rem;color:var(--outline-variant);">school</span>
@@ -23,6 +14,14 @@ $myCourses ??= [];
 </div>
 
 <?php else: ?>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-black mb-0" style="font-size:2rem;letter-spacing:-0.03em;color:var(--primary);">Khóa học của tôi</h2>
+    <span class="badge rounded-pill fw-bold px-4 py-2"
+          style="background:var(--primary-container);color:var(--on-primary-container);font-size:0.85rem;">
+        <?= count($myCourses) ?> khóa học
+    </span>
+</div>
+
 <div class="row g-4">
     <?php foreach ($myCourses as $course): ?>
     <div class="col-12 col-md-6 col-xl-4">
@@ -101,3 +100,4 @@ $myCourses ??= [];
     <?php endforeach; ?>
 </div>
 <?php endif; ?>
+

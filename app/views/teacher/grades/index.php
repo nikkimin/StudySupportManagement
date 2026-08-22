@@ -14,15 +14,10 @@ $students = $students ?? [];
 
 <!-- Header -->
 <div class="mb-4">
-    <a href="<?= url('teacher/grades') ?>" class="text-decoration-none d-inline-flex align-items-center gap-1 mb-3" style="color:var(--outline);font-size:0.85rem;font-weight:600;">
-        <span class="material-symbols-outlined" style="font-size:1.1rem;">arrow_back</span>
-        Quay lại Sổ điểm
-    </a>
     <h2 class="fw-bolder mb-1" style="font-size:1.8rem;letter-spacing:-.5px;">
         <span class="material-symbols-outlined fs-3 text-primary-custom align-middle me-2">analytics</span>
         Chi tiết điểm: <?= e($class['name']) ?>
     </h2>
-    <p class="text-outline mb-0">Báo cáo điểm số, xếp hạng và đánh giá tình hình học tập của lớp.</p>
 </div>
 
 <!-- Stats -->

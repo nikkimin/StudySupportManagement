@@ -1,0 +1,160 @@
+<?php
+$contracts    = $contracts ?? [];
+$typeNames    = ['service'=>'Hợp đồng dịch vụ','labor'=>'Hợp đồng lao động'];
+$typeIcons    = ['service'=>'handshake','labor'=>'badge'];
+$typeColors   = ['service'=>'#DCEEFE,#16538E','labor'=>'#EDE7FF,#7B1FA2'];
+
+$statusColor = [
+    'draft'      => ['bg' => 'var(--surface-container-high)', 'dot' => 'var(--outline)', 'txt' => 'var(--on-surface-variant)'],
+    'signed'     => ['bg' => 'var(--secondary-container)',    'dot' => 'var(--secondary)', 'txt' => 'var(--on-secondary-container)'],
+    'terminated' => ['bg' => 'rgba(186,26,26,0.1)',           'dot' => 'var(--error)', 'txt' => 'var(--error)'],
+];
+$statusLabel  = ['draft'=>'Bản nháp','signed'=>'Đã ký','terminated'=>'Đã chấm dứt'];
+
+$total    = count($contracts);
+$signed   = count(array_filter($contracts, fn($c) => $c['status'] === 'signed'));
+$draft    = count(array_filter($contracts, fn($c) => $c['status'] === 'draft'));
+$terminated = $total - $signed - $draft;
+?>
+
+<!-- Header -->
+<div class="d-flex justify-content-end mb-5">
+    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+    <a href="<?= url('admin/contracts/create') ?>"
+       class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2"
+       style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);">
+        <span class="material-symbols-outlined fs-5">add_circle</span> Tạo mới
+    </a>
+    <?php endif; ?>
+</div>
+
+<div class="card-custom p-0 overflow-hidden border-0">
+    <!-- Filter -->
+    <form method="GET" action="<?= url('admin/contracts') ?>" class="px-4 py-3 border-bottom m-0" style="background-color:var(--surface-container-low);" id="filterForm">
+        <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
+            <div class="d-flex flex-column flex-md-row gap-2 flex-grow-1" style="max-width: 600px;">
+                <!-- Search -->
+                <div class="position-relative flex-grow-1">
+                    <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3"
+                          style="color:var(--outline);font-size:1.1rem;pointer-events:none;">search</span>
+                    <input type="text" name="search" class="form-control rounded-pill border-0 fw-medium w-100"
+                           placeholder="Tên người dùng, tiêu đề..." value="<?= e($search ?? '') ?>" 
+                           style="background:white;padding:10px 16px 10px 44px;font-size:0.875rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+                </div>
+
+                <!-- Type Filter -->
+                <div class="flex-shrink-0">
+                    <select name="type" class="form-select rounded-pill fw-medium" style="background:white;border:1.5px solid var(--outline-variant);font-size:0.85rem;" onchange="document.getElementById('filterForm').submit();">
+                        <option value="">Tất cả loại</option>
+                        <option value="service" <?= ($type ?? '') === 'service' ? 'selected' : '' ?>>Hợp đồng dịch vụ</option>
+                        <option value="labor"   <?= ($type ?? '') === 'labor'   ? 'selected' : '' ?>>Hợp đồng lao động</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="d-flex align-items-center flex-shrink-0">
+                <?php if (!empty($search) || !empty($type)): ?>
+                    <a href="<?= url('admin/contracts') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-3 py-2 ms-2" style="font-size:0.85rem;">Xóa lọc</a>
+                <?php endif; ?>
+                <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2 ms-2" style="font-size:0.85rem;">Áp dụng</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Table -->
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead class="bg-surface-container">
+                <tr>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">STT</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Học viên / Giáo viên</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Loại hợp đồng</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trạng thái</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày tạo</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ghi chú</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php $stt = isset($page,$limit) ? ($page-1)*$limit+1 : 1; ?>
+                <?php if (empty($contracts)): ?>
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="d-flex flex-column align-items-center">
+                                <span class="material-symbols-outlined mb-3" style="font-size:3rem;color:var(--outline-variant);">description</span>
+                                <span class="text-muted fw-medium">Không có hợp đồng nào</span>
+                            </div>
+                        </td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach ($contracts as $c): ?>
+                    <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low">
+                        <td class="px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
+                            <?= $stt++ ?>
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="fw-bold" style="font-size:0.9rem;color:var(--on-surface);"><?= e($c['user_name']) ?></div>
+                            <div class="text-muted small text-capitalize"><?= e($c['user_role']) ?></div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <?php
+                                $tp = $c['type'] ?? '';
+                                $tname = $typeNames[$tp] ?? 'Khác';
+                                $ticon = $typeIcons[$tp] ?? 'description';
+                                [$tbg,$tcol] = isset($typeColors[$tp]) ? explode(',',$typeColors[$tp]) : ['#EEF1FA','#2A4070'];
+                            ?>
+                            <div class="d-inline-flex align-items-center px-2 py-1 rounded-pill" style="background:<?= $tbg ?>;color:<?= $tcol ?>;font-size:0.75rem;font-weight:600;">
+                                <span class="material-symbols-outlined me-1" style="font-size:1rem;"><?= $ticon ?></span>
+                                <?= $tname ?>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3">
+                            <?php
+                                $st = $c['status'] ?? 'draft';
+                                $sc = $statusColor[$st] ?? $statusColor['draft'];
+                                $sl = $statusLabel[$st] ?? ucfirst($st);
+                            ?>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle" style="width:8px;height:8px;background-color:<?= $sc['dot'] ?>;flex-shrink:0;"></div>
+                                <span class="fw-bold" style="font-size:0.85rem;color:<?= $sc['txt'] ?>;">
+                                    <?= $sl ?>
+                                </span>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-muted" style="font-size:0.85rem;">
+                            <?= date('d/m/Y', strtotime($c['created_at'])) ?>
+                        </td>
+                        <td class="px-4 py-3 text-muted" style="font-size:0.85rem;">
+                            <?php if (!empty($c['note'])): ?>
+                                <span class="d-inline-block text-truncate" style="max-width:140px;" title="<?= e($c['note']) ?>"><?= e($c['note']) ?></span>
+                            <?php else: ?>
+                                <span class="fst-italic">—</span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="px-4 py-3 text-end">
+                            <a href="<?= url('admin/contracts/show/'.$c['id']) ?>" target="_blank"
+                               class="btn btn-link text-info p-2 rounded-circle hover-bg-surface text-decoration-none"
+                               title="Xem hợp đồng">
+                                <span class="material-symbols-outlined fs-5">visibility</span>
+                            </a>
+                            <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+                            <a href="<?= url('admin/contracts/edit/'.$c['id']) ?>"
+                               class="btn btn-link text-warning p-2 rounded-circle hover-bg-surface text-decoration-none"
+                               title="Chỉnh sửa">
+                                <span class="material-symbols-outlined fs-5">edit</span>
+                            </a>
+                            <a href="<?= url('admin/contracts/destroy/'.$c['id']) ?>"
+                               class="btn btn-link text-danger p-2 rounded-circle hover-bg-surface text-decoration-none"
+                               title="Xóa"
+                               onclick="return confirm('Bạn có chắc muốn xóa hợp đồng này?')">
+                                <span class="material-symbols-outlined fs-5">delete</span>
+                            </a>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

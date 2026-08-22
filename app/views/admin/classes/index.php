@@ -10,50 +10,12 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
 ?>
 
 <!-- Header -->
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Quản lý Lớp học</h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;">Quản lý lộ trình học tập và tổ chức lớp học chuyên sâu.</p>
-    </div>
+<div class="d-flex justify-content-end mb-5">
+    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
     <a href="<?= url('admin/classes/create') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2" style="background: linear-gradient(135deg, #1A3464, #1565C0); box-shadow: 0 4px 15px rgba(26,52,100,0.3);">
         <span class="material-symbols-outlined fs-5">add_circle</span> Thêm lớp học
     </a>
-</div>
-
-<!-- Stats -->
-<div class="row g-3 mb-4">
-<?php
-$statItems = [
-    ['Tổng lớp học',   $stats['total']??0,     'class',        'var(--primary-container)',   'var(--on-primary-container)',   'Tháng này', null],
-    ['Đang hoạt động', $stats['active']??0,     'rocket_launch','var(--secondary-container)', 'var(--on-secondary-container)', null, ($stats['total']??0)>0 ? round((($stats['active']??0)/($stats['total']??1))*100).'%' : '0%'],
-    ['Tạm dừng',       $stats['inactive']??0,   'pause_circle', 'var(--tertiary-container)',  'var(--on-tertiary-container)',  null, null],
-    ['Đã kết thúc',    $stats['completed']??0,  'check_circle', 'var(--surface-container-high)','var(--outline)',              null, null],
-];
-foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
-?>
-<div class="col-6 col-xl-3">
-    <div class="card-custom h-100 d-flex flex-column justify-content-between border-0"
-         style="transition:transform .2s,box-shadow .2s;"
-         onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(26,52,100,0.12)'"
-         onmouseout="this.style.transform='';this.style.boxShadow=''">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-            <div class="rounded-circle d-flex align-items-center justify-content-center"
-                 style="width:48px;height:48px;background:<?= $bg ?>;color:<?= $clr ?>;">
-                <span class="material-symbols-outlined"><?= $icon ?></span>
-            </div>
-            <?php if ($note): ?>
-            <span class="badge rounded-pill fw-bold" style="background:var(--surface-container-high);color:var(--outline);font-size:0.65rem;padding:4px 10px;"><?= $note ?></span>
-            <?php elseif ($pct): ?>
-            <span class="fw-bold" style="color:var(--secondary);font-size:0.82rem;"><?= $pct ?></span>
-            <?php endif; ?>
-        </div>
-        <div>
-            <div class="fw-black mb-1" style="font-size:2.2rem;line-height:1;color:var(--on-surface);"><?= $val ?></div>
-            <div class="fw-bold text-uppercase" style="font-size:0.7rem;letter-spacing:0.08em;color:var(--outline);"><?= $lbl ?></div>
-        </div>
-    </div>
-</div>
-<?php endforeach; ?>
+    <?php endif; ?>
 </div>
 
 <!-- Filter -->
@@ -81,9 +43,16 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
                     Lọc
                     <?php 
-                        $filterCount = count((array)$filterStatus) + (!empty($room) ? 1 : 0) + (!empty($schedule) ? 1 : 0) + (!empty($capacity) ? 1 : 0);
+                        $filterCount = count((array)($filterStatus ?? [])) + (!empty($room) ? 1 : 0) + (!empty($schedule) ? 1 : 0) + (!empty($capacity) ? 1 : 0);
                         if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
                     ?>
+                </button>
+
+                <button class="btn btn-toggle-columns rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
+                        type="button" id="toggleAllColumnsBtn"
+                        style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">view_column</span>
+                    Hiển thị tất cả cột
                 </button>
             </div>
 
@@ -140,7 +109,8 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                             </button>
                             <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
                                 <div class="d-flex flex-column gap-2">
-                                    <?php foreach ($labels as $val => $lbl):
+                                    <?php 
+                                    foreach ($labels as $val => $lbl):
                                         $isChecked = in_array($val, (array)($filterStatus ?? [])); ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
                                         <input type="checkbox" name="status[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
@@ -153,16 +123,66 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     </div>
                     
                     <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Giáo viên</h6>
+                        <div class="dropdown">
+                            <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
+                                    type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                    style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                                <span class="text-truncate filter-dropdown-text" data-default="Tất cả giáo viên">
+                                    <?php 
+                                    $selectedT = (array)($teacherIds ?? []);
+                                    $tNames = [];
+                                    $tDict = [];
+                                    foreach ($teachers as $t) {
+                                        $tDict[$t['id']] = $t['full_name'];
+                                    }
+                                    foreach ($selectedT as $tid) {
+                                        if ($tid === 'empty') $tNames[] = 'Trống (Chưa PC)';
+                                        elseif (isset($tDict[$tid])) $tNames[] = $tDict[$tid];
+                                    }
+                                    if (empty($tNames)) echo '<span class="text-muted">Tất cả giáo viên</span>';
+                                    elseif (count($tNames) === 1) echo e($tNames[0]);
+                                    else echo 'Đã chọn (' . count($tNames) . ')';
+                                    ?>
+                                </span>
+                                <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
+                            </button>
+                            <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
+                                <div class="d-flex flex-column gap-2">
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="teacher_ids[]" value="empty" <?= in_array('empty', $selectedT) ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span class="fw-bold">Trống (Chưa phân công)</span>
+                                    </label>
+                                    <hr class="my-1">
+                                    <?php foreach ($teachers as $t):
+                                        $isChecked = in_array((string)$t['id'], $selectedT); ?>
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="teacher_ids[]" value="<?= $t['id'] ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($t['full_name']) ?></span>
+                                    </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Phòng học</h6>
-                        <div>
-                            <input type="text" name="room" class="form-control rounded-3 px-3" value="<?= e($room ?? '') ?>" placeholder="VD: Phòng 101" style="font-size:0.85rem;">
+                        <div class="input-group">
+                            <div class="input-group-text bg-white border-end-0">
+                                <input class="form-check-input mt-0" type="checkbox" name="room_enabled" <?= isset($_GET['room_enabled']) || !empty($room) ? 'checked' : '' ?> onchange="document.getElementById('room_input').disabled = !this.checked; if(!this.checked) document.getElementById('room_input').value = '';">
+                            </div>
+                            <input type="text" id="room_input" name="room" class="form-control px-3 border-start-0" value="<?= $room === 'empty' ? '' : e($room ?? '') ?>" placeholder="VD: Phòng 101" style="font-size:0.85rem;" <?= !(isset($_GET['room_enabled']) || !empty($room)) ? 'disabled' : '' ?>>
                         </div>
                     </div>
 
                     <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Lịch học</h6>
-                        <div>
-                            <input type="text" name="schedule" class="form-control rounded-3 px-3" value="<?= e($schedule ?? '') ?>" placeholder="VD: Thứ 2,4,6" style="font-size:0.85rem;">
+                        <div class="input-group">
+                            <div class="input-group-text bg-white border-end-0">
+                                <input class="form-check-input mt-0" type="checkbox" name="schedule_enabled" <?= isset($_GET['schedule_enabled']) || !empty($schedule) ? 'checked' : '' ?> onchange="document.getElementById('schedule_input').disabled = !this.checked; if(!this.checked) document.getElementById('schedule_input').value = '';">
+                            </div>
+                            <input type="text" id="schedule_input" name="schedule" class="form-control px-3 border-start-0" value="<?= $schedule === 'empty' ? '' : e($schedule ?? '') ?>" placeholder="VD: Thứ 2,4,6" style="font-size:0.85rem;" <?= !(isset($_GET['schedule_enabled']) || !empty($schedule)) ? 'disabled' : '' ?>>
                         </div>
                     </div>
 
@@ -191,17 +211,21 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
         <table class="table mb-0 align-middle" style="border-collapse:collapse;">
             <thead class="bg-surface-container">
                 <tr>
-                    <?php foreach (['ID','Lớp học & Khóa học','Giáo viên','Phòng / Lịch học','Sĩ số','Trạng thái',''] as $i => $th): ?>
-                    <th class="py-4 fw-black text-uppercase <?= $i===5?'text-center':($i===6?'text-end':'') ?>"
-                        style="padding-left:<?= $i===0||$i===6?'1.5rem':'0.875rem' ?>;padding-right:<?= $i===6?'1.5rem':'0.875rem' ?>;
-                               font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);
-                               border-bottom:1px solid var(--outline-variant);white-space:nowrap;">
-                        <?= $th ?>
-                    </th>
-                    <?php endforeach; ?>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:1.5rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">STT</th>
+                    <th class="column-extra py-4 fw-black text-uppercase" style="padding-left:1.5rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">ID</th>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Lớp học</th>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Khóa học</th>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Giáo viên</th>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Phòng / Lịch học</th>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Sĩ số</th>
+                    <th class="py-4 fw-black text-uppercase text-center" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Trạng thái</th>
+                    <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Ngày tạo</th>
+                    <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Cập nhật</th>
+                    <th class="py-4 fw-black text-uppercase text-end" style="padding-left:0.875rem;padding-right:1.5rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;"></th>
                 </tr>
             </thead>
             <tbody>
+                <?php $stt = isset($page, $limit) ? ($page - 1) * $limit + 1 : (isset($stt) ? $stt : 1); ?>
             <?php if (!empty($classes)): ?>
                 <?php foreach ($classes as $c):
                     $st  = $c['status'] ?? 'active';
@@ -226,6 +250,9 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                     onmouseout="this.style.background=''">
 
                     <td class="py-4 fw-bold" style="padding-left:1.5rem;color:var(--outline);font-size:0.82rem;">
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td class="column-extra py-4 fw-bold" style="padding-left:1.5rem;color:var(--outline);font-size:0.82rem;">
                         LV-<?= str_pad($c['id'],4,'0',STR_PAD_LEFT) ?>
                     </td>
 
@@ -237,15 +264,20 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                            onmouseout="this.style.color='var(--on-surface)'">
                             <?= e($c['name']) ?>
                         </a>
-                        <span class="fw-medium" style="font-size:0.78rem;color:var(--on-surface-variant);">
+                    </td>
+
+                    <td class="px-3 py-4">
+                        <span class="fw-medium" style="font-size:0.875rem;color:var(--on-surface-variant);">
                             <?= e($c['course_name'] ?? '—') ?>
-                            <?php if (!empty($c['course_level'])): ?>
-                            <span class="badge rounded-pill ms-1 fw-bold"
+                        </span>
+                        <?php if (!empty($c['course_level'])): ?>
+                        <div class="mt-1">
+                            <span class="badge rounded-pill fw-bold"
                                   style="background:var(--surface-container);color:var(--on-surface-variant);font-size:0.6rem;padding:2px 8px;">
                                 <?= $levelLabel[$c['course_level']] ?? $c['course_level'] ?>
                             </span>
-                            <?php endif; ?>
-                        </span>
+                        </div>
+                        <?php endif; ?>
                     </td>
 
                     <td class="px-3 py-4">
@@ -282,6 +314,18 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                         </span>
                     </td>
 
+                    <td class="px-3 py-4 column-extra">
+                        <span class="fw-medium" style="font-size:0.875rem;color:var(--on-surface);">
+                            <?= !empty($c['created_at']) ? date('d/m/Y H:i', strtotime($c['created_at'])) : '—' ?>
+                        </span>
+                    </td>
+
+                    <td class="px-3 py-4 column-extra">
+                        <span class="fw-medium" style="font-size:0.875rem;color:var(--on-surface);">
+                            <?= !empty($c['updated_at']) ? date('d/m/Y H:i', strtotime($c['updated_at'])) : '—' ?>
+                        </span>
+                    </td>
+
                     <td class="py-4 text-end" style="padding-right:1.5rem;">
                         <div class="d-flex justify-content-end gap-1">
                             <a href="<?= url('admin/classes/'.$c['id']) ?>"
@@ -292,6 +336,7 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                                title="Chi tiết">
                                 <span class="material-symbols-outlined" style="font-size:1.05rem;">visibility</span>
                             </a>
+                            <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                             <a href="<?= url('admin/classes/edit/'.$c['id']) ?>"
                                class="rounded-circle d-flex align-items-center justify-content-center border-0 text-decoration-none"
                                style="width:34px;height:34px;background:transparent;color:var(--outline);transition:all .15s;"
@@ -313,13 +358,14 @@ foreach ($statItems as [$lbl,$val,$icon,$bg,$clr,$note,$pct]):
                                 </button>
                             </form>
                             <?php endif; ?>
+                            <?php endif; ?>
                         </div>
                     </td>
                 </tr>
                 <?php endforeach; ?>
             <?php else: ?>
                 <tr>
-                    <td colspan="7" class="text-center py-5">
+                    <td colspan="100" class=" text-center py-5">
                         <span class="material-symbols-outlined d-block mb-2" style="font-size:3rem;color:var(--outline-variant);">class</span>
                         <p class="fw-bold mb-1">Chưa có lớp học nào</p>
                         <p class="fw-medium mb-3" style="font-size:0.875rem;color:var(--outline);">
@@ -414,6 +460,25 @@ document.querySelectorAll('.form-del').forEach(f => {
     f.addEventListener('submit', e => {
         e.preventDefault();
         if (confirm('Xóa lớp "' + f.dataset.name + '"?\nHành động này không thể hoàn tác.')) f.submit();
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const items = document.querySelectorAll('.filter-checkbox-item');
+    items.forEach(item => {
+        item.addEventListener('change', function() {
+            const textSpan = this.closest('.dropdown').querySelector('.filter-dropdown-text');
+            const checked = this.closest('.dropdown-menu').querySelectorAll('input:checked');
+            
+            if (checked.length === 0) {
+                textSpan.innerHTML = '<span class="text-muted">' + textSpan.dataset.default + '</span>';
+            } else if (checked.length === 1) {
+                let lbl = checked[0].nextElementSibling.textContent.trim();
+                textSpan.textContent = lbl;
+            } else {
+                textSpan.textContent = 'Đã chọn (' + checked.length + ')';
+            }
+        });
     });
 });
 </script>

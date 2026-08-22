@@ -11,7 +11,7 @@ $initials = count($words) >= 2
 $avatarColors = ['#16538E','#1698DC','#F49819','#20A4F3','#0d1c38'];
 $avatarBg     = $avatarColors[crc32($name) % count($avatarColors)];
 
-$roleLabel = ['admin'=>'Quản trị viên','teacher'=>'Giáo viên','student'=>'Học viên'];
+$roleLabel = ['admin'=>'Quản trị viên','teacher'=>'Giáo viên','student'=>'Học viên','manager'=>'Quản lý'];
 $joinDate  = !empty($user['created_at']) ? date('d/m/Y', strtotime($user['created_at'])) : '—';
 $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user['last_login_at'])) : 'Chưa ghi nhận';
 ?>
@@ -36,9 +36,6 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                     <?php
                         $role = $user['role'] ?? null;
                         $defaultAvatar = 'default_images/default.jpg';
-                        if ($role === 'student') $defaultAvatar = 'default_images/student_default.jpg';
-                        if ($role === 'teacher') $defaultAvatar = 'default_images/teacher_default.png';
-                        if ($role === 'admin') $defaultAvatar = 'default_images/admin_default.png';
                     ?>
                     <img src="<?= get_image($user['avatar'] ?? '', $defaultAvatar) ?>" alt="Avatar"
                          class="rounded-circle border border-3"
@@ -97,10 +94,22 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                     ['person',          'Giới tính',     e($genderVal !== '' ? $genderVal : 'Chưa cập nhật')],
                     ['cake',            'Ngày sinh',     e($dobVal !== '' ? $dobVal : 'Chưa cập nhật')],
                     ['location_on',     'Địa chỉ',       e($user['address'] ?? 'Chưa cập nhật')],
-                    ['share',           'Mạng xã hội',   e($user['social_link'] ?? 'Chưa cập nhật')],
+
                     ['calendar_today',  'Ngày tham gia', $joinDate],
                     ['schedule',        'Đăng nhập cuối',$lastLogin],
                 ];
+
+                $role = strtolower(trim($user['role'] ?? ''));
+                if ($role === 'teacher') {
+                    $infos[] = ['work', 'Kinh nghiệm', !empty($user['experience_years']) ? e($user['experience_years']) . ' năm' : 'Chưa cập nhật'];
+                    $infos[] = ['workspace_premium', 'Chứng chỉ', e($user['certificates'] ?? 'Chưa cập nhật')];
+                    $infos[] = ['school', 'Chuyên môn', e($user['specialization'] ?? 'Chưa cập nhật')];
+                } elseif ($role === 'student') {
+                    $infos[] = ['badge', 'Số CCCD', e($user['identity_card'] ?? 'Chưa cập nhật')];
+                    $infos[] = ['school', 'Trường/Lớp', e($user['school_name'] ?? 'Chưa cập nhật')];
+                    $infos[] = ['family_restroom', 'SĐT Phụ huynh', e($user['parent_phone'] ?? 'Chưa cập nhật')];
+                    $infos[] = ['track_changes', 'Mục tiêu học tập', e($user['study_goal'] ?? 'Chưa cập nhật')];
+                }
                 foreach ($infos as [$icon, $label, $val]):
                 ?>
                 <div class="col-12 col-md-6">
@@ -133,7 +142,7 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
         </div>
         <div class="flex-grow-1">
             <h5 class="fw-black mb-0" style="font-size:1rem;">Thông tin cơ bản</h5>
-            <p class="mb-0 fw-medium" style="font-size:0.78rem;color:var(--outline);">Cập nhật họ tên, số điện thoại, địa chỉ, ngày sinh, mạng xã hội và ảnh đại diện.</p>
+            <p class="mb-0 fw-medium" style="font-size:0.78rem;color:var(--outline);">Cập nhật họ tên, số điện thoại, địa chỉ, ngày sinh và ảnh đại diện.</p>
         </div>
         <span class="material-symbols-outlined acc-chevron ms-auto flex-shrink-0"
               style="font-size:1.3rem;color:var(--outline);transition:transform 0.3s ease;">expand_more</span>
@@ -240,18 +249,7 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                         <?php endif; ?>
                     </div>
 
-                    <!-- Link mạng xã hội Facebook/Zalo/Discord -->
-                    <div class="col-12 col-sm-6">
-                        <label class="fw-bold mb-2 d-block" style="font-size:0.82rem;">Link mạng xã hội Facebook/Zalo/Discord</label>
-                        <input type="text" name="social_link"
-                               value="<?= e($old['social_link'] ?? '') ?>"
-                               class="form-control rounded-3 <?= isset($errors['social_link']) ? 'is-invalid' : '' ?>"
-                               style="border:1.5px solid var(--outline-variant);padding:10px 14px;font-size:0.875rem;"
-                               placeholder="Link Facebook, Zalo hoặc ID Discord">
-                        <?php if (isset($errors['social_link'])): ?>
-                        <div class="invalid-feedback fw-bold"><?= e($errors['social_link']) ?></div>
-                        <?php endif; ?>
-                    </div>
+
 
                     <!-- Ô mở file ảnh để lưu ảnh (phần cập nhật thông tin cơ bản) -->
                     <div class="col-12">
@@ -441,7 +439,7 @@ function toggleAccordion(id) {
 
 // Auto-expand nếu có lỗi validation
 document.addEventListener('DOMContentLoaded', function () {
-    const hasInfoError = <?= (isset($errors['full_name']) || isset($errors['phone']) || isset($errors['address']) || isset($errors['gender']) || isset($errors['birth_date']) || isset($errors['social_link']) || isset($errors['avatar'])) ? 'true' : 'false' ?>;
+    const hasInfoError = <?= (isset($errors['full_name']) || isset($errors['phone']) || isset($errors['address']) || isset($errors['gender']) || isset($errors['birth_date']) || isset($errors['avatar'])) ? 'true' : 'false' ?>;
     const hasPwError   = <?= (isset($errors['current_password']) || isset($errors['new_password']) || isset($errors['confirm_password'])) ? 'true' : 'false' ?>;
 
     if (hasInfoError) toggleAccordion('accInfo');

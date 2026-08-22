@@ -213,10 +213,7 @@
     }
 </style>
 
-<div class="doc-detail-banner">
-    <h1 class="display-4 fw-bold">Tài liệu học tập</h1>
-    <p class="text-light opacity-75">Nội dung chi tiết tài liệu</p>
-</div>
+
 
 <div class="doc-detail-container">
     <div class="container py-5 flex-grow-1">
@@ -238,6 +235,7 @@
                         echo htmlspecialchars($catLabels[$catClean] ?? $document['category'] ?? 'Không xác định'); 
                     ?>
                 </span>
+                <span class="ms-3"><i class="fas fa-user-edit me-1"></i>Tạo bởi: <strong><?php echo empty($document['created_by']) ? 'Hệ thống' : 'Admin'; ?></strong></span>
                 <span class="badge ms-3" style="background-color: #1A3464; color: #ffffff; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem;">
                     <?php echo $document['status'] === 'published' ? 'Chính thức' : 'Nháp'; ?>
                 </span>
@@ -289,49 +287,6 @@
 
                     <?php else: ?>
                         <iframe src="<?php echo asset($filePath); ?>" width="100%" height="650px"></iframe>
-                    <?php if ($catClean === 'tai-lieu'): ?>
-                        <iframe src="<?php echo asset($document['file_path']); ?>" width="100%" height="650px" style="display: block; border: none;"></iframe>
-                    
-                    <?php elseif (in_array($catClean, ['video', 'listening-video'])): ?>
-                        <?php if (strpos($document['file_path'], 'youtube.com') !== false || strpos($document['file_path'], 'youtu.be') !== false): ?>
-                            <?php 
-                                $youtubeUrl = $document['file_path'];
-                                $videoId = '';
-                                
-                                if (preg_match('/youtu\.be\/([a-zA-Z0-9_-]{11})/i', $youtubeUrl, $match)) {
-                                    $videoId = $match[1];
-                                } elseif (preg_match('/v=([a-zA-Z0-9_-]{11})/i', $youtubeUrl, $match)) {
-                                    $videoId = $match[1];
-                                } elseif (preg_match('/embed\/([a-zA-Z0-9_-]{11})/i', $youtubeUrl, $match)) {
-                                    $videoId = $match[1];
-                                }
-                                
-                                $embedUrl = !empty($videoId) ? "https://www.youtube-nocookie.com/embed/" . $videoId . "?rel=0" : $youtubeUrl;
-                            ?>
-                            <div class="video-container">
-                                <iframe 
-                                    src="<?php echo $embedUrl; ?>" 
-                                    title="<?php echo htmlspecialchars($document['title']); ?>"
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                                    allowfullscreen>
-                                </iframe>
-                            </div>
-                        <?php else: ?>
-                            <div class="p-4 text-center text-white">
-                                <a href="<?php echo htmlspecialchars($document['file_path']); ?>" target="_blank" class="btn btn-danger">
-                                    <i class="fab fa-youtube"></i> Xem Video đính kèm bên ngoài
-                                </a>
-                            </div>
-                        <?php endif; ?>
-
-                    <?php elseif ($catClean === 'game'): ?>
-                        <?php if (strpos($document['file_path'], '<iframe') !== false): ?>
-                            <div class="game-embedded-wrapper p-2">
-                                <?php echo $document['file_path']; ?>
-                            </div>
-                        <?php else: ?>
-                            <iframe src="<?php echo $document['file_path']; ?>" width="100%" height="600px" style="border:0; display: block;"></iframe>
-                        <?php endif; ?>
                     <?php endif; ?>
                 </div>
             <?php endif; ?>

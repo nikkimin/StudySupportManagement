@@ -14,7 +14,8 @@ class ClassModel extends Model
         string $room = '',
         string $schedule = '',
         int $maxCapacity = 0,
-        string $sort = 'newest'
+        string $sort = 'newest',
+        array $teacherIds = []
     ): array {
         $sql = "SELECT cl.*,
                        c.name  AS course_name,
@@ -38,24 +39,66 @@ class ClassModel extends Model
         }
 
         if (is_array($status) && !empty($status)) {
-            $placeholders = implode(',', array_fill(0, count($status), '?'));
-            $sql .= " AND cl.`status` IN ($placeholders)";
-            foreach ($status as $s) {
-                $params[] = $s;
+            $hasEmpty = in_array('empty', $status);
+            $sList = array_filter($status, fn($s) => $s !== 'empty');
+            
+            $statusConds = [];
+            if (!empty($sList)) {
+                $placeholders = implode(',', array_fill(0, count($sList), '?'));
+                $statusConds[] = "cl.`status` IN ($placeholders)";
+                foreach ($sList as $s) {
+                    $params[] = $s;
+                }
+            }
+            if ($hasEmpty) {
+                $statusConds[] = "cl.`status` IS NULL OR cl.`status` = ''";
+            }
+            
+            if (!empty($statusConds)) {
+                $sql .= " AND (" . implode(" OR ", $statusConds) . ")";
             }
         } elseif (is_string($status) && $status !== '') {
             $sql     .= " AND cl.`status` = ?";
             $params[] = $status;
         }
 
+        if (!empty($teacherIds)) {
+            $hasEmpty = in_array('empty', $teacherIds);
+            $tList = array_filter($teacherIds, fn($t) => $t !== 'empty');
+            
+            $teacherConds = [];
+            if (!empty($tList)) {
+                $placeholders = implode(',', array_fill(0, count($tList), '?'));
+                $teacherConds[] = "cl.`teacher_id` IN ($placeholders)";
+                foreach ($tList as $t) {
+                    $params[] = (int)$t;
+                }
+            }
+            if ($hasEmpty) {
+                $teacherConds[] = "cl.`teacher_id` IS NULL OR cl.`teacher_id` = 0";
+            }
+            
+            if (!empty($teacherConds)) {
+                $sql .= " AND (" . implode(" OR ", $teacherConds) . ")";
+            }
+        }
+
         if ($room !== '') {
-            $sql .= " AND cl.`room` LIKE ?";
-            $params[] = "%{$room}%";
+            if ($room === 'empty') {
+                $sql .= " AND (cl.`room` IS NULL OR cl.`room` = '')";
+            } else {
+                $sql .= " AND cl.`room` LIKE ?";
+                $params[] = "%{$room}%";
+            }
         }
 
         if ($schedule !== '') {
-            $sql .= " AND cl.`schedule` LIKE ?";
-            $params[] = "%{$schedule}%";
+            if ($schedule === 'empty') {
+                $sql .= " AND (cl.`schedule` IS NULL OR cl.`schedule` = '')";
+            } else {
+                $sql .= " AND cl.`schedule` LIKE ?";
+                $params[] = "%{$schedule}%";
+            }
         }
 
         $sql .= " GROUP BY cl.id";
@@ -191,7 +234,7 @@ class ClassModel extends Model
     public function getByTeacher(int $teacherId): array
     {
         return $this->db->query(
-            "SELECT cl.*, c.name AS course_name
+            "SELECT cl.*, c.name AS course_name, c.level AS course_level
              FROM `classes` cl
              JOIN `courses` c ON cl.course_id = c.id
              WHERE cl.teacher_id = ? AND cl.status = 'active'
@@ -208,5 +251,36 @@ class ClassModel extends Model
              FROM `classes` cl
              ORDER BY cl.name ASC"
         );
+    }
+
+    // ── Tài liệu đính kèm ─────────────────────────────────────────
+
+    public function getMaterials(int $classId): array
+    {
+        return $this->db->query(
+            "SELECT * FROM `materials` WHERE class_id = ? ORDER BY created_at ASC",
+            [$classId]
+        );
+    }
+
+    public function addMaterial(int $classId, string $title, string $filePath, string $fileType, int $fileSize): void
+    {
+        $this->db->execute(
+            "INSERT INTO `materials` (class_id, title, file_path, file_type, file_size, created_at)
+             VALUES (?, ?, ?, ?, ?, NOW())",
+            [$classId, $title, $filePath, $fileType, $fileSize]
+        );
+    }
+
+    public function deleteMaterial(int $materialId): ?string
+    {
+        $mat = $this->db->queryOne(
+            "SELECT file_path FROM `materials` WHERE id = ?", [$materialId]
+        );
+        if ($mat) {
+            $this->db->execute("DELETE FROM `materials` WHERE id = ?", [$materialId]);
+            return $mat['file_path'];
+        }
+        return null;
     }
 }

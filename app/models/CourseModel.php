@@ -12,17 +12,15 @@ class CourseModel extends Model
 
     public function getFiltered(
         string $keyword = '',
-        array|string $level   = '',
         array|string $status  = '',
         string $teacherName = '',
         string $priceRange = '',
         int $maxStudent = 0,
         string $sort    = 'newest'
     ): array {
-        $sql    = "SELECT c.*, u.full_name AS teacher_name,
+        $sql    = "SELECT c.*, 
                           (SELECT COUNT(*) FROM `enrollments` e WHERE e.course_id = c.id AND e.status = 'active') as student_count
                    FROM `courses` c
-                   LEFT JOIN `users` u ON c.teacher_id = u.id
                    WHERE 1=1";
         $params = [];
 
@@ -33,15 +31,6 @@ class CourseModel extends Model
             $params[] = $kw;
         }
 
-        if (is_array($level) && !empty($level)) {
-            $placeholders = implode(',', array_fill(0, count($level), '?'));
-            $sql .= " AND c.`level` IN ($placeholders)";
-            foreach ($level as $l) $params[] = $l;
-        } elseif (is_string($level) && $level !== '') {
-            $sql     .= " AND c.`level` = ?";
-            $params[] = $level;
-        }
-
         if (is_array($status) && !empty($status)) {
             $placeholders = implode(',', array_fill(0, count($status), '?'));
             $sql .= " AND c.`status` IN ($placeholders)";
@@ -49,11 +38,6 @@ class CourseModel extends Model
         } elseif (is_string($status) && $status !== '') {
             $sql     .= " AND c.`status` = ?";
             $params[] = $status;
-        }
-
-        if ($teacherName !== '') {
-            $sql .= " AND u.`full_name` LIKE ?";
-            $params[] = "%{$teacherName}%";
         }
 
         if ($priceRange !== '') {
@@ -108,18 +92,9 @@ class CourseModel extends Model
     public function getAllWithTeacher(): array
     {
         return $this->db->query(
-            "SELECT c.*, u.full_name AS teacher_name
+            "SELECT c.*
              FROM `courses` c
-             LEFT JOIN `users` u ON c.teacher_id = u.id
              ORDER BY c.created_at DESC"
-        );
-    }
-
-    public function getByTeacher(int $teacherId): array
-    {
-        return $this->db->query(
-            "SELECT * FROM `courses` WHERE `teacher_id` = ? ORDER BY `created_at` DESC",
-            [$teacherId]
         );
     }
 
@@ -138,9 +113,8 @@ class CourseModel extends Model
     public function getActive(): array
     {
         return $this->db->query(
-            "SELECT c.*, u.full_name AS teacher_name
+            "SELECT c.*
              FROM `courses` c
-             LEFT JOIN `users` u ON c.teacher_id = u.id
              WHERE c.`status` = 'active'
              ORDER BY c.`name` ASC"
         );
@@ -150,9 +124,8 @@ class CourseModel extends Model
     {
         $kw = "%{$keyword}%";
         return $this->db->query(
-            "SELECT c.*, u.full_name AS teacher_name
+            "SELECT c.*
              FROM `courses` c
-             LEFT JOIN `users` u ON c.teacher_id = u.id
              WHERE c.name LIKE ? OR c.description LIKE ?
              ORDER BY c.created_at DESC",
             [$kw, $kw]

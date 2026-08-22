@@ -18,13 +18,17 @@ class NewsController extends Controller
 
     public function index(): void
     {
-        $keyword  = trim($_GET['search'] ?? '');
-        $category = $_GET['category'] ?? [];
-        $status   = $_GET['status'] ?? [];
-        $date     = $_GET['date'] ?? '';
-        $page     = max(1, (int) ($_GET['page'] ?? 1));
+        $keyword     = trim($_GET['search'] ?? '');
+        $category    = $_GET['category'] ?? [];
+        $status      = $_GET['status'] ?? [];
+        $date        = $_GET['date'] ?? '';
+        if (isset($_GET['date_enabled']) && $date === '') $date = 'empty';
+        $updatedTime = (int)($_GET['updated_time'] ?? 0);
+        $updatedUnit = trim($_GET['updated_unit'] ?? 'DAY');
+        $page        = max(1, (int) ($_GET['page'] ?? 1));
+        $isInternal  = isset($_GET['is_internal']) ? 1 : 0;
 
-        $news = $this->newsModel->getFilteredNewsForAdmin($keyword, $status, $category, $date);
+        $news = $this->newsModel->getFilteredNewsForAdmin($keyword, $status, $category, $date, $updatedTime, $updatedUnit, $isInternal);
         $total = count($news);
 
         // Simple pagination
@@ -39,10 +43,13 @@ class NewsController extends Controller
             'category'    => $category,
             'status'      => $status,
             'date'        => $date,
+            'updatedTime' => $updatedTime,
+            'updatedUnit' => $updatedUnit,
             'page'        => $page,
             'perPage'     => $perPage,
             'total'       => $total,
             'totalPages'  => (int) ceil($total / $perPage),
+            'isInternal'  => $isInternal,
         ], 'admin');
     }
 
@@ -92,8 +99,10 @@ class NewsController extends Controller
             'content'   => $data['content'],
             'thumbnail' => $data['thumbnail'],
             'category'  => $data['category'],
+            'is_internal'=> $data['is_internal'],
             'status'    => $data['status'],
-            'created_at' => date('Y-m-d H:i:s'),
+            'created_by'=> ($data['creator_type'] ?? 'system') === 'admin' ? ($this->session->currentUser()['id'] ?? null) : null,
+            'created_at'=> date('Y-m-d H:i:s')
         ]);
 
         $this->session->flash('success', 'Đã tạo tin tức "' . e($data['title']) . '" thành công!');
@@ -157,7 +166,9 @@ class NewsController extends Controller
             'summary'    => $data['summary'],
             'content'    => $data['content'],
             'category'   => $data['category'],
+            'is_internal'=> $data['is_internal'],
             'status'     => $data['status'],
+            'created_by' => ($data['creator_type'] ?? 'system') === 'admin' ? ($this->session->currentUser()['id'] ?? null) : null,
             'updated_at' => date('Y-m-d H:i:s'),
         ];
 
@@ -299,7 +310,9 @@ class NewsController extends Controller
             'content'   => trim($_POST['content'] ?? ''),
             'thumbnail' => trim($this->input('thumbnail', '')),
             'category'  => $this->input('category', 'Tin tức'),
+            'is_internal'=> isset($_POST['is_internal']) ? 1 : 0,
             'status'    => $this->input('status', 'draft'),
+            'creator_type' => $this->input('creator_type', 'system'),
         ];
     }
 
@@ -363,5 +376,50 @@ class NewsController extends Controller
     private function generateSlug(string $title): string
     {
         return slugify($title);
+    }
+
+    public function uploadFile(): void
+    {
+        header('Content-Type: application/json');
+
+        if (empty($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Upload file thất bại']);
+            exit;
+        }
+
+        $file = $_FILES['file'];
+        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+        
+        if (!in_array($ext, ['pdf', 'doc', 'docx'])) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Chỉ hỗ trợ file PDF, DOC, DOCX']);
+            exit;
+        }
+
+        if ($file['size'] > 10 * 1024 * 1024) { // 10MB
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'File không được vượt quá 10MB']);
+            exit;
+        }
+
+        $uploadDir = PUBLIC_PATH . '/uploads/news_files/';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $filename = uniqid('file_') . '.' . $ext;
+        $filepath = $uploadDir . $filename;
+
+        if (move_uploaded_file($file['tmp_name'], $filepath)) {
+            echo json_encode([
+                'success' => true,
+                'url'     => url('uploads/news_files/' . $filename)
+            ]);
+        } else {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Lưu file thất bại']);
+        }
+        exit;
     }
 }

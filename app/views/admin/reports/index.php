@@ -1,272 +1,161 @@
 <?php
-/**
- * Admin Reports - Thống kê báo cáo
- * @var array $stats
- * @var int $passRate
- * @var int $attendanceRate
- * @var string $enrollmentTrend (JSON)
- * @var array $recentStudents
- */
-$stats = $stats ?? ['total_students'=>0, 'total_teachers'=>0, 'total_courses'=>0, 'total_classes'=>0];
-$passRate = $passRate ?? 0;
-$attendanceRate = $attendanceRate ?? 0;
-$enrollmentTrend = $enrollmentTrend ?? '{}';
-$recentStudents = $recentStudents ?? [];
+/** @var array $report */
+$report = $report ?? [];
+$overview = $report['overview'] ?? [];
+$trend = $report['enrollment_trend'] ?? ['labels' => [], 'values' => []];
+$growth = $report['enrollment_growth'] ?? null;
+$roles = $report['role_distribution'] ?? ['student' => 0, 'teacher' => 0, 'manager' => 0, 'admin' => 0];
+$statuses = $report['account_status_distribution'] ?? ['active' => 0, 'inactive' => 0];
+$academic = $report['academic'] ?? [];
+$quiz = $academic['quiz'] ?? ['graded' => 0, 'passed' => 0, 'pass_rate' => 0];
+$submission = $academic['submission'] ?? ['graded' => 0, 'passed' => 0, 'pass_rate' => 0];
+$attendance = $academic['attendance'] ?? ['present' => 0, 'absent' => 0, 'late' => 0, 'total' => 0, 'rate' => 0];
+$courseAnalytics = $report['course_analytics'] ?? [];
+$contentAnalytics = $report['content_analytics'] ?? [];
+$students = $report['students'] ?? [];
+$roleTotal = max(1, array_sum($roles));
+$statusTotal = max(1, array_sum($statuses));
+$growthText = $growth === null ? 'Chưa đủ dữ liệu' : (($growth > 0 ? '+' : '') . number_format($growth, 1) . '%');
+$growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 ?>
 
-<!-- Import Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<div class="mb-4">
-    <h2 class="fw-bolder mb-1" style="font-size:2rem;letter-spacing:-.5px;">
-        <span class="material-symbols-outlined fs-2 text-primary-custom align-middle me-2">analytics</span>
-        Thống kê Báo cáo
-    </h2>
-    <p class="text-outline mb-0">Phân tích chuyên sâu về nhân sự, học vụ và xu hướng tuyển sinh của trung tâm.</p>
-</div>
 
-<!-- 1. Top Summary Cards -->
+
 <div class="row g-3 mb-4">
-    <!-- Học viên -->
-    <div class="col-6 col-md-3">
-        <div class="card-custom h-100 p-3" style="border-left: 4px solid var(--primary);">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-outline fw-bolder text-uppercase" style="font-size:0.75rem;">Học viên</span>
-                <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.5rem;">school</span>
-            </div>
-            <div class="fw-bolder" style="font-size:1.8rem;color:var(--on-surface);">
-                <?= number_format($stats['total_students']) ?>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Giáo viên -->
-    <div class="col-6 col-md-3">
-        <div class="card-custom h-100 p-3" style="border-left: 4px solid #F57C00;">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-outline fw-bolder text-uppercase" style="font-size:0.75rem;">Giáo viên</span>
-                <span class="material-symbols-outlined" style="color:#F57C00;font-size:1.5rem;">assignment_ind</span>
-            </div>
-            <div class="fw-bolder" style="font-size:1.8rem;color:var(--on-surface);">
-                <?= number_format($stats['total_teachers']) ?>
-            </div>
-        </div>
-    </div>
-
-    <!-- Lớp học -->
-    <div class="col-6 col-md-3">
-        <div class="card-custom h-100 p-3" style="border-left: 4px solid var(--secondary);">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-outline fw-bolder text-uppercase" style="font-size:0.75rem;">Lớp học đang mở</span>
-                <span class="material-symbols-outlined" style="color:var(--secondary);font-size:1.5rem;">class</span>
-            </div>
-            <div class="fw-bolder" style="font-size:1.8rem;color:var(--on-surface);">
-                <?= number_format($stats['total_classes']) ?>
-            </div>
-        </div>
-    </div>
-
-    <!-- Khóa học -->
-    <div class="col-6 col-md-3">
-        <div class="card-custom h-100 p-3" style="border-left: 4px solid var(--tertiary);">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-                <span class="text-outline fw-bolder text-uppercase" style="font-size:0.75rem;">Khóa học</span>
-                <span class="material-symbols-outlined" style="color:var(--tertiary);font-size:1.5rem;">menu_book</span>
-            </div>
-            <div class="fw-bolder" style="font-size:1.8rem;color:var(--on-surface);">
-                <?= number_format($stats['total_courses']) ?>
-            </div>
-        </div>
-    </div>
+    <div class="col-6 col-lg-3"><a href="<?= url('admin/users/students') ?>" class="text-decoration-none text-body"><div class="card-custom h-100 p-3" style="transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''"><p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Học viên</p><p class="fs-3 fw-bolder mb-0 text-primary-custom"><?= number_format((int)($overview['total_students'] ?? 0)) ?></p></div></a></div>
+    <div class="col-6 col-lg-3"><a href="<?= url('admin/enrollments') ?>" class="text-decoration-none text-body"><div class="card-custom h-100 p-3" style="transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''"><p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Ghi danh</p><p class="fs-3 fw-bolder mb-0 text-primary-custom"><?= number_format((int)($overview['total_enrollments'] ?? 0)) ?></p></div></a></div>
+    <div class="col-6 col-lg-3"><div class="card-custom h-100 p-3"><p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Tỷ lệ đạt</p><p class="fs-3 fw-bolder mb-0"><?= (int)($overview['pass_rate'] ?? 0) ?>%</p></div></div>
+    <div class="col-6 col-lg-3"><div class="card-custom h-100 p-3"><p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Chuyên cần</p><p class="fs-3 fw-bolder mb-0"><?= (int)($overview['attendance_rate'] ?? 0) ?>%</p></div></div>
 </div>
 
-<!-- 2. Charts & Academic Quality -->
 <div class="row g-4 mb-4">
-    
-    <!-- Biểu đồ tuyển sinh -->
-    <div class="col-12 col-lg-8">
-        <div class="card-custom h-100 p-4">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h5 class="fw-bolder mb-0">Xu hướng Tuyển sinh</h5>
-                <span class="badge rounded-pill" style="background:var(--surface-container-high);color:var(--outline);">6 tháng gần nhất</span>
+    <div class="col-12 col-xl-8">
+        <section class="card-custom h-100 p-4">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+                <div>
+                    <h2 class="fs-5 fw-bolder mb-1">Tuyển sinh & xu hướng ghi danh</h2>
+                    <p class="text-outline mb-0 small">Số lượt ghi danh theo tháng trong 6 tháng gần nhất.</p>
+                </div>
+                <div class="text-end"><strong style="color:<?= $growthColor ?>;"><?= $growthText ?></strong><p class="text-outline mb-0" style="font-size:.72rem;">so với tháng trước</p></div>
             </div>
-            <div style="position: relative; height:300px; width:100%">
-                <canvas id="enrollmentChart"></canvas>
-            </div>
-        </div>
+            <div style="height:310px"><canvas id="enrollmentChart" aria-label="Biểu đồ xu hướng ghi danh"></canvas></div>
+        </section>
     </div>
-
-    <!-- Chất lượng học vụ -->
-    <div class="col-12 col-lg-4">
-        <div class="card-custom h-100 p-4">
-            <h5 class="fw-bolder mb-4">Chất lượng Học vụ</h5>
-            
-            <!-- Tỷ lệ Đạt -->
-            <div class="mb-4">
-                <div class="d-flex justify-content-between mb-1">
-                    <span class="fw-bold" style="font-size:0.9rem;">Tỷ lệ học viên Đạt (>= 5.0)</span>
-                    <span class="fw-bolder" style="color:<?= $passRate >= 50 ? 'var(--secondary)' : 'var(--error)' ?>;"><?= $passRate ?>%</span>
+    <div class="col-12 col-xl-4">
+        <a href="<?= url('admin/users') ?>" class="text-decoration-none text-body">
+        <section class="card-custom h-100 p-4" style="transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+            <h2 class="fs-5 fw-bolder mb-1">Cơ cấu tài khoản</h2>
+            <p class="text-outline small mb-4">Vai trò và trạng thái hoạt động.</p>
+            <?php foreach (['student' => 'Học viên', 'teacher' => 'Giáo viên', 'manager' => 'Quản lý', 'admin' => 'Quản trị viên'] as $key => $label): ?>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1"><span class="fw-bold small"><?= $label ?></span><span class="small"><?= (int)($roles[$key] ?? 0) ?></span></div>
+                    <div class="progress" style="height:7px;background:var(--surface-container-high);"><div class="progress-bar" style="width:<?= round(((int)($roles[$key] ?? 0) / $roleTotal) * 100) ?>%;background:var(--primary);"></div></div>
                 </div>
-                <div class="progress" style="height: 8px; border-radius: 2px; background:var(--surface-container-high);">
-                    <div class="progress-bar" role="progressbar" style="width: <?= $passRate ?>%; background: <?= $passRate >= 50 ? 'var(--secondary)' : 'var(--error)' ?>; border-radius: 2px;"></div>
-                </div>
-                <p class="text-outline mt-1 mb-0" style="font-size:0.75rem;">Tính trên tổng số bài Quiz & Tự luận đã chấm.</p>
+            <?php endforeach; ?>
+            <div class="border-top pt-3 mt-4" style="border-color:var(--outline-variant)!important;">
+                <div class="d-flex justify-content-between small mb-2"><span class="text-outline">Tài khoản hoạt động</span><strong><?= (int)($statuses['active'] ?? 0) ?>/<?= array_sum($statuses) ?></strong></div>
+                <div class="progress" style="height:7px;background:var(--surface-container-high);"><div class="progress-bar" style="width:<?= round(((int)($statuses['active'] ?? 0) / $statusTotal) * 100) ?>%;background:#059669;"></div></div>
             </div>
-
-            <!-- Tỷ lệ Chuyên cần -->
-            <div class="mb-4">
-                <div class="d-flex justify-content-between mb-1">
-                    <span class="fw-bold" style="font-size:0.9rem;">Tỷ lệ Chuyên cần</span>
-                    <span class="fw-bolder" style="color:var(--primary);"><?= $attendanceRate ?>%</span>
-                </div>
-                <div class="progress" style="height: 8px; border-radius: 2px; background:var(--surface-container-high);">
-                    <div class="progress-bar" role="progressbar" style="width: <?= $attendanceRate ?>%; background: var(--primary); border-radius: 2px;"></div>
-                </div>
-                <p class="text-outline mt-1 mb-0" style="font-size:0.75rem;">Tỷ lệ đi học trên toàn bộ các lớp.</p>
-            </div>
-
-            <div class="mt-auto p-3 rounded-3" style="background:rgba(155,211,44,0.1); border: 1px solid rgba(155,211,44,0.3);">
-                <div class="d-flex gap-2 align-items-start">
-                    <span class="material-symbols-outlined text-primary-custom" style="font-size:1.2rem;">lightbulb</span>
-                    <p class="mb-0" style="font-size:0.8rem; color:var(--on-surface-variant);">
-                        Nếu tỷ lệ chuyên cần hoặc tỷ lệ đạt giảm dưới 50%, quản trị viên nên kiểm tra lại giáo án hoặc trao đổi với giáo viên.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- 3. Bảng danh sách học viên mới -->
-<div class="card-custom p-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bolder mb-0">Học viên mới ghi danh</h5>
-        <a href="<?= url('admin/users') ?>" class="btn btn-sm rounded-pill fw-bold" style="background:var(--primary-container);color:var(--on-primary-container);">
-            Xem tất cả
+        </section>
         </a>
     </div>
-    
-    <div class="table-responsive">
-        <table class="table table-custom align-middle mb-0">
-            <thead>
-                <tr>
-                    <th class="px-3 py-3">Học viên</th>
-                    <th class="px-3 py-3">Email</th>
-                    <th class="px-3 py-3">Số điện thoại</th>
-                    <th class="px-3 py-3 text-center">Ngày tạo</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (empty($recentStudents)): ?>
-                <tr>
-                    <td colspan="4" class="text-center text-outline py-4">Chưa có học viên nào</td>
-                </tr>
-                <?php else: ?>
-                    <?php foreach ($recentStudents as $u): 
-                        $name = $u['full_name'] ?? 'HV';
-                        $words = explode(' ', trim($name));
-                        $init = count($words) >= 2 
-                            ? mb_strtoupper(mb_substr($words[0],0,1) . mb_substr(end($words),0,1))
-                            : mb_strtoupper(mb_substr($name,0,2));
-                        $colors = ['#16538E','#1698DC','#F49819','#20A4F3','#0d1c38'];
-                        $bg = $colors[crc32($name) % count($colors)];
-                    ?>
-                    <tr>
-                        <td class="px-3 py-3">
-                            <div class="d-flex align-items-center gap-2">
-                                <?= renderAvatar($u['avatar'] ?? null, $name, 36, '0.8rem', '', $u['role'] ?? 'student') ?>
-                                <span class="fw-bold"><?= e($u['full_name']) ?></span>
-                            </div>
-                        </td>
-                        <td class="px-3 py-3 text-outline"><?= e($u['email']) ?></td>
-                        <td class="px-3 py-3 text-outline"><?= e($u['phone'] ?? '—') ?></td>
-                        <td class="px-3 py-3 text-center text-outline">
-                            <?= date('d/m/Y', strtotime($u['created_at'])) ?>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </tbody>
-        </table>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-xl-7">
+        <section class="card-custom h-100 p-4">
+            <div class="d-flex align-items-start justify-content-between gap-3 mb-4"><div><h2 class="fs-5 fw-bolder mb-1">Chất lượng học vụ & điểm danh</h2><p class="text-outline small mb-0">Kết quả đã chấm và dữ liệu chuyên cần.</p></div><span class="material-symbols-outlined text-primary-custom">school</span></div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <p class="fw-bold mb-2">Bài trắc nghiệm</p>
+                    <div class="d-flex justify-content-between small mb-1"><span class="text-outline"><?= (int)$quiz['passed'] ?>/<?= (int)$quiz['graded'] ?> bài đạt</span><strong><?= (int)$quiz['pass_rate'] ?>%</strong></div>
+                    <div class="progress mb-1" style="height:8px;background:var(--surface-container-high);"><div class="progress-bar" style="width:<?= (int)$quiz['pass_rate'] ?>%;background:var(--primary);"></div></div>
+                    <small class="text-outline">Điểm từ 5.0 trở lên</small>
+                </div>
+                <div class="col-md-6">
+                    <p class="fw-bold mb-2">Bài tập tự luận</p>
+                    <div class="d-flex justify-content-between small mb-1"><span class="text-outline"><?= (int)$submission['passed'] ?>/<?= (int)$submission['graded'] ?> bài đạt</span><strong><?= (int)$submission['pass_rate'] ?>%</strong></div>
+                    <div class="progress mb-1" style="height:8px;background:var(--surface-container-high);"><div class="progress-bar" style="width:<?= (int)$submission['pass_rate'] ?>%;background:#7c3aed;"></div></div>
+                    <small class="text-outline">Điểm từ 5.0 trở lên</small>
+                </div>
+            </div>
+            <div class="border-top mt-4 pt-4" style="border-color:var(--outline-variant)!important;">
+                <div class="d-flex justify-content-between align-items-center mb-3"><span class="fw-bold">Tỷ lệ chuyên cần</span><strong style="color:#059669;"><?= (int)$attendance['rate'] ?>%</strong></div>
+                <div class="row g-2 text-center">
+                    <div class="col-4"><div class="rounded-3 p-2" style="background:rgba(5,150,105,.1);"><strong class="d-block" style="color:#059669;"><?= (int)$attendance['present'] ?></strong><small class="text-outline">Có mặt</small></div></div>
+                    <div class="col-4"><div class="rounded-3 p-2" style="background:rgba(220,38,38,.1);"><strong class="d-block" style="color:#dc2626;"><?= (int)$attendance['absent'] ?></strong><small class="text-outline">Vắng</small></div></div>
+                    <div class="col-4"><div class="rounded-3 p-2" style="background:rgba(217,119,6,.1);"><strong class="d-block" style="color:#d97706;"><?= (int)$attendance['late'] ?></strong><small class="text-outline">Muộn</small></div></div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <div class="col-12 col-xl-5">
+        <section class="card-custom h-100 p-4">
+            <h2 class="fs-5 fw-bolder mb-1">Cảnh báo & khuyến nghị</h2>
+            <p class="text-outline small mb-4">Các điểm cần theo dõi từ dữ liệu hiện có.</p>
+            <?php foreach (($academic['alerts'] ?? []) as $alert): ?>
+                <?php $alertStyle = $alert['type'] === 'warning' ? ['#fff7ed', '#d97706', 'warning'] : ($alert['type'] === 'success' ? ['#ecfdf5', '#059669', 'check_circle'] : ['#eff6ff', '#2563eb', 'info']); ?>
+                <div class="d-flex gap-3 p-3 rounded-3 mb-3" style="background:<?= $alertStyle[0] ?>;">
+                    <span class="material-symbols-outlined" style="color:<?= $alertStyle[1] ?>;font-size:1.25rem;"><?= $alertStyle[2] ?></span>
+                    <p class="mb-0 small" style="color:var(--on-surface-variant);"><?= e($alert['message']) ?></p>
+                </div>
+            <?php endforeach; ?>
+        </section>
     </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const trendData = <?= $enrollmentTrend ?>;
-    const ctx = document.getElementById('enrollmentChart').getContext('2d');
-    
-    // CSS Variables for styling
-    const style = getComputedStyle(document.body);
-    const primaryColor = style.getPropertyValue('--primary').trim() || '#16538E';
-    const primaryContainer = style.getPropertyValue('--primary-container').trim() || '#1698DC';
+<div class="row g-4 mb-4">
+    <div class="col-12 col-xl-7">
+        <section class="card-custom h-100 overflow-hidden" style="transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+            <a href="<?= url('admin/classes') ?>" class="text-decoration-none text-body d-block">
+            <div class="p-4 border-bottom d-flex justify-content-between align-items-center" style="border-color:var(--outline-variant)!important;"><div><h2 class="fs-5 fw-bolder mb-1">Khóa học & lớp học</h2><p class="text-outline small mb-0">Các khóa học có số học viên đang hoạt động cao nhất.</p></div><span class="badge rounded-pill" style="background:var(--primary-container);color:var(--on-primary-container);">TB <?= number_format((float)($courseAnalytics['average_students_per_class'] ?? 0), 1) ?> HV/lớp</span></div>
+            </a>
+            <div class="table-responsive"><table class="table table-custom align-middle mb-0"><thead><tr><th class="px-4 py-3">Khóa học</th><th class="px-3 py-3">Giáo viên</th><th class="px-4 py-3 text-end">Học viên</th></tr></thead><tbody>
+                <?php foreach (($courseAnalytics['top_courses'] ?? []) as $course): ?><tr style="cursor:pointer;" onclick="window.location='<?= url('admin/courses/' . $course['id'] . '/show') ?>'"><td class="px-4 py-3"><strong><?= e($course['name']) ?></strong><small class="d-block text-outline text-capitalize"><?= e($course['level']) ?></small></td><td class="px-3 py-3 text-outline"><?= e($course['teacher_name'] ?? 'Chưa phân công') ?></td><td class="px-4 py-3 text-end fw-bold"><?= (int)$course['student_count'] ?></td></tr><?php endforeach; ?>
+                <?php if (empty($courseAnalytics['top_courses'])): ?><tr><td colspan="3" class="text-center text-outline py-4">Chưa có dữ liệu khóa học.</td></tr><?php endif; ?>
+            </tbody></table></div>
+        </section>
+    </div>
+    <div class="col-12 col-xl-5">
+        <a href="<?= url('admin/documents') ?>" class="text-decoration-none text-body">
+        <section class="card-custom h-100 p-4" style="transition:transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+            <h2 class="fs-5 fw-bolder mb-1">Tin tức & tài liệu</h2>
+            <p class="text-outline small mb-4">Phân bố nội dung theo trạng thái và loại tài liệu.</p>
+            <div class="d-flex gap-3 mb-4">
+                <div class="rounded-3 flex-grow-1 p-3" style="background:var(--surface-container);" onclick="window.location='<?= url('admin/news') ?>'; return false;">
+                    <span class="text-outline small d-block">Tin đã xuất bản</span><strong class="fs-4"><?= (int)(($contentAnalytics['news_by_status'] ?? [])['published'] ?? 0) ?></strong>
+                </div>
+                <div class="rounded-3 flex-grow-1 p-3" style="background:var(--surface-container);" onclick="window.location='<?= url('admin/news') ?>'; return false;">
+                    <span class="text-outline small d-block">Tin nháp</span><strong class="fs-4"><?= (int)(($contentAnalytics['news_by_status'] ?? [])['draft'] ?? 0) ?></strong>
+                </div>
+            </div>
+            <?php foreach (($contentAnalytics['documents_by_category'] ?? []) as $document): ?><div class="d-flex justify-content-between align-items-center py-2 border-top" style="border-color:var(--outline-variant)!important;"><span class="text-capitalize"><?= e(str_replace('-', ' ', $document['category'])) ?></span><span class="badge rounded-pill" style="background:var(--primary-container);color:var(--on-primary-container);"><?= (int)$document['total'] ?></span></div><?php endforeach; ?>
+            <?php if (empty($contentAnalytics['documents_by_category'])): ?><p class="text-outline small mb-0">Chưa có tài liệu để thống kê.</p><?php endif; ?>
+        </section>
+        </a>
+    </div>
+</div>
 
-    new Chart(ctx, {
-        type: 'bar', // Sử dụng biểu đồ cột kết hợp đường nét cong (smooth line) ở trên
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const canvas = document.getElementById('enrollmentChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+    const trend = <?= json_encode($trend, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    const styles = getComputedStyle(document.body);
+    const primary = styles.getPropertyValue('--primary').trim() || '#16538e';
+    new Chart(canvas, {
         data: {
-            labels: trendData.labels.length > 0 ? trendData.labels : ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6'],
-            datasets: [{
-                label: 'Số lượng ghi danh',
-                data: trendData.values.length > 0 ? trendData.values : [0, 0, 0, 0, 0, 0],
-                backgroundColor: primaryContainer,
-                borderColor: primaryColor,
-                borderWidth: 1,
-                borderRadius: 4,
-                barPercentage: 0.6
-            },
-            {
-                label: 'Xu hướng',
-                type: 'line',
-                data: trendData.values.length > 0 ? trendData.values : [0, 0, 0, 0, 0, 0],
-                borderColor: '#F57C00',
-                borderWidth: 2,
-                tension: 0.4, // Tạo đường cong mượt
-                fill: false,
-                pointBackgroundColor: '#F57C00'
-            }]
+            labels: trend.labels,
+            datasets: [
+                { type: 'bar', label: 'Lượt ghi danh', data: trend.values, backgroundColor: primary + 'B3', borderColor: primary, borderWidth: 1, borderRadius: 6, barPercentage: .6 },
+                { type: 'line', label: 'Xu hướng', data: trend.values, borderColor: '#d97706', backgroundColor: '#d97706', borderWidth: 2.5, tension: .35, pointRadius: 3, pointHoverRadius: 5 }
+            ]
         },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'top',
-                    labels: {
-                        font: {
-                            family: "'Inter', sans-serif",
-                            weight: '600'
-                        }
-                    }
-                },
-                tooltip: {
-                    backgroundColor: 'rgba(0,0,0,0.8)',
-                    padding: 12,
-                    titleFont: { family: "'Inter', sans-serif", size: 13 },
-                    bodyFont: { family: "'Inter', sans-serif", size: 14, weight: 'bold' },
-                    displayColors: false
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        stepSize: 1,
-                        font: { family: "'Inter', sans-serif" }
-                    },
-                    grid: {
-                        color: 'rgba(0,0,0,0.05)'
-                    }
-                },
-                x: {
-                    grid: {
-                        display: false
-                    },
-                    ticks: {
-                        font: { family: "'Inter', sans-serif", weight: '500' }
-                    }
-                }
-            }
-        }
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } }
     });
 });
 </script>

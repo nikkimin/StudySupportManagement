@@ -191,39 +191,80 @@
         border-color: transparent !important;
     }
 
+    [data-theme="dark"] .dropdown-menu {
+        background-color: #161b27 !important;
+        border: 1px solid rgba(255,255,255,0.08) !important;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3) !important;
+    }
+    [data-theme="dark"] .dropdown-header {
+        color: #94a3b8 !important;
+    }
+    [data-theme="dark"] .form-check-label {
+        color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] .form-check-input {
+        background-color: rgba(255,255,255,0.1);
+        border-color: rgba(255,255,255,0.2);
+    }
+    [data-theme="dark"] .form-check-input:checked {
+        background-color: #F49819;
+        border-color: #F49819;
+    }
+
     [data-theme="dark"] .text-muted { color: #94a3b8 !important; }
 </style>
 
 <div class="container my-5">
     <div class="row">
-        <!-- Sidebar -->
-        <div class="col-md-3 mb-4">
-            <div class="doc-sidebar p-3">
-                <h5 class="fw-bold px-3 mb-3 text-uppercase small">Danh mục tài liệu</h5>
-                <div class="list-group">
-                    <a href="<?= url('tai-lieu?category=all') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'all') ? 'active' : '' ?>">Tất cả</a>
-                    <a href="<?= url('tai-lieu?category=tai-lieu') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'tai-lieu') ? 'active' : '' ?>">Tài Liệu</a>
-                    <a href="<?= url('tai-lieu?category=video') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'video') ? 'active' : '' ?>">Video</a>
-                    <a href="<?= url('tai-lieu?category=game') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'game') ? 'active' : '' ?>">Game</a>
-                    <a href="<?= url('tai-lieu?category=listening-video') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'listening-video') ? 'active' : '' ?>">Listening video</a>
-                    <?php if (Session::get('user_role') === 'teacher' || Session::get('user_role') === 'admin'): ?>
-                    <a href="<?= url('tai-lieu?category=noi-bo') ?>" class="list-group-item list-group-item-action <?= ($currentCategory === 'noi-bo') ? 'active' : '' ?>">Nội bộ</a>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-
         <!-- Main content -->
-        <div class="col-md-9">
+        <div class="col-12">
+            <?php
+                // Normalize currentCategory to array
+                $selectedCategories = is_array($currentCategory) ? $currentCategory : ($currentCategory && $currentCategory !== 'all' ? [$currentCategory] : []);
+            ?>
             <!-- Search bar -->
             <div class="doc-search-bar p-3 mb-4">
                 <form action="<?= url('tai-lieu') ?>" method="GET" class="d-flex gap-2">
-                    <input type="hidden" name="category" value="<?= htmlspecialchars($currentCategory) ?>">
                     <div class="input-group">
-                        <span class="input-group-text border-0"><i class="fas fa-magnifying-glass text-muted"></i></span>
-                        <input type="text" name="keyword" class="form-control border-0" placeholder="Tìm kiếm tài liệu học tập..." value="<?= htmlspecialchars($_GET['keyword'] ?? '') ?>">
+                        <span class="input-group-text border-0 bg-transparent ps-3"><i class="fas fa-magnifying-glass text-muted"></i></span>
+                        <input type="text" name="keyword" class="form-control border-0 bg-transparent" placeholder="Tìm kiếm tài liệu học tập..." value="<?= htmlspecialchars($_GET['keyword'] ?? '') ?>">
                     </div>
-                    <button type="submit" class="btn btn-filter px-4">Lọc</button>
+
+                    <?php if (Session::get('user_role') === 'teacher' || Session::get('user_role') === 'admin'): ?>
+                    <div class="d-flex align-items-center me-2">
+                        <div class="form-check m-0">
+                            <input class="form-check-input cursor-pointer" type="checkbox" name="is_internal" value="1" id="cat-noi-bo-outer" <?= !empty($_GET['is_internal']) ? 'checked' : '' ?>>
+                            <label class="form-check-label cursor-pointer text-nowrap fw-bold" style="color:var(--text-color);" for="cat-noi-bo-outer">Tài liệu nội bộ</label>
+                        </div>
+                    </div>
+                    <?php endif; ?>
+                    
+                    <!-- Lọc Dropdown -->
+                    <div class="dropdown">
+                        <button class="btn btn-filter dropdown-toggle px-4 d-flex align-items-center h-100" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                            Lọc
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end p-3 shadow border-0" aria-labelledby="filterDropdown" style="min-width: 250px; border-radius: 12px;">
+                            <h6 class="dropdown-header px-0 fw-bold text-uppercase small text-muted mb-2">Danh mục tài liệu</h6>
+                            
+                            <div class="form-check mb-2">
+                                <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="tai-lieu" id="cat-tai-lieu" <?= in_array('tai-lieu', $selectedCategories) ? 'checked' : '' ?>>
+                                <label class="form-check-label cursor-pointer w-100" for="cat-tai-lieu">Tài Liệu</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="video" id="cat-video" <?= in_array('video', $selectedCategories) ? 'checked' : '' ?>>
+                                <label class="form-check-label cursor-pointer w-100" for="cat-video">Video</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="game" id="cat-game" <?= in_array('game', $selectedCategories) ? 'checked' : '' ?>>
+                                <label class="form-check-label cursor-pointer w-100" for="cat-game">Game</label>
+                            </div>
+
+                            
+                            <hr class="dropdown-divider my-3 opacity-25">
+                            <button type="submit" class="btn btn-filter w-100 py-2">Áp dụng</button>
+                        </div>
+                    </div>
                 </form>
             </div>
 
@@ -252,7 +293,7 @@
                                             </a>
                                         </h5>
                                         <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="btn-enter-learning">
-                                            Vào học <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
+                                            Xem chi tiết <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
                                         </a>
                                     </div>
                                     
@@ -272,6 +313,9 @@
                                         </span>
                                         <span class="text-muted ms-2 small" style="font-size: 12px;">
                                             <i class="far fa-clock"></i> Ngày đăng: <?= date('H:i . d/m/Y', strtotime($doc['created_at'])) ?>
+                                        </span>
+                                        <span class="text-muted ms-2 small" style="font-size: 12px;">
+                                            <i class="fas fa-user-edit"></i> Tạo bởi: <span class="fw-bold"><?= empty($doc['created_by']) ? 'Hệ thống' : 'Admin' ?></span>
                                         </span>
                                     </div>
                                     

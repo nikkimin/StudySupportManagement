@@ -3,6 +3,7 @@
  * Layout: Student
  * Converted from HocVienDashBoard.html (Tailwind) → Bootstrap 5 + Custom CSS
  */
+$currentUser = $currentUser ?? [];
 $sidebarState = $_COOKIE['student_sidebar_state'] ?? 'expanded';
 $sidebarClass = ($sidebarState === 'collapsed') ? 'sidebar-collapsed' : '';
 $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
@@ -20,7 +21,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
     <!-- Fonts & Material Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet"/>
 
     <style>
         /* ─── Design Tokens (giống HocVienDashBoard) ─── */
@@ -76,7 +77,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             flex-direction: column;
             padding: 20px 18px;
             z-index: 1040;
-            overflow-y: auto;
+            overflow: visible;
         }
 
         .sidebar-brand-title {
@@ -399,6 +400,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            transition: margin-left .3s cubic-bezier(.4,0,.2,1);
+        }
+        .student-main-wrapper.main-collapsed {
+            margin-left: 72px;
         }
 
         /* ─── Topbar ─── */
@@ -869,17 +874,22 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         }
 
         /* ── Buttons ── */
-        [data-theme="dark"] .btn-primary { background-color: var(--primary) !important; border-color: var(--primary) !important; color: #0d1c38 !important; }
-        [data-theme="dark"] .btn-primary:hover { filter: brightness(1.15); }
+        .bg-primary-custom { background-color: #DCEEFE !important; color: #0d1c38 !important; }
+        .btn-primary { background-color: #DCEEFE !important; border-color: #DCEEFE !important; color: #0d1c38 !important; }
+        .btn-primary:hover { background-color: #B8D8F8 !important; border-color: #B8D8F8 !important; color: #0d1c38 !important; }
+        .badge.bg-primary { background-color: #DCEEFE !important; color: #0d1c38 !important; }
+
+        [data-theme="dark"] .bg-primary-custom { background-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
+        [data-theme="dark"] .btn-primary { background-color: var(--primary-container) !important; border-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
+        [data-theme="dark"] .btn-primary:hover { background-color: #0F3B66 !important; border-color: #0F3B66 !important; color: var(--on-primary-container) !important; }
         [data-theme="dark"] .btn-outline-primary { color: var(--primary) !important; border-color: var(--primary) !important; }
         [data-theme="dark"] .btn-outline-primary:hover { background: var(--primary-container) !important; color: var(--on-primary-container) !important; }
         [data-theme="dark"] .btn-outline-secondary { color: var(--outline) !important; border-color: var(--outline-variant) !important; }
         [data-theme="dark"] .btn-outline-secondary:hover { background: var(--surface-container-high) !important; color: var(--on-surface) !important; }
-        [data-theme="dark"] .bg-primary-custom { background-color: var(--primary) !important; color: #0d1c38 !important; }
         /* Forest gradient button stays as-is — dark enough already */
 
         /* ── Badges ── */
-        [data-theme="dark"] .badge.bg-primary { background-color: var(--primary) !important; color: #0d1c38; }
+        [data-theme="dark"] .badge.bg-primary { background-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
         [data-theme="dark"] .badge.bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
         [data-theme="dark"] .badge.bg-warning { background-color: #3a2e00 !important; color: #F49819 !important; }
         [data-theme="dark"] .badge.bg-danger  { background-color: #4a0000 !important; color: #FF8A80 !important; }
@@ -896,13 +906,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
         [data-theme="dark"] .alert-warning { background: #3a2e00 !important; color: #F49819 !important; }
         [data-theme="dark"] .alert-info    { background: var(--surface-container) !important; color: var(--primary) !important; }
-
-        /* ── Notification Dropdown ── */
-        [data-theme="dark"] #notifDropdown {
-            background: var(--surface-container-low) !important;
-            border-color: var(--outline-variant) !important;
-            box-shadow: 0 8px 40px rgba(0,0,0,0.5) !important;
-        }
 
         /* ── Bootstrap Dropdown ── */
         [data-theme="dark"] .dropdown-menu {
@@ -987,6 +990,20 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         [data-theme="dark"] .table .text-muted { color: var(--outline) !important; }
 
         /* ── Contrast fix: nền sáng/trắng → chữ tối | nền tối → chữ sáng ── */
+                /* Fix contrast for inline background primary */
+        [data-theme="dark"] [style*="background-color: var(--primary)"],
+        [data-theme="dark"] [style*="background-color:var(--primary)"],
+        [data-theme="dark"] [style*="background: var(--primary)"],
+        [data-theme="dark"] [style*="background:var(--primary)"] {
+            color: #0d1c38 !important;
+        }
+        [data-theme="dark"] [style*="background-color: var(--primary)"] *,
+        [data-theme="dark"] [style*="background-color:var(--primary)"] *,
+        [data-theme="dark"] [style*="background: var(--primary)"] *,
+        [data-theme="dark"] [style*="background:var(--primary)"] * {
+            color: #0d1c38 !important;
+        }
+
         [data-theme="dark"] .btn-light {
             background-color: var(--surface-container-high) !important;
             border-color: var(--outline-variant) !important;
@@ -1148,7 +1165,168 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
-    </style>
+        /* Column Toggle */
+        .column-extra { display: none !important; }
+        .show-all-columns .column-extra { display: table-cell !important; }
+        .btn-toggle-columns.active {
+            background-color: var(--primary-container) !important;
+            color: var(--on-primary-container) !important;
+            border-color: var(--primary) !important;
+        }
+    
+        /* ═══ Custom Scrollbar cho Sidebar ═══ */
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(255, 255, 255, 0.4);
+        }
+        .sidebar:not(.sidebar-collapsed) nav {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+        }
+</style>
+<style>
+.custom-breadcrumb {
+    background: transparent;
+    padding: 0;
+}
+.custom-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+    content: "chevron_right";
+    font-family: 'Material Symbols Outlined';
+    font-size: 1.1rem;
+    vertical-align: text-bottom;
+    color: var(--outline);
+    font-weight: 500;
+    line-height: 1;
+}
+.custom-breadcrumb .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+}
+.custom-breadcrumb .breadcrumb-item a {
+    color: var(--on-surface-variant);
+    transition: all 0.2s ease;
+    border-radius: 6px;
+    padding: 4px 8px;
+    text-decoration: none;
+    font-weight: 500;
+}
+.custom-breadcrumb .breadcrumb-item a:hover {
+    color: var(--primary);
+    background: rgba(22, 83, 142, 0.08);
+}
+.custom-breadcrumb .breadcrumb-item.active a {
+    color: var(--primary);
+    font-weight: 700;
+    background: rgba(22, 83, 142, 0.04);
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item a:hover {
+    background: rgba(123, 174, 232, 0.15);
+    color: #7baee8;
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item.active a {
+    color: #7baee8;
+    background: rgba(123, 174, 232, 0.08);
+}
+
+/* Custom Footer Styling */
+.footer-custom {
+    background-color: #002d57 !important; /* Xanh Navy thương hiệu (Light mode) */
+    color: #e2e8f0 !important;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    padding: 64px 40px;
+}
+
+.footer-custom .footer-title {
+    color: #ffffff !important;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+}
+
+/* Đường gạch ngang nhỏ dưới tiêu đề giống mẫu */
+.footer-custom .footer-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.2);
+    width: 100%;
+}
+
+.footer-custom .text-orange {
+    color: #F49819 !important; /* Màu cam thương hiệu */
+}
+
+/* Danh sách link */
+.footer-custom .footer-links-list {
+    margin-bottom: 0;
+}
+
+.footer-custom .footer-links-list li {
+    margin-bottom: 8px;
+}
+
+.footer-custom .footer-links-list a {
+    color: #cbd5e1 !important;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.footer-custom .footer-links-list a:hover {
+    color: #F49819 !important; /* Đổi màu sang cam khi hover */
+    padding-left: 4px;
+}
+
+/* Đồng bộ Dark Mode cho Footer */
+[data-theme="dark"] .footer-custom {
+    background-color: #070d18 !important; /* Màu đen tối cho chế độ tối */
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Sidebar Collapse Button Floating Style - Square */
+.sidebar-collapse-btn {
+    position: fixed;
+    top: 50%;
+    left: var(--sidebar-width);
+    transform: translateX(-50%) translateY(-50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background-color: #F49819;
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1300;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    transition: left 0.3s cubic-bezier(.4,0,.2,1), background-color 0.2s ease, transform 0.2s ease;
+}
+.sidebar-collapsed ~ .sidebar-collapse-btn,
+.student-sidebar.sidebar-collapsed ~ .sidebar-collapse-btn {
+    left: 72px;
+}
+.sidebar-collapse-btn:hover {
+    background-color: #e08510 !important;
+    color: #ffffff !important;
+    border-color: #e08510 !important;
+    transform: translateX(-50%) translateY(-50%) scale(1.12);
+}
+[data-theme="dark"] .sidebar-collapse-btn {
+    background-color: #F49819;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+@media (max-width: 991.98px) {
+    .sidebar-collapse-btn { display: none !important; }
+}
+</style>
 </head>
 <body>
 
@@ -1243,14 +1421,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     </a>
                 </div>
             </div>
-            <a href="javascript:void(0)" class="s-nav-link" data-label="Thông báo">
-                <span class="material-symbols-outlined">notifications</span>
-                <span class="nav-label">Thông báo</span>
-            </a>
-            <a href="javascript:void(0)" class="s-nav-link" data-label="Hỗ trợ">
-                <span class="material-symbols-outlined">support_agent</span>
-                <span class="nav-label">Hỗ trợ</span>
-            </a>
         </nav>
 
         <!-- CTA -->
@@ -1272,57 +1442,56 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </div>
     </aside>
 
+    <!-- Sidebar Collapse Button (outside aside to avoid z-index clipping) -->
+    <button class="sidebar-collapse-btn shadow-sm" id="sidebarToggleBtn" title="Đóng/Mở menu">
+        <span class="material-symbols-outlined" id="toggleIcon" style="font-size: 1rem;"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
+    </button>
+
     <!-- ═══ Main Wrapper ═══ -->
     <div class="student-main-wrapper <?= $mainClass ?>" id="studentMainWrapper">
 
         <!-- Topbar -->
         <header class="student-topbar" style="justify-content: space-between;">
-            <!-- Nút Toggle Sidebar (trái) -->
-            <button class="topbar-toggle-btn" id="sidebarToggleBtn" title="Đóng/Mở menu">
-                <span class="material-symbols-outlined" id="sidebarToggleIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
-            </button>
+<!-- Toggle Button & Breadcrumbs -->
+            <div class="d-flex align-items-center gap-3">
+                <!-- Back Button -->
+                <button class="topbar-toggle-btn flex-shrink-0" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
+                    <span class="material-symbols-outlined fs-4" id="backIcon">arrow_back</span>
+                </button>
+                <div id="topbarPageTitle" class="h5 mb-0 fw-bold ms-1 text-on-surface d-flex align-items-center gap-2 text-truncate" style="max-width: 500px;">
+                    <?= e(trim(explode('|', $title ?? '')[0])) ?>
+                </div>
+            </div>
 
             <!-- Phải: Notif + User -->
             <div class="d-flex align-items-center gap-3">
-                <!-- Notification Bell -->
-                <div class="position-relative" id="notifWrapper">
-                    <button class="topbar-icon-btn position-relative" id="notifBellBtn" title="Thông báo">
-                        <span class="material-symbols-outlined">notifications</span>
-                        <span id="notifBadge"
-                              class="position-absolute"
-                              style="top:2px;right:2px;background:var(--error);color:#fff;font-size:0.55rem;font-weight:800;
-                                     min-width:16px;height:16px;border-radius:50px;display:none;align-items:center;
-                                     justify-content:center;padding:0 3px;border:2px solid white;line-height:1;">0</span>
-                    </button>
 
-                    <!-- Dropdown Panel -->
-                    <div id="notifDropdown"
-                         style="display:none;position:absolute;top:calc(100% + 10px);right:-10px;width:340px;
-                                background:#fff;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,0.12);
-                                border:1px solid rgba(195,201,176,0.3);z-index:9999;overflow:hidden;">
-                        <div style="padding:14px 18px 10px;border-bottom:1px solid rgba(195,201,176,0.3);display:flex;align-items:center;justify-content:space-between;">
-                            <span style="font-weight:700;font-size:0.9rem;color:var(--on-surface);">Thông báo</span>
-                            <button onclick="markAllReadNotif()" id="markAllReadBtn"
-                                    style="background:none;border:none;font-size:0.75rem;font-weight:600;color:var(--primary);cursor:pointer;padding:4px 8px;border-radius:4px;transition:background .15s;"
-                                    onmouseover="this.style.background='var(--surface-container-low)'"
-                                    onmouseout="this.style.background='none'">
-                                Đánh dấu tất cả đã đọc
-                            </button>
-                        </div>
-                        <div id="notifList" style="max-height:360px;overflow-y:auto;"></div>
-                        <div id="notifEmpty" style="display:none;padding:32px;text-align:center;color:var(--outline);">
-                            <span class="material-symbols-outlined" style="font-size:2.5rem;opacity:.4;display:block;margin-bottom:8px;">notifications_none</span>
-                            <span style="font-size:0.85rem;">Không có thông báo mới</span>
-                        </div>
-                    </div>
-                </div>
 
                 <!-- Theme Toggle -->
                 <button class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
                     <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
                 </button>
 
+                <!-- Nút Yêu cầu chuyển lớp -->
+                <button type="button" class="btn btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-medium" title="Chuyển lớp" style="font-size:0.8rem; border:1px solid var(--outline-variant); color: var(--primary); background: transparent;" data-bs-toggle="modal" data-bs-target="#transferClassModal">
+                    <span class="material-symbols-outlined" style="font-size:1.1rem;">move_up</span>
+                    <span>Chuyển lớp</span>
+                </button>
+
+                <!-- Nút Báo lỗi -->
+                <button type="button" class="btn btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-medium" title="Báo lỗi" style="font-size:0.8rem; border:1px solid var(--outline-variant); color: #e53935; background: transparent;" data-bs-toggle="modal" data-bs-target="#supportModal">
+                    <span class="material-symbols-outlined" style="font-size:1.1rem;">bug_report</span>
+                    <span>Báo lỗi</span>
+                </button>
+
                 <div class="topbar-divider"></div>
+
+
+
+
+
+
+
 
                 <div class="d-flex align-items-center gap-3">
                     <div class="text-end">
@@ -1335,55 +1504,84 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </div>
             </div>
         </header>
-
         <!-- Content -->
         <main class="student-content">
             <?= flashMessage() ?>
             <?= $content ?>
         </main>
-
-
+        <script>
+            (function(){
+                const topbarTitle = document.getElementById('topbarPageTitle');
+                const mainContent = document.querySelector('.student-content');
+                if (topbarTitle && mainContent) {
+                    const titles = mainContent.querySelectorAll('h2, h3');
+                    for (const title of titles) {
+                        if (title.closest('.modal')) continue;
+                        
+                        // Check if it's a main page title by font-size or classes
+                        let isMainTitle = false;
+                        const inlineSize = title.style.fontSize;
+                        if (inlineSize && inlineSize.includes('rem') && parseFloat(inlineSize) >= 1.5) {
+                            isMainTitle = true;
+                        } else if (title.classList.contains('fs-1') || title.classList.contains('fs-2') || title.classList.contains('fs-3') || title.classList.contains('fs-4') || inlineSize.includes('20px')) {
+                            // Some titles don't have inline style but have fs-* classes or inline px
+                            isMainTitle = true;
+                        } else if (title.classList.contains('fw-bolder') || title.classList.contains('fw-black')) {
+                            // Final fallback: check computed style just in case
+                            const computed = parseFloat(window.getComputedStyle(title).fontSize);
+                            if (computed >= 22) isMainTitle = true;
+                        }
+                        
+                        if (isMainTitle) {
+                            topbarTitle.innerHTML = title.innerHTML;
+                            topbarTitle.style.setProperty('display', 'flex', 'important');
+                            // Normalize icon sizes in topbar
+                            const icons = topbarTitle.querySelectorAll('.material-symbols-outlined, i');
+                            icons.forEach(icon => {
+                                icon.className = icon.className.replace(/fs-\d/g, '').trim();
+                                icon.style.fontSize = '1.4rem';
+                            });
+                            title.style.display = 'none';
+                            break;
+                        }
+                    }
+                }
+            })();
+        </script>
     </div>
-
     <!-- Mobile Overlay -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-    <!-- FAB -->
-    <button class="student-fab" title="Nhắn tin hỗ trợ">
-        <span class="material-symbols-outlined" style="font-size:1.6rem;">chat_bubble</span>
-    </button>
-
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
     <script>
         const sidebar     = document.getElementById('studentSidebar');
         const mainWrapper = document.getElementById('studentMainWrapper');
         const toggleBtn   = document.getElementById('sidebarToggleBtn');
-        const toggleIcon  = document.getElementById('sidebarToggleIcon');
+        const toggleIcon  = document.getElementById('toggleIcon');
         const overlay     = document.getElementById('sidebarOverlay');
         const isMobile    = () => window.innerWidth <= 991;
-
-        toggleBtn.addEventListener('click', () => {
+        if (toggleBtn) toggleBtn.addEventListener('click', () => {
             if (isMobile()) {
                 sidebar.classList.toggle('sidebar-open');
                 overlay.classList.toggle('show');
-                toggleIcon.textContent = sidebar.classList.contains('sidebar-open') ? 'chevron_left' : 'chevron_right';
+                if (toggleIcon) toggleIcon.textContent = sidebar.classList.contains('sidebar-open') ? 'chevron_left' : 'chevron_right';
             } else {
                 sidebar.classList.toggle('sidebar-collapsed');
                 mainWrapper.classList.toggle('main-collapsed');
                 const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
-                toggleIcon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
+                if (toggleIcon) toggleIcon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
                 document.cookie = "student_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
                 document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
                 document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
+                // Update fixed collapse button position
+                if (toggleBtn) toggleBtn.style.left = isCollapsed ? '72px' : 'var(--sidebar-width)';
             }
         });
 
-        overlay.addEventListener('click', () => {
+        if (overlay) overlay.addEventListener('click', () => {
             sidebar.classList.remove('sidebar-open');
             overlay.classList.remove('show');
-            toggleIcon.textContent = 'chevron_right';
+            if (toggleIcon) toggleIcon.textContent = 'chevron_right';
             document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
             document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
         });
@@ -1460,145 +1658,222 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
             }
         })();
+        // Helper JS cho dropdown bộ lọc nhiều lựa chọn (multiselect filter dropdown)
+        function updateFilterDropdownText(dropdown) {
+            if (!dropdown) return;
+            const btnText = dropdown.querySelector('.filter-dropdown-text');
+            if (!btnText) return;
+            const defaultText = btnText.getAttribute('data-default') || 'Tất cả';
+            const checked = dropdown.querySelectorAll('.filter-checkbox-item:checked');
+            if (checked.length === 0) {
+                btnText.innerHTML = '<span class="text-muted">' + defaultText + '</span>';
+            } else if (checked.length === 1) {
+                const label = checked[0].closest('label');
+                const span = label ? label.querySelector('span:not(.badge)') : null;
+                btnText.textContent = span ? span.textContent.trim() : '1 đã chọn';
+            } else {
+                btnText.textContent = 'Đã chọn (' + checked.length + ')';
+            }
+        }
+        document.addEventListener('change', function(e) {
+            if (e.target && e.target.classList.contains('filter-checkbox-item')) {
+                updateFilterDropdownText(e.target.closest('.dropdown'));
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('supportForm')?.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const fd = new FormData(this);
+                const btn = this.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang gửi...';
+
+                fetch('<?= url('api/support/submit') ?>', {
+                    method: 'POST',
+                    body: fd
+                })
+                .then(r => r.json())
+                .then(data => {
+                    btn.disabled = false;
+                    btn.textContent = 'Gửi báo cáo';
+                    if (data.success) {
+                        alert(data.message);
+                        bootstrap.Modal.getInstance(document.getElementById('supportModal')).hide();
+                        this.reset();
+                    } else {
+                        alert(data.message || 'Lỗi gửi báo cáo');
+                    }
+                })
+                .catch(err => {
+                    btn.disabled = false;
+                    btn.textContent = 'Gửi báo cáo';
+                    alert('Lỗi kết nối server.');
+                });
+            });
+        });
+        </script>
+
+    <!-- Support Modal -->
+    <div class="modal fade" id="supportModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="supportForm">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Báo lỗi / Yêu cầu hỗ trợ</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Tiêu đề</label>
+                            <input type="text" class="form-control" name="title" required placeholder="VD: Lỗi nộp bài tập...">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mô tả chi tiết</label>
+                            <textarea class="form-control" name="content" rows="4" required placeholder="Mô tả chi tiết lỗi bạn gặp phải..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-primary">Gửi báo cáo</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transfer Class Modal -->
+    <div class="modal fade" id="transferClassModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="transferClassForm" action="<?= url('api/support/transfer-class') ?>" method="POST">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Yêu cầu chuyển lớp</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Ca học mong muốn *</label>
+                            <select class="form-select" name="shift" required>
+                                <option value="">-- Chọn ca học --</option>
+                                <option value="morning">Sáng</option>
+                                <option value="afternoon">Chiều</option>
+                                <option value="evening">Tối</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Lý do chuyển lớp *</label>
+                            <textarea class="form-control" name="reason" rows="4" required placeholder="Nêu rõ lý do bạn muốn chuyển lớp..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-primary">Gửi yêu cầu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const transferForm = document.getElementById('transferClassForm');
+        if (transferForm) {
+            transferForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const btn = this.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang gửi...';
+
+                fetch(this.action, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(data => {
+                    btn.disabled = false;
+                    btn.textContent = 'Gửi yêu cầu';
+                    if (data.success) {
+                        alert('Đã gửi yêu cầu chuyển lớp thành công.');
+                        bootstrap.Modal.getInstance(document.getElementById('transferClassModal')).hide();
+                        this.reset();
+                    } else {
+                        alert('Lỗi: ' + (data.message || 'Đã có lỗi xảy ra.'));
+                    }
+                })
+                .catch(err => {
+                    btn.disabled = false;
+                    btn.textContent = 'Gửi yêu cầu';
+                    alert('Lỗi hệ thống khi gửi form.');
+                    console.error(err);
+                });
+            });
+        }
+    });
     </script>
 
     <script>
-    // ═══════════════════════════════════════════════
-    // NOTIFICATION SYSTEM
-    // ═══════════════════════════════════════════════
-    const NOTIF_API = '<?= url('api/notifications') ?>';
-    let notifOpen = false;
-
-    document.getElementById('notifBellBtn').addEventListener('click', function(e) {
-        e.stopPropagation();
-        notifOpen = !notifOpen;
-        document.getElementById('notifDropdown').style.display = notifOpen ? 'block' : 'none';
-        if (notifOpen) fetchNotifications();
-    });
-
-    document.addEventListener('click', function(e) {
-        if (notifOpen && !document.getElementById('notifWrapper').contains(e.target)) {
-            notifOpen = false;
-            document.getElementById('notifDropdown').style.display = 'none';
-        }
-    });
-
-    function notifIcon(type) {
-        const icons = {
-            new_lesson:           'menu_book',
-            new_quiz:             'quiz',
-            new_assignment:       'assignment',
-            assignment_submitted: 'assignment_turned_in',
-            quiz_submitted:       'edit_note',
-            quiz_graded:          'grade',
-        };
-        return icons[type] || 'notifications';
-    }
-
-    function renderNotifications(notifications) {
-        const list  = document.getElementById('notifList');
-        const empty = document.getElementById('notifEmpty');
-        if (!notifications || notifications.length === 0) {
-            list.innerHTML = '';
-            empty.style.display = 'block';
-            return;
-        }
-        empty.style.display = 'none';
-        list.innerHTML = notifications.map(n => `
-            <div onclick="handleNotifClick(${n.id}, '${n.link || ''}')"
-                 style="padding:12px 18px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;
-                        transition:background .15s;background:${n.is_read == 1 ? '#fff' : 'rgba(155,211,44,0.06)'};"
-                 onmouseover="this.style.background='var(--surface-container-low)'"
-                 onmouseout="this.style.background='${n.is_read == 1 ? '#fff' : 'rgba(155,211,44,0.06)'}'">
-                <div style="width:36px;height:36px;border-radius:50%;background:${n.is_read == 1 ? 'var(--surface-container-high)' : 'var(--secondary-container)'};
-                            display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    <span class="material-symbols-outlined" style="font-size:1rem;color:${n.is_read == 1 ? 'var(--outline)' : 'var(--secondary)'};">
-                        ${notifIcon(n.type)}
-                    </span>
-                </div>
-                <div style="flex:1;min-width:0;">
-                    <div style="font-size:0.82rem;font-weight:${n.is_read == 1 ? '500' : '700'};color:var(--on-surface);
-                                line-height:1.3;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                        ${n.title}
-                    </div>
-                    <div style="font-size:0.75rem;color:var(--outline);line-height:1.3;display:-webkit-box;
-                                -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
-                        ${n.message || ''}
-                    </div>
-                    <div style="font-size:0.68rem;color:var(--outline);margin-top:4px;opacity:.7;">${n.time_ago}</div>
-                </div>
-                ${n.is_read == 0 ? '<div style="width:7px;height:7px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:5px;"></div>' : ''}
-            </div>
-        `).join('<hr style="margin:0;border-color:rgba(195,201,176,0.2);">');
-    }
-
-    function handleNotifClick(id, link) {
-        fetch('<?= url('api/notifications/read') ?>', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-            body: 'id=' + id
-        })
-        .then(r => r.json())
-        .then(data => {
-            updateBadge(data.unread_count);
-            if (link) window.location.href = link;
-            else fetchNotifications();
-        });
-    }
-
-    function markAllReadNotif() {
-        fetch('<?= url('api/notifications/read-all') ?>', { method: 'POST' })
-        .then(r => r.json())
-        .then(() => { updateBadge(0); fetchNotifications(); });
-    }
-
-    function updateBadge(count) {
-        const badge = document.getElementById('notifBadge');
-        if (count > 0) {
-            badge.textContent = count > 99 ? '99+' : count;
-            badge.style.display = 'flex';
-        } else {
-            badge.style.display = 'none';
-        }
-    }
-
-    function fetchNotifications() {
-        fetch(NOTIF_API)
-        .then(r => r.json())
-        .then(data => {
-            if (data.success) {
-                updateBadge(data.unread_count);
-                renderNotifications(data.notifications);
+    // ═══ Toggle All Columns ═══
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleBtn = document.getElementById('toggleAllColumnsBtn');
+        const table = document.querySelector('.table-responsive table');
+        
+        if (toggleBtn && table) {
+            const storageKey = 'show_all_cols_' + window.location.pathname;
+            const savedState = localStorage.getItem(storageKey);
+            
+            if (savedState === 'true') {
+                table.classList.add('show-all-columns');
+                toggleBtn.classList.add('active');
             }
-        })
-        .catch(() => {});
-    }
-
-    fetchNotifications();
-    setInterval(fetchNotifications, 30000);
-
-    // Helper JS cho dropdown bộ lọc nhiều lựa chọn (multiselect filter dropdown)
-    function updateFilterDropdownText(dropdown) {
-        if (!dropdown) return;
-        const btnText = dropdown.querySelector('.filter-dropdown-text');
-        if (!btnText) return;
-        const defaultText = btnText.getAttribute('data-default') || 'Tất cả';
-        const checked = dropdown.querySelectorAll('.filter-checkbox-item:checked');
-        if (checked.length === 0) {
-            btnText.innerHTML = '<span class="text-muted">' + defaultText + '</span>';
-        } else if (checked.length === 1) {
-            const label = checked[0].closest('label');
-            const span = label ? label.querySelector('span:not(.badge)') : null;
-            btnText.textContent = span ? span.textContent.trim() : '1 đã chọn';
-        } else {
-            btnText.textContent = 'Đã chọn (' + checked.length + ')';
-        }
-    }
-    document.addEventListener('change', function(e) {
-        if (e.target && e.target.classList.contains('filter-checkbox-item')) {
-            updateFilterDropdownText(e.target.closest('.dropdown'));
+            
+            toggleBtn.addEventListener('click', function() {
+                table.classList.toggle('show-all-columns');
+                const isShowing = table.classList.contains('show-all-columns');
+                
+                if (isShowing) {
+                    this.classList.add('active');
+                    localStorage.setItem(storageKey, 'true');
+                } else {
+                    this.classList.remove('active');
+                    localStorage.setItem(storageKey, 'false');
+                }
+            });
         }
     });
+    </script>
+    <script>
+    (function() {
+        const BASE = '<?= rtrim(BASE_URL, '/') ?>';
+        const ROLE_PREFIX = BASE + '/student/';
+        const DASHBOARD_URL = BASE + '/student/dashboard';
+        
+        const currentHref = window.location.href.split('?')[0].split('#')[0];
+        let relativePath = currentHref.toLowerCase().startsWith(ROLE_PREFIX.toLowerCase()) ? currentHref.substring(ROLE_PREFIX.length) : '';
+        if (relativePath.endsWith('/')) {
+            relativePath = relativePath.slice(0, -1);
+        }
+        const segments = relativePath.split('/').filter(Boolean);
+        const isHomeLevel = segments.length <= 1;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const backIcon = document.getElementById('backIcon');
+            if (!backIcon) return;
+            backIcon.textContent = isHomeLevel ? 'home' : 'arrow_back';
+        });
+
+        window.handleBackButton = function() {
+            if (isHomeLevel) {
+                window.location.href = DASHBOARD_URL;
+                return;
+            }
+
+            segments.pop();
+            const targetUrl = ROLE_PREFIX + segments.join('/');
+            window.location.href = targetUrl;
+        };
+    })();
     </script>
 </body>
 </html>

@@ -13,6 +13,12 @@ $router->get('', 'HomeController', 'index');
 $router->get('home', 'HomeController', 'index');
 
 // ==========================================
+// KHÓA HỌC - PUBLIC
+// ==========================================
+$router->get('courses', 'CourseController', 'index');
+$router->get('courses/{id}', 'CourseController', 'show');
+
+// ==========================================
 // XÁC THỰC - AUTH
 // ==========================================
 $router->get('auth/login',        'AuthController', 'loginForm');
@@ -20,8 +26,8 @@ $router->post('auth/login',       'AuthController', 'login');
 $router->get('auth/register',     'AuthController', 'registerForm');
 $router->post('auth/register',    'AuthController', 'register');
 $router->get('auth/logout',       'AuthController', 'logout');
-$router->get('auth/forgot',       'AuthController', 'forgotForm');
-$router->post('auth/forgot',      'AuthController', 'forgot');
+
+$router->post('auth/forgot-password-request', 'AuthController', 'forgotPasswordRequest');
 
 // ==========================================
 // TIN TỨC - PUBLIC
@@ -43,11 +49,24 @@ $router->get('admin/dashboard',             'AdminController', 'dashboard');
 
 // Quản lý người dùng
 $router->get('admin/users',                 'Admin\UserController', 'index');
+$router->get('admin/users/students',        'Admin\UserController', 'students');
+$router->post('admin/users/students/quick-add', 'Admin\UserController', 'quickAddStudent');
+$router->get('admin/users/staff',           'Admin\UserController', 'staff');
+$router->post('admin/users/staff/quick-add','Admin\UserController', 'quickAddStaff');
 $router->get('admin/users/create',          'Admin\UserController', 'create');
 $router->post('admin/users/create',         'Admin\UserController', 'store');
 $router->get('admin/users/edit/{id}',       'Admin\UserController', 'edit');
 $router->post('admin/users/edit/{id}',      'Admin\UserController', 'update');
 $router->post('admin/users/delete/{id}',    'Admin\UserController', 'destroy');
+
+// Quản lý hợp đồng & đơn từ
+$router->get('admin/contracts',               'Admin\ContractController', 'index');
+$router->get('admin/contracts/create',        'Admin\ContractController', 'create');
+$router->post('admin/contracts/create',       'Admin\ContractController', 'store');
+$router->get('admin/contracts/edit/{id}',     'Admin\ContractController', 'edit');
+$router->post('admin/contracts/edit/{id}',    'Admin\ContractController', 'update');
+$router->get('admin/contracts/destroy/{id}',  'Admin\ContractController', 'destroy');
+$router->get('admin/contracts/show/{id}',    'Admin\ContractController', 'show');
 
 // Quản lý khóa học
 $router->get('admin/courses',               'Admin\CourseController', 'index');
@@ -86,6 +105,7 @@ $router->get('admin/news', 'Admin\NewsController', 'index');
 $router->get('admin/news/create', 'Admin\NewsController', 'create');
 $router->post('admin/news/store', 'Admin\NewsController', 'store');
 $router->post('admin/news/upload-image',    'Admin\NewsController', 'uploadImage');
+$router->post('admin/news/upload-file',    'Admin\NewsController', 'uploadFile');
 $router->get('admin/news/edit/{id}', 'Admin\NewsController', 'edit');
 $router->post('admin/news/update/{id}', 'Admin\NewsController', 'update');
 $router->post('admin/news/delete/{id}', 'Admin\NewsController', 'destroy');
@@ -96,6 +116,7 @@ $router->get('admin/documents',             'Admin\DocumentController', 'index')
 $router->get('admin/documents/create',      'Admin\DocumentController', 'create');
 $router->post('admin/documents/store',       'Admin\DocumentController', 'store');
 $router->post('admin/documents/upload-image', 'Admin\DocumentController', 'uploadImage');
+$router->post('admin/documents/upload-file', 'Admin\DocumentController', 'uploadFile');
 $router->get('admin/documents/edit/{id}',    'Admin\DocumentController', 'edit');
 $router->post('admin/documents/update/{id}', 'Admin\DocumentController', 'update');
 $router->post('admin/documents/delete/{id}', 'Admin\DocumentController', 'destroy');
@@ -126,6 +147,14 @@ $router->get('teacher/lessons/{id}',            'Teacher\LessonController', 'sho
 $router->get('teacher/lessons/edit/{id}',       'Teacher\LessonController', 'edit');
 $router->post('teacher/lessons/edit/{id}',      'Teacher\LessonController', 'update');
 $router->post('teacher/lessons/delete/{id}',    'Teacher\LessonController', 'destroy');
+
+$router->get('admin/lessons',                 'Teacher\LessonController', 'index');
+$router->get('admin/lessons/create',          'Teacher\LessonController', 'create');
+$router->post('admin/lessons/create',         'Teacher\LessonController', 'store');
+$router->get('admin/lessons/{id}',            'Teacher\LessonController', 'show');
+$router->get('admin/lessons/edit/{id}',       'Teacher\LessonController', 'edit');
+$router->post('admin/lessons/edit/{id}',      'Teacher\LessonController', 'update');
+$router->post('admin/lessons/delete/{id}',    'Teacher\LessonController', 'destroy');
 
 // Điểm danh
 $router->get('teacher/attendance',                       'Teacher\AttendanceController', 'selectClass');
@@ -168,6 +197,20 @@ $router->post('teacher/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggl
 $router->post('teacher/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
 $router->get('teacher/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
 $router->get('teacher/quizzes/review/{id}',     'Teacher\QuizController', 'review');
+
+$router->get('admin/quizzes',                 'Teacher\QuizController', 'index');
+$router->get('admin/quizzes/create',          'Teacher\QuizController', 'create');
+$router->post('admin/quizzes/create',         'Teacher\QuizController', 'store');
+$router->get('admin/quizzes/edit/{id}',           'Teacher\QuizController', 'edit');
+$router->post('admin/quizzes/update/{id}',        'Teacher\QuizController', 'update');
+$router->get('admin/quizzes/pending-writing',      'Teacher\QuizController', 'pendingWriting');
+$router->get('admin/quizzes/grade-writing/{id}',   'Teacher\QuizController', 'showGradeWriting');
+$router->post('admin/quizzes/grade-writing',        'Teacher\QuizController', 'gradeWriting');
+$router->get('admin/quizzes/{id}',                 'Teacher\QuizController', 'show');
+$router->post('admin/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggle');
+$router->post('admin/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
+$router->get('admin/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
+$router->get('admin/quizzes/review/{id}',     'Teacher\QuizController', 'review');
 
 // ==========================================
 // STUDENT - Học viên
@@ -216,6 +259,18 @@ $router->post('profile/password',               'ProfileController', 'changePass
 // ==========================================
 // API - Thông báo (Notifications)
 // ==========================================
-$router->get('api/notifications',               'NotificationController', 'index');
-$router->post('api/notifications/read',         'NotificationController', 'markRead');
-$router->post('api/notifications/read-all',     'NotificationController', 'markAllRead');
+
+
+// ==========================================
+// HỖ TRỢ / BÁO LỖI (Support)
+// ==========================================
+// User side
+$router->get('support/show',                    'SupportController', 'show');
+$router->post('api/support/submit',             'SupportController', 'submit');
+$router->post('api/support/register',           'SupportController', 'registerCourse');
+$router->post('api/support/transfer-class',     'SupportController', 'transferClass');
+
+// Admin side
+$router->get('admin/support',                   'Admin\SupportController', 'index');
+$router->post('admin/support/complete',         'Admin\SupportController', 'complete');
+$router->post('admin/support/delete',           'Admin\SupportController', 'delete');

@@ -9,13 +9,6 @@ $passed  = $score >= (float) $attempt['pass_score'];
 $pct     = $total > 0 ? round(($correct / $total) * 100) : 0;
 ?>
 
-<!-- Breadcrumb -->
-<nav class="mb-4">
-    <a href="<?= url("teacher/quizzes/{$attempt['quiz_id']}/submissions") ?>" class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1" style="font-size:.9rem;">
-        <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại danh sách kết quả
-    </a>
-</nav>
-
 <!-- Header kết quả -->
 <div class="card-custom mb-4" style="border-left:6px solid <?= $passed ? 'var(--secondary)' : 'var(--error)' ?>;">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">

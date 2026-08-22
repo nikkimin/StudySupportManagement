@@ -2,6 +2,15 @@
 
 class DocumentController extends Controller
 {
+    private function getDashboardLayout(): string
+    {
+        $role = $this->session->get('user_role');
+        if ($role === 'teacher') return 'teacher';
+        if ($role === 'student') return 'student';
+        if ($role === 'admin') return 'admin';
+        return 'auth';
+    }
+
     public function __construct()
     {
         parent::__construct();
@@ -15,25 +24,26 @@ class DocumentController extends Controller
         $category = $_GET['category'] ?? 'all';
 
         $role = $this->session->get('user_role');
-        $excludeNoiBo = !in_array($role, [ROLE_ADMIN, 'teacher']);
+        $canViewInternal = in_array($role, ['admin', 'teacher', 'manager']);
+        $isInternalOnly = !empty($_GET['is_internal']);
 
-        $documentList = $documentModel->getFilteredDocuments($keyword, $category, $excludeNoiBo);
+        $documentList = $documentModel->getFilteredDocuments($keyword, $category, $isInternalOnly, $canViewInternal);
 
         return $this->view('documents/index', [
             'documentList' => $documentList,
             'title' => 'Tài Liệu Học Tập - EduCenter',
             'currentCategory' => $category,
             'isDocumentPage' => true 
-        ], 'auth');
+        ], $this->getDashboardLayout());
     }
 
     public function detail($slug)
     {
         $role = $this->session->get('user_role');
-        $excludeNoiBo = !in_array($role, [ROLE_ADMIN, 'teacher']);
+        $canViewInternal = in_array($role, ['admin', 'teacher', 'manager']);
 
         $documentModel = new DocumentModel();
-        $document = $documentModel->getBySlug($slug, $excludeNoiBo);
+        $document = $documentModel->getBySlug($slug, $canViewInternal);
 
         if (!$document) {
             $this->abort(404, 'Tài liệu không tồn tại');
@@ -43,6 +53,7 @@ class DocumentController extends Controller
             'document' => $document,
             'title' => htmlspecialchars($document['title']) . ' - EduCenter',
             'isDocumentPage' => true
-        ], 'auth');
+        ], $this->getDashboardLayout());
     }
 }
+

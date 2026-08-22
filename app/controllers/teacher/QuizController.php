@@ -6,15 +6,12 @@ class QuizController extends Controller
 {
     private QuizModel         $quizModel;
     private ClassModel        $classModel;
-    private NotificationModel $notifModel;
-
     public function __construct()//hàm tạo, được gọi khi class QuizController được khởi tạo
     {
         parent::__construct(); // Gọi constructor của class cha (Controller)
         $this->requireRole(ROLE_TEACHER, ROLE_ADMIN); // Yêu cầu quyền giáo viên hoặc admin
         $this->quizModel  = new QuizModel();
         $this->classModel = new ClassModel();
-        $this->notifModel = new NotificationModel();
     }
 
     // GET teacher/quizzes
@@ -22,6 +19,29 @@ class QuizController extends Controller
     {
         $teacherId = (int) $this->session->currentUser()['id'];
         $quizzes   = $this->isAdmin() ? $this->quizModel->getAllWithDetails() : $this->quizModel->getByTeacher($teacherId);
+
+        $classIds = (array)($_GET['class_ids'] ?? []);
+        $status = (array)($_GET['status'] ?? []);
+
+        if (!empty($classIds) || !empty($status)) {
+            $quizzes = array_filter($quizzes, function($q) use ($classIds, $status) {
+                $passClass = true;
+                if (!empty($classIds)) {
+                    $hasEmpty = in_array('empty', $classIds);
+                    $cIds = array_filter($classIds, fn($c) => $c !== 'empty');
+                    $qClass = (string)($q['class_id'] ?? '');
+                    $passClass = in_array($qClass, $cIds) || ($hasEmpty && empty($qClass));
+                }
+                $passStatus = true;
+                if (!empty($status)) {
+                    $hasEmpty = in_array('empty', $status);
+                    $sIds = array_filter($status, fn($s) => $s !== 'empty');
+                    $qStatus = empty($q['is_active']) ? 'inactive' : 'active';
+                    $passStatus = in_array($qStatus, $sIds) || ($hasEmpty && !isset($q['is_active']));
+                }
+                return $passClass && $passStatus;
+            });
+        }
 
         $this->view('teacher/quizzes/index', [
             'title'       => 'Quản lý bài kiểm tra',
@@ -110,7 +130,7 @@ class QuizController extends Controller
         if (!empty($errors)) {//nếu có lỗi, lưu lỗi và dữ liệu cũ vào session để hiển thị lại form với thông tin đã nhập
             $_SESSION['_errors']    = $errors;
             $_SESSION['_old_input'] = $_POST;
-            $this->redirect('teacher/quizzes/create');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/create');
             return;
         }
 
@@ -120,7 +140,7 @@ class QuizController extends Controller
             $cls = $this->classModel->find($cid);
             if (!$this->canAccessClass($cls, $teacherId)) {
                 $this->session->flash('error', 'Bạn không có quyền tạo bài tập cho lớp này.');
-                $this->redirect('teacher/quizzes');
+                $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
                 return;
             }
         }
@@ -204,23 +224,10 @@ class QuizController extends Controller
             }
         }
 
-        // Gửi thông báo cho học sinh trong tất cả các lớp được giao quiz
-        foreach ($classIds as $cid) {
-            $cls = $this->classModel->find($cid);
-            $studentIds = $this->notifModel->getStudentIdsByClass($cid);
-            if (!empty($studentIds)) {
-                $this->notifModel->createBulk(
-                    $studentIds,
-                    'new_quiz',
-                    '📝 Bài kiểm tra mới: ' . $data['title'],
-                    'Lớp ' . ($cls['name'] ?? '') . ' vừa có bài kiểm tra mới.',
-                    url('student/quizzes') // Đưa về trang danh sách, không vào thẳng làm bài
-                );
-            }
-        }
+
 
         $this->session->flash('success', "Tạo bài kiểm tra thành công! ({$totalQuestions} câu hỏi)");
-        $this->redirect('teacher/quizzes');
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
     }
 
     // GET teacher/quizzes/{id}
@@ -230,7 +237,7 @@ class QuizController extends Controller
         $quiz = $this->quizModel->getWithQuestions((int) $id);
         if (!$quiz) {
             $this->session->flash('error', 'Không tìm thấy bài kiểm tra.');
-            $this->redirect('teacher/quizzes');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
@@ -239,7 +246,7 @@ class QuizController extends Controller
         $teacherId = (int) $this->session->currentUser()['id'];
         if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền xem bài kiểm tra này.');
-            $this->redirect('teacher/quizzes');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
@@ -267,14 +274,14 @@ class QuizController extends Controller
         $quiz = $this->quizModel->getFullQuiz((int) $id);
         if (!$quiz) {
             $this->session->flash('error', 'Không tìm thấy bài kiểm tra.');
-            $this->redirect('teacher/quizzes');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
         $teacherId = (int) $this->session->currentUser()['id'];
         $class = $this->classModel->find((int) $quiz['class_id']);
         if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền sửa bài kiểm tra này.');
-            $this->redirect('teacher/quizzes');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
@@ -294,13 +301,13 @@ class QuizController extends Controller
     public function update(string $id): void
     {
         $quiz = $this->quizModel->find((int) $id);
-        if (!$quiz) { $this->redirect('teacher/quizzes'); return; }
+        if (!$quiz) { $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes'); return; }
 
         $teacherId = (int) $this->session->currentUser()['id'];
         $class = $this->classModel->find((int) $quiz['class_id']);
         if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền sửa bài kiểm tra này.');
-            $this->redirect('teacher/quizzes');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
@@ -331,7 +338,7 @@ class QuizController extends Controller
         if (!empty($errors)) {
             $_SESSION['_errors']    = $errors;
             $this->session->flash('error', 'Vui lòng kiểm tra lại thông tin.');
-            $this->redirect("teacher/quizzes/edit/{$id}");
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/edit/{$id}");
             return;
         }
 
@@ -405,7 +412,7 @@ class QuizController extends Controller
         try { $this->quizModel->assignToClasses((int) $id, $classIds); } catch (\Exception) {}
 
         $this->session->flash('success', "Đã cập nhật bài kiểm tra! ({$totalQuestions} câu hỏi)");
-        $this->redirect("teacher/quizzes/{$id}");
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$id}");
     }
 
     // POST teacher/quizzes/toggle/{id}
@@ -419,7 +426,7 @@ class QuizController extends Controller
             $label = $newStatus ? 'kích hoạt' : 'tạm ẩn';
             $this->session->flash('success', "Đã {$label} bài kiểm tra.");
         }
-        $this->redirect('teacher/quizzes');
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
     }
 
     // POST teacher/quizzes/delete/{id}
@@ -434,7 +441,7 @@ class QuizController extends Controller
                 $this->session->flash('success', 'Đã xóa bài kiểm tra.');
             }
         }
-        $this->redirect('teacher/quizzes');
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
     }
 
     // GET teacher/quizzes/{id}/submissions - Danh sách kết quả bài làm
@@ -443,7 +450,7 @@ class QuizController extends Controller
         $quiz = $this->quizModel->getWithQuestions((int) $id);
         if (!$quiz) {
             $this->session->flash('error', 'Không tìm thấy bài kiểm tra.');
-            $this->redirect('teacher/quizzes');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
@@ -452,7 +459,7 @@ class QuizController extends Controller
         $teacherId = (int) $this->session->currentUser()['id'];
         if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền xem.');
-            $this->redirect('teacher/quizzes');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
@@ -473,7 +480,7 @@ class QuizController extends Controller
         $attempt = $this->quizModel->getAttemptResult((int) $id);
         if (!$attempt) {
             $this->session->flash('error', 'Không tìm thấy bài làm.');
-            $this->redirect('teacher/quizzes');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
@@ -483,7 +490,7 @@ class QuizController extends Controller
         $teacherId = (int) $this->session->currentUser()['id'];
         if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền xem bài làm này.');
-            $this->redirect('teacher/quizzes');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
@@ -568,7 +575,7 @@ class QuizController extends Controller
         $submission = $this->quizModel->getWritingSubmissionById((int) $id);
         if (!$submission) {
             $this->session->flash('error', 'Không tìm thấy bài viết.');
-            $this->redirect('teacher/quizzes/pending-writing');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/pending-writing');
             return;
         }
 
@@ -576,7 +583,7 @@ class QuizController extends Controller
         $class     = $this->classModel->find((int) $submission['class_id']);
         if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền chấm bài này.');
-            $this->redirect('teacher/quizzes/pending-writing');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/pending-writing');
             return;
         }
 
@@ -597,14 +604,14 @@ class QuizController extends Controller
 
         if (!$submissionId || $score < 0 || $score > 10) {
             $this->session->flash('error', 'Thông tin không hợp lệ.');
-            $this->redirect('teacher/quizzes/pending-writing');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/pending-writing');
             return;
         }
 
         $submission = $this->quizModel->getWritingSubmissionById($submissionId);
         if (!$submission) {
             $this->session->flash('error', 'Không tìm thấy bài viết.');
-            $this->redirect('teacher/quizzes/pending-writing');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/pending-writing');
             return;
         }
 
@@ -612,27 +619,17 @@ class QuizController extends Controller
         $class     = $this->classModel->find((int) $submission['class_id']);
         if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền chấm bài này.');
-            $this->redirect('teacher/quizzes/pending-writing');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/pending-writing');
             return;
         }
 
         $this->quizModel->gradeWriting($submissionId, $score, $feedback);
         $this->quizModel->checkAndUpdateAttemptScore((int) $submission['attempt_id']);
 
-        // Gửi thông báo cho học sinh: bài writing đã được chấm
-        $studentId = (int) ($submission['student_id'] ?? 0);
-        if ($studentId > 0) {
-            $this->notifModel->createNotification(
-                $studentId,
-                'quiz_graded',
-                '✅ Bài viết đã được chấm điểm',
-                'Giáo viên đã chấm bài viết của bạn với điểm ' . $score . '/10.',
-                url('student/quizzes/result/' . $submission['attempt_id'])
-            );
-        }
+
 
         $this->session->flash('success', "Đã chấm điểm {$score}/10 cho bài của {$submission['student_name']}.");
-        $this->redirect('teacher/quizzes/pending-writing');
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/pending-writing');
     }
 
     private function isAdmin(): bool

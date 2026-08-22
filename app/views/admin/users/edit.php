@@ -10,11 +10,7 @@ $user   = $user   ?? [];
 
 <!-- Header -->
 <div class="d-flex align-items-center gap-3 mb-5">
-    <a href="<?= url('admin/users') ?>"
-       class="btn p-2 rounded-circle border-0"
-       style="background:var(--surface-container-high);" title="Quay lại">
-        <span class="material-symbols-outlined fs-5">arrow_back</span>
-    </a>
+    
     <div>
         <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:2rem;letter-spacing:-0.5px;">
             Chỉnh sửa tài khoản
@@ -25,7 +21,7 @@ $user   = $user   ?? [];
     </div>
 </div>
 
-<form action="<?= url('admin/users/edit/' . ($user['id'] ?? '')) ?>" method="POST" id="userForm" novalidate>
+<form action="<?= url('admin/users/edit/' . ($user['id'] ?? '')) ?>" method="POST" id="userForm" enctype="multipart/form-data" novalidate>
 
 <div class="row g-4">
 
@@ -75,6 +71,103 @@ $user   = $user   ?? [];
                 <?php if (isset($errors['phone'])): ?>
                     <div class="invalid-feedback"><?= e($errors['phone']) ?></div>
                 <?php endif; ?>
+                <div class="form-text">Nhập đủ 10 chữ số, bắt đầu bằng 0.</div>
+            </div>
+
+            <!-- Ảnh đại diện -->
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện (Chọn file ảnh mới)</label>
+                <?php if (!empty($user['avatar'])): ?>
+                    <div class="mb-2">
+                        <img src="<?= url(e($user['avatar'])) ?>" alt="Avatar" class="rounded-circle shadow-sm" style="width: 80px; height: 80px; object-fit: cover; border: 2px solid var(--outline-variant);">
+                    </div>
+                <?php endif; ?>
+                <input type="file" name="avatar" class="form-control form-control-custom shadow-sm <?= isset($errors['avatar']) ? 'is-invalid' : '' ?>" accept="image/*">
+                <?php if (isset($errors['avatar'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['avatar']) ?></div>
+                <?php else: ?>
+                    <div class="form-text">Chấp nhận ảnh JPG, PNG, GIF, WEBP. Tối đa 3MB.</div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Giới tính -->
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Giới tính</label>
+                <select name="gender" class="form-select form-control-custom shadow-sm <?= isset($errors['gender']) ? 'is-invalid' : '' ?>">
+                    <option value="">-- Trống --</option>
+                    <option value="male" <?= ($old['gender'] ?? '') === 'male' ? 'selected' : '' ?>>Nam</option>
+                    <option value="female" <?= ($old['gender'] ?? '') === 'female' ? 'selected' : '' ?>>Nữ</option>
+                    <option value="other" <?= ($old['gender'] ?? '') === 'other' ? 'selected' : '' ?>>Khác</option>
+                </select>
+                <?php if (isset($errors['gender'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['gender']) ?></div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Ngày sinh -->
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ngày sinh</label>
+                <input type="date" name="birth_date"
+                       class="form-control form-control-custom shadow-sm <?= isset($errors['birth_date']) ? 'is-invalid' : '' ?>"
+                       value="<?= e($old['birth_date'] ?? '') ?>">
+                <?php if (isset($errors['birth_date'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['birth_date']) ?></div>
+                <?php endif; ?>
+            </div>
+
+            <!-- Địa chỉ -->
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Địa chỉ</label>
+                <input type="text" name="address"
+                       class="form-control form-control-custom shadow-sm <?= isset($errors['address']) ? 'is-invalid' : '' ?>"
+                       placeholder="VD: Hà Nội"
+                       value="<?= e($old['address'] ?? '') ?>">
+                <?php if (isset($errors['address'])): ?>
+                    <div class="invalid-feedback"><?= e($errors['address']) ?></div>
+                <?php endif; ?>
+            </div>
+
+            <!-- CCCD -->
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Số CCCD/CMND</label>
+                <input type="text" name="identity_card"
+                       class="form-control form-control-custom shadow-sm <?= isset($errors['identity_card']) ? 'is-invalid' : '' ?>"
+                       placeholder="VD: 00120..."
+                       value="<?= e($old['identity_card'] ?? '') ?>">
+            </div>
+
+            <!-- Fields for Student -->
+            <div id="student_fields" class="role-fields mb-4 p-3 rounded bg-light border">
+                <h6 class="fw-bold mb-3 text-primary-custom"><span class="material-symbols-outlined fs-6 align-middle me-1">school</span>Thông tin Học viên</h6>
+                <div class="mb-3">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">SĐT Phụ huynh</label>
+                    <input type="tel" name="parent_phone" class="form-control form-control-custom shadow-sm" value="<?= e($old['parent_phone'] ?? '') ?>">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">Trường học/Lớp</label>
+                    <input type="text" name="school_name" class="form-control form-control-custom shadow-sm" value="<?= e($old['school_name'] ?? '') ?>">
+                </div>
+                <div class="mb-0">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">Mục tiêu học tập</label>
+                    <textarea name="study_goal" class="form-control form-control-custom shadow-sm" rows="2"><?= e($old['study_goal'] ?? '') ?></textarea>
+                </div>
+            </div>
+
+            <!-- Fields for Teacher -->
+            <div id="teacher_fields" class="role-fields mb-4 p-3 rounded bg-light border" style="display: none;">
+                <h6 class="fw-bold mb-3 text-secondary"><span class="material-symbols-outlined fs-6 align-middle me-1">menu_book</span>Thông tin Giáo viên</h6>
+                <div class="mb-3">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">Kinh nghiệm (năm)</label>
+                    <input type="number" name="experience_years" class="form-control form-control-custom shadow-sm" min="0" value="<?= e($old['experience_years'] ?? '') ?>">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">Chứng chỉ</label>
+                    <input type="text" name="certificates" class="form-control form-control-custom shadow-sm" placeholder="VD: IELTS 8.0, TESOL" value="<?= e($old['certificates'] ?? '') ?>">
+                </div>
+                <div class="mb-0">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">Chuyên môn</label>
+                    <input type="text" name="specialization" class="form-control form-control-custom shadow-sm" placeholder="VD: Reading 9.0" value="<?= e($old['specialization'] ?? '') ?>">
+                </div>
             </div>
 
             <!-- Mật khẩu mới (tùy chọn) -->
@@ -153,6 +246,7 @@ $user   = $user   ?? [];
             $roles = [
                 'student' => ['Học viên',    'school',                'var(--on-primary-container)', 'var(--primary-container)'],
                 'teacher' => ['Giáo viên',   'menu_book',             'var(--on-secondary-container)', 'var(--secondary-container)'],
+                'manager' => ['Quản lý',     'manage_accounts',       'var(--on-secondary-container)', 'var(--secondary-container)'],
                 'admin'   => ['Quản trị viên','admin_panel_settings', 'var(--on-tertiary-container)', 'var(--tertiary-container)'],
             ];
             $curRole = $old['role'] ?? 'student';
@@ -216,7 +310,7 @@ $user   = $user   ?? [];
 </div>
 
 <!-- Buttons -->
-<div class="d-flex gap-3 justify-content-end mt-4 pt-4" style="border-top:1px solid var(--outline-variant);">
+<div class="position-sticky bottom-0 p-3 d-flex gap-3 justify-content-end mt-4" style="border-top:1px solid var(--outline-variant); z-index: 1000; background: var(--surface, #ffffff); box-shadow: 0 -4px 15px rgba(0,0,0,0.05); margin-left: -1rem; margin-right: -1rem; border-radius: 8px;">
     <a href="<?= url('admin/users') ?>"
        class="btn px-4 py-2 fw-bold rounded-pill"
        style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;">
@@ -257,6 +351,23 @@ function togglePw(inputId, iconId) {
     input.type = show ? 'text' : 'password';
     icon.textContent = show ? 'visibility_off' : 'visibility';
 }
+
+function toggleRoleFields() {
+    const role = document.querySelector('input[name="role"]:checked').value;
+    document.querySelectorAll('.role-fields').forEach(el => el.style.display = 'none');
+    if (role === 'student') {
+        document.getElementById('student_fields').style.display = 'block';
+    } else if (role === 'teacher') {
+        document.getElementById('teacher_fields').style.display = 'block';
+    }
+}
+
+// Attach event to role radio buttons
+document.querySelectorAll('input[name="role"]').forEach(el => {
+    el.addEventListener('change', toggleRoleFields);
+});
+// Initialize on load
+document.addEventListener('DOMContentLoaded', toggleRoleFields);
 
 document.getElementById('userForm').addEventListener('submit', function() {
     const pw  = document.getElementById('password').value;

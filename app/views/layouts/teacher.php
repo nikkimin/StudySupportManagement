@@ -1,4 +1,5 @@
 <?php 
+$currentUser = $currentUser ?? [];
 $sidebarState = $_COOKIE['teacher_sidebar_state'] ?? 'expanded';
 $sidebarClass = ($sidebarState === 'collapsed') ? 'sidebar-collapsed' : '';
 $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
@@ -24,12 +25,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             --on-secondary-container: #16538E;
             --tertiary: #D9800A;
             --tertiary-container: #E2EFFE;
+            --on-tertiary-container: #0d1c38;
             --surface: #F0F6FC;
             --on-surface: #0d1c38;
-            --surface-variant: #EEF0F5;
             --on-surface-variant: #2A4070;
             --surface-container-lowest: #ffffff;
             --surface-container-low: #F5F7FF;
+            --surface-container: #EEF0FA;
             --surface-container-high: #E8EBF5;
             --outline: #6B7A99;
             --outline-variant: #C5CCE0;
@@ -44,13 +46,16 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .text-primary-custom { color:var(--primary)!important; }
         .text-outline { color:var(--outline)!important; }
         .text-on-surface-variant { color:var(--on-surface-variant)!important; }
-        .bg-primary-custom { background-color:var(--primary)!important; color:white!important; }
+        .bg-primary-custom { background-color:#DCEEFE!important; color:#0d1c38!important; }
+        .btn-primary { background-color: #DCEEFE !important; border-color: #DCEEFE !important; color: #0d1c38 !important; }
+        .btn-primary:hover { background-color: #B8D8F8 !important; border-color: #B8D8F8 !important; color: #0d1c38 !important; }
+        .badge.bg-primary { background-color: #DCEEFE !important; color: #0d1c38 !important; }
 
         /* Card */
         .card-custom { background-color:var(--surface-container-lowest); border:1px solid rgba(195,201,176,0.2); border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px; }
 
         /* Sidebar — dark navy like admin */
-        .sidebar { width:var(--sidebar-width); background:linear-gradient(180deg, #0d1c38 0%, #16538E 60%, #1a497a 100%); position:fixed; top:0; left:0; height:100vh; z-index:1040; display:flex; flex-direction:column; border-right:none; box-shadow:4px 0 20px rgba(13,28,56,0.25); transition:width .3s cubic-bezier(.4,0,.2,1); overflow-x:hidden; }
+        .sidebar { width:var(--sidebar-width); background:linear-gradient(180deg, #0d1c38 0%, #16538E 60%, #1a497a 100%); position:fixed; top:0; left:0; height:100vh; z-index:1040; display:flex; flex-direction:column; border-right:none; box-shadow:4px 0 20px rgba(13,28,56,0.25); transition:width .3s cubic-bezier(.4,0,.2,1); overflow:visible; }
         .sidebar.sidebar-collapsed { width:var(--sidebar-collapsed-width); padding-left:8px; padding-right:8px; overflow:visible!important; }
         .sidebar.sidebar-collapsed nav { overflow:visible!important; }
         .sidebar.sidebar-collapsed .nav-label { opacity:0; width:0; overflow:hidden; pointer-events:none; }
@@ -462,12 +467,16 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             --on-surface-variant:       #A4B8D8;
             --surface-container-lowest: #040810;
             --surface-container-low:    #0a1324;
+            --surface-container:        #101d34;
             --surface-container-high:   #162846;
             /* Outline */
             --outline:                  #7A93B8;
             --outline-variant:          #243450;
             /* States */
             --error:                    #FF8A80;
+            /* Bootstrap body bg override */
+            --bs-body-bg:               #070d18;
+            --bs-body-color:            #E2EAFF;
         }
 
         /* ── Topbar ── */
@@ -571,6 +580,15 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             border-color: var(--outline-variant) !important;
             color: var(--on-surface) !important;
         }
+        [data-theme="dark"] .form-control:disabled,
+        [data-theme="dark"] .form-control[readonly],
+        [data-theme="dark"] .form-select:disabled,
+        [data-theme="dark"] .form-select[readonly] {
+            background: var(--surface-container-low) !important;
+            border-color: var(--outline-variant) !important;
+            color: var(--on-surface-variant) !important;
+            opacity: 0.8;
+        }
         [data-theme="dark"] .form-control:focus,
         [data-theme="dark"] .form-select:focus,
         [data-theme="dark"] .form-control-custom:focus {
@@ -578,7 +596,14 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             border-color: var(--primary) !important;
             box-shadow: 0 0 0 3px rgba(123,174,232,0.2) !important;
         }
-        [data-theme="dark"] .form-control::placeholder { color: var(--outline); }
+        [data-theme="dark"] .form-control::placeholder { color: var(--outline) !important; }
+        [data-theme="dark"] .form-control::-webkit-calendar-picker-indicator { filter: invert(0.8); }
+        [data-theme="dark"] .form-control[type="file"]::file-selector-button,
+        [data-theme="dark"] .form-control[type="file"]::-webkit-file-upload-button {
+            background: var(--surface-container-high) !important;
+            color: var(--on-surface) !important;
+            border-color: var(--outline-variant) !important;
+        }
         [data-theme="dark"] .input-group-text {
             background: var(--surface-container-high);
             border-color: var(--outline-variant);
@@ -586,16 +611,16 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         }
 
         /* ── Buttons ── */
-        [data-theme="dark"] .btn-primary { background-color: var(--primary) !important; border-color: var(--primary) !important; color: #0d1c38 !important; }
+        [data-theme="dark"] .btn-primary { background-color: var(--primary-container) !important; border-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
         [data-theme="dark"] .btn-primary:hover { filter: brightness(1.15); }
         [data-theme="dark"] .btn-outline-primary { color: var(--primary) !important; border-color: var(--primary) !important; }
         [data-theme="dark"] .btn-outline-primary:hover { background: var(--primary-container) !important; color: var(--on-primary-container) !important; }
         [data-theme="dark"] .btn-outline-secondary { color: var(--outline) !important; border-color: var(--outline-variant) !important; }
         [data-theme="dark"] .btn-outline-secondary:hover { background: var(--surface-container-high) !important; color: var(--on-surface) !important; }
-        [data-theme="dark"] .bg-primary-custom { background-color: var(--primary) !important; color: #0d1c38 !important; }
+        [data-theme="dark"] .bg-primary-custom { background-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
 
         /* ── Badges ── */
-        [data-theme="dark"] .badge.bg-primary { background-color: var(--primary) !important; color: #0d1c38; }
+        [data-theme="dark"] .badge.bg-primary { background-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
         [data-theme="dark"] .badge.bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
         [data-theme="dark"] .badge.bg-warning { background-color: #3a2e00 !important; color: #F49819 !important; }
         [data-theme="dark"] .badge.bg-danger  { background-color: #4a0000 !important; color: #FF8A80 !important; }
@@ -850,7 +875,167 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
-    </style>
+        /* Column Toggle */
+        .column-extra { display: none !important; }
+        .show-all-columns .column-extra { display: table-cell !important; }
+        .btn-toggle-columns.active {
+            background-color: var(--primary-container) !important;
+            color: var(--on-primary-container) !important;
+            border-color: var(--primary) !important;
+        }
+    
+        /* ═══ Custom Scrollbar cho Sidebar ═══ */
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar {
+            width: 6px;
+        }
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        .sidebar:not(.sidebar-collapsed) nav::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(255, 255, 255, 0.4);
+        }
+        .sidebar:not(.sidebar-collapsed) nav {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+        }
+</style>
+<style>
+.custom-breadcrumb {
+    background: transparent;
+    padding: 0;
+}
+.custom-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+    content: "chevron_right";
+    font-family: 'Material Symbols Outlined';
+    font-size: 1.1rem;
+    vertical-align: text-bottom;
+    color: var(--outline);
+    font-weight: 500;
+    line-height: 1;
+}
+.custom-breadcrumb .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+}
+.custom-breadcrumb .breadcrumb-item a {
+    color: var(--on-surface-variant);
+    transition: all 0.2s ease;
+    border-radius: 6px;
+    padding: 4px 8px;
+    text-decoration: none;
+    font-weight: 500;
+}
+.custom-breadcrumb .breadcrumb-item a:hover {
+    color: var(--primary);
+    background: rgba(22, 83, 142, 0.08);
+}
+.custom-breadcrumb .breadcrumb-item.active a {
+    color: var(--primary);
+    font-weight: 700;
+    background: rgba(22, 83, 142, 0.04);
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item a:hover {
+    background: rgba(123, 174, 232, 0.15);
+    color: #7baee8;
+}
+[data-theme="dark"] .custom-breadcrumb .breadcrumb-item.active a {
+    color: #7baee8;
+    background: rgba(123, 174, 232, 0.08);
+}
+
+/* Custom Footer Styling */
+.footer-custom {
+    background-color: #002d57 !important; /* Xanh Navy thương hiệu (Light mode) */
+    color: #e2e8f0 !important;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    padding: 64px 40px;
+}
+
+.footer-custom .footer-title {
+    color: #ffffff !important;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+}
+
+/* Đường gạch ngang nhỏ dưới tiêu đề giống mẫu */
+.footer-custom .footer-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.2);
+    width: 100%;
+}
+
+.footer-custom .text-orange {
+    color: #F49819 !important; /* Màu cam thương hiệu */
+}
+
+/* Danh sách link */
+.footer-custom .footer-links-list {
+    margin-bottom: 0;
+}
+
+.footer-custom .footer-links-list li {
+    margin-bottom: 8px;
+}
+
+.footer-custom .footer-links-list a {
+    color: #cbd5e1 !important;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.footer-custom .footer-links-list a:hover {
+    color: #F49819 !important; /* Đổi màu sang cam khi hover */
+    padding-left: 4px;
+}
+
+/* Đồng bộ Dark Mode cho Footer */
+[data-theme="dark"] .footer-custom {
+    background-color: #070d18 !important; /* Màu đen tối cho chế độ tối */
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Sidebar Collapse Button Floating Style */
+.sidebar-collapse-btn {
+    position: fixed;
+    top: 50%;
+    left: var(--sidebar-width);
+    transform: translateX(-50%) translateY(-50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background-color: #F49819;
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1300;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    transition: left 0.3s cubic-bezier(.4,0,.2,1), background-color 0.2s ease, transform 0.2s ease;
+}
+.sidebar.sidebar-collapsed ~ .sidebar-collapse-btn {
+    left: var(--sidebar-collapsed-width);
+}
+.sidebar-collapse-btn:hover {
+    background-color: #e08510 !important;
+    color: #ffffff !important;
+    border-color: #e08510 !important;
+    transform: translateX(-50%) translateY(-50%) scale(1.12);
+}
+[data-theme="dark"] .sidebar-collapse-btn {
+    background-color: #F49819;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+@media (max-width: 991.98px) {
+    .sidebar-collapse-btn { display: none !important; }
+}
+</style>
 </head>
 <body>
 
@@ -894,19 +1079,19 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </div>
         </div>
 
-        <!-- Dropdown: Quản lý đào tạo -->
+        <!-- Dropdown: Đào tạo -->
         <div class="sidebar-dropdown-wrapper position-relative">
             <a href="javascript:void(0)" 
                class="sidebar-nav-link sidebar-dropdown-toggle <?= $isTrainingActive ? 'active-parent expanded-open' : '' ?>" 
                id="trainingDropdownToggle" 
-               data-label="Quản lý đào tạo" 
+               data-label="Đào tạo" 
                onclick="toggleSidebarDropdown(event, 'trainingDropdown')">
                 <span class="material-symbols-outlined">school</span>
-                <span class="nav-label">Quản lý đào tạo</span>
+                <span class="nav-label">Đào tạo</span>
                 <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
             </a>
             <div class="sidebar-submenu <?= $isTrainingActive ? 'show' : '' ?>" id="trainingDropdown">
-                <div class="floating-menu-title">Quản lý đào tạo</div>
+                <div class="floating-menu-title">Đào tạo</div>
                 <a href="<?= url('teacher/classes') ?>" class="sidebar-sub-link <?= activeGroup('teacher/classes') ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">local_library</span>
                     <span>Lớp học của tôi</span>
@@ -922,19 +1107,22 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </div>
         </div>
 
-        <!-- Dropdown: Nội dung của tôi -->
+        <?php
+        $isLibraryActive = activeGroup('teacher/lessons') || activeGroup('teacher/quizzes') || activeGroup('teacher/documents') || activeGroup('tin-tuc');
+        ?>
+        <!-- Dropdown: Thư viện -->
         <div class="sidebar-dropdown-wrapper position-relative">
             <a href="javascript:void(0)" 
-               class="sidebar-nav-link sidebar-dropdown-toggle <?= $isMyContentActive ? 'active-parent expanded-open' : '' ?>" 
-               id="myContentDropdownToggle" 
-               data-label="Nội dung của tôi" 
-               onclick="toggleSidebarDropdown(event, 'myContentDropdown')">
+               class="sidebar-nav-link sidebar-dropdown-toggle <?= $isLibraryActive ? 'active-parent expanded-open' : '' ?>" 
+               id="libraryDropdownToggle" 
+               data-label="Thư viện" 
+               onclick="toggleSidebarDropdown(event, 'libraryDropdown')">
                 <span class="material-symbols-outlined">folder_special</span>
-                <span class="nav-label">Nội dung của tôi</span>
+                <span class="nav-label">Thư viện</span>
                 <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
             </a>
-            <div class="sidebar-submenu <?= $isMyContentActive ? 'show' : '' ?>" id="myContentDropdown">
-                <div class="floating-menu-title">Nội dung của tôi</div>
+            <div class="sidebar-submenu <?= $isLibraryActive ? 'show' : '' ?>" id="libraryDropdown">
+                <div class="floating-menu-title">Thư viện</div>
                 <a href="<?= url('teacher/lessons') ?>" class="sidebar-sub-link <?= activeGroup('teacher/lessons') ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">auto_stories</span>
                     <span>Bài học</span>
@@ -945,24 +1133,16 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </a>
                 <a href="<?= url('teacher/documents') ?>" class="sidebar-sub-link <?= activeGroup('teacher/documents') ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">folder_managed</span>
-                    <span>Quản lý kho tài liệu</span>
+                    <span>Tài liệu</span>
+                </a>
+                <a href="<?= url('tin-tuc') ?>" class="sidebar-sub-link <?= activeGroup('tin-tuc') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">article</span>
+                    <span>Tin tức</span>
                 </a>
             </div>
         </div>
 
-        <a href="<?= url('tin-tuc') ?>" class="sidebar-nav-link <?= activeGroup('tin-tuc') ? 'active' : '' ?>" data-label="Tin tức">
-            <span class="material-symbols-outlined">article</span>
-            <span class="nav-label">Tin tức</span>
-        </a>
-        <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Thông báo">
-            <span class="material-symbols-outlined">notifications</span>
-            <span class="nav-label">Thông báo</span>
-        </a>
-        <a href="javascript:void(0)" class="sidebar-nav-link" data-label="Hỗ trợ">
-            <span class="material-symbols-outlined">support_agent</span>
-            <span class="nav-label">Hỗ trợ</span>
-        </a>
-    </nav>
+        </nav>
 
     <!-- CTA -->
     <div class="mt-auto pt-3 sidebar-bottom-section" style="border-top: 1px solid rgba(255,255,255,.12);">
@@ -984,15 +1164,11 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 <div class="floating-menu-title">Tạo nhanh</div>
                 <a href="<?= url('teacher/lessons/create') ?>" class="sidebar-sub-link">
                     <span class="material-symbols-outlined fs-6">auto_stories</span>
-                    <span>Tạo bài giảng mới</span>
+                    <span>Bài học mới</span>
                 </a>
                 <a href="<?= url('teacher/quizzes/create') ?>" class="sidebar-sub-link">
                     <span class="material-symbols-outlined fs-6">quiz</span>
-                    <span>Tạo bài kiểm tra</span>
-                </a>
-                <a href="<?= url('teacher/documents/create') ?>" class="sidebar-sub-link">
-                    <span class="material-symbols-outlined fs-6">upload_file</span>
-                    <span>Tạo tài liệu mới</span>
+                    <span>Bài tập mới</span>
                 </a>
             </div>
         </div>
@@ -1000,62 +1176,38 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <span class="material-symbols-outlined">logout</span>
             <span class="nav-label">Đăng xuất</span>
         </a>
+        </button>
     </div>
 </aside>
+
+<!-- Sidebar Collapse Button (outside aside to avoid z-index clipping) -->
+<button class="sidebar-collapse-btn shadow-sm" onclick="toggleTeacherSidebar()" title="Đóng/Mở menu">
+    <span class="material-symbols-outlined" id="sidebarToggleIcon" style="font-size: 1rem;"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
+</button>
 
 <!-- Main -->
 <div class="main-wrapper <?= $mainClass ?>" id="teacherMainWrapper">
     <header class="topbar">
         <div class="d-flex align-items-center gap-3">
-            <button class="sidebar-toggle-btn" onclick="toggleTeacherSidebar()">
-                <span class="material-symbols-outlined fs-4" id="sidebarToggleIcon"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
+            <!-- Back Button -->
+            <button class="sidebar-toggle-btn" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
+                <span class="material-symbols-outlined fs-4" id="backIcon">arrow_back</span>
             </button>
-            <!-- Breadcrumb hiển thị trang hiện tại -->
-            <span class="fw-medium text-on-surface-variant" style="font-size:0.9rem;"><?= e($title ?? 'Dashboard') ?></span>
+            <div id="topbarPageTitle" class="h5 mb-0 fw-bold ms-1 text-on-surface d-flex align-items-center gap-2 text-truncate" style="max-width: 500px;">
+                <?= e(trim(explode('|', $title ?? '')[0])) ?>
+            </div>
         </div>
         <div class="d-flex align-items-center gap-3">
-            <!-- Notification Bell -->
-            <div class="position-relative" id="notifWrapper">
-                <button class="btn btn-link link-secondary p-0 text-decoration-none position-relative"
-                        id="notifBellBtn"
-                        style="width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .2s;"
-                        onmouseover="this.style.background='var(--surface-container-high)'"
-                        onmouseout="this.style.background='transparent'"
-                        title="Thông báo">
-                    <span class="material-symbols-outlined" style="font-size:1.3rem;">notifications</span>
-                    <span id="notifBadge"
-                          class="position-absolute"
-                          style="top:2px;right:2px;background:var(--error);color:#fff;font-size:0.55rem;font-weight:800;
-                                 min-width:16px;height:16px;border-radius:50px;display:none;align-items:center;
-                                 justify-content:center;padding:0 3px;border:2px solid white;line-height:1;">0</span>
-                </button>
-                <div id="notifDropdown"
-                     style="display:none;position:absolute;top:calc(100% + 10px);right:-10px;width:340px;
-                            background:#fff;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,0.12);
-                            border:1px solid rgba(195,201,176,0.3);z-index:9999;overflow:hidden;">
-                    <!-- Header -->
-                    <div style="padding:14px 18px 10px;border-bottom:1px solid rgba(195,201,176,0.3);display:flex;align-items:center;justify-content:space-between;">
-                        <span style="font-weight:700;font-size:0.9rem;color:var(--on-surface);">Thông báo</span>
-                        <button onclick="markAllReadNotif()" id="markAllReadBtn"
-                                style="background:none;border:none;font-size:0.75rem;font-weight:600;color:var(--primary);cursor:pointer;padding:4px 8px;border-radius:4px;transition:background .15s;"
-                                onmouseover="this.style.background='var(--surface-container-low)'"
-                                onmouseout="this.style.background='none'">
-                            Đánh dấu tất cả đã đọc
-                        </button>
-                    </div>
-                    <!-- List -->
-                    <div id="notifList" style="max-height:360px;overflow-y:auto;"></div>
-                    <!-- Empty State -->
-                    <div id="notifEmpty" style="display:none;padding:32px;text-align:center;color:var(--outline);">
-                        <span class="material-symbols-outlined" style="font-size:2.5rem;opacity:.4;display:block;margin-bottom:8px;">notifications_none</span>
-                        <span style="font-size:0.85rem;">Không có thông báo mới</span>
-                    </div>
-                </div>
-            </div>
 
             <!-- Theme Toggle -->
             <button class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
                 <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
+            </button>
+
+            <!-- Nút Báo lỗi -->
+            <button type="button" class="btn btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-medium" title="Báo lỗi" style="font-size:0.8rem; border:1px solid var(--outline-variant); color: #e53935; background: transparent;" data-bs-toggle="modal" data-bs-target="#supportModal">
+                <span class="material-symbols-outlined" style="font-size:1.1rem;">bug_report</span>
+                <span>Báo lỗi</span>
             </button>
 
             <!-- User info — click vào để vào profile -->
@@ -1079,8 +1231,44 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         <?= flashMessage() ?>
         <?= $content ?>
     </main>
-
-
+    <!-- Footer -->
+    <?php require_once __DIR__ . '/../partials/footer.php'; ?>
+    
+    <script>
+        (function(){
+            const topbarTitle = document.getElementById('topbarPageTitle');
+            const mainContent = document.querySelector('main.flex-grow-1');
+            if (topbarTitle && mainContent) {
+                const titles = mainContent.querySelectorAll('h2, h3');
+                for (const title of titles) {
+                    if (title.closest('.modal')) continue;
+                    
+                    let isMainTitle = false;
+                    const inlineSize = title.style.fontSize;
+                    if (inlineSize && inlineSize.includes('rem') && parseFloat(inlineSize) >= 1.5) {
+                        isMainTitle = true;
+                    } else if (title.classList.contains('fs-1') || title.classList.contains('fs-2') || title.classList.contains('fs-3') || title.classList.contains('fs-4') || inlineSize.includes('20px')) {
+                        isMainTitle = true;
+                    } else if (title.classList.contains('fw-bolder') || title.classList.contains('fw-black')) {
+                        const computed = parseFloat(window.getComputedStyle(title).fontSize);
+                        if (computed >= 22) isMainTitle = true;
+                    }
+                    
+                    if (isMainTitle) {
+                        topbarTitle.innerHTML = title.innerHTML;
+                        topbarTitle.style.setProperty('display', 'flex', 'important');
+                        const icons = topbarTitle.querySelectorAll('.material-symbols-outlined, i');
+                        icons.forEach(icon => {
+                            icon.className = icon.className.replace(/fs-\d/g, '').trim();
+                            icon.style.fontSize = '1.4rem';
+                        });
+                        title.style.display = 'none';
+                        break;
+                    }
+                }
+            }
+        })();
+    </script>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -1090,6 +1278,7 @@ function toggleTeacherSidebar() {
     const m = document.getElementById('teacherMainWrapper');
     const o = document.getElementById('sidebarOverlay');
     const icon = document.getElementById('sidebarToggleIcon');
+    const collapseBtn = document.querySelector('.sidebar-collapse-btn');
     if (window.innerWidth < 992) {
         s.classList.toggle('mobile-open');
         o.classList.toggle('show');
@@ -1100,6 +1289,7 @@ function toggleTeacherSidebar() {
         const isCollapsed = s.classList.contains('sidebar-collapsed');
         document.cookie = "teacher_sidebar_state=" + (isCollapsed ? 'collapsed' : 'expanded') + "; path=/; max-age=31536000";
         if (icon) icon.textContent = isCollapsed ? 'chevron_right' : 'chevron_left';
+        if (collapseBtn) collapseBtn.style.left = isCollapsed ? '72px' : 'var(--sidebar-width)';
         document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
         document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
     }
@@ -1119,17 +1309,19 @@ function toggleSidebarDropdown(e, dropdownId) {
     const sidebar = document.getElementById('teacherSidebar');
     const dropdown = document.getElementById(dropdownId);
     const toggleBtn = e.currentTarget;
-    if (!dropdown || !sidebar) return;
+    
+    if (!dropdown || !sidebar || !toggleBtn) return;
 
     const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
 
     if (isCollapsed) {
         const isOpen = dropdown.classList.contains('floating-show');
-        document.querySelectorAll('.sidebar-submenu.floating-show').forEach(el => el.classList.remove('floating-show'));
-        document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(el => el.classList.remove('is-open'));
+        document.querySelectorAll('.sidebar-submenu.floating-show').forEach(function(el) { el.classList.remove('floating-show'); });
+        document.querySelectorAll('.sidebar-dropdown-wrapper.is-open').forEach(function(el) { el.classList.remove('is-open'); });
         if (!isOpen) {
             dropdown.classList.add('floating-show');
-            toggleBtn.closest('.sidebar-dropdown-wrapper')?.classList.add('is-open');
+            const wrapper = toggleBtn.closest('.sidebar-dropdown-wrapper');
+            if (wrapper) wrapper.classList.add('is-open');
         }
     } else {
         const isOpen = dropdown.classList.contains('show');
@@ -1175,135 +1367,6 @@ document.addEventListener('click', function(e) {
     }
 })();
 
-// ═══════════════════════════════════════════════
-// NOTIFICATION SYSTEM
-// ═══════════════════════════════════════════════
-const NOTIF_API = '<?= url('api/notifications') ?>';
-
-let notifOpen = false;
-
-// Toggle dropdown
-document.getElementById('notifBellBtn').addEventListener('click', function(e) {
-    e.stopPropagation();
-    notifOpen = !notifOpen;
-    document.getElementById('notifDropdown').style.display = notifOpen ? 'block' : 'none';
-    if (notifOpen) fetchNotifications();
-});
-
-// Đóng khi click ra ngoài
-document.addEventListener('click', function(e) {
-    if (notifOpen && !document.getElementById('notifWrapper').contains(e.target)) {
-        notifOpen = false;
-        document.getElementById('notifDropdown').style.display = 'none';
-    }
-});
-
-// Icon loại thông báo
-function notifIcon(type) {
-    const icons = {
-        new_lesson:           'menu_book',
-        new_quiz:             'quiz',
-        new_assignment:       'assignment',
-        assignment_submitted: 'assignment_turned_in',
-        quiz_submitted:       'edit_note',
-        quiz_graded:          'grade',
-    };
-    return icons[type] || 'notifications';
-}
-
-// Render danh sách thông báo
-function renderNotifications(notifications) {
-    const list  = document.getElementById('notifList');
-    const empty = document.getElementById('notifEmpty');
-
-    if (!notifications || notifications.length === 0) {
-        list.innerHTML  = '';
-        empty.style.display = 'block';
-        return;
-    }
-    empty.style.display = 'none';
-
-    list.innerHTML = notifications.map(n => `
-        <div onclick="handleNotifClick(${n.id}, '${n.link || ''}')"
-             style="padding:12px 18px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;
-                    transition:background .15s;background:${n.is_read == 1 ? '#fff' : 'rgba(155,211,44,0.06)'};"
-             onmouseover="this.style.background='var(--surface-container-low)'"
-             onmouseout="this.style.background='${n.is_read == 1 ? '#fff' : 'rgba(155,211,44,0.06)'}'">
-            <div style="width:36px;height:36px;border-radius:50%;background:${n.is_read == 1 ? 'var(--surface-container-high)' : 'var(--secondary-container)'};
-                        display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <span class="material-symbols-outlined" style="font-size:1rem;color:${n.is_read == 1 ? 'var(--outline)' : 'var(--secondary)'};">
-                    ${notifIcon(n.type)}
-                </span>
-            </div>
-            <div style="flex:1;min-width:0;">
-                <div style="font-size:0.82rem;font-weight:${n.is_read == 1 ? '500' : '700'};color:var(--on-surface);
-                            line-height:1.3;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                    ${n.title}
-                </div>
-                <div style="font-size:0.75rem;color:var(--outline);line-height:1.3;display:-webkit-box;
-                            -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
-                    ${n.message || ''}
-                </div>
-                <div style="font-size:0.68rem;color:var(--outline);margin-top:4px;opacity:.7;">${n.time_ago}</div>
-            </div>
-            ${n.is_read == 0 ? '<div style="width:7px;height:7px;border-radius:50%;background:var(--primary);flex-shrink:0;margin-top:5px;"></div>' : ''}
-        </div>
-    `).join('<hr style="margin:0;border-color:rgba(195,201,176,0.2);">');
-}
-
-// Click vào 1 thông báo → đánh dấu đã đọc + redirect
-function handleNotifClick(id, link) {
-    fetch('<?= url('api/notifications/read') ?>', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        body: 'id=' + id
-    })
-    .then(r => r.json())
-    .then(data => {
-        updateBadge(data.unread_count);
-        if (link) window.location.href = link;
-        else fetchNotifications();
-    });
-}
-
-// Đánh dấu tất cả đã đọc
-function markAllReadNotif() {
-    fetch('<?= url('api/notifications/read-all') ?>', { method: 'POST' })
-    .then(r => r.json())
-    .then(data => {
-        updateBadge(0);
-        fetchNotifications();
-    });
-}
-
-// Cập nhật badge
-function updateBadge(count) {
-    const badge = document.getElementById('notifBadge');
-    if (count > 0) {
-        badge.textContent = count > 99 ? '99+' : count;
-        badge.style.display = 'flex';
-    } else {
-        badge.style.display = 'none';
-    }
-}
-
-// Fetch thông báo từ API
-function fetchNotifications() {
-    fetch(NOTIF_API)
-    .then(r => r.json())
-    .then(data => {
-        if (data.success) {
-            updateBadge(data.unread_count);
-            renderNotifications(data.notifications);
-        }
-    })
-    .catch(() => {}); // Silent fail
-}
-
-// Khởi động: lấy count ngay + poll mỗi 30s
-fetchNotifications();
-setInterval(fetchNotifications, 30000);
-
 // Helper JS cho dropdown bộ lọc nhiều lựa chọn (multiselect filter dropdown)
 function updateFilterDropdownText(dropdown) {
     if (!dropdown) return;
@@ -1326,6 +1389,131 @@ document.addEventListener('change', function(e) {
         updateFilterDropdownText(e.target.closest('.dropdown'));
     }
 });
-</script>
+
+document.addEventListener('DOMContentLoaded', function() {
+    const supportForm = document.getElementById('supportForm');
+    if (supportForm) {
+        supportForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fd = new FormData(this);
+        const btn = this.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang gửi...';
+
+        fetch('<?= url('api/support/submit') ?>', {
+            method: 'POST',
+            body: fd
+        })
+        .then(r => r.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.textContent = 'Gửi báo cáo';
+            if (data.success) {
+                alert(data.message);
+                bootstrap.Modal.getInstance(document.getElementById('supportModal')).hide();
+                this.reset();
+            } else {
+                alert(data.message || 'Lỗi gửi báo cáo');
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.textContent = 'Gửi báo cáo';
+            alert('Lỗi kết nối server.');
+        });
+    });
+    }
+});
+
+    // ═══ Toggle All Columns ═══
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleBtn = document.getElementById('toggleAllColumnsBtn');
+        const table = document.querySelector('.table-responsive table');
+        
+        if (toggleBtn && table) {
+            const storageKey = 'show_all_cols_' + window.location.pathname;
+            const savedState = localStorage.getItem(storageKey);
+            
+            if (savedState === 'true') {
+                table.classList.add('show-all-columns');
+                toggleBtn.classList.add('active');
+            }
+            
+            toggleBtn.addEventListener('click', function() {
+                table.classList.toggle('show-all-columns');
+                const isShowing = table.classList.contains('show-all-columns');
+                
+                if (isShowing) {
+                    this.classList.add('active');
+                    localStorage.setItem(storageKey, 'true');
+                } else {
+                    this.classList.remove('active');
+                    localStorage.setItem(storageKey, 'false');
+                }
+            });
+        }
+    });
+    </script>
+
+<!-- Support Modal -->
+<div class="modal fade" id="supportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="supportForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Báo lỗi / Yêu cầu hỗ trợ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tiêu đề</label>
+                        <input type="text" class="form-control" name="title" required placeholder="VD: Lỗi nộp bài tập...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả chi tiết</label>
+                        <textarea class="form-control" name="content" rows="4" required placeholder="Mô tả chi tiết lỗi bạn gặp phải..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">Gửi báo cáo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+    <script>
+    (function() {
+        const BASE = '<?= rtrim(BASE_URL, '/') ?>';
+        const ROLE_PREFIX = BASE + '/teacher/';
+        const DASHBOARD_URL = BASE + '/teacher/dashboard';
+        
+        const currentHref = window.location.href.split('?')[0].split('#')[0];
+        let relativePath = currentHref.toLowerCase().startsWith(ROLE_PREFIX.toLowerCase()) ? currentHref.substring(ROLE_PREFIX.length) : '';
+        if (relativePath.endsWith('/')) {
+            relativePath = relativePath.slice(0, -1);
+        }
+        const segments = relativePath.split('/').filter(Boolean);
+        const isHomeLevel = segments.length <= 1;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const backIcon = document.getElementById('backIcon');
+            if (!backIcon) return;
+            backIcon.textContent = isHomeLevel ? 'home' : 'arrow_back';
+        });
+
+        window.handleBackButton = function() {
+            if (isHomeLevel) {
+                window.location.href = DASHBOARD_URL;
+                return;
+            }
+
+            segments.pop();
+            const targetUrl = ROLE_PREFIX + segments.join('/');
+            window.location.href = targetUrl;
+        };
+    })();
+    </script>
 </body>
 </html>
+

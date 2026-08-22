@@ -1,0 +1,111 @@
+<div class="container py-5">
+    <!-- Nút quay lại -->
+    <div class="mb-4">
+        <a href="<?= url('courses') ?>" class="btn btn-outline-secondary rounded-pill px-4 btn-sm">
+            <i class="fa-solid fa-arrow-left me-2"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Cột trái: Chi tiết nội dung -->
+        <div class="col-12 col-lg-8">
+            <div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
+                <span class="badge bg-primary-custom text-white align-self-start px-3 py-2 rounded-pill mb-3 text-uppercase fw-bold" style="font-size:0.75rem;">
+                    Khóa học <?= e($course['level'] ?? 'IELTS') ?>
+                </span>
+                
+                <h1 class="fw-bold text-dark mb-4 text-uppercase fs-2 fs-md-1" style="letter-spacing: -0.5px;">
+                    <?= e($course['name']) ?>
+                </h1>
+
+                <div class="course-description text-secondary lh-lg" style="font-size: 1rem;">
+                    <?= $course['description'] ?? '<p>Chưa có thông tin giới thiệu chi tiết cho khóa học này.</p>' ?>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột phải: Thông số chi tiết & CTA bên lề -->
+        <div class="col-12 col-lg-4">
+            <div class="card border-0 shadow-sm p-4 sticky-lg-top" style="border-radius: 16px; top: 100px; z-index: 10;">
+                <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom">Thông tin lớp học</h5>
+
+                <div class="mb-3">
+                    <span class="text-muted d-block small">Đầu vào yêu cầu</span>
+                    <strong class="text-dark fs-5"><?= e($course['entry_score'] ?? 'Không yêu cầu') ?></strong>
+                </div>
+
+                <div class="mb-3">
+                    <span class="text-muted d-block small">Mục tiêu đầu ra</span>
+                    <strong class="text-orange fs-5 fw-bold"><?= e($course['target_score'] ?? 'Chuẩn IELTS') ?></strong>
+                </div>
+
+                <div class="mb-3">
+                    <span class="text-muted d-block small">Thời lượng học</span>
+                    <strong class="text-dark fs-5"><?= e($course['duration'] ?? 'Chưa cập nhật') . ' buổi' ?></strong>
+                </div>
+
+                <div class="mb-4">
+                    <span class="text-muted d-block small">Học phí trọn gói</span>
+                    <strong class="text-primary-custom fs-4 fw-black">
+                        <?= number_format($course['price'] ?? 0) ?> VNĐ
+                    </strong>
+                </div>
+
+                <!-- Nút CTA đăng ký -->
+                <a href="<?= url('support/show') ?>" class="btn btn-primary-custom w-100 py-2.5 rounded-pill fw-bold text-uppercase shadow-sm">
+                    Đăng ký tư vấn ngay
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-primary-custom {
+    background-color: #16538E !important;
+}
+.text-primary-custom {
+    color: #16538E !important;
+}
+.text-orange {
+    color: #F49819 !important;
+}
+.course-description h4 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--bs-secondary);
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--bs-border-color);
+    padding-bottom: 0.5rem;
+}
+.course-description ul {
+    padding-left: 1.2rem;
+}
+[data-theme="dark"] .card {
+    background: #161b27 !important;
+    border: 1px solid rgba(255,255,255,0.05) !important;
+}
+[data-theme="dark"] .text-dark,
+[data-theme="dark"] h1,
+[data-theme="dark"] h4,
+[data-theme="dark"] h5,
+[data-theme="dark"] h6,
+[data-theme="dark"] strong,
+[data-theme="dark"] table th,
+[data-theme="dark"] table td {
+    color: #f1f5f9 !important;
+}
+[data-theme="dark"] .text-secondary {
+    color: #cbd5e1 !important;
+}
+[data-theme="dark"] .text-primary-custom {
+    color: #F49819 !important;
+}
+[data-theme="dark"] .table-light {
+    background-color: #1e2433 !important;
+}
+[data-theme="dark"] .bg-light {
+    background-color: #1e2433 !important;
+}
+</style>

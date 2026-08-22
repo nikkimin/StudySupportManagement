@@ -14,15 +14,12 @@ class LessonController extends Controller
 {
     private LessonModel        $lessonModel;
     private ClassModel         $classModel;
-    private NotificationModel  $notifModel;
-
     public function __construct()
     {
         parent::__construct();
         $this->requireRole(ROLE_TEACHER, ROLE_ADMIN);
         $this->lessonModel = new LessonModel();
         $this->classModel  = new ClassModel();
-        $this->notifModel  = new NotificationModel();
     }
 
     // ── Danh sách bài học ─────────────────────────────────────────
@@ -30,17 +27,34 @@ class LessonController extends Controller
     public function index(): void
     {
         $teacherId = (int) $this->session->currentUser()['id'];
-        $classId   = (int) ($_GET['class_id'] ?? 0);
-
+        
         // Lấy danh sách lớp của GV để filter
         $myClasses = $this->getAvailableClasses($teacherId);
 
-        if ($classId) {
-            $lessons = $this->lessonModel->getByClass($classId);
-            $currentClass = $this->classModel->find($classId);
-        } else {
-            $lessons = $this->isAdmin() ? $this->lessonModel->getAllWithDetails() : $this->lessonModel->getByTeacher($teacherId);
-            $currentClass = null;
+        // Fetch all lessons for teacher or admin
+        $lessons = $this->isAdmin() ? $this->lessonModel->getAllWithDetails() : $this->lessonModel->getByTeacher($teacherId);
+
+        $classIds = (array)($_GET['class_ids'] ?? []);
+        $status = (array)($_GET['status'] ?? []);
+
+        if (!empty($classIds) || !empty($status)) {
+            $lessons = array_filter($lessons, function($l) use ($classIds, $status) {
+                $passClass = true;
+                if (!empty($classIds)) {
+                    $hasEmpty = in_array('empty', $classIds);
+                    $cIds = array_filter($classIds, fn($c) => $c !== 'empty');
+                    $lClass = (string)($l['class_id'] ?? '');
+                    $passClass = in_array($lClass, $cIds) || ($hasEmpty && empty($lClass));
+                }
+                $passStatus = true;
+                if (!empty($status)) {
+                    $hasEmpty = in_array('empty', $status);
+                    $sIds = array_filter($status, fn($s) => $s !== 'empty');
+                    $lStatus = $l['status'] ?? 'upcoming';
+                    $passStatus = in_array($lStatus, $sIds) || ($hasEmpty && empty($l['status']));
+                }
+                return $passClass && $passStatus;
+            });
         }
 
         $this->view('teacher/lessons/index', [
@@ -48,8 +62,6 @@ class LessonController extends Controller
             'currentUser'  => $this->session->currentUser(),
             'lessons'      => $lessons,
             'myClasses'    => $myClasses,
-            'classId'      => $classId,
-            'currentClass' => $currentClass,
         ], $this->getLayout());
     }
 
@@ -59,13 +71,14 @@ class LessonController extends Controller
     {
         $lesson = $this->findOr404((int) $id);
         $class  = $this->classModel->find((int) $lesson['class_id']);
+        $materials = $this->classModel->getMaterials((int) $lesson['class_id']);
 
         $this->view('teacher/lessons/show', [
-            'title'       => $lesson['title'],
-            'currentUser' => $this->session->currentUser(),
-            'lesson'      => $lesson,
-            'materials'   => $this->lessonModel->getMaterials((int) $id),
-            'class'       => $class,
+            'lesson'     => $lesson,
+            'classId'    => $lesson['class_id'],
+            'isEdit'     => true,
+            'class'      => $class,
+            'materials'  => $materials,
         ], $this->getLayout());
     }
 
@@ -115,7 +128,7 @@ class LessonController extends Controller
             $_SESSION['_errors']    = $errors;
             $data['class_ids'] = $classIds;
             $_SESSION['_old_input'] = $data;
-            $this->redirect('teacher/lessons/create');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/lessons/create');
             return;
         }
 
@@ -141,27 +154,10 @@ class LessonController extends Controller
             ]);
 
             if ($firstLessonId === null) {
-                // Lớp đầu tiên: upload file gốc bằng move_uploaded_file()
-                $this->handleFileUploads((int) $lessonId);
                 $firstLessonId = $lessonId;
-                // Lưu lại danh sách materials vừa upload để copy cho các lớp sau
-                $firstMaterials = $this->lessonModel->getMaterials((int) $lessonId);
-            } else {
-                // Các lớp sau: copy file từ lớp đầu tiên
-                $this->copyMaterialsToLesson((int) $lessonId, $firstMaterials);
             }
 
-            // ── Gửi thông báo cho học sinh trong lớp ──────────────────
-            $studentIds = $this->notifModel->getStudentIdsByClass($cid);
-            if (!empty($studentIds)) {
-                $this->notifModel->createBulk(
-                    $studentIds,
-                    'new_lesson',
-                    '📚 Bài học mới: ' . $data['title'],
-                    'Lớp ' . $class['name'] . ' vừa có bài học mới.',
-                    url('student/lessons/' . $lessonId)
-                );
-            }
+
 
             $createdCount++;
         }
@@ -171,7 +167,7 @@ class LessonController extends Controller
             : 'Đã tạo bài học "' . e($data['title']) . '" thành công!';
 
         $this->session->flash('success', $msg);
-        $this->redirect('teacher/lessons');
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/lessons');
     }
 
     // ── Sửa bài học ───────────────────────────────────────────────
@@ -185,7 +181,7 @@ class LessonController extends Controller
             'title'      => 'Sửa bài học',
             'currentUser'=> $this->session->currentUser(),
             'lesson'     => $lesson,
-            'materials'  => $this->lessonModel->getMaterials((int) $id),
+            
             'myClasses'  => $this->getAvailableClasses($teacherId),
             'old'        => $_SESSION['_old_input'] ?? $lesson,
             'errors'     => $_SESSION['_errors']    ?? [],
@@ -204,7 +200,7 @@ class LessonController extends Controller
             $this->flashErrors($errors);
             $_SESSION['_errors']    = $errors;
             $_SESSION['_old_input'] = $data;
-            $this->redirect('teacher/lessons/edit/' . $id);
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/lessons/edit/' . $id);
             return;
         }
 
@@ -217,21 +213,12 @@ class LessonController extends Controller
             'updated_at'  => date('Y-m-d H:i:s'),
         ]);
 
-        // Upload tài liệu mới nếu có
-        $this->handleFileUploads((int) $id);
+        
 
-        // Xóa tài liệu được tick xóa
-        $deleteIds = $_POST['delete_material'] ?? [];
-        foreach ($deleteIds as $mid) {
-            $filePath = $this->lessonModel->deleteMaterial((int) $mid);
-            if ($filePath) {
-                $fullPath = BASE_PATH . '/public/' . $filePath;
-                if (file_exists($fullPath)) @unlink($fullPath);
-            }
-        }
+        
 
         $this->session->flash('success', 'Đã cập nhật bài học "' . e($data['title']) . '".');
-        $this->redirect('teacher/lessons?class_id=' . $lesson['class_id']);
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/lessons?class_id=' . $lesson['class_id']);
     }
 
     // ── Xóa bài học ───────────────────────────────────────────────
@@ -240,16 +227,11 @@ class LessonController extends Controller
     {
         $lesson = $this->findOr404((int) $id);
 
-        // Xóa file tài liệu trước
-        $materials = $this->lessonModel->getMaterials((int) $id);
-        foreach ($materials as $mat) {
-            $fullPath = BASE_PATH . '/public/' . $mat['file_path'];
-            if (file_exists($fullPath)) @unlink($fullPath);
-        }
+        
 
         $this->lessonModel->delete((int) $id);
         $this->session->flash('success', 'Đã xóa bài học "' . e($lesson['title']) . '".');
-        $this->redirect('teacher/lessons?class_id=' . $lesson['class_id']);
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/lessons?class_id=' . $lesson['class_id']);
     }
 
     // ── Helpers ───────────────────────────────────────────────────
@@ -282,72 +264,6 @@ class LessonController extends Controller
         return $errors;
     }
 
-    private function handleFileUploads(int $lessonId): void
-    {
-        if (empty($_FILES['materials']['name'][0])) return;
-
-        $allowedTypes = ['application/pdf', 'application/msword',
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'audio/mpeg', 'audio/mp3', 'audio/wav',
-            'video/mp4', 'image/jpeg', 'image/png'];
-
-        $uploadDir = BASE_PATH . '/public/uploads/lessons/' . $lessonId . '/';
-        if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
-
-        $files = $_FILES['materials'];
-        $count = count($files['name']);
-
-        for ($i = 0; $i < $count; $i++) {
-            if ($files['error'][$i] !== UPLOAD_ERR_OK) continue;
-            if ($files['size'][$i] > 20 * 1024 * 1024) continue; // max 20MB
-
-            $mimeType = mime_content_type($files['tmp_name'][$i]);
-            if (!in_array($mimeType, $allowedTypes)) continue;
-
-            $ext      = pathinfo($files['name'][$i], PATHINFO_EXTENSION);
-            $fileName = uniqid() . '.' . strtolower($ext);
-            $destPath = $uploadDir . $fileName;
-
-            if (move_uploaded_file($files['tmp_name'][$i], $destPath)) {
-                $this->lessonModel->addMaterial(
-                    $lessonId,
-                    $files['name'][$i],
-                    'uploads/lessons/' . $lessonId . '/' . $fileName,
-                    $mimeType,
-                    $files['size'][$i]
-                );
-            }
-        }
-    }
-
-    private function copyMaterialsToLesson(int $lessonId, array $firstMaterials): void
-    {
-        if (empty($firstMaterials)) return;
-
-        $uploadDir = BASE_PATH . '/public/uploads/lessons/' . $lessonId . '/';
-        if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
-
-        foreach ($firstMaterials as $mat) {
-            $srcPath = BASE_PATH . '/public/' . $mat['file_path'];
-            if (!file_exists($srcPath)) continue;
-
-            $ext      = pathinfo($srcPath, PATHINFO_EXTENSION);
-            $fileName = uniqid() . '.' . strtolower($ext);
-            $destPath = $uploadDir . $fileName;
-
-            if (copy($srcPath, $destPath)) {
-                $this->lessonModel->addMaterial(
-                    $lessonId,
-                    $mat['title'],
-                    'uploads/lessons/' . $lessonId . '/' . $fileName,
-                    $mat['file_type'],
-                    $mat['file_size']
-                );
-            }
-        }
-    }
-
-
     private function flashErrors(array $errors): void
     {
         $list = '<ul class="mb-0 ps-3 mt-1">';
@@ -362,14 +278,14 @@ class LessonController extends Controller
         $teacherId = (int) $this->session->currentUser()['id'];
         if (!$lesson) {
             $this->session->flash('error', 'Bài học không tồn tại.');
-            $this->redirect('teacher/lessons');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/lessons');
             exit;
         }
         // Kiểm tra GV có quyền sửa không
         $class = $this->classModel->find($lesson['class_id']);
         if (!$this->canAccessClass($class, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền chỉnh sửa bài học này.');
-            $this->redirect('teacher/lessons');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/lessons');
             exit;
         }
         return $lesson;

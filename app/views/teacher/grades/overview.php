@@ -7,15 +7,6 @@ $classes = $classes ?? [];
 ?>
 
 <!-- Header -->
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-    <div>
-        <h2 class="fw-bolder mb-1" style="font-size:1.8rem;letter-spacing:-.5px;">
-            <span class="material-symbols-outlined fs-3 text-primary-custom align-middle me-2">grade</span>
-            Sổ điểm các lớp
-        </h2>
-        <p class="text-outline mb-0">Chọn một lớp học để xem báo cáo điểm chi tiết, xếp hạng và tình hình học tập.</p>
-    </div>
-</div>
 
 <?php if (empty($classes)): ?>
 <div class="card-custom text-center py-5">

@@ -50,14 +50,16 @@ function e(mixed $value): string
 }
 
 
-function formatDate(string $date, string $format = 'd/m/Y'): string
+function formatDate(?string $date, string $format = 'd/m/Y'): string
 {
+    if (empty($date)) return '';
     return date($format, strtotime($date));
 }
 
 
-function formatDateTime(string $datetime): string
+function formatDateTime(?string $datetime): string
 {
+    if (empty($datetime)) return '';
     return date('H:i - d/m/Y', strtotime($datetime));
 }
 
@@ -98,9 +100,6 @@ function slugify(string $text): string
 function avatar(?string $path, ?string $role = null): string
 {
     $default = 'default_images/default.jpg';
-    if ($role === 'student') $default = 'default_images/student_default.jpg';
-    if ($role === 'teacher') $default = 'default_images/teacher_default.png';
-    if ($role === 'admin') $default = 'default_images/admin_default.png';
     return get_image($path, $default);
 }
 
@@ -108,9 +107,6 @@ function avatar(?string $path, ?string $role = null): string
 function renderAvatar(?string $avatar, string $fullName, int $size = 36, string $fontSize = '0.75rem', string $extraClass = '', ?string $role = null): string
 {
     $default = 'default_images/default.jpg';
-    if ($role === 'student') $default = 'default_images/student_default.jpg';
-    if ($role === 'teacher') $default = 'default_images/teacher_default.png';
-    if ($role === 'admin') $default = 'default_images/admin_default.png';
     $src = get_image($avatar, $default);
     return sprintf(
         '<img src="%s" alt="%s" class="rounded-circle object-fit-cover flex-shrink-0 %s" style="width:%dpx;height:%dpx;border:1px solid var(--outline-variant);" />',
@@ -191,9 +187,13 @@ function csrfField(): string
 function logError(string $message, string $level = 'ERROR'): void
 {
     $date    = date('Y-m-d H:i:s');
-    $logFile = STORAGE_PATH . '/logs/' . date('Y-m-d') . '.log';
+    $logDir  = STORAGE_PATH . '/logs';
+    if (!is_dir($logDir)) {
+        @mkdir($logDir, 0755, true);
+    }
+    $logFile = $logDir . '/' . date('Y-m-d') . '.log';
     $line    = "[{$date}] [{$level}] {$message}" . PHP_EOL;
-    file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
+    @file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
 }
 
 function uploadImage(array $file, string $folder = 'uploads'): string|false

@@ -13,7 +13,7 @@ class LessonModel extends Model
         return $this->db->query(//lấy danh sách bài học của 1 lớp, kèm số lượng điểm danh và tài liệu đính kèm
             "SELECT l.*,
                     (SELECT COUNT(*) FROM `attendances` a WHERE a.lesson_id = l.id) AS attendance_count, 
-                    (SELECT COUNT(*) FROM `materials`   m WHERE m.lesson_id = l.id) AS material_count
+                    (SELECT COUNT(*) FROM `materials`   m WHERE m.class_id = l.class_id) AS material_count
              FROM `lessons` l
              WHERE l.class_id = ?
              ORDER BY l.order_num ASC, l.lesson_date ASC",
@@ -74,36 +74,5 @@ class LessonModel extends Model
             [$classId]
         );
         return (int) ($row['next_num'] ?? 1);
-    }
-
-    // ── Tài liệu đính kèm ─────────────────────────────────────────
-
-    public function getMaterials(int $lessonId): array
-    {
-        return $this->db->query(
-            "SELECT * FROM `materials` WHERE lesson_id = ? ORDER BY created_at ASC",
-            [$lessonId]
-        );
-    }
-
-    public function addMaterial(int $lessonId, string $title, string $filePath, string $fileType, int $fileSize): void
-    {
-        $this->db->execute(
-            "INSERT INTO `materials` (lesson_id, title, file_path, file_type, file_size, created_at)
-             VALUES (?, ?, ?, ?, ?, NOW())",
-            [$lessonId, $title, $filePath, $fileType, $fileSize]
-        );
-    }
-
-    public function deleteMaterial(int $materialId): ?string
-    {
-        $mat = $this->db->queryOne(
-            "SELECT file_path FROM `materials` WHERE id = ?", [$materialId]
-        );
-        if ($mat) {
-            $this->db->execute("DELETE FROM `materials` WHERE id = ?", [$materialId]);
-            return $mat['file_path'];
-        }
-        return null;
     }
 }

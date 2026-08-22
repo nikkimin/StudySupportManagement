@@ -12,6 +12,10 @@ abstract class Controller
     /** Render view với layout */
     protected function view(string $view, array $data = [], string $layout = 'none'): void
     {
+        // Tự động inject currentUser nếu đã đăng nhập và chưa được truyền
+        if (!isset($data['currentUser']) && Session::isLoggedIn()) {
+            $data['currentUser'] = Session::currentUser();
+        }
 
         extract($data);
 
@@ -22,16 +26,16 @@ abstract class Controller
         }
 
         if ($layout === 'none') {
-            require_once $viewFile;
+            require $viewFile;
         } else {
             $layoutFile = APP_PATH . "/views/layouts/{$layout}.php";
             if (!file_exists($layoutFile)) {
                 $this->abort(500, "Layout không tồn tại: {$layout}");
             }
             ob_start();
-            require_once $viewFile;
+            require $viewFile;
             $content = ob_get_clean();
-            require_once $layoutFile;
+            require $layoutFile;
         }
     }
 

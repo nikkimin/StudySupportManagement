@@ -10,7 +10,7 @@ class ClassController extends Controller
     public function __construct()
     {
         parent::__construct();
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $this->classModel  = new ClassModel();
         $this->courseModel = new CourseModel();
         $this->userModel   = new UserModel();
@@ -22,13 +22,16 @@ class ClassController extends Controller
     {
         $keyword      = trim($_GET['q'] ?? '');
         $filterStatus = $_GET['status']    ?? [];
+        $teacherIds   = $_GET['teacher_ids'] ?? [];
         $room         = trim($_GET['room'] ?? '');
+        if (isset($_GET['room_enabled']) && $room === '') $room = 'empty';
         $schedule     = trim($_GET['schedule'] ?? '');
+        if (isset($_GET['schedule_enabled']) && $schedule === '') $schedule = 'empty';
         $maxCapacity  = (int)($_GET['capacity'] ?? 0);
         $sort         = $_GET['sort']      ?? 'newest';
         $page         = max(1, (int) ($_GET['page'] ?? 1));
 
-        $allClasses = $this->classModel->getFiltered($keyword, $filterStatus, $room, $schedule, $maxCapacity, $sort);
+        $allClasses = $this->classModel->getFiltered($keyword, $filterStatus, $room, $schedule, $maxCapacity, $sort, (array)$teacherIds);
 
         $stats = ['total' => 0, 'active' => 0, 'inactive' => 0, 'completed' => 0];
         foreach ($this->classModel->countByStatus() as $row) {
@@ -41,6 +44,9 @@ class ClassController extends Controller
         $totalPages = (int) ceil($total / $perPage);
         $classes    = array_slice($allClasses, ($page - 1) * $perPage, $perPage);
 
+        // Fetch teachers list for filter dropdown
+        $teachers = $this->userModel->getTeachers();
+
         $this->view('admin/classes/index', [
             'title'        => 'Quản lý lớp học',
             'currentUser'  => $this->session->currentUser(),
@@ -48,6 +54,7 @@ class ClassController extends Controller
             'stats'        => $stats,
             'keyword'      => $keyword,
             'filterStatus' => $filterStatus,
+            'teacherIds'   => $teacherIds,
             'room'         => $room,
             'schedule'     => $schedule,
             'capacity'     => $maxCapacity,
@@ -56,6 +63,7 @@ class ClassController extends Controller
             'perPage'      => $perPage,
             'total'        => $total,
             'totalPages'   => $totalPages,
+            'teachers'     => $teachers,
         ], 'admin');
     }
 
@@ -94,6 +102,7 @@ class ClassController extends Controller
 
     public function addStudent(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $class      = $this->findOr404((int) $id);
         $studentIds = $_POST['student_ids'] ?? [];
 
@@ -163,6 +172,7 @@ class ClassController extends Controller
 
     public function removeStudent(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $this->findOr404((int) $id); // Kiểm tra lớp tồn tại
 
         $enrollmentId = (int) ($_POST['enrollment_id'] ?? 0);
@@ -181,6 +191,7 @@ class ClassController extends Controller
 
     public function create(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $this->view('admin/classes/create', [
             'title'       => 'Thêm lớp học',
             'currentUser' => $this->session->currentUser(),
@@ -194,6 +205,7 @@ class ClassController extends Controller
 
     public function store(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $data   = $this->collectFormData();
         $errors = $this->validateClass($data);
 
@@ -216,6 +228,8 @@ class ClassController extends Controller
             'created_at'  => date('Y-m-d H:i:s'),
         ]);
 
+        $newId = $this->classModel->db->lastInsertId();
+        $this->handleFileUploads((int) $newId);
         $this->session->flash('success', 'Đã tạo lớp "' . e($data['name']) . '" thành công!');
         $this->redirect('admin/classes');
     }
@@ -224,12 +238,14 @@ class ClassController extends Controller
 
     public function edit(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $class = $this->findOr404((int) $id);
 
         $this->view('admin/classes/edit', [
             'title'       => 'Sửa lớp học',
             'currentUser' => $this->session->currentUser(),
             'class'       => $class,
+            'materials'   => $this->classModel->getMaterials((int) $id),
             'courses'     => $this->courseModel->getActive(),
             'teachers'    => $this->userModel->getTeachers(),
             'old'         => $_SESSION['_old_input'] ?? $class,
@@ -240,6 +256,7 @@ class ClassController extends Controller
 
     public function update(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $class  = $this->findOr404((int) $id);
         $data   = $this->collectFormData();
         $errors = $this->validateClass($data);
@@ -262,6 +279,17 @@ class ClassController extends Controller
             'status'       => $data['status'],
         ]);
 
+        $this->handleFileUploads((int) $id);
+
+        $deleteIds = $_POST['delete_material'] ?? [];
+        foreach ($deleteIds as $mid) {
+            $filePath = $this->classModel->deleteMaterial((int) $mid);
+            if ($filePath) {
+                $fullPath = BASE_PATH . '/public/' . $filePath;
+                if (file_exists($fullPath)) @unlink($fullPath);
+            }
+        }
+
         $this->session->flash('success', 'Đã cập nhật lớp "' . e($data['name']) . '".');
         $this->redirect('admin/classes');
     }
@@ -270,8 +298,15 @@ class ClassController extends Controller
 
     public function destroy(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $class        = $this->findOr404((int) $id);
         $studentCount = $this->classModel->countStudents((int) $id);
+
+        $materials = $this->classModel->getMaterials((int) $id);
+        foreach ($materials as $mat) {
+            $fullPath = BASE_PATH . '/public/' . $mat['file_path'];
+            if (file_exists($fullPath)) @unlink($fullPath);
+        }
 
         if ($studentCount > 0) {
             $this->session->flash('error',
@@ -343,5 +378,50 @@ class ClassController extends Controller
             exit;
         }
         return $class;
+    }
+
+    private function handleFileUploads(int $classId): void
+    {
+        if (empty($_FILES['materials']['name'][0])) return;
+
+        $allowedTypes = ['application/pdf', 'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'audio/mpeg', 'audio/mp3', 'audio/wav',
+            'video/mp4', 'image/jpeg', 'image/png'];
+
+        $uploadDir = BASE_PATH . '/public/uploads/classes/' . $classId . '/';
+        if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
+
+        $files = $_FILES['materials'];
+        $titles = $_POST['material_titles'] ?? [];
+        $count = count($files['name']);
+
+        for ($i = 0; $i < $count; $i++) {
+            if ($files['error'][$i] !== UPLOAD_ERR_OK) continue;
+            if ($files['size'][$i] > 20 * 1024 * 1024) continue; // max 20MB
+
+            $mime = mime_content_type($files['tmp_name'][$i]);
+            if (!in_array($mime, $allowedTypes)) {
+                $ext = strtolower(pathinfo($files['name'][$i], PATHINFO_EXTENSION));
+                if (!in_array($ext, ['pdf', 'doc', 'docx', 'mp3', 'mp4', 'jpg', 'png'])) {
+                    continue;
+                }
+            }
+
+            $fileName = uniqid() . '_' . preg_replace('/[^a-zA-Z0-9.\-_]/', '', $files['name'][$i]);
+            $dest     = $uploadDir . $fileName;
+            
+            $title = !empty($titles[$i]) ? $titles[$i] : $files['name'][$i];
+
+            if (move_uploaded_file($files['tmp_name'][$i], $dest)) {
+                $this->classModel->addMaterial(
+                    $classId,
+                    $title,
+                    'uploads/classes/' . $classId . '/' . $fileName,
+                    $files['type'][$i] ?: $mime,
+                    $files['size'][$i]
+                );
+            }
+        }
     }
 }

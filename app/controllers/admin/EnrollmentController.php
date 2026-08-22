@@ -6,7 +6,7 @@ class EnrollmentController extends Controller
 
     public function __construct() {
         parent::__construct();
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $this->enrollmentModel = new EnrollmentModel();
     }
 
@@ -15,9 +15,11 @@ class EnrollmentController extends Controller
         $status    = $_GET['status'] ?? [];
         $courseIds = $_GET['course_ids'] ?? [];
         $classIds  = $_GET['class_ids'] ?? [];
+        $recentTime = (int)($_GET['recent_time'] ?? 0);
+        $recentUnit = $_GET['recent_unit'] ?? 'days';
         $page      = max(1, (int) ($_GET['page'] ?? 1));
 
-        $enrollments = $this->enrollmentModel->getFilteredEnrollments($keyword, $status, $courseIds, $classIds);
+        $enrollments = $this->enrollmentModel->getFilteredEnrollments($keyword, $status, $courseIds, $classIds, $recentTime, $recentUnit);
         $total = count($enrollments);
 
         $perPage = self::PER_PAGE;
@@ -36,6 +38,8 @@ class EnrollmentController extends Controller
             'status'      => $status,
             'course_ids'  => $courseIds,
             'class_ids'   => $classIds,
+            'recentTime'  => $recentTime,
+            'recentUnit'  => $recentUnit,
             'page'        => $page,
             'perPage'     => $perPage,
             'total'       => $total,
@@ -43,11 +47,16 @@ class EnrollmentController extends Controller
         ], 'admin');
     }
 
-    public function assign(): void { }
+    public function assign(): void {
+        $this->requireRole(ROLE_ADMIN);
+    }
     
-    public function remove(): void { }
+    public function remove(): void {
+        $this->requireRole(ROLE_ADMIN);
+    }
 
     public function update(string $id): void {
+        $this->requireRole(ROLE_ADMIN);
         $id = (int) $id;
         $enrollment = $this->enrollmentModel->find($id);
         if (!$enrollment) {
@@ -70,6 +79,14 @@ class EnrollmentController extends Controller
             return;
         }
 
+        $studentId = (int) $enrollment['student_id'];
+
+        // Kiểm tra trùng khóa học: mỗi học viên chỉ được đăng ký 1 khóa học duy nhất
+        if ($this->enrollmentModel->checkCourseConflict($studentId, $courseId, $id)) {
+            $this->sendResponse(false, 'Lỗi: Học viên đã đăng ký khóa học này rồi! Mỗi học viên chỉ được đăng ký một khóa học duy nhất.');
+            return;
+        }
+
         $classModel = new ClassModel();
         if ($classId > 0) {
             $class = $classModel->find($classId);
@@ -78,10 +95,9 @@ class EnrollmentController extends Controller
                 return;
             }
 
-            // Kiểm tra trùng lớp học: bắt lỗi nếu chọn đúng lớp bị trùng với lớp khác đang học
-            $studentId = (int) $enrollment['student_id'];
+            // Kiểm tra trùng lớp học
             if ($this->enrollmentModel->checkClassConflict($studentId, $classId, $id)) {
-                $this->sendResponse(false, 'Lỗi: Học viên đã được đăng ký/đang học lớp này ở một đăng ký khác (Trùng với lớp khác đang học)!');
+                $this->sendResponse(false, 'Lỗi: Học viên đã được đăng ký/đang học lớp này ở một đăng ký khác!');
                 return;
             }
 
@@ -119,6 +135,7 @@ class EnrollmentController extends Controller
     }
 
     public function delete(string $id): void {
+        $this->requireRole(ROLE_ADMIN);
         $enrollment = $this->enrollmentModel->find((int) $id);
         if (!$enrollment) {
             if ($this->isAjaxRequest()) {

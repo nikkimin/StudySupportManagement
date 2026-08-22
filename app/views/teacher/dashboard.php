@@ -109,3 +109,137 @@ $pendingAssignments = $pendingAssignments ?? [];
         </div>
     </div>
 </div>
+<?php
+$studentsPerClass = $studentsPerClass ?? [];
+$attendanceStats = $attendanceStats ?? [];
+$avgScores = $avgScores ?? [];
+
+// Calculate total attendance to get percentages
+$totalAttendance = 0;
+foreach ($attendanceStats as $stat) {
+    $totalAttendance += $stat['count'];
+}
+
+$attendanceColorMap = [
+    'present' => '#4CAF50', // Green
+    'absent'  => '#F44336', // Red
+    'late'    => '#FFC107', // Amber
+    'excused' => '#2196F3'  // Blue
+];
+
+$attendanceLabelMap = [
+    'present' => 'Có mặt',
+    'absent'  => 'Vắng',
+    'late'    => 'Đi trễ',
+    'excused' => 'Có phép'
+];
+
+?>
+
+<!-- Báo cáo thống kê bổ sung -->
+<div class="row g-4 mt-1">
+    <!-- Phân bổ học viên theo lớp -->
+    <div class="col-12 col-lg-4">
+        <div class="card-custom h-100">
+            <h5 class="fw-bolder mb-4 d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary-custom">groups</span>
+                Sĩ số lớp (Top 5)
+            </h5>
+            <?php if (!empty($studentsPerClass)): ?>
+                <?php 
+                $maxStudentCount = 0;
+                foreach ($studentsPerClass as $spc) {
+                    if ($spc['student_count'] > $maxStudentCount) {
+                        $maxStudentCount = $spc['student_count'];
+                    }
+                }
+                ?>
+                <?php foreach ($studentsPerClass as $spc): 
+                    $percent = $maxStudentCount > 0 ? round(($spc['student_count'] / $maxStudentCount) * 100) : 0;
+                ?>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1" style="font-size:0.85rem;">
+                        <span class="fw-bold"><?= e($spc['name']) ?></span>
+                        <span class="fw-bold" style="color:var(--primary);"><?= $spc['student_count'] ?> HV</span>
+                    </div>
+                    <div class="progress" style="height:8px; border-radius:4px; background:var(--surface-container-high);">
+                        <div class="progress-bar rounded-pill" role="progressbar" style="width: <?= $percent ?>%; background:var(--primary);" aria-valuenow="<?= $percent ?>" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <p class="text-outline text-center py-3" style="font-size:0.85rem;">Không có dữ liệu sĩ số</p>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Phổ điểm trung bình -->
+    <div class="col-12 col-lg-4">
+        <div class="card-custom h-100">
+            <h5 class="fw-bolder mb-4 d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary-custom">monitoring</span>
+                Điểm trung bình (Top 5 lớp)
+            </h5>
+            <?php if (!empty($avgScores)): ?>
+                <?php foreach ($avgScores as $avg): 
+                    $score = number_format($avg['avg_score'], 1);
+                    $percent = round(($avg['avg_score'] / 10) * 100);
+                ?>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1" style="font-size:0.85rem;">
+                        <span class="fw-bold"><?= e($avg['name']) ?></span>
+                        <span class="fw-bold" style="color:#E65100;"><?= $score ?>/10</span>
+                    </div>
+                    <div class="progress" style="height:8px; border-radius:4px; background:var(--surface-container-high);">
+                        <div class="progress-bar rounded-pill" role="progressbar" style="width: <?= $percent ?>%; background:#FF9800;" aria-valuenow="<?= $percent ?>" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <p class="text-outline text-center py-3" style="font-size:0.85rem;">Chưa có dữ liệu điểm</p>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Thống kê chuyên cần -->
+    <div class="col-12 col-lg-4">
+        <div class="card-custom h-100">
+            <h5 class="fw-bolder mb-4 d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary-custom">fact_check</span>
+                Tổng quan chuyên cần
+            </h5>
+            <?php if (!empty($attendanceStats) && $totalAttendance > 0): ?>
+                <!-- Progress bar gộp -->
+                <div class="progress mb-4" style="height: 24px; border-radius: 12px; background:var(--surface-container-high);">
+                    <?php foreach ($attendanceStats as $stat): 
+                        $pct = round(($stat['count'] / $totalAttendance) * 100);
+                        $color = $attendanceColorMap[$stat['status']] ?? '#9E9E9E';
+                    ?>
+                    <div class="progress-bar fw-bold" role="progressbar" style="width: <?= $pct ?>%; background-color: <?= $color ?>;" aria-valuenow="<?= $pct ?>" aria-valuemin="0" aria-valuemax="100">
+                        <?php if($pct >= 10) echo $pct . '%'; ?>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <!-- Chú thích -->
+                <div class="row g-2">
+                    <?php foreach ($attendanceStats as $stat): 
+                        $label = $attendanceLabelMap[$stat['status']] ?? ucfirst($stat['status']);
+                        $color = $attendanceColorMap[$stat['status']] ?? '#9E9E9E';
+                        $pct = round(($stat['count'] / $totalAttendance) * 100, 1);
+                    ?>
+                    <div class="col-6">
+                        <div class="d-flex align-items-center gap-2" style="font-size:0.85rem;">
+                            <span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:<?= $color ?>;"></span>
+                            <span class="fw-bold"><?= $label ?></span>
+                            <span class="text-outline ms-auto"><?= $pct ?>%</span>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <p class="text-outline text-center py-3" style="font-size:0.85rem;">Chưa có dữ liệu điểm danh</p>
+            <?php endif; ?>
+        </div>
+    </div>
+</div>
