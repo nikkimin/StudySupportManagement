@@ -270,6 +270,10 @@ class ReportModel extends Model
                      WHERE e.course_id = c.id AND e.status = 'active') AS student_count
              FROM courses c
              LEFT JOIN users u ON u.id = c.teacher_id
+            "SELECT c.id, c.name, c.level, c.status,
+                    (SELECT COUNT(*) FROM enrollments e
+                     WHERE e.course_id = c.id AND e.status = 'active') AS student_count
+             FROM courses c
              ORDER BY student_count DESC, c.name ASC
              LIMIT " . (int)$limit
         );

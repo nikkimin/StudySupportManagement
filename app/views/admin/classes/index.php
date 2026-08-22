@@ -222,6 +222,7 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                     <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Ngày tạo</th>
                     <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Cập nhật</th>
                     <th class="py-4 fw-black text-uppercase text-end" style="padding-left:0.875rem;padding-right:1.5rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;"></th>
+                    <th class="py-4 fw-black text-uppercase text-end" style="padding-left:0.875rem;padding-right:1.5rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -359,6 +360,23 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                             </form>
                             <?php endif; ?>
                             <?php endif; ?>
+                        <div class="dropdown">
+                            <button class="btn btn-link text-outline p-2 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Cài đặt">
+                                <span class="material-symbols-outlined fs-5">settings</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/classes/'.$c['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">visibility</span> Xem</a></li>
+                                <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+                                <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/classes/edit/'.$c['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">edit</span> Sửa</a></li>
+                                <?php if ($cur === 0): ?>
+                                <li>
+                                    <form action="<?= url('admin/classes/delete/'.$c['id']) ?>" method="POST" class="d-inline form-del w-100" data-name="<?= e($c['name']) ?>">
+                                        <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger w-100 text-start border-0 bg-transparent"><span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span> Xóa</button>
+                                    </form>
+                                </li>
+                                <?php endif; ?>
+                                <?php endif; ?>
+                            </ul>
                         </div>
                     </td>
                 </tr>

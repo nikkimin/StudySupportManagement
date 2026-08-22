@@ -7,6 +7,7 @@ class SupportController extends Controller
     public function __construct()
     {
         parent::__construct();
+        $this->requireLogin();
         $this->supportModel = new SupportRequestModel();
     }
 

@@ -53,6 +53,7 @@ $router->get('admin/users/students',        'Admin\UserController', 'students');
 $router->post('admin/users/students/quick-add', 'Admin\UserController', 'quickAddStudent');
 $router->get('admin/users/staff',           'Admin\UserController', 'staff');
 $router->post('admin/users/staff/quick-add','Admin\UserController', 'quickAddStaff');
+$router->post('admin/users/toggle-status/{id}', 'Admin\UserController', 'toggleStatus');
 $router->get('admin/users/create',          'Admin\UserController', 'create');
 $router->post('admin/users/create',         'Admin\UserController', 'store');
 $router->get('admin/users/edit/{id}',       'Admin\UserController', 'edit');

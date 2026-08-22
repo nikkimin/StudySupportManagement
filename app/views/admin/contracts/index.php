@@ -73,6 +73,7 @@ $terminated = $total - $signed - $draft;
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ghi chú</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Hành động</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -150,6 +151,33 @@ $terminated = $total - $signed - $draft;
                                 <span class="material-symbols-outlined fs-5">delete</span>
                             </a>
                             <?php endif; ?>
+                            <div class="dropdown">
+                                <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">
+                                    <span class="material-symbols-outlined fs-5">settings</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="min-width: 150px;">
+                                    <li>
+                                        <a href="<?= url('admin/contracts/show/'.$c['id']) ?>" class="dropdown-item d-flex align-items-center gap-2 py-2" target="_blank">
+                                            <span class="material-symbols-outlined fs-6 text-info">visibility</span>
+                                            <span style="font-size: 0.85rem;">Xem</span>
+                                        </a>
+                                    </li>
+                                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+                                    <li>
+                                        <a href="<?= url('admin/contracts/edit/'.$c['id']) ?>" class="dropdown-item d-flex align-items-center gap-2 py-2">
+                                            <span class="material-symbols-outlined fs-6 text-warning">edit</span>
+                                            <span style="font-size: 0.85rem;">Sửa</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="<?= url('admin/contracts/destroy/'.$c['id']) ?>" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" onclick="return confirm('Bạn có chắc muốn xóa hợp đồng này?')">
+                                            <span class="material-symbols-outlined fs-6">delete</span>
+                                            <span style="font-size: 0.85rem;">Xóa</span>
+                                        </a>
+                                    </li>
+                                    <?php endif; ?>
+                                </ul>
+                            </div>
                         </td>
                     </tr>
                     <?php endforeach; ?>

@@ -6,6 +6,8 @@
 $old    = $old    ?? ($user ?? []);
 $errors = $errors ?? [];
 $user   = $user   ?? [];
+$isViewMode = $isViewMode ?? false;
+$requiresAdminConfirmation = ($user['role'] ?? '') === 'admin' || ($old['role'] ?? '') === 'admin';
 ?>
 
 <!-- Header -->
@@ -13,19 +15,20 @@ $user   = $user   ?? [];
     
     <div>
         <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:2rem;letter-spacing:-0.5px;">
-            Chỉnh sửa tài khoản
+            <?= $isViewMode ? 'Xem tài khoản' : 'Chỉnh sửa tài khoản' ?>
         </h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.95rem;">
-            Cập nhật thông tin cho <strong><?= e($user['full_name'] ?? '') ?></strong>
+            <?= $isViewMode ? 'Thông tin của' : 'Cập nhật thông tin cho' ?> <strong><?= e($user['full_name'] ?? '') ?></strong>
         </p>
     </div>
 </div>
 
 <form action="<?= url('admin/users/edit/' . ($user['id'] ?? '')) ?>" method="POST" id="userForm" enctype="multipart/form-data" novalidate>
 
+<fieldset class="border-0 p-0 m-0" <?= $isViewMode ? 'disabled' : '' ?>>
+
 <div class="row g-4">
 
-    <!-- CỘT TRÁI: Thông tin -->
     <div class="col-12 col-lg-8">
         <div class="card-custom p-4 mb-4">
             <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
@@ -107,6 +110,8 @@ $user   = $user   ?? [];
             <!-- Ngày sinh -->
             <div class="mb-4">
                 <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ngày sinh</label>
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ngay sinh</label>
                 <input type="date" name="birth_date"
                        class="form-control form-control-custom shadow-sm <?= isset($errors['birth_date']) ? 'is-invalid' : '' ?>"
                        value="<?= e($old['birth_date'] ?? '') ?>">
@@ -121,6 +126,10 @@ $user   = $user   ?? [];
                 <input type="text" name="address"
                        class="form-control form-control-custom shadow-sm <?= isset($errors['address']) ? 'is-invalid' : '' ?>"
                        placeholder="VD: Hà Nội"
+            <div class="mb-4">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Dia chi</label>
+                <input type="text" name="address"
+                       class="form-control form-control-custom shadow-sm <?= isset($errors['address']) ? 'is-invalid' : '' ?>"
                        value="<?= e($old['address'] ?? '') ?>">
                 <?php if (isset($errors['address'])): ?>
                     <div class="invalid-feedback"><?= e($errors['address']) ?></div>
@@ -214,7 +223,7 @@ $user   = $user   ?? [];
         </div>
 
         <!-- Xác nhận mật khẩu Admin (nếu sửa tài khoản admin) -->
-        <?php if (($user['role'] ?? '') === 'admin'): ?>
+        <?php if ($requiresAdminConfirmation): ?>
         <div class="card-custom p-4" style="border-color:#dc3545;background:#fff5f5;">
             <h5 class="fw-bolder mb-3 d-flex align-items-center gap-2" style="color:#dc3545;">
                 <span class="material-symbols-outlined">security</span>
@@ -309,6 +318,8 @@ $user   = $user   ?? [];
     </div>
 </div>
 
+</fieldset>
+
 <!-- Buttons -->
 <div class="position-sticky bottom-0 p-3 d-flex gap-3 justify-content-end mt-4" style="border-top:1px solid var(--outline-variant); z-index: 1000; background: var(--surface, #ffffff); box-shadow: 0 -4px 15px rgba(0,0,0,0.05); margin-left: -1rem; margin-right: -1rem; border-radius: 8px;">
     <a href="<?= url('admin/users') ?>"
@@ -316,6 +327,7 @@ $user   = $user   ?? [];
        style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;">
         Hủy bỏ
     </a>
+    <?php if (!$isViewMode): ?>
     <button type="submit" id="submitBtn"
             class="btn px-5 py-2 fw-bold rounded-pill text-white"
             style="background-color:var(--primary);border:none;box-shadow:0 4px 15px rgba(26,52,100,0.2);">
@@ -325,6 +337,7 @@ $user   = $user   ?? [];
         </span>
         <span id="submitSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
     </button>
+    <?php endif; ?>
 </div>
 
 </form>
@@ -370,6 +383,7 @@ document.querySelectorAll('input[name="role"]').forEach(el => {
 document.addEventListener('DOMContentLoaded', toggleRoleFields);
 
 document.getElementById('userForm').addEventListener('submit', function() {
+document.getElementById('userForm').addEventListener('submit', function(event) {
     const pw  = document.getElementById('password').value;
     const cfm = document.getElementById('password_confirm').value;
     if (pw && cfm && pw !== cfm) {
@@ -383,3 +397,4 @@ document.getElementById('userForm').addEventListener('submit', function() {
     document.getElementById('submitSpinner').classList.remove('d-none');
 });
 </script>
+<!--

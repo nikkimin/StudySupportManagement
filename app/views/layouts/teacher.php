@@ -445,6 +445,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             .main-wrapper { margin-left:0!important; }
         }
 
+        @media(max-width:575px) {
+            .topbar { padding:0 12px; }
+            .topbar > .d-flex:last-child { gap:8px !important; min-width:0; }
+            .topbar > .d-flex:last-child > .btn[title="Báo lỗi"] { padding:6px !important; }
+            .topbar > .d-flex:last-child > .btn[title="Báo lỗi"] > span:last-child { display:none; }
+        }
+
         /* ══════════════════════════════════════════
            DARK MODE — Comprehensive Overrides
         ══════════════════════════════════════════ */

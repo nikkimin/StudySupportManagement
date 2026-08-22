@@ -63,6 +63,58 @@ class UserController extends Controller
     {
         $keyword    = trim($_GET['search'] ?? '');
         $role       = $_GET['role'] ?? ['admin', 'teacher', 'manager'];
+        $keyword    = trim($_GET['search'] ?? '');
+        $status     = $_GET['status'] ?? [];
+        $gender     = $_GET['gender'] ?? [];
+        $address    = trim($_GET['address'] ?? '');
+        if (isset($_GET['address_enabled']) && $address === '') $address = 'empty';
+        
+        $birthDate  = trim($_GET['birth_date'] ?? '');
+        if (isset($_GET['birth_date_enabled']) && $birthDate === '') $birthDate = 'empty';
+        $loginTime  = (int)($_GET['login_time'] ?? 0);
+        $loginUnit  = trim($_GET['login_unit'] ?? 'DAY');
+        $sort       = $_GET['sort'] ?? 'id_desc';
+        $page       = max(1, (int) ($_GET['page'] ?? 1));
+        
+        // Ensure role is only admin, teacher, or manager
+        if (is_array($role)) {
+            $role = array_intersect($role, ['admin', 'teacher', 'manager']);
+            if (empty($role)) $role = ['admin', 'teacher', 'manager'];
+        } elseif (!in_array($role, ['admin', 'teacher', 'manager'])) {
+            $role = ['admin', 'teacher', 'manager'];
+        }
+
+        $users      = $this->userModel->getFilteredUsers($keyword, $role, $status, $loginTime, $loginUnit, $sort, $page, self::PER_PAGE, $gender, $address);
+        $total      = $this->userModel->countFiltered($keyword, $role, $status, $loginTime, $loginUnit, $gender, $address);
+
+        $role       = 'student';
+        
+        $users      = $this->userModel->getFilteredUsers($keyword, $role, $status, $loginTime, $loginUnit, $sort, $page, self::PER_PAGE, $gender, '', $address, $birthDate);
+        $total      = $this->userModel->countFiltered($keyword, $role, $status, $loginTime, $loginUnit, $gender, '', $address, $birthDate);
+
+        $this->view('admin/users/students', [
+            'title'       => 'Danh sách học viên',
+            'currentUser' => $this->session->currentUser(),
+            'users'       => $users,
+            'search'      => $keyword,
+            'status'      => $status,
+            'gender'      => $gender,
+            'address'     => $address,
+            'birthDate'   => $birthDate,
+            'loginTime'   => $loginTime,
+            'loginUnit'   => $loginUnit,
+            'sort'        => $sort,
+            'page'        => $page,
+            'perPage'     => self::PER_PAGE,
+            'total'       => $total,
+            'totalPages'  => (int) ceil($total / self::PER_PAGE),
+        ], 'admin');
+    }
+
+    public function staff(): void
+    {
+        $keyword    = trim($_GET['search'] ?? '');
+        $role       = $_GET['role'] ?? ['admin', 'teacher', 'manager'];
         $status     = $_GET['status'] ?? [];
         $gender     = $_GET['gender'] ?? [];
         $address    = trim($_GET['address'] ?? '');
@@ -270,7 +322,12 @@ class UserController extends Controller
         ]);
 
         $this->session->flash('success', 'Đã tạo tài khoản "' . e($data['full_name']) . '" thành công!');
-        $this->redirect('admin/users');
+
+        if (in_array($data['role'], ['admin', 'teacher', 'manager'])) {
+            $this->redirect('admin/users/staff');
+        } else {
+            $this->redirect('admin/users/students');
+        }
     }
 
     // ── Chỉnh sửa ────────────────────────────────────────────────
@@ -278,14 +335,17 @@ class UserController extends Controller
     public function edit(string $id): void
     {
         $this->requireRole(ROLE_ADMIN);
+        $isViewMode = ($_GET['view'] ?? '') === '1';
+        $this->requireRole(...($isViewMode ? [ROLE_ADMIN, ROLE_MANAGER] : [ROLE_ADMIN]));
         $user = $this->findUserOr404((int) $id);
 
         $this->view('admin/users/edit', [
-            'title'       => 'Sửa người dùng',
+            'title'       => $isViewMode ? 'Xem người dùng' : 'Sửa người dùng',
             'currentUser' => $this->session->currentUser(),
             'user'        => $user,
             'old'         => $_SESSION['_old_input'] ?? $user,
             'errors'      => $_SESSION['_errors']    ?? [],
+            'isViewMode'  => $isViewMode,
         ], 'admin');
         unset($_SESSION['_old_input'], $_SESSION['_errors']);
     }
@@ -359,7 +419,9 @@ class UserController extends Controller
 
         $this->userModel->update((int) $id, $updateData);
         $this->session->flash('success', 'Đã cập nhật tài khoản "' . e($data['full_name']) . '".');
-        $this->redirect('admin/users');
+        $this->redirect(in_array($user['role'], ['admin', 'teacher', 'manager'], true)
+            ? 'admin/users/staff'
+            : 'admin/users/students');
     }
 
     // ── Bật/tắt trạng thái ───────────────────────────────────────
@@ -383,7 +445,9 @@ class UserController extends Controller
 
         $label = $newStatus === 'active' ? 'kích hoạt' : 'vô hiệu hóa';
         $this->session->flash('success', 'Đã ' . $label . ' tài khoản "' . e($user['full_name']) . '".');
-        $this->redirect('admin/users');
+        $this->redirect(in_array($user['role'], ['admin', 'teacher', 'manager'], true)
+            ? 'admin/users/staff'
+            : 'admin/users/students');
     }
 
     // ── Xóa ──────────────────────────────────────────────────────
@@ -412,7 +476,7 @@ class UserController extends Controller
 
         $this->userModel->delete((int) $id);
         $this->session->flash('success', 'Đã xóa tài khoản "' . e($user['full_name']) . '".');
-        $this->redirect('admin/users');
+        $this->redirect($user['role'] === ROLE_STUDENT ? 'admin/users/students' : 'admin/users/staff');
     }
 
     // ── Helpers ──────────────────────────────────────────────────
@@ -438,9 +502,10 @@ class UserController extends Controller
         ];
     }
 
-    private function rawPost(string $key, string $default = ''): string
+    private function rawPost(string $key, mixed $default = ''): mixed
     {
-        return isset($_POST[$key]) ? trim((string) $_POST[$key]) : $default;
+        $value = $_POST[$key] ?? $default;
+        return is_string($value) ? trim($value) : $value;
     }
 
     private function validateUser(
@@ -499,7 +564,7 @@ class UserController extends Controller
         $user = $this->userModel->find($id);
         if (!$user) {
             $this->session->flash('error', 'Người dùng không tồn tại.');
-            $this->redirect('admin/users');
+            $this->redirect($user['role'] === ROLE_STUDENT ? 'admin/users/students' : 'admin/users/staff');
             exit;
         }
         return $user;

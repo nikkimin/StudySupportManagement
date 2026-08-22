@@ -422,6 +422,16 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             gap: 20px;
         }
 
+        @media (max-width: 575px) {
+            .student-topbar { padding-left: 12px !important; padding-right: 12px !important; }
+            .student-topbar > .d-flex:last-child { gap: 8px !important; min-width: 0; }
+            .student-topbar > .d-flex:last-child > .btn[title="Báo lỗi"] { padding: 6px !important; }
+            .student-topbar > .d-flex:last-child > .btn[title="Báo lỗi"] > span:last-child { display: none; }
+            .student-topbar .topbar-divider,
+            .student-topbar .topbar-user-name,
+            .student-topbar .topbar-user-role { display: none !important; }
+        }
+
         .topbar-icon-btn {
             background: none;
             border: none;

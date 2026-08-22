@@ -574,6 +574,9 @@ CREATE TABLE `support_requests` (
   `title` varchar(255) NOT NULL,
   `content` text NOT NULL,
   `manager_status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  `user_id` int(10) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `content` text NOT NULL,
   `status` enum('pending','completed') NOT NULL DEFAULT 'pending',
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -603,7 +606,7 @@ CREATE TABLE `users` (
   `birth_date` date DEFAULT NULL COMMENT 'Ngày sinh',
   `social_link` varchar(255) DEFAULT NULL COMMENT 'Link mạng xã hội Facebook/Zalo/Discord',
   `avatar` varchar(255) DEFAULT NULL,
-  `role` enum('admin','teacher','student') NOT NULL DEFAULT 'student',
+  `role` enum('admin','teacher','student','manager') NOT NULL DEFAULT 'student',
   `status` enum('active','inactive') NOT NULL DEFAULT 'active',
   `last_login_at` datetime DEFAULT NULL COMMENT 'Thời gian đăng nhập cuối cùng',
   `identity_card` varchar(50) DEFAULT NULL,
@@ -685,6 +688,8 @@ INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`,
 (62, 'Hoang Lan Tuan', 'tuanlanhoang36759@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0936671507', 'Lê Chân, Hải Phòng', 'Nữ', '2010-08-15', 'https://facebook.com/tuanlanhoang36759', 'https://ui-avatars.com/api/?name=Hoang+Lan+Tuan&background=random', 'student', 'active', NULL, '031063231040', '0965496023', 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
 (63, 'Vu Hong Cuong', 'cuonghongvu37918@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0988937734', 'Thủy Nguyên, Hải Phòng', 'Nữ', '2003-03-12', 'https://facebook.com/cuonghongvu37918', 'https://ui-avatars.com/api/?name=Vu+Hong+Cuong&background=random', 'student', 'active', NULL, '031075146646', '0968010668', 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
 (64, 'Phan Van Uyen', 'uyenvanphan38460@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0923386701', 'Hồng Bàng, Hải Phòng', 'Nam', '2002-10-28', 'https://facebook.com/uyenvanphan38460', 'https://ui-avatars.com/api/?name=Phan+Van+Uyen&background=random', 'student', 'active', NULL, '031067044015', '0966718106', 'Đại học Hàng Hải', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL);
+(64, 'Phan Van Uyen', 'uyenvanphan38460@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0923386701', 'Hồng Bàng, Hải Phòng', 'Nam', '2002-10-28', 'https://facebook.com/uyenvanphan38460', 'https://ui-avatars.com/api/?name=Phan+Van+Uyen&background=random', 'student', 'active', NULL, '031067044015', '0966718106', 'Đại học Hàng Hải', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
+(65, 'Quan Ly Trung Tam', 'manager@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Hong Bang, Hai Phong', NULL, NULL, NULL, NULL, 'manager', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-22 00:00:00', NULL);
 
 -- --------------------------------------------------------
 
@@ -1029,6 +1034,7 @@ ALTER TABLE `support_requests`
 --
 ALTER TABLE `users`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=65;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=66;
 
 --
 -- AUTO_INCREMENT for table `writing_submissions`

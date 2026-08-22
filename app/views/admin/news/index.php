@@ -164,6 +164,18 @@
                     </div>
 
                     <div class="col-12 col-md-3">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Cập nhật gần đây (trong vòng)</h6>
+                        <div class="d-flex gap-2">
+                            <input type="number" name="updated_time" class="form-control rounded-3 px-3" min="1" step="1" value="<?= (isset($updatedTime) && $updatedTime > 0) ? e($updatedTime) : '' ?>" placeholder="VD: 5" style="font-size:0.85rem; max-width: 100px;">
+                            <select name="updated_unit" class="form-select rounded-3" style="font-size:0.85rem;">
+                                <option value="DAY" <?= ($updatedUnit ?? '') === 'DAY' ? 'selected' : '' ?>>Ngày</option>
+                                <option value="MONTH" <?= ($updatedUnit ?? '') === 'MONTH' ? 'selected' : '' ?>>Tháng</option>
+                                <option value="YEAR" <?= ($updatedUnit ?? '') === 'YEAR' ? 'selected' : '' ?>>Năm</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-3">
                         <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Tin tức Nội bộ</h6>
                         <label class="d-flex align-items-center gap-2 m-0 px-3 py-2 border rounded-3 bg-white shadow-sm" style="cursor:pointer;font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
                             <input type="checkbox" name="is_internal" value="1" <?= (!empty($_GET['is_internal'])) ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
@@ -196,6 +208,9 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Cập nhật</th>
                     <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Người Tạo</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Tạo</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Cập nhật</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Thao tác</th>
                     <?php endif; ?>
                 </tr>
@@ -237,6 +252,9 @@
                             </div>
                             <?php endif; ?>
                         </td>
+                        <td class="px-4 py-3 fw-medium text-outline" style="font-size:0.9rem;">
+                            <?= e($article['creator_name'] ?? $article['author'] ?? 'Không xác định') ?>
+                        </td>
                         <td class="px-4 py-3 column-extra text-outline" style="font-size:0.85rem;">
                             <?= !empty($article['created_at']) ? date('d/m/Y H:i', strtotime($article['created_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
                         </td>
@@ -245,14 +263,33 @@
                         </td>
                         <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                         <td class="px-4 py-3 text-end">
-                            <a href="<?= url('admin/news/edit/' . $article['id']) ?>"
-                               class="btn btn-link text-primary-custom p-2 rounded-circle hover-bg-surface text-decoration-none"
-                               title="Chỉnh sửa">
-                                <span class="material-symbols-outlined fs-5">edit</span>
-                            </a>
-                            <button type="button" class="btn btn-link text-danger p-2 rounded-circle hover-bg-surface text-decoration-none" title="Xóa" onclick="deleteNews(<?= $article['id'] ?>)">
-                                <span class="material-symbols-outlined fs-5">delete</span>
-                            </button>
+                            <div class="dropdown">
+                                <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">
+                                    <span class="material-symbols-outlined fs-5">settings</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="min-width: 150px;">
+                                    <li>
+                                        <a href="<?= url('admin/news/edit/' . $article['id'] . '?view=1') ?>" class="dropdown-item d-flex align-items-center gap-2 py-2">
+                                            <span class="material-symbols-outlined fs-6 text-info">visibility</span>
+                                            <span style="font-size: 0.85rem;">Xem</span>
+                                        </a>
+                                    </li>
+                                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+                                    <li>
+                                        <a href="<?= url('admin/news/edit/' . $article['id']) ?>" class="dropdown-item d-flex align-items-center gap-2 py-2">
+                                            <span class="material-symbols-outlined fs-6 text-warning">edit</span>
+                                            <span style="font-size: 0.85rem;">Sửa</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" onclick="deleteNews(<?= $article['id'] ?>)">
+                                            <span class="material-symbols-outlined fs-6">delete</span>
+                                            <span style="font-size: 0.85rem;">Xóa</span>
+                                        </button>
+                                    </li>
+                                    <?php endif; ?>
+                                </ul>
+                            </div>
                         </td>
                         <?php endif; ?>
                     </tr>

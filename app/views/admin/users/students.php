@@ -220,6 +220,7 @@
                     <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom text-end" style="font-size:0.75rem; letter-spacing:1px;">Thao tác</th>
                     <?php endif; ?>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom text-end" style="font-size:0.75rem; letter-spacing:1px;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -341,6 +342,34 @@
                             <?php endif; ?>
                         </td>
                         <?php endif; ?>
+                        <td class="px-4 py-3 text-end">
+                            <div class="dropdown">
+                                <button class="btn btn-link text-outline p-2 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Cài đặt">
+                                    <span class="material-symbols-outlined fs-5">settings</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                    <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/users/edit/' . $u['id'] . '?view=1') ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">visibility</span> Xem</a></li>
+                                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+                                    <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/users/edit/' . $u['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">edit</span> Sửa</a></li>
+                                    <?php if ((int)$u['id'] !== (int)($currentUser['id'] ?? 0)): ?>
+                                    <li>
+                                        <form action="<?= url('admin/users/toggle-status/' . $u['id']) ?>" method="POST" class="d-inline w-100">
+                                            <button type="submit" class="dropdown-item d-flex align-items-center gap-2 w-100 text-start border-0 bg-transparent">
+                                                <span class="material-symbols-outlined" style="font-size:1.1rem;"><?= ($u['status'] ?? 'active') === 'active' ? 'block' : 'check_circle' ?></span>
+                                                <?= ($u['status'] ?? 'active') === 'active' ? 'Vô hiệu hóa' : 'Kích hoạt' ?>
+                                            </button>
+                                        </form>
+                                    </li>
+                                    <li>
+                                        <form action="<?= url('admin/users/delete/' . $u['id']) ?>" method="POST" class="d-inline form-delete-user w-100" data-role="<?= $u['role'] ?>" data-name="<?= e($u['full_name']) ?>">
+                                            <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger w-100 text-start border-0 bg-transparent"><span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span> Xóa</button>
+                                        </form>
+                                    </li>
+                                    <?php endif; ?>
+                                    <?php endif; ?>
+                                </ul>
+                            </div>
+                        </td>
 
                     </tr>
                     <?php endforeach; ?>
