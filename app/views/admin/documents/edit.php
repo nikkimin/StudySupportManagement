@@ -6,6 +6,7 @@ $oldThumbnail = htmlspecialchars($old['thumbnail'] ?? $document['thumbnail'] ?? 
 $oldCategory = $old['category'] ?? $document['category'] ?? 'tai-lieu';
 $oldStatus = $old['status'] ?? $document['status'] ?? 'draft';
 $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
+$isViewMode = $isViewMode ?? false;
 ?>
 
 
@@ -184,6 +185,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
            style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;">
             Hủy bỏ
         </a>
+        <?php if (!$isViewMode): ?>
         <button type="submit" id="submitBtn"
                 class="btn px-5 py-2 fw-bold rounded-pill text-white"
                 style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);border:none;">
@@ -193,6 +195,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
             </span>
             <span id="submitSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
         </button>
+        <?php endif; ?>
     </div>
 </form>
 
@@ -283,6 +286,22 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
         }
     }
 </script>
+<?php if ($isViewMode): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('#docForm input, #docForm select, #docForm textarea, #docForm button:not([data-bs-dismiss])').forEach(function (element) {
+        element.disabled = true;
+    });
+    document.querySelectorAll('#docForm #btn-add-image, #docForm #btn-add-youtube, #docForm #btn-add-pdf, #docForm .btn-group[role="group"]').forEach(function (element) {
+        element.style.display = 'none';
+    });
+    if (typeof editor !== 'undefined') {
+        editor.on('instanceReady', function () { editor.setReadOnly(true); });
+        if (editor.status === 'ready') editor.setReadOnly(true);
+    }
+});
+</script>
+<?php endif; ?>
 
 <!-- Modal Chèn Nội Dung CKEditor -->
 <div class="modal fade" id="insertMediaModal" tabindex="-1" aria-hidden="true">
@@ -433,3 +452,19 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+<!--
+< ? p h p   i f   ( i s s e t ( \ [ ' v i e w ' ] )   & &   \ [ ' v i e w ' ]   = =   1 ) :   ? > 
+ < s c r i p t > 
+ d o c u m e n t . a d d E v e n t L i s t e n e r ( ' D O M C o n t e n t L o a d e d ' ,   f u n c t i o n ( )   { 
+         c o n s t   i n p u t s   =   d o c u m e n t . q u e r y S e l e c t o r A l l ( ' i n p u t ,   s e l e c t ,   t e x t a r e a ,   b u t t o n : n o t ( [ d a t a - b s - d i s m i s s ] ) ' ) ; 
+         i n p u t s . f o r E a c h ( i   = >   i . d i s a b l e d   =   t r u e ) ; 
+         i f   ( t y p e o f   C K E D I T O R   ! = =   ' u n d e f i n e d ' )   { 
+                 C K E D I T O R . o n ( ' i n s t a n c e R e a d y ' ,   f u n c t i o n   ( e v )   { 
+                         e v . e d i t o r . s e t R e a d O n l y ( t r u e ) ; 
+                 } ) ; 
+         } 
+ } ) ; 
+ < / s c r i p t > 
+ < ? p h p   e n d i f ;   ? > 
+ 
+ 

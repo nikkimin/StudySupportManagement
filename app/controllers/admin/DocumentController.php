@@ -119,6 +119,7 @@ class DocumentController extends Controller
     public function edit(string $id): void
     {
         $currentUser = $this->session->currentUser();
+        $isViewMode = ($_GET['view'] ?? '') === '1';
         $document = $this->documentModel->find((int) $id);
         if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {
             $this->session->flash('error', 'Không tìm thấy tài liệu.');
@@ -127,11 +128,12 @@ class DocumentController extends Controller
         }
 
         $this->view('admin/documents/edit', [
-            'title'       => 'Sửa Tài Liệu',
+            'title'       => $isViewMode ? 'Xem Tài Liệu' : 'Sửa Tài Liệu',
             'currentUser' => $this->session->currentUser(),
             'document'    => $document,
             'old'         => $_SESSION['_old_input'] ?? $document,
             'errors'      => $_SESSION['_errors'] ?? [],
+            'isViewMode'  => $isViewMode,
         ], 'admin');
         unset($_SESSION['_old_input'], $_SESSION['_errors']);
     }

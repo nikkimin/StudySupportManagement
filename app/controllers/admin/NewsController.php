@@ -113,6 +113,7 @@ class NewsController extends Controller
 
     public function edit(string $id): void
     {
+        $isViewMode = ($_GET['view'] ?? '') === '1';
         $article = $this->newsModel->find((int) $id);
         if (!$article) {
             $this->session->flash('error', 'Không tìm thấy bài viết.');
@@ -121,11 +122,12 @@ class NewsController extends Controller
         }
 
         $this->view('admin/news/edit', [
-            'title'       => 'Sửa Tin Tức',
+            'title'       => $isViewMode ? 'Xem Tin Tức' : 'Sửa Tin Tức',
             'currentUser' => $this->session->currentUser(),
             'article'     => $article,
             'old'         => $_SESSION['_old_input'] ?? $article,
             'errors'      => $_SESSION['_errors'] ?? [],
+            'isViewMode'  => $isViewMode,
         ], 'admin');
         unset($_SESSION['_old_input'], $_SESSION['_errors']);
     }

@@ -172,9 +172,7 @@ $statusColor = [
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trạng thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Cập nhật</th>
-                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Thao tác</th>
-                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -261,25 +259,24 @@ $statusColor = [
                         </td>
 
                         <!-- Thao tác -->
-                        <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                         <td class="px-4 py-3 text-end">
-                            <a href="<?= url('admin/courses/edit/' . $c['id']) ?>"
-                               class="btn btn-link text-primary-custom p-2 rounded-circle hover-bg-surface text-decoration-none"
-                               title="Chỉnh sửa">
-                                <span class="material-symbols-outlined fs-5">edit</span>
-                            </a>
-                            <form action="<?= url('admin/courses/delete/' . $c['id']) ?>" method="POST"
-                                  class="d-inline form-delete-course"
-                                  data-name="<?= e($c['name']) ?>"
-                                  data-count="<?= $c['student_count'] ?? 0 ?>">
-                                <button type="submit"
-                                        class="btn btn-link text-danger p-2 rounded-circle hover-bg-surface text-decoration-none"
-                                        title="Xóa khóa học">
-                                    <span class="material-symbols-outlined fs-5">delete</span>
+                            <div class="dropdown">
+                                <button class="btn btn-link text-outline p-2 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Cài đặt">
+                                    <span class="material-symbols-outlined fs-5">settings</span>
                                 </button>
-                            </form>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                    <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/courses/' . $c['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">visibility</span> Xem</a></li>
+                                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+                                    <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/courses/edit/' . $c['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">edit</span> Sửa</a></li>
+                                    <li>
+                                        <form action="<?= url('admin/courses/delete/' . $c['id']) ?>" method="POST" class="d-inline form-delete-course w-100" data-name="<?= e($c['name']) ?>" data-count="<?= $c['student_count'] ?? 0 ?>">
+                                            <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger w-100 text-start border-0 bg-transparent"><span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span> Xóa</button>
+                                        </form>
+                                    </li>
+                                    <?php endif; ?>
+                                </ul>
+                            </div>
                         </td>
-                        <?php endif; ?>
                     </tr>
                     <?php endforeach; ?>
                 <?php else: ?>

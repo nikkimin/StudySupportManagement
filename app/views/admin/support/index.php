@@ -51,7 +51,7 @@ $statusColor = [
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Tiêu đề</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trạng thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày gửi</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Hành động</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -98,19 +98,33 @@ $statusColor = [
                             <?= !empty($req['created_at']) ? date('H:i d/m/Y', strtotime($req['created_at'])) : '—' ?>
                         </td>
                         <td class="px-4 py-3 text-end">
-                            <div class="d-flex justify-content-end gap-1">
-                                <button type="button" class="btn btn-link text-primary p-2 rounded-circle hover-bg-surface text-decoration-none" title="Xem chi tiết" onclick="viewDetails(<?= htmlspecialchars(json_encode($req)) ?>)">
-                                    <span class="material-symbols-outlined fs-5">visibility</span>
+                            <div class="dropdown">
+                                <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">
+                                    <span class="material-symbols-outlined fs-5">settings</span>
                                 </button>
-                                <?php if (!$done): ?>
-                                <button type="button" class="btn btn-link text-success p-2 rounded-circle hover-bg-surface text-decoration-none" title="Đánh dấu hoàn thành" onclick="markCompleted(<?= $req['id'] ?>)">
-                                    <span class="material-symbols-outlined fs-5">check_circle</span>
-                                </button>
-                                <?php else: ?>
-                                <button type="button" class="btn btn-link text-danger p-2 rounded-circle hover-bg-surface text-decoration-none" title="Xóa" onclick="deleteRequest(<?= $req['id'] ?>)">
-                                    <span class="material-symbols-outlined fs-5">delete</span>
-                                </button>
-                                <?php endif; ?>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="min-width: 150px;">
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="viewDetails(<?= htmlspecialchars(json_encode($req)) ?>)">
+                                            <span class="material-symbols-outlined fs-6 text-info">visibility</span>
+                                            <span style="font-size: 0.85rem;">Xem</span>
+                                        </button>
+                                    </li>
+                                    <?php if (!$done): ?>
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="markCompleted(<?= $req['id'] ?>)">
+                                            <span class="material-symbols-outlined fs-6 text-success">check_circle</span>
+                                            <span style="font-size: 0.85rem;">Hoàn thành</span>
+                                        </button>
+                                    </li>
+                                    <?php else: ?>
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" onclick="deleteRequest(<?= $req['id'] ?>)">
+                                            <span class="material-symbols-outlined fs-6">delete</span>
+                                            <span style="font-size: 0.85rem;">Xóa</span>
+                                        </button>
+                                    </li>
+                                    <?php endif; ?>
+                                </ul>
                             </div>
                         </td>
                     </tr>

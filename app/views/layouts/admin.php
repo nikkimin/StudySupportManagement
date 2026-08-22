@@ -3,6 +3,11 @@ $currentUser = $currentUser ?? [];
 $sidebarState = $_COOKIE['admin_sidebar_state'] ?? 'expanded';
 $sidebarClass = ($sidebarState === 'collapsed') ? 'sidebar-collapsed' : '';
 $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
+$roleLabel = match ($currentUser['role'] ?? '') {
+    ROLE_MANAGER => 'Quản lý',
+    ROLE_ADMIN => 'Quản trị viên',
+    default => 'Quản trị hệ thống',
+};
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -1667,7 +1672,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 <div class="d-flex align-items-center gap-3" style="cursor:pointer;" onclick="window.location.href='<?= url('profile') ?>'">
                     <div class="text-end d-none d-sm-block">
                         <div class="fw-bold" style="font-size:0.9rem; color:var(--on-surface);"><?= e($currentUser['full_name'] ?? $currentUser['name'] ?? 'Admin') ?></div>
-                        <div style="font-size:0.65rem; color:var(--outline); text-transform:uppercase; letter-spacing:0.5px; font-weight:700;">Administrator</div>
+                        <div style="font-size:0.65rem; color:var(--outline); text-transform:uppercase; letter-spacing:0.5px; font-weight:700;"><?= e($roleLabel) ?></div>
                     </div>
                     <?= renderAvatar($currentUser['avatar'] ?? null, $currentUser['full_name'] ?? $currentUser['name'] ?? 'Admin', 40, '0.75rem', '', $currentUser['role'] ?? 'admin') ?>
                 </div>
