@@ -5,6 +5,7 @@ $oldContent = $old['content'] ?? $article['content'] ?? '';
 $oldThumbnail = htmlspecialchars($old['thumbnail'] ?? $article['thumbnail'] ?? '', ENT_QUOTES, 'UTF-8');
 $oldCategory = $old['category'] ?? $article['category'] ?? 'Tin tức';
 $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
+$isViewMode = $isViewMode ?? false;
 ?>
 
 
@@ -152,6 +153,7 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
                     </div>
                 </div>
 
+                <div class="mb-4">
                     <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Trạng thái</label>
                     <?php
                     $statuses = ['draft' => ['Nháp', 'var(--outline)'], 'published' => ['Chính thức', 'var(--secondary)']];
@@ -184,6 +186,7 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
            style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;">
             Hủy bỏ
         </a>
+        <?php if (!$isViewMode): ?>
         <button type="submit" id="submitBtn"
                 class="btn px-5 py-2 fw-bold rounded-pill text-white"
                 style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);border:none;">
@@ -193,6 +196,7 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
             </span>
             <span id="submitSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
         </button>
+        <?php endif; ?>
     </div>
 </form>
 
@@ -280,6 +284,7 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
         })
         .then(function(response) { 
             if (!response.ok) throw new Error('Server error: ' + response.status);
+    <!--
             return response.json(); 
         })
         .then(function(result) {
@@ -321,6 +326,22 @@ $oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
         }
     }
 </script>
+<?php if ($isViewMode): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('#newsForm input, #newsForm select, #newsForm textarea, #newsForm button:not([data-bs-dismiss])').forEach(function (element) {
+        element.disabled = true;
+    });
+    document.querySelectorAll('#newsForm #btn-add-image, #newsForm #btn-add-youtube, #newsForm #btn-add-pdf, #newsForm .btn-group[role="group"]').forEach(function (element) {
+        element.style.display = 'none';
+    });
+    if (typeof editor !== 'undefined') {
+        editor.on('instanceReady', function () { editor.setReadOnly(true); });
+        if (editor.status === 'ready') editor.setReadOnly(true);
+    }
+});
+</script>
+<?php endif; ?>
 <!-- Modal Chèn Nội Dung CKEditor -->
 <div class="modal fade" id="insertMediaModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">

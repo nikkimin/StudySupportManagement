@@ -209,9 +209,7 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Trạng Thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Đăng Ký</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày cập nhật</th>
-                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Thao tác</th>
-                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -247,18 +245,35 @@
                         <td class="px-4 py-3 column-extra text-outline" style="font-size:0.85rem;">
                             <?= !empty($en['updated_at']) ? date('d/m/Y H:i', strtotime($en['updated_at'])) : '<span class="text-muted fst-italic">Chưa cập nhật</span>' ?>
                         </td>
-                        <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                         <td class="px-4 py-3 text-end">
-                            <button type="button" class="btn btn-link text-primary p-2 rounded-circle hover-bg-surface text-decoration-none" 
-                                    title="Sửa" 
-                                    onclick="openEditEnrollmentModal(<?= $en['id'] ?>, <?= (int)$en['student_id'] ?>, '<?= e(addslashes($en['student_name'] ?? '')) ?>', '<?= e(addslashes($en['student_email'] ?? '')) ?>', <?= (int)$en['course_id'] ?>, <?= (int)($en['class_id'] ?? 0) ?>)">
-                                <span class="material-symbols-outlined fs-5">edit</span>
-                            </button>
-                            <button type="button" class="btn btn-link text-danger p-2 rounded-circle hover-bg-surface text-decoration-none" title="Xóa" onclick="deleteEnrollment(<?= $en['id'] ?>)">
-                                <span class="material-symbols-outlined fs-5">delete</span>
-                            </button>
+                            <div class="dropdown">
+                                <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">
+                                    <span class="material-symbols-outlined fs-5">settings</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="min-width: 150px;">
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= $en['id'] ?>, <?= (int)$en['student_id'] ?>, '<?= e(addslashes($en['student_name'] ?? '')) ?>', '<?= e(addslashes($en['student_email'] ?? '')) ?>', <?= (int)$en['course_id'] ?>, <?= (int)($en['class_id'] ?? 0) ?>, true)">
+                                            <span class="material-symbols-outlined fs-6 text-info">visibility</span>
+                                            <span style="font-size: 0.85rem;">Xem</span>
+                                        </button>
+                                    </li>
+                                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= $en['id'] ?>, <?= (int)$en['student_id'] ?>, '<?= e(addslashes($en['student_name'] ?? '')) ?>', '<?= e(addslashes($en['student_email'] ?? '')) ?>', <?= (int)$en['course_id'] ?>, <?= (int)($en['class_id'] ?? 0) ?>)">
+                                            <span class="material-symbols-outlined fs-6 text-warning">edit</span>
+                                            <span style="font-size: 0.85rem;">Sửa</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" onclick="deleteEnrollment(<?= $en['id'] ?>)">
+                                            <span class="material-symbols-outlined fs-6">delete</span>
+                                            <span style="font-size: 0.85rem;">Xóa</span>
+                                        </button>
+                                    </li>
+                                    <?php endif; ?>
+                                </ul>
+                            </div>
                         </td>
-                        <?php endif; ?>
                     </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
@@ -308,7 +323,6 @@
         </nav>
         <?php endif; ?>
     </div>
-</div>
 
 <style>
 .hover-bg-surface-low { transition: background-color 0.2s; }
@@ -348,7 +362,7 @@ const allClassesData = <?= json_encode($classes ?? [], JSON_UNESCAPED_UNICODE) ?
 let editModalInstance = null;
 let currentSelectedClassId = 0;
 
-function openEditEnrollmentModal(id, studentId, studentName, studentEmail, courseId, classId) {
+function openEditEnrollmentModal(id, studentId, studentName, studentEmail, courseId, classId, isReadonly = false) {
     document.getElementById('edit_enrollment_id').value = id;
     document.getElementById('edit_student_name_display').textContent = studentName;
     document.getElementById('edit_student_email_display').textContent = studentEmail;
@@ -360,6 +374,11 @@ function openEditEnrollmentModal(id, studentId, studentName, studentEmail, cours
     alertEl.textContent = '';
 
     onEditCourseChange();
+    
+    document.getElementById('edit_course_id').disabled = isReadonly;
+    document.getElementById('edit_class_id').disabled = isReadonly;
+    document.getElementById('btnSaveEnrollment').style.display = isReadonly ? 'none' : 'block';
+    document.getElementById('editEnrollmentModalLabel').innerHTML = isReadonly ? '<span class="material-symbols-outlined align-middle me-2">visibility</span>Xem thông tin đăng ký' : '<span class="material-symbols-outlined align-middle me-2">edit_document</span>Sửa thông tin đăng ký';
 
     if (!editModalInstance) {
         editModalInstance = new bootstrap.Modal(document.getElementById('editEnrollmentModal'));
