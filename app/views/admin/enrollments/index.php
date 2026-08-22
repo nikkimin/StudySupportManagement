@@ -209,7 +209,9 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Trạng Thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Đăng Ký</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày cập nhật</th>
+                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Thao tác</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -245,6 +247,10 @@
                         <td class="px-4 py-3 column-extra text-outline" style="font-size:0.85rem;">
                             <?= !empty($en['updated_at']) ? date('d/m/Y H:i', strtotime($en['updated_at'])) : '<span class="text-muted fst-italic">Chưa cập nhật</span>' ?>
                         </td>
+                        <td class="px-4 py-3 column-extra text-outline" style="font-size:0.85rem;">
+                            <?= !empty($en['updated_at']) ? date('d/m/Y H:i', strtotime($en['updated_at'])) : '<span class="text-muted fst-italic">Chưa cập nhật</span>' ?>
+                        </td>
+                        <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                         <td class="px-4 py-3 text-end">
                             <div class="dropdown">
                                 <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">
@@ -274,6 +280,7 @@
                                 </ul>
                             </div>
                         </td>
+                        <?php endif; ?>
                     </tr>
                     <?php endforeach; ?>
                 <?php else: ?>

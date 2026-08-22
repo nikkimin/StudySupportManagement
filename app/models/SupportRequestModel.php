@@ -4,11 +4,20 @@ class SupportRequestModel extends Model
 {
     protected string $table = 'support_requests';
 
-    public function createRequest(int $userId, string $title, string $content): int
+    public function createRequest(?int $userId, string $title, string $content, string $requestType = 'support', array $extra = []): int
     {
+        $guestName = $extra['guest_name'] ?? null;
+        $guestEmail = $extra['guest_email'] ?? null;
+        $guestPhone = $extra['guest_phone'] ?? null;
+        $courseId = $extra['course_id'] ?? null;
+        $shift = $extra['shift'] ?? null;
+        $reason = $extra['reason'] ?? null;
+
         $this->db->execute(
-            "INSERT INTO support_requests (user_id, title, content) VALUES (?, ?, ?)",
-            [$userId, $title, $content]
+            "INSERT INTO support_requests 
+            (user_id, title, content, request_type, guest_name, guest_email, guest_phone, course_id, shift, reason) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [$userId, $title, $content, $requestType, $guestName, $guestEmail, $guestPhone, $courseId, $shift, $reason]
         );
         return (int) $this->db->lastInsertId();
     }
@@ -18,7 +27,7 @@ class SupportRequestModel extends Model
         return $this->db->queryOne(
             "SELECT * FROM support_requests WHERE id = ?",
             [$id]
-        );
+        ) ?: null;
     }
 
     public function getAllWithUser(string $sort = 'DESC'): array
@@ -29,7 +38,7 @@ class SupportRequestModel extends Model
         return $this->db->query(
             "SELECT sr.*, u.full_name, u.email, u.role
              FROM support_requests sr
-             JOIN users u ON sr.user_id = u.id
+             LEFT JOIN users u ON sr.user_id = u.id
              ORDER BY sr.created_at {$direction}"
         );
     }

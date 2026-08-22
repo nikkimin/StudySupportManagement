@@ -1482,6 +1482,12 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
                 </button>
 
+                <!-- Nút Yêu cầu chuyển lớp -->
+                <button type="button" class="btn btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-medium" title="Chuyển lớp" style="font-size:0.8rem; border:1px solid var(--outline-variant); color: var(--primary); background: transparent;" data-bs-toggle="modal" data-bs-target="#transferClassModal">
+                    <span class="material-symbols-outlined" style="font-size:1.1rem;">move_up</span>
+                    <span>Chuyển lớp</span>
+                </button>
+
                 <!-- Nút Báo lỗi -->
                 <button type="button" class="btn btn-sm d-flex align-items-center gap-1 rounded-pill px-3 py-1 fw-medium" title="Báo lỗi" style="font-size:0.8rem; border:1px solid var(--outline-variant); color: #e53935; background: transparent;" data-bs-toggle="modal" data-bs-target="#supportModal">
                     <span class="material-symbols-outlined" style="font-size:1.1rem;">bug_report</span>
@@ -1513,6 +1519,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <?= flashMessage() ?>
             <?= $content ?>
         </main>
+        <?php require_once __DIR__ . '/../partials/footer.php'; ?>
         <script>
             (function(){
                 const topbarTitle = document.getElementById('topbarPageTitle');
@@ -1745,6 +1752,77 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </div>
         </div>
     </div>
+
+    <!-- Transfer Class Modal -->
+    <div class="modal fade" id="transferClassModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form id="transferClassForm" action="<?= url('api/support/transfer-class') ?>" method="POST">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Yêu cầu chuyển lớp</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Ca học mong muốn *</label>
+                            <select class="form-select" name="shift" required>
+                                <option value="">-- Chọn ca học --</option>
+                                <option value="morning">Sáng</option>
+                                <option value="afternoon">Chiều</option>
+                                <option value="evening">Tối</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Lý do chuyển lớp *</label>
+                            <textarea class="form-control" name="reason" rows="4" required placeholder="Nêu rõ lý do bạn muốn chuyển lớp..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-primary">Gửi yêu cầu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const transferForm = document.getElementById('transferClassForm');
+        if (transferForm) {
+            transferForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const btn = this.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang gửi...';
+
+                fetch(this.action, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(data => {
+                    btn.disabled = false;
+                    btn.textContent = 'Gửi yêu cầu';
+                    if (data.success) {
+                        alert('Đã gửi yêu cầu chuyển lớp thành công.');
+                        bootstrap.Modal.getInstance(document.getElementById('transferClassModal')).hide();
+                        this.reset();
+                    } else {
+                        alert('Lỗi: ' + (data.message || 'Đã có lỗi xảy ra.'));
+                    }
+                })
+                .catch(err => {
+                    btn.disabled = false;
+                    btn.textContent = 'Gửi yêu cầu';
+                    alert('Lỗi hệ thống khi gửi form.');
+                    console.error(err);
+                });
+            });
+        }
+    });
+    </script>
 
     <script>
     // ═══ Toggle All Columns ═══

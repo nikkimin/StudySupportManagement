@@ -45,8 +45,9 @@ class LessonController extends Controller
                 if (!empty($classIds)) {
                     $hasEmpty = in_array('empty', $classIds);
                     $cIds = array_filter($classIds, fn($c) => $c !== 'empty');
-                    $lClass = (string)($l['class_id'] ?? '');
-                    $passClass = in_array($lClass, $cIds) || ($hasEmpty && empty($lClass));
+                    $lessonClassIds = array_map('strval', $l['display_class_ids'] ?? [(int)($l['class_id'] ?? 0)]);
+                    $passClass = !empty(array_intersect($lessonClassIds, $cIds))
+                        || ($hasEmpty && empty($lessonClassIds));
                 }
                 $passStatus = true;
                 if (!empty($status)) {
@@ -72,6 +73,10 @@ class LessonController extends Controller
     public function show(string $id): void
     {
         $lesson = $this->findOr404((int) $id);
+        $lessonGroup = $this->lessonModel->getDisplayGroup((int) $id);
+        if (!empty($lessonGroup)) {
+            $lesson['display_classes'] = $lessonGroup['display_classes'] ?? [];
+        }
         $class  = $this->classModel->find((int) $lesson['class_id']);
         $materials = $this->classModel->getMaterials((int) $lesson['class_id']);
 
@@ -128,19 +133,20 @@ class LessonController extends Controller
         }
 
         $courseIds = array_unique(array_map('intval', array_column($validClasses, 'course_id')));
-        if (count($classIds) > 3) {
+        if (count($validClasses) > 3) {
             $errors['class_ids'] = 'Chỉ được chọn tối đa 3 lớp học.';
         } elseif (count($courseIds) > 1) {
             $errors['class_ids'] = 'Các lớp được chọn phải thuộc cùng một khóa học.';
         }
         $selectedCourseId = (int)$this->input('course_id', '0');
-        if ($this->isAdmin() && $selectedCourseId <= 0) {
+        if ($selectedCourseId <= 0) {
             $errors['course_id'] = 'Vui lòng chọn khóa học.';
-        } elseif ($this->isAdmin() && !in_array($selectedCourseId, $courseIds, true)) {
+        } elseif (!in_array($selectedCourseId, $courseIds, true)) {
             $errors['course_id'] = 'Khóa học không khớp với các lớp đã chọn.';
         }
 
         $sessionIndices = array_map('intval', (array)($_POST['session_indices'] ?? []));
+        $statusIndices = (array)($_POST['status_indices'] ?? []);
         if (count($validClasses) === 1 && isset($_POST['session_index'])) {
             $sessionIndices[(int) array_key_first($validClasses)] = (int) $_POST['session_index'];
         }
@@ -150,6 +156,9 @@ class LessonController extends Controller
             if ($sessionIndex < 0 || !isset($sessions[$sessionIndex])) {
                 $errors['session_indices'] = 'Vui lòng chọn buổi dạy hợp lệ cho từng lớp.';
                 continue;
+            }
+            if (!in_array($statusIndices[$cid] ?? 'upcoming', ['upcoming', 'taught', 'cancelled'], true)) {
+                $errors['status_indices'] = 'Trạng thái buổi dạy không hợp lệ.';
             }
             $existingLesson = \Database::getInstance()->queryOne(
                 'SELECT id FROM lessons WHERE class_id = ? AND class_session_id = ? LIMIT 1',
@@ -165,6 +174,7 @@ class LessonController extends Controller
             $_SESSION['_errors']    = $errors;
             $data['class_ids'] = $classIds;
             $data['session_indices'] = $sessionIndices;
+            $data['status_indices'] = $statusIndices;
             $_SESSION['_old_input'] = $data;
             $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/lessons/create');
             return;
@@ -197,7 +207,7 @@ class LessonController extends Controller
                 'order_num'   => $orderNum,
                 'lesson_date' => $lessonDate,
                 'class_session_id' => $session['id'] ?? null,
-                'status'      => $data['status'],
+                'status'      => $statusIndices[$cid] ?? 'upcoming',
                 'is_public'   => 1,
                 'created_at'  => date('Y-m-d H:i:s'),
             ]);
@@ -225,6 +235,13 @@ class LessonController extends Controller
     {
         $lesson    = $this->findOr404((int) $id);
         $teacherId = (int) $this->session->currentUser()['id'];
+        $lessonGroup = $this->lessonModel->getDisplayGroup((int) $id);
+        $lessonRecords = $lessonGroup['display_classes'] ?? [[
+            'class_id' => $lesson['class_id'],
+            'class_session_id' => $lesson['class_session_id'] ?? null,
+            'lesson_date' => $lesson['lesson_date'] ?? null,
+            'status' => $lesson['status'] ?? 'upcoming',
+        ]];
 
         $db = \Database::getInstance();
         $sessions = $db->query(
@@ -241,6 +258,29 @@ class LessonController extends Controller
                 $currentIndex = $idx;
                 break;
             }
+        }
+        $lesson['class_ids'] = array_values(array_filter(array_map(
+            fn($record) => (int)($record['class_id'] ?? 0),
+            $lessonRecords
+        )));
+        $lesson['session_indices'] = [];
+        $lesson['status_indices'] = [];
+        foreach ($lessonRecords as $record) {
+            $recordClassId = (int)($record['class_id'] ?? 0);
+            if ($recordClassId <= 0) continue;
+            $recordSessions = $db->query(
+                "SELECT id, session_date FROM class_sessions WHERE class_id = ? ORDER BY session_date ASC, start_time ASC",
+                [$recordClassId]
+            );
+            $recordIndex = 0;
+            foreach ($recordSessions as $recordSessionIndex => $recordSession) {
+                if (!empty($record['class_session_id']) && (int)$recordSession['id'] === (int)$record['class_session_id']) {
+                    $recordIndex = $recordSessionIndex;
+                    break;
+                }
+            }
+            $lesson['session_indices'][$recordClassId] = $recordIndex;
+            $lesson['status_indices'][$recordClassId] = $record['status'] ?? 'upcoming';
         }
 
         $this->view('teacher/lessons/edit', [
@@ -269,6 +309,9 @@ class LessonController extends Controller
             fn($classId) => $classId > 0
         )));
         $selectedClasses = [];
+        if (empty($classIds)) {
+            $errors['class_ids'] = 'Vui lòng chọn ít nhất một lớp học.';
+        }
         foreach ($classIds as $classId) {
             $selectedClass = $this->classModel->find($classId);
             if (!$this->canAccessClass($selectedClass, $teacherId)) {
@@ -279,32 +322,43 @@ class LessonController extends Controller
         }
 
         $courseIds = array_unique(array_map('intval', array_column($selectedClasses, 'course_id')));
-        if (count($classIds) > 3) {
+        if (count($selectedClasses) > 3) {
             $errors['class_ids'] = 'Chỉ được chọn tối đa 3 lớp học.';
         } elseif (count($courseIds) > 1) {
             $errors['class_ids'] = 'Các lớp được chọn phải thuộc cùng một khóa học.';
         }
         $selectedCourseId = (int)$this->input('course_id', '0');
-        if ($this->isAdmin() && $selectedCourseId <= 0) {
+        if ($selectedCourseId <= 0) {
             $errors['course_id'] = 'Vui lòng chọn khóa học.';
-        } elseif ($this->isAdmin() && !in_array($selectedCourseId, $courseIds, true)) {
+        } elseif (!in_array($selectedCourseId, $courseIds, true)) {
             $errors['course_id'] = 'Khóa học không khớp với lớp đã chọn.';
         }
+
+        $sessionIndices = array_map('intval', (array)($_POST['session_indices'] ?? []));
+        $statusIndices = (array)($_POST['status_indices'] ?? []);
 
         if (!empty($errors)) {
             $this->flashErrors($errors);
             $_SESSION['_errors']    = $errors;
             $data['class_ids']      = $classIds;
+            $data['session_indices'] = $sessionIndices;
+            $data['status_indices'] = $statusIndices;
             $_SESSION['_old_input'] = $data;
             $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/lessons/edit/' . $id);
             return;
         }
 
-        $sessionIndices = array_map('intval', (array)($_POST['session_indices'] ?? []));
         if (count($classIds) === 1 && isset($_POST['session_index'])) {
             $sessionIndices[$classIds[0]] = (int) $_POST['session_index'];
         }
         $db = \Database::getInstance();
+        $currentGroup = $this->lessonModel->getDisplayGroup((int) $id);
+        $currentLessonIdsByClass = [];
+        foreach (($currentGroup['display_classes'] ?? []) as $currentRecord) {
+            $currentLessonIdsByClass[(int) $currentRecord['class_id']] = (int) $currentRecord['id'];
+        }
+        $firstClassId = $classIds[0];
+        $firstSessionIndex = $sessionIndices[$firstClassId];
         $sessionsByClass = [];
         foreach ($classIds as $classId) {
             $sessionsByClass[$classId] = $db->query(
@@ -317,21 +371,31 @@ class LessonController extends Controller
                 $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/lessons/edit/' . $id);
                 return;
             }
+            if (!in_array($statusIndices[$classId] ?? 'upcoming', ['upcoming', 'taught', 'cancelled'], true)) {
+                $this->session->flash('error', 'Trạng thái buổi dạy không hợp lệ.');
+                $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/lessons/edit/' . $id);
+                return;
+            }
             $existing = $db->queryOne(
-                'SELECT id FROM lessons WHERE class_id = ? AND class_session_id = ? AND id <> ? LIMIT 1',
-                [$classId, (int) $sessionsByClass[$classId][$sessionIndex]['id'], (int) $id]
+                'SELECT id FROM lessons WHERE class_id = ? AND class_session_id = ? LIMIT 1',
+                [$classId, (int) $sessionsByClass[$classId][$sessionIndex]['id']]
             );
-            if ($existing) {
+            if ($existing && !in_array((int)$existing['id'], array_values($currentLessonIdsByClass), true)) {
                 $this->session->flash('error', 'Một trong các buổi dạy đã có bài học. Vui lòng chọn buổi khác.');
                 $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/lessons/edit/' . $id);
                 return;
             }
         }
-        $firstClassId = $classIds[0];
-        $firstSessionIndex = $sessionIndices[$firstClassId];
         $firstSession = $sessionsByClass[$firstClassId][$firstSessionIndex];
+        $firstLessonId = $currentLessonIdsByClass[$firstClassId] ?? (int) $id;
 
-        $this->lessonModel->update((int) $id, [
+        foreach ($currentLessonIdsByClass as $currentClassId => $currentLessonId) {
+            if (!in_array($currentClassId, $classIds, true) && $currentLessonId !== $firstLessonId) {
+                $this->lessonModel->delete($currentLessonId);
+            }
+        }
+
+        $lessonData = [
             'class_id'    => $firstClassId,
             'course_id'   => $selectedClasses[$firstClassId]['course_id'],
             'title'       => $data['title'],
@@ -339,13 +403,14 @@ class LessonController extends Controller
             'video_url'   => $data['video_url'] ?: null,
             'lesson_date' => $firstSession['session_date'],
             'class_session_id' => $firstSession['id'],
-            'status'      => $data['status'],
+            'status'      => $statusIndices[$firstClassId] ?? 'upcoming',
             'updated_at'  => date('Y-m-d H:i:s'),
-        ]);
+        ];
+        $this->lessonModel->update($firstLessonId, $lessonData);
 
         foreach (array_slice($classIds, 1) as $classId) {
             $session = $sessionsByClass[$classId][$sessionIndices[$classId]];
-            $this->lessonModel->create([
+            $lessonData = [
                 'class_id' => $classId,
                 'course_id' => $selectedClasses[$classId]['course_id'],
                 'title' => $data['title'],
@@ -354,10 +419,18 @@ class LessonController extends Controller
                 'order_num' => $this->lessonModel->nextOrderNum($classId),
                 'lesson_date' => $session['session_date'],
                 'class_session_id' => $session['id'],
-                'status' => $data['status'],
+                'status' => $statusIndices[$classId] ?? 'upcoming',
                 'is_public' => 1,
                 'created_at' => date('Y-m-d H:i:s'),
-            ]);
+            ];
+            $existingLessonId = $currentLessonIdsByClass[$classId] ?? null;
+            if ($existingLessonId) {
+                unset($lessonData['created_at']);
+                $lessonData['updated_at'] = date('Y-m-d H:i:s');
+                $this->lessonModel->update($existingLessonId, $lessonData);
+            } else {
+                $this->lessonModel->create($lessonData);
+            }
         }
 
         

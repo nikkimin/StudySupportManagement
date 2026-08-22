@@ -1,479 +1,523 @@
-<?php
-$oldTitle = htmlspecialchars($old['title'] ?? $article['title'] ?? '', ENT_QUOTES, 'UTF-8');
-$oldSummary = htmlspecialchars($old['summary'] ?? $article['summary'] ?? '', ENT_QUOTES, 'UTF-8');
-$oldContent = $old['content'] ?? $article['content'] ?? '';
-$oldThumbnail = htmlspecialchars($old['thumbnail'] ?? $article['thumbnail'] ?? '', ENT_QUOTES, 'UTF-8');
-$oldCategory = $old['category'] ?? $article['category'] ?? 'Tin tức';
-$oldStatus = $old['status'] ?? $article['status'] ?? 'draft';
-$isViewMode = $isViewMode ?? false;
-?>
 
 
-
-<?php if (Session::hasFlash('error')): ?>
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <?php echo Session::getFlash('error'); ?>
+<?php if (Session::hasFlash('success')): ?>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <?php echo Session::getFlash('success'); ?>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 <?php endif; ?>
 
-<?php if (!empty($errors)): ?>
-    <div class="alert alert-danger">
-        <ul class="mb-0">
-            <?php foreach ($errors as $error): ?>
-                <li><?php echo htmlspecialchars($error); ?></li>
-            <?php endforeach; ?>
-        </ul>
-    </div>
-<?php endif; ?>
+<div class="card-custom p-0 overflow-hidden border-0">
+    <!-- Filter -->
+    <form method="GET" action="<?= url('admin/enrollments') ?>" class="px-4 py-3 border-bottom m-0" style="background-color: var(--surface-container-low);">
+        <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
+            <div class="d-flex flex-column flex-md-row gap-2 flex-grow-1" style="max-width: 600px;">
+                <!-- Search -->
+                <div class="position-relative flex-grow-1">
+                    <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3"
+                          style="color:var(--outline);font-size:1.1rem;pointer-events:none;">search</span>
+                    <input type="text" name="keyword" class="form-control rounded-pill border-0 fw-medium w-100"
+                           placeholder="Tên, Email hoặc Khóa học..." value="<?= e($keyword ?? '') ?>" 
+                           style="background:white;padding:10px 16px 10px 44px;font-size:0.875rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+                </div>
+                
+                <!-- Filter Toggle Button -->
+                <?php 
+                    $hasFilters = (!empty($status) || !empty($course_ids) || !empty($class_ids) || !empty($recentTime));
+                ?>
+                <button class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
+                        type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>"
+                        style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
+                    Lọc
+                    <?php 
+                        $filterCount = count((array)($status ?? [])) + count((array)($course_ids ?? [])) + count((array)($class_ids ?? [])) + (!empty($recentTime) ? 1 : 0);
+                        if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>";
+                    ?>
+                </button>
 
-<form action="<?= url('admin/news/update/' . $article['id']) ?>" method="POST" id="newsForm" enctype="multipart/form-data" novalidate>
-    
-    <!-- Switcher -->
-    <div class="d-flex justify-content-center mb-4">
-        <div class="btn-group" role="group" style="box-shadow: 0 4px 12px rgba(26,52,100,0.15); border-radius: 8px;">
-            <input type="radio" class="btn-check" name="view_mode" id="mode_content" autocomplete="off" checked onchange="toggleViewMode()">
-            <label class="btn btn-outline-primary px-5 py-2 fw-bold" for="mode_content" style="border-top-left-radius:8px; border-bottom-left-radius:8px;">Nội dung</label>
-
-            <input type="radio" class="btn-check" name="view_mode" id="mode_settings" autocomplete="off" onchange="toggleViewMode()">
-            <label class="btn btn-outline-primary px-5 py-2 fw-bold" for="mode_settings" style="border-top-right-radius:8px; border-bottom-right-radius:8px;">Cài đặt</label>
+                <button class="btn btn-toggle-columns rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 flex-shrink-0"
+                        type="button" id="toggleAllColumnsBtn"
+                        style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">view_column</span>
+                    Hiển thị tất cả cột
+                </button>
+            </div>
+            <!-- Sort would go here if there was one -->
         </div>
-    </div>
-    <div class="row g-4 justify-content-center" style="max-width: 1100px; margin: 0 auto;">
 
-        <!-- CỘT TRÁI: Nội dung chính -->
-        <div class="col-12" id="section_content">
-            <div class="card-custom p-4 mb-4">
-                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
-                    <span class="material-symbols-outlined text-primary-custom">article</span>
-                    Nội dung bài viết
-                </h5>
-
-                <div class="mb-4">
-                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
-                        Tiêu đề <span class="text-danger">*</span>
-                    </label>
-                    <input type="text" name="title"
-                           class="form-control form-control-custom shadow-sm"
-                           placeholder="Nhập tiêu đề rõ ràng, thu hút..."
-                           value="<?= $oldTitle ?>" required>
-                    <p class="text-outline fw-medium mt-2 mb-0" style="font-size:0.8rem;">Tiêu đề nên ngắn gọn, chứa từ khóa quan trọng.</p>
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Tóm tắt</label>
-                    <textarea name="summary" rows="3"
-                              class="form-control form-control-custom shadow-sm"
-                              placeholder="Đoạn tóm tắt ngắn gọn xuất hiện trên trang chủ..."><?= $oldSummary ?></textarea>
-                </div>
-
-                <div class="mb-4">
-                    
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-                        <label class="form-label fw-bold mb-0" style="font-size:0.9rem;">Nội dung chi tiết</label>
-                        <div class="btn-group">
-                            <button type="button" id="btn-add-image" class="btn btn-outline-primary btn-sm fw-bold">
-                                <i class="fas fa-images me-1"></i> + Ảnh
+        <!-- Filter Collapse Panel -->
+        <div class="collapse <?= $hasFilters ? 'show' : '' ?> mt-3" id="filterCollapse">
+            <div class="card card-body border-0 shadow-sm rounded-4" style="background:var(--surface-container-lowest);">
+                <div class="row g-4">
+                    <!-- Dropdown Tickbox: Khóa học -->
+                    <div class="col-12 col-md-4">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Khóa học</h6>
+                        <div class="dropdown">
+                            <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
+                                    type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                    style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                                <span class="text-truncate filter-dropdown-text" data-default="Tất cả khóa học">
+                                    <?php 
+                                    $selectedCourses = (array)($course_ids ?? []);
+                                    $selectedCourseNames = [];
+                                    foreach (($courses ?? []) as $c) {
+                                        if (in_array((string)$c['id'], $selectedCourses)) {
+                                            $selectedCourseNames[] = $c['name'];
+                                        }
+                                    }
+                                    if (empty($selectedCourseNames)) {
+                                        echo '<span class="text-muted">Tất cả khóa học</span>';
+                                    } elseif (count($selectedCourseNames) === 1) {
+                                        echo e($selectedCourseNames[0]);
+                                    } else {
+                                        echo 'Đã chọn (' . count($selectedCourseNames) . ')';
+                                    }
+                                    ?>
+                                </span>
+                                <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
                             </button>
-                            <button type="button" id="btn-add-youtube" class="btn btn-outline-danger btn-sm fw-bold">
-                                <i class="fab fa-youtube me-1"></i> + Video Youtube
-                            </button>
-                            <button type="button" id="btn-add-pdf" class="btn btn-outline-success btn-sm fw-bold">
-                                <i class="fas fa-file-pdf me-1"></i> + File PDF/DOC
-                            </button>
+                            <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
+                                <div class="d-flex flex-column gap-2">
+                                    <?php foreach (($courses ?? []) as $c):
+                                        $isChecked = in_array((string)$c['id'], (array)($course_ids ?? [])); ?>
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="course_ids[]" value="<?= $c['id'] ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($c['name']) ?></span>
+                                    </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <textarea id="content" name="content" class="form-control" rows="15"><?= htmlspecialchars($oldContent, ENT_QUOTES, 'UTF-8') ?></textarea>
-                    <p class="text-outline fw-medium mt-2 mb-0" style="font-size:0.8rem;">
-                        <span class="material-symbols-outlined align-middle" style="font-size:0.9rem;">info</span>
-                        Sử dụng công cụ phía trên để định dạng văn bản. Ảnh chèn vào sẽ tự động lưu trên máy chủ.
-                    </p>
+
+                    <!-- Dropdown Tickbox: Lớp học -->
+                    <div class="col-12 col-md-4">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Lớp học</h6>
+                        <div class="dropdown">
+                            <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
+                                    type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                    style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                                <span class="text-truncate filter-dropdown-text" data-default="Tất cả lớp học">
+                                    <?php 
+                                    $selectedClasses = (array)($class_ids ?? []);
+                                    $selectedClassNames = [];
+                                    foreach (($classes ?? []) as $cl) {
+                                        if (in_array((string)$cl['id'], $selectedClasses)) {
+                                            $selectedClassNames[] = $cl['name'];
+                                        }
+                                    }
+                                    if (empty($selectedClassNames)) {
+                                        echo '<span class="text-muted">Tất cả lớp học</span>';
+                                    } elseif (count($selectedClassNames) === 1) {
+                                        echo e($selectedClassNames[0]);
+                                    } else {
+                                        echo 'Đã chọn (' . count($selectedClassNames) . ')';
+                                    }
+                                    ?>
+                                </span>
+                                <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
+                            </button>
+                            <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
+                                <div class="d-flex flex-column gap-2">
+                                    <?php foreach (($classes ?? []) as $cl):
+                                        $isChecked = in_array((string)$cl['id'], (array)($class_ids ?? [])); ?>
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="class_ids[]" value="<?= $cl['id'] ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($cl['name']) ?></span>
+                                    </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dropdown Tickbox: Trạng thái -->
+                    <div class="col-12 col-md-4">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Trạng thái</h6>
+                        <div class="dropdown">
+                            <button class="btn bg-white border rounded-3 px-3 py-2 text-start w-100 d-flex justify-content-between align-items-center shadow-sm"
+                                    type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                    style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
+                                <span class="text-truncate filter-dropdown-text" data-default="Tất cả trạng thái">
+                                    <?php 
+                                    $selected = (array)($status ?? []);
+                                    $labels = ['active' => 'Đang hoạt động (Active)', 'completed' => 'Đã hoàn thành', 'dropped' => 'Đã hủy (Dropped)'];
+                                    $selectedNames = [];
+                                    foreach ($selected as $s) {
+                                        if (isset($labels[$s])) $selectedNames[] = $labels[$s];
+                                    }
+                                    if (empty($selectedNames)) {
+                                        echo '<span class="text-muted">Tất cả trạng thái</span>';
+                                    } elseif (count($selectedNames) === 1) {
+                                        echo e($selectedNames[0]);
+                                    } else {
+                                        echo 'Đã chọn (' . count($selectedNames) . ')';
+                                    }
+                                    ?>
+                                </span>
+                                <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
+                            </button>
+                            <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
+                                <div class="d-flex flex-column gap-2">
+                                    <?php 
+                                    foreach ($labels as $val => $lbl):
+                                        $isChecked = in_array($val, (array)($status ?? [])); ?>
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="status[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= $lbl ?></span>
+                                    </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+
+                    <!-- Đăng ký gần đây -->
+                    <div class="col-12 col-md-4">
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Đăng ký gần đây</h6>
+                        <div class="d-flex gap-2">
+                            <input type="number" name="recent_time" class="form-control rounded-3 px-3 w-50" min="0" step="1" value="<?= $recentTime > 0 ? e($recentTime) : '' ?>" placeholder="Trong..." style="font-size:0.85rem;">
+                            <select name="recent_unit" class="form-select rounded-3 px-3 w-50" style="font-size:0.85rem;">
+                                <option value="days" <?= ($recentUnit ?? 'days') === 'days' ? 'selected' : '' ?>>Ngày</option>
+                                <option value="months" <?= ($recentUnit ?? 'days') === 'months' ? 'selected' : '' ?>>Tháng</option>
+                                <option value="years" <?= ($recentUnit ?? 'days') === 'years' ? 'selected' : '' ?>>Năm</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <?php if ($hasFilters || $keyword): ?>
+                        <a href="<?= url('admin/enrollments') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
+                    <?php endif; ?>
+                    <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Áp dụng</button>
                 </div>
             </div>
         </div>
+    </form>
 
-        <!-- CỘT PHẢI: Cài đặt -->
-        <div class="col-12 d-none" id="section_settings">
-<div class="card-custom p-4 mb-4">
-                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
-                    <span class="material-symbols-outlined text-primary-custom">image</span>
-                    Hình ảnh đại diện
-                </h5>
-                <div>
-                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện</label>
-                    <input type="file" class="form-control form-control-custom shadow-sm" name="thumbnail_file" accept="image/*">
-                </div>
-            </div>
-
-            
-            <div class="card-custom p-4 mb-4">
-                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
-                    <span class="material-symbols-outlined text-primary-custom">settings</span>
-                    Cài đặt bài viết
-                </h5>
-
-                <div class="mb-4">
-                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Danh mục</label>
-                    <select class="form-select form-control-custom shadow-sm" name="category">
-                        <option value="Tin tức" <?= $oldCategory === 'Tin tức' ? 'selected' : '' ?>>Tin tức</option>
-                        <option value="IELTS" <?= $oldCategory === 'IELTS' ? 'selected' : '' ?>>IELTS</option>
-                        <option value="Sự kiện" <?= $oldCategory === 'Sự kiện' ? 'selected' : '' ?>>Sự kiện</option>
-                        <option value="Khác" <?= $oldCategory === 'Khác' ? 'selected' : '' ?>>Khác</option>
-                    </select>
-                </div>
-
-                <div class="mb-4">
-                    <div class="form-check form-switch custom-switch">
-                        <input class="form-check-input" type="checkbox" role="switch" id="is_internal" name="is_internal" value="1" <?= (!empty($old['is_internal'])) ? 'checked' : '' ?>>
-                        <label class="form-check-label fw-bold text-on-surface" for="is_internal" style="font-size:0.9rem;">
-                            Tin tức Nội bộ
-                        </label>
-                    </div>
-                </div>
-                <div class="mb-4">
-                    <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Người tạo</label>
-                    <?php $oldCreatorType = $old['creator_type'] ?? (empty($article['created_by']) ? 'system' : 'admin'); ?>
-                    <div class="d-flex flex-column gap-2">
-                        <?php 
-                        $creatorOptions = [
-                            'system' => ['Hệ thống', 'var(--outline)'],
-                            'admin'  => ['Admin', 'var(--primary)']
-                        ];
-                        foreach ($creatorOptions as $cVal => [$cLbl, $cColor]): ?>
-                        <label class="d-flex align-items-center gap-3 p-3 rounded-3 cursor-pointer hover-bg-surface"
-                               style="border:1.5px solid <?= $oldCreatorType === $cVal ? $cColor : 'var(--outline-variant)' ?>;background:<?= $oldCreatorType === $cVal ? 'rgba(0,0,0,0.03)' : 'transparent' ?>;transition:all .2s;"
-                               onclick="document.querySelectorAll('.creator-option').forEach(el=>el.style.border='1.5px solid var(--outline-variant)');this.style.border='1.5px solid <?= $cColor ?>'; var rb = this.querySelector('input[type=radio]'); if(rb) rb.checked=true;">
-                            <input type="radio" name="creator_type" value="<?= $cVal ?>"
-                                   <?= $oldCreatorType === $cVal ? 'checked' : '' ?>
-                                   class="form-check-input creator-option mt-0" style="border-color:<?= $cColor ?>;accent-color:<?= $cColor ?>;">
-                            <div class="rounded-circle" style="width:8px;height:8px;background:<?= $cColor ?>;flex-shrink:0;"></div>
-                            <span class="fw-bold" style="font-size:0.9rem;color:<?= $cColor ?>;"><?= $cLbl ?></span>
-                        </label>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-
-                <div class="mb-4">
-                    <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Trạng thái</label>
-                    <?php
-                    $statuses = ['draft' => ['Nháp', 'var(--outline)'], 'published' => ['Chính thức', 'var(--secondary)']];
-                    $curStatus = $oldStatus;
-                    ?>
-                    <div class="d-flex flex-column gap-2">
-                        <?php foreach ($statuses as $val => [$lbl, $color]): ?>
-                        <label class="d-flex align-items-center gap-3 p-3 rounded-3 cursor-pointer hover-bg-surface"
-                               style="border:1.5px solid <?= $curStatus === $val ? $color : 'var(--outline-variant)' ?>;background:<?= $curStatus === $val ? 'rgba(0,0,0,0.03)' : 'transparent' ?>;transition:all .2s;"
-                               onclick="document.querySelectorAll('.status-option').forEach(el=>el.style.border='1.5px solid var(--outline-variant)');this.style.border='1.5px solid <?= $color ?>'; var rb = this.querySelector('input[type=radio]'); if(rb) rb.checked=true;">
-                            <input type="radio" name="status" value="<?= $val ?>"
-                                   <?= $curStatus === $val ? 'checked' : '' ?>
-                                   class="form-check-input status-option mt-0" style="border-color:<?= $color ?>;accent-color:<?= $color ?>;">
-                            <div class="rounded-circle" style="width:8px;height:8px;background:<?= $color ?>;flex-shrink:0;"></div>
-                            <span class="fw-bold" style="font-size:0.9rem;color:<?= $color ?>;"><?= $lbl ?></span>
-                        </label>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-            </div>
-
-            
-        </div>
+    <!-- Table -->
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead class="bg-surface-container">
+                <tr>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Học viên</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Khóa học</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Lớp học</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Trạng Thái</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Đăng Ký</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày cập nhật</th>
+                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Thao tác</th>
+                    <?php endif; ?>
+                </tr>
+            </thead>
+            <tbody>
+                <?php $stt = isset($page, $limit) ? ($page - 1) * $limit + 1 : (isset($stt) ? $stt : 1); ?>
+                <?php if (!empty($enrollments)): ?>
+                    <?php foreach ($enrollments as $en): ?>
+                    <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low">
+                        <td class="px-4 py-3 text-on-surface">
+                            <span class="fw-bold text-outline"><?= $stt++ ?></span>
+                        </td>
+                        <td class="column-extra px-4 py-3 text-on-surface">
+                            <div class="fw-bolder"><?= e($en['student_name'] ?? 'N/A') ?></div>
+                            <div class="text-outline" style="font-size:0.8rem;"><?= e($en['student_email'] ?? '') ?></div>
+                        </td>
+                        <td class="px-4 py-3 fw-medium text-primary-custom" style="font-size:0.9rem;">
+                            <?= e($en['course_name'] ?? 'N/A') ?>
+                        </td>
+                        <td class="px-4 py-3 text-outline" style="font-size:0.9rem;">
+                            <?= $en['class_id'] ? e($en['class_name']) : '<span class="text-warning">Chưa xếp lớp</span>' ?>
+                        </td>
+                        <td class="px-4 py-3">
+                            <?php if ($en['status'] === 'active'): ?>
+                                <span class="badge bg-success px-2 py-1 rounded-pill">Active</span>
+                            <?php elseif ($en['status'] === 'completed'): ?>
+                                <span class="badge bg-primary px-2 py-1 rounded-pill">Completed</span>
+                            <?php else: ?>
+                                <span class="badge bg-secondary px-2 py-1 rounded-pill">Dropped</span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="px-4 py-3 text-outline" style="font-size:0.85rem;">
+                            <?= !empty($en['enrolled_at']) ? date('d/m/Y', strtotime($en['enrolled_at'])) : '<span class="fst-italic text-muted">Chưa có</span>' ?>
+                        </td>
+                        <td class="px-4 py-3 column-extra text-outline" style="font-size:0.85rem;">
+                            <?= !empty($en['updated_at']) ? date('d/m/Y H:i', strtotime($en['updated_at'])) : '<span class="text-muted fst-italic">Chưa cập nhật</span>' ?>
+                        </td>
+                        <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+                        <td class="px-4 py-3 text-end">
+                            <button type="button" class="btn btn-link text-primary p-2 rounded-circle hover-bg-surface text-decoration-none" 
+                                    title="Sửa" 
+                                    onclick="openEditEnrollmentModal(<?= $en['id'] ?>, <?= (int)$en['student_id'] ?>, '<?= e(addslashes($en['student_name'] ?? '')) ?>', '<?= e(addslashes($en['student_email'] ?? '')) ?>', <?= (int)$en['course_id'] ?>, <?= (int)($en['class_id'] ?? 0) ?>)">
+                                <span class="material-symbols-outlined fs-5">edit</span>
+                            </button>
+                            <button type="button" class="btn btn-link text-danger p-2 rounded-circle hover-bg-surface text-decoration-none" title="Xóa" onclick="deleteEnrollment(<?= $en['id'] ?>)">
+                                <span class="material-symbols-outlined fs-5">delete</span>
+                            </button>
+                        </td>
+                        <?php endif; ?>
+                    </tr>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="100" class=" text-center py-5">
+                            <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
+                            <p class="mb-0 fw-medium text-outline">Không có dữ liệu đăng ký nào.</p>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
     </div>
 
-    <!-- Action buttons -->
-    <div class="position-sticky bottom-0 p-3 d-flex gap-3 justify-content-end mt-4" style="border-top:1px solid var(--outline-variant); z-index: 1000; background: var(--surface, #ffffff); box-shadow: 0 -4px 15px rgba(0,0,0,0.05); margin-left: -1rem; margin-right: -1rem; border-radius: 8px;">
-        <a href="<?= url('admin/news') ?>"
-           class="btn px-4 py-2 fw-bold rounded-pill"
-           style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;">
-            Hủy bỏ
-        </a>
-        <?php if (!$isViewMode): ?>
-        <button type="submit" id="submitBtn"
-                class="btn px-5 py-2 fw-bold rounded-pill text-white"
-                style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);border:none;">
-            <span id="submitText">
-                <span class="material-symbols-outlined fs-6 align-middle me-1">save</span>
-                Lưu thay đổi
-            </span>
-            <span id="submitSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
-        </button>
+    <!-- Phân trang -->
+    <div class="px-4 py-3 border-top d-flex justify-content-between align-items-center" style="border-color:var(--outline-variant)!important;">
+        <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;">
+            Hiển thị <span class="fw-bold"><?= count($enrollments ?? []) ?></span>
+            / <span class="fw-bold"><?= $total ?? 0 ?></span> bản ghi
+        </p>
+
+        <?php if (($totalPages ?? 1) > 1): ?>
+        <nav>
+            <ul class="pagination pagination-sm mb-0 gap-1">
+                <li class="page-item <?= ($page ?? 1) <= 1 ? 'disabled' : '' ?>">
+                    <a class="page-link rounded-circle border-0 text-outline bg-transparent d-flex align-items-center justify-content-center"
+                       style="width:32px;height:32px;"
+                       href="<?= url('admin/enrollments?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) - 1]))) ?>">
+                        <span class="material-symbols-outlined fs-6">chevron_left</span>
+                    </a>
+                </li>
+                <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                <li class="page-item <?= $p === ($page ?? 1) ? 'active' : '' ?>">
+                    <a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center <?= $p === ($page ?? 1) ? 'bg-primary-custom text-white shadow-sm' : 'bg-transparent text-outline' ?>"
+                       style="width:32px;height:32px;"
+                       href="<?= url('admin/enrollments?' . http_build_query(array_merge($_GET, ['page' => $p]))) ?>"><?= $p ?></a>
+                </li>
+                <?php endfor; ?>
+                <li class="page-item <?= ($page ?? 1) >= ($totalPages ?? 1) ? 'disabled' : '' ?>">
+                    <a class="page-link rounded-circle border-0 text-outline bg-transparent d-flex align-items-center justify-content-center"
+                       style="width:32px;height:32px;"
+                       href="<?= url('admin/enrollments?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) + 1]))) ?>">
+                        <span class="material-symbols-outlined fs-6">chevron_right</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
         <?php endif; ?>
     </div>
-</form>
+</div>
 
 <style>
-.form-control-custom, .form-select {
-    border-radius: 6px !important;
-    border: 1px solid var(--outline-variant) !important;
-    padding: 10px 14px !important;
-    transition: border-color .2s, box-shadow .2s !important;
-}
-.form-control-custom:focus, .form-select:focus {
-    border-color: var(--primary) !important;
-    box-shadow: 0 0 0 3px rgba(26,52,100,0.1) !important;
-}
+.hover-bg-surface-low { transition: background-color 0.2s; }
+.hover-bg-surface-low:hover { background-color: var(--surface-container) !important; }
 .hover-bg-surface:hover { background-color: var(--surface-container-high); }
 </style>
 
-<script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
-
 <script>
-    // 1. Khởi tạo CKEditor 4
-    var editor = CKEDITOR.replace('content', {
-        height: 500,
-        allowedContent: true,
-        versionCheck: false,
-        toolbarLocation: 'top',
-        
-        toolbar: [
-            { name: 'mode', items: [ 'Source', '-', 'Preview' ] },
-            { name: 'clipboard', items: [ 'Cut', 'Copy', 'Paste', 'PasteText', '-', 'Undo', 'Redo' ] },
-            { name: 'basicstyles', items: [ 'Bold', 'Italic', 'Underline', 'Strike', '-', 'RemoveFormat' ] },
-            { name: 'paragraph', items: [ 'NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'Blockquote', '-', 'JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock' ] },
-            { name: 'links', items: [ 'Link', 'Unlink' ] },
-            { name: 'insert', items: [ 'Table', 'HorizontalRule', 'SpecialChar' ] },
-            '/',
-            { name: 'styles', items: [ 'Format', 'Font', 'FontSize' ] },
-            { name: 'colors', items: [ 'TextColor', 'BGColor' ] },
-            { name: 'tools', items: [ 'Maximize' ] }
-        ]
-    });
-
-    // Cập nhật giao diện CKEditor theo theme (Light/Dark)
-    function applyEditorTheme() {
-        var theme = document.documentElement.getAttribute('data-theme') || 'light';
-        var uiColor = (theme === 'dark') ? '#1e2433' : '#f8f9fa';
-        var bgColor = (theme === 'dark') ? '#161b27' : '#ffffff';
-        var textColor = (theme === 'dark') ? '#e2e8f0' : '#212529';
-        
-        try {
-            editor.setUiColor(uiColor);
-            var iframeDoc = editor.document;
-            if (iframeDoc) {
-                var body = iframeDoc.getBody();
-                if (body) {
-                    body.setStyle('background-color', bgColor);
-                    body.setStyle('color', textColor);
-                }
-            }
-        } catch(e) {}
-    }
-
-    
-
-    
-
-    document.getElementById('btn-add-image').addEventListener('click', function() {
-        openInsertModal('image', 'content');
-    });
-
-    document.getElementById('btn-add-youtube').addEventListener('click', function() {
-        openInsertModal('video', 'content');
-    });
-
-    document.getElementById('btn-add-pdf').addEventListener('click', function() {
-        openInsertModal('pdf', 'content');
-    });
-
-    function uploadMedia(file, type, title, uploadUrl) {
-        var formData = new FormData();
-        formData.append(type === 'image' ? 'image' : 'file', file);
-        
-        fetch(uploadUrl, {
+function deleteEnrollment(id) {
+    if (confirm('Bạn chắc chắn muốn xóa đăng ký này?')) {
+        fetch('<?= url("admin/enrollments/delete") ?>/' + id, {
             method: 'POST',
-            body: formData
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: ''
         })
-        .then(function(response) { 
-            if (!response.ok) throw new Error('Server error: ' + response.status);
-    <!--
-            return response.json(); 
-        })
-        .then(function(result) {
-            if (result.success && result.url) {
-                var html = '';
-                if (type === 'image') {
-                    html = '<div style="margin:20px 0; text-align:center;"><h4 style="margin-bottom:10px;">' + title + '</h4><img src="' + result.url + '" alt="' + title + '" style="max-width:100%; height:auto; display:inline-block;" /></div><p></p>';
-                } else {
-                    html = '<div style="margin:15px 0; padding:15px; background:#f0f4f8; border-left:4px solid #1976d2;"><h4 style="margin:0 0 5px 0;">' + title + '</h4><a href="' + result.url + '" target="_blank" style="text-decoration:none; font-weight:bold; color:#1976d2;">📄 Xem / Tải file</a></div><p></p>';
-                }
-                editor.insertHtml(html);
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
             } else {
-                alert(result.message || 'Không thể tải lên.');
+                alert('Lỗi: ' + data.message);
             }
         })
-        .catch(function(error) {
-            console.error('Upload error:', error);
-            alert('Lỗi tải lên. Vui lòng kiểm tra lại.');
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Có lỗi xảy ra!');
         });
     }
+}
 
-    // Submit handler cho spinner
-    document.getElementById('newsForm').addEventListener('submit', function () {
-        const btn = document.getElementById('submitBtn');
-        const txt = document.getElementById('submitText');
-        const spinner = document.getElementById('submitSpinner');
-        btn.disabled = true;
-        txt.style.opacity = '0.7';
-        spinner.classList.remove('d-none');
-    });
+const allCoursesData = <?= json_encode($courses ?? [], JSON_UNESCAPED_UNICODE) ?>;
+const allClassesData = <?= json_encode($classes ?? [], JSON_UNESCAPED_UNICODE) ?>;
 
-    function toggleViewMode() {
-        if (document.getElementById('mode_content').checked) {
-            document.getElementById('section_content').classList.remove('d-none');
-            document.getElementById('section_settings').classList.add('d-none');
+let editModalInstance = null;
+let currentSelectedClassId = 0;
+
+function openEditEnrollmentModal(id, studentId, studentName, studentEmail, courseId, classId) {
+    document.getElementById('edit_enrollment_id').value = id;
+    document.getElementById('edit_student_name_display').textContent = studentName;
+    document.getElementById('edit_student_email_display').textContent = studentEmail;
+    document.getElementById('edit_course_id').value = courseId;
+    currentSelectedClassId = classId || 0;
+
+    const alertEl = document.getElementById('editEnrollmentAlert');
+    alertEl.classList.add('d-none');
+    alertEl.textContent = '';
+
+    onEditCourseChange();
+
+    if (!editModalInstance) {
+        editModalInstance = new bootstrap.Modal(document.getElementById('editEnrollmentModal'));
+    }
+    editModalInstance.show();
+}
+
+function onEditCourseChange() {
+    const courseSelect = document.getElementById('edit_course_id');
+    const classSelect = document.getElementById('edit_class_id');
+    const selectedCourseId = parseInt(courseSelect.value || 0, 10);
+
+    classSelect.innerHTML = '<option value="0">-- Chưa xếp lớp --</option>';
+
+    if (selectedCourseId > 0) {
+        const filteredClasses = allClassesData.filter(cls => parseInt(cls.course_id, 10) === selectedCourseId);
+        filteredClasses.forEach(cls => {
+            const opt = document.createElement('option');
+            opt.value = cls.id;
+            const count = cls.student_count || 0;
+            const max = cls.max_students || 30;
+            opt.textContent = `${cls.name} (${count}/${max} học viên)`;
+            if (parseInt(cls.id, 10) === parseInt(currentSelectedClassId, 10)) {
+                opt.selected = true;
+            }
+            classSelect.appendChild(opt);
+        });
+    }
+}
+
+function submitEditEnrollment(e) {
+    e.preventDefault();
+    const alertEl = document.getElementById('editEnrollmentAlert');
+    alertEl.classList.add('d-none');
+    alertEl.textContent = '';
+
+    const id = document.getElementById('edit_enrollment_id').value;
+    const courseId = document.getElementById('edit_course_id').value;
+    const classId = document.getElementById('edit_class_id').value;
+
+    const btn = document.getElementById('btnSaveEnrollment');
+    const oldText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Đang lưu...';
+
+    const params = new URLSearchParams();
+    params.append('course_id', courseId);
+    params.append('class_id', classId);
+
+    fetch('<?= url("admin/enrollments/update") ?>/' + id, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: params.toString()
+    })
+    .then(response => response.json())
+    .then(data => {
+        btn.disabled = false;
+        btn.innerHTML = oldText;
+        if (data.success) {
+            location.reload();
         } else {
-            document.getElementById('section_content').classList.add('d-none');
-            document.getElementById('section_settings').classList.remove('d-none');
+            alertEl.textContent = data.message || 'Có lỗi xảy ra!';
+            alertEl.classList.remove('d-none');
         }
-    }
-</script>
-<?php if ($isViewMode): ?>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('#newsForm input, #newsForm select, #newsForm textarea, #newsForm button:not([data-bs-dismiss])').forEach(function (element) {
-        element.disabled = true;
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        btn.disabled = false;
+        btn.innerHTML = oldText;
+        alertEl.textContent = 'Có lỗi kết nối đến máy chủ!';
+        alertEl.classList.remove('d-none');
     });
-    document.querySelectorAll('#newsForm #btn-add-image, #newsForm #btn-add-youtube, #newsForm #btn-add-pdf, #newsForm .btn-group[role="group"]').forEach(function (element) {
-        element.style.display = 'none';
-    });
-    if (typeof editor !== 'undefined') {
-        editor.on('instanceReady', function () { editor.setReadOnly(true); });
-        if (editor.status === 'ready') editor.setReadOnly(true);
-    }
-});
+}
 </script>
-<?php endif; ?>
-<!-- Modal Chèn Nội Dung CKEditor -->
-<div class="modal fade" id="insertMediaModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header border-bottom-0 pb-0">
-        <h5 class="modal-title fw-bold" id="insertMediaTitle">Chèn Nội Dung</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <form id="insertMediaForm">
-            <input type="hidden" id="insertMediaType" value="">
-            
-            <div class="mb-3">
-                <label class="form-label fw-bold" style="font-size:0.9rem;">Tiêu đề <span class="text-danger">*</span></label>
-                <input type="text" class="form-control form-control-custom shadow-sm" id="insertMediaTitleInput" placeholder="Nhập tiêu đề..." required>
-            </div>
 
-            <div class="mb-3" id="insertMediaFileGroup">
-                <label class="form-label fw-bold" style="font-size:0.9rem;" id="insertMediaFileLabel">Chọn File</label>
-                <input type="file" class="form-control form-control-custom shadow-sm" id="insertMediaFileInput">
+<!-- Modal Sửa Đăng Ký Học -->
+<div class="modal fade" id="editEnrollmentModal" tabindex="-1" aria-labelledby="editEnrollmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-surface-container px-4 py-3 border-bottom">
+                <h5 class="modal-title fw-bold text-primary-custom" id="editEnrollmentModalLabel">
+                    <span class="material-symbols-outlined align-middle me-2">edit_document</span>
+                    Sửa thông tin đăng ký
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
+            <form id="editEnrollmentForm" onsubmit="submitEditEnrollment(event)">
+                <div class="modal-body p-4">
+                    <div id="editEnrollmentAlert" class="alert alert-danger d-none mb-3" role="alert"></div>
 
-            <div class="mb-3 d-none" id="insertMediaLinkGroup">
-                <label class="form-label fw-bold" style="font-size:0.9rem;">Đường dẫn Video Youtube</label>
-                <input type="text" class="form-control form-control-custom shadow-sm" id="insertMediaLinkInput" placeholder="https://youtu.be/...">
-            </div>
-        </form>
-      </div>
-      <div class="modal-footer border-top-0 pt-0">
-        <button type="button" class="btn btn-light rounded-pill fw-bold" data-bs-dismiss="modal">Hủy</button>
-        <button type="button" class="btn btn-primary rounded-pill fw-bold px-4" id="btnConfirmInsertMedia">
-            Chèn vào bài viết
-        </button>
-      </div>
+                    <input type="hidden" id="edit_enrollment_id" name="enrollment_id">
+
+                    <!-- Học viên -->
+                    <div class="mb-3">
+                        <label class="form-label text-outline fw-bold" style="font-size:0.85rem;">HỌC VIÊN</label>
+                        <div class="p-3 bg-surface-container rounded-3 border">
+                            <div class="fw-bolder text-on-surface" id="edit_student_name_display"></div>
+                            <div class="text-outline small" id="edit_student_email_display"></div>
+                        </div>
+                    </div>
+
+                    <!-- Chọn Khóa học -->
+                    <div class="mb-3">
+                        <label for="edit_course_id" class="form-label fw-bold text-on-surface" style="font-size:0.9rem;">
+                            Khóa học <span class="text-danger">*</span>
+                        </label>
+                        <select class="form-select rounded-3 border-outline-variant" id="edit_course_id" name="course_id" required onchange="onEditCourseChange()">
+                            <option value="">-- Chọn Khóa Học --</option>
+                            <?php foreach (($courses ?? []) as $c): ?>
+                                <option value="<?= $c['id'] ?>"><?= e($c['name']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <!-- Chọn Lớp học -->
+                    <div class="mb-3">
+                        <label for="edit_class_id" class="form-label fw-bold text-on-surface" style="font-size:0.9rem;">
+                            Lớp học
+                        </label>
+                        <select class="form-select rounded-3 border-outline-variant" id="edit_class_id" name="class_id">
+                            <option value="0">-- Chưa xếp lớp --</option>
+                        </select>
+                        <div class="form-text text-outline small mt-1">
+                            Danh sách lớp học được tự động tải theo Khóa học đã chọn.
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-surface-container-low px-4 py-3 border-top">
+                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold" id="btnSaveEnrollment">
+                        Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-  </div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    var modalEl = document.getElementById('insertMediaModal');
-    if (!modalEl) return;
-    var insertModal = new bootstrap.Modal(modalEl);
-
-    var currentEditorId = null;
-    var currentType = null;
-
-    function openInsertModal(type, editorId) {
-        currentType = type;
-        currentEditorId = editorId;
-        document.getElementById('insertMediaTitleInput').value = '';
-        document.getElementById('insertMediaType').value = type;
-        document.getElementById('insertMediaFileInput').value = '';
-        document.getElementById('insertMediaLinkInput').value = '';
-
-        var fileGroup = document.getElementById('insertMediaFileGroup');
-        var linkGroup = document.getElementById('insertMediaLinkGroup');
-        var fileLabel = document.getElementById('insertMediaFileLabel');
-        var title = document.getElementById('insertMediaTitle');
-
-        if (type === 'image') {
-            title.textContent = 'Chèn Hình Ảnh';
-            fileLabel.textContent = 'Chọn file ảnh';
-            fileGroup.classList.remove('d-none');
-            linkGroup.classList.add('d-none');
-            document.getElementById('insertMediaFileInput').accept = 'image/*';
-        } else if (type === 'video') {
-            title.textContent = 'Chèn Video Youtube';
-            fileGroup.classList.add('d-none');
-            linkGroup.classList.remove('d-none');
-        } else if (type === 'pdf') {
-            title.textContent = 'Chèn File PDF';
-            fileLabel.textContent = 'Chọn file PDF';
-            fileGroup.classList.remove('d-none');
-            linkGroup.classList.add('d-none');
-            document.getElementById('insertMediaFileInput').accept = '.pdf';
-        }
-
-        insertModal.show();
-    }
-
-    // Make openInsertModal globally accessible
-    window.openInsertModal = openInsertModal;
-
-    document.getElementById('btnConfirmInsertMedia').addEventListener('click', function () {
-        var titleVal = document.getElementById('insertMediaTitleInput').value.trim();
-        if (!titleVal) {
-            document.getElementById('insertMediaTitleInput').focus();
-            return;
-        }
-
-        var editor = (typeof CKEDITOR !== 'undefined' && currentEditorId) ? CKEDITOR.instances[currentEditorId] : null;
-        if (!editor) return;
-
-        if (currentType === 'image') {
-            var file = document.getElementById('insertMediaFileInput').files[0];
-            if (!file) return;
-            var fd = new FormData();
-            fd.append('upload', file);
-            fd.append('_token', document.querySelector('input[name="_token"]') ? document.querySelector('input[name="_token"]').value : '');
-            fetch('/admin/upload/image', { method: 'POST', body: fd })
-                .then(r => r.json())
-                .then(data => {
-                    if (data.url) {
-                        editor.insertHtml('<figure><img src="' + data.url + '" alt="' + titleVal + '" style="max-width:100%;"><figcaption>' + titleVal + '</figcaption></figure>');
-                    }
-                    insertModal.hide();
-                })
-                .catch(() => { insertModal.hide(); });
-        } else if (currentType === 'video') {
-            var link = document.getElementById('insertMediaLinkInput').value.trim();
-            if (!link) return;
-            // Convert youtube link to embed
-            var embedUrl = link.replace('watch?v=', 'embed/').replace('youtu.be/', 'www.youtube.com/embed/');
-            editor.insertHtml('<figure style="text-align:center;"><figcaption>' + titleVal + '</figcaption><iframe width="560" height="315" src="' + embedUrl + '" frameborder="0" allowfullscreen></iframe></figure>');
-            insertModal.hide();
-        } else if (currentType === 'pdf') {
-            var pdfFile = document.getElementById('insertMediaFileInput').files[0];
-            if (!pdfFile) return;
-            var fd2 = new FormData();
-            fd2.append('upload', pdfFile);
-            fd2.append('_token', document.querySelector('input[name="_token"]') ? document.querySelector('input[name="_token"]').value : '');
-            fetch('/admin/upload/file', { method: 'POST', body: fd2 })
-                .then(r => r.json())
-                .then(data => {
-                    if (data.url) {
-                        editor.insertHtml('<p><a href="' + data.url + '" target="_blank">📄 ' + titleVal + '</a></p>');
-                    }
-                    insertModal.hide();
-                })
-                .catch(() => { insertModal.hide(); });
-        }
+document.addEventListener('DOMContentLoaded', function() {
+    const items = document.querySelectorAll('.filter-checkbox-item');
+    items.forEach(item => {
+        item.addEventListener('change', function() {
+            const textSpan = this.closest('.dropdown').querySelector('.filter-dropdown-text');
+            const checked = this.closest('.dropdown-menu').querySelectorAll('input:checked');
+            
+            if (checked.length === 0) {
+                textSpan.innerHTML = '<span class="text-muted">' + textSpan.dataset.default + '</span>';
+            } else if (checked.length === 1) {
+                let lbl = checked[0].nextElementSibling.textContent.trim();
+                textSpan.textContent = lbl;
+            } else {
+                textSpan.textContent = 'Đã chọn (' + checked.length + ')';
+            }
+        });
     });
 });
 </script>
