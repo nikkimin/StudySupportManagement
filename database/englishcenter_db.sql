@@ -594,7 +594,7 @@ CREATE TABLE `users` (
   `birth_date` date DEFAULT NULL COMMENT 'Ngày sinh',
   `social_link` varchar(255) DEFAULT NULL COMMENT 'Link mạng xã hội Facebook/Zalo/Discord',
   `avatar` varchar(255) DEFAULT NULL,
-  `role` enum('admin','teacher','student') NOT NULL DEFAULT 'student',
+  `role` enum('admin','teacher','student','manager') NOT NULL DEFAULT 'student',
   `status` enum('active','inactive') NOT NULL DEFAULT 'active',
   `last_login_at` datetime DEFAULT NULL COMMENT 'Thời gian đăng nhập cuối cùng',
   `identity_card` varchar(50) DEFAULT NULL,

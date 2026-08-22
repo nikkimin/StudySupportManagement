@@ -249,14 +249,16 @@
                         </td>
                         <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                         <td class="px-4 py-3 text-end">
-                            <button type="button" class="btn btn-link text-primary p-2 rounded-circle hover-bg-surface text-decoration-none" 
-                                    title="Sửa" 
-                                    onclick="openEditEnrollmentModal(<?= $en['id'] ?>, <?= (int)$en['student_id'] ?>, '<?= e(addslashes($en['student_name'] ?? '')) ?>', '<?= e(addslashes($en['student_email'] ?? '')) ?>', <?= (int)$en['course_id'] ?>, <?= (int)($en['class_id'] ?? 0) ?>)">
-                                <span class="material-symbols-outlined fs-5">edit</span>
-                            </button>
-                            <button type="button" class="btn btn-link text-danger p-2 rounded-circle hover-bg-surface text-decoration-none" title="Xóa" onclick="deleteEnrollment(<?= $en['id'] ?>)">
-                                <span class="material-symbols-outlined fs-5">delete</span>
-                            </button>
+                            <div class="d-flex justify-content-end gap-1">
+                                <button type="button" class="btn btn-link text-primary p-2 rounded-circle hover-bg-surface text-decoration-none" 
+                                        title="Sửa" 
+                                        onclick="openEditEnrollmentModal(<?= $en['id'] ?>, <?= (int)$en['student_id'] ?>, '<?= e(addslashes($en['student_name'] ?? '')) ?>', '<?= e(addslashes($en['student_email'] ?? '')) ?>', <?= (int)$en['course_id'] ?>, <?= (int)($en['class_id'] ?? 0) ?>)">
+                                    <span class="material-symbols-outlined fs-5">edit</span>
+                                </button>
+                                <button type="button" class="btn btn-link text-danger p-2 rounded-circle hover-bg-surface text-decoration-none" title="Xóa" onclick="deleteEnrollment(<?= $en['id'] ?>)">
+                                    <span class="material-symbols-outlined fs-5">delete</span>
+                                </button>
+                            </div>
                         </td>
                         <?php endif; ?>
                     </tr>
@@ -308,7 +310,6 @@
         </nav>
         <?php endif; ?>
     </div>
-</div>
 
 <style>
 .hover-bg-surface-low { transition: background-color 0.2s; }

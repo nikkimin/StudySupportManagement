@@ -236,11 +236,10 @@ $statusColor = [
                         </td>
 
                         <!-- Số học viên -->
-                        <td class="px-4 py-3 text-center">
-                            <span class="fw-bolder" style="font-size:1rem;color:var(--on-surface);">
-                                <?= $c['student_count'] ?? 0 ?>
+                        <td class="px-4 py-4 text-center">
+                            <span class="badge rounded-pill fw-bold" style="background-color: var(--surface-container-high); color: var(--on-surface); border: 1px solid var(--outline-variant); font-size: 0.85rem; padding: 6px 12px;">
+                                <?= (int)($c['student_count'] ?? 0) ?>
                             </span>
-                            <span class="text-outline fw-medium" style="font-size:0.75rem;"> HV</span>
                         </td>
 
                         <!-- Trạng thái -->
@@ -362,8 +361,6 @@ $statusColor = [
         </nav>
         <?php endif; ?>
     </div>
-
-</div>
 
 
 <style>

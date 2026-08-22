@@ -221,7 +221,7 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                     <th class="py-4 fw-black text-uppercase text-center" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Trạng thái</th>
                     <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Ngày tạo</th>
                     <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Cập nhật</th>
-                    <th class="py-4 fw-black text-uppercase text-end" style="padding-left:0.875rem;padding-right:1.5rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;"></th>
+                    <th class="py-4 fw-black text-uppercase text-end" style="padding-left:0.875rem;padding-right:1.5rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>

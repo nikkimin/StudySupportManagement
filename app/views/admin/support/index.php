@@ -98,17 +98,17 @@ $statusColor = [
                             <?= !empty($req['created_at']) ? date('H:i d/m/Y', strtotime($req['created_at'])) : '—' ?>
                         </td>
                         <td class="px-4 py-3 text-end">
-                            <div class="d-flex justify-content-end gap-2">
-                                <button class="btn btn-sm btn-icon" style="color:var(--primary);background:var(--surface-container-high);border-radius:8px;" title="Xem chi tiết" onclick="viewDetails(<?= htmlspecialchars(json_encode($req)) ?>)">
-                                    <span class="material-symbols-outlined" style="font-size:1.1rem;">visibility</span>
+                            <div class="d-flex justify-content-end gap-1">
+                                <button type="button" class="btn btn-link text-primary p-2 rounded-circle hover-bg-surface text-decoration-none" title="Xem chi tiết" onclick="viewDetails(<?= htmlspecialchars(json_encode($req)) ?>)">
+                                    <span class="material-symbols-outlined fs-5">visibility</span>
                                 </button>
                                 <?php if (!$done): ?>
-                                <button class="btn btn-sm btn-icon" style="color:#16a34a;background:#dcfce7;border-radius:8px;" title="Đánh dấu hoàn thành" onclick="markCompleted(<?= $req['id'] ?>)">
-                                    <span class="material-symbols-outlined" style="font-size:1.1rem;">check_circle</span>
+                                <button type="button" class="btn btn-link text-success p-2 rounded-circle hover-bg-surface text-decoration-none" title="Đánh dấu hoàn thành" onclick="markCompleted(<?= $req['id'] ?>)">
+                                    <span class="material-symbols-outlined fs-5">check_circle</span>
                                 </button>
                                 <?php else: ?>
-                                <button class="btn btn-sm btn-icon" style="color:#dc2626;background:#fee2e2;border-radius:8px;border:none;" title="Xóa" onclick="deleteRequest(<?= $req['id'] ?>)">
-                                    <span class="material-symbols-outlined" style="font-size:1.1rem;">delete</span>
+                                <button type="button" class="btn btn-link text-danger p-2 rounded-circle hover-bg-surface text-decoration-none" title="Xóa" onclick="deleteRequest(<?= $req['id'] ?>)">
+                                    <span class="material-symbols-outlined fs-5">delete</span>
                                 </button>
                                 <?php endif; ?>
                             </div>

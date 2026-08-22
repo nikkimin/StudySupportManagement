@@ -193,6 +193,7 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Loại</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Danh Mục</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Trạng Thái</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Người Tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Cập nhật</th>
                     <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
@@ -236,6 +237,9 @@
                                 <span class="fw-bold text-outline" style="font-size:0.85rem;">Nháp</span>
                             </div>
                             <?php endif; ?>
+                        </td>
+                        <td class="px-4 py-3 fw-medium text-outline" style="font-size:0.9rem;">
+                            <?= e($article['creator_name'] ?? $article['author'] ?? 'Không xác định') ?>
                         </td>
                         <td class="px-4 py-3 column-extra text-outline" style="font-size:0.85rem;">
                             <?= !empty($article['created_at']) ? date('d/m/Y H:i', strtotime($article['created_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>

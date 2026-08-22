@@ -152,6 +152,7 @@ $oldStatus = $old['status'] ?? 'draft';
                     </div>
                 </div>
 
+                <div class="mb-4">
                     <label class="form-label fw-bold mb-3" style="font-size:0.9rem;">Trạng thái</label>
                     <?php
                     $statuses = ['draft' => ['Nháp', 'var(--outline)'], 'published' => ['Chính thức', 'var(--secondary)']];
