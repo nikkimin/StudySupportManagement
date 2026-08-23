@@ -169,6 +169,8 @@ $statusColor = [
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Thời gian</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Học phí</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Học viên</th>
+                    <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Số lớp</th>
+                    <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Số giáo viên</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trạng thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Cập nhật</th>
@@ -229,6 +231,20 @@ $statusColor = [
                         <td class="px-4 py-4 text-center">
                             <span class="badge rounded-pill fw-bold" style="background-color: var(--surface-container-high); color: var(--on-surface); border: 1px solid var(--outline-variant); font-size: 0.85rem; padding: 6px 12px;">
                                 <?= (int)($c['student_count'] ?? 0) ?>
+                            </span>
+                        </td>
+
+                        <!-- Số lớp -->
+                        <td class="column-extra px-4 py-4 text-center">
+                            <span class="badge rounded-pill fw-bold" style="background-color: var(--surface-container-high); color: var(--on-surface); border: 1px solid var(--outline-variant); font-size: 0.85rem; padding: 6px 12px;">
+                                <?= (int)($c['class_count'] ?? 0) ?>
+                            </span>
+                        </td>
+
+                        <!-- Số giáo viên -->
+                        <td class="column-extra px-4 py-4 text-center">
+                            <span class="badge rounded-pill fw-bold" style="background-color: var(--surface-container-high); color: var(--on-surface); border: 1px solid var(--outline-variant); font-size: 0.85rem; padding: 6px 12px;">
+                                <?= (int)($c['teacher_count'] ?? 0) ?>
                             </span>
                         </td>
 

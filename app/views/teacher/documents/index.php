@@ -166,7 +166,7 @@
         <table class="table mb-0 align-middle">
             <thead style="background-color: rgba(242,245,227,0.5);">
                 <tr>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">ID</th>
+                    <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:rgba(195,201,176,0.3);">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Tiêu Đề</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Loại</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Danh Mục</th>
@@ -187,7 +187,7 @@
                     foreach ($documents as $doc): 
                     ?>
                     <tr style="border-color:rgba(195,201,176,0.2);" class="hover-bg-surface-low">
-                        <td class="px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
+                        <td class="column-extra px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
                             #D-<?= str_pad($doc['id'], 4, '0', STR_PAD_LEFT) ?>
                         </td>
                         <td class="px-4 py-3 fw-bolder text-on-surface">

@@ -80,7 +80,13 @@ $typeFilter = trim($_GET['request_type'] ?? '');
             </a>
         </div>
         
-        <div class="d-flex align-items-center flex-shrink-0">
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+            <button class="btn btn-toggle-columns rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1"
+                    type="button" id="toggleAllColumnsBtn"
+                    style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                <span class="material-symbols-outlined" style="font-size:1rem;">view_column</span>
+                Hiển thị tất cả cột
+            </button>
             <select class="form-select rounded-pill fw-medium" style="background:white;border:1.5px solid var(--outline-variant);font-size:0.85rem;" onchange="window.location.href='?sort='+this.value+'&tab=<?= urlencode($activeTab) ?>&status=<?= urlencode($statusFilter) ?>&request_type=<?= urlencode($typeFilter) ?>'">
                 <option value="desc" <?= ($sort ?? 'desc') === 'desc' ? 'selected' : '' ?>>Mới nhất</option>
                 <option value="asc"  <?= ($sort ?? 'desc') === 'asc'  ? 'selected' : '' ?>>Cũ nhất</option>
@@ -94,10 +100,12 @@ $typeFilter = trim($_GET['request_type'] ?? '');
             <thead class="bg-surface-container">
                 <tr>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">STT</th>
+                    <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Người gửi</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Loại yêu cầu & Tiêu đề</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trạng thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày gửi</th>
+                    <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày cập nhật</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Hành động</th>
                 </tr>
             </thead>
@@ -105,7 +113,7 @@ $typeFilter = trim($_GET['request_type'] ?? '');
                 <?php $stt = 1; ?>
                 <?php if (empty($filteredReqs)): ?>
                     <tr>
-                        <td colspan="6" class="text-center py-5">
+                        <td colspan="8" class="text-center py-5">
                             <div class="d-flex flex-column align-items-center">
                                 <span class="material-symbols-outlined mb-3" style="font-size:3rem;color:var(--outline-variant);">inbox</span>
                                 <span class="text-muted fw-medium">Không có yêu cầu hỗ trợ nào</span>
@@ -153,6 +161,9 @@ $typeFilter = trim($_GET['request_type'] ?? '');
                         <td class="px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
                             <?= $stt++ ?>
                         </td>
+                        <td class="column-extra px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
+                            #YC-<?= str_pad($req['id'], 4, '0', STR_PAD_LEFT) ?>
+                        </td>
                         <td class="px-4 py-3">
                             <?php if ($req['user_id']): ?>
                                 <div class="fw-bold" style="font-size:0.9rem;color:var(--on-surface);"><?= e($req['full_name']) ?></div>
@@ -185,6 +196,9 @@ $typeFilter = trim($_GET['request_type'] ?? '');
                         </td>
                         <td class="px-4 py-3 text-muted" style="font-size:0.85rem;">
                             <?= !empty($req['created_at']) ? date('H:i d/m/Y', strtotime($req['created_at'])) : '—' ?>
+                        </td>
+                        <td class="column-extra px-4 py-3 text-muted" style="font-size:0.85rem;">
+                            <?= !empty($req['updated_at']) ? date('H:i d/m/Y', strtotime($req['updated_at'])) : '<span class="text-outline fst-italic">—</span>' ?>
                         </td>
                         <td class="px-4 py-3 text-end">
                             <div class="dropdown">

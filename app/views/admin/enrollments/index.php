@@ -203,11 +203,13 @@
         <table class="table mb-0 align-middle">
             <thead class="bg-surface-container">
                 <tr>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">STT</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Học viên</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Khóa học</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Lớp học</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Trạng Thái</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Đăng Ký</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Đăng Ký</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày cập nhật</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Hành động</th>
                 </tr>
@@ -220,7 +222,10 @@
                         <td class="px-4 py-3 text-on-surface">
                             <span class="fw-bold text-outline"><?= $stt++ ?></span>
                         </td>
-                        <td class="column-extra px-4 py-3 text-on-surface">
+                        <td class="column-extra px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
+                            #DK-<?= str_pad($en['id'], 4, '0', STR_PAD_LEFT) ?>
+                        </td>
+                        <td class="px-4 py-3 text-on-surface">
                             <div class="fw-bolder"><?= e($en['student_name'] ?? 'N/A') ?></div>
                             <div class="text-outline" style="font-size:0.8rem;"><?= e($en['student_email'] ?? '') ?></div>
                         </td>
@@ -239,13 +244,10 @@
                                 <span class="badge bg-secondary px-2 py-1 rounded-pill">Dropped</span>
                             <?php endif; ?>
                         </td>
-                        <td class="px-4 py-3 text-outline" style="font-size:0.85rem;">
+                        <td class="column-extra px-4 py-3 text-outline" style="font-size:0.85rem;">
                             <?= !empty($en['enrolled_at']) ? date('d/m/Y', strtotime($en['enrolled_at'])) : '<span class="fst-italic text-muted">Chưa có</span>' ?>
                         </td>
-                        <td class="px-4 py-3 column-extra text-outline" style="font-size:0.85rem;">
-                            <?= !empty($en['updated_at']) ? date('d/m/Y H:i', strtotime($en['updated_at'])) : '<span class="text-muted fst-italic">Chưa cập nhật</span>' ?>
-                        </td>
-                        <td class="px-4 py-3 column-extra text-outline" style="font-size:0.85rem;">
+                        <td class="column-extra px-4 py-3 text-outline" style="font-size:0.85rem;">
                             <?= !empty($en['updated_at']) ? date('d/m/Y H:i', strtotime($en['updated_at'])) : '<span class="text-muted fst-italic">Chưa cập nhật</span>' ?>
                         </td>
                         <td class="px-4 py-3 text-end">

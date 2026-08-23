@@ -35,6 +35,14 @@ $passScore = (float) $quiz['pass_score'];
                 Kết quả: <?= e($quiz['title']) ?>
             </h2>
         </div>
+        <div class="flex-shrink-0">
+            <button class="btn btn-toggle-columns rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1"
+                    type="button" id="toggleAllColumnsBtn"
+                    style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                <span class="material-symbols-outlined" style="font-size:1rem;">view_column</span>
+                Hiển thị tất cả cột
+            </button>
+        </div>
     </div>
 
     <!-- Thống kê tổng quan -->
@@ -74,10 +82,10 @@ $passScore = (float) $quiz['pass_score'];
                 <th class="px-4 py-3" style="width:40px;">#</th>
                 <th class="px-3 py-3">Học sinh</th>
                 <th class="px-3 py-3 text-center">Trạng thái</th>
-                <th class="px-3 py-3 text-center">Số lần làm</th>
+                <th class="column-extra px-3 py-3 text-center">Số lần làm</th>
                 <th class="px-3 py-3 text-center">Điểm cao nhất</th>
                 <th class="px-3 py-3 text-center">Kết quả</th>
-                <th class="px-3 py-3">Lần làm gần nhất</th>
+                <th class="column-extra px-3 py-3">Lần làm gần nhất</th>
                 <th class="px-3 py-3 text-center">Thao tác</th>
             </tr>
         </thead>
@@ -114,7 +122,7 @@ $passScore = (float) $quiz['pass_score'];
                         <?= $done ? '✓ Đã làm' : '✗ Chưa làm' ?>
                     </span>
                 </td>
-                <td class="px-3 py-3 text-center fw-bold"><?= $s['attempt_count'] ?>/<?= (int)$quiz['max_attempts'] ?></td>
+                <td class="column-extra px-3 py-3 text-center fw-bold"><?= $s['attempt_count'] ?>/<?= (int)$quiz['max_attempts'] ?></td>
                 <td class="px-3 py-3 text-center">
                     <?php if ($s['best_score'] !== null): ?>
                         <span class="fw-bolder" style="font-size:1.15rem;color:<?= $passed ? 'var(--secondary)' : 'var(--error)' ?>;">
@@ -134,7 +142,7 @@ $passScore = (float) $quiz['pass_score'];
                         <span class="text-outline" style="font-size:.8rem;">--</span>
                     <?php endif; ?>
                 </td>
-                <td class="px-3 py-3" style="font-size:.82rem;color:var(--outline);">
+                <td class="column-extra px-3 py-3" style="font-size:.82rem;color:var(--outline);">
                     <?= $lastAttempt && $lastAttempt['submitted_at'] ? date('d/m/Y H:i', strtotime($lastAttempt['submitted_at'])) : '--' ?>
                 </td>
                 <td class="px-3 py-3 text-center">

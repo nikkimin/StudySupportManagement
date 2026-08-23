@@ -21,7 +21,8 @@ class ClassModel extends Model
                        c.name  AS course_name,
                        c.level AS course_level,
                        u.full_name AS teacher_name,
-                       COUNT(e.id) AS student_count
+                       COUNT(e.id) AS student_count,
+                       (SELECT COUNT(*) FROM `lessons` l WHERE l.class_id = cl.id) AS lesson_count
                 FROM `classes` cl
                 LEFT JOIN `courses`     c ON cl.course_id  = c.id
                 LEFT JOIN `users`       u ON cl.teacher_id = u.id
