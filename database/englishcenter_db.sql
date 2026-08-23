@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 23, 2026 at 05:45 AM
+-- Generation Time: Aug 23, 2026 at 11:53 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -96,13 +96,15 @@ CREATE TABLE `classes` (
 INSERT INTO `classes` (`id`, `name`, `course_id`, `teacher_id`, `room`, `schedule`, `max_students`, `status`, `created_at`) VALUES
 (10, 'Lớp Chính - KHÓA HỌC BEGINNER', 4, 20, 'Phòng 1', 'Thứ 2, 4, 6 | 18:00 - 21:00', 30, 'active', '2026-08-19 15:43:52'),
 (11, 'Lớp Luyện Thi - KHÓA HỌC BEGINNER', 4, 15, 'Phòng 1', 'Thứ 3, 5, 7 | 18:00 - 21:00', 30, 'active', '2026-08-19 15:43:52'),
-(12, 'Lớp Chính - KHÓA HỌC PRE IELTS', 5, 19, 'Phòng 2', 'Thứ 2, 4, 6 | 18:00 - 21:00', 30, 'active', '2026-08-19 15:43:52'),
+(12, 'Lớp Chính - KHÓA HỌC PRE IELTS', 5, 2, 'Phòng 2', 'Thứ 2, 4, 6 | 18:00 - 21:00', 30, 'active', '2026-08-19 15:43:52'),
 (13, 'Lớp Luyện Thi - KHÓA HỌC PRE IELTS', 5, 18, 'Phòng 3', 'Thứ 3, 5, 7 | 18:00 - 21:00', 30, 'active', '2026-08-19 15:43:52'),
 (14, 'Lớp Chính - KHÓA HỌC FRESHMAN', 6, 23, 'Phòng 4', 'Thứ 2, 4, 6 | 18:00 - 21:00', 30, 'active', '2026-08-19 15:43:52'),
 (15, 'Lớp Luyện Thi - KHÓA HỌC FRESHMAN', 6, 18, 'Phòng 5', 'Thứ 3, 5, 7 | 18:00 - 21:00', 30, 'active', '2026-08-19 15:43:52'),
 (26, 'Lớp Bổ Trợ - KHÓA HỌC BEGINNER', 4, 20, 'Phòng 1', 'Thứ 2, 4, 6 | 08:00 - 11:00', 30, 'active', '2026-08-19 15:43:52'),
-(27, 'Lớp Bổ Trợ - KHÓA HỌC PRE IELTS', 5, 19, 'Phòng 2', 'Thứ 2, 4, 6 | 14:00 - 17:00', 30, 'active', '2026-08-19 15:43:52'),
-(28, 'Lớp Bổ Trợ - KHÓA HỌC FRESHMAN', 6, 23, 'Phòng 4', 'Thứ 2, 4, 6 | 08:00 - 11:00', 30, 'active', '2026-08-19 15:43:52');
+(27, 'Lớp Bổ Trợ - KHÓA HỌC PRE IELTS', 5, 2, 'Phòng 2', 'Thứ 2, 4, 6 | 14:00 - 17:00', 30, 'active', '2026-08-19 15:43:52'),
+(28, 'Lớp Bổ Trợ - KHÓA HỌC FRESHMAN', 6, 23, 'Phòng 4', 'Thứ 2, 4, 6 | 08:00 - 11:00', 30, 'active', '2026-08-19 15:43:52'),
+(29, 'PRE-IELTS - Lớp sáng', 5, 2, 'Phòng 1', 'Thứ 3, 4, 5 | 18:00 - 21:00', 30, 'active', '2026-08-23 15:14:58'),
+(30, 'PRE-IELTS - Lớp chiều', 5, 2, 'Phòng 2', 'Thứ 3, 6, 7 | 18:00 - 21:00', 30, 'active', '2026-08-23 15:22:35');
 
 -- --------------------------------------------------------
 
@@ -121,6 +123,258 @@ CREATE TABLE `class_sessions` (
   `status` enum('upcoming','completed','cancelled') NOT NULL DEFAULT 'upcoming',
   `note` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `class_sessions`
+--
+
+INSERT INTO `class_sessions` (`id`, `class_id`, `session_date`, `start_time`, `end_time`, `topic`, `room`, `status`, `note`) VALUES
+(4, 10, '2026-08-24', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(5, 10, '2026-08-26', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(6, 10, '2026-08-28', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(7, 10, '2026-08-31', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(8, 10, '2026-09-02', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(9, 10, '2026-09-04', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(10, 10, '2026-09-07', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(11, 10, '2026-09-09', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(12, 10, '2026-09-11', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(13, 10, '2026-09-14', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(14, 10, '2026-09-16', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(15, 10, '2026-09-18', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(16, 10, '2026-09-21', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(17, 10, '2026-09-23', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(18, 10, '2026-09-25', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(19, 10, '2026-09-28', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(20, 10, '2026-09-30', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(21, 11, '2026-08-22', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(22, 11, '2026-08-25', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(23, 11, '2026-08-27', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(24, 11, '2026-08-29', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(25, 11, '2026-09-01', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(26, 11, '2026-09-03', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(27, 11, '2026-09-05', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(28, 11, '2026-09-08', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(29, 11, '2026-09-10', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(30, 11, '2026-09-12', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(31, 11, '2026-09-15', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(32, 11, '2026-09-17', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(33, 11, '2026-09-19', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(34, 11, '2026-09-22', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(35, 11, '2026-09-24', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(36, 11, '2026-09-26', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(37, 11, '2026-09-29', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(38, 12, '2026-08-24', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(39, 12, '2026-08-26', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(40, 12, '2026-08-28', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(41, 12, '2026-08-31', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(42, 12, '2026-09-02', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(43, 12, '2026-09-04', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(44, 12, '2026-09-07', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(45, 12, '2026-09-09', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(46, 12, '2026-09-11', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(47, 12, '2026-09-14', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(48, 12, '2026-09-16', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(49, 12, '2026-09-18', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(50, 12, '2026-09-21', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(51, 12, '2026-09-23', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(52, 12, '2026-09-25', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(53, 12, '2026-09-28', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(54, 12, '2026-09-30', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(55, 12, '2026-10-02', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(56, 12, '2026-10-05', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(57, 12, '2026-10-07', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(58, 12, '2026-10-09', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(59, 12, '2026-10-12', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(60, 12, '2026-10-14', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(61, 12, '2026-10-16', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(62, 12, '2026-10-19', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(63, 12, '2026-10-21', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(64, 12, '2026-10-23', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(65, 13, '2026-08-22', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(66, 13, '2026-08-25', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(67, 13, '2026-08-27', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(68, 13, '2026-08-29', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(69, 13, '2026-09-01', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(70, 13, '2026-09-03', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(71, 13, '2026-09-05', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(72, 13, '2026-09-08', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(73, 13, '2026-09-10', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(74, 13, '2026-09-12', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(75, 13, '2026-09-15', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(76, 13, '2026-09-17', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(77, 13, '2026-09-19', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(78, 13, '2026-09-22', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(79, 13, '2026-09-24', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(80, 13, '2026-09-26', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(81, 13, '2026-09-29', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(82, 13, '2026-10-01', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(83, 13, '2026-10-03', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(84, 13, '2026-10-06', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(85, 13, '2026-10-08', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(86, 13, '2026-10-10', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(87, 13, '2026-10-13', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(88, 13, '2026-10-15', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(89, 13, '2026-10-17', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(90, 13, '2026-10-20', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(91, 13, '2026-10-22', '18:00:00', '21:00:00', NULL, 'Phòng 3', 'upcoming', NULL),
+(92, 14, '2026-08-24', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(93, 14, '2026-08-26', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(94, 14, '2026-08-28', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(95, 14, '2026-08-31', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(96, 14, '2026-09-02', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(97, 14, '2026-09-04', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(98, 14, '2026-09-07', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(99, 14, '2026-09-09', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(100, 14, '2026-09-11', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(101, 14, '2026-09-14', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(102, 14, '2026-09-16', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(103, 14, '2026-09-18', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(104, 14, '2026-09-21', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(105, 14, '2026-09-23', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(106, 14, '2026-09-25', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(107, 14, '2026-09-28', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(108, 14, '2026-09-30', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(109, 14, '2026-10-02', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(110, 14, '2026-10-05', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(111, 14, '2026-10-07', '18:00:00', '21:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(112, 15, '2026-08-22', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(113, 15, '2026-08-25', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(114, 15, '2026-08-27', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(115, 15, '2026-08-29', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(116, 15, '2026-09-01', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(117, 15, '2026-09-03', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(118, 15, '2026-09-05', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(119, 15, '2026-09-08', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(120, 15, '2026-09-10', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(121, 15, '2026-09-12', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(122, 15, '2026-09-15', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(123, 15, '2026-09-17', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(124, 15, '2026-09-19', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(125, 15, '2026-09-22', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(126, 15, '2026-09-24', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(127, 15, '2026-09-26', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(128, 15, '2026-09-29', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(129, 15, '2026-10-01', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(130, 15, '2026-10-03', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(131, 15, '2026-10-06', '18:00:00', '21:00:00', NULL, 'Phòng 5', 'upcoming', NULL),
+(132, 26, '2026-08-24', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(133, 26, '2026-08-26', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(134, 26, '2026-08-28', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(135, 26, '2026-08-31', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(136, 26, '2026-09-02', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(137, 26, '2026-09-04', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(138, 26, '2026-09-07', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(139, 26, '2026-09-09', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(140, 26, '2026-09-11', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(141, 26, '2026-09-14', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(142, 26, '2026-09-16', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(143, 26, '2026-09-18', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(144, 26, '2026-09-21', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(145, 26, '2026-09-23', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(146, 26, '2026-09-25', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(147, 26, '2026-09-28', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(148, 26, '2026-09-30', '08:00:00', '11:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(149, 27, '2026-08-24', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(150, 27, '2026-08-26', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(151, 27, '2026-08-28', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(152, 27, '2026-08-31', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(153, 27, '2026-09-02', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(154, 27, '2026-09-04', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(155, 27, '2026-09-07', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(156, 27, '2026-09-09', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(157, 27, '2026-09-11', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(158, 27, '2026-09-14', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(159, 27, '2026-09-16', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(160, 27, '2026-09-18', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(161, 27, '2026-09-21', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(162, 27, '2026-09-23', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(163, 27, '2026-09-25', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(164, 27, '2026-09-28', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(165, 27, '2026-09-30', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(166, 27, '2026-10-02', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(167, 27, '2026-10-05', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(168, 27, '2026-10-07', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(169, 27, '2026-10-09', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(170, 27, '2026-10-12', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(171, 27, '2026-10-14', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(172, 27, '2026-10-16', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(173, 27, '2026-10-19', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(174, 27, '2026-10-21', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(175, 27, '2026-10-23', '14:00:00', '17:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(176, 28, '2026-08-24', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(177, 28, '2026-08-26', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(178, 28, '2026-08-28', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(179, 28, '2026-08-31', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(180, 28, '2026-09-02', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(181, 28, '2026-09-04', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(182, 28, '2026-09-07', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(183, 28, '2026-09-09', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(184, 28, '2026-09-11', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(185, 28, '2026-09-14', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(186, 28, '2026-09-16', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(187, 28, '2026-09-18', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(188, 28, '2026-09-21', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(189, 28, '2026-09-23', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(190, 28, '2026-09-25', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(191, 28, '2026-09-28', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(192, 28, '2026-09-30', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(193, 28, '2026-10-02', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(194, 28, '2026-10-05', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(195, 28, '2026-10-07', '08:00:00', '11:00:00', NULL, 'Phòng 4', 'upcoming', NULL),
+(196, 29, '2026-08-25', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(197, 29, '2026-08-26', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(198, 29, '2026-08-27', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(199, 29, '2026-09-01', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(200, 29, '2026-09-02', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(201, 29, '2026-09-03', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(202, 29, '2026-09-08', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(203, 29, '2026-09-09', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(204, 29, '2026-09-10', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(205, 29, '2026-09-15', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(206, 29, '2026-09-16', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(207, 29, '2026-09-17', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(208, 29, '2026-09-22', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(209, 29, '2026-09-23', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(210, 29, '2026-09-24', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(211, 29, '2026-09-29', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(212, 29, '2026-09-30', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(213, 29, '2026-10-01', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(214, 29, '2026-10-06', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(215, 29, '2026-10-07', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(216, 29, '2026-10-08', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(217, 29, '2026-10-13', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(218, 29, '2026-10-14', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(219, 29, '2026-10-15', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(220, 29, '2026-10-20', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(221, 29, '2026-10-21', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(222, 29, '2026-10-22', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
+(223, 30, '2026-08-22', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(224, 30, '2026-08-25', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(225, 30, '2026-08-28', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(226, 30, '2026-08-29', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(227, 30, '2026-09-01', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(228, 30, '2026-09-04', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(229, 30, '2026-09-05', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(230, 30, '2026-09-08', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(231, 30, '2026-09-11', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(232, 30, '2026-09-12', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(233, 30, '2026-09-15', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(234, 30, '2026-09-18', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(235, 30, '2026-09-19', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(236, 30, '2026-09-22', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(237, 30, '2026-09-25', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(238, 30, '2026-09-26', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(239, 30, '2026-09-29', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(240, 30, '2026-10-02', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(241, 30, '2026-10-03', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(242, 30, '2026-10-06', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(243, 30, '2026-10-09', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(244, 30, '2026-10-10', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(245, 30, '2026-10-13', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(246, 30, '2026-10-16', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(247, 30, '2026-10-17', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(248, 30, '2026-10-20', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(249, 30, '2026-10-23', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL);
 
 -- --------------------------------------------------------
 
@@ -316,10 +570,10 @@ INSERT INTO `enrollments` (`id`, `student_id`, `course_id`, `class_id`, `enrolle
 (44, 37, 11, NULL, '2026-08-19 15:50:16', 'active'),
 (45, 38, 5, 12, '2026-08-19 15:50:16', 'active'),
 (48, 40, 4, 11, '2026-08-19 15:50:16', 'active'),
-(52, 42, 4, 11, '2026-08-19 15:50:16', 'active'),
+(52, 42, 6, 14, '2026-08-19 15:50:16', 'active'),
 (53, 43, 5, 12, '2026-08-19 15:50:16', 'active'),
 (54, 44, 8, NULL, '2026-08-19 15:50:16', 'active'),
-(55, 45, 7, NULL, '2026-08-19 15:50:16', 'active'),
+(55, 45, 4, 10, '2026-08-19 15:50:16', 'active'),
 (58, 46, 8, NULL, '2026-08-19 15:50:16', 'active'),
 (59, 47, 11, NULL, '2026-08-19 15:50:16', 'active'),
 (61, 48, 11, NULL, '2026-08-19 15:50:16', 'active'),
@@ -330,7 +584,8 @@ INSERT INTO `enrollments` (`id`, `student_id`, `course_id`, `class_id`, `enrolle
 (72, 55, 7, NULL, '2026-08-19 15:50:16', 'active'),
 (74, 56, 8, NULL, '2026-08-19 15:50:16', 'active'),
 (76, 57, 10, NULL, '2026-08-19 15:50:16', 'active'),
-(78, 59, 10, NULL, '2026-08-19 15:50:16', 'active');
+(78, 59, 10, NULL, '2026-08-19 15:50:16', 'active'),
+(88, 3, 5, 29, '2026-08-23 15:25:29', 'active');
 
 -- --------------------------------------------------------
 
@@ -370,6 +625,14 @@ CREATE TABLE `lessons` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `lessons`
+--
+
+INSERT INTO `lessons` (`id`, `course_id`, `class_id`, `title`, `content`, `video_url`, `order_num`, `lesson_date`, `class_session_id`, `status`, `is_public`, `created_at`, `updated_at`) VALUES
+(4, 5, 30, 'Bài 1-Hello', NULL, NULL, 1, '2026-09-22', 236, 'taught', 1, '2026-08-23 15:38:10', NULL),
+(5, 5, 29, 'Bài 1-Hello', NULL, NULL, 1, '2026-09-24', 210, 'upcoming', 1, '2026-08-23 15:38:10', NULL);
 
 -- --------------------------------------------------------
 
@@ -589,7 +852,9 @@ CREATE TABLE `support_requests` (
 
 INSERT INTO `support_requests` (`id`, `user_id`, `account_type`, `title`, `content`, `status`, `request_type`, `guest_name`, `guest_email`, `guest_phone`, `course_id`, `current_class_id`, `requested_schedule`, `reason`, `admin_note`, `rejection_reason`, `reviewed_by`, `reviewed_at`, `completed_by`, `completed_at`, `page_url`, `device_info`, `contract_reference`, `attachments`, `created_at`) VALUES
 (1, 3, NULL, 'lỗi pdf', 'file pdf ko mở', 'sent', 'other', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-07 21:45:45'),
-(2, 3, NULL, 'pdf', 'lỗi pdf', 'completed', 'other', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-07 21:57:01');
+(2, 3, NULL, 'pdf', 'lỗi pdf', 'completed', 'other', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-07 21:57:01'),
+(8, 3, 'student', 'Đăng ký học', 'hhh', 'pending_approval', 'course_registration', NULL, NULL, NULL, 4, NULL, '', 'hhh', NULL, NULL, NULL, NULL, NULL, NULL, '', '', '', '[]', '2026-08-23 16:00:58'),
+(9, 3, 'student', 'Yêu cầu chuyển lớp', 'hhhh', 'pending_approval', 'class_transfer', NULL, NULL, NULL, 5, 29, 'Sáng', 'hhhh', NULL, NULL, NULL, NULL, NULL, NULL, '', '', '', '[]', '2026-08-23 16:01:26');
 
 -- --------------------------------------------------------
 
@@ -628,9 +893,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`, `gender`, `birth_date`, `avatar`, `role`, `status`, `last_login_at`, `identity_card`, `parent_phone`, `entry_score`, `current_score`, `school_name`, `study_goal`, `experience_years`, `certificates`, `specialization`, `created_at`, `updated_at`) VALUES
-(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', 'Hồng Bàng, Hải Phòng', 'Nữ', '1994-08-20', 'https://ui-avatars.com/api/?name=Qu%E1%BA%A3n+Tr%E1%BB%8B+Vi%C3%AAn&background=random', 'admin', 'active', '2026-08-23 10:45:10', '031014294177', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 10:45:10'),
-(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', 'Cầu Giấy, Hà Nội', 'Nữ', '2004-05-27', 'https://ui-avatars.com/api/?name=Gi%E1%BA%A3ng+Vi%C3%AAn&background=random', 'teacher', 'active', '2026-08-21 22:25:56', '031045804297', NULL, NULL, NULL, NULL, NULL, 1, 'IELTS 7.5, TESOL', 'IELTS Reading', '2026-05-14 21:00:00', '2026-08-21 22:25:56'),
-(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', 'Lê Chân, Hải Phòng', 'Nữ', '2009-08-15', 'https://ui-avatars.com/api/?name=H%E1%BB%8Dc+Vi%C3%AAn&background=random', 'student', 'active', '2026-08-23 10:44:55', '031024183923', '0934640031', '5.5', '6.0', 'THPT Thái Phiên', 'TOEIC 800+', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 10:44:55'),
+(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', 'Hồng Bàng, Hải Phòng', 'Nữ', '1994-08-20', 'https://ui-avatars.com/api/?name=Qu%E1%BA%A3n+Tr%E1%BB%8B+Vi%C3%AAn&background=random', 'admin', 'active', '2026-08-23 16:31:45', '031014294177', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 16:31:45'),
+(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', 'Cầu Giấy, Hà Nội', 'Nữ', '2004-05-27', 'https://ui-avatars.com/api/?name=Gi%E1%BA%A3ng+Vi%C3%AAn&background=random', 'teacher', 'active', '2026-08-23 16:29:22', '031045804297', NULL, NULL, NULL, NULL, NULL, 1, 'IELTS 7.5, TESOL', 'IELTS Reading', '2026-05-14 21:00:00', '2026-08-23 16:29:22'),
+(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', 'Lê Chân, Hải Phòng', 'Nữ', '2009-08-15', 'https://ui-avatars.com/api/?name=H%E1%BB%8Dc+Vi%C3%AAn&background=random', 'student', 'active', '2026-08-23 16:00:38', '031024183923', '0934640031', '5.5', '6.0', 'THPT Thái Phiên', 'TOEIC 800+', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 16:00:38'),
 (4, 'Student1', 'student1@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000004', 'Thanh Xuân, Hà Nội', 'Nữ', '1992-06-24', 'https://ui-avatars.com/api/?name=Student1&background=random', 'student', 'active', '2026-07-15 10:00:00', '031044966627', '0965972229', '4.5', '5.0', 'THPT Chuyên Trần Phú', 'Giao tiếp cơ bản phục vụ công việc', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 03:43:51'),
 (5, 'Student2', 'student2@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Quận 1, TP.HCM', 'Nam', '2003-05-09', 'https://ui-avatars.com/api/?name=Student2&background=random', 'student', 'active', '2026-07-15 10:00:00', '031011402708', '0964605352', '5.0', '5.5', 'THPT Thái Phiên', 'Đạt điểm cao kỳ thi THPT', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 03:43:51'),
 (6, 'Bùi Hoàng Nam', 'hoangnam.bui@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0934112345', 'Lê Chân, Hải Phòng', 'Nam', '2004-10-30', 'https://ui-avatars.com/api/?name=B%C3%B9i+Ho%C3%A0ng+Nam&background=random', 'student', 'active', NULL, '031063385254', '0988648348', '6.0', '6.5', 'THPT Thái Phiên', 'Đạt điểm cao kỳ thi THPT', NULL, NULL, NULL, '2026-08-19 15:14:55', '2026-08-23 03:43:51'),
@@ -651,47 +916,47 @@ INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`,
 (21, 'PHẠM HÙNG NHÂN', 'hungnhan.pham@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0911111118', 'Dương Kinh, Hải Phòng', 'Nam', '1991-07-07', 'https://ui-avatars.com/api/?name=PH%E1%BA%A0M+H%C3%99NG+NH%C3%82N&background=random', 'teacher', 'active', NULL, '031099601704', NULL, NULL, NULL, NULL, NULL, 2, 'IDP Exp, IELTS 7.5', 'Reading 9.0', '2026-08-19 15:14:55', '2026-08-19 15:36:35'),
 (22, 'THÀNH CÔNG', 'thanhcong.mr@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0911111119', 'Đồ Sơn, Hải Phòng', 'Nam', '1990-09-09', 'https://ui-avatars.com/api/?name=TH%C3%80NH+C%C3%94NG&background=random', 'teacher', 'active', NULL, '031064330690', NULL, NULL, NULL, NULL, NULL, 2, 'IDP Exp, IELTS 7.5', 'Reading 8.0, Listening 8.0', '2026-08-19 15:14:55', '2026-08-19 15:36:35'),
 (23, 'ANH CHI', 'anhchi.ms@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0911111120', 'Lê Chân, Hải Phòng', 'Nß╗»', '1995-12-12', 'https://ui-avatars.com/api/?name=ANH+CHI&background=random', 'teacher', 'active', NULL, '031024568203', NULL, NULL, NULL, NULL, NULL, 3, 'English Graduate, IELTS 7.5', 'IELTS Reading', '2026-08-19 15:14:55', '2026-08-19 15:36:35'),
-(24, 'Lê Minh Đạt', 'datminhle@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0918858870', 'Lê Chân, Hải Phòng', 'Nam', '2004-04-06', 'https://ui-avatars.com/api/?name=L%C3%AA+Minh+%C4%90%E1%BA%A1t&background=random', 'student', 'active', NULL, '031071229956', '0936239847', NULL, NULL, 'THPT Ngô Quyền', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:49:54', NULL),
-(26, 'Vu Thi Dung', 'dungthivu0329@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0980271935', 'Hải An, Hải Phòng', 'Nữ', '2005-03-09', 'https://ui-avatars.com/api/?name=Vu+Thi+Dung&background=random', 'student', 'active', NULL, '031047641382', '0965400252', NULL, NULL, 'Đại học Y Dược Hải Phòng', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(27, 'Ngo Duc Trang', 'trangducngo1949@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0971900089', 'Hồng Bàng, Hải Phòng', 'Nam', '2000-10-18', 'https://ui-avatars.com/api/?name=Ngo+Duc+Trang&background=random', 'student', 'active', NULL, '031050780778', '0916978484', NULL, NULL, 'THPT Trần Nguyên Hãn', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(28, 'Le Hong Tuan', 'tuanhongle2839@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0983255592', 'Hải An, Hải Phòng', 'Nữ', '2008-01-21', 'https://ui-avatars.com/api/?name=Le+Hong+Tuan&background=random', 'student', 'active', NULL, '031094983292', '0956447303', NULL, NULL, 'Đại học Hàng Hải', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(29, 'Vo Duc My', 'myducvo3151@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0918757173', 'Hồng Bàng, Hải Phòng', 'Nam', '2003-11-17', 'https://ui-avatars.com/api/?name=Vo+Duc+My&background=random', 'student', 'active', NULL, '031027439745', '0915174203', NULL, NULL, 'THPT Ngô Quyền', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(30, 'Nguyen Quang Quan', 'quanquangnguyen4137@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0949870359', 'Lê Chân, Hải Phòng', 'Nam', '2005-04-10', 'https://ui-avatars.com/api/?name=Nguyen+Quang+Quan&background=random', 'student', 'active', NULL, '031081221532', '0965422848', NULL, NULL, 'THPT Thái Phiên', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(31, 'Huynh Thi Hoa', 'hoathihuynh5232@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0948140898', 'Ngô Quyền, Hải Phòng', 'Nữ', '2007-12-21', 'https://ui-avatars.com/api/?name=Huynh+Thi+Hoa&background=random', 'student', 'active', NULL, '031059485275', '0985855276', NULL, NULL, 'THPT Ngô Quyền', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(32, 'Pham Kim Anh', 'anhkimpham6522@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0998229533', 'Hồng Bàng, Hải Phòng', 'Nữ', '2002-05-16', 'https://ui-avatars.com/api/?name=Pham+Kim+Anh&background=random', 'student', 'active', NULL, '031072186785', '0981455405', NULL, NULL, 'THPT Trần Nguyên Hãn', 'Đạt IELTS 6.5', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(33, 'Vu Duc Kien', 'kienducvu7217@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0956625388', 'Hải An, Hải Phòng', 'Nam', '2008-04-20', 'https://ui-avatars.com/api/?name=Vu+Duc+Kien&background=random', 'student', 'active', NULL, '031079889152', '0994019252', NULL, NULL, 'THPT Thái Phiên', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(34, 'Do Thu Tuan', 'tuanthudo8219@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0981050858', 'Đồ Sơn, Hải Phòng', 'Nữ', '2007-11-04', 'https://ui-avatars.com/api/?name=Do+Thu+Tuan&background=random', 'student', 'active', NULL, '031018511689', '0969942619', NULL, NULL, 'THPT Trần Nguyên Hãn', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(35, 'Bui Kim Anh', 'anhkimbui9281@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0971479409', 'Đồ Sơn, Hải Phòng', 'Nữ', '2003-04-10', 'https://ui-avatars.com/api/?name=Bui+Kim+Anh&background=random', 'student', 'active', NULL, '031073411949', '0911229024', NULL, NULL, 'THPT Trần Nguyên Hãn', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(36, 'Dang Hong Anh', 'anhhongdang10874@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0924406717', 'Hồng Bàng, Hải Phòng', 'Nữ', '2001-06-06', 'https://ui-avatars.com/api/?name=Dang+Hong+Anh&background=random', 'student', 'active', NULL, '031055088626', '0927898381', NULL, NULL, 'Đại học Y Dược Hải Phòng', 'Giao tiếp cơ bản', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(37, 'Ly Hong Dat', 'dathongly11795@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0928650532', 'Hải An, Hải Phòng', 'Nữ', '2004-08-23', 'https://ui-avatars.com/api/?name=Ly+Hong+Dat&background=random', 'student', 'active', NULL, '031080820067', '0923910990', NULL, NULL, 'Đại học Hàng Hải', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(38, 'Hoang Phuong Phong', 'phongphuonghoang12419@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0921780140', 'Hải An, Hải Phòng', 'Nữ', '2003-10-22', 'https://ui-avatars.com/api/?name=Hoang+Phuong+Phong&background=random', 'student', 'active', NULL, '031017569413', '0998397599', NULL, NULL, 'Đại học Hàng Hải', 'Đạt IELTS 6.5', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(39, 'Vu Gia Dung', 'dunggiavu13838@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0970059550', 'Thủy Nguyên, Hải Phòng', 'Nam', '2000-12-14', 'https://ui-avatars.com/api/?name=Vu+Gia+Dung&background=random', 'student', 'active', NULL, '031065636655', '0924577557', NULL, NULL, 'THPT Chuyên Trần Phú', 'Giao tiếp cơ bản', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(40, 'Phan Duc Cuong', 'cuongducphan14410@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0926948860', 'Đồ Sơn, Hải Phòng', 'Nam', '2000-05-02', 'https://ui-avatars.com/api/?name=Phan+Duc+Cuong&background=random', 'student', 'active', NULL, '031076368136', '0912527311', NULL, NULL, 'THPT Ngô Quyền', 'Đạt IELTS 7.0', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(41, 'Pham Duc Cuong', 'cuongducpham15607@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0964170838', 'Lê Chân, Hải Phòng', 'Nam', '2000-01-07', 'https://ui-avatars.com/api/?name=Pham+Duc+Cuong&background=random', 'student', 'active', NULL, '031047698989', '0934076948', NULL, NULL, 'Đại học Hàng Hải', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(42, 'Phan Phuong Uyen', 'uyenphuongphan16499@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0961935257', 'Hải An, Hải Phòng', 'Nữ', '2005-02-17', 'https://ui-avatars.com/api/?name=Phan+Phuong+Uyen&background=random', 'student', 'active', NULL, '031011610121', '0926541591', NULL, NULL, 'THPT Trần Nguyên Hãn', 'Đạt IELTS 7.0', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(43, 'Tran Thi My', 'mythitran17552@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0950054360', 'Ngô Quyền, Hải Phòng', 'Nữ', '2003-11-21', 'https://ui-avatars.com/api/?name=Tran+Thi+My&background=random', 'student', 'active', NULL, '031026483257', '0991287836', NULL, NULL, 'THPT Chuyên Trần Phú', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(44, 'Tran Minh Phong', 'phongminhtran18777@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0938309839', 'Hồng Bàng, Hải Phòng', 'Nam', '2001-10-18', 'https://ui-avatars.com/api/?name=Tran+Minh+Phong&background=random', 'student', 'active', NULL, '031090541348', '0998620681', NULL, NULL, 'Đại học Y Dược Hải Phòng', 'Đạt IELTS 6.5', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(45, 'Dang Mai Quan', 'quanmaidang19336@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0951526112', 'Thủy Nguyên, Hải Phòng', 'Nữ', '2005-02-27', 'https://ui-avatars.com/api/?name=Dang+Mai+Quan&background=random', 'student', 'active', NULL, '031059019732', '0972902983', NULL, NULL, 'Đại học Y Dược Hải Phòng', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(46, 'Vu Minh Huong', 'huongminhvu20813@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0929919931', 'Đồ Sơn, Hải Phòng', 'Nam', '2003-05-08', 'https://ui-avatars.com/api/?name=Vu+Minh+Huong&background=random', 'student', 'active', NULL, '031051806641', '0911120086', NULL, NULL, 'THPT Ngô Quyền', 'Giao tiếp cơ bản', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(47, 'Tran Quang Uyen', 'uyenquangtran21677@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0942482654', 'Hải An, Hải Phòng', 'Nam', '2004-12-25', 'https://ui-avatars.com/api/?name=Tran+Quang+Uyen&background=random', 'student', 'active', NULL, '031093471843', '0947430468', NULL, NULL, 'THPT Thái Phiên', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(48, 'Dang Hong Cuong', 'cuonghongdang22615@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0911550607', 'Hải An, Hải Phòng', 'Nữ', '2003-12-12', 'https://ui-avatars.com/api/?name=Dang+Hong+Cuong&background=random', 'student', 'active', NULL, '031092850627', '0941960385', NULL, NULL, 'Đại học Hàng Hải', 'Đạt IELTS 7.0', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(49, 'Huynh Cong Linh', 'linhconghuynh23672@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0982559266', 'Hồng Bàng, Hải Phòng', 'Nam', '2006-11-05', 'https://ui-avatars.com/api/?name=Huynh+Cong+Linh&background=random', 'student', 'active', NULL, '031060055826', '0965323966', NULL, NULL, 'THPT Thái Phiên', 'Đạt IELTS 7.0', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(50, 'Dang Ngoc My', 'myngocdang24295@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0913699821', 'Lê Chân, Hải Phòng', 'Nữ', '2010-06-12', 'https://ui-avatars.com/api/?name=Dang+Ngoc+My&background=random', 'student', 'active', NULL, '031082076541', '0930772196', NULL, NULL, 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(51, 'Le Kim Kien', 'kienkimle25323@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0986050028', 'Ngô Quyền, Hải Phòng', 'Nữ', '2006-07-23', 'https://ui-avatars.com/api/?name=Le+Kim+Kien&background=random', 'student', 'active', NULL, '031098741418', '0941668447', NULL, NULL, 'Đại học Y Dược Hải Phòng', 'Đạt IELTS 6.5', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(52, 'Hoang Phuong Huong', 'huongphuonghoang26796@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0963269331', 'Hồng Bàng, Hải Phòng', 'Nữ', '2002-01-14', 'https://ui-avatars.com/api/?name=Hoang+Phuong+Huong&background=random', 'student', 'active', NULL, '031036354037', '0987253912', NULL, NULL, 'THPT Trần Nguyên Hãn', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(53, 'Do Thi Trang', 'trangthido27862@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0976479799', 'Thủy Nguyên, Hải Phòng', 'Nữ', '2005-12-28', 'https://ui-avatars.com/api/?name=Do+Thi+Trang&background=random', 'student', 'active', NULL, '031075061609', '0994310126', NULL, NULL, 'THPT Ngô Quyền', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(54, 'Ly Thi Dat', 'datthily28755@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0997132961', 'Lê Chân, Hải Phòng', 'Nữ', '2003-01-14', 'https://ui-avatars.com/api/?name=Ly+Thi+Dat&background=random', 'student', 'active', NULL, '031063124414', '0924592661', NULL, NULL, 'Đại học Hàng Hải', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(55, 'Vu Van Linh', 'linhvanvu29412@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0946160468', 'Đồ Sơn, Hải Phòng', 'Nam', '2003-05-10', 'https://ui-avatars.com/api/?name=Vu+Van+Linh&background=random', 'student', 'active', NULL, '031081911132', '0937263456', NULL, NULL, 'THPT Thái Phiên', 'Đạt IELTS 7.0', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(56, 'Hoang Dinh Tuan', 'tuandinhhoang30289@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0971586540', 'Hải An, Hải Phòng', 'Nam', '2004-08-17', 'https://ui-avatars.com/api/?name=Hoang+Dinh+Tuan&background=random', 'student', 'active', NULL, '031069487508', '0910694005', NULL, NULL, 'Đại học Y Dược Hải Phòng', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(57, 'Do Phuong Nhi', 'nhiphuongdo31605@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0988595678', 'Hồng Bàng, Hải Phòng', 'Nữ', '2010-06-27', 'https://ui-avatars.com/api/?name=Do+Phuong+Nhi&background=random', 'student', 'active', NULL, '031060182327', '0980991775', NULL, NULL, 'THPT Thái Phiên', 'Đạt IELTS 7.0', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(58, 'Vu Thanh Linh', 'linhthanhvu32884@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0942918045', 'Thủy Nguyên, Hải Phòng', 'Nữ', '2000-03-15', 'https://ui-avatars.com/api/?name=Vu+Thanh+Linh&background=random', 'student', 'active', NULL, '031082618580', '0975449586', NULL, NULL, 'Đại học Hàng Hải', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(59, 'Huynh Lan Trang', 'tranglanhuynh33251@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0999896025', 'Lê Chân, Hải Phòng', 'Nữ', '2001-06-19', 'https://ui-avatars.com/api/?name=Huynh+Lan+Trang&background=random', 'student', 'active', NULL, '031069863355', '0934116154', NULL, NULL, 'THPT Thái Phiên', 'Giao tiếp cơ bản', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(60, 'Phan Dinh Trang', 'trangdinhphan34658@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0998307663', 'Ngô Quyền, Hải Phòng', 'Nam', '2003-01-28', 'https://ui-avatars.com/api/?name=Phan+Dinh+Trang&background=random', 'student', 'active', NULL, '031019092921', '0924627699', NULL, NULL, 'THPT Thái Phiên', 'Giao tiếp cơ bản', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(61, 'Nguyen Gia Huong', 'huonggianguyen35456@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0964988396', 'Thủy Nguyên, Hải Phòng', 'Nam', '2009-08-26', 'https://ui-avatars.com/api/?name=Nguyen+Gia+Huong&background=random', 'student', 'active', NULL, '031088402299', '0925949640', NULL, NULL, 'Đại học Y Dược Hải Phòng', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(62, 'Hoang Lan Tuan', 'tuanlanhoang36759@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0936671507', 'Lê Chân, Hải Phòng', 'Nữ', '2010-08-15', 'https://ui-avatars.com/api/?name=Hoang+Lan+Tuan&background=random', 'student', 'active', NULL, '031063231040', '0965496023', NULL, NULL, 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(63, 'Vu Hong Cuong', 'cuonghongvu37918@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0988937734', 'Thủy Nguyên, Hải Phòng', 'Nữ', '2003-03-12', 'https://ui-avatars.com/api/?name=Vu+Hong+Cuong&background=random', 'student', 'active', NULL, '031075146646', '0968010668', NULL, NULL, 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', NULL),
-(64, 'Phan Van Uyen', 'uyenvanphan38460@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0923386701', 'Hồng Bàng, Hải Phòng', NULL, '2002-10-28', 'uploads/avatars/avatar_6a8a6cb028062_1787456688.jpg', 'student', 'active', NULL, '031067044015', '0966718106', NULL, NULL, 'Đại học Hàng Hải', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 10:44:48'),
-(65, 'Quan Ly Trung Tam', 'manager@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Hong Bang, Hai Phong', NULL, NULL, NULL, 'manager', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-22 00:00:00', NULL);
+(24, 'Lê Minh Đạt', 'datminhle@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0918858870', 'Lê Chân, Hải Phòng', 'Nam', '2004-04-06', 'https://ui-avatars.com/api/?name=L%C3%AA+Minh+%C4%90%E1%BA%A1t&background=random', 'student', 'active', NULL, '031071229956', '0936239847', '1.0', '1.0', 'THPT Ngô Quyền', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:49:54', '2026-08-23 16:49:36'),
+(26, 'Vu Thi Dung', 'dungthivu0329@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0980271935', 'Hải An, Hải Phòng', 'Nữ', '2005-03-09', 'https://ui-avatars.com/api/?name=Vu+Thi+Dung&background=random', 'student', 'active', NULL, '031047641382', '0965400252', '4.5', '4.5', 'Đại học Y Dược Hải Phòng', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(27, 'Ngo Duc Trang', 'trangducngo1949@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0971900089', 'Hồng Bàng, Hải Phòng', 'Nam', '2000-10-18', 'https://ui-avatars.com/api/?name=Ngo+Duc+Trang&background=random', 'student', 'active', NULL, '031050780778', '0916978484', '4.5', '4.5', 'THPT Trần Nguyên Hãn', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(28, 'Le Hong Tuan', 'tuanhongle2839@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0983255592', 'Hải An, Hải Phòng', 'Nữ', '2008-01-21', 'https://ui-avatars.com/api/?name=Le+Hong+Tuan&background=random', 'student', 'active', NULL, '031094983292', '0956447303', '1.0', '1.0', 'Đại học Hàng Hải', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(29, 'Vo Duc My', 'myducvo3151@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0918757173', 'Hồng Bàng, Hải Phòng', 'Nam', '2003-11-17', 'https://ui-avatars.com/api/?name=Vo+Duc+My&background=random', 'student', 'active', NULL, '031027439745', '0915174203', '1.0', '1.0', 'THPT Ngô Quyền', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(30, 'Nguyen Quang Quan', 'quanquangnguyen4137@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0949870359', 'Lê Chân, Hải Phòng', 'Nam', '2005-04-10', 'https://ui-avatars.com/api/?name=Nguyen+Quang+Quan&background=random', 'student', 'active', NULL, '031081221532', '0965422848', '1.5', '2.0', 'THPT Thái Phiên', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(31, 'Huynh Thi Hoa', 'hoathihuynh5232@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0948140898', 'Ngô Quyền, Hải Phòng', 'Nữ', '2007-12-21', 'https://ui-avatars.com/api/?name=Huynh+Thi+Hoa&background=random', 'student', 'active', NULL, '031059485275', '0985855276', '3.5', '3.5', 'THPT Ngô Quyền', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(32, 'Pham Kim Anh', 'anhkimpham6522@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0998229533', 'Hồng Bàng, Hải Phòng', 'Nữ', '2002-05-16', 'https://ui-avatars.com/api/?name=Pham+Kim+Anh&background=random', 'student', 'active', NULL, '031072186785', '0981455405', '1.0', '1.0', 'THPT Trần Nguyên Hãn', 'Đạt IELTS 6.5', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(33, 'Vu Duc Kien', 'kienducvu7217@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0956625388', 'Hải An, Hải Phòng', 'Nam', '2008-04-20', 'https://ui-avatars.com/api/?name=Vu+Duc+Kien&background=random', 'student', 'active', NULL, '031079889152', '0994019252', '1.5', '2.0', 'THPT Thái Phiên', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(34, 'Do Thu Tuan', 'tuanthudo8219@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0981050858', 'Đồ Sơn, Hải Phòng', 'Nữ', '2007-11-04', 'https://ui-avatars.com/api/?name=Do+Thu+Tuan&background=random', 'student', 'active', NULL, '031018511689', '0969942619', '3.0', '3.0', 'THPT Trần Nguyên Hãn', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(35, 'Bui Kim Anh', 'anhkimbui9281@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0971479409', 'Đồ Sơn, Hải Phòng', 'Nữ', '2003-04-10', 'https://ui-avatars.com/api/?name=Bui+Kim+Anh&background=random', 'student', 'active', NULL, '031073411949', '0911229024', '1.0', '1.0', 'THPT Trần Nguyên Hãn', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(36, 'Dang Hong Anh', 'anhhongdang10874@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0924406717', 'Hồng Bàng, Hải Phòng', 'Nữ', '2001-06-06', 'https://ui-avatars.com/api/?name=Dang+Hong+Anh&background=random', 'student', 'active', NULL, '031055088626', '0927898381', '3.5', '3.5', 'Đại học Y Dược Hải Phòng', 'Giao tiếp cơ bản', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(37, 'Ly Hong Dat', 'dathongly11795@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0928650532', 'Hải An, Hải Phòng', 'Nữ', '2004-08-23', 'https://ui-avatars.com/api/?name=Ly+Hong+Dat&background=random', 'student', 'active', NULL, '031080820067', '0923910990', '7.0', '7.0', 'Đại học Hàng Hải', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(38, 'Hoang Phuong Phong', 'phongphuonghoang12419@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0921780140', 'Hải An, Hải Phòng', 'Nữ', '2003-10-22', 'https://ui-avatars.com/api/?name=Hoang+Phuong+Phong&background=random', 'student', 'active', NULL, '031017569413', '0998397599', '1.5', '2.0', 'Đại học Hàng Hải', 'Đạt IELTS 6.5', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(39, 'Vu Gia Dung', 'dunggiavu13838@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0970059550', 'Thủy Nguyên, Hải Phòng', 'Nam', '2000-12-14', 'https://ui-avatars.com/api/?name=Vu+Gia+Dung&background=random', 'student', 'active', NULL, '031065636655', '0924577557', '1.0', '1.0', 'THPT Chuyên Trần Phú', 'Giao tiếp cơ bản', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(40, 'Phan Duc Cuong', 'cuongducphan14410@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0926948860', 'Đồ Sơn, Hải Phòng', 'Nam', '2000-05-02', 'https://ui-avatars.com/api/?name=Phan+Duc+Cuong&background=random', 'student', 'active', NULL, '031076368136', '0912527311', '1.0', '1.0', 'THPT Ngô Quyền', 'Đạt IELTS 7.0', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(41, 'Pham Duc Cuong', 'cuongducpham15607@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0964170838', 'Lê Chân, Hải Phòng', 'Nam', '2000-01-07', 'https://ui-avatars.com/api/?name=Pham+Duc+Cuong&background=random', 'student', 'active', NULL, '031047698989', '0934076948', '1.0', '1.0', 'Đại học Hàng Hải', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(42, 'Phan Phuong Uyen', 'uyenphuongphan16499@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0961935257', 'Hải An, Hải Phòng', 'Nữ', '2005-02-17', 'https://ui-avatars.com/api/?name=Phan+Phuong+Uyen&background=random', 'student', 'active', NULL, '031011610121', '0926541591', '3.0', '3.0', 'THPT Trần Nguyên Hãn', 'Đạt IELTS 7.0', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(43, 'Tran Thi My', 'mythitran17552@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0950054360', 'Ngô Quyền, Hải Phòng', 'Nữ', '2003-11-21', 'https://ui-avatars.com/api/?name=Tran+Thi+My&background=random', 'student', 'active', NULL, '031026483257', '0991287836', '1.5', '2.0', 'THPT Chuyên Trần Phú', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(44, 'Tran Minh Phong', 'phongminhtran18777@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0938309839', 'Hồng Bàng, Hải Phòng', 'Nam', '2001-10-18', 'https://ui-avatars.com/api/?name=Tran+Minh+Phong&background=random', 'student', 'active', NULL, '031090541348', '0998620681', '4.5', '4.5', 'Đại học Y Dược Hải Phòng', 'Đạt IELTS 6.5', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(45, 'Dang Mai Quan', 'quanmaidang19336@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0951526112', 'Thủy Nguyên, Hải Phòng', 'Nữ', '2005-02-27', 'https://ui-avatars.com/api/?name=Dang+Mai+Quan&background=random', 'student', 'active', NULL, '031059019732', '0972902983', '1.0', '1.0', 'Đại học Y Dược Hải Phòng', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(46, 'Vu Minh Huong', 'huongminhvu20813@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0929919931', 'Đồ Sơn, Hải Phòng', 'Nam', '2003-05-08', 'https://ui-avatars.com/api/?name=Vu+Minh+Huong&background=random', 'student', 'active', NULL, '031051806641', '0911120086', '4.5', '4.5', 'THPT Ngô Quyền', 'Giao tiếp cơ bản', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(47, 'Tran Quang Uyen', 'uyenquangtran21677@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0942482654', 'Hải An, Hải Phòng', 'Nam', '2004-12-25', 'https://ui-avatars.com/api/?name=Tran+Quang+Uyen&background=random', 'student', 'active', NULL, '031093471843', '0947430468', '7.0', '7.0', 'THPT Thái Phiên', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(48, 'Dang Hong Cuong', 'cuonghongdang22615@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0911550607', 'Hải An, Hải Phòng', 'Nữ', '2003-12-12', 'https://ui-avatars.com/api/?name=Dang+Hong+Cuong&background=random', 'student', 'active', NULL, '031092850627', '0941960385', '7.0', '7.0', 'Đại học Hàng Hải', 'Đạt IELTS 7.0', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(49, 'Huynh Cong Linh', 'linhconghuynh23672@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0982559266', 'Hồng Bàng, Hải Phòng', 'Nam', '2006-11-05', 'https://ui-avatars.com/api/?name=Huynh+Cong+Linh&background=random', 'student', 'active', NULL, '031060055826', '0965323966', '1.5', '2.0', 'THPT Thái Phiên', 'Đạt IELTS 7.0', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(50, 'Dang Ngoc My', 'myngocdang24295@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0913699821', 'Lê Chân, Hải Phòng', 'Nữ', '2010-06-12', 'https://ui-avatars.com/api/?name=Dang+Ngoc+My&background=random', 'student', 'active', NULL, '031082076541', '0930772196', '1.0', '1.0', 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(51, 'Le Kim Kien', 'kienkimle25323@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0986050028', 'Ngô Quyền, Hải Phòng', 'Nữ', '2006-07-23', 'https://ui-avatars.com/api/?name=Le+Kim+Kien&background=random', 'student', 'active', NULL, '031098741418', '0941668447', '6.5', '6.5', 'Đại học Y Dược Hải Phòng', 'Đạt IELTS 6.5', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(52, 'Hoang Phuong Huong', 'huongphuonghoang26796@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0963269331', 'Hồng Bàng, Hải Phòng', 'Nữ', '2002-01-14', 'https://ui-avatars.com/api/?name=Hoang+Phuong+Huong&background=random', 'student', 'active', NULL, '031036354037', '0987253912', '4.5', '4.5', 'THPT Trần Nguyên Hãn', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(53, 'Do Thi Trang', 'trangthido27862@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0976479799', 'Thủy Nguyên, Hải Phòng', 'Nữ', '2005-12-28', 'https://ui-avatars.com/api/?name=Do+Thi+Trang&background=random', 'student', 'active', NULL, '031075061609', '0994310126', '1.0', '1.0', 'THPT Ngô Quyền', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(54, 'Ly Thi Dat', 'datthily28755@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0997132961', 'Lê Chân, Hải Phòng', 'Nữ', '2003-01-14', 'https://ui-avatars.com/api/?name=Ly+Thi+Dat&background=random', 'student', 'active', NULL, '031063124414', '0924592661', '3.5', '3.5', 'Đại học Hàng Hải', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(55, 'Vu Van Linh', 'linhvanvu29412@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0946160468', 'Đồ Sơn, Hải Phòng', 'Nam', '2003-05-10', 'https://ui-avatars.com/api/?name=Vu+Van+Linh&background=random', 'student', 'active', NULL, '031081911132', '0937263456', '3.5', '3.5', 'THPT Thái Phiên', 'Đạt IELTS 7.0', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(56, 'Hoang Dinh Tuan', 'tuandinhhoang30289@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0971586540', 'Hải An, Hải Phòng', 'Nam', '2004-08-17', 'https://ui-avatars.com/api/?name=Hoang+Dinh+Tuan&background=random', 'student', 'active', NULL, '031069487508', '0910694005', '4.5', '4.5', 'Đại học Y Dược Hải Phòng', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(57, 'Do Phuong Nhi', 'nhiphuongdo31605@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0988595678', 'Hồng Bàng, Hải Phòng', 'Nữ', '2010-06-27', 'https://ui-avatars.com/api/?name=Do+Phuong+Nhi&background=random', 'student', 'active', NULL, '031060182327', '0980991775', '6.5', '6.5', 'THPT Thái Phiên', 'Đạt IELTS 7.0', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(58, 'Vu Thanh Linh', 'linhthanhvu32884@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0942918045', 'Thủy Nguyên, Hải Phòng', 'Nữ', '2000-03-15', 'https://ui-avatars.com/api/?name=Vu+Thanh+Linh&background=random', 'student', 'active', NULL, '031082618580', '0975449586', '1.0', '1.0', 'Đại học Hàng Hải', 'Đạt điểm thi THPT', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(59, 'Huynh Lan Trang', 'tranglanhuynh33251@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0999896025', 'Lê Chân, Hải Phòng', 'Nữ', '2001-06-19', 'https://ui-avatars.com/api/?name=Huynh+Lan+Trang&background=random', 'student', 'active', NULL, '031069863355', '0934116154', '6.5', '6.5', 'THPT Thái Phiên', 'Giao tiếp cơ bản', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(60, 'Phan Dinh Trang', 'trangdinhphan34658@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0998307663', 'Ngô Quyền, Hải Phòng', 'Nam', '2003-01-28', 'https://ui-avatars.com/api/?name=Phan+Dinh+Trang&background=random', 'student', 'active', NULL, '031019092921', '0924627699', '1.0', '1.0', 'THPT Thái Phiên', 'Giao tiếp cơ bản', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(61, 'Nguyen Gia Huong', 'huonggianguyen35456@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0964988396', 'Thủy Nguyên, Hải Phòng', 'Nam', '2009-08-26', 'https://ui-avatars.com/api/?name=Nguyen+Gia+Huong&background=random', 'student', 'active', NULL, '031088402299', '0925949640', '1.0', '1.0', 'Đại học Y Dược Hải Phòng', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(62, 'Hoang Lan Tuan', 'tuanlanhoang36759@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0936671507', 'Lê Chân, Hải Phòng', 'Nữ', '2010-08-15', 'https://ui-avatars.com/api/?name=Hoang+Lan+Tuan&background=random', 'student', 'active', NULL, '031063231040', '0965496023', '1.0', '1.0', 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(63, 'Vu Hong Cuong', 'cuonghongvu37918@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0988937734', 'Thủy Nguyên, Hải Phòng', 'Nữ', '2003-03-12', 'https://ui-avatars.com/api/?name=Vu+Hong+Cuong&background=random', 'student', 'active', NULL, '031075146646', '0968010668', '1.0', '1.0', 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(64, 'Phan Van Uyen', 'uyenvanphan38460@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0923386701', 'Hồng Bàng, Hải Phòng', NULL, '2002-10-28', 'uploads/avatars/avatar_6a8a6cb028062_1787456688.jpg', 'student', 'active', NULL, '031067044015', '0966718106', '1.0', '1.0', 'Đại học Hàng Hải', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
+(65, 'Quan Ly Trung Tam', 'manager@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Hong Bang, Hai Phong', NULL, NULL, NULL, 'manager', 'active', '2026-08-23 16:27:11', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-22 00:00:00', '2026-08-23 16:27:11');
 
 -- --------------------------------------------------------
 
@@ -933,13 +1198,13 @@ ALTER TABLE `attendances`
 -- AUTO_INCREMENT for table `classes`
 --
 ALTER TABLE `classes`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
 
 --
 -- AUTO_INCREMENT for table `class_sessions`
 --
 ALTER TABLE `class_sessions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=250;
 
 --
 -- AUTO_INCREMENT for table `contracts`
@@ -963,7 +1228,7 @@ ALTER TABLE `documents`
 -- AUTO_INCREMENT for table `enrollments`
 --
 ALTER TABLE `enrollments`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=88;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=89;
 
 --
 -- AUTO_INCREMENT for table `grades`
@@ -975,7 +1240,7 @@ ALTER TABLE `grades`
 -- AUTO_INCREMENT for table `lessons`
 --
 ALTER TABLE `lessons`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `materials`
@@ -1035,7 +1300,7 @@ ALTER TABLE `submissions`
 -- AUTO_INCREMENT for table `support_requests`
 --
 ALTER TABLE `support_requests`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `users`
