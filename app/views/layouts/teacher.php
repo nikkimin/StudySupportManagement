@@ -1514,7 +1514,25 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            segments.pop();
+            const actionVerbs = ['edit', 'show', 'create', 'update', 'delete', 'destroy', 'grade-writing'];
+
+            if (segments.length > 0) {
+                const lastSegment = segments[segments.length - 1];
+                if (/^\d+$/.test(lastSegment)) {
+                    segments.pop();
+                    if (segments.length > 0 && actionVerbs.includes(segments[segments.length - 1])) {
+                        segments.pop();
+                    }
+                } else {
+                    segments.pop();
+                }
+            }
+
+            if (segments.length === 0) {
+                window.location.href = DASHBOARD_URL;
+                return;
+            }
+
             const targetUrl = ROLE_PREFIX + segments.join('/');
             window.location.href = targetUrl;
         };

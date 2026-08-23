@@ -218,6 +218,7 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                     <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Giáo viên</th>
                     <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Phòng / Lịch học</th>
                     <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Sĩ số</th>
+                    <th class="column-extra py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Số bài học</th>
                     <th class="py-4 fw-black text-uppercase text-center" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Trạng thái</th>
                     <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Ngày tạo</th>
                     <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Cập nhật</th>
@@ -305,6 +306,12 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                         <div class="rounded-pill overflow-hidden" style="height:5px;background:var(--surface-container);">
                             <div style="width:<?= $pct ?>%;height:100%;background:<?= $full?'var(--error)':'var(--primary)' ?>;border-radius:999px;transition:width .4s;"></div>
                         </div>
+                    </td>
+
+                    <td class="px-3 py-4 column-extra">
+                        <span class="fw-semibold" style="font-size:0.875rem;color:var(--on-surface);">
+                            <?= (int)($c['lesson_count'] ?? 0) ?> bài
+                        </span>
                     </td>
 
                     <td class="px-3 py-4 text-center">

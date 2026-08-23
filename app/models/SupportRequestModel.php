@@ -303,4 +303,45 @@ class SupportRequestModel extends Model
             [$id]
         );
     }
+
+    public function findPendingGuestRegistration(string $email, string $phone): ?array
+    {
+        $sql = "SELECT id, attachments FROM support_requests 
+                WHERE user_id IS NULL 
+                  AND request_type = 'course_registration' 
+                  AND status IN ('pending_approval', 'processing', 'sent')
+                  AND (
+                      (guest_email = ? AND guest_email != '') 
+                      OR (guest_phone = ? AND guest_phone != '')
+                  )
+                LIMIT 1";
+        return $this->db->queryOne($sql, [$email, $phone]) ?: null;
+    }
+
+    public function updateGuestRegistration(int $id, array $data): void
+    {
+        $name = trim((string)($data['guest_name'] ?? $data['name'] ?? ''));
+        $email = trim((string)($data['guest_email'] ?? $data['email'] ?? ''));
+        $phone = trim((string)($data['guest_phone'] ?? $data['phone'] ?? ''));
+        $reason = trim((string)($data['reason'] ?? $data['content'] ?? ''));
+        $title = trim((string)($data['title'] ?? 'Yêu cầu đăng ký học'));
+
+        $this->db->execute(
+            "UPDATE support_requests
+             SET guest_name = ?, guest_email = ?, guest_phone = ?, 
+                 course_id = ?, requested_schedule = ?, content = ?, reason = ?, 
+                 title = ?, status = 'pending_approval', created_at = NOW(),
+                 attachments = ?, page_url = ?, device_info = ?
+             WHERE id = ?",
+            [
+                $name, $email, $phone,
+                $data['course_id'] ?? null, $data['requested_schedule'] ?? null,
+                $reason, $reason, $title,
+                $data['attachments'] ?? null,
+                $data['page_url'] ?? null,
+                $data['device_info'] ?? null,
+                $id
+            ]
+        );
+    }
 }

@@ -52,11 +52,17 @@ $terminated = $total - $signed - $draft;
                 </div>
             </div>
             
-            <div class="d-flex align-items-center flex-shrink-0">
+            <div class="d-flex align-items-center flex-shrink-0 gap-2">
+                <button class="btn btn-toggle-columns rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1"
+                        type="button" id="toggleAllColumnsBtn"
+                        style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">view_column</span>
+                    Hiển thị tất cả cột
+                </button>
                 <?php if (!empty($search) || !empty($type)): ?>
-                    <a href="<?= url('admin/contracts') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-3 py-2 ms-2" style="font-size:0.85rem;">Xóa lọc</a>
+                    <a href="<?= url('admin/contracts') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-3 py-2" style="font-size:0.85rem;">Xóa lọc</a>
                 <?php endif; ?>
-                <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2 ms-2" style="font-size:0.85rem;">Áp dụng</button>
+                <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Áp dụng</button>
             </div>
         </div>
     </form>
@@ -67,6 +73,7 @@ $terminated = $total - $signed - $draft;
             <thead class="bg-surface-container">
                 <tr>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">STT</th>
+                    <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Học viên / Giáo viên</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Loại hợp đồng</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trạng thái</th>
@@ -79,7 +86,7 @@ $terminated = $total - $signed - $draft;
                 <?php $stt = isset($page,$limit) ? ($page-1)*$limit+1 : 1; ?>
                 <?php if (empty($contracts)): ?>
                     <tr>
-                        <td colspan="7" class="text-center py-5">
+                        <td colspan="8" class="text-center py-5">
                             <div class="d-flex flex-column align-items-center">
                                 <span class="material-symbols-outlined mb-3" style="font-size:3rem;color:var(--outline-variant);">description</span>
                                 <span class="text-muted fw-medium">Không có hợp đồng nào</span>
@@ -91,6 +98,9 @@ $terminated = $total - $signed - $draft;
                     <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low">
                         <td class="px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
                             <?= $stt++ ?>
+                        </td>
+                        <td class="column-extra px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
+                            #HD-<?= str_pad($c['id'], 4, '0', STR_PAD_LEFT) ?>
                         </td>
                         <td class="px-4 py-3">
                             <div class="fw-bold" style="font-size:0.9rem;color:var(--on-surface);"><?= e($c['user_name']) ?></div>

@@ -244,11 +244,13 @@
                     <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">ID</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Họ tên & Email</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Vai trò</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Địa chỉ</th>
+                    <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Địa chỉ</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Giới tính</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Số CCCD</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Số điện thoại</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Trạng thái</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Ngày tạo</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Cập nhật</th>
+                    <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Ngày tạo</th>
+                    <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Cập nhật</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom text-end" style="font-size:0.75rem; letter-spacing:1px;">Hành động</th>
                 </tr>
             </thead>
@@ -273,11 +275,6 @@
                                 <div>
                                     <p class="mb-0 fw-bolder text-on-surface" style="font-size:0.95rem;"><?= e($u['full_name']) ?></p>
                                     <p class="mb-0 text-outline fw-medium" style="font-size:0.8rem;"><?= e($u['email']) ?></p>
-                                    <?php if (!empty($u['phone'])): ?>
-                                    <p class="mb-0 text-outline fw-medium" style="font-size:0.75rem; opacity:0.7;">
-                                        <i class="fas fa-phone-volume fa-xs me-1"></i><?= e($u['phone']) ?>
-                                    </p>
-                                    <?php endif; ?>
                                 </div>
                             </div>
                         </td>
@@ -304,11 +301,9 @@
                             </span>
                         </td>
 
-
-
                         <!-- Địa chỉ -->
-                        <td class="px-4 py-3 text-on-surface" style="font-size:0.85rem;">
-                            <?= !empty($u['address']) ? e($u['address']) : '<span class="text-outline fst-italic">Trống</span>' ?>
+                        <td class="column-extra px-4 py-3 text-on-surface" style="font-size:0.85rem;">
+                            <?= !empty($u['address']) ? e($u['address']) : '<span class="text-outline fst-italic">—</span>' ?>
                         </td>
 
                         <!-- Giới tính -->
@@ -322,6 +317,16 @@
                             <?php else: ?>
                                 <span class="text-outline fst-italic" style="font-size:0.85rem;">Trống</span>
                             <?php endif; ?>
+                        </td>
+
+                        <!-- Số CCCD -->
+                        <td class="px-4 py-3 text-on-surface" style="font-size:0.85rem;">
+                            <?= !empty($u['identity_card']) ? e($u['identity_card']) : '<span class="text-outline fst-italic">—</span>' ?>
+                        </td>
+
+                        <!-- Số điện thoại -->
+                        <td class="px-4 py-3 text-on-surface" style="font-size:0.85rem;">
+                            <?= !empty($u['phone']) ? e($u['phone']) : '<span class="text-outline fst-italic">—</span>' ?>
                         </td>
 
                         <!-- Trạng thái -->

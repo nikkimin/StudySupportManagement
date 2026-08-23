@@ -19,7 +19,9 @@ class CourseModel extends Model
         string $sort    = 'newest'
     ): array {
         $sql    = "SELECT c.*, 
-                          (SELECT COUNT(*) FROM `enrollments` e WHERE e.course_id = c.id AND e.status = 'active') as student_count
+                          (SELECT COUNT(*) FROM `enrollments` e WHERE e.course_id = c.id AND e.status = 'active') as student_count,
+                          (SELECT COUNT(*) FROM `classes` cl WHERE cl.course_id = c.id) AS class_count,
+                          (SELECT COUNT(DISTINCT cl.teacher_id) FROM `classes` cl WHERE cl.course_id = c.id AND cl.teacher_id IS NOT NULL AND cl.teacher_id > 0) AS teacher_count
                    FROM `courses` c
                    WHERE 1=1";
         $params = [];

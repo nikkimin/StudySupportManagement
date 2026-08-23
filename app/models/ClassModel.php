@@ -21,7 +21,8 @@ class ClassModel extends Model
                        c.name  AS course_name,
                        c.level AS course_level,
                        u.full_name AS teacher_name,
-                       COUNT(e.id) AS student_count
+                       COUNT(e.id) AS student_count,
+                       (SELECT COUNT(*) FROM `lessons` l WHERE l.class_id = cl.id) AS lesson_count
                 FROM `classes` cl
                 LEFT JOIN `courses`     c ON cl.course_id  = c.id
                 LEFT JOIN `users`       u ON cl.teacher_id = u.id
@@ -303,5 +304,115 @@ class ClassModel extends Model
             return $mat['file_path'];
         }
         return null;
+    }
+
+    // ── Tự động tạo ca học/buổi học từ lịch học ─────────────────────
+
+    public function generateSessions(int $classId): void
+    {
+        $class = $this->getDetail($classId);
+        if (!$class) return;
+
+        $scheduleStr = $class['schedule'];
+        if (empty($scheduleStr)) return;
+
+        $course = $this->db->queryOne("SELECT duration, start_date FROM courses WHERE id = ?", [$class['course_id']]);
+        if (!$course) return;
+
+        $totalSessions = (int)($course['duration'] ?? 20);
+        $startDateStr = $course['start_date'] ?: date('Y-m-d');
+
+        $rules = explode(';', $scheduleStr);
+        $activeDays = [];
+        
+        $dayMap = [
+            '2' => 1,
+            '3' => 2,
+            '4' => 3,
+            '5' => 4,
+            '6' => 5,
+            '7' => 6,
+            'CN' => 7,
+            'Chủ nhật' => 7
+        ];
+
+        foreach ($rules as $rule) {
+            $rule = trim($rule);
+            if (empty($rule)) continue;
+            
+            $parts = explode('|', $rule);
+            if (count($parts) < 2) continue;
+            
+            $daysPart = trim($parts[0]);
+            $timePart = trim($parts[1]);
+            
+            $times = explode('-', $timePart);
+            $startTime = trim($times[0] ?? '18:00');
+            $endTime = trim($times[1] ?? '21:00');
+            
+            if (strlen($startTime) === 5) $startTime .= ':00';
+            if (strlen($endTime) === 5) $endTime .= ':00';
+            
+            foreach ($dayMap as $key => $num) {
+                if ($key === 'CN') {
+                    if (stripos($daysPart, 'CN') !== false || stripos($daysPart, 'Chủ nhật') !== false) {
+                        $activeDays[$num][] = ['start' => $startTime, 'end' => $endTime];
+                    }
+                } else {
+                    if (stripos($daysPart, $key) !== false) {
+                        $activeDays[$num][] = ['start' => $startTime, 'end' => $endTime];
+                    }
+                }
+            }
+        }
+
+        if (empty($activeDays)) return;
+
+        // Xóa các buổi học chưa diễn ra (chưa có bài học liên kết)
+        $this->db->execute(
+            "DELETE FROM class_sessions 
+             WHERE class_id = ? 
+               AND id NOT IN (SELECT DISTINCT class_session_id FROM lessons WHERE class_session_id IS NOT NULL)",
+            [$classId]
+        );
+
+        $existingSessionsCount = (int)$this->db->queryOne(
+            "SELECT COUNT(*) AS total FROM class_sessions WHERE class_id = ?",
+            [$classId]
+        )['total'];
+
+        $sessionsToGenerate = $totalSessions - $existingSessionsCount;
+        if ($sessionsToGenerate <= 0) return;
+
+        $currentDate = new DateTime($startDateStr);
+        $generatedCount = 0;
+        $searchLimit = 365;
+        $searchDay = 0;
+
+        while ($generatedCount < $sessionsToGenerate && $searchDay < $searchLimit) {
+            $dayOfWeek = (int)$currentDate->format('N');
+            
+            if (isset($activeDays[$dayOfWeek])) {
+                foreach ($activeDays[$dayOfWeek] as $slot) {
+                    if ($generatedCount >= $sessionsToGenerate) break;
+                    
+                    $this->db->execute(
+                        "INSERT INTO class_sessions (class_id, session_date, start_time, end_time, room, status)
+                         VALUES (?, ?, ?, ?, ?, 'upcoming')",
+                        [
+                            $classId,
+                            $currentDate->format('Y-m-d'),
+                            $slot['start'],
+                            $slot['end'],
+                            $class['room'] ?: null
+                        ]
+                    );
+                    $generatedCount++;
+                }
+            }
+            
+            $currentDate->modify('+1 day');
+            $searchDay++;
+        }
     }
 }

@@ -531,12 +531,7 @@ $myClasses ??= [];
                     <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/' . $l['id']) ?>" class="btn-action btn-view" title="Xem chi tiết">
                         <span class="material-symbols-outlined" style="font-size:0.9rem;">visibility</span> Xem
                     </a>
-                    <?php if ($st !== 'taught'): ?>
-                    <a href="<?= url('teacher/attendance/' . $l['class_id'] . '?lesson_id=' . $l['id']) ?>"
-                       class="btn-action btn-attend" title="Điểm danh">
-                        <span class="material-symbols-outlined" style="font-size:0.9rem;">how_to_reg</span> Điểm danh
-                    </a>
-                    <?php endif; ?>
+
                     <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/edit/' . $l['id']) ?>" class="btn-action btn-edit" title="Sửa">
                         <span class="material-symbols-outlined" style="font-size:0.9rem;">edit</span>
                     </a>
