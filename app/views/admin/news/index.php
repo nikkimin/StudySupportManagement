@@ -205,14 +205,10 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Loại</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Danh Mục</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Trạng Thái</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Tạo</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Cập nhật</th>
-                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Người Tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Cập nhật</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Thao tác</th>
-                    <?php endif; ?>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Hành động</th>
                 </tr>
             </thead>
             <tbody>
@@ -261,13 +257,12 @@
                         <td class="px-4 py-3 column-extra text-outline" style="font-size:0.85rem;">
                             <?= !empty($article['updated_at']) ? date('d/m/Y H:i', strtotime($article['updated_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
                         </td>
-                        <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                         <td class="px-4 py-3 text-end">
                             <div class="dropdown">
-                                <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">
+                                <button class="btn btn-link text-outline p-2 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Cài đặt">
                                     <span class="material-symbols-outlined fs-5">settings</span>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="min-width: 150px;">
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" style="min-width: 150px;">
                                     <li>
                                         <a href="<?= url('admin/news/edit/' . $article['id'] . '?view=1') ?>" class="dropdown-item d-flex align-items-center gap-2 py-2">
                                             <span class="material-symbols-outlined fs-6 text-info">visibility</span>
@@ -282,7 +277,7 @@
                                         </a>
                                     </li>
                                     <li>
-                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" onclick="deleteNews(<?= $article['id'] ?>)">
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger w-100 text-start border-0 bg-transparent" onclick="deleteNews(<?= $article['id'] ?>)">
                                             <span class="material-symbols-outlined fs-6">delete</span>
                                             <span style="font-size: 0.85rem;">Xóa</span>
                                         </button>
@@ -291,7 +286,6 @@
                                 </ul>
                             </div>
                         </td>
-                        <?php endif; ?>
                     </tr>
                     <?php endforeach; ?>
                 <?php else: ?>

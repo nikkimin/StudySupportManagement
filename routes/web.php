@@ -277,6 +277,9 @@ $router->post('student/class-transfer/submit',  'SupportController', 'classTrans
 $router->get('support/requests',                'SupportController', 'requests');
 $router->get('support/create',                  'SupportController', 'form');
 $router->post('support/create',                 'SupportController', 'generalSubmit');
+$router->get('support/edit',                    'SupportController', 'editForm');
+$router->post('support/edit',                   'SupportController', 'editSubmit');
+$router->post('support/delete',                 'SupportController', 'clientDelete');
 
 // Admin side
 $router->get('admin/support',                   'Admin\SupportController', 'index');
@@ -284,4 +287,5 @@ $router->post('admin/support/complete',         'Admin\SupportController', 'comp
 $router->post('admin/support/approve',          'Admin\SupportController', 'approve');
 $router->post('admin/support/reject',           'Admin\SupportController', 'reject');
 $router->post('admin/support/start',            'Admin\\SupportController', 'start');
+$router->post('admin/support/change-status',    'Admin\SupportController', 'changeStatus');
 $router->post('admin/support/delete',           'Admin\SupportController', 'delete');

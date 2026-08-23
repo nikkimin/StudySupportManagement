@@ -217,10 +217,7 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Đăng nhập lần cuối</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Ngày tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Cập nhật</th>
-                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom text-end" style="font-size:0.75rem; letter-spacing:1px;">Thao tác</th>
-                    <?php endif; ?>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom text-end" style="font-size:0.75rem; letter-spacing:1px;">Thao tác</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom text-end" style="font-size:0.75rem; letter-spacing:1px;">Hành động</th>
                 </tr>
             </thead>
             <tbody>
@@ -324,24 +321,7 @@
                             <?= !empty($u['updated_at']) ? date('d/m/Y H:i', strtotime($u['updated_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
                         </td>
 
-                        <!-- Thao tác -->
-                        <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
-                        <td class="px-4 py-3 text-end">
-                            <a href="<?= url('admin/users/edit/' . $u['id']) ?>"
-                               class="btn btn-link text-primary-custom p-2 rounded-circle hover-bg-surface text-decoration-none"
-                               title="Chỉnh sửa">
-                                <span class="material-symbols-outlined fs-5">edit</span>
-                            </a>
-                            <?php if ((int)$u['id'] !== (int)($currentUser['id'] ?? 0)): ?>
-                            <form action="<?= url('admin/users/delete/' . $u['id']) ?>" method="POST"
-                                  class="d-inline form-delete-user" data-role="<?= $u['role'] ?>" data-name="<?= e($u['full_name']) ?>">
-                                <button type="submit" class="btn btn-link text-danger p-2 rounded-circle hover-bg-surface text-decoration-none" title="Xóa">
-                                    <span class="material-symbols-outlined fs-5">delete</span>
-                                </button>
-                            </form>
-                            <?php endif; ?>
-                        </td>
-                        <?php endif; ?>
+
                         <td class="px-4 py-3 text-end">
                             <div class="dropdown">
                                 <button class="btn btn-link text-outline p-2 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Cài đặt">

@@ -19,9 +19,6 @@ class SupportController extends Controller
     {
         $this->requireLogin();
         $role = $this->session->get('user_role');
-        if ($role !== ROLE_STUDENT && $role !== ROLE_TEACHER) {
-            $this->abort(403, 'Bạn không có quyền truy cập trang này.');
-        }
         $id = (int)($_GET['id'] ?? 0);
         $userId = (int)$this->session->get('user_id');
 
@@ -32,15 +29,19 @@ class SupportController extends Controller
             return;
         }
 
+        $layout = 'student';
+        if ($role === ROLE_TEACHER) $layout = 'teacher';
+        elseif ($role === ROLE_ADMIN || $role === ROLE_MANAGER) $layout = 'admin';
+
         $this->view('support/show', [
             'title' => 'Chi tiết yêu cầu hỗ trợ',
             'request' => $request
-        ], $role === ROLE_TEACHER ? 'teacher' : 'student');
+        ], $layout);
     }
 
     /**
      * POST /api/support/submit
-     * Gửi yêu cầu hỗ trợ từ Teacher / Student
+     * Gửi yêu cầu hỗ trợ từ Teacher / Student (Old route for quick feedback, map to other)
      */
     public function submit(): void
     {
@@ -51,6 +52,7 @@ class SupportController extends Controller
 
         if (!$this->verifyCsrf()) {
             $this->json(['success' => false, 'message' => 'Phiên gửi không hợp lệ. Vui lòng tải lại trang.'], 419);
+            return;
         }
         $userId = (int)$this->session->get('user_id');
         if (!$userId) {
@@ -65,8 +67,10 @@ class SupportController extends Controller
             return;
         }
 
-        // Tạo support request
-        $requestId = $this->supportModel->createRequest($userId, $title, $content);
+        $role = $this->session->get('user_role') ?: 'student';
+        $requestId = $this->supportModel->createRequest($userId, $title, $content, 'other', [
+            'account_type' => $role
+        ]);
 
         $this->json([
             'success' => true,
@@ -74,23 +78,67 @@ class SupportController extends Controller
         ]);
     }
 
+    private function getAllowedTypesByRole(string $role): array
+    {
+        $types = [
+            'class_transfer' => 'Chuyển lớp',
+            'course_registration' => 'Đăng ký học',
+            'account_support' => 'Hỗ trợ tài khoản',
+            'error_report' => 'Báo lỗi',
+            'contract_support' => 'Hỗ trợ hợp đồng',
+            'class_opening' => 'Khai giảng khóa/lớp học',
+            'feedback' => 'Góp ý',
+            'other' => 'Khác',
+        ];
+        
+        $roleMapping = [
+            'guest' => ['course_registration', 'account_support', 'error_report'],
+            ROLE_STUDENT => ['class_transfer', 'course_registration', 'account_support', 'error_report', 'contract_support', 'feedback', 'other'],
+            ROLE_TEACHER => ['account_support', 'error_report', 'contract_support', 'feedback', 'other'],
+            ROLE_ADMIN => ['contract_support', 'class_opening', 'feedback', 'other'],
+            ROLE_MANAGER => ['feedback', 'other']
+        ];
+        
+        $allowedKeys = $roleMapping[$role] ?? [];
+        $result = [];
+        foreach ($allowedKeys as $key) {
+            if (isset($types[$key])) {
+                $result[$key] = $types[$key];
+            }
+        }
+        return $result;
+    }
+
     public function form(): void
     {
-        $this->requireLogin();
-        $role = $this->session->get('user_role');
-        if ($role !== ROLE_STUDENT && $role !== ROLE_TEACHER) {
-            $this->abort(403, 'Bạn không có quyền truy cập trang này.');
+        $role = $this->session->get('user_role') ?: 'guest';
+        $allowedTypes = $this->getAllowedTypesByRole($role);
+        
+        $courses = (new CourseModel())->getActive();
+        $enrollments = [];
+        if ($role === ROLE_STUDENT) {
+            $enrollments = (new EnrollmentModel())->getCoursesWithClass((int)$this->session->get('user_id'));
         }
-        $this->view('support/form', ['title' => 'Tạo yêu cầu hỗ trợ'], $role === ROLE_TEACHER ? 'teacher' : 'student');
+        
+        $layout = 'student';
+        if ($role === ROLE_TEACHER) $layout = 'teacher';
+        elseif ($role === ROLE_ADMIN || $role === ROLE_MANAGER) $layout = 'admin';
+        elseif ($role === 'guest') $layout = 'auth';
+        
+        $this->view('support/form', [
+            'title' => 'Tạo yêu cầu hỗ trợ',
+            'allowedTypes' => $allowedTypes,
+            'role' => $role,
+            'courses' => $courses,
+            'enrollments' => $enrollments,
+        ], $layout);
     }
 
     public function generalSubmit(): void
     {
-        $this->requireLogin();
-        $role = $this->session->get('user_role');
-        if ($role !== ROLE_STUDENT && $role !== ROLE_TEACHER) {
-            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
-        }
+        $role = $this->session->get('user_role') ?: 'guest';
+        $userId = $this->session->get('user_id') ? (int)$this->session->get('user_id') : null;
+
         if (!$this->isPost()) $this->abort(405, 'Phương thức không hợp lệ.');
         if (!$this->verifyCsrf()) {
             $this->session->flash('error', 'Phiên gửi không hợp lệ. Vui lòng tải lại trang.');
@@ -98,42 +146,274 @@ class SupportController extends Controller
             return;
         }
 
-        $definitions = [
-            'account' => ['account_login', 'account_password', 'account_profile'],
-            'technical' => ['technical_website', 'technical_document', 'technical_video', 'technical_quiz'],
-            'billing' => ['payment', 'contract'],
-            'feedback' => ['feedback_service', 'feedback_teacher', 'feedback_class'],
-            'other' => ['other'],
-        ];
-        $category = trim($_POST['category'] ?? '');
         $requestType = trim($_POST['request_type'] ?? '');
         $content = trim($_POST['content'] ?? '');
-        if (!isset($definitions[$category]) || !in_array($requestType, $definitions[$category], true) || $content === '') {
-            $this->session->flash('error', 'Vui lòng chọn nhóm, loại yêu cầu và nhập nội dung.');
+
+        $allowedTypes = $this->getAllowedTypesByRole($role);
+        if (!isset($allowedTypes[$requestType]) || $content === '') {
+            $this->session->flash('error', 'Vui lòng chọn loại yêu cầu và nhập nội dung.');
             $this->redirect('support/create');
             return;
         }
 
-        $attachments = $this->uploadSupportFiles();
+        $guestName = null;
+        $guestEmail = null;
+        $guestPhone = null;
+        if ($role === 'guest') {
+            $guestName = trim($_POST['name'] ?? '');
+            $guestEmail = trim($_POST['email'] ?? '');
+            $guestPhone = trim($_POST['phone'] ?? '');
+            if ($guestName === '' || ($guestEmail === '' && $guestPhone === '')) {
+                $this->session->flash('error', 'Vui lòng nhập Họ tên và Email hoặc Số điện thoại.');
+                $this->redirect('support/create');
+                return;
+            }
+        }
+
         $typeLabels = [
-            'account_login' => 'Đăng nhập', 'account_password' => 'Mật khẩu', 'account_profile' => 'Hồ sơ',
-            'technical_website' => 'Website', 'technical_document' => 'Tài liệu', 'technical_video' => 'Video',
-            'technical_quiz' => 'Quiz', 'payment' => 'Thanh toán', 'contract' => 'Hợp đồng',
-            'feedback_service' => 'Dịch vụ', 'feedback_teacher' => 'Giảng viên', 'feedback_class' => 'Lớp học',
+            'class_transfer' => 'Yêu cầu chuyển lớp',
+            'course_registration' => 'Đăng ký học',
+            'account_support' => 'Hỗ trợ tài khoản',
+            'error_report' => 'Báo lỗi',
+            'contract_support' => 'Hỗ trợ hợp đồng',
+            'class_opening' => 'Khai giảng khóa/lớp học',
+            'feedback' => 'Góp ý',
             'other' => 'Khác',
         ];
-        $this->supportModel->createGeneral((int)$this->session->get('user_id'), [
-            'title' => 'Yêu cầu hỗ trợ: ' . ($typeLabels[$requestType] ?? 'Khác'),
+
+        // Lấy tiêu đề động cho feedback & other, các loại khác dùng nhãn mặc định
+        if (in_array($requestType, ['feedback', 'other'], true)) {
+            $title = trim($_POST['title'] ?? '');
+            if ($title === '') $title = $typeLabels[$requestType];
+        } else {
+            $title = $typeLabels[$requestType] ?? 'Yêu cầu hỗ trợ';
+        }
+
+        $courseId = (!empty($_POST['course_id']) && is_numeric($_POST['course_id'])) ? (int)$_POST['course_id'] : null;
+        $currentClassId = (!empty($_POST['current_class_id']) && is_numeric($_POST['current_class_id'])) ? (int)$_POST['current_class_id'] : null;
+        $requestedSchedule = trim($_POST['requested_schedule'] ?? '');
+
+        if ($requestType === 'class_transfer' && $currentClassId && $userId) {
+            $enrollment = (new EnrollmentModel())->getCourseDetail($userId, $currentClassId);
+            if ($enrollment) {
+                $courseId = (int)$enrollment['course_id'];
+            }
+        }
+
+        // Thực hiện các kiểm tra nghiệp vụ nếu là Đăng ký học hoặc Chuyển lớp
+        if ($requestType === 'course_registration' && $courseId) {
+            $course = (new CourseModel())->find($courseId);
+            if (!$course || $course['status'] !== 'active') {
+                $this->session->flash('error', 'Khóa học không tồn tại hoặc chưa mở đăng ký.');
+                $this->redirect('support/create');
+                return;
+            }
+            if ($userId && $this->supportModel->hasPending($userId, 'course_registration', $courseId)) {
+                $this->session->flash('error', 'Bạn đã có yêu cầu đăng ký khóa học này đang được xử lý.');
+                $this->redirect('support/requests');
+                return;
+            }
+        }
+
+        if ($requestType === 'class_transfer' && $currentClassId && $userId) {
+            $enrollment = (new EnrollmentModel())->getCourseDetail($userId, $currentClassId);
+            if (!$enrollment) {
+                $this->session->flash('error', 'Bạn chỉ được yêu cầu chuyển từ lớp đang học.');
+                $this->redirect('support/create');
+                return;
+            }
+            if ($this->supportModel->hasPendingTransfer($userId, $currentClassId)) {
+                $this->session->flash('error', 'Bạn đã có yêu cầu chuyển lớp đang được xử lý.');
+                $this->redirect('support/requests');
+                return;
+            }
+        }
+
+        $attachments = $this->uploadSupportFiles();
+
+        $this->supportModel->createGeneral($userId, [
+            'account_type' => $role,
+            'title' => $title . ($role === 'guest' ? " (Khách: $guestName)" : ''),
             'content' => $content,
-            'category' => $category,
             'request_type' => $requestType,
+            'course_id' => $courseId,
+            'current_class_id' => $currentClassId,
+            'requested_schedule' => $requestedSchedule,
+            'page_url' => trim($_POST['page_url'] ?? ''),
+            'device_info' => trim($_POST['device_info'] ?? ''),
+            'contract_reference' => trim($_POST['contract_reference'] ?? ''),
+            'attachments' => json_encode($attachments, JSON_UNESCAPED_SLASHES),
+            'guest_name' => $guestName,
+            'guest_email' => $guestEmail,
+            'guest_phone' => $guestPhone,
+        ]);
+
+        $this->session->flash('success', 'Đã gửi yêu cầu hỗ trợ.');
+        
+        if ($userId) {
+            $this->redirect('support/requests');
+        } else {
+            $this->session->flash('success', 'Đã gửi yêu cầu hỗ trợ thành công. Trung tâm sẽ phản hồi sớm nhất qua email/SĐT của bạn.');
+            $this->redirect('auth/login');
+        }
+    }
+
+    public function editForm(): void
+    {
+        $this->requireLogin();
+        $role = $this->session->get('user_role');
+        $id = (int)($_GET['id'] ?? 0);
+        $userId = (int)$this->session->get('user_id');
+
+        $request = $this->supportModel->getById($id);
+        if (!$request || $request['user_id'] != $userId) {
+            $this->session->flash('error', 'Không tìm thấy yêu cầu hỗ trợ hoặc bạn không có quyền chỉnh sửa.');
+            $this->redirect('support/requests');
+            return;
+        }
+
+        if (!in_array($request['status'], ['sent', 'pending_approval', 'rejected'], true)) {
+            $this->session->flash('error', 'Không thể chỉnh sửa yêu cầu ở trạng thái này.');
+            $this->redirect('support/requests');
+            return;
+        }
+
+        $allowedTypes = $this->getAllowedTypesByRole($role);
+        $courses = (new CourseModel())->getActive();
+        $enrollments = [];
+        if ($role === ROLE_STUDENT) {
+            $enrollments = (new EnrollmentModel())->getCoursesWithClass($userId);
+        }
+
+        $layout = 'student';
+        if ($role === ROLE_TEACHER) $layout = 'teacher';
+        elseif ($role === ROLE_ADMIN || $role === ROLE_MANAGER) $layout = 'admin';
+
+        $this->view('support/form', [
+            'title' => 'Chỉnh sửa yêu cầu hỗ trợ',
+            'allowedTypes' => $allowedTypes,
+            'role' => $role,
+            'courses' => $courses,
+            'enrollments' => $enrollments,
+            'request' => $request,
+            'isEdit' => true
+        ], $layout);
+    }
+
+    public function editSubmit(): void
+    {
+        $this->requireLogin();
+        $role = $this->session->get('user_role');
+        $userId = (int)$this->session->get('user_id');
+        $id = (int)($_POST['id'] ?? 0);
+
+        if (!$this->isPost()) $this->abort(405, 'Phương thức không hợp lệ.');
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên gửi không hợp lệ. Vui lòng tải lại trang.');
+            $this->redirect('support/requests');
+            return;
+        }
+
+        $request = $this->supportModel->getById($id);
+        if (!$request || $request['user_id'] != $userId) {
+            $this->session->flash('error', 'Không tìm thấy yêu cầu hỗ trợ hoặc bạn không có quyền chỉnh sửa.');
+            $this->redirect('support/requests');
+            return;
+        }
+
+        if (!in_array($request['status'], ['sent', 'pending_approval', 'rejected'], true)) {
+            $this->session->flash('error', 'Không thể chỉnh sửa yêu cầu ở trạng thái này.');
+            $this->redirect('support/requests');
+            return;
+        }
+
+        $requestType = trim($_POST['request_type'] ?? '');
+        $content = trim($_POST['content'] ?? '');
+
+        $allowedTypes = $this->getAllowedTypesByRole($role);
+        if (!isset($allowedTypes[$requestType]) || $content === '') {
+            $this->session->flash('error', 'Vui lòng chọn loại yêu cầu và nhập nội dung.');
+            $this->redirect('support/edit?id=' . $id);
+            return;
+        }
+
+        $typeLabels = [
+            'class_transfer' => 'Yêu cầu chuyển lớp',
+            'course_registration' => 'Đăng ký học',
+            'account_support' => 'Hỗ trợ tài khoản',
+            'error_report' => 'Báo lỗi',
+            'contract_support' => 'Hỗ trợ hợp đồng',
+            'class_opening' => 'Khai giảng khóa/lớp học',
+            'feedback' => 'Góp ý',
+            'other' => 'Khác',
+        ];
+
+        if (in_array($requestType, ['feedback', 'other'], true)) {
+            $title = trim($_POST['title'] ?? '');
+            if ($title === '') $title = $typeLabels[$requestType];
+        } else {
+            $title = $typeLabels[$requestType] ?? 'Yêu cầu hỗ trợ';
+        }
+
+        $courseId = (!empty($_POST['course_id']) && is_numeric($_POST['course_id'])) ? (int)$_POST['course_id'] : null;
+        $currentClassId = (!empty($_POST['current_class_id']) && is_numeric($_POST['current_class_id'])) ? (int)$_POST['current_class_id'] : null;
+        $requestedSchedule = trim($_POST['requested_schedule'] ?? '');
+
+        if ($requestType === 'class_transfer' && $currentClassId) {
+            $enrollment = (new EnrollmentModel())->getCourseDetail($userId, $currentClassId);
+            if ($enrollment) {
+                $courseId = (int)$enrollment['course_id'];
+            }
+        }
+
+        $attachments = $request['attachments'] ? json_decode($request['attachments'], true) : [];
+        if (!empty($_FILES['attachments']['name'][0])) {
+            $newAttachments = $this->uploadSupportFiles();
+            $attachments = array_merge($attachments, $newAttachments);
+        }
+
+        $this->supportModel->updateRequest($id, [
+            'title' => $title,
+            'content' => $content,
+            'request_type' => $requestType,
+            'course_id' => $courseId,
+            'current_class_id' => $currentClassId,
+            'requested_schedule' => $requestedSchedule,
             'page_url' => trim($_POST['page_url'] ?? ''),
             'device_info' => trim($_POST['device_info'] ?? ''),
             'contract_reference' => trim($_POST['contract_reference'] ?? ''),
             'attachments' => json_encode($attachments, JSON_UNESCAPED_SLASHES),
         ]);
-        $this->session->flash('success', 'Đã gửi yêu cầu hỗ trợ.');
+
+        $this->session->flash('success', 'Đã cập nhật và gửi lại yêu cầu hỗ trợ.');
         $this->redirect('support/requests');
+    }
+
+    public function clientDelete(): void
+    {
+        $this->requireLogin();
+        if (!$this->verifyCsrf()) {
+            $this->json(['success' => false, 'message' => 'Phiên gửi không hợp lệ. Vui lòng tải lại trang.'], 419);
+            return;
+        }
+        if (!$this->isPost()) $this->json(['success' => false, 'message' => 'Invalid method'], 405);
+
+        $id = (int)($_POST['id'] ?? 0);
+        $userId = (int)$this->session->get('user_id');
+
+        $request = $this->supportModel->getById($id);
+        if (!$request || $request['user_id'] != $userId) {
+            $this->json(['success' => false, 'message' => 'Không tìm thấy yêu cầu hoặc bạn không có quyền xóa.'], 403);
+            return;
+        }
+
+        if (!in_array($request['status'], ['sent', 'pending_approval', 'rejected'], true)) {
+            $this->json(['success' => false, 'message' => 'Không thể xóa yêu cầu ở trạng thái này.'], 422);
+            return;
+        }
+
+        $ok = $this->supportModel->deleteRequest($id);
+        $this->json(['success' => $ok, 'message' => $ok ? 'Đã xóa yêu cầu hỗ trợ.' : 'Không thể xóa yêu cầu.'], $ok ? 200 : 422);
     }
 
     private function uploadSupportFiles(): array
@@ -214,12 +494,11 @@ class SupportController extends Controller
         }
         $id = $userId
             ? $this->supportModel->createAuthenticatedRegistration($userId, $data)
-            : $this->supportModel->createGuestRegistration([
-                ...$data,
+            : $this->supportModel->createGuestRegistration(array_merge($data, [
                 'guest_name' => $data['name'],
                 'guest_email' => $data['email'],
                 'guest_phone' => $data['phone'],
-            ]);
+            ]));
         $this->session->flash('success', 'Đã gửi yêu cầu đăng ký học. Trung tâm sẽ phản hồi sau khi xét duyệt.');
         $this->redirect($userId ? 'support/requests' : 'auth/login');
     }
@@ -274,12 +553,15 @@ class SupportController extends Controller
     {
         $this->requireLogin();
         $role = $this->session->get('user_role');
-        if ($role !== ROLE_STUDENT && $role !== ROLE_TEACHER) {
-            $this->abort(403, 'Bạn không có quyền truy cập trang này.');
-        }
+        
+        $layout = 'student';
+        if ($role === ROLE_TEACHER) $layout = 'teacher';
+        elseif ($role === ROLE_ADMIN || $role === ROLE_MANAGER) $layout = 'admin';
+
         $this->view('support/requests', [
             'title' => 'Yêu cầu hỗ trợ',
             'requests' => $this->supportModel->getByRequester((int)$this->session->get('user_id')),
-        ], $role === ROLE_TEACHER ? 'teacher' : 'student');
+            'currentUser' => $this->session->currentUser(),
+        ], $layout);
     }
 }

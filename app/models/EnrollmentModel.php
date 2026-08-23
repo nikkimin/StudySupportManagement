@@ -164,10 +164,21 @@ class EnrollmentModel extends Model
 
         $requiredScore = $this->scoreLowerBound($course['entry_score'] ?? null);
         if ($requiredScore !== null) {
-            $student = $this->db->queryOne("SELECT current_score FROM users WHERE id = ?", [$studentId]);
+            $student = $this->db->queryOne("SELECT current_score, entry_score FROM users WHERE id = ?", [$studentId]);
             $currentScore = $this->scoreLowerBound($student['current_score'] ?? null);
-            if ($currentScore === null || $currentScore < $requiredScore) {
-                return 'Điểm hiện tại chưa đạt điều kiện đầu vào của khóa học.';
+            $entryScore = $this->scoreLowerBound($student['entry_score'] ?? null);
+            
+            $maxScore = null;
+            if ($currentScore !== null && $entryScore !== null) {
+                $maxScore = max($currentScore, $entryScore);
+            } elseif ($currentScore !== null) {
+                $maxScore = $currentScore;
+            } elseif ($entryScore !== null) {
+                $maxScore = $entryScore;
+            }
+
+            if ($maxScore === null || $maxScore < $requiredScore) {
+                return "Điểm của học viên (Đầu vào: " . ($entryScore ?? '—') . ", Hiện tại: " . ($currentScore ?? '—') . ") chưa đạt điều kiện đầu vào của khóa học (Yêu cầu: " . $requiredScore . ").";
             }
         }
 

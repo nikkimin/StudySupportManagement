@@ -4,18 +4,15 @@ class SupportRequestModel extends Model
 {
     protected string $table = 'support_requests';
 
-    public function createRequest(?int $userId, string $title, string $content, string $requestType = 'support', array $extra = []): int
+    public function createRequest(?int $userId, string $title, string $content, string $requestType = 'other', array $extra = []): int
     {
-        $guestName = $extra['guest_name'] ?? null;
-        $guestEmail = $extra['guest_email'] ?? null;
-        $guestPhone = $extra['guest_phone'] ?? null;
-        $courseId = $extra['course_id'] ?? null;
-        $shift = $extra['shift'] ?? null;
-        $reason = $extra['reason'] ?? null;
+        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening'];
+        $status = in_array($requestType, $managerTypes, true) ? 'pending_approval' : 'sent';
+        $accountType = $extra['account_type'] ?? null;
 
         $this->db->execute(
-            "INSERT INTO support_requests (user_id, title, content, request_type, category) VALUES (?, ?, ?, 'system', 'system')",
-            [$userId, $title, $content]
+            "INSERT INTO support_requests (user_id, account_type, title, content, request_type, status) VALUES (?, ?, ?, ?, ?, ?)",
+            [$userId, $accountType, $title, $content, $requestType, $status]
         );
         return (int) $this->db->lastInsertId();
     }
@@ -34,26 +31,49 @@ class SupportRequestModel extends Model
     {
         $title = trim((string)($data['title'] ?? 'Yêu cầu chuyển lớp'));
         $reason = trim((string)($data['reason'] ?? ''));
+        $courseId = (!empty($data['course_id']) && (int)$data['course_id'] > 0) ? (int)$data['course_id'] : null;
+        $currentClassId = (!empty($data['current_class_id']) && (int)$data['current_class_id'] > 0) ? (int)$data['current_class_id'] : null;
         $this->db->execute(
             "INSERT INTO support_requests
-                     (user_id, title, content, reason, request_type, category, course_id, current_class_id, requested_schedule)
-                 VALUES (?, ?, ?, ?, 'class_transfer', 'training', ?, ?, ?)",
-                [$userId, $title, $reason, $reason, $data['course_id'] ?? null,
-                 $data['current_class_id'] ?? null, $data['requested_schedule'] ?? null]
+                      (user_id, account_type, title, content, reason, request_type, status, course_id, current_class_id, requested_schedule)
+                  VALUES (?, 'student', ?, ?, ?, 'class_transfer', 'pending_approval', ?, ?, ?)",
+                [$userId, $title, $reason, $reason, $courseId, $currentClassId, $data['requested_schedule'] ?? null]
         );
         return (int)$this->db->lastInsertId();
     }
-
-    public function createGeneral(int $userId, array $data): int
+    public function createGeneral(?int $userId, array $data): int
     {
+        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening'];
+        $status = in_array($data['request_type'], $managerTypes, true) ? 'pending_approval' : 'sent';
+
+        $courseId = (!empty($data['course_id']) && (int)$data['course_id'] > 0) ? (int)$data['course_id'] : null;
+        $currentClassId = (!empty($data['current_class_id']) && (int)$data['current_class_id'] > 0) ? (int)$data['current_class_id'] : null;
+
         $this->db->execute(
             "INSERT INTO support_requests
-                (user_id, title, content, reason, request_type, category,
-                 page_url, device_info, contract_reference, attachments)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [$userId, $data['title'], $data['content'], $data['content'], $data['request_type'],
-             $data['category'], $data['page_url'] ?? null, $data['device_info'] ?? null,
-             $data['contract_reference'] ?? null, $data['attachments'] ?? null]
+                (user_id, account_type, title, content, reason, request_type, status,
+                 page_url, device_info, contract_reference, attachments,
+                 guest_name, guest_email, guest_phone, course_id, current_class_id, requested_schedule)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [
+                $userId, 
+                $data['account_type'] ?? null,
+                $data['title'], 
+                $data['content'], 
+                $data['content'], 
+                $data['request_type'],
+                $status,
+                $data['page_url'] ?? null, 
+                $data['device_info'] ?? null,
+                $data['contract_reference'] ?? null, 
+                $data['attachments'] ?? null,
+                $data['guest_name'] ?? null,
+                $data['guest_email'] ?? null,
+                $data['guest_phone'] ?? null,
+                $courseId,
+                $currentClassId,
+                $data['requested_schedule'] ?? null
+            ]
         );
         return (int)$this->db->lastInsertId();
     }
@@ -68,10 +88,10 @@ class SupportRequestModel extends Model
 
         $this->db->execute(
             "INSERT INTO support_requests
-                (user_id, title, content, reason, request_type, category,
+                (user_id, account_type, title, content, reason, request_type, status,
                  guest_name, guest_email, guest_phone, course_id, requested_schedule)
-             VALUES (?, ?, ?, ?, 'course_registration', 'training', ?, ?, ?, ?, ?)",
-            [$userId, $title, $reason, $reason, $name, $email, $phone,
+             VALUES (?, ?, ?, ?, ?, 'course_registration', 'pending_approval', ?, ?, ?, ?, ?)",
+            [$userId, $userId ? 'student' : 'guest', $title, $reason, $reason, $name, $email, $phone,
              $data['course_id'] ?? null, $data['requested_schedule'] ?? null]
         );
         return (int)$this->db->lastInsertId();
@@ -80,10 +100,16 @@ class SupportRequestModel extends Model
     public function getById(int $id): ?array
     {
         return $this->db->queryOne(
-            "SELECT sr.*, c.name AS course_name, cl.name AS current_class_name
+            "SELECT sr.*, c.name AS course_name, cl.name AS current_class_name,
+                    u.full_name AS requester_name, u.role AS requester_role,
+                    rev.full_name AS reviewer_name, rev.role AS reviewer_role,
+                    comp.full_name AS completer_name, comp.role AS completer_role
              FROM support_requests sr
              LEFT JOIN courses c ON sr.course_id = c.id
              LEFT JOIN classes cl ON sr.current_class_id = cl.id
+             LEFT JOIN users u ON sr.user_id = u.id
+             LEFT JOIN users rev ON sr.reviewed_by = rev.id
+             LEFT JOIN users comp ON sr.completed_by = comp.id
              WHERE sr.id = ?",
             [$id]
         ) ?: null;
@@ -91,7 +117,6 @@ class SupportRequestModel extends Model
 
     public function getAllWithUser(string $sort = 'DESC'): array
     {
-        // Chỉ cho phép ASC hoặc DESC để tránh SQL injection
         $direction = strtoupper($sort) === 'ASC' ? 'ASC' : 'DESC';
 
         return $this->db->query(
@@ -117,7 +142,7 @@ class SupportRequestModel extends Model
     public function hasPending(int $userId, string $requestType, ?int $courseId = null): bool
     {
         $sql = "SELECT id FROM support_requests
-                WHERE user_id = ? AND request_type = ? AND status IN ('pending', 'approved')";
+                WHERE user_id = ? AND request_type = ? AND status IN ('pending_approval', 'processing')";
         $params = [$userId, $requestType];
         if ($courseId !== null) {
             $sql .= ' AND course_id = ?';
@@ -131,7 +156,7 @@ class SupportRequestModel extends Model
         return (bool)$this->db->queryOne(
             "SELECT id FROM support_requests
              WHERE user_id = ? AND request_type = 'class_transfer'
-               AND current_class_id = ? AND status IN ('pending', 'approved', 'in_progress')
+               AND current_class_id = ? AND status IN ('pending_approval', 'processing')
              LIMIT 1",
             [$userId, $currentClassId]
         );
@@ -140,15 +165,19 @@ class SupportRequestModel extends Model
     public function getAllWithFilters(array $filters = []): array
     {
         $sql = "SELECT sr.*, u.full_name, u.email, u.phone, u.role,
-                       c.name AS course_name, cl.name AS current_class_name
+                       c.name AS course_name, cl.name AS current_class_name,
+                       rev.full_name AS reviewer_name, rev.role AS reviewer_role,
+                       comp.full_name AS completer_name, comp.role AS completer_role
                 FROM support_requests sr
                 LEFT JOIN users u ON sr.user_id = u.id
                 LEFT JOIN courses c ON sr.course_id = c.id
                 LEFT JOIN classes cl ON sr.current_class_id = cl.id
+                LEFT JOIN users rev ON sr.reviewed_by = rev.id
+                LEFT JOIN users comp ON sr.completed_by = comp.id
                 WHERE 1=1";
         $params = [];
 
-        foreach (['status', 'request_type', 'category'] as $filter) {
+        foreach (['status', 'request_type'] as $filter) {
             if (($filters[$filter] ?? '') !== '') {
                 $sql .= " AND sr.`{$filter}` = ?";
                 $params[] = $filters[$filter];
@@ -161,8 +190,8 @@ class SupportRequestModel extends Model
     {
         return (bool)$this->db->execute(
             "UPDATE support_requests
-             SET status = 'approved', reviewed_by = ?, reviewed_at = NOW()
-             WHERE id = ? AND status = 'pending'",
+             SET status = 'processing', reviewed_by = ?, reviewed_at = NOW()
+             WHERE id = ? AND status = 'pending_approval'",
             [$managerId, $id]
         );
     }
@@ -172,27 +201,32 @@ class SupportRequestModel extends Model
         return (bool)$this->db->execute(
             "UPDATE support_requests
              SET status = 'rejected', rejection_reason = ?, reviewed_by = ?, reviewed_at = NOW()
-             WHERE id = ? AND status = 'pending'",
+             WHERE id = ? AND status = 'pending_approval'",
             [$reason, $managerId, $id]
         );
     }
-        public function startProcessing(int $id, int $adminId): bool
-        {
-            return (bool)$this->db->execute(
-                "UPDATE support_requests
-                 SET status = 'in_progress', completed_by = NULL
-                 WHERE id = ? AND status = 'pending' AND category IN ('account', 'technical')",
-                [$id]
-            );
-        }
+
+    public function startProcessing(int $id, int $adminId): bool
+    {
+        return (bool)$this->db->execute(
+            "UPDATE support_requests
+             SET status = 'processing'
+             WHERE id = ? AND status = 'sent' AND request_type IN ('account_support', 'error_report', 'feedback', 'other')",
+            [$id]
+        );
+    }
 
     public function canComplete(int $id): bool
     {
         $request = $this->getById($id);
-        if (!$request || $request['status'] === 'rejected' || $request['status'] === 'completed') return false;
-        if ($request['category'] === 'training') return $request['status'] === 'approved';
-        if (in_array($request['category'], ['account', 'technical'], true)) return $request['status'] === 'in_progress';
-        return in_array($request['status'], ['pending', 'in_progress'], true);
+        if (!$request) return false;
+
+        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening'];
+        if (in_array($request['request_type'], $managerTypes, true)) {
+            return $request['status'] === 'processing';
+        } else {
+            return in_array($request['status'], ['sent', 'processing'], true);
+        }
     }
 
     public function linkRequester(int $id, int $userId): bool
@@ -211,6 +245,49 @@ class SupportRequestModel extends Model
              SET status = 'completed', admin_note = ?, completed_by = ?, completed_at = NOW()
              WHERE id = ?",
             [$adminNote, $adminId > 0 ? $adminId : null, $id]
+        );
+    }
+
+    public function updateRequest(int $id, array $data): bool
+    {
+        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening'];
+        $requestType = $data['request_type'];
+        $status = in_array($requestType, $managerTypes, true) ? 'pending_approval' : 'sent';
+
+        $courseId = (!empty($data['course_id']) && (int)$data['course_id'] > 0) ? (int)$data['course_id'] : null;
+        $currentClassId = (!empty($data['current_class_id']) && (int)$data['current_class_id'] > 0) ? (int)$data['current_class_id'] : null;
+
+        return (bool)$this->db->execute(
+            "UPDATE support_requests
+             SET title = ?, content = ?, reason = ?, request_type = ?, status = ?,
+                 course_id = ?, current_class_id = ?, requested_schedule = ?,
+                 page_url = ?, device_info = ?, contract_reference = ?, attachments = ?,
+                 rejection_reason = NULL, reviewed_by = NULL, reviewed_at = NULL,
+                 completed_by = NULL, completed_at = NULL
+             WHERE id = ?",
+            [
+                $data['title'],
+                $data['content'],
+                $data['content'], // reason
+                $requestType,
+                $status,
+                $courseId,
+                $currentClassId,
+                $data['requested_schedule'] ?? null,
+                $data['page_url'] ?? null,
+                $data['device_info'] ?? null,
+                $data['contract_reference'] ?? null,
+                $data['attachments'] ?? null,
+                $id
+            ]
+        );
+    }
+
+    public function changeStatus(int $id, string $status): bool
+    {
+        return (bool)$this->db->execute(
+            "UPDATE support_requests SET status = ? WHERE id = ? AND status != 'pending_approval'",
+            [$status, $id]
         );
     }
 

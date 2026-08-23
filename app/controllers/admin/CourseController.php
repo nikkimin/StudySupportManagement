@@ -104,15 +104,23 @@ class CourseController extends Controller
 
     public function edit(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $currentUser = $this->session->currentUser();
+        $isManager = ($currentUser['role'] ?? '') === ROLE_MANAGER;
+        $isViewMode = $isManager || ($_GET['view'] ?? '') === '1';
+
+        if (!$isViewMode) {
+            $this->requireRole(ROLE_ADMIN);
+        }
+
         $course = $this->findOr404((int) $id);
 
         $this->view('admin/courses/create', [
-            'title'       => 'Sửa khóa học',
-            'currentUser' => $this->session->currentUser(),
+            'title'       => $isViewMode ? 'Xem khóa học' : 'Sửa khóa học',
+            'currentUser' => $currentUser,
             'course'      => $course,
             'old'         => $_SESSION['_old_input'] ?? $course,
             'errors'      => $_SESSION['_errors']    ?? [],
+            'isViewMode'  => $isViewMode,
         ], 'admin');
         unset($_SESSION['_old_input'], $_SESSION['_errors']);
     }
