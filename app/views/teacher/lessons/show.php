@@ -72,14 +72,7 @@ if (!empty($lesson['video_url'])) {
     </div>
     <!-- Action buttons -->
     <div class="d-flex gap-2 flex-shrink-0">
-        <?php if ($st !== 'taught'): ?>
-        <a href="<?= url('teacher/attendance/' . ($lesson['class_id'] ?? '') . '?lesson_id=' . $lesson['id']) ?>"
-           class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1"
-           style="background:var(--secondary-container);color:var(--on-secondary-container);border:none;font-size:.82rem;">
-            <span class="material-symbols-outlined" style="font-size:.95rem;">how_to_reg</span>
-            Điểm danh
-        </a>
-        <?php endif; ?>
+
         <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/edit/' . $lesson['id']) ?>"
            class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1"
            style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:.82rem;">
@@ -186,14 +179,7 @@ if (!empty($lesson['video_url'])) {
 
             <!-- Thao tác nhanh -->
             <div class="mt-3 pt-3 d-flex flex-column gap-2" style="border-top:1px solid var(--surface-container-high);">
-                <?php if ($st !== 'taught'): ?>
-                <a href="<?= url('teacher/attendance/' . ($lesson['class_id'] ?? '') . '?lesson_id=' . $lesson['id']) ?>"
-                   class="btn rounded-pill fw-bold d-flex align-items-center gap-2 px-3 py-2 border-0 text-start"
-                   style="background:var(--secondary-container);color:var(--on-secondary-container);font-size:.82rem;">
-                    <span class="material-symbols-outlined" style="font-size:.95rem;">how_to_reg</span>
-                    Điểm danh buổi này
-                </a>
-                <?php endif; ?>
+
                 <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/edit/' . $lesson['id']) ?>"
                    class="btn rounded-pill fw-bold d-flex align-items-center gap-2 px-3 py-2 border-0 text-start"
                    style="background:var(--surface-container-low);color:var(--on-surface);font-size:.82rem;transition:background .15s;"

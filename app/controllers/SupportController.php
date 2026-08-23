@@ -208,8 +208,8 @@ class SupportController extends Controller
                 $this->redirect('support/create');
                 return;
             }
-            if ($userId && $this->supportModel->hasPending($userId, 'course_registration', $courseId)) {
-                $this->session->flash('error', 'Bạn đã có yêu cầu đăng ký khóa học này đang được xử lý.');
+            if ($userId && $this->supportModel->hasPending($userId, 'course_registration')) {
+                $this->session->flash('error', 'Bạn đã có một yêu cầu đăng ký khóa học đang được xử lý. Nếu muốn thay đổi, vui lòng sử dụng nút sửa trên yêu cầu cũ.');
                 $this->redirect('support/requests');
                 return;
             }
@@ -222,9 +222,37 @@ class SupportController extends Controller
                 $this->redirect('support/create');
                 return;
             }
-            if ($this->supportModel->hasPendingTransfer($userId, $currentClassId)) {
-                $this->session->flash('error', 'Bạn đã có yêu cầu chuyển lớp đang được xử lý.');
+            if ($this->supportModel->hasPending($userId, 'class_transfer')) {
+                $this->session->flash('error', 'Bạn đã có một yêu cầu chuyển lớp đang được xử lý. Nếu muốn thay đổi, vui lòng sử dụng nút sửa trên yêu cầu cũ.');
                 $this->redirect('support/requests');
+                return;
+            }
+        }
+
+        // Kiểm tra và ghi đè yêu cầu cũ của khách vãng lai
+        if (!$userId && $requestType === 'course_registration') {
+            $existing = $this->supportModel->findPendingGuestRegistration($guestEmail, $guestPhone);
+            if ($existing) {
+                $attachments = $this->uploadSupportFiles();
+                $oldAttachments = $existing['attachments'] ? json_decode($existing['attachments'], true) : [];
+                $attachments = array_merge($oldAttachments, $attachments);
+
+                $this->supportModel->updateGuestRegistration((int)$existing['id'], [
+                    'guest_name' => $guestName,
+                    'guest_email' => $guestEmail,
+                    'guest_phone' => $guestPhone,
+                    'course_id' => $courseId,
+                    'requested_schedule' => $requestedSchedule,
+                    'content' => $content,
+                    'reason' => $content,
+                    'title' => $title . " (Khách: $guestName)",
+                    'attachments' => json_encode($attachments, JSON_UNESCAPED_SLASHES),
+                    'page_url' => trim($_POST['page_url'] ?? ''),
+                    'device_info' => trim($_POST['device_info'] ?? ''),
+                ]);
+
+                $this->session->flash('success', 'Đã ghi đè yêu cầu đăng ký học cũ bằng yêu cầu mới.');
+                $this->redirect('auth/login');
                 return;
             }
         }
@@ -487,10 +515,23 @@ class SupportController extends Controller
             $this->redirect('course-registration');
             return;
         }
-        if ($userId && $this->supportModel->hasPending($userId, 'course_registration', $data['course_id'])) {
-            $this->session->flash('error', 'Bạn đã có yêu cầu đăng ký khóa học này đang được xử lý.');
-            $this->redirect('student/course-registration');
+        if ($userId && $this->supportModel->hasPending($userId, 'course_registration')) {
+            $this->session->flash('error', 'Bạn đã có một yêu cầu đăng ký khóa học đang được xử lý. Nếu muốn thay đổi, vui lòng sử dụng nút sửa trên yêu cầu cũ.');
+            $this->redirect('support/requests');
             return;
+        }
+        if (!$userId) {
+            $existing = $this->supportModel->findPendingGuestRegistration($data['email'], $data['phone']);
+            if ($existing) {
+                $this->supportModel->updateGuestRegistration((int)$existing['id'], array_merge($data, [
+                    'guest_name' => $data['name'],
+                    'guest_email' => $data['email'],
+                    'guest_phone' => $data['phone'],
+                ]));
+                $this->session->flash('success', 'Đã ghi đè yêu cầu đăng ký học cũ bằng yêu cầu mới.');
+                $this->redirect('auth/login');
+                return;
+            }
         }
         $id = $userId
             ? $this->supportModel->createAuthenticatedRegistration($userId, $data)
@@ -529,8 +570,8 @@ class SupportController extends Controller
             $this->redirect('student/class-transfer');
             return;
         }
-        if ($this->supportModel->hasPendingTransfer((int)$this->session->get('user_id'), $currentClassId)) {
-            $this->session->flash('error', 'Bạn đã có yêu cầu chuyển lớp đang được xử lý.');
+        if ($this->supportModel->hasPending((int)$this->session->get('user_id'), 'class_transfer')) {
+            $this->session->flash('error', 'Bạn đã có một yêu cầu chuyển lớp đang được xử lý. Nếu muốn thay đổi, vui lòng sử dụng nút sửa trên yêu cầu cũ.');
             $this->redirect('support/requests');
             return;
         }

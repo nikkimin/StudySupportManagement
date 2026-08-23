@@ -228,7 +228,7 @@ class ClassController extends Controller
             return;
         }
 
-        $this->classModel->create([
+        $newId = $this->classModel->create([
             'name'        => $data['name'],
             'course_id'   => $data['course_id'],
             'teacher_id'  => $data['teacher_id'] ?: null,
@@ -238,8 +238,7 @@ class ClassController extends Controller
             'status'      => $data['status'],
             'created_at'  => date('Y-m-d H:i:s'),
         ]);
-
-        $newId = $this->classModel->db->lastInsertId();
+        $this->classModel->generateSessions((int) $newId);
         $this->handleFileUploads((int) $newId);
         $this->session->flash('success', 'Đã tạo lớp "' . e($data['name']) . '" thành công!');
         $this->redirect('admin/classes');
@@ -291,6 +290,7 @@ class ClassController extends Controller
         ]);
 
         $this->handleFileUploads((int) $id);
+        $this->classModel->generateSessions((int) $id);
 
         $deleteIds = $_POST['delete_material'] ?? [];
         foreach ($deleteIds as $mid) {
