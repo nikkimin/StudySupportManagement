@@ -1,4 +1,4 @@
-<?php /* views/news/index.php */ ?>
+﻿<?php /* views/news/index.php */ ?>
 <style>
     /* ── LIGHT MODE ── */
     body { background-color: #F0F6FC !important; color: #0d1c38; }
@@ -95,57 +95,11 @@
     }
 
     /* ── DARK MODE ── */
-    [data-theme="dark"] body { background-color: #0d1117 !important; color: #e2e8f0 !important; }
 
-    [data-theme="dark"] .news-card {
-        background: #161b27 !important;
-        border-color: rgba(255,255,255,0.08) !important;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.3) !important;
-    }
-    [data-theme="dark"] .news-card .card-body { background: #161b27 !important; }
-    [data-theme="dark"] .news-card .card-title { color: #F49819 !important; }
-    [data-theme="dark"] .news-card .card-text  { color: #cbd5e1 !important; }
-    [data-theme="dark"] .news-card .text-muted  { color: #94a3b8 !important; }
 
-    [data-theme="dark"] .search-section {
-        background: #161b27 !important;
-        border-color: rgba(255,255,255,0.08) !important;
-        color: #e2e8f0 !important;
-    }
-    [data-theme="dark"] .search-section .form-label { color: #cbd5e1 !important; }
     [data-theme="dark"] .search-section .form-control,
-    [data-theme="dark"] .search-section .form-select {
-        background-color: #1e2433 !important;
-        border-color: rgba(255,255,255,0.12) !important;
-        color: #f1f5f9 !important;
-    }
-    [data-theme="dark"] .search-section .form-control::placeholder { color: #64748b !important; }
-    [data-theme="dark"] .search-section .input-group-text {
-        background-color: #1e2433 !important;
-        border-color: rgba(255,255,255,0.12) !important;
-        color: #94a3b8 !important;
-    }
 
-    [data-theme="dark"] .btn-news-detail {
-        background: linear-gradient(135deg, #1e2d50, #0d1c38);
-        color: #f1f5f9 !important;
-        border: 1px solid rgba(255,255,255,0.1);
-    }
-    [data-theme="dark"] .btn-news-detail:hover {
-        background: linear-gradient(135deg, #F49819, #D9800A);
-        color: #ffffff !important;
-        border-color: transparent;
-    }
 
-    [data-theme="dark"] .btn-search-apply {
-        background: linear-gradient(135deg, #1e2d50, #0d1c38);
-        color: #f1f5f9;
-        border: 1px solid rgba(255,255,255,0.1);
-    }
-    [data-theme="dark"] .btn-search-apply:hover {
-        background: linear-gradient(135deg, #F49819, #D9800A);
-        color: #ffffff;
-    }
 </style>
 
 <div class="news-banner text-center py-5" style="background: url('<?= asset('default_images/tin-tuc.png') ?>?v=<?= file_exists(PUBLIC_PATH . '/default_images/tin-tuc.png') ? filemtime(PUBLIC_PATH . '/default_images/tin-tuc.png') : time() ?>') no-repeat center center; background-size: 100% 100%; min-height: 350px; display: flex; flex-direction: column; justify-content: center; border-radius: 12px; margin-bottom: 2rem;"></div>
