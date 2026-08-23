@@ -59,57 +59,6 @@ class UserController extends Controller
         ], 'admin');
     }
 
-    public function staff(): void
-    {
-        $keyword    = trim($_GET['search'] ?? '');
-        $role       = $_GET['role'] ?? ['admin', 'teacher', 'manager'];
-        $keyword    = trim($_GET['search'] ?? '');
-        $status     = $_GET['status'] ?? [];
-        $gender     = $_GET['gender'] ?? [];
-        $address    = trim($_GET['address'] ?? '');
-        if (isset($_GET['address_enabled']) && $address === '') $address = 'empty';
-        
-        $birthDate  = trim($_GET['birth_date'] ?? '');
-        if (isset($_GET['birth_date_enabled']) && $birthDate === '') $birthDate = 'empty';
-        $loginTime  = (int)($_GET['login_time'] ?? 0);
-        $loginUnit  = trim($_GET['login_unit'] ?? 'DAY');
-        $sort       = $_GET['sort'] ?? 'id_desc';
-        $page       = max(1, (int) ($_GET['page'] ?? 1));
-        
-        // Ensure role is only admin, teacher, or manager
-        if (is_array($role)) {
-            $role = array_intersect($role, ['admin', 'teacher', 'manager']);
-            if (empty($role)) $role = ['admin', 'teacher', 'manager'];
-        } elseif (!in_array($role, ['admin', 'teacher', 'manager'])) {
-            $role = ['admin', 'teacher', 'manager'];
-        }
-
-        $users      = $this->userModel->getFilteredUsers($keyword, $role, $status, $loginTime, $loginUnit, $sort, $page, self::PER_PAGE, $gender, $address);
-        $total      = $this->userModel->countFiltered($keyword, $role, $status, $loginTime, $loginUnit, $gender, $address);
-
-        $role       = 'student';
-        
-        $users      = $this->userModel->getFilteredUsers($keyword, $role, $status, $loginTime, $loginUnit, $sort, $page, self::PER_PAGE, $gender, '', $address, $birthDate);
-        $total      = $this->userModel->countFiltered($keyword, $role, $status, $loginTime, $loginUnit, $gender, '', $address, $birthDate);
-
-        $this->view('admin/users/students', [
-            'title'       => 'Danh sách học viên',
-            'currentUser' => $this->session->currentUser(),
-            'users'       => $users,
-            'search'      => $keyword,
-            'status'      => $status,
-            'gender'      => $gender,
-            'address'     => $address,
-            'birthDate'   => $birthDate,
-            'loginTime'   => $loginTime,
-            'loginUnit'   => $loginUnit,
-            'sort'        => $sort,
-            'page'        => $page,
-            'perPage'     => self::PER_PAGE,
-            'total'       => $total,
-            'totalPages'  => (int) ceil($total / self::PER_PAGE),
-        ], 'admin');
-    }
 
     public function staff(): void
     {

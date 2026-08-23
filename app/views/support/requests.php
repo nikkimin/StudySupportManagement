@@ -3,9 +3,9 @@
 if (!function_exists('getStatusBadgeHtml')) {
     function getStatusBadgeHtml(string $status): string {
         return match ($status) {
-            'pending' => '<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning px-3 py-2 fw-semibold"><span class="material-symbols-outlined align-middle fs-6 me-1">schedule</span>Chờ xử lý</span>',
-            'in_progress' => '<span class="badge rounded-pill bg-info-subtle text-info-emphasis border border-info px-3 py-2 fw-semibold"><span class="material-symbols-outlined align-middle fs-6 me-1">progress_activity</span>Đang xử lý</span>',
-            'approved' => '<span class="badge rounded-pill bg-primary-subtle text-primary-emphasis border border-primary px-3 py-2 fw-semibold"><span class="material-symbols-outlined align-middle fs-6 me-1">verified</span>Đã phê duyệt</span>',
+            'sent' => '<span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis border border-secondary px-3 py-2 fw-semibold"><span class="material-symbols-outlined align-middle fs-6 me-1">mail</span>Đã gửi</span>',
+            'pending_approval' => '<span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning px-3 py-2 fw-semibold"><span class="material-symbols-outlined align-middle fs-6 me-1">schedule</span>Chờ duyệt</span>',
+            'processing' => '<span class="badge rounded-pill bg-info-subtle text-info-emphasis border border-info px-3 py-2 fw-semibold"><span class="material-symbols-outlined align-middle fs-6 me-1">progress_activity</span>Đang xử lý</span>',
             'completed' => '<span class="badge rounded-pill bg-success-subtle text-success-emphasis border border-success px-3 py-2 fw-semibold"><span class="material-symbols-outlined align-middle fs-6 me-1">check_circle</span>Hoàn thành</span>',
             'rejected' => '<span class="badge rounded-pill bg-danger-subtle text-danger-emphasis border border-danger px-3 py-2 fw-semibold"><span class="material-symbols-outlined align-middle fs-6 me-1">cancel</span>Bị từ chối</span>',
             default => '<span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis border border-secondary px-3 py-2 fw-semibold">' . e($status) . '</span>',
@@ -16,21 +16,13 @@ if (!function_exists('getStatusBadgeHtml')) {
 if (!function_exists('getTypeLabelText')) {
     function getTypeLabelText(string $type): string {
         $labels = [
-            'system' => 'Lỗi hệ thống',
-            'course_registration' => 'Đăng ký học',
             'class_transfer' => 'Chuyển lớp',
-            'account_login' => 'Lỗi đăng nhập',
-            'account_password' => 'Lỗi mật khẩu',
-            'account_profile' => 'Lỗi hồ sơ',
-            'technical_website' => 'Lỗi website',
-            'technical_document' => 'Lỗi tài liệu',
-            'technical_video' => 'Lỗi video',
-            'technical_quiz' => 'Lỗi trắc nghiệm',
-            'payment' => 'Thanh toán',
-            'contract' => 'Hợp đồng',
-            'feedback_service' => 'Góp ý dịch vụ',
-            'feedback_teacher' => 'Góp ý giáo viên',
-            'feedback_class' => 'Góp ý lớp học',
+            'course_registration' => 'Đăng ký học',
+            'account_support' => 'Hỗ trợ tài khoản',
+            'error_report' => 'Báo lỗi',
+            'contract_support' => 'Hỗ trợ hợp đồng',
+            'class_opening' => 'Khai giảng khóa/lớp học',
+            'feedback' => 'Góp ý',
             'other' => 'Khác',
         ];
         return $labels[$type] ?? 'Khác';
@@ -40,13 +32,13 @@ if (!function_exists('getTypeLabelText')) {
 if (!function_exists('getTypeIconName')) {
     function getTypeIconName(string $type): string {
         return match ($type) {
-            'system' => 'computer',
-            'course_registration' => 'app_registration',
             'class_transfer' => 'move_down',
-            'account_login', 'account_password', 'account_profile' => 'manage_accounts',
-            'technical_website', 'technical_document', 'technical_video', 'technical_quiz' => 'build',
-            'payment', 'contract' => 'payments',
-            'feedback_service', 'feedback_teacher', 'feedback_class' => 'forum',
+            'course_registration' => 'app_registration',
+            'account_support' => 'manage_accounts',
+            'error_report' => 'bug_report',
+            'contract_support' => 'history_edu',
+            'class_opening' => 'school',
+            'feedback' => 'forum',
             default => 'help',
         };
     }
@@ -92,12 +84,6 @@ if (!function_exists('getTypeIconName')) {
             <p class="text-muted small mb-0">Theo dõi trạng thái và quản lý các yêu cầu của bạn</p>
         </div>
         <div class="d-flex gap-2 w-100 w-sm-auto justify-content-end">
-            <?php if (($currentUser['role'] ?? '') !== 'teacher'): ?>
-                <a class="btn btn-outline-primary d-inline-flex align-items-center gap-1 fw-semibold px-3 py-2" href="<?= url('course-registration') ?>">
-                    <span class="material-symbols-outlined fs-5">app_registration</span>
-                    Đăng ký học
-                </a>
-            <?php endif; ?>
             <a class="btn btn-primary d-inline-flex align-items-center gap-1 fw-semibold px-3 py-2" href="<?= url('support/create') ?>">
                 <span class="material-symbols-outlined fs-5">add_circle</span>
                 Tạo yêu cầu
@@ -109,7 +95,7 @@ if (!function_exists('getTypeIconName')) {
     <div class="support-card mb-4">
         <div class="d-flex overflow-auto border-bottom px-2">
             <a href="javascript:void(0)" class="filter-tab active" data-filter="all">Tất cả</a>
-            <a href="javascript:void(0)" class="filter-tab" data-filter="pending">Chờ xử lý</a>
+            <a href="javascript:void(0)" class="filter-tab" data-filter="pending">Chờ xử lý / Đã gửi</a>
             <a href="javascript:void(0)" class="filter-tab" data-filter="in_progress">Đang xử lý</a>
             <a href="javascript:void(0)" class="filter-tab" data-filter="completed">Đã hoàn thành</a>
             <a href="javascript:void(0)" class="filter-tab" data-filter="rejected">Bị từ chối</a>
@@ -164,10 +150,25 @@ if (!function_exists('getTypeIconName')) {
                             <span><?= e(date('H:i', strtotime($request['created_at']))) ?></span>
                         </td>
                         <td class="pe-4 py-3 text-end">
-                            <a class="btn btn-sm btn-light border rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" href="<?= url('support/show?id=' . $request['id']) ?>">
-                                <span class="material-symbols-outlined fs-6">visibility</span>
-                                Chi tiết
-                            </a>
+                            <div class="d-flex justify-content-end gap-2 align-items-center">
+                                <a class="btn btn-sm btn-light border rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" href="<?= url('support/show?id=' . $request['id']) ?>">
+                                    <span class="material-symbols-outlined fs-6">visibility</span>
+                                    Chi tiết
+                                </a>
+                                <?php 
+                                $canEditOrDelete = in_array($request['status'], ['sent', 'pending_approval', 'rejected'], true);
+                                if ($canEditOrDelete):
+                                ?>
+                                    <a class="btn btn-sm btn-outline-secondary rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" href="<?= url('support/edit?id=' . $request['id']) ?>">
+                                        <span class="material-symbols-outlined fs-6">edit</span>
+                                        Sửa
+                                    </a>
+                                    <button class="btn btn-sm btn-outline-danger rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" onclick="clientDeleteRequest(<?= (int)$request['id'] ?>)">
+                                        <span class="material-symbols-outlined fs-6">delete</span>
+                                        Xóa
+                                    </button>
+                                <?php endif; ?>
+                            </div>
                         </td>
                     </tr>
                 <?php endforeach; endif; ?>
@@ -184,6 +185,26 @@ if (!function_exists('getTypeIconName')) {
 </div>
 
 <script>
+const csrfToken = <?= json_encode($_SESSION[CSRF_TOKEN_NAME] ?? '') ?>;
+
+function clientDeleteRequest(id) {
+    if (!confirm('Bạn có chắc chắn muốn xóa yêu cầu hỗ trợ này?')) return;
+    
+    fetch('<?= url('support/delete') ?>', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'id=' + id + '&_csrf_token=' + encodeURIComponent(csrfToken)
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.success) {
+            window.location.reload();
+        } else {
+            alert(d.message || 'Xóa thất bại.');
+        }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     const tabs = document.querySelectorAll('.filter-tab');
     const rows = document.querySelectorAll('#requestsTable tbody tr:not(#emptyRowGlobal)');
@@ -200,7 +221,6 @@ document.addEventListener('DOMContentLoaded', function () {
             let visibleCount = 0;
 
             if (emptyRowGlobal) {
-                // If there are no requests at all, keep empty row visible
                 return;
             }
 
@@ -211,9 +231,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (filter === 'all') {
                     matches = true;
                 } else if (filter === 'pending') {
-                    matches = (status === 'pending');
+                    matches = (status === 'sent' || status === 'pending_approval');
                 } else if (filter === 'in_progress') {
-                    matches = (status === 'in_progress' || status === 'approved');
+                    matches = (status === 'processing');
                 } else if (filter === 'completed') {
                     matches = (status === 'completed');
                 } else if (filter === 'rejected') {

@@ -172,9 +172,7 @@ $statusColor = [
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trạng thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Cập nhật</th>
-                    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Thao tác</th>
-                    <?php endif; ?>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Hành động</th>
                 </tr>
             </thead>
             <tbody>
@@ -252,15 +250,14 @@ $statusColor = [
                             <?= !empty($c['updated_at']) ? date('d/m/Y H:i', strtotime($c['updated_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
                         </td>
 
-                        <!-- Thao tác -->
-                        <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+                        <!-- Hành động -->
                         <td class="px-4 py-3 text-end">
                             <div class="dropdown">
                                 <button class="btn btn-link text-outline p-2 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Cài đặt">
                                     <span class="material-symbols-outlined fs-5">settings</span>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
-                                    <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/courses/' . $c['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">visibility</span> Xem</a></li>
+                                    <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/courses/edit/' . $c['id'] . '?view=1') ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">visibility</span> Xem</a></li>
                                     <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                                     <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/courses/edit/' . $c['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">edit</span> Sửa</a></li>
                                     <li>
@@ -272,7 +269,6 @@ $statusColor = [
                                 </ul>
                             </div>
                         </td>
-                        <?php endif; ?>
                     </tr>
                     <?php endforeach; ?>
                 <?php else: ?>

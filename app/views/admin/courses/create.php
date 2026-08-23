@@ -8,6 +8,7 @@
 $isEdit   = isset($course) && !empty($course);
 $old      = $old ?? ($course ?? []);
 $errors   = $errors ?? [];
+$isViewMode = $isViewMode ?? false;
 
 
 $formAction = $isEdit
@@ -58,7 +59,7 @@ $formAction = $isEdit
                         <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
                             Điểm đầu vào
                         </label>
-                        <input type="number" step="0.5" min="0" max="9.0" name="entry_score"
+                        <input type="number" step="0.5" min="0" max="1000" name="entry_score"
                                class="form-control form-control-custom shadow-sm"
                                placeholder="VD: 4.5"
                                value="<?= e($old['entry_score'] ?? '') ?>">
@@ -68,7 +69,7 @@ $formAction = $isEdit
                         <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
                             Điểm mục tiêu
                         </label>
-                        <input type="number" step="0.5" min="0" max="9.0" name="target_score"
+                        <input type="number" step="0.5" min="0" max="1000" name="target_score"
                                class="form-control form-control-custom shadow-sm"
                                placeholder="VD: 6.0"
                                value="<?= e($old['target_score'] ?? '') ?>">
@@ -150,8 +151,9 @@ $formAction = $isEdit
         <a href="<?= url('admin/courses') ?>"
            class="btn px-4 py-2 fw-bold rounded-pill"
            style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;">
-            Hủy bỏ
+            Quay lại
         </a>
+        <?php if (!$isViewMode): ?>
         <button type="submit" id="submitBtn"
                 class="btn px-5 py-2 fw-bold rounded-pill text-white"
                 style="background-color:var(--primary);box-shadow:0 4px 15px rgba(26,52,100,0.2);border:none;">
@@ -161,9 +163,24 @@ $formAction = $isEdit
             </span>
             <span id="submitSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
         </button>
+        <?php endif; ?>
     </div>
 
 </form>
+
+<?php if ($isViewMode): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('#courseForm input, #courseForm select, #courseForm textarea, #courseForm button:not([data-bs-dismiss])').forEach(function (element) {
+        element.disabled = true;
+    });
+    if (typeof editor !== 'undefined') {
+        editor.on('instanceReady', function () { editor.setReadOnly(true); });
+        if (editor.status === 'ready') editor.setReadOnly(true);
+    }
+});
+</script>
+<?php endif; ?>
 
 <style>
 .form-control-custom, .form-select {

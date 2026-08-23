@@ -559,11 +559,11 @@ CREATE TABLE `submissions` (
 CREATE TABLE `support_requests` (
   `id` int(10) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED DEFAULT NULL,
+  `account_type` varchar(50) DEFAULT NULL,
   `title` varchar(255) NOT NULL,
   `content` text NOT NULL,
-  `status` enum('pending','in_progress','approved','rejected','completed') NOT NULL DEFAULT 'pending',
-  `request_type` enum('course_registration','class_transfer','course_opening','class_opening','schedule','grade','account_login','account_password','account_profile','technical_website','technical_document','technical_video','technical_quiz','payment','contract','feedback_service','feedback_teacher','feedback_class','other','system') NOT NULL DEFAULT 'system',
-  `category` enum('training','account','technical','billing','feedback','other','system') NOT NULL DEFAULT 'other',
+  `status` enum('sent','pending_approval','processing','rejected','completed') NOT NULL DEFAULT 'sent',
+  `request_type` enum('class_transfer','course_registration','account_support','error_report','contract_support','class_opening','feedback','other') NOT NULL DEFAULT 'other',
   `guest_name` varchar(100) DEFAULT NULL,
   `guest_email` varchar(150) DEFAULT NULL,
   `guest_phone` varchar(15) DEFAULT NULL,
@@ -589,7 +589,7 @@ CREATE TABLE `support_requests` (
 --
 
 INSERT INTO `support_requests` (`id`, `user_id`, `title`, `content`, `status`, `created_at`) VALUES
-(1, 3, 'lỗi pdf', 'file pdf ko mở', 'pending', '2026-08-07 21:45:45'),
+(1, 3, 'lỗi pdf', 'file pdf ko mở', 'sent', '2026-08-07 21:45:45'),
 (2, 3, 'pdf', 'lỗi pdf', 'completed', '2026-08-07 21:57:01');
 
 -- --------------------------------------------------------
@@ -1198,6 +1198,20 @@ ALTER TABLE `support_requests`
 ALTER TABLE `writing_submissions`
   ADD CONSTRAINT `writing_submissions_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `writing_submissions_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`id`) ON DELETE CASCADE;
+
+-- Seed student scores
+UPDATE `users` SET `entry_score` = '5.5', `current_score` = '6.0' WHERE `id` = 3;
+UPDATE `users` SET `entry_score` = '4.5', `current_score` = '5.0' WHERE `id` = 4;
+UPDATE `users` SET `entry_score` = '5.0', `current_score` = '5.5' WHERE `id` = 5;
+UPDATE `users` SET `entry_score` = '6.0', `current_score` = '6.5' WHERE `id` = 6;
+UPDATE `users` SET `entry_score` = '6.5', `current_score` = '7.0' WHERE `id` = 7;
+UPDATE `users` SET `entry_score` = '5.0', `current_score` = '5.5' WHERE `id` = 8;
+UPDATE `users` SET `entry_score` = '6.5', `current_score` = '7.0' WHERE `id` = 9;
+UPDATE `users` SET `entry_score` = '5.5', `current_score` = '6.0' WHERE `id` = 10;
+UPDATE `users` SET `entry_score` = '5.5', `current_score` = '6.0' WHERE `id` = 11;
+UPDATE `users` SET `entry_score` = '5.0', `current_score` = '5.5' WHERE `id` = 12;
+UPDATE `users` SET `entry_score` = '6.0', `current_score` = '6.5' WHERE `id` = 13;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

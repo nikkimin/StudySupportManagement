@@ -154,11 +154,11 @@ $requiresAdminConfirmation = ($user['role'] ?? '') === 'admin' || ($old['role'] 
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">Điểm đầu vào</label>
-                    <input type="text" name="entry_score" class="form-control form-control-custom shadow-sm" value="<?= e($old['entry_score'] ?? '') ?>" placeholder="Ví dụ: 3.5-4.0">
+                    <input type="number" step="0.5" min="0" max="1000" name="entry_score" class="form-control form-control-custom shadow-sm" value="<?= e($old['entry_score'] ?? '') ?>" placeholder="Ví dụ: 5.5">
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">Điểm hiện tại</label>
-                    <input type="text" name="current_score" class="form-control form-control-custom shadow-sm" value="<?= e($old['current_score'] ?? '') ?>" placeholder="Ví dụ: 4.0-4.5">
+                    <input type="number" step="0.5" min="0" max="1000" name="current_score" class="form-control form-control-custom shadow-sm" value="<?= e($old['current_score'] ?? '') ?>" placeholder="Ví dụ: 6.0">
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold mb-2" style="font-size:0.85rem;">Trường học/Lớp</label>

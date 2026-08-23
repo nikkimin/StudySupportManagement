@@ -221,8 +221,7 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                     <th class="py-4 fw-black text-uppercase text-center" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Trạng thái</th>
                     <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Ngày tạo</th>
                     <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Cập nhật</th>
-                    <th class="py-4 fw-black text-uppercase text-end" style="padding-left:0.875rem;padding-right:1.5rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;"></th>
-                    <th class="py-4 fw-black text-uppercase text-end" style="padding-left:0.875rem;padding-right:1.5rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Thao tác</th>
+                    <th class="py-4 fw-black text-uppercase text-end" style="padding-left:0.875rem;padding-right:1.5rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Hành động</th>
                 </tr>
             </thead>
             <tbody>
@@ -328,38 +327,6 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                     </td>
 
                     <td class="py-4 text-end" style="padding-right:1.5rem;">
-                        <div class="d-flex justify-content-end gap-1">
-                            <a href="<?= url('admin/classes/'.$c['id']) ?>"
-                               class="rounded-circle d-flex align-items-center justify-content-center border-0 text-decoration-none"
-                               style="width:34px;height:34px;background:transparent;color:var(--outline);transition:all .15s;cursor:pointer;"
-                               onmouseover="this.style.background='var(--primary-container)';this.style.color='var(--on-primary-container)'"
-                               onmouseout="this.style.background='transparent';this.style.color='var(--outline)'"
-                               title="Chi tiết">
-                                <span class="material-symbols-outlined" style="font-size:1.05rem;">visibility</span>
-                            </a>
-                            <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
-                            <a href="<?= url('admin/classes/edit/'.$c['id']) ?>"
-                               class="rounded-circle d-flex align-items-center justify-content-center border-0 text-decoration-none"
-                               style="width:34px;height:34px;background:transparent;color:var(--outline);transition:all .15s;"
-                               onmouseover="this.style.background='var(--primary-container)';this.style.color='var(--on-primary-container)'"
-                               onmouseout="this.style.background='transparent';this.style.color='var(--outline)'"
-                               title="Sửa">
-                                <span class="material-symbols-outlined" style="font-size:1.05rem;">edit_note</span>
-                            </a>
-                            <?php if ($cur === 0): ?>
-                            <form action="<?= url('admin/classes/delete/'.$c['id']) ?>" method="POST"
-                                  class="d-inline form-del" data-name="<?= e($c['name']) ?>">
-                                <button type="submit"
-                                        class="rounded-circle d-flex align-items-center justify-content-center border-0"
-                                        style="width:34px;height:34px;background:transparent;color:var(--outline);transition:all .15s;cursor:pointer;"
-                                        onmouseover="this.style.background='var(--error-container)';this.style.color='#93000a'"
-                                        onmouseout="this.style.background='transparent';this.style.color='var(--outline)'"
-                                        title="Xóa">
-                                    <span class="material-symbols-outlined" style="font-size:1.05rem;">delete_sweep</span>
-                                </button>
-                            </form>
-                            <?php endif; ?>
-                            <?php endif; ?>
                         <div class="dropdown">
                             <button class="btn btn-link text-outline p-2 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Cài đặt">
                                 <span class="material-symbols-outlined fs-5">settings</span>
@@ -370,7 +337,7 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                                 <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/classes/edit/'.$c['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">edit</span> Sửa</a></li>
                                 <?php if ($cur === 0): ?>
                                 <li>
-                                    <form action="<?= url('admin/classes/delete/'.$c['id']) ?>" method="POST" class="d-inline form-del w-100" data-name="<?= e($c['name']) ?>">
+                                    <form action="<?= url('admin/classes/delete/'.$c['id']) ?>" method="POST" class="d-inline form-del w-100" data-name="<?= e($c['name']) ?>" data-count="<?= $cur ?>">
                                         <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger w-100 text-start border-0 bg-transparent"><span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span> Xóa</button>
                                     </form>
                                 </li>
@@ -477,7 +444,14 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
 document.querySelectorAll('.form-del').forEach(f => {
     f.addEventListener('submit', e => {
         e.preventDefault();
-        if (confirm('Xóa lớp "' + f.dataset.name + '"?\nHành động này không thể hoàn tác.')) f.submit();
+        const count = parseInt(f.dataset.count || 0);
+        if (count > 0) {
+            alert('Không thể xóa lớp "' + f.dataset.name + '" vì đang có ' + count + ' học viên.');
+            return;
+        }
+        if (confirm('Xóa lớp "' + f.dataset.name + '"?\nHành động này không thể hoàn tác.')) {
+            f.submit();
+        }
     });
 });
 

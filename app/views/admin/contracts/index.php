@@ -73,7 +73,6 @@ $terminated = $total - $signed - $draft;
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ghi chú</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Hành động</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -133,29 +132,11 @@ $terminated = $total - $signed - $draft;
                             <?php endif; ?>
                         </td>
                         <td class="px-4 py-3 text-end">
-                            <a href="<?= url('admin/contracts/show/'.$c['id']) ?>" target="_blank"
-                               class="btn btn-link text-info p-2 rounded-circle hover-bg-surface text-decoration-none"
-                               title="Xem hợp đồng">
-                                <span class="material-symbols-outlined fs-5">visibility</span>
-                            </a>
-                            <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
-                            <a href="<?= url('admin/contracts/edit/'.$c['id']) ?>"
-                               class="btn btn-link text-warning p-2 rounded-circle hover-bg-surface text-decoration-none"
-                               title="Chỉnh sửa">
-                                <span class="material-symbols-outlined fs-5">edit</span>
-                            </a>
-                            <a href="<?= url('admin/contracts/destroy/'.$c['id']) ?>"
-                               class="btn btn-link text-danger p-2 rounded-circle hover-bg-surface text-decoration-none"
-                               title="Xóa"
-                               onclick="return confirm('Bạn có chắc muốn xóa hợp đồng này?')">
-                                <span class="material-symbols-outlined fs-5">delete</span>
-                            </a>
-                            <?php endif; ?>
                             <div class="dropdown">
-                                <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">
+                                <button class="btn btn-link text-outline p-2 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Cài đặt">
                                     <span class="material-symbols-outlined fs-5">settings</span>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="min-width: 150px;">
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" style="min-width: 150px;">
                                     <li>
                                         <a href="<?= url('admin/contracts/show/'.$c['id']) ?>" class="dropdown-item d-flex align-items-center gap-2 py-2" target="_blank">
                                             <span class="material-symbols-outlined fs-6 text-info">visibility</span>
