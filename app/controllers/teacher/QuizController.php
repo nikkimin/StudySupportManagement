@@ -9,7 +9,7 @@ class QuizController extends Controller
     public function __construct()//hàm tạo, được gọi khi class QuizController được khởi tạo
     {
         parent::__construct(); // Gọi constructor của class cha (Controller)
-        $this->requireRole(ROLE_TEACHER, ROLE_ADMIN); // Yêu cầu quyền giáo viên hoặc admin
+        $this->requireRole(ROLE_TEACHER, ROLE_ADMIN, ROLE_MANAGER); // Yêu cầu quyền giáo viên, admin hoặc manager
         $this->quizModel  = new QuizModel();
         $this->classModel = new ClassModel();
     }
@@ -634,7 +634,8 @@ class QuizController extends Controller
 
     private function isAdmin(): bool
     {
-        return ($this->session->currentUser()['role'] ?? '') === ROLE_ADMIN;
+        $role = $this->session->currentUser()['role'] ?? '';
+        return $role === ROLE_ADMIN || $role === ROLE_MANAGER;
     }
 
     private function getLayout(): string

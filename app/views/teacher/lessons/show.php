@@ -73,12 +73,14 @@ if (!empty($lesson['video_url'])) {
     <!-- Action buttons -->
     <div class="d-flex gap-2 flex-shrink-0">
 
+        <?php if (!empty($isEdit)): ?>
         <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/edit/' . $lesson['id']) ?>"
            class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1"
            style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:.82rem;">
             <span class="material-symbols-outlined" style="font-size:.95rem;">edit</span>
             Sửa bài học
         </a>
+        <?php endif; ?>
     </div>
 </div>
 
