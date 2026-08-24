@@ -438,11 +438,13 @@ $myClasses ??= [];
     </div>
 </form>
 
+<?php if (currentRole() !== ROLE_MANAGER): ?>
 <div class="d-flex flex-column flex-md-row justify-content-end align-items-md-center gap-3 mb-4">
     <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/create') ?>" class="btn rounded-pill text-white d-inline-flex align-items-center gap-2 px-3 py-2 fw-semibold" style="background:var(--primary);border:none;box-shadow:0 4px 12px rgba(26,52,100,0.15);font-size:0.9rem;">
         <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài học mới
     </a>
 </div>
+<?php endif; ?>
 
 <?php if (!empty($lessons)): ?>
 
@@ -532,6 +534,7 @@ $myClasses ??= [];
                         <span class="material-symbols-outlined" style="font-size:0.9rem;">visibility</span> Xem
                     </a>
 
+                    <?php if (currentRole() !== ROLE_MANAGER): ?>
                     <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/edit/' . $l['id']) ?>" class="btn-action btn-edit" title="Sửa">
                         <span class="material-symbols-outlined" style="font-size:0.9rem;">edit</span>
                     </a>
@@ -541,6 +544,7 @@ $myClasses ??= [];
                             <span class="material-symbols-outlined" style="font-size:0.9rem;">delete</span>
                         </button>
                     </form>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -559,11 +563,13 @@ $myClasses ??= [];
     <p class="text-outline fw-medium mb-4" style="font-size:0.9rem;max-width:400px;margin:0 auto;">
         Chưa có bài học nào được tìm thấy. Hãy bắt đầu tạo bài học đầu tiên!
     </p>
+    <?php if (currentRole() !== ROLE_MANAGER): ?>
     <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/create') ?>"
        class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2"
        style="background:var(--primary);border:none;box-shadow:0 4px 15px rgba(26,52,100,0.2);">
         <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài học đầu tiên
     </a>
+    <?php endif; ?>
 </div>
 
 <?php endif; ?>

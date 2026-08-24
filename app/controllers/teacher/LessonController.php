@@ -18,7 +18,7 @@ class LessonController extends Controller
     public function __construct()
     {
         parent::__construct();
-        $this->requireRole(ROLE_TEACHER, ROLE_ADMIN);
+        $this->requireRole(ROLE_TEACHER, ROLE_ADMIN, ROLE_MANAGER);
         $this->lessonModel = new LessonModel();
         $this->classModel  = new ClassModel();
         $this->courseModel = new CourseModel();
@@ -83,7 +83,7 @@ class LessonController extends Controller
         $this->view('teacher/lessons/show', [
             'lesson'     => $lesson,
             'classId'    => $lesson['class_id'],
-            'isEdit'     => true,
+            'isEdit'     => ($this->session->currentUser()['role'] ?? '') !== ROLE_MANAGER,
             'class'      => $class,
             'materials'  => $materials,
         ], $this->getLayout());
@@ -93,6 +93,9 @@ class LessonController extends Controller
 
     public function create(): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $teacherId = (int) $this->session->currentUser()['id'];
         $myClasses = $this->getAvailableClasses($teacherId);
         $this->view('teacher/lessons/create', [
@@ -108,6 +111,9 @@ class LessonController extends Controller
 
     public function store(): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $teacherId = (int) $this->session->currentUser()['id'];
         $data      = $this->collectFormData();
         $errors    = $this->validate($data);
@@ -233,6 +239,9 @@ class LessonController extends Controller
 
     public function edit(string $id): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $lesson    = $this->findOr404((int) $id);
         $teacherId = (int) $this->session->currentUser()['id'];
         $lessonGroup = $this->lessonModel->getDisplayGroup((int) $id);
@@ -300,6 +309,9 @@ class LessonController extends Controller
 
     public function update(string $id): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $lesson    = $this->findOr404((int) $id);
         $teacherId = (int) $this->session->currentUser()['id'];
         $data      = $this->collectFormData();
@@ -445,6 +457,9 @@ class LessonController extends Controller
 
     public function destroy(string $id): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $lesson = $this->findOr404((int) $id);
 
         
@@ -525,7 +540,8 @@ class LessonController extends Controller
 
     private function isAdmin(): bool
     {
-        return ($this->session->currentUser()['role'] ?? '') === ROLE_ADMIN;
+        $role = $this->session->currentUser()['role'] ?? '';
+        return $role === ROLE_ADMIN || $role === ROLE_MANAGER;
     }
 
     private function getLayout(): string

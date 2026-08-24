@@ -265,11 +265,14 @@ class ReportModel extends Model
     private function getTopCourses(int $limit): array
     {
         return $this->db->query(
-            "SELECT c.id, c.name, c.level, c.status, u.full_name AS teacher_name,
+            "SELECT c.id, c.name, c.level, c.status,
+                    (SELECT GROUP_CONCAT(DISTINCT u.full_name SEPARATOR ', ')
+                     FROM classes cl
+                     LEFT JOIN users u ON u.id = cl.teacher_id
+                     WHERE cl.course_id = c.id AND cl.teacher_id IS NOT NULL) AS teacher_name,
                     (SELECT COUNT(*) FROM enrollments e
                      WHERE e.course_id = c.id AND e.status = 'active') AS student_count
              FROM courses c
-             LEFT JOIN users u ON u.id = c.teacher_id
              ORDER BY student_count DESC, c.name ASC
              LIMIT " . (int)$limit
         );

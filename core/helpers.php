@@ -2,12 +2,18 @@
 function active(string $path, string $class = 'active'): string
 {
     $current = trim($_GET['url'] ?? '', '/');
+    if (str_starts_with($current, 'manager')) {
+        $current = preg_replace('/^manager/', 'admin', $current);
+    }
     return ($current === trim($path, '/')) ? $class : '';
 }
 
 function activeGroup(string $prefix, string $class = 'active'): string
 {
     $current = trim($_GET['url'] ?? '', '/');
+    if (str_starts_with($current, 'manager')) {
+        $current = preg_replace('/^manager/', 'admin', $current);
+    }
     return str_starts_with($current, trim($prefix, '/')) ? $class : '';
 }
 
@@ -20,7 +26,13 @@ function old(string $key, string $default = ''): string
 
 function url(string $path = ''): string
 {
-    return BASE_URL . '/' . ltrim($path, '/');
+    $cleanPath = ltrim($path, '/');
+    if (currentRole() === 'manager' && str_starts_with($cleanPath, 'admin/')) {
+        $cleanPath = preg_replace('/^admin\//', 'manager/', $cleanPath);
+    } elseif (currentRole() === 'manager' && $cleanPath === 'admin') {
+        $cleanPath = 'manager';
+    }
+    return BASE_URL . '/' . $cleanPath;
 }
 
 function asset(string $path): string
