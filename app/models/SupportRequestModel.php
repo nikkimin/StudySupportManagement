@@ -320,11 +320,28 @@ class SupportRequestModel extends Model
 
     public function updateGuestRegistration(int $id, array $data): void
     {
-        $name = trim((string)($data['guest_name'] ?? $data['name'] ?? ''));
-        $email = trim((string)($data['guest_email'] ?? $data['email'] ?? ''));
-        $phone = trim((string)($data['guest_phone'] ?? $data['phone'] ?? ''));
-        $reason = trim((string)($data['reason'] ?? $data['content'] ?? ''));
-        $title = trim((string)($data['title'] ?? 'Yêu cầu đăng ký học'));
+        $existing = $this->getById($id);
+        $oldAttachments = ($existing && !empty($existing['attachments'])) ? json_decode($existing['attachments'], true) : [];
+        if (!is_array($oldAttachments)) {
+            $oldAttachments = [];
+        }
+
+        $newAttachments = [];
+        if (isset($data['attachments'])) {
+            $newAttachments = is_string($data['attachments']) ? json_decode($data['attachments'], true) : $data['attachments'];
+        }
+        if (!is_array($newAttachments)) {
+            $newAttachments = [];
+        }
+
+        $mergedAttachments = array_values(array_unique(array_merge($oldAttachments, $newAttachments)));
+        $attachmentsJson = !empty($mergedAttachments) ? json_encode($mergedAttachments, JSON_UNESCAPED_SLASHES) : null;
+
+        $name = trim((string)($data['guest_name'] ?? $data['name'] ?? ($existing['guest_name'] ?? '')));
+        $email = trim((string)($data['guest_email'] ?? $data['email'] ?? ($existing['guest_email'] ?? '')));
+        $phone = trim((string)($data['guest_phone'] ?? $data['phone'] ?? ($existing['guest_phone'] ?? '')));
+        $reason = trim((string)($data['reason'] ?? $data['content'] ?? ($existing['content'] ?? '')));
+        $title = trim((string)($data['title'] ?? ($existing['title'] ?? 'Yêu cầu đăng ký học')));
 
         $this->db->execute(
             "UPDATE support_requests
@@ -335,11 +352,12 @@ class SupportRequestModel extends Model
              WHERE id = ?",
             [
                 $name, $email, $phone,
-                $data['course_id'] ?? null, $data['requested_schedule'] ?? null,
+                $data['course_id'] ?? ($existing['course_id'] ?? null), 
+                $data['requested_schedule'] ?? ($existing['requested_schedule'] ?? null),
                 $reason, $reason, $title,
-                $data['attachments'] ?? null,
-                $data['page_url'] ?? null,
-                $data['device_info'] ?? null,
+                $attachmentsJson,
+                $data['page_url'] ?? ($existing['page_url'] ?? null),
+                $data['device_info'] ?? ($existing['device_info'] ?? null),
                 $id
             ]
         );

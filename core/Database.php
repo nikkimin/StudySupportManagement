@@ -14,6 +14,7 @@ class Database
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
             ]);
+            $this->pdo->exec("SET NAMES " . DB_CHARSET);
         } catch (PDOException $e) {
             // Ghi log nội bộ, không lộ thông tin cấu hình ra ngoài
             logError('Kết nối CSDL thất bại: ' . $e->getMessage(), 'CRITICAL');
