@@ -142,7 +142,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                             </div>
                         </td>
                         <td class="px-3 py-3">
-                            <div class="fw-medium" style="font-size:0.82rem;"><?= e($s['email']) ?></div>
+                            <div class="fw-medium" style="font-size:0.82rem;"><?= e($s['email'] ?? '') ?></div>
                             <?php if (!empty($s['phone'])): ?>
                             <div class="fw-medium" style="font-size:0.75rem;color:var(--outline);"><?= e($s['phone']) ?></div>
                             <?php endif; ?>

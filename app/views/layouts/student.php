@@ -1351,7 +1351,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
         <!-- Navigation -->
         <?php
-        $isReportsActive = activeGroup('student/dashboard') || activeGroup('student/grades');
+        $isReportsActive = activeGroup('student/dashboard') || activeGroup('student/reports/learning-path') || activeGroup('student/grades');
         $isStudyActive = activeGroup('student/schedule') || activeGroup('student/courses');
         $isLibraryActive = activeGroup('student/quizzes') || activeGroup('tai-lieu') || activeGroup('tin-tuc');
         ?>
@@ -1372,6 +1372,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <a href="<?= url('student/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('student/dashboard') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">analytics</span>
                         <span>Tổng quan</span>
+                    </a>
+                    <a href="<?= url('student/reports/learning-path') ?>" class="sidebar-sub-link <?= activeGroup('student/reports/learning-path') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">route</span>
+                        <span>Bản đồ học tập</span>
                     </a>
                     <a href="<?= url('student/grades') ?>" class="sidebar-sub-link <?= activeGroup('student/grades') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">military_tech</span>

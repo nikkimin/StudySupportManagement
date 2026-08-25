@@ -57,7 +57,8 @@ class EnrollmentModel extends Model
         array|string $courseIds = '',
         array|string $classIds = '',
         int $recentTime = 0,
-        string $recentUnit = 'days'
+        string $recentUnit = 'days',
+        string $enrolledMonth = ''
     ): array {
         $sql = "SELECT e.*, c.name as course_name, cl.name as class_name, u.full_name as student_name, u.email as student_email
                 FROM enrollments e
@@ -66,6 +67,11 @@ class EnrollmentModel extends Model
                 LEFT JOIN classes cl ON e.class_id = cl.id
                 WHERE 1=1";
         $params = [];
+
+        if ($enrolledMonth !== '') {
+            $sql .= " AND DATE_FORMAT(e.enrolled_at, '%Y-%m') = ?";
+            $params[] = $enrolledMonth;
+        }
 
         if ($keyword !== '') {
             $sql .= " AND (u.full_name LIKE ? OR u.email LIKE ? OR c.name LIKE ?)";

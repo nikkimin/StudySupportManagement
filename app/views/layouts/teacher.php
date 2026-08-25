@@ -1057,7 +1057,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </a>
     </div>
     <?php
-    $isReportsActive = activeGroup('teacher/dashboard') || activeGroup('teacher/grades');
+    $isReportsActive = activeGroup('teacher/dashboard') || activeGroup('teacher/reports/grades') || activeGroup('teacher/reports/attendance') || activeGroup('teacher/grades');
     $isTrainingActive = activeGroup('teacher/classes') || activeGroup('teacher/schedule') || activeGroup('teacher/attendance');
     $isMyContentActive = activeGroup('teacher/lessons') || activeGroup('teacher/quizzes') || activeGroup('teacher/documents');
     ?>
@@ -1079,9 +1079,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <span class="material-symbols-outlined fs-6">analytics</span>
                     <span>Tổng quan</span>
                 </a>
-                <a href="<?= url('teacher/grades') ?>" class="sidebar-sub-link <?= activeGroup('teacher/grades') ? 'active' : '' ?>">
+                <a href="<?= url('teacher/reports/grades') ?>" class="sidebar-sub-link <?= activeGroup('teacher/reports/grades') ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">military_tech</span>
-                    <span>Điểm số</span>
+                    <span>Báo cáo điểm số</span>
+                </a>
+                <a href="<?= url('teacher/reports/attendance') ?>" class="sidebar-sub-link <?= activeGroup('teacher/reports/attendance') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">calendar_month</span>
+                    <span>Báo cáo chuyên cần</span>
                 </a>
             </div>
         </div>

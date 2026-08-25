@@ -6,6 +6,7 @@ class StudentController extends Controller
 {
     private EnrollmentModel $enrollmentModel;
     private ClassSessionModel $sessionModel;
+    private ReportModel     $reportModel;
 
     public function __construct()
     {
@@ -14,6 +15,9 @@ class StudentController extends Controller
         
         $this->enrollmentModel = new EnrollmentModel();
         $this->sessionModel    = new ClassSessionModel();
+        
+        require_once __DIR__ . '/../models/ReportModel.php';
+        $this->reportModel     = new ReportModel();
     }
 
     public function dashboard(): void
@@ -52,7 +56,6 @@ class StudentController extends Controller
         $attendancePct = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
 
         // Điểm TB
-        $db = Database::getInstance();
         $gpaRow = $db->queryOne("
             SELECT AVG(score) as avg_score FROM (
                 SELECT score FROM submissions WHERE student_id = ? AND score IS NOT NULL
@@ -71,6 +74,10 @@ class StudentController extends Controller
             ];
         }, $upcomingSessions);
 
+        // Lịch sử điểm số & Tiến trình học tập từ ReportModel
+        $gradeHistory = $this->reportModel->getStudentGradeHistory($studentId);
+        $progressPct = $this->reportModel->getStudentProgressPercentage($studentId);
+
         $this->view('student/dashboard', [
             'title'            => 'Dashboard | Học viên',
             'currentUser'      => $currentUser,
@@ -83,7 +90,20 @@ class StudentController extends Controller
             'attendance'       => $attendancePct,
             'gpa'              => $gpa,
             'currentCourse'    => !empty($myCourses) ? reset($myCourses) : null,
-            'progress'         => 0, // Tính năng tiến độ chưa có, tạm để 0
+            'progress'         => $progressPct,
+            'gradeHistory'     => $gradeHistory,
+        ], 'student');
+    }
+
+    public function learningPath(): void
+    {
+        $studentId = $this->session->get('user_id');
+        $pathData = $this->reportModel->getStudentLearningPath($studentId);
+
+        $this->view('student/reports/learning_path', [
+            'title'       => 'Bản đồ học tập',
+            'currentUser' => $this->session->currentUser(),
+            'pathData'    => $pathData,
         ], 'student');
     }
 }

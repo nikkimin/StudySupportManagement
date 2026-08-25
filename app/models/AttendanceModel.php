@@ -104,6 +104,7 @@ class AttendanceModel extends Model
             "SELECT
                 u.id AS student_id,
                 u.full_name,
+                u.email,
                 u.avatar,
                 COUNT(a.id)                                            AS total_recorded,
                 SUM(a.status = 'present')                             AS present_count,
@@ -114,7 +115,7 @@ class AttendanceModel extends Model
              JOIN `users` u        ON e.student_id = u.id
              LEFT JOIN `attendances` a ON a.student_id = u.id AND a.class_id = ?
              WHERE e.class_id = ? AND e.status = 'active'
-             GROUP BY u.id, u.full_name, u.avatar
+             GROUP BY u.id, u.full_name, u.email, u.avatar
              ORDER BY u.full_name ASC",
             [$classId, $classId]
         );

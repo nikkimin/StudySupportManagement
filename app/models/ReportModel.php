@@ -9,38 +9,62 @@ class ReportModel extends Model
     /**
      * Return the command-centre metrics and the most recent operational items.
      */
-    public function getOverviewStats(): array
+    public function getOverviewStats(?string $startDate = null, ?string $endDate = null): array
     {
+        $userCond = "";
+        $userParams = [];
+        if ($startDate && $endDate) {
+            $userCond = " WHERE created_at BETWEEN ? AND ? ";
+            $userParams = [$startDate, $endDate];
+        }
+
         $userCounts = $this->db->queryOne(
             "SELECT
                 COUNT(*) AS total_users,
                 COALESCE(SUM(role = 'student'), 0) AS total_students,
                 COALESCE(SUM(role = 'teacher'), 0) AS total_teachers,
                 COALESCE(SUM(role = 'admin'), 0) AS total_admins
-             FROM users"
+             FROM users" . $userCond,
+             $userParams
         ) ?: [];
 
-        $contentCounts = $this->db->queryOne(
-            "SELECT
-                (SELECT COUNT(*) FROM courses) AS total_courses,
-                (SELECT COUNT(*) FROM classes WHERE status = 'active') AS total_active_classes,
-                (SELECT COUNT(*) FROM enrollments) AS total_enrollments,
-                (SELECT COUNT(*) FROM documents) AS total_documents,
-                (SELECT COUNT(*) FROM news) AS total_news"
-        ) ?: [];
+        $enrollmentCond = "";
+        $enrollmentParams = [];
+        if ($startDate && $endDate) {
+            $enrollmentCond = " WHERE enrolled_at BETWEEN ? AND ? ";
+            $enrollmentParams = [$startDate, $endDate];
+        }
+
+        $cCond = ""; $cParams = [];
+        $docCond = ""; $docParams = [];
+        $newsCond = ""; $newsParams = [];
+        if ($startDate && $endDate) {
+            $cCond = " WHERE created_at BETWEEN ? AND ? ";
+            $cParams = [$startDate, $endDate];
+            $docCond = " WHERE created_at BETWEEN ? AND ? ";
+            $docParams = [$startDate, $endDate];
+            $newsCond = " WHERE created_at BETWEEN ? AND ? ";
+            $newsParams = [$startDate, $endDate];
+        }
+
+        $totalCourses = (int)(($this->db->queryOne("SELECT COUNT(*) AS total FROM courses" . $cCond, $cParams) ?: [])['total'] ?? 0);
+        $totalActiveClasses = (int)(($this->db->queryOne("SELECT COUNT(*) AS total FROM classes WHERE status = 'active'" . ($startDate && $endDate ? " AND created_at BETWEEN ? AND ?" : ""), $startDate && $endDate ? [$startDate, $endDate] : []) ?: [])['total'] ?? 0);
+        $totalEnrollments = (int)(($this->db->queryOne("SELECT COUNT(*) AS total FROM enrollments" . $enrollmentCond, $enrollmentParams) ?: [])['total'] ?? 0);
+        $totalDocuments = (int)(($this->db->queryOne("SELECT COUNT(*) AS total FROM documents" . $docCond, $docParams) ?: [])['total'] ?? 0);
+        $totalNews = (int)(($this->db->queryOne("SELECT COUNT(*) AS total FROM news" . $newsCond, $newsParams) ?: [])['total'] ?? 0);
 
         return [
             'total_users'          => (int)($userCounts['total_users'] ?? 0),
             'total_students'       => (int)($userCounts['total_students'] ?? 0),
             'total_teachers'       => (int)($userCounts['total_teachers'] ?? 0),
             'total_admins'         => (int)($userCounts['total_admins'] ?? 0),
-            'total_courses'        => (int)($contentCounts['total_courses'] ?? 0),
-            'total_active_classes' => (int)($contentCounts['total_active_classes'] ?? 0),
-            'total_enrollments'    => (int)($contentCounts['total_enrollments'] ?? 0),
-            'total_documents'      => (int)($contentCounts['total_documents'] ?? 0),
-            'total_news'           => (int)($contentCounts['total_news'] ?? 0),
-            'pass_rate'            => $this->getCenterWidePassRate(),
-            'attendance_rate'      => $this->getCenterWideAttendanceRate(),
+            'total_courses'        => $totalCourses,
+            'total_active_classes' => $totalActiveClasses,
+            'total_enrollments'    => $totalEnrollments,
+            'total_documents'      => $totalDocuments,
+            'total_news'           => $totalNews,
+            'pass_rate'            => $this->getCenterWidePassRate($startDate, $endDate),
+            'attendance_rate'      => $this->getCenterWideAttendanceRate($startDate, $endDate),
             'recent_students'      => $this->getRecentStudents(5),
             'active_classes'       => $this->getFeaturedActiveClasses(5),
             'recent_news'          => $this->getRecentNews(5),
@@ -51,31 +75,46 @@ class ReportModel extends Model
     /**
      * Return the datasets needed for the detailed analytics page.
      */
-    public function getDetailedReportStats(): array
+    public function getDetailedReportStats(?string $startDate = null, ?string $endDate = null): array
     {
         $trend = $this->getEnrollmentTrend(6);
         $attendance = ['present' => 0, 'absent' => 0, 'late' => 0];
-        foreach ($this->db->query("SELECT status, COUNT(*) AS total FROM attendances GROUP BY status") as $row) {
+        $attCond = "";
+        $attParams = [];
+        if ($startDate && $endDate) {
+            $attCond = " WHERE recorded_at BETWEEN ? AND ? ";
+            $attParams = [$startDate, $endDate];
+        }
+        foreach ($this->db->query("SELECT status, COUNT(*) AS total FROM attendances " . $attCond . " GROUP BY status", $attParams) as $row) {
             $attendance[$row['status']] = (int)$row['total'];
         }
 
         $activeClasses = (int)(($this->db->queryOne(
             "SELECT COUNT(*) AS total FROM classes WHERE status = 'active'"
         ) ?: [])['total'] ?? 0);
+
+        $enrollmentCond = "";
+        $enrollmentParams = [];
+        if ($startDate && $endDate) {
+            $enrollmentCond = " AND enrolled_at BETWEEN ? AND ? ";
+            $enrollmentParams = [$startDate, $endDate];
+        }
         $activeEnrollments = (int)(($this->db->queryOne(
-            "SELECT COUNT(*) AS total FROM enrollments WHERE status = 'active'"
+            "SELECT COUNT(*) AS total FROM enrollments WHERE status = 'active'" . $enrollmentCond,
+            $enrollmentParams
         ) ?: [])['total'] ?? 0);
 
-        $quizScores = $this->getScoreStats('quiz_attempts');
-        $submissionScores = $this->getScoreStats('submissions');
+        $quizScores = $this->getScoreStats('quiz_attempts', $startDate, $endDate);
+        $submissionScores = $this->getScoreStats('submissions', $startDate, $endDate);
 
         return [
-            'overview' => $this->getOverviewStats(),
+            'overview' => $this->getOverviewStats($startDate, $endDate),
             'enrollment_trend' => $trend,
             'enrollment_growth' => $this->calculateGrowth($trend['values']),
             'role_distribution' => $this->getRoleDistribution(),
             'account_status_distribution' => $this->getAccountStatusDistribution(),
             'students' => $this->getStudentsForReport(),
+            'teachers_performance' => $this->getTeachersPerformanceForReport($startDate, $endDate),
             'academic' => [
                 'quiz' => $quizScores,
                 'submission' => $submissionScores,
@@ -84,9 +123,9 @@ class ReportModel extends Model
                     'absent' => $attendance['absent'],
                     'late' => $attendance['late'],
                     'total' => array_sum($attendance),
-                    'rate' => $this->getCenterWideAttendanceRate(),
+                    'rate' => $this->getCenterWideAttendanceRate($startDate, $endDate),
                 ],
-                'alerts' => $this->getAcademicAlerts($quizScores, $submissionScores, $attendance),
+                'alerts' => $this->getAcademicAlerts($quizScores, $submissionScores, $attendance, $startDate, $endDate),
             ],
             'course_analytics' => [
                 'top_courses' => $this->getTopCourses(5),
@@ -139,10 +178,10 @@ class ReportModel extends Model
     /**
      * Percentage of all graded quiz attempts and assignment submissions >= 5.0.
      */
-    public function getCenterWidePassRate(): int
+    public function getCenterWidePassRate(?string $startDate = null, ?string $endDate = null): int
     {
-        $quiz = $this->getScoreStats('quiz_attempts');
-        $submissions = $this->getScoreStats('submissions');
+        $quiz = $this->getScoreStats('quiz_attempts', $startDate, $endDate);
+        $submissions = $this->getScoreStats('submissions', $startDate, $endDate);
         $total = $quiz['graded'] + $submissions['graded'];
         $passed = $quiz['passed'] + $submissions['passed'];
 
@@ -152,11 +191,18 @@ class ReportModel extends Model
     /**
      * Percentage of attendance entries recorded as present.
      */
-    public function getCenterWideAttendanceRate(): int
+    public function getCenterWideAttendanceRate(?string $startDate = null, ?string $endDate = null): int
     {
+        $cond = "";
+        $params = [];
+        if ($startDate && $endDate) {
+            $cond = " WHERE recorded_at BETWEEN ? AND ? ";
+            $params = [$startDate, $endDate];
+        }
         $row = $this->db->queryOne(
             "SELECT COUNT(*) AS total, COALESCE(SUM(status = 'present'), 0) AS present
-             FROM attendances"
+             FROM attendances" . $cond,
+             $params
         ) ?: [];
         $total = (int)($row['total'] ?? 0);
 
@@ -235,22 +281,47 @@ class ReportModel extends Model
     private function getStudentsForReport(): array
     {
         return $this->db->query(
-            "SELECT id, full_name, email, phone, avatar, status, created_at
-             FROM users
-             WHERE role = 'student'
-             ORDER BY created_at DESC, id DESC"
+            "SELECT u.id, u.full_name, u.email, u.phone, u.avatar, u.status, u.created_at,
+                    COALESCE(
+                       (SELECT ROUND((SUM(a.status = 'present') / COUNT(*)) * 100) 
+                        FROM attendances a 
+                        WHERE a.student_id = u.id), 
+                       100
+                    ) AS attendance_rate,
+                    COALESCE(
+                       (SELECT ROUND(AVG(score), 1) 
+                        FROM (
+                            SELECT student_id, score FROM submissions WHERE score IS NOT NULL
+                            UNION ALL
+                            SELECT student_id, score FROM quiz_attempts WHERE score IS NOT NULL
+                        ) AS scores 
+                        WHERE scores.student_id = u.id),
+                       0.0
+                    ) AS gpa
+             FROM users u
+             WHERE u.role = 'student'
+             ORDER BY u.created_at DESC, u.id DESC"
         );
     }
 
-    private function getScoreStats(string $table): array
+    private function getScoreStats(string $table, ?string $startDate = null, ?string $endDate = null): array
     {
         if (!in_array($table, ['quiz_attempts', 'submissions'], true)) {
             throw new InvalidArgumentException('Unsupported score table.');
         }
+        
+        $dateCol = ($table === 'quiz_attempts') ? 'submitted_at' : 'graded_at';
+        $cond = " WHERE score IS NOT NULL ";
+        $params = [];
+        if ($startDate && $endDate) {
+            $cond .= " AND {$dateCol} BETWEEN ? AND ? ";
+            $params = [$startDate, $endDate];
+        }
+
         $row = $this->db->queryOne(
             "SELECT COUNT(*) AS graded, COALESCE(SUM(score >= 5.0), 0) AS passed
-             FROM {$table}
-             WHERE score IS NOT NULL"
+             FROM {$table}" . $cond,
+            $params
         ) ?: [];
         $graded = (int)($row['graded'] ?? 0);
         $passed = (int)($row['passed'] ?? 0);
@@ -310,23 +381,226 @@ class ReportModel extends Model
         return round((($current - $previous) / $previous) * 100, 1);
     }
 
-    private function getAcademicAlerts(array $quiz, array $submission, array $attendance): array
+    private function getAcademicAlerts(array $quiz, array $submission, array $attendance, ?string $startDate = null, ?string $endDate = null): array
     {
         $alerts = [];
+        $passRate = $this->getCenterWidePassRate($startDate, $endDate);
         if ($quiz['graded'] === 0 && $submission['graded'] === 0) {
-            $alerts[] = ['type' => 'info', 'message' => 'Chưa có bài kiểm tra hoặc bài tập nào được chấm điểm.'];
-        } elseif ($this->getCenterWidePassRate() < 50) {
+            $alerts[] = ['type' => 'info', 'message' => 'Chưa có bài kiểm tra hoặc bài tập nào được chấm điểm trong khoảng thời gian này.'];
+        } elseif ($passRate < 50) {
             $alerts[] = ['type' => 'warning', 'message' => 'Tỷ lệ học viên đạt dưới 50%. Hãy rà soát nội dung giảng dạy và hỗ trợ học viên.'];
         }
 
         $attendanceTotal = array_sum($attendance);
+        $attendanceRate = $this->getCenterWideAttendanceRate($startDate, $endDate);
         if ($attendanceTotal === 0) {
-            $alerts[] = ['type' => 'info', 'message' => 'Chưa có dữ liệu điểm danh để đánh giá chuyên cần.'];
-        } elseif ($this->getCenterWideAttendanceRate() < 75) {
+            $alerts[] = ['type' => 'info', 'message' => 'Chưa có dữ liệu điểm danh để đánh giá chuyên cần trong khoảng thời gian này.'];
+        } elseif ($attendanceRate < 75) {
             $alerts[] = ['type' => 'warning', 'message' => 'Tỷ lệ chuyên cần dưới 75%. Nên liên hệ các học viên có nguy cơ vắng học.'];
         } else {
             $alerts[] = ['type' => 'success', 'message' => 'Chất lượng học tập và chuyên cần đang ở mức ổn định.'];
         }
         return $alerts;
+    }
+
+    public function getTeacherPerformanceStats(int $teacherId, ?string $startDate = null, ?string $endDate = null): array
+    {
+        $sessionCond = " WHERE cl.teacher_id = ? AND cs.session_date <= CURDATE() ";
+        $sessionParams = [$teacherId];
+        
+        $gradingCond1 = " WHERE a.teacher_id = ? AND s.score IS NOT NULL ";
+        $gradingParams1 = [$teacherId];
+        
+        $gradingCond2 = " WHERE cl.teacher_id = ? AND ws.score IS NOT NULL ";
+        $gradingParams2 = [$teacherId];
+
+        if ($startDate && $endDate) {
+            $sessionCond .= " AND cs.session_date BETWEEN ? AND ? ";
+            $sessionParams[] = $startDate;
+            $sessionParams[] = $endDate;
+
+            $gradingCond1 .= " AND s.graded_at BETWEEN ? AND ? ";
+            $gradingParams1[] = $startDate;
+            $gradingParams1[] = $endDate;
+
+            $gradingCond2 .= " AND ws.graded_at BETWEEN ? AND ? ";
+            $gradingParams2[] = $startDate;
+            $gradingParams2[] = $endDate;
+        }
+
+        // Count sessions
+        $sessionCount = (int)(($this->db->queryOne(
+            "SELECT COUNT(*) AS total 
+             FROM class_sessions cs 
+             JOIN classes cl ON cs.class_id = cl.id" . $sessionCond,
+            $sessionParams
+        ) ?: [])['total'] ?? 0);
+
+        // Count graded assignments (submissions table)
+        $gradedAssignments = (int)(($this->db->queryOne(
+            "SELECT COUNT(*) AS total 
+             FROM submissions s
+             JOIN assignments a ON s.assignment_id = a.id" . $gradingCond1,
+            $gradingParams1
+        ) ?: [])['total'] ?? 0);
+
+        // Count graded quiz writing submissions (writing_submissions table)
+        $gradedQuizzes = (int)(($this->db->queryOne(
+            "SELECT COUNT(*) AS total 
+             FROM writing_submissions ws
+             JOIN quiz_attempts qa ON ws.attempt_id = qa.id
+             JOIN quizzes q ON qa.quiz_id = q.id
+             JOIN classes cl ON q.class_id = cl.id" . $gradingCond2,
+            $gradingParams2
+        ) ?: [])['total'] ?? 0);
+
+        $totalGraded = $gradedAssignments + $gradedQuizzes;
+
+        return [
+            'sessions_taught' => $sessionCount,
+            'assignments_graded' => $totalGraded,
+        ];
+    }
+
+    public function getGradebookAnalytics(int $classId): array
+    {
+        require_once __DIR__ . '/GradeModel.php';
+        $gradeModel = new GradeModel();
+        $summary = $gradeModel->getClassGradesSummary($classId);
+
+        $distribution = [
+            'excellent' => 0, // >= 8.0
+            'good' => 0,      // 6.5 - 7.9
+            'average' => 0,   // 5.0 - 6.4
+            'weak' => 0,      // < 5.0
+            'not_graded' => 0 // null
+        ];
+
+        foreach ($summary as $student) {
+            $score = $student['avg_total_score'];
+            if ($score === null) {
+                $distribution['not_graded']++;
+            } elseif ($score >= 8.0) {
+                $distribution['excellent']++;
+            } elseif ($score >= 6.5) {
+                $distribution['good']++;
+            } elseif ($score >= 5.0) {
+                $distribution['average']++;
+            } else {
+                $distribution['weak']++;
+            }
+        }
+
+        return [
+            'students' => $summary,
+            'distribution' => $distribution,
+            'total' => count($summary)
+        ];
+    }
+
+    public function getStudentLearningPath(int $studentId): array
+    {
+        $enrollment = $this->db->queryOne(
+            "SELECT e.class_id, cl.course_id, cl.name AS class_name, c.name AS course_name 
+             FROM enrollments e
+             JOIN classes cl ON e.class_id = cl.id
+             JOIN courses c ON cl.course_id = c.id
+             WHERE e.student_id = ? AND e.status = 'active'
+             LIMIT 1",
+            [$studentId]
+        );
+
+        if (!$enrollment) {
+            return [];
+        }
+
+        $classId = (int)$enrollment['class_id'];
+        $courseId = (int)$enrollment['course_id'];
+
+        $lessons = $this->db->query(
+            "SELECT l.*, cs.room, cs.start_time, cs.end_time
+             FROM lessons l
+             LEFT JOIN class_sessions cs ON l.class_session_id = cs.id
+             WHERE (l.class_id = ? OR (l.course_id = ? AND l.class_id IS NULL))
+               AND l.status = 'taught'
+             ORDER BY l.order_num ASC, l.lesson_date ASC",
+            [$classId, $courseId]
+        );
+
+        return [
+            'class_name' => $enrollment['class_name'],
+            'course_name' => $enrollment['course_name'],
+            'lessons' => $lessons
+        ];
+    }
+
+    public function getStudentProgressPercentage(int $studentId): int
+    {
+        $enrollment = $this->db->queryOne(
+            "SELECT e.class_id, cl.course_id 
+             FROM enrollments e
+             JOIN classes cl ON e.class_id = cl.id
+             WHERE e.student_id = ? AND e.status = 'active'
+             LIMIT 1",
+            [$studentId]
+        );
+
+        if (!$enrollment) {
+            return 0;
+        }
+
+        $classId = (int)$enrollment['class_id'];
+        $courseId = (int)$enrollment['course_id'];
+
+        $stats = $this->db->queryOne(
+            "SELECT 
+                COUNT(*) AS total_lessons,
+                COALESCE(SUM(status = 'taught'), 0) AS completed_lessons
+             FROM lessons
+             WHERE (class_id = ? OR (course_id = ? AND class_id IS NULL))",
+            [$classId, $courseId]
+        );
+
+        $total = (int)($stats['total_lessons'] ?? 0);
+        $completed = (int)($stats['completed_lessons'] ?? 0);
+
+        return $total > 0 ? (int)round(($completed / $total) * 100) : 0;
+    }
+
+    public function getStudentGradeHistory(int $studentId): array
+    {
+        $quizzes = $this->db->query(
+            "SELECT qa.score, qa.submitted_at, q.title 
+             FROM quiz_attempts qa
+             JOIN quizzes q ON qa.quiz_id = q.id
+             WHERE qa.student_id = ? AND qa.score IS NOT NULL
+             ORDER BY qa.submitted_at ASC",
+            [$studentId]
+        );
+
+        $assignments = $this->db->query(
+            "SELECT s.score, s.submitted_at, a.title
+             FROM submissions s
+             JOIN assignments a ON s.assignment_id = a.id
+             WHERE s.student_id = ? AND s.score IS NOT NULL
+             ORDER BY s.submitted_at ASC",
+            [$studentId]
+        );
+
+        return [
+            'quizzes' => $quizzes,
+            'assignments' => $assignments
+        ];
+    }
+
+    public function getTeachersPerformanceForReport(?string $startDate = null, ?string $endDate = null): array
+    {
+        $teachers = $this->db->query("SELECT id, full_name, email, avatar FROM users WHERE role = 'teacher'");
+        foreach ($teachers as &$t) {
+            $perf = $this->getTeacherPerformanceStats((int)$t['id'], $startDate, $endDate);
+            $t['sessions_taught'] = $perf['sessions_taught'];
+            $t['assignments_graded'] = $perf['assignments_graded'];
+        }
+        return $teachers;
     }
 }
