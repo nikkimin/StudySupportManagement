@@ -62,8 +62,8 @@ $currentType = $request['request_type'] ?? '';
                             <input type="email" class="form-control" name="email" required placeholder="email@example.com" value="<?= e($request['guest_email'] ?? '') ?>">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Số điện thoại</label>
-                            <input type="text" class="form-control" name="phone" placeholder="0987xxxxxx" value="<?= e($request['guest_phone'] ?? '') ?>">
+                            <label class="form-label fw-semibold" id="guestPhoneLabel">Số điện thoại</label>
+                            <input type="text" class="form-control" name="phone" id="guestPhoneInput" placeholder="0987xxxxxx" value="<?= e($request['guest_phone'] ?? '') ?>">
                         </div>
                     </div>
                 </div>
@@ -195,6 +195,9 @@ function handleTypeChange(selectedType) {
     const classSelect = document.getElementById('classSelect');
     const contractInput = document.getElementById('contractInput');
     const contentLabel = document.getElementById('contentLabel');
+    
+    const guestPhoneInput = document.getElementById('guestPhoneInput');
+    const guestPhoneLabel = document.getElementById('guestPhoneLabel');
 
     // Ẩn tất cả mặc định
     titleField.hidden = true;
@@ -210,6 +213,11 @@ function handleTypeChange(selectedType) {
     if (classSelect) classSelect.required = false;
     contractInput.required = false;
     contentLabel.innerHTML = 'Nội dung chi tiết <span class="text-danger">*</span>';
+    
+    if (guestPhoneInput && guestPhoneLabel) {
+        guestPhoneInput.required = false;
+        guestPhoneLabel.innerHTML = 'Số điện thoại';
+    }
 
     // Hiển thị động theo loại
     if (selectedType === 'feedback' || selectedType === 'other') {
@@ -219,6 +227,10 @@ function handleTypeChange(selectedType) {
         courseRegistrationFields.hidden = false;
         if (courseSelect) courseSelect.required = true;
         contentLabel.innerHTML = 'Ghi chú / Mục tiêu học tập';
+        if (guestPhoneInput && guestPhoneLabel) {
+            guestPhoneInput.required = true;
+            guestPhoneLabel.innerHTML = 'Số điện thoại <span class="text-danger">*</span>';
+        }
     } else if (selectedType === 'class_transfer') {
         classTransferFields.hidden = false;
         if (classSelect) classSelect.required = true;

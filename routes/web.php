@@ -268,6 +268,7 @@ $router->post('profile/password',               'ProfileController', 'changePass
 // User side
 $router->get('support/show',                    'SupportController', 'show');
 $router->post('api/support/submit',             'SupportController', 'submit');
+$router->post('api/support/register',           'SupportController', 'apiRegister');
 $router->get('course-registration',             'SupportController', 'courseRegistrationForm');
 $router->post('course-registration/submit',     'SupportController', 'courseRegistrationSubmit');
 $router->get('student/course-registration',     'SupportController', 'courseRegistrationForm');

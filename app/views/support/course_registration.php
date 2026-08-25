@@ -12,19 +12,20 @@ $selectedCourseId = (int)($selectedCourseId ?? 0);
         <?= csrfField() ?>
         <div class="row g-3">
             <div class="col-md-6">
-                <label class="form-label">Họ và tên</label>
-                <input class="form-control" name="name" required value="<?= e($currentUser['full_name'] ?? '') ?>">
+                <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                <input class="form-control" name="name" required value="<?= e($currentUser['full_name'] ?? $currentUser['name'] ?? '') ?>">
             </div>
             <div class="col-md-6">
-                <label class="form-label">Email</label>
+                <label class="form-label">Email <span class="text-danger">*</span></label>
                 <input class="form-control" type="email" name="email" required value="<?= e($currentUser['email'] ?? '') ?>">
             </div>
             <div class="col-md-6">
-                <label class="form-label">Số điện thoại</label>
-                <input class="form-control" name="phone" value="<?= e($currentUser['phone'] ?? '') ?>">
+                <?php $isLoggedIn = Session::isLoggedIn(); ?>
+                <label class="form-label">Số điện thoại <?= !$isLoggedIn ? '<span class="text-danger">*</span>' : '' ?></label>
+                <input class="form-control" name="phone" <?= !$isLoggedIn ? 'required' : '' ?> value="<?= e($currentUser['phone'] ?? '') ?>">
             </div>
             <div class="col-md-6">
-                <label class="form-label">Khóa học</label>
+                <label class="form-label">Khóa học <span class="text-danger">*</span></label>
                 <select class="form-select" name="course_id" required>
                     <option value="">Chọn khóa học</option>
                     <?php foreach ($courses as $course): ?>
@@ -36,14 +37,14 @@ $selectedCourseId = (int)($selectedCourseId ?? 0);
                 <label class="form-label">Ca học mong muốn</label>
                 <select class="form-select" name="requested_schedule">
                     <option value="">Không cố định</option>
-                    <option value="Sáng">Sáng</option>
-                    <option value="Chiều">Chiều</option>
-                    <option value="Tối">Tối</option>
+                    <option value="Sáng" <?= ($currentUser['requested_schedule'] ?? '') === 'Sáng' ? 'selected' : '' ?>>Sáng</option>
+                    <option value="Chiều" <?= ($currentUser['requested_schedule'] ?? '') === 'Chiều' ? 'selected' : '' ?>>Chiều</option>
+                    <option value="Tối" <?= ($currentUser['requested_schedule'] ?? '') === 'Tối' ? 'selected' : '' ?>>Tối</option>
                 </select>
             </div>
             <div class="col-12">
                 <label class="form-label">Ghi chú / mục tiêu học</label>
-                <textarea class="form-control" name="reason" rows="4"></textarea>
+                <textarea class="form-control" name="reason" rows="4"><?= e($currentUser['reason'] ?? '') ?></textarea>
             </div>
         </div>
         <div class="d-flex justify-content-end gap-2 mt-4">
