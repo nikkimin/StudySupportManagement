@@ -41,7 +41,13 @@ abstract class Controller
 
     protected function redirect(string $url): void
     {
-        header("Location: " . BASE_URL . '/' . ltrim($url, '/'));
+        $cleanUrl = ltrim($url, '/');
+        if (($this->session->get('user_role') ?? '') === 'manager' && str_starts_with($cleanUrl, 'admin/')) {
+            $cleanUrl = preg_replace('/^admin\//', 'manager/', $cleanUrl);
+        } elseif (($this->session->get('user_role') ?? '') === 'manager' && $cleanUrl === 'admin') {
+            $cleanUrl = 'manager';
+        }
+        header("Location: " . BASE_URL . '/' . $cleanUrl);
         exit;
     }
 
