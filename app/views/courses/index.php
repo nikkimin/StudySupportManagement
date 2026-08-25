@@ -1,4 +1,4 @@
-﻿<div class="container py-5">
+<div class="container py-5">
     <div class="text-center mb-5">
         <h2 class="fw-bolder text-primary-custom" style="font-size: 2.2rem; letter-spacing: -1px;">
             CHƯƠNG TRÌNH ĐÀO TẠO IELTS
@@ -77,5 +77,22 @@
 }
 .course-public-card:hover .course-card-title {
     color: #16538E !important;
+}
+[data-theme="dark"] .course-public-card {
+    background: #161b27;
+    border-color: rgba(255,255,255,0.08) !important;
+}
+[data-theme="dark"] .course-public-card:hover {
+    box-shadow: 0 12px 24px rgba(0,0,0,0.4) !important;
+    border-color: #F49819 !important;
+}
+[data-theme="dark"] .course-public-card:hover .course-card-title {
+    color: #F49819 !important;
+}
+[data-theme="dark"] .course-card-title {
+    color: #f1f5f9 !important;
+}
+[data-theme="dark"] .course-card-desc {
+    color: #cbd5e1 !important;
 }
 </style>

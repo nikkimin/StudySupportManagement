@@ -1,4 +1,4 @@
-﻿<?php /* views/documents/index.php */ ?>
+<?php /* views/documents/index.php */ ?>
 <style>
     /* ── LIGHT MODE ── */
     body { background-color: #F0F6FC !important; color: #0d1c38; }
@@ -117,14 +117,101 @@
     }
 
     /* ── DARK MODE ── */
+    [data-theme="dark"] body { background-color: #0d1117 !important; color: #e2e8f0 !important; }
 
+    [data-theme="dark"] .doc-sidebar {
+        background: #161b27 !important;
+        border-color: rgba(255,255,255,0.08) !important;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3) !important;
+    }
+    [data-theme="dark"] .doc-sidebar h5 { color: #94a3b8 !important; }
+    [data-theme="dark"] .doc-sidebar .list-group-item {
+        background-color: transparent !important;
+        color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] .doc-sidebar .list-group-item.active {
+        background-color: #1A3464 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(26,52,100,0.4) !important;
+    }
+    [data-theme="dark"] .doc-sidebar .list-group-item:hover:not(.active) {
+        background-color: rgba(255,255,255,0.06) !important;
+        color: #f1f5f9 !important;
+    }
 
+    [data-theme="dark"] .doc-card {
+        background: #161b27 !important;
+        border-color: rgba(255,255,255,0.08) !important;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3) !important;
+    }
+    [data-theme="dark"] .doc-card .doc-title-link { color: #f1f5f9 !important; }
+    [data-theme="dark"] .doc-card .doc-title-link:hover { color: #F49819 !important; }
     [data-theme="dark"] .doc-card p,
+    [data-theme="dark"] .doc-card span { color: #cbd5e1 !important; }
+    [data-theme="dark"] .doc-card .text-muted { color: #94a3b8 !important; }
 
+    [data-theme="dark"] .btn-enter-learning {
+        background: linear-gradient(135deg, #1e2d50, #0d1c38) !important;
+        color: #f1f5f9 !important;
+        border: 1px solid rgba(255,255,255,0.1);
+        box-shadow: none !important;
+    }
+    [data-theme="dark"] .btn-enter-learning:hover {
+        background: linear-gradient(135deg, #F49819, #D9800A) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+        box-shadow: 0 4px 12px rgba(244,152,25,0.3) !important;
+    }
 
+    [data-theme="dark"] .doc-search-bar {
+        background: #161b27 !important;
+        border-color: rgba(255,255,255,0.08) !important;
+        box-shadow: none !important;
+    }
+    [data-theme="dark"] .doc-search-bar .input-group-text {
+        background-color: #1e2433 !important;
+        border-color: rgba(255,255,255,0.12) !important;
+        color: #94a3b8 !important;
+    }
+    [data-theme="dark"] .doc-search-bar .form-control {
+        background-color: #1e2433 !important;
+        border-color: rgba(255,255,255,0.12) !important;
+        color: #f1f5f9 !important;
+    }
+    [data-theme="dark"] .doc-search-bar .form-control::placeholder { color: #64748b !important; }
 
+    [data-theme="dark"] .btn-filter {
+        background: linear-gradient(135deg, #1e2d50, #0d1c38) !important;
+        color: #f1f5f9 !important;
+        border: 1px solid rgba(255,255,255,0.1) !important;
+    }
+    [data-theme="dark"] .btn-filter:hover {
+        background: linear-gradient(135deg, #F49819, #D9800A) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+    }
 
+    [data-theme="dark"] .dropdown-menu {
+        background-color: #161b27 !important;
+        border: 1px solid rgba(255,255,255,0.08) !important;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3) !important;
+    }
+    [data-theme="dark"] .dropdown-header {
+        color: #94a3b8 !important;
+    }
+    [data-theme="dark"] .form-check-label {
+        color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] .form-check-input {
+        background-color: rgba(255,255,255,0.1);
+        border-color: rgba(255,255,255,0.2);
+    }
+    [data-theme="dark"] .form-check-input:checked {
+        background-color: #F49819;
+        border-color: #F49819;
+    }
 
+    [data-theme="dark"] .text-muted { color: #94a3b8 !important; }
 </style>
 
 <div class="container my-5">

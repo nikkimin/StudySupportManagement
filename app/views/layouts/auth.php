@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
     <meta charset="utf-8">
@@ -179,77 +179,270 @@
         }
 
         /* ── Body ── */
+        [data-theme="dark"] body {
+            background: linear-gradient(135deg, #060b14 0%, #0a1426 50%, #0d1b34 100%) !important;
+            color: #e2e8f0 !important;
+        }
 
         /* ── Typography chung ── */
         [data-theme="dark"] h1, [data-theme="dark"] h2,
         [data-theme="dark"] h3, [data-theme="dark"] h4,
+        [data-theme="dark"] h5, [data-theme="dark"] h6 {
+            color: #f1f5f9 !important;
+        }
         [data-theme="dark"] p,
         [data-theme="dark"] span,
         [data-theme="dark"] li,
         [data-theme="dark"] td,
+        [data-theme="dark"] th {
+            color: #e2e8f0;
+        }
+        [data-theme="dark"] .text-dark    { color: #f1f5f9 !important; }
+        [data-theme="dark"] .text-secondary { color: #cbd5e1 !important; }
+        [data-theme="dark"] .text-muted   { color: #94a3b8 !important; }
+        [data-theme="dark"] small, [data-theme="dark"] .small { color: #94a3b8 !important; }
 
         /* ── Labels & Form ── */
         [data-theme="dark"] label,
+        [data-theme="dark"] .form-label  { color: #f1f5f9 !important; }
 
+        [data-theme="dark"] .form-control-custom {
+            background-color: #1e2433 !important;
+            border-color: rgba(255,255,255,0.12) !important;
+            color: #f1f5f9 !important;
+        }
+        [data-theme="dark"] .form-control-custom::placeholder { color: #64748b !important; }
+        [data-theme="dark"] .form-control-custom:focus {
+            background-color: #252d42 !important;
+            border-color: #F49819 !important;
+            box-shadow: 0 0 0 4px rgba(245,200,0,0.15) !important;
+        }
 
         [data-theme="dark"] .form-control,
         [data-theme="dark"] input[type="text"],
         [data-theme="dark"] input[type="search"],
+        [data-theme="dark"] input[type="email"] {
+            background-color: #1e2433 !important;
+            border-color: rgba(255,255,255,0.12) !important;
+            color: #f1f5f9 !important;
+        }
+        [data-theme="dark"] .form-control::placeholder { color: #64748b !important; }
 
+        [data-theme="dark"] .form-select {
+            background-color: #1e2433 !important;
+            border-color: rgba(255,255,255,0.12) !important;
+            color: #f1f5f9 !important;
+        }
+        [data-theme="dark"] .form-select option {
+            background-color: #1e2433;
+            color: #f1f5f9;
+        }
 
+        [data-theme="dark"] .input-group-text {
+            background-color: #1e2433 !important;
+            border-color: rgba(255,255,255,0.12) !important;
+            color: #94a3b8 !important;
+        }
 
+        [data-theme="dark"] .form-check-input {
+            background-color: #1e2433 !important;
+            border-color: rgba(255,255,255,0.25) !important;
+        }
+        [data-theme="dark"] .form-check-input:checked {
+            background-color: #16538E !important;
+            border-color: #16538E !important;
+        }
+        [data-theme="dark"] .form-check-label { color: #cbd5e1 !important; }
 
         /* ── Nút toggle mật khẩu ── */
+        [data-theme="dark"] .btn-link.text-muted { color: #94a3b8 !important; }
 
         /* ── Card login ── */
+        [data-theme="dark"] .main-card {
+            background-color: #0c1629 !important;
+            box-shadow: 0px 24px 48px rgba(0,0,0,0.6) !important;
+            border: 1px solid rgba(255,255,255,0.1) !important;
+        }
+        [data-theme="dark"] .card-body { color: #e2e8f0 !important; }
 
         /* ── Divider (login) ── */
+        [data-theme="dark"] hr {
+            border-color: rgba(255,255,255,0.15) !important;
+            opacity: 1 !important;
+        }
+        [data-theme="dark"] .position-relative span.bg-white {
+            background-color: #161b27 !important;
+            color: #94a3b8 !important;
+        }
 
         /* ── Alert / Flash ── */
+        [data-theme="dark"] .alert {
+            background-color: #1e2433 !important;
+            border-color: rgba(255,255,255,0.1) !important;
+            color: #e2e8f0 !important;
+        }
 
         /* ── Modal ── */
+        [data-theme="dark"] .modal-content {
+            background-color: #0c1629 !important;
+            border-color: rgba(255,255,255,0.1) !important;
+            color: #e2e8f0 !important;
+        }
+        [data-theme="dark"] .modal-header {
+            border-bottom-color: rgba(255,255,255,0.1) !important;
+        }
+        [data-theme="dark"] .modal-footer {
+            border-top-color: rgba(255,255,255,0.1) !important;
+        }
+        [data-theme="dark"] .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+        [data-theme="dark"] .btn-light {
+            background-color: #1e2433 !important;
+            border-color: rgba(255,255,255,0.12) !important;
+            color: #f1f5f9 !important;
+        }
+        [data-theme="dark"] .btn-light:hover {
+            background-color: #2a3447 !important;
+            color: #ffffff !important;
+        }
 
         /* ── HR ── */
+        [data-theme="dark"] hr { border-color: rgba(255,255,255,0.12) !important; }
 
         /* ── Footer ── */
+        [data-theme="dark"] .footer-custom {
+            background-color: #070d18 !important; /* Màu đen tối cho chế độ tối */
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
         [data-theme="dark"] .footer-custom h5,
+        [data-theme="dark"] .footer-custom h6 { color: #f1f5f9 !important; }
         [data-theme="dark"] .footer-custom p,
         [data-theme="dark"] .footer-custom a,
+        [data-theme="dark"] .footer-custom div { color: #cbd5e1 !important; }
+        [data-theme="dark"] .footer-custom a:hover { color: #F49819 !important; }
 
         /* ── Search section (tin-tức / tài-liệu) ── */
+        [data-theme="dark"] .search-section {
+            background: #161b27 !important;
+            border-color: rgba(255,255,255,0.08) !important;
+            color: #f1f5f9 !important;
+        }
+        [data-theme="dark"] .search-section .form-label  { color: #cbd5e1 !important; }
         [data-theme="dark"] .search-section .form-control,
+        [data-theme="dark"] .search-section .form-select  {
+            background-color: #1e2433 !important;
+            border-color: rgba(255,255,255,0.12) !important;
+            color: #f1f5f9 !important;
+        }
+        [data-theme="dark"] .search-section .input-group-text {
+            background-color: #1e2433 !important;
+            border-color: rgba(255,255,255,0.12) !important;
+            color: #94a3b8 !important;
+        }
+        [data-theme="dark"] .search-section .form-control::placeholder { color: #64748b !important; }
 
         /* ── Tài liệu — Sidebar ── */
+        [data-theme="dark"] .doc-sidebar {
+            background: #161b27 !important;
+            border-color: rgba(255,255,255,0.08) !important;
+        }
+        [data-theme="dark"] .doc-sidebar h5 { color: #94a3b8 !important; }
+        [data-theme="dark"] .doc-sidebar .list-group-item {
+            background-color: transparent !important;
+            color: #cbd5e1 !important;
+        }
+        [data-theme="dark"] .doc-sidebar .list-group-item.active {
+            background-color: rgba(130,180,64,0.2) !important;
+            color: #16538E !important;
+        }
+        [data-theme="dark"] .doc-sidebar .list-group-item:hover:not(.active) {
+            background-color: rgba(255,255,255,0.05) !important;
+            color: #f1f5f9 !important;
+        }
 
         /* ── Tài liệu — Card ── */
+        [data-theme="dark"] .doc-card {
+            background: #161b27 !important;
+            border-color: rgba(255,255,255,0.08) !important;
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.3) !important;
+        }
         [data-theme="dark"] .doc-card h5,
+        [data-theme="dark"] .doc-card h5 a { color: #f1f5f9 !important; }
         [data-theme="dark"] .doc-card p,
+        [data-theme="dark"] .doc-card span  { color: #cbd5e1 !important; }
 
         /* Search bar dạng .card.shadow-sm trong tài liệu */
         [data-theme="dark"] .col-md-9 > .card,
+        [data-theme="dark"] .card.shadow-sm {
+            background: #161b27 !important;
+            border-color: rgba(255,255,255,0.08) !important;
+        }
+        [data-theme="dark"] .input-group-text.bg-light {
+            background-color: #1e2433 !important;
+            border-color: rgba(255,255,255,0.12) !important;
+            color: #94a3b8 !important;
+        }
+        [data-theme="dark"] .form-control.bg-light {
+            background-color: #1e2433 !important;
+            color: #f1f5f9 !important;
+        }
+        [data-theme="dark"] .form-control.bg-light::placeholder { color: #64748b !important; }
 
         /* ── Tin tức — Card ── */
+        [data-theme="dark"] .news-card {
+            background: #161b27 !important;
+            border-color: rgba(255,255,255,0.08) !important;
+        }
+        [data-theme="dark"] .news-card .card-body { background: #161b27 !important; }
+        [data-theme="dark"] .news-card h5.card-title { color: #16538E !important; }
         [data-theme="dark"] .news-card .card-text,
+        [data-theme="dark"] .news-card p           { color: #cbd5e1 !important; }
+        [data-theme="dark"] .news-card .text-muted  { color: #94a3b8 !important; }
 
         /* ── Detail pages — news & document ── */
         [data-theme="dark"] .news-detail-container,
+        [data-theme="dark"] .doc-detail-container {
+            background-color: #0d1117 !important;
+        }
         [data-theme="dark"] .news-detail-title,
+        [data-theme="dark"] .doc-detail-title      { color: #16538E !important; }
         [data-theme="dark"] .news-detail-meta,
+        [data-theme="dark"] .doc-detail-meta       { color: #94a3b8 !important; border-color: rgba(255,255,255,0.1) !important; }
         [data-theme="dark"] .news-detail-body,
+        [data-theme="dark"] .doc-detail-body       { color: #e2e8f0 !important; }
         [data-theme="dark"] .news-detail-body strong,
+        [data-theme="dark"] .doc-detail-body strong { color: #16538E !important; }
         [data-theme="dark"] .news-detail-body table td,
         [data-theme="dark"] .news-detail-body table th,
         [data-theme="dark"] .doc-detail-body table td,
+        [data-theme="dark"] .doc-detail-body table th {
+            border-color: rgba(255,255,255,0.12) !important;
+            color: #e2e8f0 !important;
+        }
         [data-theme="dark"] .news-detail-body table,
+        [data-theme="dark"] .doc-detail-body table {
+            background-color: #161b27 !important;
+        }
+        [data-theme="dark"] .back-link { color: #16538E !important; border-color: rgba(255,255,255,0.12) !important; }
+        [data-theme="dark"] .back-link:hover { color: #a3d060 !important; }
 
         /* Doc embed wrapper (nền tối cố định — giữ nguyên) */
+        [data-theme="dark"] .doc-embed-wrapper {
+            background-color: #1a1c18 !important;
+            border-color: rgba(255,255,255,0.1) !important;
+        }
 
         /* ── Text inline style overrides ── */
         [data-theme="dark"] a.text-dark,
+        [data-theme="dark"] .text-dark.hover-green { color: #f1f5f9 !important; }
         [data-theme="dark"] h5[style*="color: #1a1c18"],
+        [data-theme="dark"] h5[style*="color:#1a1c18"] { color: #f1f5f9 !important; }
         [data-theme="dark"] p[style*="color: #1a1c18"],
+        [data-theme="dark"] p[style*="color:#1a1c18"]   { color: #e2e8f0 !important; }
 
         /* ── Container fluid ── */
+        [data-theme="dark"] .container-fluid { color: #e2e8f0; }
     </style>
 </head>
 <body>

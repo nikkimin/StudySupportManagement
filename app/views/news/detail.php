@@ -1,4 +1,4 @@
-﻿<?php /* views/news/detail.php */ ?>
+<?php /* views/news/detail.php */ ?>
 <style>
     /* ── LIGHT MODE ── */
     .news-detail-container {
@@ -110,8 +110,46 @@
     }
 
     /* ── DARK MODE ── */
+    [data-theme="dark"] .news-detail-container {
+        background-color: #0d1117 !important;
+    }
+    [data-theme="dark"] .news-detail-title  { color: #F49819 !important; }
+    [data-theme="dark"] .news-detail-meta   {
+        color: #94a3b8 !important;
+        border-color: rgba(255,255,255,0.1) !important;
+    }
+    [data-theme="dark"] .news-detail-body   { color: #e2e8f0 !important; }
+    [data-theme="dark"] .news-detail-body p { color: #e2e8f0 !important; }
+    [data-theme="dark"] .news-detail-body strong { color: #F49819 !important; }
 
+    [data-theme="dark"] .news-detail-body table {
+        background-color: #161b27 !important;
+        box-shadow: none !important;
+    }
+    [data-theme="dark"] .news-detail-body table th {
+        background-color: #0d1c38 !important;
+        color: #f1f5f9 !important;
+        border-color: rgba(255,255,255,0.12) !important;
+    }
+    [data-theme="dark"] .news-detail-body table td {
+        background-color: #161b27 !important;
+        color: #e2e8f0 !important;
+        border-color: rgba(255,255,255,0.08) !important;
+    }
+    [data-theme="dark"] .news-detail-body table tr:nth-child(even) td {
+        background-color: #1e2433 !important;
+    }
 
+    [data-theme="dark"] .back-link {
+        color: #F49819 !important;
+        border-color: rgba(244,152,25,0.3) !important;
+    }
+    [data-theme="dark"] .back-link:hover {
+        background: rgba(244,152,25,0.15) !important;
+        color: #F49819 !important;
+        border-color: #F49819 !important;
+        transform: translateX(-3px);
+    }
 </style>
 
 <div class="news-detail-banner">

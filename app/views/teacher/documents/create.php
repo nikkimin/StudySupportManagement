@@ -220,7 +220,38 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
         ]
     });
 
+    // Cập nhật giao diện CKEditor theo theme (Light/Dark)
+    function applyEditorTheme() {
+        var theme = document.documentElement.getAttribute('data-theme') || 'light';
+        var uiColor = (theme === 'dark') ? '#1e2433' : '#f8f9fa';
+        var bgColor = (theme === 'dark') ? '#161b27' : '#ffffff';
+        var textColor = (theme === 'dark') ? '#e2e8f0' : '#212529';
+        
+        try {
+            editor.setUiColor(uiColor);
+            var iframeDoc = editor.document;
+            if (iframeDoc) {
+                var body = iframeDoc.getBody();
+                if (body) {
+                    body.setStyle('background-color', bgColor);
+                    body.setStyle('color', textColor);
+                }
+            }
+        } catch(e) {}
+    }
 
+    editor.on('instanceReady', function() {
+        applyEditorTheme();
+    });
+
+    var observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.attributeName === 'data-theme') {
+                applyEditorTheme();
+            }
+        });
+    });
+    observer.observe(document.documentElement, { attributes: true });
 
     editor.on('contentPreview', function(evt) {
         var htmlData = evt.data.dataValue;
