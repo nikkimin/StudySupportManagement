@@ -28,6 +28,16 @@ class QuizModel extends Model
         );
     }
 
+    public function getAllQuizzesForAssign(): array
+    {
+        return $this->db->query(
+            "SELECT q.*, 
+                    (SELECT COUNT(*) FROM quiz_questions WHERE quiz_id = q.id) AS question_count
+             FROM quizzes q
+             ORDER BY q.title ASC"
+        );
+    }
+
     /** Lấy tất cả quiz kèm thông tin chi tiết (cho admin) */
     public function getAllWithDetails(): array
     {
@@ -58,6 +68,42 @@ class QuizModel extends Model
             [$classId]
         );
     }
+    public function getActiveByClassForStudent(int $classId, int $studentId): array
+    {
+        return $this->db->query(
+            "SELECT DISTINCT q.*,
+                    (SELECT COUNT(*) FROM quiz_questions WHERE quiz_id = q.id) AS question_count,
+                    qs.score, qs.submitted_at, qs.id AS submission_id
+             FROM quizzes q
+             JOIN (
+                 SELECT id AS quiz_id, class_id FROM quizzes WHERE is_active = 1
+                 UNION
+                 SELECT quiz_id, class_id FROM quiz_classes
+             ) AS qmap ON qmap.quiz_id = q.id
+             LEFT JOIN quiz_attempts qs ON qs.quiz_id = q.id AND qs.student_id = ? AND qs.submitted_at IS NOT NULL
+             WHERE qmap.class_id = ? AND q.is_active = 1
+             ORDER BY q.created_at DESC",
+            [$studentId, $classId]
+        );
+    }
+    public function getQuizzesByClass(int $classId): array
+    {
+        return $this->db->query(
+            "SELECT DISTINCT q.*,
+                    (SELECT COUNT(*) FROM quiz_questions WHERE quiz_id = q.id) AS question_count
+             FROM quizzes q
+             JOIN (
+                 SELECT id AS quiz_id, class_id FROM quizzes
+                 UNION
+                 SELECT quiz_id, class_id FROM quiz_classes
+             ) AS qmap ON qmap.quiz_id = q.id
+             WHERE qmap.class_id = ?
+             ORDER BY q.created_at DESC",
+            [$classId]
+        );
+    }
+
+
 
     /** Lấy chi tiết quiz kèm câu hỏi + đáp án (dùng cho giáo viên) */
     public function getWithQuestions(int $quizId): array|false
@@ -326,6 +372,27 @@ class QuizModel extends Model
         );
         return array_column($rows, 'class_id');
     }
+
+    public function assignToSingleClass(int $quizId, int $classId): void
+    {
+        $quiz = $this->find($quizId);
+        if ($quiz && (int)$quiz['class_id'] === $classId) {
+            return;
+        }
+        $this->db->execute(
+            "INSERT IGNORE INTO `quiz_classes` (quiz_id, class_id) VALUES (?, ?)",
+            [$quizId, $classId]
+        );
+    }
+
+    public function unassignFromSingleClass(int $quizId, int $classId): void
+    {
+        $this->db->execute(
+            "DELETE FROM `quiz_classes` WHERE quiz_id = ? AND class_id = ?",
+            [$quizId, $classId]
+        );
+    }
+
 
     /** Lấy quiz active cho học sinh (check cả class_id cũ và quiz_classes) */
     public function getActiveForStudentV2(int $studentId): array

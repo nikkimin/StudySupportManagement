@@ -101,6 +101,13 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                     <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">folder</span>
                     Tài liệu giảng dạy (<?= count($materials ?? []) ?>)
                 </button>
+            <li class="nav-item">
+                <button class="nav-link fw-bold rounded-pill px-4"
+                        style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:0.875rem;"
+                        onclick="showTab('quizzes',this)">
+                    <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">assignment</span>
+                    Bài tập (<?= count($quizzes ?? []) ?>)
+                </button>
             </li>
         </ul>
 
@@ -261,6 +268,85 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
             <?php endif; ?>
         </div>
         
+        <!-- Tab: Bài tập (Quizzes) -->
+        <div id="tab-quizzes" class="card-custom p-0 overflow-hidden border-0" style="display:none;">
+            <!-- Form Giao bài tập (Searchable Dropdown) -->
+            <div class="p-4 border-bottom" style="background:var(--surface-container-low);">
+                <h6 class="fw-bold mb-3"><span class="material-symbols-outlined align-middle me-1" style="font-size:1.1rem;">add_task</span> Giao bài tập cho lớp</h6>
+                <form action="<?= url('teacher/classes/' . $class['id'] . '/quizzes/add') ?>" method="POST" class="row g-3 align-items-center">
+                    <input type="hidden" name="<?= CSRF_TOKEN_NAME ?>" value="<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>">
+                    <div class="col-12 col-md-8">
+                        <div class="input-group mb-2">
+                            <span class="input-group-text bg-white" style="border-right:none;border-color:var(--outline-variant);"><span class="material-symbols-outlined fs-6" style="color:var(--outline);">search</span></span>
+                            <input type="text" id="quiz_search_input" class="form-control" style="border-left:none;border-color:var(--outline-variant);" placeholder="Nhập để tìm bài tập..." oninput="filterQuizOptions()">
+                        </div>
+                        <select name="quiz_id" id="searchable_quiz_select" class="form-select" required>
+                            <option value="">-- Chọn bài tập cần giao --</option>
+                            <?php 
+                            $assignedQuizIds = array_column($quizzes ?? [], 'id');
+                            foreach ($teacherQuizzes ?? [] as $tq): 
+                                if (in_array($tq['id'], $assignedQuizIds)) continue;
+                            ?>
+                                <option value="<?= $tq['id'] ?>" data-search="<?= e(mb_strtolower($tq['title'])) ?>">
+                                    <?= e($tq['title']) ?> (<?= $tq['question_count'] ?> câu hỏi)
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <button type="submit" class="btn text-white fw-bold px-4 py-2 w-100" style="background:var(--primary);">
+                            Giao bài tập
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <?php if (!empty($quizzes)): ?>
+            <div class="d-flex flex-column">
+                <?php foreach ($quizzes as $i => $q): ?>
+                <div class="d-flex align-items-center gap-3 px-4 py-3"
+                     style="border-bottom:1px solid var(--surface-container-high);">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center fw-black text-white flex-shrink-0"
+                         style="width:30px;height:30px;font-size:0.72rem;background:var(--primary);">
+                        <?= $i + 1 ?>
+                    </div>
+                    <div class="flex-grow-1 overflow-hidden">
+                        <div class="fw-bold text-truncate" style="font-size:0.875rem;"><?= e($q['title']) ?></div>
+                        <div class="d-flex gap-3 flex-wrap" style="font-size:0.75rem;color:var(--outline);">
+                            <span><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">question_mark</span> <?= $q['question_count'] ?> câu hỏi</span>
+                            <?php if (!empty($q['due_date'])): ?>
+                                <span><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">alarm</span> Hạn nộp: <?= date('d/m/Y H:i', strtotime($q['due_date'])) ?></span>
+                            <?php endif; ?>
+                            <span class="badge rounded-pill" style="background:var(--secondary-container);color:var(--on-secondary-container);font-size:0.65rem;">
+                                <?= ($q['is_active'] ?? 0) == 1 ? 'Đang mở' : 'Lưu nháp' ?>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <a href="<?= url('teacher/quizzes/edit/' . $q['id']) ?>"
+                           class="btn btn-sm rounded-pill fw-bold px-3"
+                           style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:0.72rem;">
+                            Sửa bài
+                        </a>
+                        <form action="<?= url('teacher/classes/' . $class['id'] . '/quizzes/remove') ?>" method="POST" class="m-0" onsubmit="return confirm('Bạn có chắc muốn gỡ bài tập này khỏi lớp không?')">
+                            <input type="hidden" name="<?= CSRF_TOKEN_NAME ?>" value="<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>">
+                            <input type="hidden" name="quiz_id" value="<?= $q['id'] ?>">
+                            <button type="submit" class="btn btn-sm text-white rounded-pill fw-bold px-3" style="background:#c62828;border:none;font-size:0.72rem;">
+                                Gỡ
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <?php else: ?>
+            <div class="text-center py-5">
+                <span class="material-symbols-outlined d-block mb-2" style="font-size:3rem;color:var(--outline-variant);">assignment</span>
+                <p class="fw-bold mb-1">Chưa có bài tập nào được giao cho lớp.</p>
+            </div>
+            <?php endif; ?>
+        </div>
+        
     </div>
 </div>
 
@@ -277,5 +363,37 @@ function showTab(tab, btn) {
     document.getElementById('tab-' + tab).style.display = 'block';
     btn.style.background = 'var(--primary)';
     btn.style.color      = 'white';
+}
+
+const masterQuizzes = [];
+document.addEventListener('DOMContentLoaded', () => {
+    const select = document.getElementById('searchable_quiz_select');
+    if (select) {
+        for (let i = 1; i < select.options.length; i++) {
+            const opt = select.options[i];
+            masterQuizzes.push({
+                value: opt.value,
+                text: opt.text,
+                search: opt.getAttribute('data-search') || ''
+            });
+        }
+    }
+});
+
+function filterQuizOptions() {
+    const query = document.getElementById('quiz_search_input').value.toLowerCase().trim();
+    const select = document.getElementById('searchable_quiz_select');
+    
+    // Xóa và khôi phục lựa chọn đầu
+    select.innerHTML = '<option value="">-- Chọn bài tập cần giao --</option>';
+    
+    masterQuizzes.forEach(item => {
+        if (item.search.includes(query) || item.text.toLowerCase().includes(query)) {
+            const opt = document.createElement('option');
+            opt.value = item.value;
+            opt.text = item.text;
+            select.appendChild(opt);
+        }
+    });
 }
 </script>

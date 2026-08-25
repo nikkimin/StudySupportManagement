@@ -756,6 +756,14 @@ class SupportController extends Controller
             return;
         }
 
+        if ($guestName === '' || ($guestEmail === '' && $guestPhone === '') || $courseId <= 0) {
+            $this->json(['success' => false, 'message' => 'Vui lòng nhập đầy đủ họ tên, khóa học và email/số điện thoại.'], 422);
+            return;
+        }
+
+        if ($userId && $this->supportModel->hasPending($userId, 'course_registration')) {
+            $this->json(['success' => false, 'message' => 'Bạn đã có một yêu cầu đăng ký học đang chờ xử lý.'], 422);
+        }
         if (!$userId) {
             if ($guestName === '' || $guestEmail === '' || $guestPhone === '' || $courseId <= 0) {
                 $this->json(['success' => false, 'message' => 'Vui lòng nhập đầy đủ họ tên, email, số điện thoại và chọn khóa học.'], 422);
