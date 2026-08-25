@@ -139,9 +139,10 @@ class EnrollmentModel extends Model
     public function checkCourseConflict(int $studentId, int $courseId, int $excludeEnrollmentId = 0): bool
     {
         if ($courseId <= 0) return false;
+        // Mỗi học viên chỉ được phép tham gia tối đa 1 khóa học tại một thời điểm
         $row = $this->db->queryOne(
             "SELECT id FROM enrollments
-             WHERE student_id = ? AND course_id = ? AND id != ? AND status = 'active'
+             WHERE student_id = ? AND course_id != ? AND id != ? AND status = 'active'
              LIMIT 1",
             [$studentId, $courseId, $excludeEnrollmentId]
         );
@@ -151,11 +152,17 @@ class EnrollmentModel extends Model
     public function checkClassConflict(int $studentId, int $classId, int $excludeEnrollmentId = 0): bool
     {
         if ($classId <= 0) return false;
+        
+        $class = $this->db->queryOne("SELECT course_id FROM classes WHERE id = ?", [$classId]);
+        if (!$class) return false;
+        $courseId = $class['course_id'];
+
+        // Học viên chỉ được học 1 lớp trong khóa học đó
         $row = $this->db->queryOne(
             "SELECT id FROM enrollments 
-             WHERE student_id = ? AND class_id = ? AND id != ? AND status = 'active'
+             WHERE student_id = ? AND course_id = ? AND class_id != ? AND id != ? AND status = 'active'
              LIMIT 1",
-            [$studentId, $classId, $excludeEnrollmentId]
+            [$studentId, $courseId, $classId, $excludeEnrollmentId]
         );
         return (bool) $row;
     }
@@ -219,15 +226,32 @@ class EnrollmentModel extends Model
         );
         if (!$class || $class['status'] !== 'active') return 'Lớp học không hợp lệ hoặc chưa được mở.';
 
-        $active = $this->db->queryOne(
-            "SELECT e.id FROM enrollments e
+        // Check if student has active enrollment in another course
+        $activeDiffCourse = $this->db->queryOne(
+            "SELECT e.id, c.name as course_name FROM enrollments e
+             JOIN courses c ON e.course_id = c.id
              LEFT JOIN classes cl ON cl.id = e.class_id
-             WHERE e.student_id = ? AND e.status = 'active' AND e.id != ?
+             WHERE e.student_id = ? AND e.course_id != ? AND e.status = 'active' AND e.id != ?
                AND (e.class_id IS NULL OR cl.status <> 'completed')
              LIMIT 1",
-            [$studentId, $excludeEnrollmentId]
+            [$studentId, $courseId, $excludeEnrollmentId]
         );
-        if ($active) return 'Đã có một lớp học đã đăng ký.';
+        if ($activeDiffCourse) {
+            return "Học viên chỉ được phép tham gia 1 khóa học tại một thời điểm (Đang tham gia khóa: " . $activeDiffCourse['course_name'] . ").";
+        }
+
+        // Check if student has active enrollment in another class of the same course
+        $activeSameCourse = $this->db->queryOne(
+            "SELECT e.id, cl.name as class_name FROM enrollments e
+             LEFT JOIN classes cl ON cl.id = e.class_id
+             WHERE e.student_id = ? AND e.course_id = ? AND e.status = 'active' AND e.id != ?
+               AND (e.class_id IS NULL OR cl.status <> 'completed')
+             LIMIT 1",
+            [$studentId, $courseId, $excludeEnrollmentId]
+        );
+        if ($activeSameCourse) {
+            return "Học viên chỉ được phép học 1 lớp trong khóa học này (Đang tham gia lớp: " . $activeSameCourse['class_name'] . ").";
+        }
 
         $count = $this->db->queryOne(
             "SELECT COUNT(*) AS total FROM enrollments WHERE class_id = ? AND status = 'active' AND id != ?",

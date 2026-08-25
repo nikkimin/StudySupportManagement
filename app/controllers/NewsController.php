@@ -13,8 +13,8 @@ class NewsController extends Controller
     public function __construct()
     {
         parent::__construct();
-        $this->requireLogin();
     }
+
     public function index()
     {
         $newsModel = new NewsModel();
@@ -27,7 +27,6 @@ class NewsController extends Controller
 
         $newsList = $newsModel->getFilteredNews($keyword, $category, $isInternalOnly, $canViewInternal);
 
-        // Truyền thêm biến 'isNewsPage' => true
         return $this->view('news/index', [
             'newsList' => $newsList,
             'title' => 'Tin tức - EduCenter',
@@ -54,4 +53,3 @@ class NewsController extends Controller
         ], $this->getDashboardLayout());
     }
 }
-

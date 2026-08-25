@@ -42,6 +42,58 @@ CREATE TABLE `assignments` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `assessment_reports`
+--
+
+CREATE TABLE `assessment_reports` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `student_id` int(10) UNSIGNED NOT NULL,
+  `class_id` int(10) UNSIGNED NOT NULL,
+  `level` varchar(100) DEFAULT NULL,
+  `teacher_name` varchar(255) DEFAULT NULL,
+  `examiner_name` varchar(255) DEFAULT NULL,
+  `listening_score` varchar(50) DEFAULT NULL,
+  `listening_ielts` varchar(20) DEFAULT NULL,
+  `listening_comment` text DEFAULT NULL,
+  `reading_score` varchar(50) DEFAULT NULL,
+  `reading_ielts` varchar(20) DEFAULT NULL,
+  `reading_comment` text DEFAULT NULL,
+  `speaking_score` varchar(50) DEFAULT NULL,
+  `speaking_ielts` varchar(20) DEFAULT NULL,
+  `speaking_comment` text DEFAULT NULL,
+  `writing_score` varchar(50) DEFAULT NULL,
+  `writing_ielts` varchar(20) DEFAULT NULL,
+  `writing_comment` text DEFAULT NULL,
+  `listening_link` varchar(500) DEFAULT NULL,
+  `reading_link` varchar(500) DEFAULT NULL,
+  `speaking_link` varchar(500) DEFAULT NULL,
+  `writing_link` varchar(500) DEFAULT NULL,
+  `listening_strength` text DEFAULT NULL,
+  `reading_strength` text DEFAULT NULL,
+  `speaking_strength` text DEFAULT NULL,
+  `writing_strength` text DEFAULT NULL,
+  `listening_weakness` text DEFAULT NULL,
+  `reading_weakness` text DEFAULT NULL,
+  `speaking_weakness` text DEFAULT NULL,
+  `writing_weakness` text DEFAULT NULL,
+  `listening_improve` text DEFAULT NULL,
+  `reading_improve` text DEFAULT NULL,
+  `speaking_improve` text DEFAULT NULL,
+  `writing_improve` text DEFAULT NULL,
+  `speaking_details` text DEFAULT NULL,
+  `writing_task1_details` text DEFAULT NULL,
+  `writing_task2_details` text DEFAULT NULL,
+  `overall_band` varchar(20) DEFAULT NULL,
+  `rating_result` varchar(20) DEFAULT 'Pass',
+  `report_date` date DEFAULT NULL,
+  `created_by` int(10) UNSIGNED DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `attendance`
 --
 
@@ -1458,6 +1510,142 @@ ALTER TABLE `support_requests`
 ALTER TABLE `writing_submissions`
   ADD CONSTRAINT `writing_submissions_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `writing_submissions_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `assessment_reports`
+--
+ALTER TABLE `assessment_reports`
+  ADD CONSTRAINT `fk_assessment_reports_student` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_assessment_reports_class` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_assessment_reports_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+
+--
+-- Dumping data for new entities (Pre-Ielts, IELTS BEGINNER, IELTS FRESHMAN)
+--
+INSERT INTO enrollments (student_id, course_id, class_id, status) VALUES
+(32, 4, 10, 'active'),
+(45, 4, 10, 'active'),
+(4, 4, 10, 'active'),
+(5, 4, 10, 'active'),
+(40, 4, 11, 'active'),
+(58, 4, 11, 'active'),
+(60, 4, 11, 'active'),
+(10, 4, 26, 'active'),
+(61, 4, 26, 'active'),
+(62, 4, 26, 'active'),
+(3, 5, 29, 'active'),
+(8, 5, 12, 'active'),
+(11, 5, 12, 'active'),
+(33, 5, 12, 'active'),
+(38, 5, 12, 'active'),
+(43, 5, 12, 'active'),
+(49, 5, 12, 'active'),
+(24, 5, 12, 'active'),
+(30, 5, 13, 'active'),
+(28, 5, 13, 'active'),
+(29, 5, 13, 'active'),
+(35, 5, 27, 'active'),
+(63, 5, 29, 'active'),
+(39, 5, 30, 'active'),
+(41, 5, 30, 'active'),
+(7, 6, 14, 'active'),
+(12, 6, 14, 'active'),
+(34, 6, 14, 'active'),
+(42, 6, 14, 'active'),
+(64, 6, 14, 'active'),
+(50, 6, 15, 'active'),
+(53, 6, 28, 'active');
+
+INSERT INTO lessons (id, course_id, class_id, title, content, lesson_date, status, order_num) VALUES
+(100, 4, 10, 'Lesson 1: Introduction to IELTS Listening', 'Overview of the Listening section and question types.', '2026-08-01', 'taught', 1),
+(101, 4, 10, 'Lesson 2: Sentence Completion & Table Completion', 'Strategies for matching and completing tables.', '2026-08-08', 'taught', 2),
+(102, 4, 10, 'Lesson 3: Map Labelling Techniques', 'Vocabulary for directions and maps in Section 2.', '2026-08-15', 'taught', 3),
+(103, 4, 10, 'Lesson 4: Multiple Choice Questions', 'Identifying distractors and key words.', '2026-08-22', 'upcoming', 4),
+(104, 4, 10, 'Lesson 5: Listening Mock Practice', 'Full section mock test and review.', '2026-08-29', 'upcoming', 5),
+(120, 5, 12, 'Lesson 1: Basic Grammar for IELTS', 'Nouns, verbs, tenses and common errors.', '2026-08-01', 'taught', 1),
+(121, 5, 12, 'Lesson 2: Sentence Structure & Variety', 'Simple, compound, complex sentences.', '2026-08-08', 'taught', 2),
+(122, 5, 12, 'Lesson 3: Building IELTS Vocabulary', 'Topic vocabulary: Education and Environment.', '2026-08-15', 'taught', 3),
+(123, 5, 12, 'Lesson 4: Pronunciation Essentials', 'Stress, intonation, and linking sounds.', '2026-08-22', 'upcoming', 4),
+(124, 5, 12, 'Lesson 5: Introduction to Speaking Part 1', 'How to answer personal questions fluently.', '2026-08-29', 'upcoming', 5),
+(140, 6, 14, 'Lesson 1: IELTS Writing Task 1 Overview', 'Introduction to academic charts and tables.', '2026-08-01', 'taught', 1),
+(141, 6, 14, 'Lesson 2: Writing Task 1 Line Graph & Bar Chart', 'Describing trends, increases, and decreases.', '2026-08-08', 'taught', 2),
+(142, 6, 14, 'Lesson 3: Writing Task 1 Pie Chart & Process Diagram', 'Comparing data and describing steps.', '2026-08-15', 'taught', 3),
+(143, 6, 14, 'Lesson 4: Introduction to Writing Task 2', 'Essay structures and analyzing the prompt.', '2026-08-22', 'upcoming', 4),
+(144, 6, 14, 'Lesson 5: Writing Task 2 Agree/Disagree Essays', 'Writing thesis statements and body paragraphs.', '2026-08-29', 'upcoming', 5);
+
+INSERT INTO attendances (class_id, lesson_id, student_id, status, note, is_completed) VALUES
+(10, 100, 4, 'present', 'On time', 1),
+(10, 100, 5, 'present', 'On time', 1),
+(10, 100, 32, 'present', 'On time', 1),
+(10, 100, 45, 'late', '15 mins late', 1),
+(10, 101, 4, 'present', '', 1),
+(10, 101, 5, 'present', '', 1),
+(10, 101, 32, 'present', '', 1),
+(10, 101, 45, 'present', '', 1),
+(10, 102, 4, 'present', '', 1),
+(10, 102, 5, 'late', 'Bus delayed', 1),
+(10, 102, 32, 'present', '', 1),
+(10, 102, 45, 'absent', 'Excused medical leave', 1),
+(12, 120, 24, 'present', '', 1),
+(12, 120, 8, 'present', '', 1),
+(12, 120, 11, 'present', '', 1),
+(12, 120, 33, 'absent', '', 1),
+(12, 120, 38, 'present', '', 1),
+(12, 120, 49, 'present', '', 1),
+(12, 121, 24, 'present', '', 1),
+(12, 121, 8, 'present', '', 1),
+(12, 121, 11, 'absent', '', 1),
+(12, 121, 33, 'present', '', 1),
+(12, 121, 38, 'present', '', 1),
+(12, 121, 49, 'present', '', 1),
+(12, 122, 24, 'present', '', 1),
+(12, 122, 8, 'present', '', 1),
+(12, 122, 11, 'present', '', 1),
+(12, 122, 33, 'present', '', 1),
+(12, 122, 38, 'absent', '', 1),
+(12, 122, 49, 'present', '', 1),
+(14, 140, 64, 'present', '', 1),
+(14, 140, 7, 'present', '', 1),
+(14, 140, 12, 'present', '', 1),
+(14, 140, 34, 'present', '', 1),
+(14, 140, 42, 'present', '', 1),
+(14, 141, 64, 'present', '', 1),
+(14, 141, 7, 'present', '', 1),
+(14, 141, 12, 'present', '', 1),
+(14, 141, 34, 'present', '', 1),
+(14, 141, 42, 'present', '', 1),
+(14, 142, 64, 'present', '', 1),
+(14, 142, 7, 'present', '', 1),
+(14, 142, 12, 'present', '', 1),
+(14, 142, 34, 'absent', '', 1),
+(14, 142, 42, 'present', '', 1);
+
+INSERT INTO quizzes (id, class_id, title, description, quiz_type, is_active, due_date) VALUES
+(100, 10, 'Listening Section 1 Practice', 'Fill in the blanks with name, phone number, and address.', 'listening', 1, '2026-09-10 23:59:00'),
+(101, 10, 'Listening Section 2 Practice - Direction Matching', 'Match places on the map with their descriptions.', 'listening', 1, '2026-09-15 23:59:00'),
+(102, 10, 'IELTS Beginner General Vocabulary Quiz', 'Test your vocabulary on everyday topics.', 'mixed', 1, '2026-09-20 23:59:00'),
+(120, 12, 'Pre-IELTS Basic Subject-Verb Agreement', 'Multiple choice grammar quiz.', 'mixed', 1, '2026-09-10 23:59:00'),
+(121, 12, 'Pre-IELTS Reading Passage 1 Vocabulary', 'Vocabulary quiz based on environmental texts.', 'reading', 1, '2026-09-15 23:59:00'),
+(122, 12, 'Pre-IELTS Pronunciation & Intonation Quiz', 'Matching accent and phonetic patterns.', 'mixed', 1, '2026-09-20 23:59:00'),
+(140, 14, 'IELTS Freshman Academic Graph Identification', 'Identify patterns and trends in chart descriptions.', 'reading', 1, '2026-09-10 23:59:00'),
+(141, 14, 'Freshman Writing Task 1 Sentence Structures', 'Fill in verbs describing increase and decrease.', 'mixed', 1, '2026-09-15 23:59:00'),
+(142, 14, 'IELTS Freshman Reading Comprehension Task 1', 'Read text and match key headings.', 'reading', 1, '2026-09-20 23:59:00');
+
+INSERT INTO quiz_attempts (id, quiz_id, student_id, total_questions, correct_count, score, submitted_at) VALUES
+(100, 100, 4, 10, 8, 8.0, '2026-08-05 14:22:10'),
+(101, 100, 5, 10, 9, 9.0, '2026-08-05 14:30:15'),
+(102, 101, 4, 10, 7, 7.0, '2026-08-10 16:15:30'),
+(103, 101, 5, 10, 8, 8.0, '2026-08-10 16:20:00'),
+(120, 120, 24, 10, 9, 9.0, '2026-08-05 15:40:00'),
+(123, 121, 24, 10, 8, 8.0, '2026-08-12 11:22:45'),
+(140, 140, 64, 10, 8, 8.0, '2026-08-05 20:00:15'),
+(142, 140, 7, 10, 9, 9.0, '2026-08-06 14:50:00');
+
+INSERT INTO support_requests (id, user_id, request_type, title, content, course_id, status) VALUES
+(100, 3, 'course_registration', 'Đăng ký học IELTS BEGINNER', 'Mong muốn học lớp chính ca tối.', 4, 'pending_approval'),
+(101, 4, 'course_registration', 'Đăng ký học PRE-IELTS', 'Đăng ký thêm ca học buổi sáng.', 5, 'pending_approval'),
+(102, 5, 'course_registration', 'Đăng ký học IELTS FRESHMAN', 'Mong muốn học ca tối.', 6, 'pending_approval');
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

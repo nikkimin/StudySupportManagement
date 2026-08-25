@@ -35,12 +35,16 @@ class CourseController extends Controller
 
         $lessonModel = new LessonModel();
         $lessons     = $lessonModel->getByClass((int)$id);
+        
+        $quizModel   = new QuizModel();
+        $quizzes     = $quizModel->getActiveByClassForStudent((int)$id, (int)$studentId);
 
         $this->view('student/courses/show', [
             'title'        => 'Lớp học: ' . ($courseDetail['class_name'] ?? ''),
             'currentUser'  => $this->session->currentUser(),
             'courseDetail' => $courseDetail,
             'lessons'      => $lessons,
+            'quizzes'      => $quizzes,
         ], 'student');
     }
 }

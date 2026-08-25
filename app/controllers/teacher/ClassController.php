@@ -47,6 +47,10 @@ class ClassController extends Controller
         $students = $this->classModel->getStudents((int) $id);
         $lessons  = $this->lessonModel->getByClass((int) $id);
         $materials = $this->classModel->getMaterials((int) $id);
+        
+        $quizModel = new QuizModel();
+        $quizzes = $quizModel->getQuizzesByClass((int) $id);
+        $teacherQuizzes = $quizModel->getAllQuizzesForAssign();
 
         $this->view('teacher/classes/show', [
             'title'       => 'Chi tiết lớp: ' . $class['name'],
@@ -55,6 +59,54 @@ class ClassController extends Controller
             'students'    => $students,
             'lessons'     => $lessons,
             'materials'   => $materials,
+            'quizzes'     => $quizzes,
+            'teacherQuizzes' => $teacherQuizzes,
         ], 'teacher');
+    }
+
+    // POST teacher/classes/{id}/quizzes/add
+    public function addQuiz(string $id): void
+    {
+        $teacherId = (int) $this->session->currentUser()['id'];
+        $class     = $this->classModel->getDetail((int) $id);
+
+        if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+            $this->session->flash('error', 'Bạn không có quyền thực hiện trên lớp học này.');
+            $this->redirect('teacher/classes');
+            return;
+        }
+
+        $quizId = (int)($_POST['quiz_id'] ?? 0);
+        if ($quizId > 0) {
+            $quizModel = new QuizModel();
+            $quizModel->assignToSingleClass($quizId, (int)$id);
+            $this->session->flash('success', 'Đã giao bài tập vào lớp học thành công.');
+        } else {
+            $this->session->flash('error', 'Vui lòng chọn bài tập hợp lệ.');
+        }
+        $this->redirect('teacher/classes/' . $id);
+    }
+
+    // POST teacher/classes/{id}/quizzes/remove
+    public function removeQuiz(string $id): void
+    {
+        $teacherId = (int) $this->session->currentUser()['id'];
+        $class     = $this->classModel->getDetail((int) $id);
+
+        if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+            $this->session->flash('error', 'Bạn không có quyền thực hiện trên lớp học này.');
+            $this->redirect('teacher/classes');
+            return;
+        }
+
+        $quizId = (int)($_POST['quiz_id'] ?? 0);
+        if ($quizId > 0) {
+            $quizModel = new QuizModel();
+            $quizModel->unassignFromSingleClass($quizId, (int)$id);
+            $this->session->flash('success', 'Đã gỡ bài tập khỏi lớp học.');
+        } else {
+            $this->session->flash('error', 'Vui lòng chọn bài tập hợp lệ.');
+        }
+        $this->redirect('teacher/classes/' . $id);
     }
 }
