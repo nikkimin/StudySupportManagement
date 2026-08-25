@@ -313,6 +313,10 @@ class AssessmentController extends Controller
             'speaking_improve' => trim($_POST['speaking_improve'] ?? ''),
             'writing_improve' => trim($_POST['writing_improve'] ?? ''),
             
+            'speaking_details' => isset($_POST['speaking_details']) ? json_encode($_POST['speaking_details'], JSON_UNESCAPED_UNICODE) : null,
+            'writing_task1_details' => isset($_POST['writing_task1_details']) ? json_encode($_POST['writing_task1_details'], JSON_UNESCAPED_UNICODE) : null,
+            'writing_task2_details' => isset($_POST['writing_task2_details']) ? json_encode($_POST['writing_task2_details'], JSON_UNESCAPED_UNICODE) : null,
+            
             'overall_band' => trim($_POST['overall_band'] ?? ''),
             'rating_result' => trim($_POST['rating_result'] ?? 'Pass'),
             'report_date' => trim($_POST['report_date'] ?? date('Y-m-d')),

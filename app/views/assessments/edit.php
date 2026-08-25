@@ -54,43 +54,125 @@
                 <h5 class="fw-bold mb-4 border-bottom pb-2">1. Điểm số & Nhận xét chi tiết</h5>
                 
                 <?php
-                $skills = [
+                $basicSkills = [
                     'listening' => 'Nghe (Listening)',
-                    'reading' => 'Đọc (Reading)',
-                    'writing' => 'Viết (Writing)',
-                    'speaking' => 'Nói (Speaking)'
+                    'reading' => 'Đọc (Reading)'
                 ];
-                foreach ($skills as $key => $name):
+                $sp_details = json_decode($report['speaking_details'] ?? '{}', true);
+                $wt1_details = json_decode($report['writing_task1_details'] ?? '{}', true);
+                $wt2_details = json_decode($report['writing_task2_details'] ?? '{}', true);
+                
+                foreach ($basicSkills as $key => $name):
                 ?>
                 <div class="skill-section mb-4 p-3 rounded border" style="background:var(--surface-container-low);">
                     <h6 class="fw-bold text-primary mb-3"><span class="material-symbols-outlined align-middle me-1">menu_book</span> <?= $name ?></h6>
                     <div class="row g-3 mb-2">
                         <div class="col-6 col-md-4">
                             <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Điểm số (ví dụ: 23/40)</label>
-                            <input type="text" name="<?= $key ?>_score" class="form-control" value="<?= e($report[$key . '_score']) ?>" placeholder="Điểm số">
+                            <input type="text" name="<?= $key ?>_score" class="form-control" value="<?= e($report[$key . '_score'] ?? '') ?>" placeholder="Điểm số">
                         </div>
                         <div class="col-6 col-md-4">
                             <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">IELTS tương ứng</label>
-                            <input type="text" name="<?= $key ?>_ielts" class="form-control" value="<?= e($report[$key . '_ielts']) ?>" placeholder="Ví dụ: 6.0">
+                            <input type="text" name="<?= $key ?>_ielts" class="form-control" value="<?= e($report[$key . '_ielts'] ?? '') ?>" placeholder="Ví dụ: 6.0">
                         </div>
                         <div class="col-12 col-md-4">
                             <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Link bài chữa chi tiết</label>
-                            <input type="text" name="<?= $key ?>_link" class="form-control" value="<?= e($report[$key . '_link']) ?>" placeholder="URL bài chữa">
+                            <input type="text" name="<?= $key ?>_link" class="form-control" value="<?= e($report[$key . '_link'] ?? '') ?>" placeholder="URL bài chữa">
                         </div>
                         <div class="col-12">
                             <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Nhận xét về bài kiểm tra</label>
                             <textarea name="<?= $key ?>_comment" class="form-control" rows="5" 
-                                      placeholder="Mẫu nhập:&#10;Nhận xét chung: Bạn nghe tốt...&#10;[✓] Những gì bạn có thể làm được:&#10;- Nghe hiểu ý chính...&#10;[✗] Những điểm cần cải thiện:&#10;- Hay nhầm lẫn chi tiết...&#10;[ ] Cách cải thiện:&#10;- Luyện nghe không transcript..."><?= e($report[$key . '_comment']) ?></textarea>
+                                      placeholder="Mẫu nhập:&#10;Nhận xét chung: Bạn nghe tốt...&#10;[✓] Những gì bạn có thể làm được:&#10;- Nghe hiểu ý chính...&#10;[✗] Những điểm cần cải thiện:&#10;- Hay nhầm lẫn chi tiết...&#10;[ ] Cách cải thiện:&#10;- Luyện nghe không transcript..."><?= e($report[$key . '_comment'] ?? '') ?></textarea>
                         </div>
                     </div>
                 </div>
                 <?php endforeach; ?>
+
+                <!-- Writing Task 1 -->
+                <div class="skill-section mb-4 p-3 rounded border" style="background:var(--surface-container-low);">
+                    <h6 class="fw-bold text-primary mb-3"><span class="material-symbols-outlined align-middle me-1">edit</span> Viết (Writing) - Task 1</h6>
+                    <?php
+                    $wt1_criteria = [
+                        'achievement' => 'Task Achievement (Mức độ hoàn thành bài)',
+                        'coherence' => 'Coherence & Cohesion (Độ trôi chảy và mạch lạc)',
+                        'lexical' => 'Lexical Resource (Từ vựng)',
+                        'grammar' => 'Grammatical Range & Accuracy (Phạm vi ngữ pháp và độ chính xác)'
+                    ];
+                    foreach($wt1_criteria as $c_key => $c_name): ?>
+                    <div class="row g-3 mb-3 border-bottom pb-2">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label text-outline fw-medium" style="font-size:0.8rem;"><?= $c_name ?> - Score</label>
+                            <input type="text" name="writing_task1_details[<?= $c_key ?>][score]" class="form-control" value="<?= e($wt1_details[$c_key]['score'] ?? '') ?>" placeholder="Ví dụ: 5.0">
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Nhận xét</label>
+                            <textarea name="writing_task1_details[<?= $c_key ?>][comment]" class="form-control" rows="3" placeholder="Nhận xét chi tiết..."><?= e($wt1_details[$c_key]['comment'] ?? '') ?></textarea>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <!-- Writing Task 2 -->
+                <div class="skill-section mb-4 p-3 rounded border" style="background:var(--surface-container-low);">
+                    <h6 class="fw-bold text-primary mb-3"><span class="material-symbols-outlined align-middle me-1">edit_document</span> Viết (Writing) - Task 2</h6>
+                    <?php
+                    $wt2_criteria = [
+                        'response' => 'Task Response (Mức độ đáp ứng yêu cầu bài)',
+                        'coherence' => 'Coherence & Cohesion (Độ trôi chảy và mạch lạc)',
+                        'lexical' => 'Lexical Resource (Từ vựng)',
+                        'grammar' => 'Grammatical Range & Accuracy (Phạm vi ngữ pháp và độ chính xác)'
+                    ];
+                    foreach($wt2_criteria as $c_key => $c_name): ?>
+                    <div class="row g-3 mb-3 border-bottom pb-2">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label text-outline fw-medium" style="font-size:0.8rem;"><?= $c_name ?> - Score</label>
+                            <input type="text" name="writing_task2_details[<?= $c_key ?>][score]" class="form-control" value="<?= e($wt2_details[$c_key]['score'] ?? '') ?>" placeholder="Ví dụ: 5.0">
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Nhận xét</label>
+                            <textarea name="writing_task2_details[<?= $c_key ?>][comment]" class="form-control" rows="3" placeholder="Nhận xét chi tiết..."><?= e($wt2_details[$c_key]['comment'] ?? '') ?></textarea>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+
+                <!-- Speaking -->
+                <div class="skill-section mb-4 p-3 rounded border" style="background:var(--surface-container-low);">
+                    <h6 class="fw-bold text-primary mb-3"><span class="material-symbols-outlined align-middle me-1">record_voice_over</span> Nói (Speaking)</h6>
+                    <?php
+                    $sp_criteria = [
+                        'fluency' => 'Fluency & Coherence (Độ trôi chảy và mạch lạc)',
+                        'lexical' => 'Lexical Resource (Từ vựng)',
+                        'grammar' => 'Grammatical Range & Accuracy (Phạm vi ngữ pháp và độ chính xác)',
+                        'pronunciation' => 'Pronunciation (Phát âm)'
+                    ];
+                    foreach($sp_criteria as $c_key => $c_name): ?>
+                    <div class="row g-3 mb-3 border-bottom pb-2">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label text-outline fw-medium" style="font-size:0.8rem;"><?= $c_name ?> - Score</label>
+                            <input type="text" name="speaking_details[<?= $c_key ?>][score]" class="form-control" value="<?= e($sp_details[$c_key]['score'] ?? '') ?>" placeholder="Ví dụ: 5.0">
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Nhận xét</label>
+                            <textarea name="speaking_details[<?= $c_key ?>][comment]" class="form-control" rows="3" placeholder="Nhận xét chi tiết..."><?= e($sp_details[$c_key]['comment'] ?? '') ?></textarea>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
             </div>
 
             <!-- 2. PHÂN TÍCH ĐIỂM MẠNH, ĐIỂM YẾU VÀ CẢI THIỆN -->
             <div class="card-custom p-4 mb-4">
                 <h5 class="fw-bold mb-4 border-bottom pb-2">2. Phân tích chi tiết (theo kỹ năng)</h5>
                 
+                <?php
+                $skills = [
+                    'listening' => 'Nghe (Listening)',
+                    'reading' => 'Đọc (Reading)',
+                    'writing' => 'Viết (Writing)',
+                    'speaking' => 'Nói (Speaking)'
+                ];
+                ?>
                 <div class="mb-4">
                     <h6 class="fw-bold text-success mb-2"><span class="material-symbols-outlined align-middle fs-5">thumb_up</span> Điểm mạnh:</h6>
                     <div class="row g-2">

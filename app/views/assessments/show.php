@@ -8,6 +8,12 @@ $dayText = date('d', $reportDate);
 $monthText = date('m', $reportDate);
 $yearText = date('Y', $reportDate);
 
+$speaking_details = json_decode($report['speaking_details'] ?? '{}', true);
+$wt1_details = json_decode($report['writing_task1_details'] ?? '{}', true);
+$wt2_details = json_decode($report['writing_task2_details'] ?? '{}', true);
+$has_speaking_details = !empty($speaking_details);
+$has_writing_details = !empty($wt1_details) || !empty($wt2_details);
+
 // Helper function to format comments beautifully matching the image
 function formatReportComment(?string $text): string {
     if (empty($text)) return '<i>Chưa có nhận xét</i>';
@@ -135,38 +141,112 @@ function formatReportComment(?string $text): string {
                     </td>
                 </tr>
                 <!-- Writing -->
+                <?php if (!$has_writing_details): ?>
                 <tr>
                     <td class="text-center align-middle" style="border: 1px solid #000; padding: 10px;">
                         <strong>Viết</strong><br><span class="text-secondary" style="font-size:11px;">(Writing)</span>
                     </td>
                     <td class="text-center align-middle fw-bold" style="border: 1px solid #000; padding: 10px; font-size: 14px;">
-                        <?= e($report['writing_score'] ?: '—') ?>
+                        <?= e($report['writing_score'] ?: '--') ?>
                     </td>
                     <td class="text-center align-middle fw-bold" style="border: 1px solid #000; padding: 10px; font-size: 14px; color: #16538E;">
-                        <?= e($report['writing_ielts'] ?: '—') ?>
+                        <?= e($report['writing_ielts'] ?: '--') ?>
                     </td>
                     <td style="border: 1px solid #000; padding: 10px;">
                         <?= formatReportComment($report['writing_comment']) ?>
                     </td>
                 </tr>
+                <?php endif; ?>
                 <!-- Speaking -->
+                <?php if (!$has_speaking_details): ?>
                 <tr>
                     <td class="text-center align-middle" style="border: 1px solid #000; padding: 10px;">
                         <strong>Nói</strong><br><span class="text-secondary" style="font-size:11px;">(Speaking)</span>
                     </td>
                     <td class="text-center align-middle fw-bold" style="border: 1px solid #000; padding: 10px; font-size: 14px;">
-                        <?= e($report['speaking_score'] ?: '—') ?>
+                        <?= e($report['speaking_score'] ?: '--') ?>
                     </td>
                     <td class="text-center align-middle fw-bold" style="border: 1px solid #000; padding: 10px; font-size: 14px; color: #16538E;">
-                        <?= e($report['speaking_ielts'] ?: '—') ?>
+                        <?= e($report['speaking_ielts'] ?: '--') ?>
                     </td>
                     <td style="border: 1px solid #000; padding: 10px;">
                         <?= formatReportComment($report['speaking_comment']) ?>
                     </td>
                 </tr>
+                <?php endif; ?>
             </tbody>
         </table>
     </div>
+
+    <!-- CHI TIẾT WRITING VÀ SPEAKING (NẾU CÓ) -->
+    <?php if ($has_writing_details || $has_speaking_details): ?>
+    <div class="mt-4 mb-4">
+        <h5 class="fw-bold text-uppercase" style="font-size: 12px; margin-bottom: 15px;">Chi Tiết Đánh Giá Viết & Nói</h5>
+        
+        <?php if (!empty($wt1_details)): ?>
+        <div class="mb-4 p-3" style="border: 1px solid #000;">
+            <h6 class="fw-bold text-dark mb-3">Writing Task 1 <?= !empty($report['writing_score']) ? '- ' . e($report['writing_score']) : '' ?></h6>
+            <?php 
+            $wt1_lbl = [
+                'achievement' => 'Task Achievement (Mức độ hoàn thành bài)',
+                'coherence' => 'Coherence & Cohesion (Độ trôi chảy và mạch lạc)',
+                'lexical' => 'Lexical Resource (Từ vựng)',
+                'grammar' => 'Grammatical Range & Accuracy (Phạm vi ngữ pháp và độ chính xác)'
+            ];
+            foreach ($wt1_lbl as $key => $lbl): if (!empty($wt1_details[$key])): ?>
+                <div class="mb-3">
+                    <div class="fw-bold text-dark"><?= $lbl ?> <?= !empty($wt1_details[$key]['score']) ? ' - ' . e($wt1_details[$key]['score']) : '' ?></div>
+                    <div class="ps-3 mt-1 text-secondary" style="font-size: 13px;">
+                        <?= formatReportComment($wt1_details[$key]['comment'] ?? '') ?>
+                    </div>
+                </div>
+            <?php endif; endforeach; ?>
+        </div>
+        <?php endif; ?>
+
+        <?php if (!empty($wt2_details)): ?>
+        <div class="mb-4 p-3" style="border: 1px solid #000;">
+            <h6 class="fw-bold text-dark mb-3">Writing Task 2 <?= !empty($report['writing_score']) ? '- ' . e($report['writing_score']) : '' ?></h6>
+            <?php 
+            $wt2_lbl = [
+                'response' => 'Task Response (Mức độ đáp ứng yêu cầu bài)',
+                'coherence' => 'Coherence & Cohesion (Độ trôi chảy và mạch lạc)',
+                'lexical' => 'Lexical Resource (Từ vựng)',
+                'grammar' => 'Grammatical Range & Accuracy (Phạm vi ngữ pháp và độ chính xác)'
+            ];
+            foreach ($wt2_lbl as $key => $lbl): if (!empty($wt2_details[$key])): ?>
+                <div class="mb-3">
+                    <div class="fw-bold text-dark"><?= $lbl ?> <?= !empty($wt2_details[$key]['score']) ? ' - ' . e($wt2_details[$key]['score']) : '' ?></div>
+                    <div class="ps-3 mt-1 text-secondary" style="font-size: 13px;">
+                        <?= formatReportComment($wt2_details[$key]['comment'] ?? '') ?>
+                    </div>
+                </div>
+            <?php endif; endforeach; ?>
+        </div>
+        <?php endif; ?>
+
+        <?php if ($has_speaking_details): ?>
+        <div class="mb-4 p-3" style="border: 1px solid #000;">
+            <h6 class="fw-bold text-dark mb-3">Speaking <?= !empty($report['speaking_score']) ? '- ' . e($report['speaking_score']) : '' ?></h6>
+            <?php 
+            $sp_lbl = [
+                'fluency' => 'Fluency & Coherence (Độ trôi chảy và mạch lạc)',
+                'lexical' => 'Lexical Resource (Từ vựng)',
+                'grammar' => 'Grammatical Range & Accuracy (Phạm vi ngữ pháp và độ chính xác)',
+                'pronunciation' => 'Pronunciation (Phát âm)'
+            ];
+            foreach ($sp_lbl as $key => $lbl): if (!empty($speaking_details[$key])): ?>
+                <div class="mb-3">
+                    <div class="fw-bold text-dark"><?= $lbl ?> <?= !empty($speaking_details[$key]['score']) ? ' - ' . e($speaking_details[$key]['score']) : '' ?></div>
+                    <div class="ps-3 mt-1 text-secondary" style="font-size: 13px;">
+                        <?= formatReportComment($speaking_details[$key]['comment'] ?? '') ?>
+                    </div>
+                </div>
+            <?php endif; endforeach; ?>
+        </div>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
 
     <!-- 2. BÀI CHỮA CHI TIẾT -->
     <div class="mt-4 mb-4">
