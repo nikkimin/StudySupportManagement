@@ -1,0 +1,348 @@
+<?php
+class AssessmentController extends Controller
+{
+    private AssessmentReportModel $assessmentModel;
+    private ClassModel $classModel;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireLogin();
+        $this->assessmentModel = new AssessmentReportModel();
+        $this->classModel = new ClassModel();
+    }
+
+    private function getRoleLayout(): string
+    {
+        $role = $this->session->get('user_role');
+        if ($role === ROLE_TEACHER) return 'teacher';
+        if ($role === ROLE_STUDENT) return 'student';
+        return 'admin'; // For Admin & Manager
+    }
+
+    public function index(): void
+    {
+        $role = $this->session->get('user_role');
+        $userId = (int)$this->session->get('user_id');
+        $keyword = trim($_GET['keyword'] ?? '');
+
+        if ($role === ROLE_STUDENT) {
+            $reports = $this->assessmentModel->getFiltered($keyword, $userId);
+        } elseif ($role === ROLE_TEACHER) {
+            // Teacher can see all reports, but we can filter if needed
+            $reports = $this->assessmentModel->getFiltered($keyword);
+        } else {
+            // Admin and Manager can see all reports
+            $reports = $this->assessmentModel->getFiltered($keyword);
+        }
+
+        $this->view('assessments/index', [
+            'title' => 'Phiếu đánh giá kết quả',
+            'reports' => $reports,
+            'role' => $role,
+            'currentUser' => $this->session->currentUser(),
+            'keyword' => $keyword
+        ], $this->getRoleLayout());
+    }
+
+    public function show(string $id): void
+    {
+        $report = $this->assessmentModel->getDetail((int)$id);
+        if (!$report) {
+            $this->session->flash('error', 'Không tìm thấy phiếu đánh giá.');
+            $this->redirect('assessments');
+            return;
+        }
+
+        $role = $this->session->get('user_role');
+        if ($role === ROLE_STUDENT && (int)$report['student_id'] !== (int)$this->session->get('user_id')) {
+            $this->session->flash('error', 'Bạn không có quyền xem phiếu đánh giá này.');
+            $this->redirect('assessments');
+            return;
+        }
+
+        $this->view('assessments/show', [
+            'title' => 'Thông báo kết quả đánh giá giữa khóa',
+            'report' => $report,
+            'role' => $role,
+            'currentUser' => $this->session->currentUser(),
+        ], $this->getRoleLayout());
+    }
+
+    public function create(): void
+    {
+        $role = $this->session->get('user_role');
+        if ($role !== ROLE_ADMIN && $role !== ROLE_TEACHER) {
+            $this->session->flash('error', 'Bạn không có quyền thực hiện chức năng này.');
+            $this->redirect('assessments');
+            return;
+        }
+
+        $userId = (int)$this->session->get('user_id');
+        $students = ($role === ROLE_TEACHER) 
+            ? $this->getAvailableStudentsForTeacher($userId) 
+            : $this->getAllActiveStudents();
+
+        $this->view('assessments/create', [
+            'title' => 'Tạo phiếu đánh giá mới',
+            'students' => $students,
+            'role' => $role,
+            'currentUser' => $this->session->currentUser(),
+        ], $this->getRoleLayout());
+    }
+
+    public function store(): void
+    {
+        $role = $this->session->get('user_role');
+        if ($role !== ROLE_ADMIN && $role !== ROLE_TEACHER) {
+            $this->json(['success' => false, 'message' => 'Bạn không có quyền thực hiện.'], 403);
+            return;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->json(['success' => false, 'message' => 'Phương thức không hợp lệ.'], 405);
+            return;
+        }
+
+        $studentId = (int)($_POST['student_id'] ?? 0);
+        $classId = (int)($_POST['class_id'] ?? 0);
+
+        if (!$studentId || !$classId) {
+            $this->json(['success' => false, 'message' => 'Vui lòng chọn học viên và lớp học.'], 422);
+            return;
+        }
+
+        $data = $this->extractFormData();
+        $data['student_id'] = $studentId;
+        $data['class_id'] = $classId;
+        $data['created_by'] = (int)$this->session->get('user_id');
+
+        $insertedId = $this->assessmentModel->create($data);
+        if ($insertedId) {
+            $this->json(['success' => true, 'message' => 'Tạo phiếu đánh giá thành công!', 'id' => $insertedId]);
+        } else {
+            $this->json(['success' => false, 'message' => 'Không thể tạo phiếu đánh giá.'], 500);
+        }
+    }
+
+    public function edit(string $id): void
+    {
+        $role = $this->session->get('user_role');
+        if ($role !== ROLE_ADMIN && $role !== ROLE_TEACHER) {
+            $this->session->flash('error', 'Bạn không có quyền thực hiện chức năng này.');
+            $this->redirect('assessments');
+            return;
+        }
+
+        $report = $this->assessmentModel->getDetail((int)$id);
+        if (!$report) {
+            $this->session->flash('error', 'Không tìm thấy phiếu đánh giá.');
+            $this->redirect('assessments');
+            return;
+        }
+
+        $userId = (int)$this->session->get('user_id');
+        if ($role === ROLE_TEACHER && (int)$report['created_by'] !== $userId) {
+            $this->session->flash('error', 'Bạn chỉ có quyền sửa phiếu đánh giá do bạn tạo.');
+            $this->redirect('assessments');
+            return;
+        }
+
+        $students = ($role === ROLE_TEACHER) 
+            ? $this->getAvailableStudentsForTeacher($userId) 
+            : $this->getAllActiveStudents();
+
+        $this->view('assessments/edit', [
+            'title' => 'Chỉnh sửa phiếu đánh giá',
+            'report' => $report,
+            'students' => $students,
+            'role' => $role,
+            'currentUser' => $this->session->currentUser(),
+        ], $this->getRoleLayout());
+    }
+
+    public function update(string $id): void
+    {
+        $role = $this->session->get('user_role');
+        if ($role !== ROLE_ADMIN && $role !== ROLE_TEACHER) {
+            $this->json(['success' => false, 'message' => 'Bạn không có quyền thực hiện.'], 403);
+            return;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->json(['success' => false, 'message' => 'Phương thức không hợp lệ.'], 405);
+            return;
+        }
+
+        $report = $this->assessmentModel->find((int)$id);
+        if (!$report) {
+            $this->json(['success' => false, 'message' => 'Không tìm thấy phiếu đánh giá.'], 404);
+            return;
+        }
+
+        $userId = (int)$this->session->get('user_id');
+        if ($role === ROLE_TEACHER && (int)$report['created_by'] !== $userId) {
+            $this->json(['success' => false, 'message' => 'Bạn chỉ có quyền sửa phiếu đánh giá do bạn tạo.'], 403);
+            return;
+        }
+
+        $data = $this->extractFormData();
+        $ok = $this->assessmentModel->update((int)$id, $data);
+
+        if ($ok >= 0) {
+            $this->json(['success' => true, 'message' => 'Cập nhật phiếu đánh giá thành công!']);
+        } else {
+            $this->json(['success' => false, 'message' => 'Không thể cập nhật phiếu đánh giá.'], 500);
+        }
+    }
+
+    public function destroy(string $id): void
+    {
+        $role = $this->session->get('user_role');
+        if ($role !== ROLE_ADMIN && $role !== ROLE_TEACHER) {
+            $this->json(['success' => false, 'message' => 'Bạn không có quyền thực hiện.'], 403);
+            return;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->json(['success' => false, 'message' => 'Phương thức không hợp lệ.'], 405);
+            return;
+        }
+
+        $report = $this->assessmentModel->find((int)$id);
+        if (!$report) {
+            $this->json(['success' => false, 'message' => 'Không tìm thấy phiếu đánh giá.'], 404);
+            return;
+        }
+
+        $userId = (int)$this->session->get('user_id');
+        if ($role === ROLE_TEACHER && (int)$report['created_by'] !== $userId) {
+            $this->json(['success' => false, 'message' => 'Bạn chỉ có quyền xóa phiếu đánh giá do bạn tạo.'], 403);
+            return;
+        }
+
+        $this->assessmentModel->delete((int)$id);
+        $this->json(['success' => true, 'message' => 'Đã xóa phiếu đánh giá thành công.']);
+    }
+
+    public function getStudentData(): void
+    {
+        $studentId = (int)($_GET['student_id'] ?? 0);
+        $classId = (int)($_GET['class_id'] ?? 0);
+
+        if (!$studentId || !$classId) {
+            $this->json(['success' => false, 'message' => 'Thông tin không hợp lệ.'], 400);
+            return;
+        }
+
+        $db = Database::getInstance();
+        $enrollment = $db->queryOne(
+            "SELECT e.*, c.name as course_name, c.level, u.full_name as teacher_name
+             FROM enrollments e
+             JOIN courses c ON e.course_id = c.id
+             JOIN classes cl ON e.class_id = cl.id
+             LEFT JOIN users u ON cl.teacher_id = u.id
+             WHERE e.student_id = ? AND e.class_id = ? AND e.status = 'active'
+             LIMIT 1",
+            [$studentId, $classId]
+        );
+
+        if (!$enrollment) {
+            $this->json(['success' => false, 'message' => 'Học viên không có trong lớp học này.'], 404);
+            return;
+        }
+
+        // Lấy danh sách các bài tập trắc nghiệm học viên đã làm của lớp này
+        $quizzes = $db->query(
+            "SELECT q.id, q.title, qs.score, qs.submitted_at
+             FROM quiz_attempts qs
+             JOIN quizzes q ON qs.quiz_id = q.id
+             WHERE qs.student_id = ? AND q.class_id = ? AND qs.submitted_at IS NOT NULL
+             ORDER BY qs.submitted_at DESC",
+            [$studentId, $classId]
+        );
+
+        $this->json([
+            'success' => true,
+            'level' => $enrollment['level'],
+            'teacher_name' => $enrollment['teacher_name'] ?? 'Chưa phân công',
+            'quizzes' => $quizzes
+        ]);
+    }
+
+    private function extractFormData(): array
+    {
+        return [
+            'level' => trim($_POST['level'] ?? ''),
+            'teacher_name' => trim($_POST['teacher_name'] ?? ''),
+            'examiner_name' => trim($_POST['examiner_name'] ?? ''),
+            
+            'listening_score' => trim($_POST['listening_score'] ?? ''),
+            'listening_ielts' => trim($_POST['listening_ielts'] ?? ''),
+            'listening_comment' => trim($_POST['listening_comment'] ?? ''),
+            
+            'reading_score' => trim($_POST['reading_score'] ?? ''),
+            'reading_ielts' => trim($_POST['reading_ielts'] ?? ''),
+            'reading_comment' => trim($_POST['reading_comment'] ?? ''),
+            
+            'speaking_score' => trim($_POST['speaking_score'] ?? ''),
+            'speaking_ielts' => trim($_POST['speaking_ielts'] ?? ''),
+            'speaking_comment' => trim($_POST['speaking_comment'] ?? ''),
+            
+            'writing_score' => trim($_POST['writing_score'] ?? ''),
+            'writing_ielts' => trim($_POST['writing_ielts'] ?? ''),
+            'writing_comment' => trim($_POST['writing_comment'] ?? ''),
+            
+            'listening_link' => trim($_POST['listening_link'] ?? ''),
+            'reading_link' => trim($_POST['reading_link'] ?? ''),
+            'speaking_link' => trim($_POST['speaking_link'] ?? ''),
+            'writing_link' => trim($_POST['writing_link'] ?? ''),
+            
+            'listening_strength' => trim($_POST['listening_strength'] ?? ''),
+            'reading_strength' => trim($_POST['reading_strength'] ?? ''),
+            'speaking_strength' => trim($_POST['speaking_strength'] ?? ''),
+            'writing_strength' => trim($_POST['writing_strength'] ?? ''),
+            
+            'listening_weakness' => trim($_POST['listening_weakness'] ?? ''),
+            'reading_weakness' => trim($_POST['reading_weakness'] ?? ''),
+            'speaking_weakness' => trim($_POST['speaking_weakness'] ?? ''),
+            'writing_weakness' => trim($_POST['writing_weakness'] ?? ''),
+            
+            'listening_improve' => trim($_POST['listening_improve'] ?? ''),
+            'reading_improve' => trim($_POST['reading_improve'] ?? ''),
+            'speaking_improve' => trim($_POST['speaking_improve'] ?? ''),
+            'writing_improve' => trim($_POST['writing_improve'] ?? ''),
+            
+            'overall_band' => trim($_POST['overall_band'] ?? ''),
+            'rating_result' => trim($_POST['rating_result'] ?? 'Pass'),
+            'report_date' => trim($_POST['report_date'] ?? date('Y-m-d')),
+        ];
+    }
+
+    private function getAvailableStudentsForTeacher(int $teacherId): array
+    {
+        $db = Database::getInstance();
+        return $db->query(
+            "SELECT DISTINCT u.id, u.full_name, cl.name as class_name, cl.id as class_id
+             FROM enrollments e
+             JOIN users u ON e.student_id = u.id
+             JOIN classes cl ON e.class_id = cl.id
+             WHERE cl.teacher_id = ? AND e.status = 'active'
+             ORDER BY u.full_name ASC",
+            [$teacherId]
+        );
+    }
+
+    private function getAllActiveStudents(): array
+    {
+        $db = Database::getInstance();
+        return $db->query(
+            "SELECT DISTINCT u.id, u.full_name, cl.name as class_name, cl.id as class_id
+             FROM enrollments e
+             JOIN users u ON e.student_id = u.id
+             JOIN classes cl ON e.class_id = cl.id
+             WHERE e.status = 'active'
+             ORDER BY u.full_name ASC"
+        );
+    }
+}

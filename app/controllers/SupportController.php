@@ -605,4 +605,85 @@ class SupportController extends Controller
             'currentUser' => $this->session->currentUser(),
         ], $layout);
     }
+
+    public function apiRegister(): void
+    {
+        if (Session::isLoggedIn() && $this->session->get('user_role') === ROLE_TEACHER) {
+            $this->json(['success' => false, 'message' => 'Giáo viên không được phép đăng ký khóa học.'], 403);
+            return;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->json(['success' => false, 'message' => 'Phương thức không hợp lệ.'], 405);
+            return;
+        }
+
+        $userId = $this->session->get('user_id') ? (int)$this->session->get('user_id') : null;
+        
+        $guestName  = trim($_POST['guest_name'] ?? $_POST['name'] ?? '');
+        $guestEmail = trim($_POST['guest_email'] ?? $_POST['email'] ?? '');
+        $guestPhone = trim($_POST['guest_phone'] ?? $_POST['phone'] ?? '');
+        $courseId   = (int)($_POST['course_id'] ?? 0);
+        $shift      = trim($_POST['shift'] ?? $_POST['requested_schedule'] ?? '');
+
+        if ($userId) {
+            $user = $this->session->currentUser();
+            $guestName  = $user['full_name'] ?? $user['name'] ?? $guestName;
+            $guestEmail = $user['email'] ?? $guestEmail;
+            $guestPhone = $user['phone'] ?? $guestPhone;
+        }
+
+        $course = (new CourseModel())->find($courseId);
+        if (!$course || $course['status'] !== 'active') {
+            $this->json(['success' => false, 'message' => 'Khóa học không tồn tại hoặc chưa mở đăng ký.'], 422);
+            return;
+        }
+
+        if ($guestName === '' || ($guestEmail === '' && $guestPhone === '') || $courseId <= 0) {
+            $this->json(['success' => false, 'message' => 'Vui lòng nhập đầy đủ họ tên, khóa học và email/số điện thoại.'], 422);
+            return;
+        }
+
+        if ($userId && $this->supportModel->hasPending($userId, 'course_registration')) {
+            $this->json(['success' => false, 'message' => 'Bạn đã có một yêu cầu đăng ký học đang chờ xử lý.'], 422);
+            return;
+        }
+
+        if (!$userId) {
+            $existing = $this->supportModel->findPendingGuestRegistration($guestEmail, $guestPhone);
+            if ($existing) {
+                $this->supportModel->updateGuestRegistration((int)$existing['id'], [
+                    'guest_name' => $guestName,
+                    'guest_email' => $guestEmail,
+                    'guest_phone' => $guestPhone,
+                    'course_id' => $courseId,
+                    'requested_schedule' => $shift,
+                    'reason' => 'Đăng ký học từ footer',
+                    'title' => 'Yêu cầu đăng ký học',
+                ]);
+                $this->json(['success' => true, 'message' => 'Đăng ký thành công! Đã cập nhật yêu cầu cũ của bạn.']);
+                return;
+            }
+        }
+
+        $data = [
+            'guest_name' => $guestName,
+            'guest_email' => $guestEmail,
+            'guest_phone' => $guestPhone,
+            'course_id' => $courseId,
+            'requested_schedule' => $shift,
+            'reason' => 'Đăng ký học từ footer',
+            'title' => 'Yêu cầu đăng ký học',
+        ];
+
+        $id = $userId
+            ? $this->supportModel->createAuthenticatedRegistration($userId, $data)
+            : $this->supportModel->createGuestRegistration($data);
+
+        if ($id > 0) {
+            $this->json(['success' => true, 'message' => 'Đăng ký thành công! Trung tâm sẽ liên hệ lại sớm.']);
+        } else {
+            $this->json(['success' => false, 'message' => 'Không thể gửi yêu cầu đăng ký học.'], 500);
+        }
+    }
 }

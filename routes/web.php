@@ -136,6 +136,8 @@ $router->get('teacher/dashboard',               'TeacherController', 'dashboard'
 // Lớp học của tôi
 $router->get('teacher/classes',                 'Teacher\ClassController', 'index');
 $router->get('teacher/classes/{id}',            'Teacher\ClassController', 'show');
+$router->post('teacher/classes/{id}/quizzes/add', 'Teacher\ClassController', 'addQuiz');
+$router->post('teacher/classes/{id}/quizzes/remove', 'Teacher\ClassController', 'removeQuiz');
 
 // Lịch dạy
 $router->get('teacher/schedule',                'Teacher\ScheduleController', 'index');
@@ -258,6 +260,18 @@ $router->post('profile/avatar',                 'ProfileController', 'updateAvat
 $router->post('profile/password',               'ProfileController', 'changePassword');
 
 // ==========================================
+// PHIẾU ĐÁNH GIÁ KẾT QUẢ (Assessment Reports)
+// ==========================================
+$router->get('assessments',                    'AssessmentController', 'index');
+$router->get('assessments/show/{id}',          'AssessmentController', 'show');
+$router->get('assessments/create',              'AssessmentController', 'create');
+$router->post('assessments/create',             'AssessmentController', 'store');
+$router->get('assessments/edit/{id}',          'AssessmentController', 'edit');
+$router->post('assessments/edit/{id}',         'AssessmentController', 'update');
+$router->post('assessments/delete/{id}',       'AssessmentController', 'destroy');
+$router->get('api/assessments/student-data',   'AssessmentController', 'getStudentData');
+
+// ==========================================
 // API - Thông báo (Notifications)
 // ==========================================
 
@@ -268,6 +282,7 @@ $router->post('profile/password',               'ProfileController', 'changePass
 // User side
 $router->get('support/show',                    'SupportController', 'show');
 $router->post('api/support/submit',             'SupportController', 'submit');
+$router->post('api/support/register',           'SupportController', 'apiRegister');
 $router->get('course-registration',             'SupportController', 'courseRegistrationForm');
 $router->post('course-registration/submit',     'SupportController', 'courseRegistrationSubmit');
 $router->get('student/course-registration',     'SupportController', 'courseRegistrationForm');

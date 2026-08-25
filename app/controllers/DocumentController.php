@@ -14,7 +14,6 @@ class DocumentController extends Controller
     public function __construct()
     {
         parent::__construct();
-        $this->requireLogin();
     }
     public function index()
     {
@@ -56,4 +55,3 @@ class DocumentController extends Controller
         ], $this->getDashboardLayout());
     }
 }
-
