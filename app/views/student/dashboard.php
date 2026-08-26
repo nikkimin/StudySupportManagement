@@ -119,16 +119,16 @@ $gradeHistory = $gradeHistory ?? ['quizzes' => [], 'assignments' => []];
         </div>
     </div>
 
-    <!-- Lớp học của tôi -->
+    <!-- Khóa học của tôi -->
     <div class="col-12 col-lg-6">
         <div class="card-custom h-100 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
             <div class="d-flex align-items-center justify-content-between mb-4">
                 <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
                     <span class="material-symbols-outlined text-primary-custom">school</span>
-                    Lớp học của tôi
+                    Khóa học của tôi
                 </h5>
                 <span class="badge rounded-pill fw-bold px-3 py-2" style="background:var(--surface-container-high);color:var(--on-surface-variant);font-size:0.75rem;">
-                    <?= count($enrolledClasses) ?> lớp đang học
+                    <?= count($enrolledClasses) ?> khóa học đang học
                 </span>
             </div>
             <?php if (!empty($enrolledClasses)): ?>
@@ -136,7 +136,7 @@ $gradeHistory = $gradeHistory ?? ['quizzes' => [], 'assignments' => []];
                 <div class="d-flex align-items-center gap-3 p-3 rounded-3 mb-2 border" style="background:var(--surface-container-lowest); border-color: var(--outline-variant)!important;">
                     <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                          style="width:36px;height:36px;background:rgba(26,52,100,0.15);">
-                        <span class="material-symbols-outlined" style="font-size:1.1rem;color:var(--primary);">class</span>
+                         <span class="material-symbols-outlined" style="font-size:1.1rem;color:var(--primary);">class</span>
                     </div>
                     <div class="flex-grow-1">
                         <p class="mb-0 fw-bolder text-dark" style="font-size:0.88rem;"><?= e($cls['class_name'] ?? 'Lớp học') ?></p>
@@ -149,7 +149,7 @@ $gradeHistory = $gradeHistory ?? ['quizzes' => [], 'assignments' => []];
                             </p>
                         <?php endif; ?>
                     </div>
-                    <a href="<?= url('student/courses/' . ($cls['class_id'] ?? 0)) ?>"
+                    <a href="<?= url('student/courses') ?>"
                        class="btn btn-sm fw-bold rounded-pill px-3 text-white"
                        style="background:var(--primary);border:none;font-size:0.78rem;">
                         Vào học
@@ -159,7 +159,7 @@ $gradeHistory = $gradeHistory ?? ['quizzes' => [], 'assignments' => []];
             <?php else: ?>
             <div class="text-center py-5">
                 <span class="material-symbols-outlined d-block mb-2 text-outline" style="font-size:2.5rem;">school</span>
-                <p class="fw-medium text-outline mb-0" style="font-size:0.88rem;">Bạn chưa đăng ký lớp học nào</p>
+                <p class="fw-medium text-outline mb-0" style="font-size:0.88rem;">Bạn chưa đăng ký khóa học nào</p>
             </div>
             <?php endif; ?>
         </div>

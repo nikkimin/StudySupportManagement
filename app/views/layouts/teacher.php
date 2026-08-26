@@ -1522,21 +1522,30 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            const actionVerbs = ['edit', 'show', 'create', 'update', 'delete', 'destroy', 'grade-writing'];
+            const actionVerbs = ['edit', 'show', 'create', 'update', 'delete', 'destroy', 'grade-writing', 'result', 'review', 'submissions', 'pending-writing'];
 
             if (segments.length > 0) {
-                const lastSegment = segments[segments.length - 1];
-                if (/^\d+$/.test(lastSegment)) {
-                    segments.pop();
-                    if (segments.length > 0 && actionVerbs.includes(segments[segments.length - 1])) {
+                // Pop the current page action/ID
+                segments.pop();
+
+                // Recursively pop parent segments if they are action verbs or numeric IDs
+                while (segments.length > 0) {
+                    const lastSegment = segments[segments.length - 1];
+                    if (/^\d+$/.test(lastSegment) || actionVerbs.includes(lastSegment)) {
                         segments.pop();
+                    } else {
+                        break;
                     }
-                } else {
-                    segments.pop();
                 }
             }
 
             if (segments.length === 0) {
+                window.location.href = DASHBOARD_URL;
+                return;
+            }
+
+            // Custom redirections for non-existent parent categories
+            if (segments.length === 1 && segments[0] === 'reports') {
                 window.location.href = DASHBOARD_URL;
                 return;
             }

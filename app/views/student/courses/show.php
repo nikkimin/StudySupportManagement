@@ -1,9 +1,6 @@
 <?php
 $courseDetail = $courseDetail ?? [];
 $lessons      = $lessons      ?? [];
-
-$levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=>'Nâng cao'];
-$level = $courseDetail['level'] ?? '';
 ?>
 
 <!-- Header -->
@@ -19,9 +16,8 @@ $level = $courseDetail['level'] ?? '';
         </h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.9rem;">
             <?= e($courseDetail['course_name'] ?? '') ?>
-            <?php if ($level): ?>
-            · <span class="fw-bold" style="color:var(--primary);"><?= $levelLabel[$level] ?? $level ?></span>
-            <?php endif; ?>
+            · <span class="fw-bold" style="color:var(--primary);">Đầu vào: <?= e($courseDetail['entry_score'] ?: '—') ?></span>
+            · <span class="fw-bold" style="color:var(--primary);">Đầu ra: <?= e($courseDetail['target_score'] ?: '—') ?></span>
         </p>
     </div>
 </div>

@@ -1403,7 +1403,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     </a>
                     <a href="<?= url('student/courses') ?>" class="sidebar-sub-link <?= activeGroup('student/courses') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">local_library</span>
-                        <span>Lớp học của tôi</span>
+                        <span>Khóa học của tôi</span>
                     </a>
                 </div>
             </div>
@@ -1882,21 +1882,34 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 return;
             }
 
-            const actionVerbs = ['edit', 'show', 'create', 'update', 'delete', 'destroy', 'grade-writing'];
+            const actionVerbs = ['edit', 'show', 'create', 'update', 'delete', 'destroy', 'grade-writing', 'result', 'review', 'submissions', 'pending-writing'];
 
             if (segments.length > 0) {
-                const lastSegment = segments[segments.length - 1];
-                if (/^\d+$/.test(lastSegment)) {
-                    segments.pop();
-                    if (segments.length > 0 && actionVerbs.includes(segments[segments.length - 1])) {
+                // Pop the current page action/ID
+                segments.pop();
+
+                // Recursively pop parent segments if they are action verbs or numeric IDs
+                while (segments.length > 0) {
+                    const lastSegment = segments[segments.length - 1];
+                    if (/^\d+$/.test(lastSegment) || actionVerbs.includes(lastSegment)) {
                         segments.pop();
+                    } else {
+                        break;
                     }
-                } else {
-                    segments.pop();
                 }
             }
 
             if (segments.length === 0) {
+                window.location.href = DASHBOARD_URL;
+                return;
+            }
+
+            // Custom redirections for non-existent parent categories
+            if (segments.length === 1 && segments[0] === 'lessons') {
+                window.location.href = ROLE_PREFIX + 'courses';
+                return;
+            }
+            if (segments.length === 1 && segments[0] === 'reports') {
                 window.location.href = DASHBOARD_URL;
                 return;
             }
