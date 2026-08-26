@@ -1057,7 +1057,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </a>
     </div>
     <?php
-    $isReportsActive = activeGroup('teacher/dashboard') || activeGroup('teacher/grades');
+    $isReportsActive = activeGroup('teacher/dashboard') || activeGroup('teacher/reports/grades') || activeGroup('teacher/reports/attendance') || activeGroup('teacher/grades');
     $isTrainingActive = activeGroup('teacher/classes') || activeGroup('teacher/schedule') || activeGroup('teacher/attendance');
     $isMyContentActive = activeGroup('teacher/lessons') || activeGroup('teacher/quizzes') || activeGroup('teacher/documents');
     ?>
@@ -1079,9 +1079,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <span class="material-symbols-outlined fs-6">analytics</span>
                     <span>Tổng quan</span>
                 </a>
-                <a href="<?= url('teacher/grades') ?>" class="sidebar-sub-link <?= activeGroup('teacher/grades') ? 'active' : '' ?>">
+                <a href="<?= url('teacher/reports/grades') ?>" class="sidebar-sub-link <?= activeGroup('teacher/reports/grades') ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">military_tech</span>
-                    <span>Điểm số</span>
+                    <span>Báo cáo điểm số</span>
+                </a>
+                <a href="<?= url('teacher/reports/attendance') ?>" class="sidebar-sub-link <?= activeGroup('teacher/reports/attendance') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">calendar_month</span>
+                    <span>Báo cáo chuyên cần</span>
                 </a>
             </div>
         </div>
@@ -1518,21 +1522,30 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            const actionVerbs = ['edit', 'show', 'create', 'update', 'delete', 'destroy', 'grade-writing'];
+            const actionVerbs = ['edit', 'show', 'create', 'update', 'delete', 'destroy', 'grade-writing', 'result', 'review', 'submissions', 'pending-writing'];
 
             if (segments.length > 0) {
-                const lastSegment = segments[segments.length - 1];
-                if (/^\d+$/.test(lastSegment)) {
-                    segments.pop();
-                    if (segments.length > 0 && actionVerbs.includes(segments[segments.length - 1])) {
+                // Pop the current page action/ID
+                segments.pop();
+
+                // Recursively pop parent segments if they are action verbs or numeric IDs
+                while (segments.length > 0) {
+                    const lastSegment = segments[segments.length - 1];
+                    if (/^\d+$/.test(lastSegment) || actionVerbs.includes(lastSegment)) {
                         segments.pop();
+                    } else {
+                        break;
                     }
-                } else {
-                    segments.pop();
                 }
             }
 
             if (segments.length === 0) {
+                window.location.href = DASHBOARD_URL;
+                return;
+            }
+
+            // Custom redirections for non-existent parent categories
+            if (segments.length === 1 && segments[0] === 'reports') {
                 window.location.href = DASHBOARD_URL;
                 return;
             }

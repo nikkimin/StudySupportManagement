@@ -523,7 +523,7 @@ $myClasses ??= [];
 
                 <!-- Content preview -->
                 <?php if (!empty($l['content'])): ?>
-                <p class="lesson-card-preview"><?= e(strip_tags($l['content'])) ?></p>
+                <p class="lesson-card-preview"><?= e(mb_strimwidth(strip_tags(html_entity_decode(html_entity_decode($l['content'], ENT_QUOTES, 'UTF-8'), ENT_QUOTES, 'UTF-8')), 0, 150, '...')) ?></p>
                 <?php else: ?>
                 <p class="lesson-card-preview" style="font-style:italic;opacity:0.6;">Chưa có nội dung mô tả...</p>
                 <?php endif; ?>

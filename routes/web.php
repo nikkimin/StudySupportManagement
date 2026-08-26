@@ -177,6 +177,10 @@ $router->get('teacher/grades',                  'Teacher\GradeController', 'over
 $router->get('teacher/grades/{classId}',        'Teacher\GradeController', 'index');
 $router->post('teacher/grades/save',            'Teacher\GradeController', 'save');
 
+// Báo cáo chuyên sâu
+$router->get('teacher/reports/grades',            'TeacherController', 'gradesAnalytics');
+$router->get('teacher/reports/attendance',        'TeacherController', 'attendanceReport');
+
 // Quản lý kho tài liệu
 $router->get('teacher/documents',             'Teacher\DocumentController', 'index');
 $router->get('teacher/documents/create',      'Teacher\DocumentController', 'create');
@@ -220,6 +224,7 @@ $router->get('admin/quizzes/review/{id}',     'Teacher\QuizController', 'review'
 // ==========================================
 $router->get('student',                         'StudentController', 'dashboard');
 $router->get('student/dashboard',               'StudentController', 'dashboard');
+$router->get('student/reports/learning-path',   'StudentController', 'learningPath');
 
 // Lịch học
 $router->get('student/schedule',                'Student\ScheduleController', 'index');

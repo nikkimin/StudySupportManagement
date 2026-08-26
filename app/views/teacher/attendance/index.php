@@ -169,7 +169,7 @@ $statusOpts = ['present' => ['Có mặt','#2E7D32','#E8F5E9'], 'late' => ['Muộ
                                         </div>
                                         <div>
                                             <p class="mb-0 fw-bolder" style="font-size:0.9rem;"><?= e($s['full_name']) ?></p>
-                                            <p class="mb-0 text-outline" style="font-size:0.75rem;"><?= e($s['email']) ?></p>
+                                            <p class="mb-0 text-outline" style="font-size:0.75rem;"><?= e($s['email'] ?? '') ?></p>
                                         </div>
                                     </div>
                                 </td>

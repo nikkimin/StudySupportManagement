@@ -15,10 +15,29 @@ class CourseController extends Controller
         $studentId = $this->session->get('user_id');
         $myCourses = $this->enrollmentModel->getCoursesWithClass($studentId);
 
+        $courseDetail = null;
+        $lessons = [];
+        $quizzes = [];
+
+        if (count($myCourses) === 1) {
+            $classId = (int)$myCourses[0]['class_id'];
+            $courseDetail = $this->enrollmentModel->getCourseDetail($studentId, $classId);
+            if ($courseDetail) {
+                $lessonModel = new LessonModel();
+                $lessons     = $lessonModel->getByClass($classId);
+
+                $quizModel   = new QuizModel();
+                $quizzes     = $quizModel->getActiveByClassForStudent($classId, $studentId);
+            }
+        }
+
         $this->view('student/courses/index', [
-            'title'       => 'Khóa học của tôi',
-            'currentUser' => $this->session->currentUser(),
-            'myCourses'   => $myCourses
+            'title'        => 'Khóa học của tôi',
+            'currentUser'  => $this->session->currentUser(),
+            'myCourses'    => $myCourses,
+            'courseDetail' => $courseDetail,
+            'lessons'      => $lessons,
+            'quizzes'      => $quizzes
         ], 'student');
     }
 
