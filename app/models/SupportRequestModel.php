@@ -6,7 +6,7 @@ class SupportRequestModel extends Model
 
     public function createRequest(?int $userId, string $title, string $content, string $requestType = 'other', array $extra = []): int
     {
-        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening'];
+        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening', 'leave_request'];
         $status = in_array($requestType, $managerTypes, true) ? 'pending_approval' : 'sent';
         $accountType = $extra['account_type'] ?? null;
 
@@ -43,7 +43,7 @@ class SupportRequestModel extends Model
     }
     public function createGeneral(?int $userId, array $data): int
     {
-        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening'];
+        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening', 'leave_request'];
         $status = in_array($data['request_type'], $managerTypes, true) ? 'pending_approval' : 'sent';
 
         $courseId = (!empty($data['course_id']) && (int)$data['course_id'] > 0) ? (int)$data['course_id'] : null;
@@ -221,7 +221,7 @@ class SupportRequestModel extends Model
         $request = $this->getById($id);
         if (!$request) return false;
 
-        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening'];
+        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening', 'leave_request'];
         if (in_array($request['request_type'], $managerTypes, true)) {
             return $request['status'] === 'processing';
         } else {

@@ -99,13 +99,13 @@ $currentType = $request['request_type'] ?? '';
                 </div>
             </div>
 
-            <!-- 5. Form động cho Chuyển lớp (class_transfer) -->
+            <!-- 5. Form động cho Chuyển lớp (class_transfer) & Xin nghỉ học (leave_request) -->
             <div class="col-12" id="classTransferFields" hidden>
                 <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Lớp học hiện tại <span class="text-danger">*</span></label>
+                    <div class="col-md-6" id="classSelectCol">
+                        <label class="form-label fw-semibold" id="classSelectLabel">Lớp học hiện tại <span class="text-danger">*</span></label>
                         <select class="form-select" name="current_class_id" id="classSelect">
-                            <option value="">Chọn lớp học hiện tại...</option>
+                            <option value="">Chọn lớp học...</option>
                             <?php foreach ($enrollments as $enrollment): ?>
                                 <?php if (!empty($enrollment['class_id'])): ?>
                                     <option value="<?= (int)$enrollment['class_id'] ?>" <?= (int)($request['current_class_id'] ?? 0) === (int)$enrollment['class_id'] ? 'selected' : '' ?>>
@@ -115,7 +115,7 @@ $currentType = $request['request_type'] ?? '';
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-6" id="transferScheduleCol">
                         <label class="form-label fw-semibold">Ca học mong muốn</label>
                         <select class="form-select" name="requested_schedule" id="transferScheduleSelect">
                             <option value="">Không cố định</option>
@@ -199,6 +199,10 @@ function handleTypeChange(selectedType) {
     const guestPhoneInput = document.getElementById('guestPhoneInput');
     const guestPhoneLabel = document.getElementById('guestPhoneLabel');
 
+    const classSelectCol = document.getElementById('classSelectCol');
+    const transferScheduleCol = document.getElementById('transferScheduleCol');
+    const classSelectLabel = document.getElementById('classSelectLabel');
+
     // Ẩn tất cả mặc định
     titleField.hidden = true;
     courseRegistrationFields.hidden = true;
@@ -219,6 +223,10 @@ function handleTypeChange(selectedType) {
         guestPhoneLabel.innerHTML = 'Số điện thoại';
     }
 
+    if (classSelectCol) classSelectCol.className = 'col-md-6';
+    if (transferScheduleCol) transferScheduleCol.hidden = false;
+    if (classSelectLabel) classSelectLabel.innerHTML = 'Lớp học hiện tại <span class="text-danger">*</span>';
+
     // Hiển thị động theo loại
     if (selectedType === 'feedback' || selectedType === 'other') {
         titleField.hidden = false;
@@ -235,6 +243,13 @@ function handleTypeChange(selectedType) {
         classTransferFields.hidden = false;
         if (classSelect) classSelect.required = true;
         contentLabel.innerHTML = 'Lý do xin chuyển lớp <span class="text-danger">*</span>';
+    } else if (selectedType === 'leave_request') {
+        classTransferFields.hidden = false;
+        if (classSelect) classSelect.required = true;
+        if (classSelectLabel) classSelectLabel.innerHTML = 'Lớp học muốn xin nghỉ <span class="text-danger">*</span>';
+        if (classSelectCol) classSelectCol.className = 'col-12';
+        if (transferScheduleCol) transferScheduleCol.hidden = true;
+        contentLabel.innerHTML = 'Lý do xin nghỉ học & Buổi xin nghỉ (Ngày/Ca) <span class="text-danger">*</span>';
     } else if (selectedType === 'contract_support') {
         contractFields.hidden = false;
         contractInput.required = true;

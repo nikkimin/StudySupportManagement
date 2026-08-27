@@ -54,6 +54,7 @@ $typeFilter = trim($_GET['request_type'] ?? '');
                     'contract_support' => 'Hỗ trợ hợp đồng', 
                     'class_opening' => 'Khai giảng khóa/lớp học', 
                     'feedback' => 'Góp ý', 
+                    'leave_request' => 'Xin nghỉ học',
                     'other' => 'Khác'
                 ] as $val => $lbl): ?>
                     <option value="<?= $val ?>" <?= $typeFilter === $val ? 'selected' : '' ?>><?= $lbl ?></option>
@@ -142,6 +143,7 @@ $typeFilter = trim($_GET['request_type'] ?? '');
                             'contract_support'    => 'Hỗ trợ hợp đồng',
                             'class_opening'       => 'Khai giảng khóa/lớp học',
                             'feedback'            => 'Góp ý',
+                            'leave_request'       => 'Xin nghỉ học',
                             'other'               => 'Khác'
                         ];
                         $typeLabel = $typeLabels[$req['request_type']] ?? 'Khác';
@@ -312,7 +314,7 @@ $typeFilter = trim($_GET['request_type'] ?? '');
                 <div class="fw-semibold text-dark" id="detailMetaCourseValue"></div>
             </div>
             <div class="col-md-6" id="detailMetaClassField" hidden>
-                <div class="text-muted small fw-bold">Lớp hiện tại</div>
+                <div class="text-muted small fw-bold" id="detailMetaClassLabel">Lớp hiện tại</div>
                 <div class="fw-semibold text-dark" id="detailMetaClassValue"></div>
             </div>
             <div class="col-md-6" id="detailMetaScheduleField" hidden>
@@ -457,6 +459,7 @@ function viewDetails(req) {
     }
     if (req.current_class_name) {
         document.getElementById('detailMetaClassValue').textContent = req.current_class_name;
+        document.getElementById('detailMetaClassLabel').textContent = req.request_type === 'leave_request' ? 'Lớp xin nghỉ' : 'Lớp hiện tại';
         metaClass.hidden = false;
         hasMeta = true;
     }
@@ -545,7 +548,7 @@ function viewDetails(req) {
         }
         
         // 2. Phân quyền hoàn tất xử lý (Complete)
-        const managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening'];
+        const managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening', 'leave_request'];
         const isFeedbackOrOther = ['feedback', 'other'].includes(req.request_type);
         
         let canComplete = false;

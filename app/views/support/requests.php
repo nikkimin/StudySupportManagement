@@ -23,6 +23,7 @@ if (!function_exists('getTypeLabelText')) {
             'contract_support' => 'Hỗ trợ hợp đồng',
             'class_opening' => 'Khai giảng khóa/lớp học',
             'feedback' => 'Góp ý',
+            'leave_request' => 'Xin nghỉ học',
             'other' => 'Khác',
         ];
         return $labels[$type] ?? 'Khác';
@@ -39,6 +40,7 @@ if (!function_exists('getTypeIconName')) {
             'contract_support' => 'history_edu',
             'class_opening' => 'school',
             'feedback' => 'forum',
+            'leave_request' => 'event_busy',
             default => 'help',
         };
     }
