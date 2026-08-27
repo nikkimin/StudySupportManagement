@@ -183,6 +183,21 @@ class SupportRequestModel extends Model
                 $params[] = $filters[$filter];
             }
         }
+        
+        if (!empty($filters['q'])) {
+            $q = '%' . $filters['q'] . '%';
+            $sql .= " AND (u.full_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ? OR sr.guest_name LIKE ? OR sr.guest_email LIKE ? OR sr.guest_phone LIKE ? OR sr.title LIKE ? OR sr.content LIKE ?)";
+            array_push($params, $q, $q, $q, $q, $q, $q, $q, $q);
+        }
+        if (!empty($filters['role'])) {
+            if ($filters['role'] === 'guest') {
+                $sql .= " AND sr.user_id IS NULL";
+            } else {
+                $sql .= " AND u.role = ?";
+                $params[] = $filters['role'];
+            }
+        }
+
         return $this->db->query($sql . ' ORDER BY sr.created_at DESC', $params);
     }
 

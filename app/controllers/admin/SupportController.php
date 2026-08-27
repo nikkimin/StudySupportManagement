@@ -18,6 +18,8 @@ class SupportController extends Controller
         $requests = $this->supportModel->getAllWithFilters([
             'status' => trim($_GET['status'] ?? ''),
             'request_type' => trim($_GET['request_type'] ?? ''),
+            'q' => trim($_GET['q'] ?? ''),
+            'role' => trim($_GET['role'] ?? ''),
         ]);
         $activeClasses = (new ClassModel())->getAllWithCourse();
         $activeClasses = array_values(array_filter($activeClasses, fn($class) => $class['status'] === 'active'));
@@ -221,6 +223,180 @@ class SupportController extends Controller
 
         $ok = $this->supportModel->changeStatus($id, $status);
         $this->json(['success' => $ok, 'message' => $ok ? 'Đã đổi trạng thái thành công.' : 'Không thể cập nhật trạng thái.'], $ok ? 200 : 422);
+    }
+
+    public function bulkStart(): void
+    {
+        $this->requireCsrf();
+        if (!$this->isPost()) $this->json(['success' => false, 'message' => 'Invalid method'], 405);
+        $ids = $_POST['ids'] ?? [];
+        if (empty($ids) || !is_array($ids)) {
+            $this->json(['success' => false, 'message' => 'Không có yêu cầu nào được chọn.'], 422);
+            return;
+        }
+        
+        $role = $this->session->get('user_role');
+        $userId = (int)$this->session->get('user_id');
+        $successCount = 0;
+        $errors = [];
+        
+        foreach ($ids as $id) {
+            $id = (int)$id;
+            $request = $this->supportModel->getById($id);
+            if (!$request) {
+                $errors[] = "ID {$id}: Không tìm thấy yêu cầu.";
+                continue;
+            }
+            if (!in_array($request['request_type'], ['feedback', 'other'], true) && $role !== ROLE_ADMIN) {
+                $errors[] = "ID {$id}: Bạn không có quyền tiếp nhận loại đơn này.";
+                continue;
+            }
+            if ($this->supportModel->startProcessing($id, $userId)) {
+                $successCount++;
+            } else {
+                $errors[] = "ID {$id}: Trạng thái không hợp lệ để tiếp nhận.";
+            }
+        }
+        
+        $this->json([
+            'success' => $successCount > 0,
+            'message' => "Đã tiếp nhận thành công {$successCount}/" . count($ids) . " yêu cầu.",
+            'errors' => $errors
+        ]);
+    }
+
+    public function bulkApprove(): void
+    {
+        $this->requireRole(ROLE_MANAGER);
+        $this->requireCsrf();
+        if (!$this->isPost()) $this->json(['success' => false, 'message' => 'Invalid method'], 405);
+        $ids = $_POST['ids'] ?? [];
+        if (empty($ids) || !is_array($ids)) {
+            $this->json(['success' => false, 'message' => 'Không có yêu cầu nào được chọn.'], 422);
+            return;
+        }
+        
+        $userId = (int)$this->session->get('user_id');
+        $successCount = 0;
+        $errors = [];
+        
+        foreach ($ids as $id) {
+            $id = (int)$id;
+            if ($this->supportModel->approve($id, $userId)) {
+                $successCount++;
+            } else {
+                $errors[] = "ID {$id}: Không ở trạng thái chờ duyệt.";
+            }
+        }
+        
+        $this->json([
+            'success' => $successCount > 0,
+            'message' => "Đã duyệt thành công {$successCount}/" . count($ids) . " yêu cầu.",
+            'errors' => $errors
+        ]);
+    }
+
+    public function bulkReject(): void
+    {
+        $this->requireRole(ROLE_MANAGER);
+        $this->requireCsrf();
+        if (!$this->isPost()) $this->json(['success' => false, 'message' => 'Invalid method'], 405);
+        $ids = $_POST['ids'] ?? [];
+        $reason = trim($_POST['reason'] ?? '');
+        if (empty($ids) || !is_array($ids)) {
+            $this->json(['success' => false, 'message' => 'Không có yêu cầu nào được chọn.'], 422);
+            return;
+        }
+        if ($reason === '') {
+            $this->json(['success' => false, 'message' => 'Bắt buộc nhập lý do từ chối.'], 422);
+            return;
+        }
+        
+        $userId = (int)$this->session->get('user_id');
+        $successCount = 0;
+        $errors = [];
+        
+        foreach ($ids as $id) {
+            $id = (int)$id;
+            if ($this->supportModel->reject($id, $userId, $reason)) {
+                $successCount++;
+            } else {
+                $errors[] = "ID {$id}: Không ở trạng thái chờ duyệt.";
+            }
+        }
+        
+        $this->json([
+            'success' => $successCount > 0,
+            'message' => "Đã từ chối thành công {$successCount}/" . count($ids) . " yêu cầu.",
+            'errors' => $errors
+        ]);
+    }
+
+    public function bulkComplete(): void
+    {
+        $this->requireCsrf();
+        if (!$this->isPost()) $this->json(['success' => false, 'message' => 'Invalid method'], 405);
+        $ids = $_POST['ids'] ?? [];
+        $adminNote = trim($_POST['admin_note'] ?? '');
+        if (empty($ids) || !is_array($ids)) {
+            $this->json(['success' => false, 'message' => 'Không có yêu cầu nào được chọn.'], 422);
+            return;
+        }
+        if ($adminNote === '') {
+            $this->json(['success' => false, 'message' => 'Vui lòng nhập phản hồi kết quả xử lý.'], 422);
+            return;
+        }
+        
+        $role = $this->session->get('user_role');
+        $userId = (int)$this->session->get('user_id');
+        $successCount = 0;
+        $errors = [];
+        
+        $db = \core\Database::getInstance();
+        
+        foreach ($ids as $id) {
+            $id = (int)$id;
+            $request = $this->supportModel->getById($id);
+            if (!$request) {
+                $errors[] = "ID {$id}: Không tìm thấy yêu cầu.";
+                continue;
+            }
+            
+            // Check permissions
+            if (!in_array($request['request_type'], ['feedback', 'other'], true) && $role !== ROLE_ADMIN) {
+                $errors[] = "ID {$id}: Chỉ Admin mới xử lý được đơn này.";
+                continue;
+            }
+            
+            if (!$this->supportModel->canComplete($id)) {
+                $errors[] = "ID {$id}: Đơn chưa được duyệt hoặc trạng thái không hợp lệ.";
+                continue;
+            }
+            
+            // Don't support class transfer/course registration in bulk complete since they require class select
+            if (in_array($request['request_type'], ['course_registration', 'class_transfer'], true)) {
+                $errors[] = "ID {$id}: Vui lòng mở chi tiết đơn này để chọn lớp phân bổ.";
+                continue;
+            }
+            
+            try {
+                $db->beginTransaction();
+                if (!$this->supportModel->complete($id, $userId, $adminNote)) {
+                    throw new \RuntimeException('Không thể hoàn tất đơn.');
+                }
+                $db->commit();
+                $successCount++;
+            } catch (\Throwable $e) {
+                if ($db->getConnection()->inTransaction()) $db->rollback();
+                $errors[] = "ID {$id}: Lỗi khi hoàn tất: " . $e->getMessage();
+            }
+        }
+        
+        $this->json([
+            'success' => $successCount > 0,
+            'message' => "Đã hoàn tất thành công {$successCount}/" . count($ids) . " yêu cầu.",
+            'errors' => $errors
+        ]);
     }
 
     private function requireCsrf(): void

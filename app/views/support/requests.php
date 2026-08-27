@@ -45,26 +45,40 @@ if (!function_exists('getTypeIconName')) {
         };
     }
 }
+
+$typeOptions = [
+    'class_transfer' => 'Chuyển lớp',
+    'course_registration' => 'Đăng ký học',
+    'account_support' => 'Hỗ trợ tài khoản',
+    'error_report' => 'Báo lỗi',
+    'contract_support' => 'Hỗ trợ hợp đồng',
+    'class_opening' => 'Khai giảng khóa/lớp học',
+    'feedback' => 'Góp ý',
+    'leave_request' => 'Xin nghỉ học',
+    'other' => 'Khác',
+];
 ?>
 
 <style>
     .support-card {
         background: var(--surface-container-lowest, #ffffff);
-        border-radius: 12px;
+        border-radius: 16px;
         border: 1px solid rgba(195,201,176,.15);
-        box-shadow: 0 4px 20px rgba(25,29,18,.04);
+        box-shadow: 0 4px 30px rgba(25,29,18,.05);
     }
     .filter-tab {
-        border-bottom: 2px solid transparent;
+        border-bottom: 3px solid transparent;
         color: var(--outline, #6B7A99);
         font-weight: 600;
         font-size: 0.9rem;
-        padding: 10px 16px;
+        padding: 12px 18px;
         transition: all 0.2s ease;
         text-decoration: none;
+        white-space: nowrap;
     }
     .filter-tab:hover {
         color: var(--primary, #16538E);
+        background-color: rgba(22, 83, 142, 0.03);
     }
     .filter-tab.active {
         border-bottom-color: var(--primary, #16538E);
@@ -76,6 +90,49 @@ if (!function_exists('getTypeIconName')) {
     .table-hover-custom tbody tr:hover {
         background-color: var(--surface-container-low, #F5F7FF) !important;
     }
+    .search-input-group {
+        border: 1px solid var(--outline-variant, #C3C9B0);
+        border-radius: 50px;
+        background-color: var(--surface-container-lowest, #ffffff);
+        transition: border-color 0.2s, box-shadow 0.2s;
+        padding: 4px 16px;
+    }
+    .search-input-group:focus-within {
+        border-color: var(--primary, #16538E);
+        box-shadow: 0 0 0 3px rgba(22, 83, 142, 0.15);
+    }
+    .search-input-group input {
+        border: none;
+        outline: none;
+        background: transparent;
+        padding: 6px 8px;
+        font-size: 0.9rem;
+        width: 100%;
+        color: var(--on-surface, #0d1c38);
+    }
+    .filter-select {
+        border-radius: 50px !important;
+        border: 1px solid var(--outline-variant, #C3C9B0) !important;
+        padding: 8px 16px !important;
+        font-size: 0.88rem !important;
+        background-color: var(--surface-container-lowest, #ffffff) !important;
+    }
+    .filter-select:focus {
+        border-color: var(--primary, #16538E) !important;
+        box-shadow: 0 0 0 3px rgba(22, 83, 142, 0.15) !important;
+    }
+    /* Mobile Card View styling */
+    .mobile-support-card {
+        border-radius: 12px;
+        border: 1px solid var(--outline-variant, rgba(195,201,176,.2));
+        background: var(--surface-container-lowest, #ffffff);
+        box-shadow: 0 2px 12px rgba(25,29,18,.02);
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .mobile-support-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(25,29,18,.06);
+    }
 </style>
 
 <div class="container-fluid p-4">
@@ -86,14 +143,14 @@ if (!function_exists('getTypeIconName')) {
             <p class="text-muted small mb-0">Theo dõi trạng thái và quản lý các yêu cầu của bạn</p>
         </div>
         <div class="d-flex gap-2 w-100 w-sm-auto justify-content-end">
-            <a class="btn btn-primary d-inline-flex align-items-center gap-1 fw-semibold px-3 py-2" href="<?= url('support/create') ?>">
+            <a class="btn btn-primary d-inline-flex align-items-center gap-1 fw-semibold px-4 py-2 rounded-pill shadow-sm" href="<?= url('support/create') ?>">
                 <span class="material-symbols-outlined fs-5">add_circle</span>
                 Tạo yêu cầu
             </a>
         </div>
     </div>
 
-    <!-- Filter Tabs Card -->
+    <!-- Filter Tab & Advanced Controls -->
     <div class="support-card mb-4">
         <div class="d-flex overflow-auto border-bottom px-2">
             <a href="javascript:void(0)" class="filter-tab active" data-filter="all">Tất cả</a>
@@ -103,86 +160,165 @@ if (!function_exists('getTypeIconName')) {
             <a href="javascript:void(0)" class="filter-tab" data-filter="rejected">Bị từ chối</a>
         </div>
 
-        <!-- Table View -->
-        <div class="table-responsive">
-            <table class="table table-hover-custom align-middle mb-0 text-nowrap" id="requestsTable">
-                <thead>
-                    <tr class="table-light">
-                        <th class="ps-4 py-3" style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--outline, #6B7A99);">Tiêu đề</th>
-                        <th class="py-3" style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--outline, #6B7A99);">Loại yêu cầu</th>
-                        <th class="py-3" style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--outline, #6B7A99);">Trạng thái</th>
-                        <th class="py-3" style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--outline, #6B7A99);">Ngày gửi</th>
-                        <th class="pe-4 py-3 text-end" style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--outline, #6B7A99);">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                <?php if (empty($requests)): ?>
-                    <tr id="emptyRowGlobal">
-                        <td colspan="5" class="text-center text-muted py-5">
-                            <span class="material-symbols-outlined d-block mb-2 text-muted" style="font-size: 3rem;">support_agent</span>
-                            <p class="mb-0 fw-medium">Bạn chưa gửi yêu cầu hỗ trợ nào.</p>
-                            <a class="btn btn-sm btn-primary mt-3 px-3 rounded-pill fw-semibold" href="<?= url('support/create') ?>">Gửi yêu cầu ngay</a>
-                        </td>
-                    </tr>
-                <?php else: foreach ($requests as $request): ?>
-                    <tr data-status="<?= e($request['status']) ?>">
-                        <td class="ps-4 py-3">
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center flex-shrink-0" style="width:36px; height:36px;">
-                                    <span class="material-symbols-outlined text-primary fs-5"><?= getTypeIconName($request['request_type']) ?></span>
-                                </div>
-                                <div style="max-width: 320px; white-space: normal;">
-                                    <a class="fw-bold text-decoration-none d-block mb-1 text-dark text-hover-primary" href="<?= url('support/show?id=' . $request['id']) ?>">
-                                        <?= e($request['title']) ?>
-                                    </a>
-                                    <span class="text-muted small text-truncate d-block" style="max-width: 300px;">
-                                        <?= e(mb_strimwidth($request['content'], 0, 80, "...")) ?>
-                                    </span>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="py-3">
-                            <span class="fw-semibold text-secondary" style="font-size: 0.9rem;"><?= getTypeLabelText($request['request_type']) ?></span>
-                        </td>
-                        <td class="py-3">
-                            <?= getStatusBadgeHtml($request['status']) ?>
-                        </td>
-                        <td class="py-3 text-muted small">
-                            <span class="d-block fw-semibold"><?= e(date('d/m/Y', strtotime($request['created_at']))) ?></span>
-                            <span><?= e(date('H:i', strtotime($request['created_at']))) ?></span>
-                        </td>
-                        <td class="pe-4 py-3 text-end">
-                            <div class="d-flex justify-content-end gap-2 align-items-center">
-                                <a class="btn btn-sm btn-light border rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" href="<?= url('support/show?id=' . $request['id']) ?>">
-                                    <span class="material-symbols-outlined fs-6">visibility</span>
-                                    Chi tiết
-                                </a>
-                                <?php 
-                                $canEditOrDelete = in_array($request['status'], ['sent', 'pending_approval', 'rejected'], true);
-                                if ($canEditOrDelete):
-                                ?>
-                                    <a class="btn btn-sm btn-outline-secondary rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" href="<?= url('support/edit?id=' . $request['id']) ?>">
-                                        <span class="material-symbols-outlined fs-6">edit</span>
-                                        Sửa
-                                    </a>
-                                    <button class="btn btn-sm btn-outline-danger rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" onclick="clientDeleteRequest(<?= (int)$request['id'] ?>)">
-                                        <span class="material-symbols-outlined fs-6">delete</span>
-                                        Xóa
-                                    </button>
-                                <?php endif; ?>
-                            </div>
-                        </td>
-                    </tr>
-                <?php endforeach; endif; ?>
-                </tbody>
-            </table>
+        <!-- Advanced Filter Controls bar -->
+        <div class="p-3 border-bottom d-flex flex-column flex-md-row gap-3 align-items-stretch align-items-md-center bg-light-subtle">
+            <div class="flex-grow-1">
+                <div class="search-input-group d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-muted fs-5">search</span>
+                    <input type="text" id="requestsSearch" placeholder="Tìm kiếm theo tiêu đề hoặc nội dung yêu cầu...">
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <select id="requestsTypeSelect" class="form-select filter-select" style="min-width: 170px;">
+                    <option value="">Tất cả loại yêu cầu</option>
+                    <?php foreach ($typeOptions as $val => $lbl): ?>
+                        <option value="<?= e($val) ?>"><?= e($lbl) ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <select id="requestsDateSelect" class="form-select filter-select" style="min-width: 170px;">
+                    <option value="all">Tất cả thời gian</option>
+                    <option value="today">Hôm nay</option>
+                    <option value="7days">7 ngày gần đây</option>
+                    <option value="30days">30 ngày gần đây</option>
+                </select>
+            </div>
         </div>
 
-        <!-- Custom JS-based Empty State Row (Hidden by default) -->
-        <div id="emptyRowFiltered" class="text-center text-muted py-5 border-top d-none">
-            <span class="material-symbols-outlined d-block mb-2 text-muted" style="font-size: 3rem;">filter_alt_off</span>
-            <p class="mb-0 fw-medium">Không tìm thấy yêu cầu nào phù hợp với bộ lọc này.</p>
-        </div>
+        <?php if (empty($requests)): ?>
+            <!-- Empty State Global -->
+            <div class="text-center text-muted py-5 border-top" id="emptyRowGlobal">
+                <span class="material-symbols-outlined d-block mb-2 text-muted" style="font-size: 3.5rem;">support_agent</span>
+                <h5 class="fw-bold mb-1">Bạn chưa gửi yêu cầu nào</h5>
+                <p class="mb-3 small">Mọi đơn từ chuyển lớp, xin nghỉ phép, báo lỗi sẽ hiển thị tại đây.</p>
+                <a class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm" href="<?= url('support/create') ?>">Gửi yêu cầu ngay</a>
+            </div>
+        <?php else: ?>
+
+            <!-- Desktop View: Table Layout (Hidden on Mobile) -->
+            <div class="table-responsive d-none d-md-block" id="desktopTableContainer">
+                <table class="table table-hover-custom align-middle mb-0 text-nowrap" id="requestsTable">
+                    <thead>
+                        <tr class="table-light">
+                            <th class="ps-4 py-3" style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--outline, #6B7A99);">Tiêu đề</th>
+                            <th class="py-3" style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--outline, #6B7A99);">Loại yêu cầu</th>
+                            <th class="py-3" style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--outline, #6B7A99);">Trạng thái</th>
+                            <th class="py-3" style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--outline, #6B7A99);">Ngày gửi</th>
+                            <th class="pe-4 py-3 text-end" style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--outline, #6B7A99);">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($requests as $request): 
+                        $createdTime = strtotime($request['created_at']);
+                    ?>
+                        <tr class="request-item" 
+                            data-status="<?= e($request['status']) ?>" 
+                            data-type="<?= e($request['request_type']) ?>" 
+                            data-timestamp="<?= $createdTime ?>"
+                            data-search-text="<?= e(strtolower($request['title'] . ' ' . $request['content'])) ?>">
+                            <td class="ps-4 py-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center flex-shrink-0" style="width:38px; height:38px; background-color: rgba(22,83,142,0.06) !important;">
+                                        <span class="material-symbols-outlined text-primary fs-5"><?= getTypeIconName($request['request_type']) ?></span>
+                                    </div>
+                                    <div style="max-width: 320px; white-space: normal;">
+                                        <a class="fw-bold text-decoration-none d-block mb-1 text-dark text-hover-primary" href="<?= url('support/show?id=' . $request['id']) ?>">
+                                            <?= e($request['title']) ?>
+                                        </a>
+                                        <span class="text-muted small text-truncate d-block" style="max-width: 300px;">
+                                            <?= e(mb_strimwidth($request['content'], 0, 80, "...")) ?>
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3">
+                                <span class="fw-semibold text-secondary" style="font-size: 0.9rem;"><?= getTypeLabelText($request['request_type']) ?></span>
+                            </td>
+                            <td class="py-3">
+                                <?= getStatusBadgeHtml($request['status']) ?>
+                            </td>
+                            <td class="py-3 text-muted small">
+                                <span class="d-block fw-semibold"><?= e(date('d/m/Y', $createdTime)) ?></span>
+                                <span><?= e(date('H:i', $createdTime)) ?></span>
+                            </td>
+                            <td class="pe-4 py-3 text-end">
+                                <div class="d-flex justify-content-end gap-2 align-items-center">
+                                    <a class="btn btn-sm btn-light border rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" href="<?= url('support/show?id=' . $request['id']) ?>">
+                                        <span class="material-symbols-outlined fs-6">visibility</span>
+                                        Chi tiết
+                                    </a>
+                                    <?php 
+                                    $canEditOrDelete = in_array($request['status'], ['sent', 'pending_approval', 'rejected'], true);
+                                    if ($canEditOrDelete):
+                                    ?>
+                                        <a class="btn btn-sm btn-outline-secondary rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" href="<?= url('support/edit?id=' . $request['id']) ?>">
+                                            <span class="material-symbols-outlined fs-6">edit</span>
+                                            Sửa
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-danger rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" onclick="clientDeleteRequest(<?= (int)$request['id'] ?>)">
+                                            <span class="material-symbols-outlined fs-6">delete</span>
+                                            Xóa
+                                        </button>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mobile View: Card List Layout (Hidden on Desktop) -->
+            <div class="d-block d-md-none p-3" id="mobileCardsContainer">
+                <div class="row g-3">
+                    <?php foreach ($requests as $request): 
+                        $createdTime = strtotime($request['created_at']);
+                    ?>
+                        <div class="col-12 mobile-request-card-wrapper request-item" 
+                            data-status="<?= e($request['status']) ?>" 
+                            data-type="<?= e($request['request_type']) ?>" 
+                            data-timestamp="<?= $createdTime ?>"
+                            data-search-text="<?= e(strtolower($request['title'] . ' ' . $request['content'])) ?>">
+                            <div class="mobile-support-card p-3">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined text-primary fs-5 p-2 rounded-circle" style="background-color: rgba(22,83,142,0.06);"><?= getTypeIconName($request['request_type']) ?></span>
+                                        <span class="fw-bold text-secondary small"><?= getTypeLabelText($request['request_type']) ?></span>
+                                    </div>
+                                    <div>
+                                        <?= getStatusBadgeHtml($request['status']) ?>
+                                    </div>
+                                </div>
+                                <h6 class="fw-bold mb-1">
+                                    <a href="<?= url('support/show?id=' . $request['id']) ?>" class="text-decoration-none text-dark"><?= e($request['title']) ?></a>
+                                </h6>
+                                <p class="text-muted small mb-3 text-truncate-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; line-height: 1.4;">
+                                    <?= e($request['content']) ?>
+                                </p>
+                                <div class="d-flex justify-content-between align-items-center border-top pt-2">
+                                    <div class="text-muted small">
+                                        <span class="material-symbols-outlined fs-6 align-middle me-1">schedule</span><?= date('d/m/Y H:i', $createdTime) ?>
+                                    </div>
+                                    <div class="d-flex gap-1">
+                                        <a href="<?= url('support/show?id=' . $request['id']) ?>" class="btn btn-sm btn-light border rounded-pill px-2">Chi tiết</a>
+                                        <?php if (in_array($request['status'], ['sent', 'pending_approval', 'rejected'], true)): ?>
+                                            <a href="<?= url('support/edit?id=' . $request['id']) ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-2">Sửa</a>
+                                            <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="clientDeleteRequest(<?= (int)$request['id'] ?>)">Xóa</button>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <!-- Custom JS-based Empty State Row (Hidden by default) -->
+            <div id="emptyRowFiltered" class="text-center text-muted py-5 border-top d-none">
+                <span class="material-symbols-outlined d-block mb-2 text-muted" style="font-size: 3.5rem;">filter_alt_off</span>
+                <h5 class="fw-bold mb-1">Không tìm thấy kết quả</h5>
+                <p class="mb-0 small">Vui lòng điều chỉnh lại từ khóa hoặc bộ lọc của bạn.</p>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -209,56 +345,112 @@ function clientDeleteRequest(id) {
 
 document.addEventListener('DOMContentLoaded', function () {
     const tabs = document.querySelectorAll('.filter-tab');
-    const rows = document.querySelectorAll('#requestsTable tbody tr:not(#emptyRowGlobal)');
+    const searchInput = document.getElementById('requestsSearch');
+    const typeSelect = document.getElementById('requestsTypeSelect');
+    const dateSelect = document.getElementById('requestsDateSelect');
+    const requestItems = document.querySelectorAll('.request-item');
     const emptyRowGlobal = document.getElementById('emptyRowGlobal');
     const emptyRowFiltered = document.getElementById('emptyRowFiltered');
+    
+    const desktopContainer = document.getElementById('desktopTableContainer');
+    const mobileContainer = document.getElementById('mobileCardsContainer');
 
-    tabs.forEach(tab => {
-        tab.addEventListener('click', function () {
-            // Remove active class from all tabs, add to clicked one
-            tabs.forEach(t => t.classList.remove('active'));
-            this.classList.add('active');
+    if (emptyRowGlobal) {
+        return; // No requests exist at all, skip filtering logic
+    }
 
-            const filter = this.getAttribute('data-filter');
-            let visibleCount = 0;
-
-            if (emptyRowGlobal) {
-                return;
+    function filterRequests() {
+        const activeTab = document.querySelector('.filter-tab.active').getAttribute('data-filter');
+        const searchQuery = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        const selectedType = typeSelect ? typeSelect.value : '';
+        const selectedDateRange = dateSelect ? dateSelect.value : 'all';
+        
+        let visibleCount = 0;
+        const now = Math.floor(Date.now() / 1000);
+        
+        requestItems.forEach(item => {
+            const status = item.getAttribute('data-status');
+            const type = item.getAttribute('data-type');
+            const timestamp = parseInt(item.getAttribute('data-timestamp'));
+            const searchText = item.getAttribute('data-search-text');
+            
+            // 1. Tab Status Filter
+            let statusMatch = false;
+            if (activeTab === 'all') {
+                statusMatch = true;
+            } else if (activeTab === 'pending') {
+                statusMatch = (status === 'sent' || status === 'pending_approval');
+            } else if (activeTab === 'in_progress') {
+                statusMatch = (status === 'processing');
+            } else if (activeTab === 'completed') {
+                statusMatch = (status === 'completed');
+            } else if (activeTab === 'rejected') {
+                statusMatch = (status === 'rejected');
             }
-
-            rows.forEach(row => {
-                const status = row.getAttribute('data-status');
-                let matches = false;
-
-                if (filter === 'all') {
-                    matches = true;
-                } else if (filter === 'pending') {
-                    matches = (status === 'sent' || status === 'pending_approval');
-                } else if (filter === 'in_progress') {
-                    matches = (status === 'processing');
-                } else if (filter === 'completed') {
-                    matches = (status === 'completed');
-                } else if (filter === 'rejected') {
-                    matches = (status === 'rejected');
+            
+            // 2. Search Text Filter
+            let searchMatch = true;
+            if (searchQuery !== '') {
+                searchMatch = searchText.includes(searchQuery);
+            }
+            
+            // 3. Type Filter
+            let typeMatch = true;
+            if (selectedType !== '') {
+                typeMatch = (type === selectedType);
+            }
+            
+            // 4. Date Range Filter
+            let dateMatch = true;
+            if (selectedDateRange !== 'all') {
+                const diffSec = now - timestamp;
+                if (selectedDateRange === 'today') {
+                    const todayStart = new Date();
+                    todayStart.setHours(0,0,0,0);
+                    const todayStartTs = Math.floor(todayStart.getTime() / 1000);
+                    dateMatch = (timestamp >= todayStartTs);
+                } else if (selectedDateRange === '7days') {
+                    dateMatch = (diffSec <= 7 * 24 * 3600);
+                } else if (selectedDateRange === '30days') {
+                    dateMatch = (diffSec <= 30 * 24 * 3600);
                 }
-
-                if (matches) {
-                    row.classList.remove('d-none');
-                    visibleCount++;
-                } else {
-                    row.classList.add('d-none');
-                }
-            });
-
-            // Toggle filtered empty state row
-            if (visibleCount === 0) {
-                emptyRowFiltered.classList.remove('d-none');
-                document.querySelector('#requestsTable').classList.add('d-none');
+            }
+            
+            // Combine all filters
+            if (statusMatch && searchMatch && typeMatch && dateMatch) {
+                item.classList.remove('d-none');
+                visibleCount++;
             } else {
-                emptyRowFiltered.classList.add('d-none');
-                document.querySelector('#requestsTable').classList.remove('d-none');
+                item.classList.add('d-none');
             }
         });
+        
+        // Toggle empty states container visibility
+        if (visibleCount === 0) {
+            if (emptyRowFiltered) emptyRowFiltered.classList.remove('d-none');
+            if (desktopContainer) desktopContainer.classList.add('d-none');
+            if (mobileContainer) mobileContainer.classList.add('d-none');
+        } else {
+            if (emptyRowFiltered) emptyRowFiltered.classList.add('d-none');
+            if (desktopContainer) desktopContainer.classList.remove('d-none');
+            if (mobileContainer) mobileContainer.classList.remove('d-none');
+        }
+    }
+
+    // Bind filter listeners
+    tabs.forEach(tab => {
+        tab.addEventListener('click', function () {
+            tabs.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+            filterRequests();
+        });
     });
+    
+    if (searchInput) searchInput.addEventListener('input', filterRequests);
+    if (typeSelect) typeSelect.addEventListener('change', filterRequests);
+    if (dateSelect) dateSelect.addEventListener('change', filterRequests);
+    
+    // Initial filter run
+    filterRequests();
 });
 </script>
