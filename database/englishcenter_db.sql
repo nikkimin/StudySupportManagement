@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 23, 2026 at 11:53 AM
+-- Generation Time: Aug 27, 2026 at 01:02 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -24,29 +24,11 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
--- Table structure for table `assignments`
---
-
-CREATE TABLE `assignments` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `class_id` int(10) UNSIGNED NOT NULL,
-  `teacher_id` int(10) UNSIGNED DEFAULT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` text DEFAULT NULL,
-  `file_path` varchar(500) DEFAULT NULL,
-  `due_date` datetime DEFAULT NULL,
-  `max_score` decimal(5,2) NOT NULL DEFAULT 10.00,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `assessment_reports`
 --
 
 CREATE TABLE `assessment_reports` (
-  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id` int(10) UNSIGNED NOT NULL,
   `student_id` int(10) UNSIGNED NOT NULL,
   `class_id` int(10) UNSIGNED NOT NULL,
   `level` varchar(100) DEFAULT NULL,
@@ -80,15 +62,29 @@ CREATE TABLE `assessment_reports` (
   `reading_improve` text DEFAULT NULL,
   `speaking_improve` text DEFAULT NULL,
   `writing_improve` text DEFAULT NULL,
-  `speaking_details` text DEFAULT NULL,
-  `writing_task1_details` text DEFAULT NULL,
-  `writing_task2_details` text DEFAULT NULL,
   `overall_band` varchar(20) DEFAULT NULL,
   `rating_result` varchar(20) DEFAULT 'Pass',
   `report_date` date DEFAULT NULL,
   `created_by` int(10) UNSIGNED DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `assignments`
+--
+
+CREATE TABLE `assignments` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `class_id` int(10) UNSIGNED NOT NULL,
+  `teacher_id` int(10) UNSIGNED DEFAULT NULL,
+  `title` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
+  `file_path` varchar(500) DEFAULT NULL,
+  `due_date` datetime DEFAULT NULL,
+  `max_score` decimal(5,2) NOT NULL DEFAULT 10.00,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -122,6 +118,57 @@ CREATE TABLE `attendances` (
   `is_completed` tinyint(1) NOT NULL DEFAULT 0 COMMENT '0=Chưa xong, 1=Đã xong',
   `recorded_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `attendances`
+--
+
+INSERT INTO `attendances` (`id`, `class_id`, `lesson_id`, `student_id`, `status`, `note`, `is_completed`, `recorded_at`) VALUES
+(183, 10, 100, 4, 'present', 'On time', 1, '2026-08-25 18:39:38'),
+(184, 10, 100, 5, 'present', 'On time', 1, '2026-08-25 18:39:38'),
+(185, 10, 100, 32, 'present', 'On time', 1, '2026-08-25 18:39:38'),
+(186, 10, 100, 45, 'late', '15 mins late', 1, '2026-08-25 18:39:38'),
+(187, 10, 101, 4, 'present', '', 1, '2026-08-25 18:39:38'),
+(188, 10, 101, 5, 'present', '', 1, '2026-08-25 18:39:38'),
+(189, 10, 101, 32, 'present', '', 1, '2026-08-25 18:39:38'),
+(190, 10, 101, 45, 'present', '', 1, '2026-08-25 18:39:38'),
+(191, 10, 102, 4, 'present', '', 1, '2026-08-25 18:39:38'),
+(192, 10, 102, 5, 'late', 'Bus delayed', 1, '2026-08-25 18:39:38'),
+(193, 10, 102, 32, 'present', '', 1, '2026-08-25 18:39:38'),
+(194, 10, 102, 45, 'absent', 'Excused medical leave', 1, '2026-08-25 18:39:38'),
+(195, 12, 120, 24, 'present', '', 1, '2026-08-25 18:39:38'),
+(196, 12, 120, 8, 'present', '', 1, '2026-08-25 18:39:38'),
+(197, 12, 120, 11, 'present', '', 1, '2026-08-25 18:39:38'),
+(198, 12, 120, 33, 'absent', '', 1, '2026-08-25 18:39:38'),
+(199, 12, 120, 38, 'present', '', 1, '2026-08-25 18:39:38'),
+(200, 12, 120, 49, 'present', '', 1, '2026-08-25 18:39:38'),
+(201, 12, 121, 24, 'present', '', 1, '2026-08-25 18:39:38'),
+(202, 12, 121, 8, 'present', '', 1, '2026-08-25 18:39:38'),
+(203, 12, 121, 11, 'absent', '', 1, '2026-08-25 18:39:38'),
+(204, 12, 121, 33, 'present', '', 1, '2026-08-25 18:39:38'),
+(205, 12, 121, 38, 'present', '', 1, '2026-08-25 18:39:38'),
+(206, 12, 121, 49, 'present', '', 1, '2026-08-25 18:39:38'),
+(207, 12, 122, 24, 'present', '', 1, '2026-08-25 18:39:38'),
+(208, 12, 122, 8, 'present', '', 1, '2026-08-25 18:39:38'),
+(209, 12, 122, 11, 'present', '', 1, '2026-08-25 18:39:38'),
+(210, 12, 122, 33, 'present', '', 1, '2026-08-25 18:39:38'),
+(211, 12, 122, 38, 'absent', '', 1, '2026-08-25 18:39:38'),
+(212, 12, 122, 49, 'present', '', 1, '2026-08-25 18:39:38'),
+(213, 14, 140, 64, 'present', '', 1, '2026-08-25 18:39:38'),
+(214, 14, 140, 7, 'present', '', 1, '2026-08-25 18:39:38'),
+(215, 14, 140, 12, 'present', '', 1, '2026-08-25 18:39:38'),
+(216, 14, 140, 34, 'present', '', 1, '2026-08-25 18:39:38'),
+(217, 14, 140, 42, 'present', '', 1, '2026-08-25 18:39:38'),
+(218, 14, 141, 64, 'present', '', 1, '2026-08-25 18:39:38'),
+(219, 14, 141, 7, 'present', '', 1, '2026-08-25 18:39:38'),
+(220, 14, 141, 12, 'present', '', 1, '2026-08-25 18:39:38'),
+(221, 14, 141, 34, 'present', '', 1, '2026-08-25 18:39:38'),
+(222, 14, 141, 42, 'present', '', 1, '2026-08-25 18:39:38'),
+(223, 14, 142, 64, 'present', '', 1, '2026-08-25 18:39:38'),
+(224, 14, 142, 7, 'present', '', 1, '2026-08-25 18:39:38'),
+(225, 14, 142, 12, 'present', '', 1, '2026-08-25 18:39:38'),
+(226, 14, 142, 34, 'absent', '', 1, '2026-08-25 18:39:38'),
+(227, 14, 142, 42, 'present', '', 1, '2026-08-25 18:39:38');
 
 -- --------------------------------------------------------
 
@@ -451,7 +498,7 @@ CREATE TABLE `contracts` (
 --
 
 INSERT INTO `contracts` (`id`, `user_id`, `note`, `type`, `content`, `file_path`, `status`, `created_at`, `updated_at`) VALUES
-(1, 2, '', 'labor', '{\"training_program\":\"12\",\"training_form\":\"Tập trung hoặc không tập trung (offline hoặc online)\",\"total_sessions\":\"\",\"study_goal\":\"ư3\",\"contract_value\":\"232\",\"contract_value_words\":\"\",\"payment_1_amount\":\"23\",\"payment_1_words\":\"23\",\"payment_1_date\":\"21\",\"payment_2_amount\":\"23\",\"payment_2_words\":\"23\",\"payment_2_date\":\"12\",\"labor_type\":\"Có thời hạn\",\"professional_title\":\"\",\"job_position\":\"Giáo viên\\/Trợ giảng\",\"responsibilities\":\"Các hoạt động dự giờ, đào tạo, giảng dạy và các hoạt động ngoại khóa theo sự phân công của Trung tâm.\",\"working_hours\":\"Theo yêu cầu công việc và sự thỏa thuận giữa hai bên.\",\"effective_date\":\"\",\"signing_date\":\"\"}', NULL, 'signed', '2026-08-19 15:09:27', '2026-08-19 15:40:38'),
+(1, 2, '', 'labor', '{\"training_program\":\"12\",\"training_form\":\"Tập trung hoặc không tập trung (offline hoặc online)\",\"total_sessions\":\"\",\"study_goal\":\"ư3\",\"contract_value\":\"232\",\"contract_value_words\":\"\",\"payment_1_amount\":\"23\",\"payment_1_words\":\"23\",\"payment_1_date\":\"21\",\"payment_2_amount\":\"23\",\"payment_2_words\":\"23\",\"payment_2_date\":\"12\",\"labor_type\":\"Có thời hạn\",\"professional_title\":\"\",\"job_position\":\"Giáo viên\\/Trợ giảng\",\"responsibilities\":\"Các hoạt động dự giờ, đào tạo, giảng dạy và các hoạt động ngoại khóa theo sự phân công của Trung tâm.\",\"working_hours\":\"Theo yêu cầu công việc và sự thỏa thuận giữa hai bên.\",\"effective_date\":\"\",\"signing_date\":\"\"}', NULL, 'signed', '2026-08-19 15:09:27', '2026-08-25 20:42:14'),
 (2, 3, 'Hợp đồng dịch vụ học viên', 'service', '<h3>HỢP ĐỒNG DỊCH VỤ ĐÀO TẠO</h3><p>Đây là hợp đồng cung cấp dịch vụ đào tạo giữa trung tâm và học viên Học Viên.</p>', NULL, 'signed', '2026-08-19 15:26:25', NULL),
 (3, 4, 'Hợp đồng dịch vụ học viên', 'service', '<h3>HỢP ĐỒNG DỊCH VỤ ĐÀO TẠO</h3><p>Đây là hợp đồng cung cấp dịch vụ đào tạo giữa trung tâm và học viên Student1.</p>', NULL, 'signed', '2026-08-19 15:26:25', NULL),
 (4, 5, 'Hợp đồng dịch vụ học viên', 'service', '<h3>HỢP ĐỒNG DỊCH VỤ ĐÀO TẠO</h3><p>Đây là hợp đồng cung cấp dịch vụ đào tạo giữa trung tâm và học viên Student2.</p>', NULL, 'signed', '2026-08-19 15:26:25', NULL),
@@ -605,31 +652,17 @@ CREATE TABLE `enrollments` (
 
 INSERT INTO `enrollments` (`id`, `student_id`, `course_id`, `class_id`, `enrolled_at`, `status`) VALUES
 (12, 6, 9, NULL, '2026-08-19 15:43:52', 'active'),
-(14, 7, 6, 14, '2026-08-19 15:43:52', 'active'),
-(16, 8, 5, 12, '2026-08-19 15:43:52', 'active'),
 (18, 9, 7, NULL, '2026-08-19 15:43:52', 'active'),
-(22, 11, 5, 12, '2026-08-19 15:43:52', 'active'),
-(24, 12, 6, 14, '2026-08-19 15:43:52', 'active'),
 (26, 13, 11, NULL, '2026-08-19 15:43:52', 'active'),
 (28, 26, 8, NULL, '2026-08-19 15:50:16', 'active'),
 (30, 27, 8, NULL, '2026-08-19 15:50:16', 'active'),
-(34, 30, 5, 13, '2026-08-19 15:50:16', 'active'),
 (35, 31, 7, NULL, '2026-08-19 15:50:16', 'active'),
-(36, 32, 4, 10, '2026-08-19 15:50:16', 'active'),
-(37, 33, 5, 12, '2026-08-19 15:50:16', 'active'),
-(39, 34, 6, 14, '2026-08-19 15:50:16', 'active'),
 (42, 36, 7, NULL, '2026-08-19 15:50:16', 'active'),
 (44, 37, 11, NULL, '2026-08-19 15:50:16', 'active'),
-(45, 38, 5, 12, '2026-08-19 15:50:16', 'active'),
-(48, 40, 4, 11, '2026-08-19 15:50:16', 'active'),
-(52, 42, 6, 14, '2026-08-19 15:50:16', 'active'),
-(53, 43, 5, 12, '2026-08-19 15:50:16', 'active'),
 (54, 44, 8, NULL, '2026-08-19 15:50:16', 'active'),
-(55, 45, 4, 10, '2026-08-19 15:50:16', 'active'),
 (58, 46, 8, NULL, '2026-08-19 15:50:16', 'active'),
 (59, 47, 11, NULL, '2026-08-19 15:50:16', 'active'),
 (61, 48, 11, NULL, '2026-08-19 15:50:16', 'active'),
-(62, 49, 5, 12, '2026-08-19 15:50:16', 'active'),
 (66, 51, 10, NULL, '2026-08-19 15:50:16', 'active'),
 (67, 52, 8, NULL, '2026-08-19 15:50:16', 'active'),
 (70, 54, 7, NULL, '2026-08-19 15:50:16', 'active'),
@@ -637,7 +670,38 @@ INSERT INTO `enrollments` (`id`, `student_id`, `course_id`, `class_id`, `enrolle
 (74, 56, 8, NULL, '2026-08-19 15:50:16', 'active'),
 (76, 57, 10, NULL, '2026-08-19 15:50:16', 'active'),
 (78, 59, 10, NULL, '2026-08-19 15:50:16', 'active'),
-(88, 3, 5, 29, '2026-08-23 15:25:29', 'active');
+(214, 32, 4, 10, '2026-08-25 18:39:38', 'active'),
+(215, 45, 4, 10, '2026-08-25 18:39:38', 'active'),
+(216, 4, 4, 10, '2026-08-25 18:39:38', 'active'),
+(217, 5, 4, 10, '2026-08-25 18:39:38', 'active'),
+(218, 40, 4, 11, '2026-08-25 18:39:38', 'active'),
+(219, 58, 4, 11, '2026-08-25 18:39:38', 'active'),
+(220, 60, 4, 11, '2026-08-25 18:39:38', 'active'),
+(221, 10, 4, 26, '2026-08-25 18:39:38', 'active'),
+(222, 61, 4, 26, '2026-08-25 18:39:38', 'active'),
+(223, 62, 4, 26, '2026-08-25 18:39:38', 'active'),
+(224, 3, 5, 12, '2026-08-25 18:39:38', 'active'),
+(225, 8, 5, 12, '2026-08-25 18:39:38', 'active'),
+(226, 11, 5, 12, '2026-08-25 18:39:38', 'active'),
+(227, 33, 5, 12, '2026-08-25 18:39:38', 'active'),
+(228, 38, 5, 12, '2026-08-25 18:39:38', 'active'),
+(229, 43, 5, 12, '2026-08-25 18:39:38', 'active'),
+(230, 49, 5, 12, '2026-08-25 18:39:38', 'active'),
+(231, 24, 5, 12, '2026-08-25 18:39:38', 'active'),
+(232, 30, 5, 13, '2026-08-25 18:39:38', 'active'),
+(233, 28, 5, 13, '2026-08-25 18:39:38', 'active'),
+(234, 29, 5, 13, '2026-08-25 18:39:38', 'active'),
+(235, 35, 5, 27, '2026-08-25 18:39:38', 'active'),
+(236, 63, 5, 29, '2026-08-25 18:39:38', 'active'),
+(237, 39, 5, 30, '2026-08-25 18:39:38', 'active'),
+(238, 41, 5, 30, '2026-08-25 18:39:38', 'active'),
+(239, 7, 6, 14, '2026-08-25 18:39:38', 'active'),
+(240, 12, 6, 14, '2026-08-25 18:39:38', 'active'),
+(241, 34, 6, 14, '2026-08-25 18:39:38', 'active'),
+(242, 42, 6, 14, '2026-08-25 18:39:38', 'active'),
+(243, 64, 6, 14, '2026-08-25 18:39:38', 'active'),
+(244, 50, 6, 15, '2026-08-25 18:39:38', 'active'),
+(245, 53, 6, 28, '2026-08-25 18:39:38', 'active');
 
 -- --------------------------------------------------------
 
@@ -684,7 +748,22 @@ CREATE TABLE `lessons` (
 
 INSERT INTO `lessons` (`id`, `course_id`, `class_id`, `title`, `content`, `video_url`, `order_num`, `lesson_date`, `class_session_id`, `status`, `is_public`, `created_at`, `updated_at`) VALUES
 (4, 5, 30, 'Bài 1-Hello', NULL, NULL, 1, '2026-09-22', 236, 'taught', 1, '2026-08-23 15:38:10', NULL),
-(5, 5, 29, 'Bài 1-Hello', NULL, NULL, 1, '2026-09-24', 210, 'upcoming', 1, '2026-08-23 15:38:10', NULL);
+(5, 5, 29, 'Bài 1-Hello', NULL, NULL, 1, '2026-09-24', 210, 'upcoming', 1, '2026-08-23 15:38:10', NULL),
+(100, 4, 10, 'Lesson 1: Introduction to IELTS Listening', 'Overview of the Listening section and question types.', NULL, 1, '2026-08-01', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
+(101, 4, 10, 'Lesson 2: Sentence Completion & Table Completion', 'Strategies for matching and completing tables.', NULL, 2, '2026-08-08', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
+(102, 4, 10, 'Lesson 3: Map Labelling Techniques', 'Vocabulary for directions and maps in Section 2.', NULL, 3, '2026-08-15', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
+(103, 4, 10, 'Lesson 4: Multiple Choice Questions', 'Identifying distractors and key words.', NULL, 4, '2026-08-22', NULL, 'upcoming', 0, '2026-08-25 18:39:38', NULL),
+(104, 4, 10, 'Lesson 5: Listening Mock Practice', 'Full section mock test and review.', NULL, 5, '2026-08-29', NULL, 'upcoming', 0, '2026-08-25 18:39:38', NULL),
+(120, 5, 12, 'Lesson 1: Basic Grammar for IELTS', 'Nouns, verbs, tenses and common errors.', NULL, 1, '2026-08-01', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
+(121, 5, 12, 'Lesson 2: Sentence Structure & Variety', 'Simple, compound, complex sentences.', NULL, 2, '2026-08-08', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
+(122, 5, 12, 'Lesson 3: Building IELTS Vocabulary', 'Topic vocabulary: Education and Environment.', NULL, 3, '2026-08-15', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
+(123, 5, 12, 'Lesson 4: Pronunciation Essentials', 'Stress, intonation, and linking sounds.', NULL, 4, '2026-08-22', NULL, 'upcoming', 0, '2026-08-25 18:39:38', NULL),
+(124, 5, 12, 'Lesson 5: Introduction to Speaking Part 1', 'How to answer personal questions fluently.', NULL, 5, '2026-08-29', NULL, 'upcoming', 0, '2026-08-25 18:39:38', NULL),
+(140, 6, 14, 'Lesson 1: IELTS Writing Task 1 Overview', 'Introduction to academic charts and tables.', NULL, 1, '2026-08-01', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
+(141, 6, 14, 'Lesson 2: Writing Task 1 Line Graph & Bar Chart', 'Describing trends, increases, and decreases.', NULL, 2, '2026-08-08', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
+(142, 6, 14, 'Lesson 3: Writing Task 1 Pie Chart & Process Diagram', 'Comparing data and describing steps.', NULL, 3, '2026-08-15', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
+(143, 6, 14, 'Lesson 4: Introduction to Writing Task 2', 'Essay structures and analyzing the prompt.', NULL, 4, '2026-08-22', NULL, 'upcoming', 0, '2026-08-25 18:39:38', NULL),
+(144, 6, 14, 'Lesson 5: Writing Task 2 Agree/Disagree Essays', 'Writing thesis statements and body paragraphs.', NULL, 5, '2026-08-29', NULL, 'upcoming', 0, '2026-08-25 18:39:38', NULL);
 
 -- --------------------------------------------------------
 
@@ -756,6 +835,21 @@ CREATE TABLE `quizzes` (
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `quizzes`
+--
+
+INSERT INTO `quizzes` (`id`, `class_id`, `title`, `description`, `quiz_type`, `max_plays`, `pass_score`, `show_result`, `duration_minutes`, `max_attempts`, `is_active`, `due_date`, `created_at`, `updated_at`) VALUES
+(100, 10, 'Listening Section 1 Practice', 'Fill in the blanks with name, phone number, and address.', 'listening', 0, 5.0, 1, 30, 1, 1, '2026-09-10 23:59:00', '2026-08-25 18:39:38', NULL),
+(101, 10, 'Listening Section 2 Practice - Direction Matching', 'Match places on the map with their descriptions.', 'listening', 0, 5.0, 1, 30, 1, 1, '2026-09-15 23:59:00', '2026-08-25 18:39:38', NULL),
+(102, 10, 'IELTS Beginner General Vocabulary Quiz', 'Test your vocabulary on everyday topics.', 'mixed', 0, 5.0, 1, 30, 1, 1, '2026-09-20 23:59:00', '2026-08-25 18:39:38', NULL),
+(120, 12, 'Pre-IELTS Basic Subject-Verb Agreement', 'Multiple choice grammar quiz.', 'mixed', 0, 5.0, 1, 30, 1, 1, '2026-09-10 23:59:00', '2026-08-25 18:39:38', NULL),
+(121, 12, 'Pre-IELTS Reading Passage 1 Vocabulary', 'Vocabulary quiz based on environmental texts.', 'reading', 0, 5.0, 1, 30, 1, 1, '2026-09-15 23:59:00', '2026-08-25 18:39:38', NULL),
+(122, 12, 'Pre-IELTS Pronunciation & Intonation Quiz', 'Matching accent and phonetic patterns.', 'mixed', 0, 5.0, 1, 30, 1, 1, '2026-09-20 23:59:00', '2026-08-25 18:39:38', NULL),
+(140, 14, 'IELTS Freshman Academic Graph Identification', 'Identify patterns and trends in chart descriptions.', 'reading', 0, 5.0, 1, 30, 1, 1, '2026-09-10 23:59:00', '2026-08-25 18:39:38', NULL),
+(141, 14, 'Freshman Writing Task 1 Sentence Structures', 'Fill in verbs describing increase and decrease.', 'mixed', 0, 5.0, 1, 30, 1, 1, '2026-09-15 23:59:00', '2026-08-25 18:39:38', NULL),
+(142, 14, 'IELTS Freshman Reading Comprehension Task 1', 'Read text and match key headings.', 'reading', 0, 5.0, 1, 30, 1, 1, '2026-09-20 23:59:00', '2026-08-25 18:39:38', NULL);
+
 -- --------------------------------------------------------
 
 --
@@ -772,6 +866,22 @@ CREATE TABLE `quiz_attempts` (
   `started_at` datetime NOT NULL DEFAULT current_timestamp(),
   `submitted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `quiz_attempts`
+--
+
+INSERT INTO `quiz_attempts` (`id`, `quiz_id`, `student_id`, `total_questions`, `correct_count`, `score`, `started_at`, `submitted_at`) VALUES
+(100, 100, 4, 10, 8, 8.0, '2026-08-25 18:39:38', '2026-08-05 14:22:10'),
+(101, 100, 5, 10, 9, 9.0, '2026-08-25 18:39:38', '2026-08-05 14:30:15'),
+(102, 101, 4, 10, 7, 7.0, '2026-08-25 18:39:38', '2026-08-10 16:15:30'),
+(103, 101, 5, 10, 8, 8.0, '2026-08-25 18:39:38', '2026-08-10 16:20:00'),
+(120, 120, 24, 10, 9, 9.0, '2026-08-25 18:39:38', '2026-08-05 15:40:00'),
+(122, 120, 8, 10, 10, 10.0, '2026-08-25 18:39:38', '2026-08-06 09:12:00'),
+(123, 121, 24, 10, 8, 8.0, '2026-08-25 18:39:38', '2026-08-12 11:22:45'),
+(140, 140, 64, 10, 8, 8.0, '2026-08-25 18:39:38', '2026-08-05 20:00:15'),
+(142, 140, 7, 10, 9, 9.0, '2026-08-25 18:39:38', '2026-08-06 14:50:00'),
+(143, 121, 3, 0, 0, 0.0, '2026-08-25 20:51:11', '2026-08-25 20:51:11');
 
 -- --------------------------------------------------------
 
@@ -906,7 +1016,11 @@ INSERT INTO `support_requests` (`id`, `user_id`, `account_type`, `title`, `conte
 (1, 3, NULL, 'lỗi pdf', 'file pdf ko mở', 'sent', 'other', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-07 21:45:45'),
 (2, 3, NULL, 'pdf', 'lỗi pdf', 'completed', 'other', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-07 21:57:01'),
 (8, 3, 'student', 'Đăng ký học', 'hhh', 'pending_approval', 'course_registration', NULL, NULL, NULL, 4, NULL, '', 'hhh', NULL, NULL, NULL, NULL, NULL, NULL, '', '', '', '[]', '2026-08-23 16:00:58'),
-(9, 3, 'student', 'Yêu cầu chuyển lớp', 'hhhh', 'pending_approval', 'class_transfer', NULL, NULL, NULL, 5, 29, 'Sáng', 'hhhh', NULL, NULL, NULL, NULL, NULL, NULL, '', '', '', '[]', '2026-08-23 16:01:26');
+(9, 3, 'student', 'Yêu cầu chuyển lớp', 'hhhh', 'pending_approval', 'class_transfer', NULL, NULL, NULL, 5, 29, 'Sáng', 'hhhh', NULL, NULL, NULL, NULL, NULL, NULL, '', '', '', '[]', '2026-08-23 16:01:26'),
+(100, 3, NULL, 'Đăng ký học IELTS BEGINNER', 'Mong muốn học lớp chính ca tối.', 'pending_approval', 'course_registration', NULL, NULL, NULL, 4, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-25 18:39:38'),
+(101, 4, NULL, 'Đăng ký học PRE-IELTS', 'Đăng ký thêm ca học buổi sáng.', 'pending_approval', 'course_registration', NULL, NULL, NULL, 5, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-25 18:39:38'),
+(102, 5, NULL, 'Đăng ký học IELTS FRESHMAN', 'Mong muốn học ca tối.', 'pending_approval', 'course_registration', NULL, NULL, NULL, 6, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-25 18:39:38'),
+(103, 2, 'teacher', 'Báo lỗi', 'khôn mở được', 'sent', 'error_report', NULL, NULL, NULL, NULL, NULL, '', 'khôn mở được', NULL, NULL, NULL, NULL, NULL, NULL, 'upport/create', 'Máy tính', '', '[]', '2026-08-25 20:09:20');
 
 -- --------------------------------------------------------
 
@@ -945,9 +1059,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`, `gender`, `birth_date`, `avatar`, `role`, `status`, `last_login_at`, `identity_card`, `parent_phone`, `entry_score`, `current_score`, `school_name`, `study_goal`, `experience_years`, `certificates`, `specialization`, `created_at`, `updated_at`) VALUES
-(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', 'Hồng Bàng, Hải Phòng', 'Nữ', '1994-08-20', 'https://ui-avatars.com/api/?name=Qu%E1%BA%A3n+Tr%E1%BB%8B+Vi%C3%AAn&background=random', 'admin', 'active', '2026-08-23 16:31:45', '031014294177', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 16:31:45'),
-(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', 'Cầu Giấy, Hà Nội', 'Nữ', '2004-05-27', 'https://ui-avatars.com/api/?name=Gi%E1%BA%A3ng+Vi%C3%AAn&background=random', 'teacher', 'active', '2026-08-23 16:29:22', '031045804297', NULL, NULL, NULL, NULL, NULL, 1, 'IELTS 7.5, TESOL', 'IELTS Reading', '2026-05-14 21:00:00', '2026-08-23 16:29:22'),
-(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', 'Lê Chân, Hải Phòng', 'Nữ', '2009-08-15', 'https://ui-avatars.com/api/?name=H%E1%BB%8Dc+Vi%C3%AAn&background=random', 'student', 'active', '2026-08-23 16:00:38', '031024183923', '0934640031', '5.5', '6.0', 'THPT Thái Phiên', 'TOEIC 800+', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 16:00:38'),
+(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', 'Hồng Bàng, Hải Phòng', 'Nữ', '1994-08-20', 'https://ui-avatars.com/api/?name=Qu%E1%BA%A3n+Tr%E1%BB%8B+Vi%C3%AAn&background=random', 'admin', 'active', '2026-08-26 14:38:27', '031014294177', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-26 14:38:27'),
+(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', 'Cầu Giấy, Hà Nội', 'Nữ', '2004-05-27', 'https://ui-avatars.com/api/?name=Gi%E1%BA%A3ng+Vi%C3%AAn&background=random', 'teacher', 'active', '2026-08-26 16:46:01', '031045804297', NULL, NULL, NULL, NULL, NULL, 1, 'IELTS 7.5, TESOL', 'IELTS Reading', '2026-05-14 21:00:00', '2026-08-26 16:46:01'),
+(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', 'Lê Chân, Hải Phòng', 'Nữ', '2009-08-15', 'https://ui-avatars.com/api/?name=H%E1%BB%8Dc+Vi%C3%AAn&background=random', 'student', 'active', '2026-08-26 16:43:07', '031024183923', '0934640031', '5.5', '6.0', 'THPT Thái Phiên', 'TOEIC 800+', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-26 16:43:07'),
 (4, 'Student1', 'student1@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000004', 'Thanh Xuân, Hà Nội', 'Nữ', '1992-06-24', 'https://ui-avatars.com/api/?name=Student1&background=random', 'student', 'active', '2026-07-15 10:00:00', '031044966627', '0965972229', '4.5', '5.0', 'THPT Chuyên Trần Phú', 'Giao tiếp cơ bản phục vụ công việc', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 03:43:51'),
 (5, 'Student2', 'student2@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Quận 1, TP.HCM', 'Nam', '2003-05-09', 'https://ui-avatars.com/api/?name=Student2&background=random', 'student', 'active', '2026-07-15 10:00:00', '031011402708', '0964605352', '5.0', '5.5', 'THPT Thái Phiên', 'Đạt điểm cao kỳ thi THPT', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 03:43:51'),
 (6, 'Bùi Hoàng Nam', 'hoangnam.bui@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0934112345', 'Lê Chân, Hải Phòng', 'Nam', '2004-10-30', 'https://ui-avatars.com/api/?name=B%C3%B9i+Ho%C3%A0ng+Nam&background=random', 'student', 'active', NULL, '031063385254', '0988648348', '6.0', '6.5', 'THPT Thái Phiên', 'Đạt điểm cao kỳ thi THPT', NULL, NULL, NULL, '2026-08-19 15:14:55', '2026-08-23 03:43:51'),
@@ -1008,7 +1122,7 @@ INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`,
 (62, 'Hoang Lan Tuan', 'tuanlanhoang36759@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0936671507', 'Lê Chân, Hải Phòng', 'Nữ', '2010-08-15', 'https://ui-avatars.com/api/?name=Hoang+Lan+Tuan&background=random', 'student', 'active', NULL, '031063231040', '0965496023', '1.0', '1.0', 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
 (63, 'Vu Hong Cuong', 'cuonghongvu37918@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0988937734', 'Thủy Nguyên, Hải Phòng', 'Nữ', '2003-03-12', 'https://ui-avatars.com/api/?name=Vu+Hong+Cuong&background=random', 'student', 'active', NULL, '031075146646', '0968010668', '1.0', '1.0', 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
 (64, 'Phan Van Uyen', 'uyenvanphan38460@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0923386701', 'Hồng Bàng, Hải Phòng', NULL, '2002-10-28', 'uploads/avatars/avatar_6a8a6cb028062_1787456688.jpg', 'student', 'active', NULL, '031067044015', '0966718106', '1.0', '1.0', 'Đại học Hàng Hải', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
-(65, 'Quan Ly Trung Tam', 'manager@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Hong Bang, Hai Phong', NULL, NULL, NULL, 'manager', 'active', '2026-08-23 16:27:11', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-22 00:00:00', '2026-08-23 16:27:11');
+(65, 'Quan Ly Trung Tam', 'manager@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Hong Bang, Hai Phong', NULL, NULL, NULL, 'manager', 'active', '2026-08-26 14:51:52', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-22 00:00:00', '2026-08-26 14:51:52');
 
 -- --------------------------------------------------------
 
@@ -1031,6 +1145,12 @@ CREATE TABLE `writing_submissions` (
 --
 -- Indexes for dumped tables
 --
+
+--
+-- Indexes for table `assessment_reports`
+--
+ALTER TABLE `assessment_reports`
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indexes for table `assignments`
@@ -1229,6 +1349,12 @@ ALTER TABLE `writing_submissions`
 --
 
 --
+-- AUTO_INCREMENT for table `assessment_reports`
+--
+ALTER TABLE `assessment_reports`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
 -- AUTO_INCREMENT for table `assignments`
 --
 ALTER TABLE `assignments`
@@ -1244,7 +1370,7 @@ ALTER TABLE `attendance`
 -- AUTO_INCREMENT for table `attendances`
 --
 ALTER TABLE `attendances`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=228;
 
 --
 -- AUTO_INCREMENT for table `classes`
@@ -1280,7 +1406,7 @@ ALTER TABLE `documents`
 -- AUTO_INCREMENT for table `enrollments`
 --
 ALTER TABLE `enrollments`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=89;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=246;
 
 --
 -- AUTO_INCREMENT for table `grades`
@@ -1292,7 +1418,7 @@ ALTER TABLE `grades`
 -- AUTO_INCREMENT for table `lessons`
 --
 ALTER TABLE `lessons`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=145;
 
 --
 -- AUTO_INCREMENT for table `materials`
@@ -1310,13 +1436,13 @@ ALTER TABLE `news`
 -- AUTO_INCREMENT for table `quizzes`
 --
 ALTER TABLE `quizzes`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=143;
 
 --
 -- AUTO_INCREMENT for table `quiz_attempts`
 --
 ALTER TABLE `quiz_attempts`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=144;
 
 --
 -- AUTO_INCREMENT for table `quiz_attempt_answers`
@@ -1352,7 +1478,7 @@ ALTER TABLE `submissions`
 -- AUTO_INCREMENT for table `support_requests`
 --
 ALTER TABLE `support_requests`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=104;
 
 --
 -- AUTO_INCREMENT for table `users`
@@ -1510,142 +1636,6 @@ ALTER TABLE `support_requests`
 ALTER TABLE `writing_submissions`
   ADD CONSTRAINT `writing_submissions_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `writing_submissions_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `assessment_reports`
---
-ALTER TABLE `assessment_reports`
-  ADD CONSTRAINT `fk_assessment_reports_student` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `fk_assessment_reports_class` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `fk_assessment_reports_creator` FOREIGN KEY (`created_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
-
---
--- Dumping data for new entities (Pre-Ielts, IELTS BEGINNER, IELTS FRESHMAN)
---
-INSERT INTO enrollments (student_id, course_id, class_id, status) VALUES
-(32, 4, 10, 'active'),
-(45, 4, 10, 'active'),
-(4, 4, 10, 'active'),
-(5, 4, 10, 'active'),
-(40, 4, 11, 'active'),
-(58, 4, 11, 'active'),
-(60, 4, 11, 'active'),
-(10, 4, 26, 'active'),
-(61, 4, 26, 'active'),
-(62, 4, 26, 'active'),
-(3, 5, 29, 'active'),
-(8, 5, 12, 'active'),
-(11, 5, 12, 'active'),
-(33, 5, 12, 'active'),
-(38, 5, 12, 'active'),
-(43, 5, 12, 'active'),
-(49, 5, 12, 'active'),
-(24, 5, 12, 'active'),
-(30, 5, 13, 'active'),
-(28, 5, 13, 'active'),
-(29, 5, 13, 'active'),
-(35, 5, 27, 'active'),
-(63, 5, 29, 'active'),
-(39, 5, 30, 'active'),
-(41, 5, 30, 'active'),
-(7, 6, 14, 'active'),
-(12, 6, 14, 'active'),
-(34, 6, 14, 'active'),
-(42, 6, 14, 'active'),
-(64, 6, 14, 'active'),
-(50, 6, 15, 'active'),
-(53, 6, 28, 'active');
-
-INSERT INTO lessons (id, course_id, class_id, title, content, lesson_date, status, order_num) VALUES
-(100, 4, 10, 'Lesson 1: Introduction to IELTS Listening', 'Overview of the Listening section and question types.', '2026-08-01', 'taught', 1),
-(101, 4, 10, 'Lesson 2: Sentence Completion & Table Completion', 'Strategies for matching and completing tables.', '2026-08-08', 'taught', 2),
-(102, 4, 10, 'Lesson 3: Map Labelling Techniques', 'Vocabulary for directions and maps in Section 2.', '2026-08-15', 'taught', 3),
-(103, 4, 10, 'Lesson 4: Multiple Choice Questions', 'Identifying distractors and key words.', '2026-08-22', 'upcoming', 4),
-(104, 4, 10, 'Lesson 5: Listening Mock Practice', 'Full section mock test and review.', '2026-08-29', 'upcoming', 5),
-(120, 5, 12, 'Lesson 1: Basic Grammar for IELTS', 'Nouns, verbs, tenses and common errors.', '2026-08-01', 'taught', 1),
-(121, 5, 12, 'Lesson 2: Sentence Structure & Variety', 'Simple, compound, complex sentences.', '2026-08-08', 'taught', 2),
-(122, 5, 12, 'Lesson 3: Building IELTS Vocabulary', 'Topic vocabulary: Education and Environment.', '2026-08-15', 'taught', 3),
-(123, 5, 12, 'Lesson 4: Pronunciation Essentials', 'Stress, intonation, and linking sounds.', '2026-08-22', 'upcoming', 4),
-(124, 5, 12, 'Lesson 5: Introduction to Speaking Part 1', 'How to answer personal questions fluently.', '2026-08-29', 'upcoming', 5),
-(140, 6, 14, 'Lesson 1: IELTS Writing Task 1 Overview', 'Introduction to academic charts and tables.', '2026-08-01', 'taught', 1),
-(141, 6, 14, 'Lesson 2: Writing Task 1 Line Graph & Bar Chart', 'Describing trends, increases, and decreases.', '2026-08-08', 'taught', 2),
-(142, 6, 14, 'Lesson 3: Writing Task 1 Pie Chart & Process Diagram', 'Comparing data and describing steps.', '2026-08-15', 'taught', 3),
-(143, 6, 14, 'Lesson 4: Introduction to Writing Task 2', 'Essay structures and analyzing the prompt.', '2026-08-22', 'upcoming', 4),
-(144, 6, 14, 'Lesson 5: Writing Task 2 Agree/Disagree Essays', 'Writing thesis statements and body paragraphs.', '2026-08-29', 'upcoming', 5);
-
-INSERT INTO attendances (class_id, lesson_id, student_id, status, note, is_completed) VALUES
-(10, 100, 4, 'present', 'On time', 1),
-(10, 100, 5, 'present', 'On time', 1),
-(10, 100, 32, 'present', 'On time', 1),
-(10, 100, 45, 'late', '15 mins late', 1),
-(10, 101, 4, 'present', '', 1),
-(10, 101, 5, 'present', '', 1),
-(10, 101, 32, 'present', '', 1),
-(10, 101, 45, 'present', '', 1),
-(10, 102, 4, 'present', '', 1),
-(10, 102, 5, 'late', 'Bus delayed', 1),
-(10, 102, 32, 'present', '', 1),
-(10, 102, 45, 'absent', 'Excused medical leave', 1),
-(12, 120, 24, 'present', '', 1),
-(12, 120, 8, 'present', '', 1),
-(12, 120, 11, 'present', '', 1),
-(12, 120, 33, 'absent', '', 1),
-(12, 120, 38, 'present', '', 1),
-(12, 120, 49, 'present', '', 1),
-(12, 121, 24, 'present', '', 1),
-(12, 121, 8, 'present', '', 1),
-(12, 121, 11, 'absent', '', 1),
-(12, 121, 33, 'present', '', 1),
-(12, 121, 38, 'present', '', 1),
-(12, 121, 49, 'present', '', 1),
-(12, 122, 24, 'present', '', 1),
-(12, 122, 8, 'present', '', 1),
-(12, 122, 11, 'present', '', 1),
-(12, 122, 33, 'present', '', 1),
-(12, 122, 38, 'absent', '', 1),
-(12, 122, 49, 'present', '', 1),
-(14, 140, 64, 'present', '', 1),
-(14, 140, 7, 'present', '', 1),
-(14, 140, 12, 'present', '', 1),
-(14, 140, 34, 'present', '', 1),
-(14, 140, 42, 'present', '', 1),
-(14, 141, 64, 'present', '', 1),
-(14, 141, 7, 'present', '', 1),
-(14, 141, 12, 'present', '', 1),
-(14, 141, 34, 'present', '', 1),
-(14, 141, 42, 'present', '', 1),
-(14, 142, 64, 'present', '', 1),
-(14, 142, 7, 'present', '', 1),
-(14, 142, 12, 'present', '', 1),
-(14, 142, 34, 'absent', '', 1),
-(14, 142, 42, 'present', '', 1);
-
-INSERT INTO quizzes (id, class_id, title, description, quiz_type, is_active, due_date) VALUES
-(100, 10, 'Listening Section 1 Practice', 'Fill in the blanks with name, phone number, and address.', 'listening', 1, '2026-09-10 23:59:00'),
-(101, 10, 'Listening Section 2 Practice - Direction Matching', 'Match places on the map with their descriptions.', 'listening', 1, '2026-09-15 23:59:00'),
-(102, 10, 'IELTS Beginner General Vocabulary Quiz', 'Test your vocabulary on everyday topics.', 'mixed', 1, '2026-09-20 23:59:00'),
-(120, 12, 'Pre-IELTS Basic Subject-Verb Agreement', 'Multiple choice grammar quiz.', 'mixed', 1, '2026-09-10 23:59:00'),
-(121, 12, 'Pre-IELTS Reading Passage 1 Vocabulary', 'Vocabulary quiz based on environmental texts.', 'reading', 1, '2026-09-15 23:59:00'),
-(122, 12, 'Pre-IELTS Pronunciation & Intonation Quiz', 'Matching accent and phonetic patterns.', 'mixed', 1, '2026-09-20 23:59:00'),
-(140, 14, 'IELTS Freshman Academic Graph Identification', 'Identify patterns and trends in chart descriptions.', 'reading', 1, '2026-09-10 23:59:00'),
-(141, 14, 'Freshman Writing Task 1 Sentence Structures', 'Fill in verbs describing increase and decrease.', 'mixed', 1, '2026-09-15 23:59:00'),
-(142, 14, 'IELTS Freshman Reading Comprehension Task 1', 'Read text and match key headings.', 'reading', 1, '2026-09-20 23:59:00');
-
-INSERT INTO quiz_attempts (id, quiz_id, student_id, total_questions, correct_count, score, submitted_at) VALUES
-(100, 100, 4, 10, 8, 8.0, '2026-08-05 14:22:10'),
-(101, 100, 5, 10, 9, 9.0, '2026-08-05 14:30:15'),
-(102, 101, 4, 10, 7, 7.0, '2026-08-10 16:15:30'),
-(103, 101, 5, 10, 8, 8.0, '2026-08-10 16:20:00'),
-(120, 120, 24, 10, 9, 9.0, '2026-08-05 15:40:00'),
-(123, 121, 24, 10, 8, 8.0, '2026-08-12 11:22:45'),
-(140, 140, 64, 10, 8, 8.0, '2026-08-05 20:00:15'),
-(142, 140, 7, 10, 9, 9.0, '2026-08-06 14:50:00');
-
-INSERT INTO support_requests (id, user_id, request_type, title, content, course_id, status) VALUES
-(100, 3, 'course_registration', 'Đăng ký học IELTS BEGINNER', 'Mong muốn học lớp chính ca tối.', 4, 'pending_approval'),
-(101, 4, 'course_registration', 'Đăng ký học PRE-IELTS', 'Đăng ký thêm ca học buổi sáng.', 5, 'pending_approval'),
-(102, 5, 'course_registration', 'Đăng ký học IELTS FRESHMAN', 'Mong muốn học ca tối.', 6, 'pending_approval');
-
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
