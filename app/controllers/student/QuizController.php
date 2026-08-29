@@ -1,19 +1,23 @@
 <?php
 /**
- * Student\QuizController - Làm bài kiểm tra trắc nghiệm (phía Học viên)
+ * Student\QuizController v2 - Làm bài kiểm tra (phía Học viên)
+ * Hỗ trợ: Exercise/Test, Listening/Reading/Writing, PDF đề bài, Mã truy cập
  */
 class QuizController extends Controller
 {
-    private QuizModel         $quizModel;
+    private QuizModel $quizModel;
 
     public function __construct()
     {
         parent::__construct();
         $this->requireRole(ROLE_STUDENT);
-        $this->quizModel  = new QuizModel();
+        $this->quizModel = new QuizModel();
     }
 
-    // GET student/quizzes - Danh sách bài kiểm tra
+    // ═══════════════════════════════════════════════════════════
+    // INDEX — Danh sách bài kiểm tra
+    // ═══════════════════════════════════════════════════════════
+
     public function index(): void
     {
         $studentId = (int) $this->session->currentUser()['id'];
@@ -21,14 +25,49 @@ class QuizController extends Controller
         $attempts  = $this->quizModel->getStudentAttempts($studentId);
 
         $this->view('student/quizzes/index', [
-            'title'       => 'Bài kiểm tra trắc nghiệm',
+            'title'       => 'Bài kiểm tra',
             'currentUser' => $this->session->currentUser(),
             'quizzes'     => $quizzes,
             'attempts'    => $attempts,
         ], 'student');
     }
 
-    // GET student/quizzes/{id} - Hiển thị trang làm bài
+    // ═══════════════════════════════════════════════════════════
+    // VERIFY CODE — Xác thực mã truy cập (chỉ cho bài kiểm tra)
+    // ═══════════════════════════════════════════════════════════
+
+    public function verifyCode(): void
+    {
+        $quizId = (int) ($_POST['quiz_id'] ?? 0);
+        $code   = trim($_POST['access_code'] ?? '');
+
+        if (!$quizId || strlen($code) !== 5) {
+            $this->session->flash('error', 'Mã truy cập không hợp lệ.');
+            $this->redirect('student/quizzes');
+            return;
+        }
+
+        $quiz = $this->quizModel->find($quizId);
+        if (!$quiz || $quiz['category'] !== 'test') {
+            $this->session->flash('error', 'Bài kiểm tra không tồn tại.');
+            $this->redirect('student/quizzes');
+            return;
+        }
+
+        if ($this->quizModel->verifyAccessCode($quizId, $code)) {
+            // Lưu xác thực vào session
+            $_SESSION['quiz_code_verified_' . $quizId] = true;
+            $this->redirect("student/quizzes/{$quizId}");
+        } else {
+            $this->session->flash('error', 'Mã truy cập không đúng. Vui lòng thử lại.');
+            $this->redirect('student/quizzes');
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // SHOW — Trang làm bài
+    // ═══════════════════════════════════════════════════════════
+
     public function show(string $id): void
     {
         $studentId = (int) $this->session->currentUser()['id'];
@@ -40,9 +79,19 @@ class QuizController extends Controller
             return;
         }
 
+        // Kiểm tra mã truy cập (bài kiểm tra)
+        if ($quiz['category'] === 'test') {
+            if (empty($_SESSION['quiz_code_verified_' . $id])) {
+                $this->session->flash('error', 'Vui lòng nhập mã truy cập để làm bài kiểm tra.');
+                $this->redirect('student/quizzes');
+                return;
+            }
+        }
+
         // Kiểm tra số lần làm
         $attemptCount = $this->quizModel->countAttempts((int) $id, $studentId);
-        if ($attemptCount >= (int) $quiz['max_attempts']) {
+        $maxAttempts  = (int) $quiz['max_attempts'];
+        if ($maxAttempts > 0 && $attemptCount >= $maxAttempts) {
             $this->session->flash('error', 'Bạn đã hết lượt làm bài kiểm tra này.');
             $this->redirect('student/quizzes');
             return;
@@ -63,7 +112,10 @@ class QuizController extends Controller
         ], 'student');
     }
 
-    // POST student/quizzes/{id}/submit - Nộp bài
+    // ═══════════════════════════════════════════════════════════
+    // SUBMIT — Nộp bài
+    // ═══════════════════════════════════════════════════════════
+
     public function submit(string $id): void
     {
         $studentId = (int) $this->session->currentUser()['id'];
@@ -75,57 +127,98 @@ class QuizController extends Controller
             return;
         }
 
+        // Kiểm tra mã truy cập (bài kiểm tra)
+        if ($quiz['category'] === 'test') {
+            if (empty($_SESSION['quiz_code_verified_' . $id])) {
+                $this->session->flash('error', 'Chưa xác thực mã làm bài kiểm tra này.');
+                $this->redirect('student/quizzes');
+                return;
+            }
+        }
+
+        // Kiểm tra hạn nộp
+        if ($quiz['due_date'] && strtotime($quiz['due_date']) < time()) {
+            $this->session->flash('error', 'Bài kiểm tra đã hết hạn nộp.');
+            $this->redirect('student/quizzes');
+            return;
+        }
+
         // Kiểm tra lượt
         $attemptCount = $this->quizModel->countAttempts((int) $id, $studentId);
-        if ($attemptCount >= (int) $quiz['max_attempts']) {
+        $maxAttempts  = (int) $quiz['max_attempts'];
+        if ($maxAttempts > 0 && $attemptCount >= $maxAttempts) {
             $this->session->flash('error', 'Bạn đã hết lượt làm.');
             $this->redirect('student/quizzes');
             return;
         }
 
-        $allQ    = $quiz['all_questions'] ?? [];
-        $answers = $_POST['answers']  ?? [];
-        $writing = $_POST['writing']  ?? [];
+        $skillType = $quiz['skill_type'];
 
-        // Tách MCQ và Writing
-        $mcqQ     = array_filter($allQ, fn($q) => ($q['question_type'] ?? 'mcq') !== 'writing');
-        $writingQ = array_filter($allQ, fn($q) => ($q['question_type'] ?? 'mcq') === 'writing');
+        if ($skillType === 'writing') {
+            // ── Writing ──
+            $taskCount = (int) ($quiz['writing_task_count'] ?? 1);
+            $attemptId = $this->quizModel->createAttempt((int) $id, $studentId, 0);
 
-        // total_questions chỉ tính MCQ (cơ sở chấm tự động)
-        $totalMcq = count($mcqQ);
-
-        // Tạo attempt
-        $attemptId = $this->quizModel->createAttempt((int) $id, $studentId, $totalMcq);
-
-        // Lưu câu trả lời MCQ
-        foreach ($mcqQ as $q) {
-            $selectedOptionId = isset($answers[$q['id']]) ? (int) $answers[$q['id']] : null;
-            $this->quizModel->saveAnswer((int) $attemptId, (int) $q['id'], $selectedOptionId);
-        }
-
-        // Lưu bài viết (Writing)
-        foreach ($writingQ as $q) {
-            $text = trim($writing[$q['id']] ?? '');
-            if ($text !== '') {
-                $wordCount = str_word_count(strip_tags($text));
-                $this->quizModel->saveWritingAnswer((int) $attemptId, (int) $q['id'], $text, $wordCount);
+            $writing = $_POST['writing'] ?? [];
+            for ($t = 1; $t <= $taskCount; $t++) {
+                $text = trim($writing[$t] ?? '');
+                if ($text !== '') {
+                    $wordCount = str_word_count(strip_tags($text));
+                    $this->quizModel->saveWritingSubmission((int) $attemptId, $t, $text, $wordCount);
+                }
             }
-        }
 
-        // Chấm điểm MCQ
-        $result = $this->quizModel->gradeAttempt((int) $attemptId);
+            // Submit attempt (writing chưa có điểm)
+            $db = \Database::getInstance();
+            $db->execute(
+                "UPDATE quiz_attempts_v2 SET submitted_at = NOW() WHERE id = ?",
+                [$attemptId]
+            );
 
-        $hasWriting = !empty($writingQ);
-        if ($hasWriting) {
-            $wCount = count($writingQ);
-            $this->session->flash('success', "Nộp bài thành công! MCQ: {$result['score']}/10. {$wCount} bài viết đang chờ giáo viên chấm.");
+            $this->session->flash('success', "Nộp bài thành công! {$taskCount} task(s) đang chờ giáo viên chấm.");
         } else {
-            $this->session->flash('success', "Nộp bài thành công! Điểm: {$result['score']}/10 ({$result['correct']}/{$result['total']} câu đúng)");
+            // ── Listening / Reading ──
+            $answers = $_POST['answers'] ?? []; // answers[section_id][question_num] = 'A'
+
+            // Tính tổng câu hỏi
+            $totalQuestions = (int) $quiz['total_questions'];
+            $attemptId = $this->quizModel->createAttempt((int) $id, $studentId, $totalQuestions);
+
+            // Lưu câu trả lời
+            foreach ($quiz['parts'] as $part) {
+                foreach ($part['sections'] as $section) {
+                    $sectionId = (int) $section['id'];
+                    $qCount    = (int) $section['question_count'];
+
+                    for ($q = 1; $q <= $qCount; $q++) {
+                        $answerText = trim($answers[$sectionId][$q] ?? '');
+                        $this->quizModel->saveAttemptAnswer(
+                            (int) $attemptId,
+                            $sectionId,
+                            $q,
+                            $answerText ?: null
+                        );
+                    }
+                }
+            }
+
+            // Chấm điểm tự động
+            $result = $this->quizModel->gradeAttempt((int) $attemptId);
+            $this->session->flash('success',
+                "Nộp bài thành công! Điểm: {$result['score']}/10 ({$result['correct']}/{$result['total']} câu đúng)"
+            );
         }
+
+        // Xóa mã xác thực (nếu là test)
+        unset($_SESSION['quiz_code_verified_' . $id]);
+
         $this->redirect("student/quizzes/result/{$attemptId}");
     }
 
-    // GET student/quizzes/result/{attemptId} - Xem kết quả
+    // ═══════════════════════════════════════════════════════════
+    // RESULT — Xem kết quả
+    // ═══════════════════════════════════════════════════════════
+
     public function result(string $id): void
     {
         $studentId = (int) $this->session->currentUser()['id'];
@@ -137,7 +230,10 @@ class QuizController extends Controller
             return;
         }
 
-        $writingSubmissions = $this->quizModel->getWritingSubmissionsByAttempt((int) $id);
+        $writingSubmissions = [];
+        if (($attempt['skill_type'] ?? '') === 'writing') {
+            $writingSubmissions = $this->quizModel->getWritingSubmissionsByAttempt((int) $id);
+        }
 
         $this->view('student/quizzes/result', [
             'title'              => 'Kết quả: ' . $attempt['quiz_title'],

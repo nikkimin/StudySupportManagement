@@ -245,8 +245,9 @@ $router->post('student/assignments/{id}/submit','Student\AssignmentController', 
 $router->get('student/grades',                  'Student\GradeController', 'index');
 $router->get('student/attendance',              'Student\AttendanceController', 'index');
 
-// Bài kiểm tra trắc nghiệm
+// Bài kiểm tra (Quiz v2)
 $router->get('student/quizzes',                 'Student\QuizController', 'index');
+$router->post('student/quizzes/verify-code',    'Student\QuizController', 'verifyCode');
 $router->get('student/quizzes/{id}',            'Student\QuizController', 'show');
 $router->post('student/quizzes/{id}/submit',    'Student\QuizController', 'submit');
 $router->get('student/quizzes/result/{id}',     'Student\QuizController', 'result');
