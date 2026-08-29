@@ -262,13 +262,46 @@ class AssessmentController extends Controller
             [$studentId, $classId]
         );
 
+        // Thống kê chuyên cần
+        $attendance = $db->query(
+            "SELECT status, COUNT(*) as count 
+             FROM attendances 
+             WHERE student_id = ? AND class_id = ?
+             GROUP BY status",
+            [$studentId, $classId]
+        );
+
+        // Lịch sử làm bài tập tự luận (Assignment)
+        $submissions = $db->query(
+            "SELECT a.title, s.grade, s.feedback, s.submitted_at
+             FROM submissions s
+             JOIN assignments a ON s.assignment_id = a.id
+             WHERE s.student_id = ? AND a.class_id = ?
+             ORDER BY s.submitted_at DESC",
+            [$studentId, $classId]
+        );
+
+        // Điểm số định kỳ
+        $grade = $db->queryOne(
+            "SELECT midterm_score, final_score, avg_score, grade_letter
+             FROM grades 
+             WHERE student_id = ? AND class_id = ?
+             LIMIT 1",
+            [$studentId, $classId]
+        );
+
         $this->json([
             'success' => true,
             'level' => $enrollment['level'],
             'teacher_name' => $enrollment['teacher_name'] ?? 'Chưa phân công',
-            'quizzes' => $quizzes
+            'quizzes' => $quizzes,
+            'attendance' => $attendance,
+            'submissions' => $submissions,
+            'grade' => $grade ?: null
         ]);
     }
+
+    
 
     private function extractFormData(): array
     {
@@ -312,6 +345,10 @@ class AssessmentController extends Controller
             'reading_improve' => trim($_POST['reading_improve'] ?? ''),
             'speaking_improve' => trim($_POST['speaking_improve'] ?? ''),
             'writing_improve' => trim($_POST['writing_improve'] ?? ''),
+            
+            'overall_strength' => trim($_POST['overall_strength'] ?? ''),
+            'overall_weakness' => trim($_POST['overall_weakness'] ?? ''),
+            'overall_improve' => trim($_POST['overall_improve'] ?? ''),
             
             'speaking_details' => isset($_POST['speaking_details']) ? json_encode($_POST['speaking_details'], JSON_UNESCAPED_UNICODE) : null,
             'writing_task1_details' => isset($_POST['writing_task1_details']) ? json_encode($_POST['writing_task1_details'], JSON_UNESCAPED_UNICODE) : null,
