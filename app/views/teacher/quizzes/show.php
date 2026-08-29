@@ -1,43 +1,65 @@
 <?php
 /**
- * Teacher - Chi tiết bài kiểm tra trắc nghiệm
+ * Teacher - Chi tiết bài kiểm tra (v2)
  * @var array  $quiz
  * @var string $className
  */
 $quiz      = $quiz      ?? [];
 $className = $className ?? '';
+$skill     = $quiz['skill_type'] ?? '';
+$isTest    = ($quiz['category'] ?? '') === 'test';
 ?>
+
 <!-- Header -->
-<div class="card-custom mb-4">
+<div class="card-custom mb-4 shadow-sm p-4">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
         <div>
-            <div class="d-flex align-items-center gap-2 mb-2">
-                <span class="badge rounded-pill px-3 py-1" style="font-size:.7rem;font-weight:700;background:<?= $quiz['is_active'] ? 'rgba(26,52,100,.1)' : 'rgba(186,26,26,.1)' ?>;color:<?= $quiz['is_active'] ? 'var(--primary)' : 'var(--error)' ?>;">
+            <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                <span class="badge rounded-pill px-3 py-1" style="font-size:.7rem;font-weight:700;background:<?= $quiz['is_active'] ? 'rgba(46,125,50,0.1)' : 'rgba(198,40,40,0.1)' ?>;color:<?= $quiz['is_active'] ? '#2E7D32' : '#C62828' ?>;">
                     <?= $quiz['is_active'] ? '● Đang mở' : '● Tạm ẩn' ?>
                 </span>
-                <span class="text-outline" style="font-size:.8rem;">
-                    <span class="material-symbols-outlined fs-6 align-middle">school</span>
-                    <?= e($className) ?>
+                
+                <?php if ($isTest): ?>
+                    <span class="badge bg-danger rounded-pill px-3 py-1 text-white fw-bold" style="font-size:.7rem;">Kiểm tra</span>
+                    <?php if (!empty($quiz['access_code'])): ?>
+                        <span class="badge bg-dark rounded-pill px-3 py-1 text-white fw-bold" style="font-size:.7rem;font-family:monospace;letter-spacing:1px;">Mã: <?= e($quiz['access_code']) ?></span>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <span class="badge bg-success rounded-pill px-3 py-1 text-white fw-bold" style="font-size:.7rem;">Bài tập</span>
+                <?php endif; ?>
+
+                <span class="badge rounded-pill bg-light text-secondary border px-3 py-1 font-semibold" style="font-size:.7rem;">
+                    <?php if ($skill === 'listening'): ?>🎧 Listening
+                    <?php elseif ($skill === 'reading'): ?>📖 Reading
+                    <?php else: ?>✍️ Writing<?php endif; ?>
+                </span>
+
+                <span class="text-secondary small fw-semibold ms-1">
+                    Lớp: <?= e($className) ?>
                 </span>
             </div>
-            <h2 class="fw-bolder mb-1" style="font-size:1.6rem;letter-spacing:-.5px;"><?= e($quiz['title']) ?></h2>
-            <?php if ($quiz['description']): ?>
-                <p class="text-outline mb-0" style="font-size:.9rem;"><?= e($quiz['description']) ?></p>
+            
+            <h2 class="fw-bolder mb-2" style="font-size:1.6rem;letter-spacing:-.5px;"><?= e($quiz['title']) ?></h2>
+            <?php if (!empty($quiz['description'])): ?>
+                <p class="text-muted mb-0" style="font-size:.9rem;"><?= e($quiz['description']) ?></p>
             <?php endif; ?>
         </div>
+        
         <div class="d-flex gap-2 flex-shrink-0 flex-wrap">
-            <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}/submissions") ?>" class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1 text-white" style="background:var(--primary);font-size:.85rem;box-shadow:0 4px 12px rgba(26,52,100,.2);">
-                <span class="material-symbols-outlined fs-6">assignment_turned_in</span> Xem kết quả HS
+            <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}/submissions") ?>" class="btn btn-primary rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="font-size:.82rem;">
+                <span class="material-symbols-outlined fs-5">assessment</span> Kết quả HS
             </a>
-            <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>" class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="background:rgba(186,26,26,.1);color:var(--error);font-size:.85rem;">
-                <span class="material-symbols-outlined fs-6">rate_review</span> Chấm bài viết
+            <?php if ($skill === 'writing'): ?>
+                <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>" class="btn btn-outline-danger rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="font-size:.82rem;">
+                    <span class="material-symbols-outlined fs-5">rate_review</span> Chấm bài
+                </a>
+            <?php endif; ?>
+            <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/edit/{$quiz['id']}") ?>" class="btn btn-outline-secondary rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="font-size:.82rem;">
+                <span class="material-symbols-outlined fs-5">edit</span> Sửa
             </a>
-            <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/edit/{$quiz['id']}") ?>" class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="background:var(--secondary-container);color:var(--on-secondary-container);font-size:.85rem;">
-                <span class="material-symbols-outlined fs-6">edit</span> Sửa
-            </a>
-            <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/toggle/{$quiz['id']}") ?>">
-                <button class="btn rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="background:var(--surface-container-high);font-size:.85rem;" type="submit">
-                    <span class="material-symbols-outlined fs-6"><?= $quiz['is_active'] ? 'visibility_off' : 'visibility' ?></span>
+            <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/toggle/{$quiz['id']}") ?>" class="m-0">
+                <button class="btn btn-outline-dark rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="font-size:.82rem;" type="submit">
+                    <span class="material-symbols-outlined fs-5"><?= $quiz['is_active'] ? 'visibility_off' : 'visibility' ?></span>
                     <?= $quiz['is_active'] ? 'Tạm ẩn' : 'Kích hoạt' ?>
                 </button>
             </form>
@@ -45,114 +67,119 @@ $className = $className ?? '';
     </div>
 
     <!-- Stats -->
-    <div class="row g-3 mt-3">
+    <div class="row g-3 mt-3 border-top pt-3">
         <div class="col-6 col-md-3">
-            <div class="rounded-3 p-3 text-center" style="background:var(--surface-container-low);">
-                <div class="fw-bolder" style="font-size:1.3rem;color:var(--primary);"><?= count($quiz['all_questions'] ?? []) ?></div>
-                <div class="text-outline" style="font-size:.72rem;font-weight:600;">Câu hỏi</div>
+            <div class="rounded-3 p-2 text-center bg-light">
+                <div class="fw-bolder fs-5 text-primary">
+                    <?php if ($skill === 'writing'): ?>
+                        <?= (int)($quiz['writing_task_count'] ?? 1) ?> Tasks
+                    <?php else: ?>
+                        <?= (int)($quiz['total_questions'] ?? 0) ?> Câu
+                    <?php endif; ?>
+                </div>
+                <div class="text-muted small" style="font-size:.7rem;font-weight:600;">Số câu hỏi</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="rounded-3 p-3 text-center" style="background:var(--surface-container-low);">
-                <div class="fw-bolder" style="font-size:1.3rem;"><?= (int)($quiz['duration_minutes'] ?? $quiz['time_limit'] ?? 0) ?> phút</div>
-                <div class="text-outline" style="font-size:.72rem;font-weight:600;">Thời gian</div>
+            <div class="rounded-3 p-2 text-center bg-light">
+                <div class="fw-bolder fs-5">
+                    <?= $isTest ? (int)($quiz['duration_minutes'] ?? 0) . ' phút' : 'Không giới hạn' ?>
+                </div>
+                <div class="text-muted small" style="font-size:.7rem;font-weight:600;">Thời gian</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="rounded-3 p-3 text-center" style="background:var(--surface-container-low);">
-                <div class="fw-bolder" style="font-size:1.3rem;"><?= $quiz['pass_score'] ?></div>
-                <div class="text-outline" style="font-size:.72rem;font-weight:600;">Điểm đạt</div>
+            <div class="rounded-3 p-2 text-center bg-light">
+                <div class="fw-bolder fs-5"><?= $quiz['pass_score'] ?> / 10</div>
+                <div class="text-muted small" style="font-size:.7rem;font-weight:600;">Điểm đạt</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
-            <div class="rounded-3 p-3 text-center" style="background:var(--surface-container-low);">
-                <div class="fw-bolder" style="font-size:1.3rem;"><?= (int)$quiz['max_attempts'] ?></div>
-                <div class="text-outline" style="font-size:.72rem;font-weight:600;">Lần làm tối đa</div>
+            <div class="rounded-3 p-2 text-center bg-light">
+                <div class="fw-bolder fs-5"><?= (int)$quiz['max_attempts'] === 0 ? 'Tự do' : $quiz['max_attempts'] . ' lần' ?></div>
+                <div class="text-muted small" style="font-size:.7rem;font-weight:600;">Số lượt làm</div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Danh sách câu hỏi -->
-<h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
-    <span class="material-symbols-outlined text-primary-custom fs-5">help</span>
-    Nội dung câu hỏi
-</h5>
+<!-- Split view of PDF & Questions -->
+<div class="row g-4">
+    <!-- Left column: PDF and Audio -->
+    <div class="col-12 col-lg-7">
+        <div class="card card-body shadow-sm rounded-4 mb-4">
+            <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary">picture_as_pdf</span> Tài liệu đề bài đính kèm
+            </h6>
+            
+            <?php if ($skill === 'listening' && !empty($quiz['audio_url'])): ?>
+                <div class="mb-3 p-3 bg-light rounded border">
+                    <label class="form-label fw-bold small text-warning d-block mb-2">🔊 File nghe Listening:</label>
+                    <audio src="<?= url($quiz['audio_url']) ?>" controls class="w-100"></audio>
+                    <?php if (!empty($quiz['audio_max_plays'])): ?>
+                        <small class="text-muted d-block mt-1">Giới hạn số lần nghe: <strong><?= $quiz['audio_max_plays'] ?> lần</strong></small>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
 
-<?php
-$labels  = ['A','B','C','D','E','F','G','H'];
-$globalN = 0;
+            <div class="ratio ratio-4x3 border rounded-3 overflow-hidden" style="min-height: 500px;">
+                <embed src="<?= url($quiz['pdf_url']) ?>" type="application/pdf" width="100%" height="100%">
+            </div>
+        </div>
+    </div>
 
-// Helper render 1 câu hỏi
-function renderQuestion(array $q, int $num, array $labels): void { ?>
-<div class="card-custom mb-3">
-    <div class="d-flex align-items-start gap-3">
-        <span class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 text-white fw-bold"
-              style="width:32px;height:32px;background:var(--primary);font-size:.75rem;"><?= $num ?></span>
-        <div class="flex-grow-1">
-            <p class="fw-bold mb-3" style="font-size:1rem;"><?= e($q['question_text']) ?></p>
-            <?php foreach ($q['options'] as $oi => $opt):
-                $isCorrect = (int)$opt['is_correct'];
-            ?>
-            <div class="d-flex align-items-center gap-2 mb-2 rounded-3 px-3 py-2"
-                 style="background:<?= $isCorrect ? 'rgba(60,105,52,.1)' : 'var(--surface-container-low)' ?>;border:1px solid <?= $isCorrect ? 'rgba(60,105,52,.3)' : 'transparent' ?>;">
-                <span class="fw-bold" style="font-size:.8rem;color:var(--outline);min-width:22px;"><?= $labels[$oi] ?? ($oi+1) ?>.</span>
-                <span class="flex-grow-1" style="font-size:.9rem;"><?= e($opt['option_text']) ?></span>
-                <?php if ($isCorrect): ?>
-                    <span class="material-symbols-outlined" style="color:var(--secondary);font-size:1.1rem;" title="Đáp án đúng">check_circle</span>
+    <!-- Right column: Correct Answers -->
+    <div class="col-12 col-lg-5">
+        <div class="card card-body shadow-sm rounded-4 h-100" style="max-height: 600px; overflow-y: auto;">
+            <h6 class="fw-bold mb-3 d-flex align-items-center gap-2 border-bottom pb-2">
+                <span class="material-symbols-outlined text-success">task_alt</span> Đáp án đúng
+            </h6>
+
+            <?php if ($skill === 'writing'): ?>
+                <div class="text-center py-5 text-muted">
+                    <span class="material-symbols-outlined fs-1 mb-2">edit_note</span>
+                    <p class="mb-1 fw-bold">Kỹ năng Writing</p>
+                    <p class="small mb-0 px-3">Bài kiểm tra viết tự luận. Học sinh viết bài trực tiếp dựa vào đề bài trong PDF, giáo viên chấm điểm thủ công bằng rubric IELTS.</p>
+                </div>
+            <?php else: ?>
+                <?php if (empty($quiz['parts'])): ?>
+                    <div class="text-center py-5 text-muted">Chưa cấu hình câu hỏi & đáp án.</div>
+                <?php else: ?>
+                    <?php 
+                    $globalQuestionNumber = 0;
+                    foreach ($quiz['parts'] as $part): ?>
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-primary mb-2 d-flex align-items-center gap-1">
+                                <span class="material-symbols-outlined fs-5">layers</span> <?= e($part['title']) ?>
+                            </h6>
+                            
+                            <?php foreach ($part['sections'] as $section): ?>
+                                <div class="bg-light p-3 rounded-3 border mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-1">
+                                        <span class="fw-bold text-dark small"><?= e($section['title']) ?></span>
+                                        <span class="badge bg-secondary rounded-pill small" style="font-size:0.65rem;">
+                                            <?= e(strtoupper(str_replace('_', ' ', $section['question_type']))) ?>
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="row g-2">
+                                        <?php foreach ($section['answers'] as $ans): 
+                                            $globalQuestionNumber++;
+                                        ?>
+                                            <div class="col-6 col-sm-4">
+                                                <div class="d-flex align-items-center justify-content-between p-2 bg-white rounded border border-light shadow-2xs">
+                                                    <span class="fw-bold small text-secondary">Câu <?= $globalQuestionNumber ?>:</span>
+                                                    <span class="badge bg-success-container text-success fw-bold font-monospace"><?= e($ans['answer_text'] ?: '—') ?></span>
+                                                </div>
+                                            </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endforeach; ?>
                 <?php endif; ?>
-            </div>
-            <?php endforeach; ?>
+            <?php endif; ?>
         </div>
     </div>
 </div>
-<?php }
-
-// Sections + câu hỏi trong section
-foreach ($quiz['sections'] ?? [] as $sec):
-    $contentType = $sec['content_type'] ?? 'none';
-    $secTitle    = $sec['title'] ?? '';
-    $secInstr    = $sec['instruction'] ?? '';
-?>
-<div class="card-custom mb-4" style="border-left:4px solid var(--primary);">
-    <div class="d-flex align-items-center gap-2 mb-3">
-        <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.1rem;">
-            <?= $contentType === 'audio' ? 'headphones' : ($contentType === 'text' ? 'menu_book' : 'segment') ?>
-        </span>
-        <span class="fw-bold" style="font-size:.95rem;"><?= $secTitle ? e($secTitle) : 'Section' ?></span>
-        <?php if ($secInstr): ?>
-        <span class="text-outline" style="font-size:.8rem;"><?= e($secInstr) ?></span>
-        <?php endif; ?>
-    </div>
-
-    <?php if ($contentType === 'audio' && !empty($sec['audio_url'])):
-        $embedSrc = embedUrl($sec['audio_url']);
-    ?>
-    <div class="mb-3 rounded-3 overflow-hidden" style="background:#000;position:relative;padding-top:40%;">
-        <iframe src="<?= e($embedSrc) ?>"
-                style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;"
-                allowfullscreen allow="autoplay; encrypted-media" loading="lazy"></iframe>
-    </div>
-    <?php elseif ($contentType === 'text' && !empty($sec['content_text'])): ?>
-    <div class="p-3 rounded-3 mb-3" style="background:var(--surface-container-low);font-size:.9rem;line-height:1.8;white-space:pre-wrap;"><?= e($sec['content_text']) ?></div>
-    <?php endif; ?>
-
-    <?php foreach ($sec['questions'] ?? [] as $q):
-        $globalN++;
-        renderQuestion($q, $globalN, $labels);
-    endforeach; ?>
-</div>
-<?php endforeach;
-
-// Câu hỏi không thuộc section
-foreach ($quiz['questions'] ?? [] as $q):
-    $globalN++;
-    renderQuestion($q, $globalN, $labels);
-endforeach;
-
-if ($globalN === 0): ?>
-<div class="card-custom text-center py-5 text-outline">
-    <span class="material-symbols-outlined d-block mb-2" style="font-size:2.5rem;">help_outline</span>
-    Chưa có câu hỏi nào.
-</div>
-<?php endif; ?>

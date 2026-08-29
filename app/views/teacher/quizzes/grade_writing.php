@@ -1,209 +1,243 @@
-﻿<?php
+<?php
 /**
- * Teacher - Chấm bài viết (Writing)
+ * Teacher - Chấm bài viết (Writing v2) với Rubric IELTS 4 tiêu chí
  * @var array $submission  Dữ liệu từ getWritingSubmissionById()
  */
 $sub = $submission ?? [];
-$imageUrl = (string)($sub['image_url'] ?? '');
-$embedImg = $imageUrl !== '' ? (embedUrl($imageUrl) ?? '') : '';
+$pdfUrl = $sub['pdf_url'] ?? '';
 ?>
+
 <style>
-.writing-panel {
-    background: white;
-    border: 1.5px solid var(--outline-variant);
-    border-radius: 8px;
-    padding: 24px;
-    height: 100%;
-}
-.answer-box {
-    background: var(--surface-container-low);
-    border: 1.5px solid var(--outline-variant);
-    border-radius: 6px;
-    padding: 16px;
-    font-size: .9rem;
-    line-height: 1.85;
-    white-space: pre-wrap;
-    min-height: 200px;
-}
-.score-btn {
-    width: 40px; height: 36px;
-    border: 1.5px solid var(--outline-variant);
-    border-radius: 4px;
-    background: white;
-    font-size: .78rem; font-weight: 700;
-    cursor: pointer; transition: all .15s;
-    color: var(--on-surface-variant);
-}
-.score-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-container); }
-.score-btn.active { border-color: var(--primary); background: var(--primary); color: white; }
+    .writing-panel {
+        background: white;
+        border: 1.5px solid var(--outline-variant);
+        border-radius: 12px;
+        padding: 24px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .answer-box {
+        background: var(--surface-container-low);
+        border: 1.5px solid var(--outline-variant);
+        border-radius: 8px;
+        padding: 16px;
+        font-size: .95rem;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        min-height: 250px;
+    }
+    .embed-box {
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid var(--outline-variant);
+        height: 350px;
+    }
+    /* Band scores buttons group */
+    .band-btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 6px;
+    }
+    .band-btn {
+        padding: 4px 8px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        border: 1px solid var(--outline-variant);
+        background: white;
+        color: var(--on-surface-variant);
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+    .band-btn:hover {
+        border-color: var(--primary);
+        background-color: var(--primary-container);
+    }
+    .band-btn.active {
+        background-color: var(--primary);
+        border-color: var(--primary);
+        color: white;
+    }
 </style>
 
-<!-- Breadcrumb -->
+<!-- Breadcrumb / Back button -->
 <nav class="mb-4">
     <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>"
-       class="text-decoration-none fw-medium text-outline d-inline-flex align-items-center gap-1"
+       class="text-decoration-none fw-semibold text-outline d-inline-flex align-items-center gap-1"
        style="font-size:.9rem;">
-        <span class="material-symbols-outlined fs-6">arrow_back</span> Danh sách chờ chấm
+        <span class="material-symbols-outlined fs-5">arrow_back</span> Trở lại danh sách chờ chấm
     </a>
 </nav>
 
 <div class="d-flex align-items-start justify-content-between gap-3 mb-4 flex-wrap">
     <div>
         <h2 class="fw-bolder mb-1" style="font-size:1.6rem;letter-spacing:-.5px;">
-            <span class="material-symbols-outlined align-middle me-2 text-primary-custom">rate_review</span>
-            Chấm bài viết
+            <span class="material-symbols-outlined align-middle me-2 text-primary">rate_review</span>
+            Chấm điểm Writing (IELTS Rubric)
         </h2>
-        <p class="text-outline mb-0" style="font-size:.88rem;">
-            <?= e($sub['quiz_title'] ?? '') ?> &nbsp;·&nbsp;
-            <span class="fw-bold"><?= e($sub['student_name'] ?? '') ?></span>
+        <p class="text-secondary mb-0" style="font-size:.88rem;">
+            Đề: <span class="fw-bold"><?= e($sub['quiz_title'] ?? '') ?></span> &nbsp;&bull;&nbsp;
+            Học viên: <span class="fw-bold text-dark"><?= e($sub['student_name'] ?? '') ?></span> &nbsp;&bull;&nbsp;
+            Task: <span class="badge bg-secondary">Task <?= $sub['task_num'] ?></span>
         </p>
     </div>
-    <?php if ($sub['graded_at'] ?? null): ?>
-    <span class="badge rounded-pill px-3 py-2 fw-bold" style="background:rgba(26,52,100,.1);color:var(--primary);font-size:.82rem;">
-        <span class="material-symbols-outlined align-middle" style="font-size:.9rem;">check_circle</span>
-        Đã chấm — <?= number_format((float)$sub['score'], 1) ?>/10
-    </span>
-    <?php endif; ?>
 </div>
 
 <div class="row g-4 align-items-start">
-
-    <!-- ── Cột trái: đề bài + bài viết ── -->
+    
+    <!-- Left Column: PDF prompt + Student Answer -->
     <div class="col-12 col-lg-7">
-        <div class="writing-panel">
-
-            <!-- Đề bài -->
-            <h6 class="fw-bolder mb-3 d-flex align-items-center gap-2" style="font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--outline);">
-                <span class="material-symbols-outlined" style="font-size:1rem;">help</span>
-                Đề bài
+        <div class="writing-panel shadow-sm">
+            
+            <!-- Đề bài PDF -->
+            <h6 class="fw-bold mb-2 d-flex align-items-center gap-2 border-bottom pb-2">
+                <span class="material-symbols-outlined">description</span> Đề bài đính kèm
             </h6>
-            <p class="fw-bold mb-3" style="font-size:1rem;line-height:1.6;"><?= e($sub['question_text'] ?? '') ?></p>
-
-            <!-- Hình ảnh đề bài (nếu có) -->
-            <?php if ($imageUrl !== ''): ?>
-            <?php
-            $isFrame = $embedImg !== '' && (str_contains($embedImg, 'drive.google.com') || str_contains($embedImg, 'youtube'));
-            $imgSrc  = $isFrame ? $embedImg : (str_starts_with($imageUrl, 'http') ? $imageUrl : url($imageUrl));
-            ?>
-            <div class="mb-3 rounded-3 overflow-hidden" style="border:1px solid var(--outline-variant);">
-                <?php if ($isFrame): ?>
-                <div style="position:relative;padding-top:56.25%;">
-                    <iframe src="<?= e($imgSrc) ?>"
-                            style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;"
-                            allowfullscreen loading="lazy"></iframe>
-                </div>
-                <?php else: ?>
-                <img src="<?= e($imgSrc) ?>" alt="Hình ảnh đề bài" class="img-fluid w-100"
-                     style="object-fit:contain;max-height:320px;">
-                <?php endif; ?>
+            <div class="embed-box mb-3">
+                <embed src="<?= url($pdfUrl) ?>" type="application/pdf" width="100%" height="100%">
             </div>
-            <?php endif; ?>
-
-            <?php if ((int)($sub['min_words'] ?? 0) > 0): ?>
-            <p class="fw-medium mb-3" style="font-size:.78rem;color:var(--outline);">
-                <span class="material-symbols-outlined align-middle" style="font-size:.9rem;">info</span>
-                Yêu cầu tối thiểu: <strong><?= (int)$sub['min_words'] ?> từ</strong>
-            </p>
-            <?php endif; ?>
-
-            <hr style="border-color:var(--outline-variant);">
 
             <!-- Bài viết của học sinh -->
-            <h6 class="fw-bolder mb-2 d-flex align-items-center gap-2" style="font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--outline);">
-                <span class="material-symbols-outlined" style="font-size:1rem;">edit_note</span>
-                Bài viết của học sinh
-            </h6>
-
-            <div class="d-flex gap-3 mb-2 flex-wrap" style="font-size:.78rem;color:var(--outline);">
-                <span>
-                    <span class="material-symbols-outlined align-middle" style="font-size:.85rem;">format_list_numbered</span>
-                    <strong><?= (int)$sub['word_count'] ?></strong> từ
-                    <?php $minW = (int)($sub['min_words'] ?? 0); if ($minW > 0): ?>
-                    <?php $wordOk = (int)$sub['word_count'] >= $minW; ?>
-                    <span class="ms-1 badge rounded-pill" style="font-size:.7rem;background:<?= $wordOk ? 'rgba(26,52,100,.1)' : 'rgba(186,26,26,.1)' ?>;color:<?= $wordOk ? 'var(--primary)' : 'var(--error)' ?>;">
-                        <?= $wordOk ? '✓ Đủ từ' : '✗ Thiếu từ' ?>
-                    </span>
-                    <?php endif; ?>
-                </span>
-                <span>
-                    <span class="material-symbols-outlined align-middle" style="font-size:.85rem;">schedule</span>
-                    Nộp lúc: <?= date('d/m/Y H:i', strtotime($sub['submitted_at'])) ?>
-                </span>
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mt-2">
+                <h6 class="fw-bold m-0 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined">edit_note</span> Bài làm của học viên
+                </h6>
+                <span class="text-secondary small fw-bold">📊 Số từ: <strong class="text-dark fs-6"><?= (int)$sub['word_count'] ?></strong> từ</span>
             </div>
-
-            <div class="answer-box"><?= e($sub['answer_text'] ?? '') ?></div>
+            
+            <div class="answer-box shadow-3xs"><?= e($sub['answer_text'] ?? '') ?></div>
         </div>
     </div>
 
-    <!-- ── Cột phải: form chấm điểm ── -->
+    <!-- Right Column: Rubric Grading Form -->
     <div class="col-12 col-lg-5">
-        <div class="writing-panel" style="position:sticky;top:80px;">
-            <h6 class="fw-bolder mb-3 d-flex align-items-center gap-2" style="font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--outline);">
-                <span class="material-symbols-outlined" style="font-size:1rem;">grade</span>
-                Chấm điểm
+        <div class="writing-panel shadow-sm" style="position:sticky;top:80px;">
+            <h6 class="fw-bold mb-3 d-flex align-items-center gap-2 border-bottom pb-2">
+                <span class="material-symbols-outlined text-success">fact_check</span> Rubric chấm điểm IELTS
             </h6>
 
-            <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/grade-writing') ?>">
+            <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/grade-writing') ?>" id="gradingForm">
                 <input type="hidden" name="submission_id" value="<?= (int)$sub['id'] ?>">
 
-                <!-- Điểm nhanh -->
+                <!-- 1. Task Achievement / Response -->
                 <div class="mb-3">
-                    <label class="form-label fw-bold mb-2" style="font-size:.85rem;">Điểm <span class="text-danger">*</span> (thang 10)</label>
-                    <div class="d-flex flex-wrap gap-1 mb-2">
-                        <?php for ($s = 0; $s <= 10; $s += 0.5): ?>
-                        <button type="button" class="score-btn <?= (float)($sub['score'] ?? -1) === $s ? 'active' : '' ?>"
-                                onclick="setScore(<?= $s ?>)">
-                            <?= $s == (int)$s ? $s : $s ?>
-                        </button>
+                    <label class="form-label fw-bold small mb-1">1. Task Achievement (TA) / Task Response (TR)</label>
+                    <input type="number" step="0.5" min="0" max="9" name="score_task_achievement" id="score_ta" class="form-control form-control-sm mb-1" placeholder="Band score (e.g. 7.0)" required value="<?= e($sub['score_task_achievement'] ?? '') ?>" onchange="calculateOverallScore()">
+                    <div class="band-btn-group" data-target="score_ta">
+                        <?php for ($b = 0; $b <= 9; $b += 0.5): ?>
+                            <button type="button" class="band-btn <?= ($sub['score_task_achievement'] ?? -1) == $b ? 'active' : '' ?>" onclick="setBand('score_ta', <?= $b ?>)"><?= $b ?></button>
                         <?php endfor; ?>
                     </div>
-                    <input type="number" name="score" id="scoreInput"
-                           class="form-control form-control-custom"
-                           min="0" max="10" step="0.5" required
-                           value="<?= e((string)($sub['score'] ?? '')) ?>"
-                           placeholder="Nhập điểm 0–10">
                 </div>
 
-                <!-- Nhận xét -->
+                <!-- 2. Coherence & Cohesion -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold small mb-1">2. Coherence & Cohesion (CC)</label>
+                    <input type="number" step="0.5" min="0" max="9" name="score_coherence" id="score_cc" class="form-control form-control-sm mb-1" placeholder="Band score (e.g. 6.5)" required value="<?= e($sub['score_coherence'] ?? '') ?>" onchange="calculateOverallScore()">
+                    <div class="band-btn-group" data-target="score_cc">
+                        <?php for ($b = 0; $b <= 9; $b += 0.5): ?>
+                            <button type="button" class="band-btn <?= ($sub['score_coherence'] ?? -1) == $b ? 'active' : '' ?>" onclick="setBand('score_cc', <?= $b ?>)"><?= $b ?></button>
+                        <?php endfor; ?>
+                    </div>
+                </div>
+
+                <!-- 3. Lexical Resource -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold small mb-1">3. Lexical Resource (LR)</label>
+                    <input type="number" step="0.5" min="0" max="9" name="score_lexical" id="score_lr" class="form-control form-control-sm mb-1" placeholder="Band score (e.g. 7.0)" required value="<?= e($sub['score_lexical'] ?? '') ?>" onchange="calculateOverallScore()">
+                    <div class="band-btn-group" data-target="score_lr">
+                        <?php for ($b = 0; $b <= 9; $b += 0.5): ?>
+                            <button type="button" class="band-btn <?= ($sub['score_lexical'] ?? -1) == $b ? 'active' : '' ?>" onclick="setBand('score_lr', <?= $b ?>)"><?= $b ?></button>
+                        <?php endfor; ?>
+                    </div>
+                </div>
+
+                <!-- 4. Grammatical Range & Accuracy -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold small mb-1">4. Grammatical Range & Accuracy (GRA)</label>
+                    <input type="number" step="0.5" min="0" max="9" name="score_grammar" id="score_gra" class="form-control form-control-sm mb-1" placeholder="Band score (e.g. 6.0)" required value="<?= e($sub['score_grammar'] ?? '') ?>" onchange="calculateOverallScore()">
+                    <div class="band-btn-group" data-target="score_gra">
+                        <?php for ($b = 0; $b <= 9; $b += 0.5): ?>
+                            <button type="button" class="band-btn <?= ($sub['score_grammar'] ?? -1) == $b ? 'active' : '' ?>" onclick="setBand('score_gra', <?= $b ?>)"><?= $b ?></button>
+                        <?php endfor; ?>
+                    </div>
+                </div>
+
+                <!-- Overall score display -->
+                <div class="my-4 p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-dark">Điểm tổng kết ước tính:</span>
+                    <span class="fs-5 fw-extrabold text-success" id="overallDisplay"><?= isset($sub['score']) ? $sub['score'] . ' / 9' : '— / 9' ?></span>
+                </div>
+
+                <!-- Feedback -->
                 <div class="mb-4">
-                    <label class="form-label fw-bold mb-2" style="font-size:.85rem;">
-                        Nhận xét / Phản hồi
-                    </label>
-                    <textarea name="feedback" class="form-control form-control-custom" rows="6"
-                              placeholder="Nhận xét về nội dung, ngữ pháp, từ vựng..."
-                              style="resize:vertical;"><?= e($sub['feedback'] ?? '') ?></textarea>
+                    <label class="form-label fw-bold small">Nhận xét chi tiết & Phản hồi</label>
+                    <textarea name="feedback" class="form-control form-control-custom" rows="4" placeholder="Viết nhận xét về ngữ pháp, từ vựng, cách triển khai ý..."><?= e($sub['feedback'] ?? '') ?></textarea>
                 </div>
 
                 <div class="d-grid gap-2">
-                    <button type="submit"
-                            class="btn rounded-pill fw-bold py-2 text-white d-flex align-items-center justify-content-center gap-2"
-                            style="background:var(--primary);box-shadow:0 4px 12px rgba(26,52,100,.25);">
-                        <span class="material-symbols-outlined fs-6">save</span> Lưu điểm
+                    <button type="submit" class="btn btn-success rounded-pill fw-bold py-2 shadow-sm d-flex align-items-center justify-content-center gap-1">
+                        <span class="material-symbols-outlined fs-5">save</span> Lưu kết quả chấm
                     </button>
-                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>"
-                       class="btn rounded-pill fw-bold py-2 d-flex align-items-center justify-content-center gap-2"
-                       style="background:var(--surface-container-high);color:var(--on-surface-variant);">
-                        Bỏ qua
+                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>" class="btn btn-light rounded-pill fw-bold py-2 border">
+                        Hủy bỏ
                     </a>
                 </div>
             </form>
         </div>
     </div>
-
 </div>
 
 <script>
-function setScore(val) {
-    document.getElementById('scoreInput').value = val;
-    document.querySelectorAll('.score-btn').forEach(btn => {
-        btn.classList.toggle('active', parseFloat(btn.textContent) === val);
+    function setBand(inputId, val) {
+        document.getElementById(inputId).value = val;
+        
+        // Cập nhật active style cho các nút
+        const btnGroup = document.querySelector(`.band-btn-group[data-target="${inputId}"]`);
+        btnGroup.querySelectorAll('.band-btn').forEach(btn => {
+            btn.classList.toggle('active', parseFloat(btn.textContent) === val);
+        });
+
+        calculateOverallScore();
+    }
+
+    function calculateOverallScore() {
+        const ta = parseFloat(document.getElementById('score_ta').value) || 0;
+        const cc = parseFloat(document.getElementById('score_cc').value) || 0;
+        const lr = parseFloat(document.getElementById('score_lr').value) || 0;
+        const gra = parseFloat(document.getElementById('score_gra').value) || 0;
+
+        if (ta > 0 && cc > 0 && lr > 0 && gra > 0) {
+            const avg = (ta + cc + lr + gra) / 4;
+            // Làm tròn theo tiêu chuẩn IELTS: ví dụ 6.25 -> 6.5, 6.125 -> 6.0, 6.75 -> 7.0
+            const fractionalPart = avg - Math.floor(avg);
+            let rounded = Math.floor(avg);
+            if (fractionalPart >= 0.75) {
+                rounded += 1.0;
+            } else if (fractionalPart >= 0.25) {
+                rounded += 0.5;
+            }
+            document.getElementById('overallDisplay').textContent = rounded.toFixed(1) + ' / 9';
+        } else {
+            document.getElementById('overallDisplay').textContent = '— / 9';
+        }
+    }
+
+    // Sync input updates to buttons
+    document.querySelectorAll('input[id^="score_"]').forEach(input => {
+        input.addEventListener('input', function() {
+            const val = parseFloat(this.value);
+            const targetId = this.id;
+            const btnGroup = document.querySelector(`.band-btn-group[data-target="${targetId}"]`);
+            if (btnGroup) {
+                btnGroup.querySelectorAll('.band-btn').forEach(btn => {
+                    btn.classList.toggle('active', parseFloat(btn.textContent) === val);
+                });
+            }
+            calculateOverallScore();
+        });
     });
-}
-// Sync quick-buttons when user types manually
-document.getElementById('scoreInput').addEventListener('input', function() {
-    const v = parseFloat(this.value);
-    document.querySelectorAll('.score-btn').forEach(btn => {
-        btn.classList.toggle('active', parseFloat(btn.textContent) === v);
-    });
-});
 </script>
