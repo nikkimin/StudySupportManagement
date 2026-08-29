@@ -20,167 +20,393 @@ $isGuest = ($role === 'guest');
 $currentType = $request['request_type'] ?? '';
 ?>
 
-<div class="container py-5" style="max-width:820px;">
+<style>
+    .form-container-card {
+        background: var(--surface-container-lowest, #ffffff);
+        border-radius: 16px;
+        border: 1px solid rgba(195,201,176,.15);
+        box-shadow: 0 4px 30px rgba(25,29,18,.05);
+    }
+    .file-upload-zone {
+        border: 2px dashed var(--outline-variant, #C3C9B0);
+        border-radius: 12px;
+        padding: 24px;
+        text-align: center;
+        background-color: var(--surface-container-low, #F5F7FF);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .file-upload-zone:hover {
+        border-color: var(--primary, #16538E);
+        background-color: rgba(22, 83, 142, 0.02);
+    }
+    .preview-thumbnail {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid var(--outline-variant, #C3C9B0);
+    }
+    .preview-item {
+        background: var(--surface-container-lowest, #ffffff);
+        border: 1px solid var(--outline-variant, rgba(195,201,176,.3));
+        border-radius: 10px;
+        transition: background-color 0.15s;
+    }
+    .preview-item:hover {
+        background-color: var(--surface-container-low, #F5F7FF);
+    }
+    
+    /* Fade-in transitions for form fields */
+    .fade-in-field {
+        animation: fadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="container py-5" style="max-width:960px;">
     <div class="mb-4">
-        <h1 class="h3 fw-bold"><?= $isEdit ? 'Chỉnh sửa yêu cầu hỗ trợ' : 'Tạo yêu cầu hỗ trợ' ?></h1>
-        <p class="text-muted mb-0">Vui lòng điền đầy đủ thông tin để trung tâm hỗ trợ bạn tốt nhất.</p>
+        <h1 class="h3 fw-bold mb-1" style="color: var(--on-surface, #0d1c38);"><?= $isEdit ? 'Chỉnh sửa yêu cầu hỗ trợ' : 'Tạo yêu cầu hỗ trợ' ?></h1>
+        <p class="text-muted small">Vui lòng điền đầy đủ thông tin để trung tâm hỗ trợ bạn tốt nhất.</p>
     </div>
     
-    <form method="post" action="<?= $isEdit ? url('support/edit') : url('support/create') ?>" enctype="multipart/form-data" class="card border-0 shadow-sm p-4">
+    <form method="post" action="<?= $isEdit ? url('support/edit') : url('support/create') ?>" enctype="multipart/form-data" class="form-container-card p-4">
         <?= csrfField() ?>
         
         <?php if ($isEdit): ?>
             <input type="hidden" name="id" value="<?= (int)$request['id'] ?>">
         <?php endif; ?>
         
-        <div class="row g-3">
-            <!-- 1. Loại yêu cầu -->
-            <div class="col-12">
-                <label class="form-label fw-semibold">Loại yêu cầu <span class="text-danger">*</span></label>
-                <select class="form-select" id="supportType" name="request_type" required <?= $isEdit ? 'disabled' : '' ?>>
-                    <option value="">Chọn loại yêu cầu...</option>
-                    <?php foreach ($allowedTypes as $value => $label): ?>
-                        <option value="<?= e($value) ?>" <?= $currentType === $value ? 'selected' : '' ?>><?= e($label) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <?php if ($isEdit): ?>
-                    <!-- Gửi kèm giá trị nếu disabled -->
-                    <input type="hidden" name="request_type" value="<?= e($currentType) ?>">
-                <?php endif; ?>
-            </div>
-
-            <!-- 2. Thông tin liên hệ cho Khách (Chỉ hiển thị nếu là Khách) -->
-            <?php if ($isGuest): ?>
-                <div class="col-12" id="guestContactFields">
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="name" required placeholder="Nguyễn Văn A" value="<?= e($request['guest_name'] ?? '') ?>">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
-                            <input type="email" class="form-control" name="email" required placeholder="email@example.com" value="<?= e($request['guest_email'] ?? '') ?>">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold" id="guestPhoneLabel">Số điện thoại</label>
-                            <input type="text" class="form-control" name="phone" id="guestPhoneInput" placeholder="0987xxxxxx" value="<?= e($request['guest_phone'] ?? '') ?>">
-                        </div>
-                    </div>
-                </div>
-            <?php endif; ?>
-
-            <!-- 3. Tiêu đề động (Chỉ xuất hiện khi chọn Góp ý hoặc Khác) -->
-            <div class="col-12" id="titleField" hidden>
-                <label class="form-label fw-semibold">Tiêu đề yêu cầu <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" name="title" id="titleInput" placeholder="Nhập tiêu đề tóm tắt yêu cầu..." value="<?= e($request['title'] ?? '') ?>">
-            </div>
-
-            <!-- 4. Form động cho Đăng ký học (course_registration) -->
-            <div class="col-12" id="courseRegistrationFields" hidden>
+        <div class="row g-4">
+            <!-- CỘT 1: THÔNG TIN LOẠI YÊU CẦU & THAM SỐ ĐỘNG -->
+            <div class="col-12 col-lg-6 border-end-lg pe-lg-4">
                 <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Khóa học đăng ký <span class="text-danger">*</span></label>
-                        <select class="form-select" name="course_id" id="courseSelect">
-                            <option value="">Chọn khóa học...</option>
-                            <?php foreach ($courses as $course): ?>
-                                <option value="<?= (int)$course['id'] ?>" <?= (int)($request['course_id'] ?? 0) === (int)$course['id'] ? 'selected' : '' ?>><?= e($course['name']) ?></option>
+                    <!-- 1. Loại yêu cầu -->
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Loại yêu cầu <span class="text-danger">*</span></label>
+                        <select class="form-select rounded-pill" id="supportType" name="request_type" required <?= $isEdit ? 'disabled' : '' ?> style="padding: 10px 16px;">
+                            <option value="">Chọn loại yêu cầu...</option>
+                            <?php foreach ($allowedTypes as $value => $label): ?>
+                                <option value="<?= e($value) ?>" <?= $currentType === $value ? 'selected' : '' ?>><?= e($label) ?></option>
                             <?php endforeach; ?>
                         </select>
+                        <?php if ($isEdit): ?>
+                            <!-- Gửi kèm giá trị nếu disabled -->
+                            <input type="hidden" name="request_type" value="<?= e($currentType) ?>">
+                        <?php endif; ?>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Ca học mong muốn</label>
-                        <select class="form-select" name="requested_schedule" id="regScheduleSelect">
-                            <option value="">Không cố định</option>
-                            <option value="Sáng" <?= ($request['requested_schedule'] ?? '') === 'Sáng' ? 'selected' : '' ?>>Sáng</option>
-                            <option value="Chiều" <?= ($request['requested_schedule'] ?? '') === 'Chiều' ? 'selected' : '' ?>>Chiều</option>
-                            <option value="Tối" <?= ($request['requested_schedule'] ?? '') === 'Tối' ? 'selected' : '' ?>>Tối</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
 
-            <!-- 5. Form động cho Chuyển lớp (class_transfer) -->
-            <div class="col-12" id="classTransferFields" hidden>
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Lớp học hiện tại <span class="text-danger">*</span></label>
-                        <select class="form-select" name="current_class_id" id="classSelect">
-                            <option value="">Chọn lớp học hiện tại...</option>
-                            <?php foreach ($enrollments as $enrollment): ?>
-                                <?php if (!empty($enrollment['class_id'])): ?>
-                                    <option value="<?= (int)$enrollment['class_id'] ?>" <?= (int)($request['current_class_id'] ?? 0) === (int)$enrollment['class_id'] ? 'selected' : '' ?>>
-                                        <?= e($enrollment['class_name']) ?> - <?= e($enrollment['course_name']) ?>
-                                    </option>
-                                <?php endif; ?>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Ca học mong muốn</label>
-                        <select class="form-select" name="requested_schedule" id="transferScheduleSelect">
-                            <option value="">Không cố định</option>
-                            <option value="Sáng" <?= ($request['requested_schedule'] ?? '') === 'Sáng' ? 'selected' : '' ?>>Sáng</option>
-                            <option value="Chiều" <?= ($request['requested_schedule'] ?? '') === 'Chiều' ? 'selected' : '' ?>>Chiều</option>
-                            <option value="Tối" <?= ($request['requested_schedule'] ?? '') === 'Tối' ? 'selected' : '' ?>>Tối</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
+                    <!-- 2. Thông tin liên hệ cho Khách (Chỉ hiển thị nếu là Khách) -->
+                    <?php if ($isGuest): ?>
+                        <div class="col-12" id="guestContactFields">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control rounded-pill" name="name" required placeholder="Nguyễn Văn A" value="<?= e($request['guest_name'] ?? '') ?>" style="padding: 10px 16px;">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control rounded-pill" name="email" required placeholder="email@example.com" value="<?= e($request['guest_email'] ?? '') ?>" style="padding: 10px 16px;">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold" id="guestPhoneLabel">Số điện thoại</label>
+                                    <input type="text" class="form-control rounded-pill" name="phone" id="guestPhoneInput" placeholder="0987xxxxxx" value="<?= e($request['guest_phone'] ?? '') ?>" style="padding: 10px 16px;">
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
 
-            <!-- 6. Trường dành riêng cho Hỗ trợ hợp đồng -->
-            <div class="col-12" id="contractFields" hidden>
-                <label class="form-label fw-semibold">Mã hợp đồng <span class="text-danger">*</span></label>
-                <input class="form-control" name="contract_reference" id="contractInput" placeholder="Nhập mã hợp đồng liên quan" value="<?= e($request['contract_reference'] ?? '') ?>">
-            </div>
-
-            <!-- 7. Các trường dành riêng cho Báo lỗi -->
-            <div class="col-md-6" id="pageUrlField" hidden>
-                <label class="form-label fw-semibold">Trang gặp lỗi</label>
-                <input class="form-control" name="page_url" placeholder="https://..." value="<?= e($request['page_url'] ?? '') ?>">
-            </div>
-            <div class="col-md-6" id="deviceField" hidden>
-                <label class="form-label fw-semibold">Thiết bị / Trình duyệt</label>
-                <input class="form-control" name="device_info" placeholder="Ví dụ: Chrome trên Windows, Safari trên iPhone..." value="<?= e($request['device_info'] ?? '') ?>">
-            </div>
-
-            <!-- 8. Nội dung chi tiết -->
-            <div class="col-12">
-                <label class="form-label fw-semibold" id="contentLabel">Nội dung chi tiết <span class="text-danger">*</span></label>
-                <textarea class="form-control" name="content" rows="6" required placeholder="Mô tả cụ thể yêu cầu hoặc vấn đề bạn đang gặp phải..."><?= e($request['content'] ?? '') ?></textarea>
-            </div>
-
-            <!-- 9. File đính kèm cũ & mới -->
-            <div class="col-12">
-                <?php if ($isEdit && !empty($request['attachments'])): 
-                    $existingFiles = json_decode($request['attachments'], true) ?: [];
-                    if (!empty($existingFiles)):
-                ?>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold text-muted">File đã đính kèm cũ:</label>
-                        <div class="d-flex flex-wrap gap-2">
-                            <?php foreach ($existingFiles as $path): ?>
-                                <span class="badge bg-secondary p-2 d-inline-flex align-items-center gap-1">
-                                    <span class="material-symbols-outlined fs-6">insert_drive_file</span>
-                                    <?= e(basename($path)) ?>
-                                </span>
-                            <?php endforeach; ?>
+                    <!-- 3. Form động cho Đăng ký học (course_registration) -->
+                    <div class="col-12 d-none" id="courseRegistrationFields">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Khóa học đăng ký <span class="text-danger">*</span></label>
+                                <select class="form-select rounded-pill" name="course_id" id="courseSelect" style="padding: 10px 16px;">
+                                    <option value="">Chọn khóa học...</option>
+                                    <?php foreach ($courses as $course): ?>
+                                        <option value="<?= (int)$course['id'] ?>" <?= (int)($request['course_id'] ?? 0) === (int)$course['id'] ? 'selected' : '' ?>><?= e($course['name']) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Ca học mong muốn</label>
+                                <select class="form-select rounded-pill" name="requested_schedule" id="regScheduleSelect" style="padding: 10px 16px;">
+                                    <option value="">Không cố định</option>
+                                    <option value="Sáng" <?= ($request['requested_schedule'] ?? '') === 'Sáng' ? 'selected' : '' ?>>Sáng</option>
+                                    <option value="Chiều" <?= ($request['requested_schedule'] ?? '') === 'Chiều' ? 'selected' : '' ?>>Chiều</option>
+                                    <option value="Tối" <?= ($request['requested_schedule'] ?? '') === 'Tối' ? 'selected' : '' ?>>Tối</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
-                <?php endif; endif; ?>
-                
-                <label class="form-label fw-semibold">Tải lên file đính kèm <?= $isEdit ? 'mới (nếu muốn thêm)' : '' ?> <span class="text-muted fw-normal">(Tối đa 5 file, 10MB/file)</span></label>
-                <input class="form-control" type="file" name="attachments[]" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx">
+
+                    <!-- 4. Form động cho Chuyển lớp (class_transfer) & Xin nghỉ học (leave_request) -->
+                    <div class="col-12 d-none" id="classTransferFields">
+                        <div class="row g-3">
+                            <div class="col-12" id="classSelectCol">
+                                <label class="form-label fw-semibold" id="classSelectLabel">Lớp học hiện tại <span class="text-danger">*</span></label>
+                                <select class="form-select rounded-pill" name="current_class_id" id="classSelect" style="padding: 10px 16px;">
+                                    <option value="">Chọn lớp học...</option>
+                                    <?php foreach ($enrollments as $enrollment): ?>
+                                        <?php if (!empty($enrollment['class_id'])): ?>
+                                            <option value="<?= (int)$enrollment['class_id'] ?>" <?= (int)($request['current_class_id'] ?? 0) === (int)$enrollment['class_id'] ? 'selected' : '' ?>>
+                                                <?= e($enrollment['class_name']) ?> - <?= e($enrollment['course_name']) ?>
+                                            </option>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-12" id="transferScheduleCol">
+                                <label class="form-label fw-semibold">Ca học mong muốn</label>
+                                <select class="form-select rounded-pill" name="requested_schedule" id="transferScheduleSelect" style="padding: 10px 16px;">
+                                    <option value="">Không cố định</option>
+                                    <option value="Sáng" <?= ($request['requested_schedule'] ?? '') === 'Sáng' ? 'selected' : '' ?>>Sáng</option>
+                                    <option value="Chiều" <?= ($request['requested_schedule'] ?? '') === 'Chiều' ? 'selected' : '' ?>>Chiều</option>
+                                    <option value="Tối" <?= ($request['requested_schedule'] ?? '') === 'Tối' ? 'selected' : '' ?>>Tối</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Trường dành riêng cho Hỗ trợ hợp đồng -->
+                    <div class="col-12 d-none" id="contractFields">
+                        <label class="form-label fw-semibold">Mã hợp đồng <span class="text-danger">*</span></label>
+                        <input class="form-control rounded-pill" name="contract_reference" id="contractInput" placeholder="Nhập mã hợp đồng liên quan" value="<?= e($request['contract_reference'] ?? '') ?>" style="padding: 10px 16px;">
+                    </div>
+
+                    <!-- 6. Các trường dành riêng cho Báo lỗi -->
+                    <div class="col-12 d-none" id="pageUrlField">
+                        <label class="form-label fw-semibold">Trang gặp lỗi</label>
+                        <input class="form-control rounded-pill" name="page_url" placeholder="https://..." value="<?= e($request['page_url'] ?? '') ?>" style="padding: 10px 16px;">
+                    </div>
+                    <div class="col-12 d-none" id="deviceField">
+                        <label class="form-label fw-semibold">Thiết bị / Trình duyệt</label>
+                        <input class="form-control rounded-pill" name="device_info" placeholder="Chrome trên Windows, Safari trên iPhone..." value="<?= e($request['device_info'] ?? '') ?>" style="padding: 10px 16px;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- CỘT 2: TIÊU ĐỀ, NỘI DUNG CHI TIẾT & FILE ĐÍNH KÈM -->
+            <div class="col-12 col-lg-6 ps-lg-4">
+                <div class="row g-3">
+                    <!-- Tiêu đề động (Chỉ xuất hiện khi chọn Góp ý hoặc Khác) -->
+                    <div class="col-12 d-none" id="titleField">
+                        <label class="form-label fw-semibold">Tiêu đề yêu cầu <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control rounded-pill" name="title" id="titleInput" placeholder="Nhập tiêu đề tóm tắt..." value="<?= e($request['title'] ?? '') ?>" style="padding: 10px 16px;">
+                    </div>
+
+                    <!-- Nội dung chi tiết -->
+                    <div class="col-12">
+                        <label class="form-label fw-semibold" id="contentLabel">Nội dung chi tiết <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="content" rows="5" required placeholder="Mô tả cụ thể yêu cầu hoặc vấn đề..." style="border-radius: 12px; padding: 12px; resize: none;"><?= e($request['content'] ?? '') ?></textarea>
+                    </div>
+
+                    <!-- File đính kèm cũ & mới -->
+                    <div class="col-12">
+                        <?php if ($isEdit && !empty($request['attachments'])): 
+                            $existingFiles = json_decode($request['attachments'], true) ?: [];
+                            if (!empty($existingFiles)):
+                        ?>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold text-muted small">File đã đính kèm cũ:</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <?php foreach ($existingFiles as $path): ?>
+                                        <span class="badge bg-secondary p-2 d-inline-flex align-items-center gap-1 rounded-pill">
+                                            <span class="material-symbols-outlined fs-6">insert_drive_file</span>
+                                            <?= e(basename($path)) ?>
+                                        </span>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; endif; ?>
+                        
+                        <label class="form-label fw-semibold">Tải lên file đính kèm <?= $isEdit ? 'mới' : '' ?> <span class="text-muted fw-normal small">(Tối đa 5 file, 10MB/file)</span></label>
+                        
+                        <!-- Drag & Drop Zone -->
+                        <div class="file-upload-zone" id="dropzone" onclick="document.getElementById('attachmentsInput').click()">
+                            <span class="material-symbols-outlined text-primary fs-2 mb-2">cloud_upload</span>
+                            <p class="mb-1 fw-bold text-dark" style="font-size:0.88rem;">Nhấp để tải lên hoặc kéo thả file vào đây</p>
+                            <p class="text-muted small mb-0">Hỗ trợ các file định dạng ảnh, PDF, DOC, DOCX</p>
+                            <input class="d-none" type="file" id="attachmentsInput" name="attachments[]" multiple accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx">
+                        </div>
+
+                        <!-- File Previews Container -->
+                        <div id="filePreviewContainer" class="d-flex flex-column gap-2 mt-3"></div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="d-flex justify-content-end gap-2 mt-4">
-            <a class="btn btn-light" href="<?= $isGuest ? url('auth/login') : url('support/requests') ?>">Hủy</a>
-            <button class="btn btn-primary px-4" type="submit"><?= $isEdit ? 'Lưu thay đổi' : 'Gửi yêu cầu' ?></button>
+        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+            <a class="btn btn-light rounded-pill px-4" href="<?= $isGuest ? url('auth/login') : url('support/requests') ?>">Hủy</a>
+            <button class="btn btn-primary rounded-pill px-4 shadow-sm" type="submit" id="submitBtn"><?= $isEdit ? 'Lưu thay đổi' : 'Gửi yêu cầu' ?></button>
         </div>
     </form>
 </div>
 
 <script>
+// Quản lý file đính kèm với DataTransfer trong JS để hỗ trợ xóa riêng lẻ
+let selectedFilesList = [];
+const attachmentsInput = document.getElementById('attachmentsInput');
+const filePreviewContainer = document.getElementById('filePreviewContainer');
+const dropzone = document.getElementById('dropzone');
+
+// Xử lý xem trước file đính kèm
+function updatePreviews() {
+    filePreviewContainer.innerHTML = '';
+    
+    // Đồng bộ lại danh sách files vào input element
+    const dataTransfer = new DataTransfer();
+    selectedFilesList.forEach(file => dataTransfer.items.add(file));
+    attachmentsInput.files = dataTransfer.files;
+
+    selectedFilesList.forEach((file, index) => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'preview-item p-2 d-flex align-items-center justify-content-between gap-3 fade-in-field';
+        
+        // Cột trái: Thumbnail hoặc Icon + Tên file, kích thước
+        const fileInfo = document.createElement('div');
+        fileInfo.className = 'd-flex align-items-center gap-2 overflow-hidden';
+        
+        const sizeKB = (file.size / 1024).toFixed(1);
+        const sizeStr = sizeKB > 1024 ? (sizeKB / 1024).toFixed(1) + ' MB' : sizeKB + ' KB';
+        
+        if (file.type.startsWith('image/')) {
+            const img = document.createElement('img');
+            img.src = URL.createObjectURL(file);
+            img.className = 'preview-thumbnail';
+            img.onload = () => URL.revokeObjectURL(img.src);
+            fileInfo.appendChild(img);
+        } else {
+            const iconWrap = document.createElement('div');
+            iconWrap.className = 'rounded bg-light d-flex align-items-center justify-content-center border';
+            iconWrap.style.width = '48px';
+            iconWrap.style.height = '48px';
+            iconWrap.innerHTML = '<span class="material-symbols-outlined text-secondary fs-4">insert_drive_file</span>';
+            fileInfo.appendChild(iconWrap);
+        }
+        
+        const textContainer = document.createElement('div');
+        textContainer.className = 'overflow-hidden';
+        textContainer.innerHTML = `<div class="fw-bold text-dark text-truncate small" style="max-width: 250px;">${escapeHtml(file.name)}</div>
+                                   <div class="text-muted small">${sizeStr}</div>`;
+        fileInfo.appendChild(textContainer);
+        itemDiv.appendChild(fileInfo);
+        
+        // Cột phải: Nút xóa
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn btn-link text-danger p-1 d-inline-flex align-items-center border-0 bg-transparent';
+        removeBtn.innerHTML = '<span class="material-symbols-outlined">delete</span>';
+        removeBtn.addEventListener('click', () => {
+            selectedFilesList.splice(index, 1);
+            updatePreviews();
+        });
+        itemDiv.appendChild(removeBtn);
+        
+        filePreviewContainer.appendChild(itemDiv);
+    });
+}
+
+function escapeHtml(text) {
+    return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+// Bắt sự kiện file selection
+attachmentsInput.addEventListener('change', function(e) {
+    const files = Array.from(this.files);
+    
+    // Validate file count (Tối đa 5 file)
+    if (selectedFilesList.length + files.length > 5) {
+        alert('Bạn chỉ được đính kèm tối đa 5 file.');
+        return;
+    }
+    
+    // Validate dung lượng (Tối đa 10MB/file)
+    for(let file of files) {
+        if (file.size > 10 * 1024 * 1024) {
+            alert(`File "${file.name}" vượt quá kích thước cho phép (10MB).`);
+            return;
+        }
+    }
+    
+    selectedFilesList = selectedFilesList.concat(files);
+    updatePreviews();
+});
+
+// Drag & drop logic
+dropzone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.style.borderColor = 'var(--primary, #16538E)';
+    dropzone.style.backgroundColor = 'rgba(22, 83, 142, 0.04)';
+});
+
+dropzone.addEventListener('dragleave', () => {
+    dropzone.style.borderColor = 'var(--outline-variant, #C3C9B0)';
+    dropzone.style.backgroundColor = 'var(--surface-container-low, #F5F7FF)';
+});
+
+dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.style.borderColor = 'var(--outline-variant, #C3C9B0)';
+    dropzone.style.backgroundColor = 'var(--surface-container-low, #F5F7FF)';
+    
+    const files = Array.from(e.dataTransfer.files);
+    
+    // Filter by allowed mime types / extensions
+    const allowedExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.pdf', '.doc', '.docx'];
+    const filteredFiles = files.filter(file => {
+        const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+        return allowedExtensions.includes(ext);
+    });
+    
+    if (filteredFiles.length !== files.length) {
+        alert('Một số file không đúng định dạng cho phép.');
+    }
+    
+    if (selectedFilesList.length + filteredFiles.length > 5) {
+        alert('Bạn chỉ được đính kèm tối đa 5 file.');
+        return;
+    }
+    
+    for(let file of filteredFiles) {
+        if (file.size > 10 * 1024 * 1024) {
+            alert(`File "${file.name}" vượt quá kích thước cho phép (10MB).`);
+            return;
+        }
+    }
+    
+    selectedFilesList = selectedFilesList.concat(filteredFiles);
+    updatePreviews();
+});
+
+// Hiển thị động theo loại với transition mượt
+function showField(el) {
+    if (!el) return;
+    el.classList.remove('d-none');
+    el.classList.add('fade-in-field');
+}
+
+function hideField(el) {
+    if (!el) return;
+    el.classList.add('d-none');
+    el.classList.remove('fade-in-field');
+}
+
 function handleTypeChange(selectedType) {
     // Các phần tử giao diện
     const titleField = document.getElementById('titleField');
@@ -199,13 +425,17 @@ function handleTypeChange(selectedType) {
     const guestPhoneInput = document.getElementById('guestPhoneInput');
     const guestPhoneLabel = document.getElementById('guestPhoneLabel');
 
+    const classSelectCol = document.getElementById('classSelectCol');
+    const transferScheduleCol = document.getElementById('transferScheduleCol');
+    const classSelectLabel = document.getElementById('classSelectLabel');
+
     // Ẩn tất cả mặc định
-    titleField.hidden = true;
-    courseRegistrationFields.hidden = true;
-    classTransferFields.hidden = true;
-    contractFields.hidden = true;
-    pageUrlField.hidden = true;
-    deviceField.hidden = true;
+    hideField(titleField);
+    hideField(courseRegistrationFields);
+    hideField(classTransferFields);
+    hideField(contractFields);
+    hideField(pageUrlField);
+    hideField(deviceField);
     
     // Tắt required mặc định
     titleInput.required = false;
@@ -219,12 +449,16 @@ function handleTypeChange(selectedType) {
         guestPhoneLabel.innerHTML = 'Số điện thoại';
     }
 
+    if (classSelectCol) classSelectCol.className = 'col-12';
+    if (transferScheduleCol) transferScheduleCol.hidden = false;
+    if (classSelectLabel) classSelectLabel.innerHTML = 'Lớp học hiện tại <span class="text-danger">*</span>';
+
     // Hiển thị động theo loại
     if (selectedType === 'feedback' || selectedType === 'other') {
-        titleField.hidden = false;
+        showField(titleField);
         titleInput.required = true;
     } else if (selectedType === 'course_registration') {
-        courseRegistrationFields.hidden = false;
+        showField(courseRegistrationFields);
         if (courseSelect) courseSelect.required = true;
         contentLabel.innerHTML = 'Ghi chú / Mục tiêu học tập';
         if (guestPhoneInput && guestPhoneLabel) {
@@ -232,15 +466,23 @@ function handleTypeChange(selectedType) {
             guestPhoneLabel.innerHTML = 'Số điện thoại <span class="text-danger">*</span>';
         }
     } else if (selectedType === 'class_transfer') {
-        classTransferFields.hidden = false;
+        showField(classTransferFields);
         if (classSelect) classSelect.required = true;
+        if (classSelectCol) classSelectCol.className = 'col-md-6';
         contentLabel.innerHTML = 'Lý do xin chuyển lớp <span class="text-danger">*</span>';
+    } else if (selectedType === 'leave_request') {
+        showField(classTransferFields);
+        if (classSelect) classSelect.required = true;
+        if (classSelectLabel) classSelectLabel.innerHTML = 'Lớp học muốn xin nghỉ <span class="text-danger">*</span>';
+        if (classSelectCol) classSelectCol.className = 'col-12';
+        if (transferScheduleCol) transferScheduleCol.hidden = true;
+        contentLabel.innerHTML = 'Lý do xin nghỉ học & Buổi xin nghỉ (Ngày/Ca) <span class="text-danger">*</span>';
     } else if (selectedType === 'contract_support') {
-        contractFields.hidden = false;
+        showField(contractFields);
         contractInput.required = true;
     } else if (selectedType === 'error_report') {
-        pageUrlField.hidden = false;
-        deviceField.hidden = false;
+        showField(pageUrlField);
+        showField(deviceField);
     }
 }
 

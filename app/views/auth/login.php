@@ -79,16 +79,14 @@
                             <span id="btnSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status"></span>
                         </button>
 
-                        <!-- Link quên mật khẩu -->
-                        <div class="text-center mt-3">
-                            <button type="button" class="btn btn-link text-primary text-decoration-none fw-medium p-0 m-0" style="font-size: 0.9rem;" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
-                                <i class="fas fa-key me-1"></i>Quên mật khẩu?
-                            </button>
-                        </div>
-                        <div class="text-center mt-2">
+                        <!-- Link đăng ký & quên mật khẩu -->
+                        <div class="d-flex justify-content-between align-items-center mt-3">
                             <a href="<?= url('course-registration') ?>" class="btn btn-link text-primary text-decoration-none fw-bold p-0" style="font-size:0.9rem;">
                                 Đăng ký học ngay
                             </a>
+                            <button type="button" class="btn btn-link text-primary text-decoration-none fw-medium p-0 m-0" style="font-size: 0.9rem;" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
+                                <i class="fas fa-key me-1"></i>Quên mật khẩu?
+                            </button>
                         </div>
                     </form>
 
@@ -97,7 +95,7 @@
                         <hr class="text-secondary opacity-25">
                         <span class="position-absolute top-50 start-50 translate-middle px-4 bg-white text-secondary fw-medium"
                               style="font-size: 0.9rem;">
-                            <i class="fas fa-shield-halved me-1"></i> Website nội bộ
+                            <i class="fas fa-shield-halved me-1"></i> Tài khoản nội bộ
                         </span>
                     </div>
 

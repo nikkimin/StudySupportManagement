@@ -309,3 +309,7 @@ $router->post('admin/support/reject',           'Admin\SupportController', 'reje
 $router->post('admin/support/start',            'Admin\\SupportController', 'start');
 $router->post('admin/support/change-status',    'Admin\SupportController', 'changeStatus');
 $router->post('admin/support/delete',           'Admin\SupportController', 'delete');
+$router->post('admin/support/bulk-start',       'Admin\SupportController', 'bulkStart');
+$router->post('admin/support/bulk-approve',     'Admin\SupportController', 'bulkApprove');
+$router->post('admin/support/bulk-reject',      'Admin\SupportController', 'bulkReject');
+$router->post('admin/support/bulk-complete',    'Admin\SupportController', 'bulkComplete');
