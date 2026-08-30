@@ -171,7 +171,7 @@ class QuizController extends Controller
             // Submit attempt (writing chưa có điểm)
             $db = \Database::getInstance();
             $db->execute(
-                "UPDATE quiz_attempts_v2 SET submitted_at = NOW() WHERE id = ?",
+                "UPDATE quiz_attempts SET submitted_at = NOW() WHERE id = ?",
                 [$attemptId]
             );
 

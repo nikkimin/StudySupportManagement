@@ -73,10 +73,13 @@ class GradeModel extends Model
                 u.full_name,
                 u.email,
                 u.avatar,
-                (SELECT AVG(qa.score) FROM quiz_attempts qa JOIN quizzes q ON qa.quiz_id = q.id 
-                 WHERE q.class_id = ? AND qa.student_id = u.id AND qa.score IS NOT NULL) AS avg_quiz_score,
-                (SELECT AVG(ws.score) FROM writing_submissions ws JOIN quiz_attempts qa ON ws.attempt_id = qa.id JOIN quizzes q ON qa.quiz_id = q.id 
-                 WHERE q.class_id = ? AND qa.student_id = u.id AND ws.score IS NOT NULL) AS avg_assignment_score
+                (SELECT AVG(qa.score) FROM quiz_attempts qa 
+                 JOIN quiz_classes qc ON qa.quiz_id = qc.quiz_id 
+                 WHERE qc.class_id = ? AND qa.student_id = u.id AND qa.score IS NOT NULL) AS avg_quiz_score,
+                (SELECT AVG(ws.score) FROM writing_submissions ws 
+                 JOIN quiz_attempts qa ON ws.attempt_id = qa.id 
+                 JOIN quiz_classes qc ON qa.quiz_id = qc.quiz_id 
+                 WHERE qc.class_id = ? AND qa.student_id = u.id AND ws.score IS NOT NULL) AS avg_assignment_score
              FROM enrollments e
              JOIN users u ON e.student_id = u.id
              WHERE e.class_id = ? AND e.status = 'active'",

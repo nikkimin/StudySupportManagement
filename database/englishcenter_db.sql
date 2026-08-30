@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 27, 2026 at 01:02 PM
+-- Generation Time: Aug 30, 2026 at 12:21 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -62,18 +62,25 @@ CREATE TABLE `assessment_reports` (
   `reading_improve` text DEFAULT NULL,
   `speaking_improve` text DEFAULT NULL,
   `writing_improve` text DEFAULT NULL,
+  `overall_band` varchar(20) DEFAULT NULL,
+  `rating_result` varchar(20) DEFAULT 'Pass',
+  `report_date` date DEFAULT NULL,
+  `created_by` int(10) UNSIGNED DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `speaking_details` text DEFAULT NULL,
   `writing_task1_details` text DEFAULT NULL,
   `writing_task2_details` text DEFAULT NULL,
   `overall_strength` text DEFAULT NULL,
   `overall_weakness` text DEFAULT NULL,
-  `overall_improve` text DEFAULT NULL,
-  `overall_band` varchar(20) DEFAULT NULL,
-  `rating_result` varchar(20) DEFAULT 'Pass',
-  `report_date` date DEFAULT NULL,
-  `created_by` int(10) UNSIGNED DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+  `overall_improve` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `assessment_reports`
+--
+
+INSERT INTO `assessment_reports` (`id`, `student_id`, `class_id`, `level`, `teacher_name`, `examiner_name`, `listening_score`, `listening_ielts`, `listening_comment`, `reading_score`, `reading_ielts`, `reading_comment`, `speaking_score`, `speaking_ielts`, `speaking_comment`, `writing_score`, `writing_ielts`, `writing_comment`, `listening_link`, `reading_link`, `speaking_link`, `writing_link`, `listening_strength`, `reading_strength`, `speaking_strength`, `writing_strength`, `listening_weakness`, `reading_weakness`, `speaking_weakness`, `writing_weakness`, `listening_improve`, `reading_improve`, `speaking_improve`, `writing_improve`, `overall_band`, `rating_result`, `report_date`, `created_by`, `created_at`, `speaking_details`, `writing_task1_details`, `writing_task2_details`, `overall_strength`, `overall_weakness`, `overall_improve`) VALUES
+(1, 3, 12, '', '', 'Quản Trị Viên', '20/40', '5.0', 'Tạm ổn', '25/40', '5.5', 'Tốt', '6.0', '6.0', 'tốt', '5.5', '5.5', 'Ổn', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '5.5', 'Pass', '2026-08-29', 1, '2026-08-29 08:48:42', '{\"fluency\":{\"score\":\"5\",\"comment\":\"\"},\"lexical\":{\"score\":\"5\",\"comment\":\"\"},\"grammar\":{\"score\":\"5\",\"comment\":\"\"},\"pronunciation\":{\"score\":\"5\",\"comment\":\"\"}}', '{\"achievement\":{\"score\":\"7\",\"comment\":\"\"},\"coherence\":{\"score\":\"6\",\"comment\":\"\"},\"lexical\":{\"score\":\"4\",\"comment\":\"cải thiện thêm\"},\"grammar\":{\"score\":\"4\",\"comment\":\"cải thiện thêm\"}}', '{\"response\":{\"score\":\"5\",\"comment\":\"cải thiện thêm\"},\"coherence\":{\"score\":\"5\",\"comment\":\"cải thiện thêm\"},\"lexical\":{\"score\":\"5\",\"comment\":\"cải thiện thêm\"},\"grammar\":{\"score\":\"5\",\"comment\":\"cải thiện thêm\"}}', '1', '1', '1');
 
 -- --------------------------------------------------------
 
@@ -859,6 +866,142 @@ INSERT INTO `quizzes` (`id`, `class_id`, `title`, `description`, `quiz_type`, `m
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `quizzes_v2`
+--
+
+CREATE TABLE `quizzes_v2` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `title` varchar(255) NOT NULL,
+  `description` text DEFAULT NULL,
+  `category` enum('exercise','test') NOT NULL DEFAULT 'exercise',
+  `skill_type` enum('listening','reading','writing') NOT NULL,
+  `pdf_url` varchar(500) NOT NULL,
+  `audio_url` varchar(500) DEFAULT NULL,
+  `max_attempts` tinyint(3) UNSIGNED NOT NULL DEFAULT 1,
+  `show_result` tinyint(1) NOT NULL DEFAULT 1,
+  `pass_score` decimal(4,1) NOT NULL DEFAULT 5.0,
+  `due_date` datetime DEFAULT NULL,
+  `access_code` char(5) DEFAULT NULL,
+  `duration_minutes` int(11) NOT NULL DEFAULT 0,
+  `audio_max_plays` tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
+  `writing_task_count` tinyint(3) UNSIGNED DEFAULT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT 0,
+  `created_by` int(10) UNSIGNED DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `quizzes_v2`
+--
+
+INSERT INTO `quizzes_v2` (`id`, `title`, `description`, `category`, `skill_type`, `pdf_url`, `audio_url`, `max_attempts`, `show_result`, `pass_score`, `due_date`, `access_code`, `duration_minutes`, `audio_max_plays`, `writing_task_count`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES
+(1, 'IELTS Listening Practice Test 1 - Academic & General', 'Bộ đề chuẩn phục vụ kiểm tra và đánh giá năng lực học viên.', 'test', 'listening', 'uploads/quiz/pdf/quiz_pdf_6a9276fc0a37d6.71133522.pdf', 'uploads/quiz/audio/quiz_audio_6a927771a66879.26255708.mp3', 1, 1, 5.5, '2026-09-30 23:59:00', '12345', 40, 1, NULL, 1, 2, '2026-08-29 12:52:10', '2026-08-29 13:08:49'),
+(2, 'IELTS Academic Reading Practice Test 1 - Full Test', 'Bộ đề chuẩn phục vụ kiểm tra và đánh giá năng lực học viên.', 'test', 'reading', 'uploads/quiz/pdf/placeholder.pdf', NULL, 1, 1, 6.0, '2026-10-05 23:59:00', '12345', 60, 0, NULL, 1, 2, '2026-08-29 12:52:10', NULL),
+(3, 'IELTS Academic Writing Practice Test 1 - Tasks 1 & 2', 'Bộ đề chuẩn phục vụ kiểm tra và đánh giá năng lực học viên.', 'test', 'writing', 'uploads/quiz/pdf/placeholder.pdf', NULL, 1, 0, 5.0, '2026-10-10 23:59:00', '12345', 60, 0, 2, 1, 2, '2026-08-29 12:52:10', NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `quiz_answers_v2`
+--
+
+CREATE TABLE `quiz_answers_v2` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `section_id` int(10) UNSIGNED NOT NULL,
+  `question_num` smallint(5) UNSIGNED NOT NULL,
+  `answer_text` varchar(500) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `quiz_answers_v2`
+--
+
+INSERT INTO `quiz_answers_v2` (`id`, `section_id`, `question_num`, `answer_text`) VALUES
+(41, 8, 1, 'TRUE'),
+(42, 8, 2, 'FALSE'),
+(43, 8, 3, 'NOT GIVEN'),
+(44, 8, 4, 'TRUE'),
+(45, 8, 5, 'FALSE'),
+(46, 8, 6, 'TRUE'),
+(47, 8, 7, 'NOT GIVEN'),
+(48, 9, 1, 'clay'),
+(49, 9, 2, 'wood'),
+(50, 9, 3, 'temperatures'),
+(51, 9, 4, 'glazing'),
+(52, 9, 5, 'decoration'),
+(53, 9, 6, 'export'),
+(54, 10, 1, 'vi'),
+(55, 10, 2, 'iii'),
+(56, 10, 3, 'viii'),
+(57, 10, 4, 'i'),
+(58, 10, 5, 'v'),
+(59, 10, 6, 'vii'),
+(60, 10, 7, 'iv'),
+(61, 11, 1, 'YES'),
+(62, 11, 2, 'NO'),
+(63, 11, 3, 'YES'),
+(64, 11, 4, 'NOT GIVEN'),
+(65, 11, 5, 'NO'),
+(66, 11, 6, 'YES'),
+(67, 12, 1, 'A'),
+(68, 12, 2, 'C'),
+(69, 12, 3, 'D'),
+(70, 12, 4, 'B'),
+(71, 12, 5, 'A'),
+(72, 12, 6, 'C'),
+(73, 13, 1, 'B'),
+(74, 13, 2, 'D'),
+(75, 13, 3, 'F'),
+(76, 14, 1, 'fossil fuels'),
+(77, 14, 2, 'greenhouse gas'),
+(78, 14, 3, 'global warming'),
+(79, 14, 4, 'solar radiation'),
+(80, 14, 5, 'renewable energy'),
+(161, 29, 1, 'Clarke'),
+(162, 29, 2, '0412345678'),
+(163, 29, 3, '15 October'),
+(164, 29, 4, 'post office'),
+(165, 29, 5, 'airport'),
+(166, 30, 1, 'B'),
+(167, 30, 2, 'A'),
+(168, 30, 3, 'C'),
+(169, 30, 4, 'B'),
+(170, 30, 5, 'A'),
+(171, 31, 1, 'F'),
+(172, 31, 2, 'H'),
+(173, 31, 3, 'A'),
+(174, 31, 4, 'D'),
+(175, 31, 5, 'C'),
+(176, 32, 1, 'A'),
+(177, 32, 2, 'C'),
+(178, 32, 3, 'E'),
+(179, 32, 4, 'F'),
+(180, 32, 5, 'H'),
+(181, 33, 1, 'C'),
+(182, 33, 2, 'B'),
+(183, 33, 3, 'A'),
+(184, 33, 4, 'C'),
+(185, 33, 5, 'B'),
+(186, 34, 1, 'B'),
+(187, 34, 2, 'D'),
+(188, 34, 3, 'A'),
+(189, 34, 4, 'C'),
+(190, 34, 5, 'E'),
+(191, 35, 1, 'agriculture'),
+(192, 35, 2, 'soil erosion'),
+(193, 35, 3, 'wind'),
+(194, 35, 4, 'nutrients'),
+(195, 35, 5, 'production'),
+(196, 35, 6, 'insects'),
+(197, 35, 7, 'predators'),
+(198, 35, 8, 'diversity'),
+(199, 35, 9, 'chemicals'),
+(200, 35, 10, 'policy');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `quiz_attempts`
 --
 
@@ -892,6 +1035,30 @@ INSERT INTO `quiz_attempts` (`id`, `quiz_id`, `student_id`, `total_questions`, `
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `quiz_attempts_v2`
+--
+
+CREATE TABLE `quiz_attempts_v2` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `quiz_id` int(10) UNSIGNED NOT NULL,
+  `student_id` int(10) UNSIGNED NOT NULL,
+  `total_questions` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
+  `correct_count` smallint(5) UNSIGNED DEFAULT NULL,
+  `score` decimal(4,1) DEFAULT NULL,
+  `started_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `submitted_at` datetime DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `quiz_attempts_v2`
+--
+
+INSERT INTO `quiz_attempts_v2` (`id`, `quiz_id`, `student_id`, `total_questions`, `correct_count`, `score`, `started_at`, `submitted_at`) VALUES
+(1, 2, 3, 40, 1, 0.3, '2026-08-29 12:54:10', '2026-08-29 12:54:10');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `quiz_attempt_answers`
 --
 
@@ -901,6 +1068,67 @@ CREATE TABLE `quiz_attempt_answers` (
   `question_id` int(10) UNSIGNED NOT NULL,
   `selected_option_id` int(10) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `quiz_attempt_answers_v2`
+--
+
+CREATE TABLE `quiz_attempt_answers_v2` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `attempt_id` int(10) UNSIGNED NOT NULL,
+  `section_id` int(10) UNSIGNED NOT NULL,
+  `question_num` smallint(5) UNSIGNED NOT NULL,
+  `answer_text` varchar(500) DEFAULT NULL,
+  `is_correct` tinyint(1) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `quiz_attempt_answers_v2`
+--
+
+INSERT INTO `quiz_attempt_answers_v2` (`id`, `attempt_id`, `section_id`, `question_num`, `answer_text`, `is_correct`) VALUES
+(1, 1, 8, 1, 'FALSE', 0),
+(2, 1, 8, 2, 'TRUE', 0),
+(3, 1, 8, 3, 'FALSE', 0),
+(4, 1, 8, 4, 'FALSE', 0),
+(5, 1, 8, 5, 'FALSE', 1),
+(6, 1, 8, 6, 'NOT GIVEN', 0),
+(7, 1, 8, 7, 'FALSE', 0),
+(8, 1, 9, 1, NULL, 0),
+(9, 1, 9, 2, NULL, 0),
+(10, 1, 9, 3, NULL, 0),
+(11, 1, 9, 4, NULL, 0),
+(12, 1, 9, 5, NULL, 0),
+(13, 1, 9, 6, NULL, 0),
+(14, 1, 10, 1, NULL, 0),
+(15, 1, 10, 2, NULL, 0),
+(16, 1, 10, 3, NULL, 0),
+(17, 1, 10, 4, NULL, 0),
+(18, 1, 10, 5, NULL, 0),
+(19, 1, 10, 6, NULL, 0),
+(20, 1, 10, 7, NULL, 0),
+(21, 1, 11, 1, 'NOT GIVEN', 0),
+(22, 1, 11, 2, 'NOT GIVEN', 0),
+(23, 1, 11, 3, NULL, 0),
+(24, 1, 11, 4, 'NO', 0),
+(25, 1, 11, 5, 'NOT GIVEN', 0),
+(26, 1, 11, 6, 'NOT GIVEN', 0),
+(27, 1, 12, 1, 'C', 0),
+(28, 1, 12, 2, NULL, 0),
+(29, 1, 12, 3, NULL, 0),
+(30, 1, 12, 4, NULL, 0),
+(31, 1, 12, 5, NULL, 0),
+(32, 1, 12, 6, NULL, 0),
+(33, 1, 13, 1, NULL, 0),
+(34, 1, 13, 2, NULL, 0),
+(35, 1, 13, 3, NULL, 0),
+(36, 1, 14, 1, NULL, 0),
+(37, 1, 14, 2, NULL, 0),
+(38, 1, 14, 3, NULL, 0),
+(39, 1, 14, 4, NULL, 0),
+(40, 1, 14, 5, NULL, 0);
 
 -- --------------------------------------------------------
 
@@ -916,6 +1144,28 @@ CREATE TABLE `quiz_classes` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `quiz_classes_v2`
+--
+
+CREATE TABLE `quiz_classes_v2` (
+  `quiz_id` int(10) UNSIGNED NOT NULL,
+  `class_id` int(10) UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `quiz_classes_v2`
+--
+
+INSERT INTO `quiz_classes_v2` (`quiz_id`, `class_id`) VALUES
+(1, 12),
+(2, 10),
+(2, 12),
+(3, 10),
+(3, 12);
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `quiz_options`
 --
 
@@ -926,6 +1176,32 @@ CREATE TABLE `quiz_options` (
   `is_correct` tinyint(1) NOT NULL DEFAULT 0,
   `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `quiz_parts_v2`
+--
+
+CREATE TABLE `quiz_parts_v2` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `quiz_id` int(10) UNSIGNED NOT NULL,
+  `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
+  `title` varchar(255) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `quiz_parts_v2`
+--
+
+INSERT INTO `quiz_parts_v2` (`id`, `quiz_id`, `order_num`, `title`) VALUES
+(5, 2, 1, 'Passage 1 (Questions 1-13)'),
+(6, 2, 2, 'Passage 2 (Questions 14-26)'),
+(7, 2, 3, 'Passage 3 (Questions 27-40)'),
+(16, 1, 2, 'Part 1 (Questions 1-10)'),
+(17, 1, 3, 'Part 2 (Questions 11-20)'),
+(18, 1, 4, 'Part 3 (Questions 21-30)'),
+(19, 1, 5, 'Part 4 (Questions 31-40)');
 
 -- --------------------------------------------------------
 
@@ -961,6 +1237,43 @@ CREATE TABLE `quiz_sections` (
   `audio_url` varchar(500) DEFAULT NULL,
   `audio_max_plays` tinyint(3) UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `quiz_sections_v2`
+--
+
+CREATE TABLE `quiz_sections_v2` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `part_id` int(10) UNSIGNED NOT NULL,
+  `quiz_id` int(10) UNSIGNED NOT NULL,
+  `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
+  `title` varchar(255) DEFAULT NULL,
+  `question_type` enum('mcq_single','mcq_multiple','fill_in','true_false_ng','yes_no_ng','matching','short_answer','map_labeling') NOT NULL,
+  `question_count` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
+  `option_count` tinyint(3) UNSIGNED DEFAULT 4
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `quiz_sections_v2`
+--
+
+INSERT INTO `quiz_sections_v2` (`id`, `part_id`, `quiz_id`, `order_num`, `title`, `question_type`, `question_count`, `option_count`) VALUES
+(8, 5, 2, 1, 'Questions 1-7: True/False/Not Given', 'true_false_ng', 7, 3),
+(9, 5, 2, 2, 'Questions 8-13: Table Completion (Fill in)', 'fill_in', 6, 4),
+(10, 6, 2, 1, 'Questions 14-20: Matching Headings (Matching)', 'matching', 7, 8),
+(11, 6, 2, 2, 'Questions 21-26: Yes/No/Not Given', 'yes_no_ng', 6, 3),
+(12, 7, 2, 1, 'Questions 27-32: Multiple Choice (MCQ Single)', 'mcq_single', 6, 4),
+(13, 7, 2, 2, 'Questions 33-35: Choose 3 answers from A-G (MCQ Multiple)', 'mcq_multiple', 3, 7),
+(14, 7, 2, 3, 'Questions 36-40: Short Answer Questions', 'short_answer', 5, 4),
+(29, 16, 1, 2, 'Questions 1-5: Form Completion (Fill in the blank)', 'fill_in', 5, 4),
+(30, 16, 1, 3, 'Questions 6-10: Multiple Choice (MCQ Single)', 'mcq_single', 5, 4),
+(31, 17, 1, 4, 'Questions 11-15: Map Labeling', 'map_labeling', 5, 4),
+(32, 17, 1, 5, 'Questions 16-20: Choose 5 answers from A-H (MCQ Multiple)', 'mcq_multiple', 5, 8),
+(33, 18, 1, 6, 'Questions 21-25: Multiple Choice (MCQ Single)', 'mcq_single', 5, 4),
+(34, 18, 1, 7, 'Questions 26-30: Matching Features', 'matching', 5, 5),
+(35, 19, 1, 8, 'Questions 31-40: Sentence Completion (Fill in the blank)', 'fill_in', 10, 4);
 
 -- --------------------------------------------------------
 
@@ -1065,9 +1378,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`, `gender`, `birth_date`, `avatar`, `role`, `status`, `last_login_at`, `identity_card`, `parent_phone`, `entry_score`, `current_score`, `school_name`, `study_goal`, `experience_years`, `certificates`, `specialization`, `created_at`, `updated_at`) VALUES
-(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', 'Hồng Bàng, Hải Phòng', 'Nữ', '1994-08-20', 'https://ui-avatars.com/api/?name=Qu%E1%BA%A3n+Tr%E1%BB%8B+Vi%C3%AAn&background=random', 'admin', 'active', '2026-08-26 14:38:27', '031014294177', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-26 14:38:27'),
-(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', 'Cầu Giấy, Hà Nội', 'Nữ', '2004-05-27', 'https://ui-avatars.com/api/?name=Gi%E1%BA%A3ng+Vi%C3%AAn&background=random', 'teacher', 'active', '2026-08-26 16:46:01', '031045804297', NULL, NULL, NULL, NULL, NULL, 1, 'IELTS 7.5, TESOL', 'IELTS Reading', '2026-05-14 21:00:00', '2026-08-26 16:46:01'),
-(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', 'Lê Chân, Hải Phòng', 'Nữ', '2009-08-15', 'https://ui-avatars.com/api/?name=H%E1%BB%8Dc+Vi%C3%AAn&background=random', 'student', 'active', '2026-08-26 16:43:07', '031024183923', '0934640031', '5.5', '6.0', 'THPT Thái Phiên', 'TOEIC 800+', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-26 16:43:07'),
+(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', 'Hồng Bàng, Hải Phòng', 'Nữ', '1994-08-20', 'https://ui-avatars.com/api/?name=Qu%E1%BA%A3n+Tr%E1%BB%8B+Vi%C3%AAn&background=random', 'admin', 'active', '2026-08-29 12:23:29', '031014294177', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-29 12:23:29'),
+(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', 'Cầu Giấy, Hà Nội', 'Nữ', '2004-05-27', 'https://ui-avatars.com/api/?name=Gi%E1%BA%A3ng+Vi%C3%AAn&background=random', 'teacher', 'active', '2026-08-29 13:05:26', '031045804297', NULL, NULL, NULL, NULL, NULL, 1, 'IELTS 7.5, TESOL', 'IELTS Reading', '2026-05-14 21:00:00', '2026-08-29 13:05:26'),
+(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', 'Lê Chân, Hải Phòng', 'Nữ', '2009-08-15', 'https://ui-avatars.com/api/?name=H%E1%BB%8Dc+Vi%C3%AAn&background=random', 'student', 'active', '2026-08-29 13:09:09', '031024183923', '0934640031', '5.5', '6.0', 'THPT Thái Phiên', 'TOEIC 800+', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-29 13:09:09'),
 (4, 'Student1', 'student1@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000004', 'Thanh Xuân, Hà Nội', 'Nữ', '1992-06-24', 'https://ui-avatars.com/api/?name=Student1&background=random', 'student', 'active', '2026-07-15 10:00:00', '031044966627', '0965972229', '4.5', '5.0', 'THPT Chuyên Trần Phú', 'Giao tiếp cơ bản phục vụ công việc', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 03:43:51'),
 (5, 'Student2', 'student2@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Quận 1, TP.HCM', 'Nam', '2003-05-09', 'https://ui-avatars.com/api/?name=Student2&background=random', 'student', 'active', '2026-07-15 10:00:00', '031011402708', '0964605352', '5.0', '5.5', 'THPT Thái Phiên', 'Đạt điểm cao kỳ thi THPT', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 03:43:51'),
 (6, 'Bùi Hoàng Nam', 'hoangnam.bui@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0934112345', 'Lê Chân, Hải Phòng', 'Nam', '2004-10-30', 'https://ui-avatars.com/api/?name=B%C3%B9i+Ho%C3%A0ng+Nam&background=random', 'student', 'active', NULL, '031063385254', '0988648348', '6.0', '6.5', 'THPT Thái Phiên', 'Đạt điểm cao kỳ thi THPT', NULL, NULL, NULL, '2026-08-19 15:14:55', '2026-08-23 03:43:51'),
@@ -1128,7 +1441,7 @@ INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`,
 (62, 'Hoang Lan Tuan', 'tuanlanhoang36759@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0936671507', 'Lê Chân, Hải Phòng', 'Nữ', '2010-08-15', 'https://ui-avatars.com/api/?name=Hoang+Lan+Tuan&background=random', 'student', 'active', NULL, '031063231040', '0965496023', '1.0', '1.0', 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
 (63, 'Vu Hong Cuong', 'cuonghongvu37918@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0988937734', 'Thủy Nguyên, Hải Phòng', 'Nữ', '2003-03-12', 'https://ui-avatars.com/api/?name=Vu+Hong+Cuong&background=random', 'student', 'active', NULL, '031075146646', '0968010668', '1.0', '1.0', 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
 (64, 'Phan Van Uyen', 'uyenvanphan38460@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0923386701', 'Hồng Bàng, Hải Phòng', NULL, '2002-10-28', 'uploads/avatars/avatar_6a8a6cb028062_1787456688.jpg', 'student', 'active', NULL, '031067044015', '0966718106', '1.0', '1.0', 'Đại học Hàng Hải', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
-(65, 'Quan Ly Trung Tam', 'manager@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Hong Bang, Hai Phong', NULL, NULL, NULL, 'manager', 'active', '2026-08-26 14:51:52', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-22 00:00:00', '2026-08-26 14:51:52');
+(65, 'Quan Ly Trung Tam', 'manager@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Hong Bang, Hai Phong', NULL, NULL, NULL, 'manager', 'active', '2026-08-27 20:58:48', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-22 00:00:00', '2026-08-27 20:58:48');
 
 -- --------------------------------------------------------
 
@@ -1147,6 +1460,28 @@ CREATE TABLE `writing_submissions` (
   `graded_at` datetime DEFAULT NULL,
   `submitted_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `writing_submissions_v2`
+--
+
+CREATE TABLE `writing_submissions_v2` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `attempt_id` int(10) UNSIGNED NOT NULL,
+  `task_num` tinyint(3) UNSIGNED NOT NULL DEFAULT 1,
+  `answer_text` longtext NOT NULL,
+  `word_count` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
+  `score_task_achievement` decimal(3,1) DEFAULT NULL,
+  `score_coherence` decimal(3,1) DEFAULT NULL,
+  `score_lexical` decimal(3,1) DEFAULT NULL,
+  `score_grammar` decimal(3,1) DEFAULT NULL,
+  `score` decimal(3,1) DEFAULT NULL,
+  `feedback` text DEFAULT NULL,
+  `graded_at` datetime DEFAULT NULL,
+  `submitted_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Indexes for dumped tables
@@ -1267,12 +1602,38 @@ ALTER TABLE `quizzes`
   ADD KEY `idx_class` (`class_id`);
 
 --
+-- Indexes for table `quizzes_v2`
+--
+ALTER TABLE `quizzes_v2`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_category` (`category`),
+  ADD KEY `idx_skill_type` (`skill_type`),
+  ADD KEY `idx_is_active` (`is_active`),
+  ADD KEY `idx_access_code` (`access_code`);
+
+--
+-- Indexes for table `quiz_answers_v2`
+--
+ALTER TABLE `quiz_answers_v2`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uk_section_qnum` (`section_id`,`question_num`);
+
+--
 -- Indexes for table `quiz_attempts`
 --
 ALTER TABLE `quiz_attempts`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_quiz_student` (`quiz_id`,`student_id`),
   ADD KEY `quiz_attempts_ibfk_2` (`student_id`);
+
+--
+-- Indexes for table `quiz_attempts_v2`
+--
+ALTER TABLE `quiz_attempts_v2`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `student_id` (`student_id`),
+  ADD KEY `idx_quiz_student` (`quiz_id`,`student_id`),
+  ADD KEY `idx_submitted` (`submitted_at`);
 
 --
 -- Indexes for table `quiz_attempt_answers`
@@ -1284,6 +1645,14 @@ ALTER TABLE `quiz_attempt_answers`
   ADD KEY `selected_option_id` (`selected_option_id`);
 
 --
+-- Indexes for table `quiz_attempt_answers_v2`
+--
+ALTER TABLE `quiz_attempt_answers_v2`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `section_id` (`section_id`),
+  ADD KEY `idx_attempt_section` (`attempt_id`,`section_id`);
+
+--
 -- Indexes for table `quiz_classes`
 --
 ALTER TABLE `quiz_classes`
@@ -1291,11 +1660,25 @@ ALTER TABLE `quiz_classes`
   ADD KEY `fk_quiz_classes_class` (`class_id`);
 
 --
+-- Indexes for table `quiz_classes_v2`
+--
+ALTER TABLE `quiz_classes_v2`
+  ADD PRIMARY KEY (`quiz_id`,`class_id`),
+  ADD KEY `class_id` (`class_id`);
+
+--
 -- Indexes for table `quiz_options`
 --
 ALTER TABLE `quiz_options`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_question` (`question_id`);
+
+--
+-- Indexes for table `quiz_parts_v2`
+--
+ALTER TABLE `quiz_parts_v2`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_quiz_order` (`quiz_id`,`order_num`);
 
 --
 -- Indexes for table `quiz_questions`
@@ -1311,6 +1694,14 @@ ALTER TABLE `quiz_questions`
 ALTER TABLE `quiz_sections`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_quiz` (`quiz_id`);
+
+--
+-- Indexes for table `quiz_sections_v2`
+--
+ALTER TABLE `quiz_sections_v2`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `quiz_id` (`quiz_id`),
+  ADD KEY `idx_part_order` (`part_id`,`order_num`);
 
 --
 -- Indexes for table `submissions`
@@ -1351,6 +1742,14 @@ ALTER TABLE `writing_submissions`
   ADD KEY `question_id` (`question_id`);
 
 --
+-- Indexes for table `writing_submissions_v2`
+--
+ALTER TABLE `writing_submissions_v2`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_attempt_task` (`attempt_id`,`task_num`),
+  ADD KEY `idx_graded` (`graded_at`);
+
+--
 -- AUTO_INCREMENT for dumped tables
 --
 
@@ -1358,7 +1757,7 @@ ALTER TABLE `writing_submissions`
 -- AUTO_INCREMENT for table `assessment_reports`
 --
 ALTER TABLE `assessment_reports`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `assignments`
@@ -1445,10 +1844,28 @@ ALTER TABLE `quizzes`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=143;
 
 --
+-- AUTO_INCREMENT for table `quizzes_v2`
+--
+ALTER TABLE `quizzes_v2`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT for table `quiz_answers_v2`
+--
+ALTER TABLE `quiz_answers_v2`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=201;
+
+--
 -- AUTO_INCREMENT for table `quiz_attempts`
 --
 ALTER TABLE `quiz_attempts`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=144;
+
+--
+-- AUTO_INCREMENT for table `quiz_attempts_v2`
+--
+ALTER TABLE `quiz_attempts_v2`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `quiz_attempt_answers`
@@ -1457,10 +1874,22 @@ ALTER TABLE `quiz_attempt_answers`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
+-- AUTO_INCREMENT for table `quiz_attempt_answers_v2`
+--
+ALTER TABLE `quiz_attempt_answers_v2`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
+
+--
 -- AUTO_INCREMENT for table `quiz_options`
 --
 ALTER TABLE `quiz_options`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT for table `quiz_parts_v2`
+--
+ALTER TABLE `quiz_parts_v2`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
 
 --
 -- AUTO_INCREMENT for table `quiz_questions`
@@ -1473,6 +1902,12 @@ ALTER TABLE `quiz_questions`
 --
 ALTER TABLE `quiz_sections`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `quiz_sections_v2`
+--
+ALTER TABLE `quiz_sections_v2`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
 
 --
 -- AUTO_INCREMENT for table `submissions`
@@ -1497,6 +1932,12 @@ ALTER TABLE `users`
 --
 ALTER TABLE `writing_submissions`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `writing_submissions_v2`
+--
+ALTER TABLE `writing_submissions_v2`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- Constraints for dumped tables
@@ -1579,11 +2020,24 @@ ALTER TABLE `quizzes`
   ADD CONSTRAINT `quizzes_ibfk_1` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE;
 
 --
+-- Constraints for table `quiz_answers_v2`
+--
+ALTER TABLE `quiz_answers_v2`
+  ADD CONSTRAINT `quiz_answers_v2_ibfk_1` FOREIGN KEY (`section_id`) REFERENCES `quiz_sections_v2` (`id`) ON DELETE CASCADE;
+
+--
 -- Constraints for table `quiz_attempts`
 --
 ALTER TABLE `quiz_attempts`
   ADD CONSTRAINT `quiz_attempts_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `quiz_attempts_ibfk_2` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `quiz_attempts_v2`
+--
+ALTER TABLE `quiz_attempts_v2`
+  ADD CONSTRAINT `quiz_attempts_v2_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes_v2` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `quiz_attempts_v2_ibfk_2` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `quiz_attempt_answers`
@@ -1594,6 +2048,13 @@ ALTER TABLE `quiz_attempt_answers`
   ADD CONSTRAINT `quiz_attempt_answers_ibfk_3` FOREIGN KEY (`selected_option_id`) REFERENCES `quiz_options` (`id`) ON DELETE SET NULL;
 
 --
+-- Constraints for table `quiz_attempt_answers_v2`
+--
+ALTER TABLE `quiz_attempt_answers_v2`
+  ADD CONSTRAINT `quiz_attempt_answers_v2_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts_v2` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `quiz_attempt_answers_v2_ibfk_2` FOREIGN KEY (`section_id`) REFERENCES `quiz_sections_v2` (`id`) ON DELETE CASCADE;
+
+--
 -- Constraints for table `quiz_classes`
 --
 ALTER TABLE `quiz_classes`
@@ -1601,10 +2062,23 @@ ALTER TABLE `quiz_classes`
   ADD CONSTRAINT `fk_quiz_classes_quiz` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`id`) ON DELETE CASCADE;
 
 --
+-- Constraints for table `quiz_classes_v2`
+--
+ALTER TABLE `quiz_classes_v2`
+  ADD CONSTRAINT `quiz_classes_v2_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes_v2` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `quiz_classes_v2_ibfk_2` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE;
+
+--
 -- Constraints for table `quiz_options`
 --
 ALTER TABLE `quiz_options`
   ADD CONSTRAINT `quiz_options_ibfk_1` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `quiz_parts_v2`
+--
+ALTER TABLE `quiz_parts_v2`
+  ADD CONSTRAINT `quiz_parts_v2_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes_v2` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `quiz_questions`
@@ -1618,6 +2092,13 @@ ALTER TABLE `quiz_questions`
 --
 ALTER TABLE `quiz_sections`
   ADD CONSTRAINT `quiz_sections_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `quiz_sections_v2`
+--
+ALTER TABLE `quiz_sections_v2`
+  ADD CONSTRAINT `quiz_sections_v2_ibfk_1` FOREIGN KEY (`part_id`) REFERENCES `quiz_parts_v2` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `quiz_sections_v2_ibfk_2` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes_v2` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `submissions`
@@ -1642,6 +2123,12 @@ ALTER TABLE `support_requests`
 ALTER TABLE `writing_submissions`
   ADD CONSTRAINT `writing_submissions_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `writing_submissions_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `writing_submissions_v2`
+--
+ALTER TABLE `writing_submissions_v2`
+  ADD CONSTRAINT `writing_submissions_v2_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts_v2` (`id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -6,7 +6,7 @@
  */
 class QuizModel extends Model
 {
-    protected string $table = 'quizzes_v2';
+    protected string $table = 'quizzes';
 
     // ═══════════════════════════════════════════════════════════
     // QUIZ CRUD
@@ -18,8 +18,8 @@ class QuizModel extends Model
         return $this->db->query(
             "SELECT q.*,
                     GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names
-             FROM quizzes_v2 q
-             JOIN quiz_classes_v2 qc ON qc.quiz_id = q.id
+             FROM quizzes q
+             JOIN quiz_classes qc ON qc.quiz_id = q.id
              JOIN classes c ON c.id = qc.class_id
              WHERE c.teacher_id = ?
              GROUP BY q.id
@@ -34,8 +34,8 @@ class QuizModel extends Model
         return $this->db->query(
             "SELECT q.*,
                     GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names
-             FROM quizzes_v2 q
-             LEFT JOIN quiz_classes_v2 qc ON qc.quiz_id = q.id
+             FROM quizzes q
+             LEFT JOIN quiz_classes qc ON qc.quiz_id = q.id
              LEFT JOIN classes c ON c.id = qc.class_id
              GROUP BY q.id
              ORDER BY q.created_at DESC"
@@ -47,7 +47,7 @@ class QuizModel extends Model
     {
         $row = $this->db->queryOne(
             "SELECT COALESCE(SUM(s.question_count), 0) AS total
-             FROM quiz_sections_v2 s
+             FROM quiz_sections s
              WHERE s.quiz_id = ?",
             [$quizId]
         );
@@ -62,7 +62,7 @@ class QuizModel extends Model
     public function addPart(int $quizId, array $data): string
     {
         $this->db->execute(
-            "INSERT INTO quiz_parts_v2 (quiz_id, order_num, title) VALUES (?, ?, ?)",
+            "INSERT INTO quiz_parts (quiz_id, order_num, title) VALUES (?, ?, ?)",
             [$quizId, $data['order_num'] ?? 1, $data['title'] ?? null]
         );
         return $this->db->lastInsertId();
@@ -71,14 +71,14 @@ class QuizModel extends Model
     /** Xóa tất cả parts (cascade xóa sections + answers) */
     public function deleteParts(int $quizId): void
     {
-        $this->db->execute("DELETE FROM quiz_parts_v2 WHERE quiz_id = ?", [$quizId]);
+        $this->db->execute("DELETE FROM quiz_parts WHERE quiz_id = ?", [$quizId]);
     }
 
     /** Lấy parts của quiz */
     public function getParts(int $quizId): array
     {
         return $this->db->query(
-            "SELECT * FROM quiz_parts_v2 WHERE quiz_id = ? ORDER BY order_num ASC",
+            "SELECT * FROM quiz_parts WHERE quiz_id = ? ORDER BY order_num ASC",
             [$quizId]
         );
     }
@@ -91,7 +91,7 @@ class QuizModel extends Model
     public function addSection(int $partId, int $quizId, array $data): string
     {
         $this->db->execute(
-            "INSERT INTO quiz_sections_v2
+            "INSERT INTO quiz_sections
              (part_id, quiz_id, order_num, title, question_type, question_count, option_count)
              VALUES (?, ?, ?, ?, ?, ?, ?)",
             [
@@ -112,15 +112,15 @@ class QuizModel extends Model
     {
         $sections = $this->db->query(
             "SELECT s.*, p.title AS part_title, p.order_num AS part_order
-             FROM quiz_sections_v2 s
-             JOIN quiz_parts_v2 p ON p.id = s.part_id
+             FROM quiz_sections s
+             JOIN quiz_parts p ON p.id = s.part_id
              WHERE s.quiz_id = ?
              ORDER BY p.order_num ASC, s.order_num ASC",
             [$quizId]
         );
         foreach ($sections as &$s) {
             $s['answers'] = $this->db->query(
-                "SELECT * FROM quiz_answers_v2 WHERE section_id = ? ORDER BY question_num ASC",
+                "SELECT * FROM quiz_answers WHERE section_id = ? ORDER BY question_num ASC",
                 [$s['id']]
             );
         }
@@ -135,7 +135,7 @@ class QuizModel extends Model
     public function addAnswer(int $sectionId, int $questionNum, ?string $answerText): string
     {
         $this->db->execute(
-            "INSERT INTO quiz_answers_v2 (section_id, question_num, answer_text) VALUES (?, ?, ?)
+            "INSERT INTO quiz_answers (section_id, question_num, answer_text) VALUES (?, ?, ?)
              ON DUPLICATE KEY UPDATE answer_text = VALUES(answer_text)",
             [$sectionId, $questionNum, $answerText]
         );
@@ -149,10 +149,10 @@ class QuizModel extends Model
     /** Giao quiz cho nhiều lớp */
     public function assignToClasses(int $quizId, array $classIds): void
     {
-        $this->db->execute("DELETE FROM quiz_classes_v2 WHERE quiz_id = ?", [$quizId]);
+        $this->db->execute("DELETE FROM quiz_classes WHERE quiz_id = ?", [$quizId]);
         foreach ($classIds as $cid) {
             $this->db->execute(
-                "INSERT IGNORE INTO quiz_classes_v2 (quiz_id, class_id) VALUES (?, ?)",
+                "INSERT IGNORE INTO quiz_classes (quiz_id, class_id) VALUES (?, ?)",
                 [$quizId, (int) $cid]
             );
         }
@@ -162,7 +162,7 @@ class QuizModel extends Model
     public function getClassIds(int $quizId): array
     {
         $rows = $this->db->query(
-            "SELECT class_id FROM quiz_classes_v2 WHERE quiz_id = ?",
+            "SELECT class_id FROM quiz_classes WHERE quiz_id = ?",
             [$quizId]
         );
         return array_column($rows, 'class_id');
@@ -184,12 +184,12 @@ class QuizModel extends Model
         // Lấy Sections + Answers cho mỗi Part
         foreach ($quiz['parts'] as &$part) {
             $part['sections'] = $this->db->query(
-                "SELECT * FROM quiz_sections_v2 WHERE part_id = ? AND quiz_id = ? ORDER BY order_num ASC",
+                "SELECT * FROM quiz_sections WHERE part_id = ? AND quiz_id = ? ORDER BY order_num ASC",
                 [$part['id'], $quizId]
             );
             foreach ($part['sections'] as &$section) {
                 $section['answers'] = $this->db->query(
-                    "SELECT * FROM quiz_answers_v2 WHERE section_id = ? ORDER BY question_num ASC",
+                    "SELECT * FROM quiz_answers WHERE section_id = ? ORDER BY question_num ASC",
                     [$section['id']]
                 );
             }
@@ -214,7 +214,7 @@ class QuizModel extends Model
         do {
             $code = str_pad((string) random_int(0, 99999), 5, '0', STR_PAD_LEFT);
             $exists = $this->db->queryOne(
-                "SELECT id FROM quizzes_v2 WHERE access_code = ? AND is_active = 1",
+                "SELECT id FROM quizzes WHERE access_code = ? AND is_active = 1",
                 [$code]
             );
         } while ($exists);
@@ -292,7 +292,7 @@ class QuizModel extends Model
     public function countAttempts(int $quizId, int $studentId): int
     {
         $row = $this->db->queryOne(
-            "SELECT COUNT(*) as cnt FROM quiz_attempts_v2 WHERE quiz_id = ? AND student_id = ?",
+            "SELECT COUNT(*) as cnt FROM quiz_attempts WHERE quiz_id = ? AND student_id = ?",
             [$quizId, $studentId]
         );
         return (int) ($row['cnt'] ?? 0);
@@ -302,7 +302,7 @@ class QuizModel extends Model
     public function createAttempt(int $quizId, int $studentId, int $totalQuestions): string
     {
         $this->db->execute(
-            "INSERT INTO quiz_attempts_v2 (quiz_id, student_id, total_questions) VALUES (?, ?, ?)",
+            "INSERT INTO quiz_attempts (quiz_id, student_id, total_questions) VALUES (?, ?, ?)",
             [$quizId, $studentId, $totalQuestions]
         );
         return $this->db->lastInsertId();
@@ -312,7 +312,7 @@ class QuizModel extends Model
     public function saveAttemptAnswer(int $attemptId, int $sectionId, int $questionNum, ?string $answerText): void
     {
         $this->db->execute(
-            "INSERT INTO quiz_attempt_answers_v2 (attempt_id, section_id, question_num, answer_text) VALUES (?, ?, ?, ?)",
+            "INSERT INTO quiz_attempt_answers (attempt_id, section_id, question_num, answer_text) VALUES (?, ?, ?, ?)",
             [$attemptId, $sectionId, $questionNum, $answerText]
         );
     }
@@ -321,7 +321,7 @@ class QuizModel extends Model
     public function saveWritingSubmission(int $attemptId, int $taskNum, string $answerText, int $wordCount): void
     {
         $this->db->execute(
-            "INSERT INTO writing_submissions_v2 (attempt_id, task_num, answer_text, word_count)
+            "INSERT INTO writing_submissions (attempt_id, task_num, answer_text, word_count)
              VALUES (?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE answer_text = VALUES(answer_text), word_count = VALUES(word_count), submitted_at = NOW()",
             [$attemptId, $taskNum, $answerText, $wordCount]
@@ -334,12 +334,12 @@ class QuizModel extends Model
 
     /**
      * Chấm điểm tự động cho bài Listening/Reading.
-     * So sánh quiz_attempt_answers_v2.answer_text với quiz_answers_v2.answer_text
+     * So sánh quiz_attempt_answers.answer_text với quiz_answers.answer_text
      */
     public function gradeAttempt(int $attemptId): array
     {
         $attempt = $this->db->queryOne(
-            "SELECT total_questions, quiz_id FROM quiz_attempts_v2 WHERE id = ?",
+            "SELECT total_questions, quiz_id FROM quiz_attempts WHERE id = ?",
             [$attemptId]
         );
         if (!$attempt) return ['correct' => 0, 'total' => 0, 'score' => 0, 'quiz_id' => 0];
@@ -351,8 +351,8 @@ class QuizModel extends Model
         $studentAnswers = $this->db->query(
             "SELECT aa.id, aa.section_id, aa.question_num, aa.answer_text,
                     s.question_type
-             FROM quiz_attempt_answers_v2 aa
-             JOIN quiz_sections_v2 s ON s.id = aa.section_id
+             FROM quiz_attempt_answers aa
+             JOIN quiz_sections s ON s.id = aa.section_id
              WHERE aa.attempt_id = ?
              ORDER BY aa.section_id ASC, aa.question_num ASC",
             [$attemptId]
@@ -370,7 +370,7 @@ class QuizModel extends Model
 
             // Get correct answers for this section
             $correctAnswers = $this->db->query(
-                "SELECT question_num, answer_text FROM quiz_answers_v2 WHERE section_id = ? ORDER BY question_num ASC",
+                "SELECT question_num, answer_text FROM quiz_answers WHERE section_id = ? ORDER BY question_num ASC",
                 [$sectionId]
             );
             $correctMap = [];
@@ -405,7 +405,7 @@ class QuizModel extends Model
                 // Update is_correct in DB
                 foreach ($studentResultFlags as $saId => $flag) {
                     $this->db->execute(
-                        "UPDATE quiz_attempt_answers_v2 SET is_correct = ? WHERE id = ?",
+                        "UPDATE quiz_attempt_answers SET is_correct = ? WHERE id = ?",
                         [$flag, $saId]
                     );
                 }
@@ -424,7 +424,7 @@ class QuizModel extends Model
                     if ($isCorrect) $correct++;
 
                     $this->db->execute(
-                        "UPDATE quiz_attempt_answers_v2 SET is_correct = ? WHERE id = ?",
+                        "UPDATE quiz_attempt_answers SET is_correct = ? WHERE id = ?",
                         [$isCorrect ? 1 : 0, $sa['id']]
                     );
                 }
@@ -436,7 +436,7 @@ class QuizModel extends Model
 
         // Cập nhật attempt
         $this->db->execute(
-            "UPDATE quiz_attempts_v2 SET submitted_at = NOW(), score = ?, correct_count = ? WHERE id = ?",
+            "UPDATE quiz_attempts SET submitted_at = NOW(), score = ?, correct_count = ? WHERE id = ?",
             [$score, $correct, $attemptId]
         );
 
@@ -493,7 +493,7 @@ class QuizModel extends Model
     // ═══════════════════════════════════════════════════════════
 
     /** Chấm điểm bài Writing với rubric 4 tiêu chí */
-    public function gradeWritingV2(int $submissionId, array $scores, string $feedback): void
+    public function gradeWriting(int $submissionId, array $scores, string $feedback): void
     {
         $ta = round((float) ($scores['task_achievement'] ?? 0), 1);
         $cc = round((float) ($scores['coherence'] ?? 0), 1);
@@ -502,7 +502,7 @@ class QuizModel extends Model
         $total = round(($ta + $cc + $lr + $gr) / 4, 1);
 
         $this->db->execute(
-            "UPDATE writing_submissions_v2
+            "UPDATE writing_submissions
              SET score_task_achievement = ?, score_coherence = ?, score_lexical = ?, score_grammar = ?,
                  score = ?, feedback = ?, graded_at = NOW()
              WHERE id = ?",
@@ -523,7 +523,7 @@ class QuizModel extends Model
             "SELECT COUNT(*) AS total,
                     SUM(graded_at IS NOT NULL) AS graded,
                     AVG(CASE WHEN graded_at IS NOT NULL THEN score END) AS avg_writing
-             FROM writing_submissions_v2 WHERE attempt_id = ?",
+             FROM writing_submissions WHERE attempt_id = ?",
             [$attemptId]
         );
         if (!$stat || (int)$stat['total'] === 0) return;
@@ -535,7 +535,7 @@ class QuizModel extends Model
         if ($finalScore > 10) $finalScore = 10.0;
 
         $this->db->execute(
-            "UPDATE quiz_attempts_v2 SET score = ?, submitted_at = COALESCE(submitted_at, NOW()) WHERE id = ?",
+            "UPDATE quiz_attempts SET score = ?, submitted_at = COALESCE(submitted_at, NOW()) WHERE id = ?",
             [$finalScore, $attemptId]
         );
     }
@@ -550,8 +550,8 @@ class QuizModel extends Model
         $attempt = $this->db->queryOne(
             "SELECT a.*, q.title AS quiz_title, q.pass_score, q.show_result,
                     q.skill_type, q.category, q.pdf_url
-             FROM quiz_attempts_v2 a
-             JOIN quizzes_v2 q ON a.quiz_id = q.id
+             FROM quiz_attempts a
+             JOIN quizzes q ON a.quiz_id = q.id
              WHERE a.id = ?",
             [$attemptId]
         );
@@ -564,10 +564,10 @@ class QuizModel extends Model
                     ca.answer_text AS correct_answer,
                     s.question_type, s.title AS section_title,
                     p.title AS part_title, p.order_num AS part_order
-             FROM quiz_attempt_answers_v2 aa
-             JOIN quiz_sections_v2 s ON s.id = aa.section_id
-             JOIN quiz_parts_v2 p ON p.id = s.part_id
-             LEFT JOIN quiz_answers_v2 ca ON ca.section_id = aa.section_id AND ca.question_num = aa.question_num
+             FROM quiz_attempt_answers aa
+             JOIN quiz_sections s ON s.id = aa.section_id
+             JOIN quiz_parts p ON p.id = s.part_id
+             LEFT JOIN quiz_answers ca ON ca.section_id = aa.section_id AND ca.question_num = aa.question_num
              WHERE aa.attempt_id = ?
              ORDER BY p.order_num ASC, s.order_num ASC, aa.question_num ASC",
             [$attemptId]
@@ -581,8 +581,8 @@ class QuizModel extends Model
     {
         return $this->db->query(
             "SELECT a.*, q.title AS quiz_title, q.pass_score, q.skill_type, q.category
-             FROM quiz_attempts_v2 a
-             JOIN quizzes_v2 q ON a.quiz_id = q.id
+             FROM quiz_attempts a
+             JOIN quizzes q ON a.quiz_id = q.id
              WHERE a.student_id = ?
              ORDER BY a.started_at DESC",
             [$studentId]
@@ -595,12 +595,12 @@ class QuizModel extends Model
         return $this->db->query(
             "SELECT DISTINCT q.*,
                     c.name AS class_name,
-                    (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections_v2 s WHERE s.quiz_id = q.id) AS question_count,
-                    (SELECT COUNT(*) FROM quiz_attempts_v2 WHERE quiz_id = q.id AND student_id = ?) AS attempt_count
+                    (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count,
+                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ?) AS attempt_count
              FROM enrollments e
              JOIN classes c ON c.id = e.class_id
-             JOIN quiz_classes_v2 qc ON qc.class_id = c.id
-             JOIN quizzes_v2 q ON q.id = qc.quiz_id AND q.is_active = 1
+             JOIN quiz_classes qc ON qc.class_id = c.id
+             JOIN quizzes q ON q.id = qc.quiz_id AND q.is_active = 1
              WHERE e.student_id = ? AND e.status = 'active'
              ORDER BY q.created_at DESC",
             [$studentId, $studentId]
@@ -631,7 +631,7 @@ class QuizModel extends Model
         foreach ($students as &$s) {
             $s['attempts'] = $this->db->query(
                 "SELECT id, started_at, submitted_at, score, correct_count, total_questions
-                 FROM quiz_attempts_v2
+                 FROM quiz_attempts
                  WHERE quiz_id = ? AND student_id = ?
                  ORDER BY started_at DESC",
                 [$quizId, $s['id']]
@@ -656,11 +656,11 @@ class QuizModel extends Model
                     u.full_name AS student_name, u.avatar,
                     q.id AS quiz_id, q.title AS quiz_title, q.pdf_url,
                     GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_name
-             FROM writing_submissions_v2 ws
-             JOIN quiz_attempts_v2 a ON ws.attempt_id = a.id
+             FROM writing_submissions ws
+             JOIN quiz_attempts a ON ws.attempt_id = a.id
              JOIN users u ON a.student_id = u.id
-             JOIN quizzes_v2 q ON a.quiz_id = q.id
-             JOIN quiz_classes_v2 qc ON qc.quiz_id = q.id
+             JOIN quizzes q ON a.quiz_id = q.id
+             JOIN quiz_classes qc ON qc.quiz_id = q.id
              JOIN classes c ON c.id = qc.class_id
              WHERE c.teacher_id = ? AND ws.graded_at IS NULL
              GROUP BY ws.id
@@ -677,10 +677,10 @@ class QuizModel extends Model
                     u.full_name AS student_name,
                     a.student_id, a.started_at,
                     q.title AS quiz_title, q.id AS quiz_id, q.pdf_url, q.writing_task_count
-             FROM writing_submissions_v2 ws
-             JOIN quiz_attempts_v2 a ON ws.attempt_id = a.id
+             FROM writing_submissions ws
+             JOIN quiz_attempts a ON ws.attempt_id = a.id
              JOIN users u ON a.student_id = u.id
-             JOIN quizzes_v2 q ON a.quiz_id = q.id
+             JOIN quizzes q ON a.quiz_id = q.id
              WHERE ws.id = ?",
             [$submissionId]
         );
@@ -690,7 +690,7 @@ class QuizModel extends Model
     public function getWritingSubmissionsByAttempt(int $attemptId): array
     {
         return $this->db->query(
-            "SELECT * FROM writing_submissions_v2 WHERE attempt_id = ? ORDER BY task_num ASC",
+            "SELECT * FROM writing_submissions WHERE attempt_id = ? ORDER BY task_num ASC",
             [$attemptId]
         );
     }
@@ -700,7 +700,7 @@ class QuizModel extends Model
     {
         return $this->db->query(
             "SELECT a.*, u.full_name, u.email
-             FROM quiz_attempts_v2 a
+             FROM quiz_attempts a
              JOIN users u ON a.student_id = u.id
              WHERE a.quiz_id = ?
              ORDER BY a.submitted_at DESC",
@@ -722,5 +722,48 @@ class QuizModel extends Model
             return 'https://drive.google.com/file/d/' . $m[1] . '/preview';
         }
         return $url;
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // CLASS ASSIGNMENT HELPERS
+    // ═══════════════════════════════════════════════════════════
+
+    public function getQuizzesByClass(int $classId): array
+    {
+        return $this->db->query(
+            "SELECT DISTINCT q.*,
+                    (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count
+             FROM quizzes q
+             JOIN quiz_classes qc ON qc.quiz_id = q.id
+             WHERE qc.class_id = ?
+             ORDER BY q.created_at DESC",
+            [$classId]
+        );
+    }
+
+    public function getAllQuizzesForAssign(): array
+    {
+        return $this->db->query(
+            "SELECT q.*,
+                    (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count
+             FROM quizzes q
+             ORDER BY q.created_at DESC"
+        );
+    }
+
+    public function assignToSingleClass(int $quizId, int $classId): void
+    {
+        $this->db->execute(
+            "INSERT IGNORE INTO quiz_classes (quiz_id, class_id) VALUES (?, ?)",
+            [$quizId, $classId]
+        );
+    }
+
+    public function unassignFromSingleClass(int $quizId, int $classId): void
+    {
+        $this->db->execute(
+            "DELETE FROM quiz_classes WHERE quiz_id = ? AND class_id = ?",
+            [$quizId, $classId]
+        );
     }
 }
