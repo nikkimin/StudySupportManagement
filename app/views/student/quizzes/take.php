@@ -12,20 +12,48 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
 ?>
 
 <style>
+    /* Hide student dashboard layout elements on take quiz page to enter focus mode */
+    #studentSidebar, .student-sidebar, .student-topbar, .topbar-toggle-btn, .sidebar-collapse-btn, .student-footer, .footer-custom {
+        display: none !important;
+    }
+    
+    /* Expand main wrapper to full width and height */
+    #studentMainWrapper, .student-main-wrapper {
+        margin-left: 0 !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        padding-top: 16px !important;
+        padding-bottom: 12px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
     /* Maximize container height by stripping outer layout padding/margin */
     .container, .container-fluid, main, .content, .py-4, .my-4 {
-        padding-top: 4px !important;
-        padding-bottom: 4px !important;
-        margin-top: 4px !important;
-        margin-bottom: 4px !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }
+
+    /* Sticky Topbar */
+    .take-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        background: var(--surface);
+        padding-top: 10px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--outline-variant);
+        margin-bottom: 16px !important;
     }
 
     /* Full height split screen layout */
     .take-container {
         display: flex;
         gap: 16px;
-        height: calc(100vh - 90px);
-        min-height: 700px;
+        height: calc(100vh - 120px);
+        min-height: 650px;
     }
     .take-left {
         flex: 1.8;
@@ -189,18 +217,24 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
     }
 </style>
 
-<!-- Top bar -->
-<div class="d-flex justify-content-between align-items-start mb-4 gap-3 flex-wrap">
-    <div>
-        <h4 class="fw-bold text-dark m-0">
-            <?php if ($skill === 'listening'): ?>🎧 Listening
-            <?php elseif ($skill === 'reading'): ?>📖 Reading
-            <?php else: ?>✍️ Writing<?php endif; ?>
-            : <?= e($quiz['title']) ?>
-        </h4>
-        <div class="text-secondary small mt-1">
-            <span class="material-symbols-outlined align-middle fs-6 me-1">assignment</span>
-            Số câu hỏi: <strong><?= $skill === 'writing' ? (int)($quiz['writing_task_count'] ?? 1) . ' Tasks' : (int)($quiz['total_questions'] ?? 0) . ' Câu' ?></strong>
+<!-- Sticky Top bar -->
+<div class="take-topbar d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">
+    <div class="d-flex align-items-center gap-3">
+        <!-- Back Button for Focus Mode -->
+        <a href="<?= url('student/quizzes') ?>" class="btn btn-outline-secondary d-flex align-items-center justify-content-center p-2 rounded-circle" style="width: 40px; height: 40px; border-color: var(--outline-variant); color: var(--on-surface);" title="Quay lại danh sách">
+            <span class="material-symbols-outlined fs-4">arrow_back</span>
+        </a>
+        <div>
+            <h4 class="fw-bold text-dark m-0">
+                <?php if ($skill === 'listening'): ?>🎧 Listening
+                <?php elseif ($skill === 'reading'): ?>📖 Reading
+                <?php else: ?>✍️ Writing<?php endif; ?>
+                : <?= e($quiz['title']) ?>
+            </h4>
+            <div class="text-secondary small mt-1">
+                <span class="material-symbols-outlined align-middle fs-6 me-1">assignment</span>
+                Số câu hỏi: <strong><?= $skill === 'writing' ? (int)($quiz['writing_task_count'] ?? 1) . ' Tasks' : (int)($quiz['total_questions'] ?? 0) . ' Câu' ?></strong>
+            </div>
         </div>
     </div>
     
@@ -209,6 +243,25 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
             <div class="timer-badge" id="timerContainer">
                 <span class="material-symbols-outlined align-middle fs-5">schedule</span>
                 <span id="timerText">--:--</span>
+            </div>
+        <?php endif; ?>
+
+        <?php if ($skill !== 'writing'): ?>
+            <!-- Progress Navigator Dropdown -->
+            <div class="dropdown" id="progressDropdownWrapper">
+                <button class="btn btn-outline-primary dropdown-toggle rounded-pill px-3 py-2 fw-bold d-flex align-items-center gap-1 shadow-sm" type="button" id="progressDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                    <span class="material-symbols-outlined fs-5">assignment_turned_in</span>
+                    Tiến trình: <span id="progressCompletedCount">0</span>/<span id="progressTotalCount">0</span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end p-3 shadow" aria-labelledby="progressDropdownBtn" style="width: 290px; max-height: 400px; overflow-y: auto; border-radius: 12px; border-color: var(--outline-variant);">
+                    <h6 class="fw-bold mb-3 pb-2 border-bottom text-dark d-flex align-items-center gap-1">
+                        <span class="material-symbols-outlined text-primary fs-5">fact_check</span>
+                        Tiến trình làm bài
+                    </h6>
+                    <div class="d-flex flex-wrap gap-2" id="progressGrid">
+                        <!-- Javascript will dynamically populate question buttons here -->
+                    </div>
+                </div>
             </div>
         <?php endif; ?>
         
@@ -325,7 +378,7 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
                                                 
                                                 <div class="hidden-mcq-group-inputs" id="mcqGroupInputs_<?= $section['id'] ?>">
                                                     <?php for ($i = 0; $i < $qCount; $i++): ?>
-                                                        <input type="hidden" name="answers[<?= $section['id'] ?>][<?= $startQ + $i ?>]" id="hiddenMcq_<?= $section['id'] ?>_<?= $startQ + $i ?>" class="hidden-mcq-multi" data-index="<?= $i ?>">
+                                                        <input type="hidden" data-qnum="<?= $startQ + $i ?>" name="answers[<?= $section['id'] ?>][<?= $startQ + $i ?>]" id="hiddenMcq_<?= $section['id'] ?>_<?= $startQ + $i ?>" class="hidden-mcq-multi" data-index="<?= $i ?>">
                                                     <?php endfor; ?>
                                                 </div>
                                             </div>
@@ -346,7 +399,7 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
                                                                 $char = chr(65 + $o);
                                                             ?>
                                                                 <label class="opt-label m-0 py-1 px-3" style="font-size: 0.8rem;" onclick="selectRadio(this)">
-                                                                    <input type="radio" name="answers[<?= $section['id'] ?>][<?= $q ?>]" value="<?= $char ?>">
+                                                                    <input type="radio" data-qnum="<?= $globalQuestionNumber ?>" name="answers[<?= $section['id'] ?>][<?= $q ?>]" value="<?= $char ?>">
                                                                     <?= $char ?>
                                                                 </label>
                                                             <?php endfor; ?>
@@ -356,7 +409,7 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
                                                         <div class="d-flex flex-wrap gap-2">
                                                             <?php foreach (['TRUE', 'FALSE', 'NOT GIVEN'] as $opt): ?>
                                                                 <label class="opt-label m-0 py-1 px-2" style="font-size: 0.75rem;" onclick="selectRadio(this)">
-                                                                    <input type="radio" name="answers[<?= $section['id'] ?>][<?= $q ?>]" value="<?= $opt ?>">
+                                                                    <input type="radio" data-qnum="<?= $globalQuestionNumber ?>" name="answers[<?= $section['id'] ?>][<?= $q ?>]" value="<?= $opt ?>">
                                                                     <?= e(ucfirst(strtolower($opt))) ?>
                                                                 </label>
                                                             <?php endforeach; ?>
@@ -366,7 +419,7 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
                                                         <div class="d-flex flex-wrap gap-2">
                                                             <?php foreach (['YES', 'NO', 'NOT GIVEN'] as $opt): ?>
                                                                 <label class="opt-label m-0 py-1 px-2" style="font-size: 0.75rem;" onclick="selectRadio(this)">
-                                                                    <input type="radio" name="answers[<?= $section['id'] ?>][<?= $q ?>]" value="<?= $opt ?>">
+                                                                    <input type="radio" data-qnum="<?= $globalQuestionNumber ?>" name="answers[<?= $section['id'] ?>][<?= $q ?>]" value="<?= $opt ?>">
                                                                     <?= e(ucfirst(strtolower($opt))) ?>
                                                                 </label>
                                                             <?php endforeach; ?>
@@ -374,7 +427,7 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
 
                                                     <?php else: ?>
                                                         <div class="flex-grow-1" style="max-width: 250px;">
-                                                            <input type="text" name="answers[<?= $section['id'] ?>][<?= $q ?>]" class="form-control form-control-sm border-0 border-bottom bg-transparent rounded-0 shadow-none px-2" placeholder="Gõ câu trả lời của bạn..." oninput="updateProgress()" style="border-bottom: 1.5px solid var(--outline-variant) !important; font-size: 0.85rem;">
+                                                            <input type="text" data-qnum="<?= $globalQuestionNumber ?>" name="answers[<?= $section['id'] ?>][<?= $q ?>]" class="form-control form-control-sm border-0 border-bottom bg-transparent rounded-0 shadow-none px-2" placeholder="Gõ câu trả lời của bạn..." oninput="updateProgress()" style="border-bottom: 1.5px solid var(--outline-variant) !important; font-size: 0.85rem;">
                                                         </div>
                                                     <?php endif; ?>
                                                 </div>
@@ -543,7 +596,6 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
                     audioEl.src = '';
                     audioEl.load();
                     
-                    alert('Bạn đã đạt giới hạn số lần nghe cho bài thi này.');
                     if (badge) {
                         badge.className = 'badge bg-danger rounded-pill small';
                         badge.textContent = 'Đã hết lượt nghe';
@@ -568,42 +620,142 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
         wordsText.textContent = count;
     }
 
-    // Answer sheet progress count
-    function updateProgress() {
-        const progressBadge = document.getElementById('quizAnswersProgress');
-        if (!progressBadge) return;
-
-        let answered = 0;
-        
-        // Count select elements
-        document.querySelectorAll('#answersFormContainer select').forEach(select => {
-            if (select.value) answered++;
-        });
-
-        // Count filled inputs
-        document.querySelectorAll('#answersFormContainer input[type="text"]').forEach(input => {
-            if (input.value.trim() !== '') answered++;
-        });
-
-        // Count selected radio inputs (MCQ Single, T/F/NG)
-        const radioGroups = {};
-        document.querySelectorAll('#answersFormContainer input[type="radio"]:checked').forEach(radio => {
-            radioGroups[radio.name] = true;
-        });
-        answered += Object.keys(radioGroups).length;
-
-        // Count MCQ Multi values
-        document.querySelectorAll('input[id^="hiddenMcq_"]').forEach(hidden => {
-            if (hidden.value !== '') answered++;
-        });
-
+    // Initialize Progress Navigator Dropdown Grid
+    function initProgressGrid() {
         const totalQ = <?= (int)($quiz['total_questions'] ?? 0) ?>;
-        progressBadge.textContent = `Đã trả lời: ${answered} / ${totalQ} câu`;
+        const grid = document.getElementById('progressGrid');
+        if (!grid || totalQ === 0) return;
+
+        grid.innerHTML = '';
+        for (let i = 1; i <= totalQ; i++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = `progressBtn_${i}`;
+            btn.className = 'btn btn-sm btn-outline-secondary d-flex align-items-center justify-content-center fw-bold';
+            btn.style.width = '38px';
+            btn.style.height = '38px';
+            btn.style.fontSize = '0.85rem';
+            btn.style.borderRadius = '8px';
+            btn.textContent = i;
+            btn.onclick = function() {
+                jumpToQuestion(i);
+            };
+            grid.appendChild(btn);
+        }
     }
 
-    // Listen to text input changes for progress bar
-    document.querySelectorAll('#answersFormContainer input[type="text"]').forEach(input => {
-        input.addEventListener('input', updateProgress);
+    // Scroll to the specific question
+    function jumpToQuestion(qNum) {
+        // Find input with data-qnum
+        const el = document.querySelector(`[data-qnum="${qNum}"]`);
+        if (el) {
+            // Find parent tab content panel (Part tab) to auto switch if it's hidden
+            const tabContent = el.closest('.tab-content-panel');
+            if (tabContent && tabContent.classList.contains('d-none')) {
+                const match = tabContent.id.match(/tabContent_part_(\d+)/);
+                if (match) {
+                    const partId = parseInt(match[1]);
+                    switchTab('part', partId, null);
+                }
+            }
+
+            // Find closest parent wrapper to highlight or scroll to
+            const parent = el.closest('.py-2') || el.closest('.q-card') || el;
+            parent.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Focus if it's text input
+            if (el.type === 'text') {
+                el.focus();
+            } else {
+                // Highlight the group visually for a brief moment
+                parent.style.backgroundColor = 'rgba(22, 83, 142, 0.1)';
+                parent.style.transition = 'background-color 0.3s ease';
+                setTimeout(() => {
+                    parent.style.backgroundColor = '';
+                }, 1500);
+            }
+        }
+    }
+
+    // Answer sheet progress count & dropdown coloring
+    function updateProgress() {
+        const totalQ = <?= (int)($quiz['total_questions'] ?? 0) ?>;
+        if (totalQ === 0) return;
+
+        // Store which question numbers are answered
+        const answeredMap = {};
+
+        // 1. Text inputs
+        document.querySelectorAll('#answersFormContainer input[type="text"][data-qnum]').forEach(input => {
+            const qNum = parseInt(input.getAttribute('data-qnum'));
+            if (input.value.trim() !== '') {
+                answeredMap[qNum] = true;
+            }
+        });
+
+        // 2. Checked radio inputs
+        document.querySelectorAll('#answersFormContainer input[type="radio"][data-qnum]:checked').forEach(radio => {
+            const qNum = parseInt(radio.getAttribute('data-qnum'));
+            answeredMap[qNum] = true;
+        });
+
+        // 3. Hidden MCQ Multi inputs
+        document.querySelectorAll('input[id^="hiddenMcq_"][data-qnum]').forEach(hidden => {
+            const qNum = parseInt(hidden.getAttribute('data-qnum'));
+            if (hidden.value !== '') {
+                answeredMap[qNum] = true;
+            }
+        });
+
+        // Update counts
+        let answeredCount = 0;
+        for (let i = 1; i <= totalQ; i++) {
+            const btn = document.getElementById(`progressBtn_${i}`);
+            if (btn) {
+                if (answeredMap[i]) {
+                    answeredCount++;
+                    btn.classList.remove('btn-outline-secondary');
+                    btn.classList.add('btn-success', 'text-white');
+                } else {
+                    btn.classList.remove('btn-success', 'text-white');
+                    btn.classList.add('btn-outline-secondary');
+                }
+            }
+        }
+
+        // Update badge and text
+        const badgeSpan = document.getElementById('progressCompletedCount');
+        if (badgeSpan) badgeSpan.textContent = answeredCount;
+        
+        const badgeSpanTotal = document.getElementById('progressTotalCount');
+        if (badgeSpanTotal) badgeSpanTotal.textContent = totalQ;
+
+        const progressBadge = document.getElementById('quizAnswersProgress');
+        if (progressBadge) {
+            progressBadge.textContent = `Đã trả lời: ${answeredCount} / ${totalQ} câu`;
+        }
+    }
+
+    // Call init on DOM load & attach change listeners
+    document.addEventListener('DOMContentLoaded', () => {
+        initProgressGrid();
+        
+        // Listen to all text input events
+        document.querySelectorAll('#answersFormContainer input[type="text"]').forEach(input => {
+            input.addEventListener('input', updateProgress);
+        });
+
+        // Listen to all radio changes
+        document.querySelectorAll('#answersFormContainer input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', updateProgress);
+        });
+
+        // Listen to all checkbox changes (MCQ multiple)
+        document.querySelectorAll('.mcq-multi-opts-container input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', updateProgress);
+        });
+
+        updateProgress();
     });
 
     // Countdown Timer for Test
