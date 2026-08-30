@@ -17,11 +17,17 @@ class ClassController extends Controller
     {
         $teacherId = (int) $this->session->currentUser()['id'];
         $classes   = $this->classModel->getByTeacher($teacherId);
+        $classSessionModel = new ClassSessionModel();
 
         // Đếm số bài học + học viên cho mỗi lớp
         foreach ($classes as &$c) {
             $c['lesson_count']  = count($this->lessonModel->getByClass((int) $c['id']));//đếm số bài học của lớp
             $c['student_count'] = $this->classModel->countStudents((int) $c['id']);
+            
+            $progress = $classSessionModel->getProgress((int) $c['id']);
+            $c['total_sessions'] = $progress['total'];
+            $c['taught_sessions'] = $progress['taught'];
+            $c['missing_lesson_date'] = $classSessionModel->getMissingLessonSession((int) $c['id']);
         }
 
         $this->view('teacher/classes/index', [
@@ -43,6 +49,12 @@ class ClassController extends Controller
             $this->redirect('teacher/classes');
             return;
         }
+
+        $classSessionModel = new ClassSessionModel();
+        $progress = $classSessionModel->getProgress((int) $id);
+        $class['total_sessions'] = $progress['total'];
+        $class['taught_sessions'] = $progress['taught'];
+        $class['missing_lesson_date'] = $classSessionModel->getMissingLessonSession((int) $id);
 
         $students = $this->classModel->getStudents((int) $id);
         $lessons  = $this->lessonModel->getByClass((int) $id);
