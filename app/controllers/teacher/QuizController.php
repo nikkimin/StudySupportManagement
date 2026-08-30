@@ -617,7 +617,7 @@ class QuizController extends Controller
             return;
         }
 
-        $this->quizModel->gradeWritingV2($submissionId, $scores, $feedback);
+        $this->quizModel->gradeWriting($submissionId, $scores, $feedback);
         $this->quizModel->checkAndUpdateAttemptScore((int) $submission['attempt_id']);
 
         $avgScore = round(array_sum($scores) / 4, 1);

@@ -450,7 +450,8 @@ class ReportModel extends Model
              FROM writing_submissions ws
              JOIN quiz_attempts qa ON ws.attempt_id = qa.id
              JOIN quizzes q ON qa.quiz_id = q.id
-             JOIN classes cl ON q.class_id = cl.id" . $gradingCond2,
+             JOIN quiz_classes qc ON qc.quiz_id = q.id
+             JOIN classes cl ON qc.class_id = cl.id" . $gradingCond2,
             $gradingParams2
         ) ?: [])['total'] ?? 0);
 

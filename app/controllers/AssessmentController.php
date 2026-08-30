@@ -257,7 +257,8 @@ class AssessmentController extends Controller
             "SELECT q.id, q.title, qs.score, qs.submitted_at
              FROM quiz_attempts qs
              JOIN quizzes q ON qs.quiz_id = q.id
-             WHERE qs.student_id = ? AND q.class_id = ? AND qs.submitted_at IS NOT NULL
+             JOIN quiz_classes qc ON qc.quiz_id = q.id
+             WHERE qs.student_id = ? AND qc.class_id = ? AND qs.submitted_at IS NOT NULL
              ORDER BY qs.submitted_at DESC",
             [$studentId, $classId]
         );
