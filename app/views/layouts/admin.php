@@ -1475,9 +1475,13 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                         <span class="material-symbols-outlined fs-6">analytics</span>
                         <span>Tổng quan</span>
                     </a>
-                    <a href="<?= url('admin/reports') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports') ? 'active' : '' ?>">
+                    <a href="<?= url('admin/reports') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports') && !activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">trending_up</span>
                         <span>Chỉ số</span>
+                    </a>
+                    <a href="<?= url('admin/reports/compliance') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">fact_check</span>
+                        <span>Giám sát tuân thủ</span>
                     </a>
                 </div>
             </div>

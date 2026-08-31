@@ -21,6 +21,41 @@ class LessonModel extends Model
         );
     }
 
+    // ═══════════════════════════════════════════════════════════
+    // CẢNH BÁO GIÁO ÁN CHƯA CẬP NHẬT (Admin/Manager)
+    // ═══════════════════════════════════════════════════════════
+
+    /**
+     * Danh sách buổi học sắp tới trong $daysAhead ngày (mặc định 7) mà
+     * giáo viên chưa soạn nội dung (content rỗng) và chưa gắn video/tài
+     * liệu (video_url rỗng) — dùng để cảnh báo giáo viên/quản lý.
+     */
+    public function getContentGapAlerts(int $daysAhead = 7): array
+    {
+        return $this->db->query(
+            "SELECT
+                l.id            AS lesson_id,
+                l.title         AS lesson_title,
+                l.lesson_date,
+                l.status        AS lesson_status,
+                cl.id           AS class_id,
+                cl.name         AS class_name,
+                u.id            AS teacher_id,
+                u.full_name     AS teacher_name,
+                DATEDIFF(l.lesson_date, CURDATE()) AS days_until
+             FROM `lessons` l
+             JOIN `classes` cl ON l.class_id = cl.id
+             LEFT JOIN `users` u ON cl.teacher_id = u.id
+             WHERE l.status != 'cancelled'
+               AND l.lesson_date IS NOT NULL
+               AND l.lesson_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)
+               AND (l.content IS NULL OR TRIM(l.content) = '')
+               AND (l.video_url IS NULL OR TRIM(l.video_url) = '')
+             ORDER BY l.lesson_date ASC",
+            [$daysAhead]
+        );
+    }
+
     // ── Lấy bài học của giáo viên (tất cả lớp) ───────────────────
 
     public function getByTeacher(int $teacherId): array

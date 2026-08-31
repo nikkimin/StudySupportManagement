@@ -1,0 +1,2036 @@
+diff --git a/app/controllers/HomeController.php b/app/controllers/HomeController.php
+index bb76117..4d6f31c 100644
+--- a/app/controllers/HomeController.php
++++ b/app/controllers/HomeController.php
+@@ -1,21 +1,104 @@
+ <?php
+ require_once BASE_PATH . '/core/Controller.php';
+ require_once BASE_PATH . '/core/Model.php';
++require_once BASE_PATH . '/app/models/CourseModel.php';
++require_once BASE_PATH . '/app/models/UserModel.php';
++require_once BASE_PATH . '/app/models/NewsModel.php';
++require_once BASE_PATH . '/app/models/DocumentModel.php';
+ 
+ /**
+- * HomeController - Trang chủ giới thiệu
++ * HomeController - Trang chủ & các trang giới thiệu công khai
+  */
+ class HomeController extends Controller
+ {
++    private CourseModel $courseModel;
++    private UserModel $userModel;
++    private NewsModel $newsModel;
++    private DocumentModel $documentModel;
++
++    public function __construct()
++    {
++        parent::__construct();
++        $this->courseModel   = new CourseModel();
++        $this->userModel     = new UserModel();
++        $this->newsModel     = new NewsModel();
++        $this->documentModel = new DocumentModel();
++    }
++
++    /** GET / — Trang chủ quảng bá (khách) hoặc dashboard (đã đăng nhập) */
+     public function index(): void
+     {
+         // Đã đăng nhập → về dashboard theo role
+         if ($this->session->isLoggedIn()) {
+             $role = $this->session->get('user_role');
+             $this->redirect("{$role}/dashboard");
++            return;
++        }
++
++        $roadmap   = $this->courseModel->getRoadmap();
++        $teachers  = $this->userModel->getPublicTeachers();
++        $newsList  = $this->newsModel->getFilteredNews('', 'all', false, false);
++        $documents = $this->documentModel->getFilteredDocuments('', 'all', false, false);
++
++        $this->view('home/index', [
++            'title'        => 'Trang chủ',
++            'courses'      => array_slice($roadmap, 0, 8),
++            'roadmap'      => $roadmap,
++            'teachers'     => array_slice($teachers, 0, 4),
++            'newsList'     => array_slice($newsList, 0, 3),
++            'documents'    => array_slice($documents, 0, 4),
++            'isHomePage'   => true,
++        ], 'auth');
++    }
++
++    /** GET /gioi-thieu — Về IELTS LOGIN */
++    public function about(): void
++    {
++        if ($this->session->isLoggedIn()) {
++            $role = $this->session->get('user_role');
++            $this->redirect("{$role}/dashboard");
++            return;
+         }
+ 
+-        // Chưa đăng nhập → về trang login
+-        $this->redirect('auth/login');
++        $this->view('home/about', [
++            'title'       => 'Giới thiệu',
++            'isAboutPage' => true,
++        ], 'auth');
++    }
++
++    /** GET /giao-vien — Góc giảng viên */
++    public function teachers(): void
++    {
++        if ($this->session->isLoggedIn()) {
++            $role = $this->session->get('user_role');
++            $this->redirect("{$role}/dashboard");
++            return;
++        }
++
++        $teachers = $this->userModel->getPublicTeachers();
++
++        $this->view('home/teachers', [
++            'title'          => 'Góc giảng viên',
++            'teachers'       => $teachers,
++            'isTeachersPage' => true,
++        ], 'auth');
++    }
++
++    /** GET /lo-trinh — Góc lộ trình */
++    public function roadmap(): void
++    {
++        if ($this->session->isLoggedIn()) {
++            $role = $this->session->get('user_role');
++            $this->redirect("{$role}/dashboard");
++            return;
++        }
++
++        $roadmap = $this->courseModel->getRoadmap();
++
++        $this->view('home/roadmap', [
++            'title'         => 'Góc lộ trình',
++            'roadmap'       => $roadmap,
++            'isRoadmapPage' => true,
++        ], 'auth');
+     }
+ }
+diff --git a/app/controllers/admin/ReportController.php b/app/controllers/admin/ReportController.php
+index 59d9295..7eec267 100644
+--- a/app/controllers/admin/ReportController.php
++++ b/app/controllers/admin/ReportController.php
+@@ -48,4 +48,55 @@ class ReportController extends Controller
+ 
+     public function revenue(): void {}
+     public function students(): void {}
++
++    // ── GET admin/reports/compliance — Giám sát tuân thủ giảng viên ──
++    public function compliance(): void
++    {
++        $attendanceModel = new AttendanceModel();
++        $lessonModel     = new LessonModel();
++
++        // Bộ lọc khoảng thời gian cho phần "Thống kê chuyên cần"
++        $preset = $_GET['date_preset'] ?? 'month';
++        $startDate = null;
++        $endDate   = null;
++
++        if ($preset === 'today') {
++            $startDate = date('Y-m-d');
++            $endDate   = date('Y-m-d');
++        } elseif ($preset === 'week') {
++            $startDate = date('Y-m-d', strtotime('monday this week'));
++            $endDate   = date('Y-m-d', strtotime('sunday this week'));
++        } elseif ($preset === 'month') {
++            $startDate = date('Y-m-01');
++            $endDate   = date('Y-m-t');
++        } elseif ($preset === 'custom') {
++            $startInput = $_GET['start_date'] ?? '';
++            $endInput   = $_GET['end_date'] ?? '';
++            if ($startInput && $endInput) {
++                $startDate = date('Y-m-d', strtotime($startInput));
++                $endDate   = date('Y-m-d', strtotime($endInput));
++            }
++        }
++
++        $complianceAudit = $attendanceModel->getComplianceAudit();
++        $notRecorded = array_values(array_filter($complianceAudit, fn($r) => (int) $r['attendance_count'] === 0));
++        $lateRecorded = array_values(array_filter($complianceAudit, fn($r) => (int) $r['attendance_count'] > 0));
++
++        $absenceStats = $attendanceModel->getAbsenceStatsByClass($startDate, $endDate);
++        $contentGaps  = $lessonModel->getContentGapAlerts(7);
++
++        $this->view('admin/reports/compliance', [
++            'title'         => 'Giám sát tuân thủ giảng viên',
++            'currentUser'   => $this->session->currentUser(),
++            'notRecorded'   => $notRecorded,
++            'lateRecorded'  => $lateRecorded,
++            'absenceStats'  => $absenceStats,
++            'contentGaps'   => $contentGaps,
++            'filters'       => [
++                'date_preset' => $preset,
++                'start_date'  => $_GET['start_date'] ?? '',
++                'end_date'    => $_GET['end_date'] ?? '',
++            ],
++        ], 'admin');
++    }
+ }
+diff --git a/app/models/AttendanceModel.php b/app/models/AttendanceModel.php
+index 45cf83a..e67c1d0 100644
+--- a/app/models/AttendanceModel.php
++++ b/app/models/AttendanceModel.php
+@@ -120,4 +120,95 @@ class AttendanceModel extends Model
+             [$classId, $classId]
+         );
+     }
++
++    // ═══════════════════════════════════════════════════════════
++    // GIÁM SÁT & ĐÁNH GIÁ TUÂN THỦ GIẢNG VIÊN (Admin/Manager)
++    // ═══════════════════════════════════════════════════════════
++
++    /**
++     * Audit điểm danh: với mỗi buổi học đã tới ngày dạy (lesson_date <= hôm nay),
++     * xác định buổi đó:
++     *  - 'not_recorded' : chưa có bản ghi điểm danh nào
++     *  - 'late'         : có điểm danh nhưng ghi nhận (recorded_at) trễ hơn 24h
++     *                     so với giờ kết thúc buổi học (class_session.end_time,
++     *                     nếu buổi học không gắn session cụ thể thì coi như
++     *                     kết thúc lúc 23:59:59 ngày lesson_date)
++     *  - 'ontime'       : điểm danh đúng hạn
++     *
++     * @return array Danh sách buổi học kèm cờ audit, chỉ trả về các buổi
++     *                thuộc diện 'not_recorded' hoặc 'late' (dùng cho cảnh báo).
++     */
++    public function getComplianceAudit(): array
++    {
++        return $this->db->query(
++            "SELECT
++                l.id            AS lesson_id,
++                l.title         AS lesson_title,
++                l.lesson_date,
++                l.status        AS lesson_status,
++                cl.id           AS class_id,
++                cl.name         AS class_name,
++                u.id            AS teacher_id,
++                u.full_name     AS teacher_name,
++                cs.end_time     AS session_end_time,
++                COALESCE(
++                    TIMESTAMP(cs.session_date, cs.end_time),
++                    TIMESTAMP(l.lesson_date, '23:59:59')
++                )               AS expected_end_at,
++                MAX(a.recorded_at) AS last_recorded_at,
++                COUNT(a.id)        AS attendance_count,
++                TIMESTAMPDIFF(
++                    HOUR,
++                    COALESCE(TIMESTAMP(cs.session_date, cs.end_time), TIMESTAMP(l.lesson_date, '23:59:59')),
++                    MAX(a.recorded_at)
++                )               AS hours_late
++             FROM `lessons` l
++             JOIN `classes` cl ON l.class_id = cl.id
++             LEFT JOIN `users` u ON cl.teacher_id = u.id
++             LEFT JOIN `class_sessions` cs ON cs.id = l.class_session_id
++             LEFT JOIN `attendances` a ON a.lesson_id = l.id
++             WHERE l.status != 'cancelled'
++               AND l.lesson_date <= CURDATE()
++             GROUP BY l.id
++             HAVING attendance_count = 0
++                 OR hours_late > 24
++             ORDER BY l.lesson_date DESC"
++        );
++    }
++
++    /**
++     * Thống kê tỷ lệ vắng theo lớp/giáo viên trong khoảng thời gian
++     * (dựa trên lesson_date của buổi học, không phải recorded_at).
++     * Sắp xếp giảm dần theo tỷ lệ vắng để lộ ra lớp/GV cần nhắc nhở trước.
++     */
++    public function getAbsenceStatsByClass(?string $startDate = null, ?string $endDate = null): array
++    {
++        $dateCond = '';
++        $params = [];
++        if ($startDate && $endDate) {
++            $dateCond = ' AND l.lesson_date BETWEEN ? AND ? ';
++            $params = [$startDate, $endDate];
++        }
++
++        return $this->db->query(
++            "SELECT
++                cl.id            AS class_id,
++                cl.name          AS class_name,
++                u.id             AS teacher_id,
++                u.full_name      AS teacher_name,
++                COUNT(a.id)                        AS total_records,
++                SUM(a.status = 'absent')            AS absent_count,
++                SUM(a.status = 'late')              AS late_count,
++                SUM(a.status = 'present')           AS present_count,
++                ROUND(SUM(a.status = 'absent') / COUNT(a.id) * 100, 1) AS absent_rate
++             FROM `attendances` a
++             JOIN `lessons` l  ON a.lesson_id = l.id {$dateCond}
++             JOIN `classes` cl ON a.class_id = cl.id
++             LEFT JOIN `users` u ON cl.teacher_id = u.id
++             GROUP BY cl.id
++             HAVING total_records > 0
++             ORDER BY absent_rate DESC",
++            $params
++        );
++    }
+ }
+diff --git a/app/models/CourseModel.php b/app/models/CourseModel.php
+index cc4155a..c00c247 100644
+--- a/app/models/CourseModel.php
++++ b/app/models/CourseModel.php
+@@ -122,6 +122,22 @@ class CourseModel extends Model
+         );
+     }
+ 
++    /**
++     * Danh sách khóa học active, sắp xếp theo lộ trình tăng dần điểm số
++     * (dùng cho trang chủ & trang "Góc lộ trình").
++     * Ưu tiên sắp theo entry_score, sau đó theo giá — trùng khớp thứ tự
++     * Beginner -> Pre-IELTS -> ... -> Master trong dữ liệu hiện tại.
++     */
++    public function getRoadmap(): array
++    {
++        return $this->db->query(
++            "SELECT c.*
++             FROM `courses` c
++             WHERE c.`status` = 'active'
++             ORDER BY (c.`entry_score` + 0) ASC, c.`price` ASC, c.`id` ASC"
++        );
++    }
++
+     public function search(string $keyword): array
+     {
+         $kw = "%{$keyword}%";
+diff --git a/app/models/LessonModel.php b/app/models/LessonModel.php
+index 949606b..b7f1c97 100644
+--- a/app/models/LessonModel.php
++++ b/app/models/LessonModel.php
+@@ -21,6 +21,41 @@ class LessonModel extends Model
+         );
+     }
+ 
++    // ═══════════════════════════════════════════════════════════
++    // CẢNH BÁO GIÁO ÁN CHƯA CẬP NHẬT (Admin/Manager)
++    // ═══════════════════════════════════════════════════════════
++
++    /**
++     * Danh sách buổi học sắp tới trong $daysAhead ngày (mặc định 7) mà
++     * giáo viên chưa soạn nội dung (content rỗng) và chưa gắn video/tài
++     * liệu (video_url rỗng) — dùng để cảnh báo giáo viên/quản lý.
++     */
++    public function getContentGapAlerts(int $daysAhead = 7): array
++    {
++        return $this->db->query(
++            "SELECT
++                l.id            AS lesson_id,
++                l.title         AS lesson_title,
++                l.lesson_date,
++                l.status        AS lesson_status,
++                cl.id           AS class_id,
++                cl.name         AS class_name,
++                u.id            AS teacher_id,
++                u.full_name     AS teacher_name,
++                DATEDIFF(l.lesson_date, CURDATE()) AS days_until
++             FROM `lessons` l
++             JOIN `classes` cl ON l.class_id = cl.id
++             LEFT JOIN `users` u ON cl.teacher_id = u.id
++             WHERE l.status != 'cancelled'
++               AND l.lesson_date IS NOT NULL
++               AND l.lesson_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)
++               AND (l.content IS NULL OR TRIM(l.content) = '')
++               AND (l.video_url IS NULL OR TRIM(l.video_url) = '')
++             ORDER BY l.lesson_date ASC",
++            [$daysAhead]
++        );
++    }
++
+     // ── Lấy bài học của giáo viên (tất cả lớp) ───────────────────
+ 
+     public function getByTeacher(int $teacherId): array
+diff --git a/app/models/UserModel.php b/app/models/UserModel.php
+index a5088d8..330423c 100644
+--- a/app/models/UserModel.php
++++ b/app/models/UserModel.php
+@@ -205,6 +205,22 @@ class UserModel extends Model
+     }
+ 
+     public function getTeachers(): array { return $this->getByRole(ROLE_TEACHER); }
++
++    /**
++     * Danh sách giáo viên hiển thị công khai ở trang "Góc giảng viên".
++     * Chỉ lấy tài khoản đang hoạt động và các trường thông tin phù hợp để công khai.
++     */
++    public function getPublicTeachers(): array
++    {
++        return $this->db->query(
++            "SELECT `id`, `full_name`, `avatar`, `gender`, `specialization`,
++                    `experience_years`, `certificates`
++             FROM `users`
++             WHERE `role` = ? AND `status` = 'active'
++             ORDER BY `experience_years` DESC, `full_name` ASC",
++            [ROLE_TEACHER]
++        );
++    }
+     public function getStudents(): array { return $this->getByRole(ROLE_STUDENT); }
+     public function getAdminsAndTeachers(): array {
+         return $this->db->query("SELECT id, full_name, email, role FROM users WHERE role IN ('admin', 'teacher', 'manager') ORDER BY full_name ASC");
+diff --git a/app/views/admin/reports/compliance.php b/app/views/admin/reports/compliance.php
+new file mode 100644
+index 0000000..44694a6
+--- /dev/null
++++ b/app/views/admin/reports/compliance.php
+@@ -0,0 +1,280 @@
++<?php
++/** @var array $notRecorded */
++/** @var array $lateRecorded */
++/** @var array $absenceStats */
++/** @var array $contentGaps */
++/** @var array $filters */
++$notRecorded  = $notRecorded ?? [];
++$lateRecorded = $lateRecorded ?? [];
++$absenceStats = $absenceStats ?? [];
++$contentGaps  = $contentGaps ?? [];
++$filters      = $filters ?? ['date_preset' => 'month', 'start_date' => '', 'end_date' => ''];
++$preset       = $filters['date_preset'] ?? 'month';
++
++$totalAlerts = count($notRecorded) + count($lateRecorded);
++$worstAbsence = $absenceStats[0] ?? null;
++?>
++
++<!-- KPI tổng quan -->
++<div class="row g-3 mb-4">
++    <div class="col-6 col-lg-3">
++        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
++            <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Chưa điểm danh</p>
++            <p class="fs-3 fw-bolder mb-0 text-danger"><?= count($notRecorded) ?></p>
++            <p class="text-outline small mb-0">buổi đã tới ngày dạy</p>
++        </div>
++    </div>
++    <div class="col-6 col-lg-3">
++        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
++            <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Điểm danh trễ &gt;24h</p>
++            <p class="fs-3 fw-bolder mb-0 text-warning"><?= count($lateRecorded) ?></p>
++            <p class="text-outline small mb-0">buổi ghi nhận muộn</p>
++        </div>
++    </div>
++    <div class="col-6 col-lg-3">
++        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
++            <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Lớp vắng nhiều nhất</p>
++            <p class="fs-5 fw-bolder mb-0 text-primary-custom">
++                <?= $worstAbsence ? e($worstAbsence['absent_rate']) . '%' : '—' ?>
++            </p>
++            <p class="text-outline small mb-0 text-truncate"><?= $worstAbsence ? e($worstAbsence['class_name']) : 'Chưa có dữ liệu' ?></p>
++        </div>
++    </div>
++    <div class="col-6 col-lg-3">
++        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
++            <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Chưa soạn giáo án</p>
++            <p class="fs-3 fw-bolder mb-0 text-danger"><?= count($contentGaps) ?></p>
++            <p class="text-outline small mb-0">buổi trong 7 ngày tới</p>
++        </div>
++    </div>
++</div>
++
++<!-- ============================================================ -->
++<!-- 1. GIÁM SÁT ĐIỂM DANH -->
++<!-- ============================================================ -->
++<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
++    <div class="d-flex align-items-center gap-2 mb-3">
++        <span class="material-symbols-outlined text-primary-custom">fact_check</span>
++        <h5 class="fw-bold mb-0">Giám sát điểm danh (Attendance Compliance)</h5>
++    </div>
++    <p class="text-outline small mb-4">
++        Buổi học đã tới ngày dạy nhưng <strong>chưa điểm danh</strong>, hoặc thời điểm lưu điểm danh
++        (<code>recorded_at</code>) <strong>trễ hơn 24 giờ</strong> so với giờ kết thúc buổi học dự kiến.
++    </p>
++
++    <?php if ($totalAlerts === 0): ?>
++        <div class="text-center text-outline py-4">
++            <span class="material-symbols-outlined d-block mb-2" style="font-size:2.5rem; opacity:.4;">task_alt</span>
++            Không có buổi học nào vi phạm quy định điểm danh.
++        </div>
++    <?php else: ?>
++
++    <!-- Tab chuyển giữa 2 danh sách -->
++    <ul class="nav nav-pills mb-3" id="complianceTabs" role="tablist">
++        <li class="nav-item" role="presentation">
++            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabNotRecorded" type="button">
++                Chưa điểm danh <span class="badge bg-danger ms-1"><?= count($notRecorded) ?></span>
++            </button>
++        </li>
++        <li class="nav-item" role="presentation">
++            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabLate" type="button">
++                Điểm danh trễ <span class="badge bg-warning text-dark ms-1"><?= count($lateRecorded) ?></span>
++            </button>
++        </li>
++    </ul>
++
++    <div class="tab-content">
++        <!-- Chưa điểm danh -->
++        <div class="tab-pane fade show active" id="tabNotRecorded">
++            <?php if (empty($notRecorded)): ?>
++                <p class="text-outline small text-center py-3 mb-0">Không có buổi nào chưa điểm danh.</p>
++            <?php else: ?>
++            <div class="table-responsive">
++                <table class="table table-hover align-middle mb-0">
++                    <thead>
++                        <tr class="text-outline text-uppercase" style="font-size:.72rem;">
++                            <th>Buổi học</th>
++                            <th>Lớp</th>
++                            <th>Giáo viên</th>
++                            <th>Ngày dạy</th>
++                            <th>Số ngày trễ</th>
++                        </tr>
++                    </thead>
++                    <tbody>
++                        <?php foreach ($notRecorded as $row):
++                            $daysOverdue = (int) floor((strtotime('today') - strtotime($row['lesson_date'])) / 86400);
++                        ?>
++                        <tr>
++                            <td class="fw-semibold"><?= e($row['lesson_title']) ?></td>
++                            <td><?= e($row['class_name']) ?></td>
++                            <td><?= e($row['teacher_name'] ?? '—') ?></td>
++                            <td><?= formatDate($row['lesson_date']) ?></td>
++                            <td><span class="badge bg-danger-subtle text-danger fw-bold"><?= $daysOverdue ?> ngày</span></td>
++                        </tr>
++                        <?php endforeach; ?>
++                    </tbody>
++                </table>
++            </div>
++            <?php endif; ?>
++        </div>
++
++        <!-- Điểm danh trễ -->
++        <div class="tab-pane fade" id="tabLate">
++            <?php if (empty($lateRecorded)): ?>
++                <p class="text-outline small text-center py-3 mb-0">Không có buổi nào điểm danh trễ.</p>
++            <?php else: ?>
++            <div class="table-responsive">
++                <table class="table table-hover align-middle mb-0">
++                    <thead>
++                        <tr class="text-outline text-uppercase" style="font-size:.72rem;">
++                            <th>Buổi học</th>
++                            <th>Lớp</th>
++                            <th>Giáo viên</th>
++                            <th>Ngày dạy</th>
++                            <th>Ghi nhận lúc</th>
++                            <th>Trễ</th>
++                        </tr>
++                    </thead>
++                    <tbody>
++                        <?php foreach ($lateRecorded as $row): ?>
++                        <tr>
++                            <td class="fw-semibold"><?= e($row['lesson_title']) ?></td>
++                            <td><?= e($row['class_name']) ?></td>
++                            <td><?= e($row['teacher_name'] ?? '—') ?></td>
++                            <td><?= formatDate($row['lesson_date']) ?></td>
++                            <td><?= formatDateTime($row['last_recorded_at']) ?></td>
++                            <td><span class="badge bg-warning-subtle text-warning-emphasis fw-bold"><?= (int) $row['hours_late'] ?>h</span></td>
++                        </tr>
++                        <?php endforeach; ?>
++                    </tbody>
++                </table>
++            </div>
++            <?php endif; ?>
++        </div>
++    </div>
++    <?php endif; ?>
++</div>
++
++<!-- ============================================================ -->
++<!-- 2. THỐNG KÊ CHUYÊN CẦN -->
++<!-- ============================================================ -->
++<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
++    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
++        <div class="d-flex align-items-center gap-2">
++            <span class="material-symbols-outlined text-primary-custom">groups</span>
++            <h5 class="fw-bold mb-0">Thống kê chuyên cần theo lớp/giáo viên</h5>
++        </div>
++
++        <form method="GET" action="<?= url('admin/reports/compliance') ?>" class="d-flex align-items-center gap-2">
++            <select name="date_preset" id="absenceDatePreset" class="form-select form-select-sm rounded-pill px-3" onchange="toggleAbsenceCustomDates(this.value)">
++                <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
++                <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
++                <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
++                <option value="custom" <?= $preset === 'custom' ? 'selected' : '' ?>>Tự chọn</option>
++            </select>
++            <div id="absenceCustomDates" class="d-flex align-items-center gap-2 <?= $preset === 'custom' ? '' : 'd-none' ?>">
++                <input type="date" name="start_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['start_date'] ?? '') ?>">
++                <span class="text-outline small">đến</span>
++                <input type="date" name="end_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['end_date'] ?? '') ?>">
++            </div>
++            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold">Lọc</button>
++        </form>
++    </div>
++
++    <?php if (empty($absenceStats)): ?>
++        <p class="text-outline small text-center py-3 mb-0">Chưa có dữ liệu điểm danh trong khoảng thời gian này.</p>
++    <?php else: ?>
++    <div class="table-responsive">
++        <table class="table table-hover align-middle mb-0">
++            <thead>
++                <tr class="text-outline text-uppercase" style="font-size:.72rem;">
++                    <th>Lớp</th>
++                    <th>Giáo viên</th>
++                    <th class="text-center">Có mặt</th>
++                    <th class="text-center">Muộn</th>
++                    <th class="text-center">Vắng</th>
++                    <th>Tỷ lệ vắng</th>
++                </tr>
++            </thead>
++            <tbody>
++                <?php foreach ($absenceStats as $s):
++                    $rate = (float) $s['absent_rate'];
++                    $barColor = $rate >= 25 ? '#dc2626' : ($rate >= 10 ? '#d97706' : '#059669');
++                ?>
++                <tr>
++                    <td class="fw-semibold"><?= e($s['class_name']) ?></td>
++                    <td><?= e($s['teacher_name'] ?? '—') ?></td>
++                    <td class="text-center"><?= (int) $s['present_count'] ?></td>
++                    <td class="text-center"><?= (int) $s['late_count'] ?></td>
++                    <td class="text-center fw-bold" style="color:<?= $barColor ?>;"><?= (int) $s['absent_count'] ?></td>
++                    <td style="min-width:160px;">
++                        <div class="d-flex align-items-center gap-2">
++                            <div class="progress flex-grow-1" style="height:8px; border-radius:8px;">
++                                <div class="progress-bar" style="width:<?= min(100, $rate) ?>%; background-color:<?= $barColor ?>;"></div>
++                            </div>
++                            <span class="fw-bold small" style="color:<?= $barColor ?>; min-width:42px;"><?= $rate ?>%</span>
++                        </div>
++                    </td>
++                </tr>
++                <?php endforeach; ?>
++            </tbody>
++        </table>
++    </div>
++    <?php endif; ?>
++</div>
++
++<!-- ============================================================ -->
++<!-- 3. CẢNH BÁO GIÁO ÁN -->
++<!-- ============================================================ -->
++<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-3" style="background: var(--surface-container-lowest);">
++    <div class="d-flex align-items-center gap-2 mb-3">
++        <span class="material-symbols-outlined text-primary-custom">warning</span>
++        <h5 class="fw-bold mb-0">Cảnh báo giáo án chưa cập nhật</h5>
++    </div>
++    <p class="text-outline small mb-4">
++        Buổi học trong <strong>7 ngày tới</strong> mà giáo viên chưa soạn nội dung bài giảng (content) và
++        chưa gắn video/tài liệu (video_url).
++    </p>
++
++    <?php if (empty($contentGaps)): ?>
++        <div class="text-center text-outline py-4">
++            <span class="material-symbols-outlined d-block mb-2" style="font-size:2.5rem; opacity:.4;">task_alt</span>
++            Tất cả giáo viên đã chuẩn bị đầy đủ giáo án cho các buổi học sắp tới.
++        </div>
++    <?php else: ?>
++    <div class="table-responsive">
++        <table class="table table-hover align-middle mb-0">
++            <thead>
++                <tr class="text-outline text-uppercase" style="font-size:.72rem;">
++                    <th>Buổi học</th>
++                    <th>Lớp</th>
++                    <th>Giáo viên</th>
++                    <th>Ngày dạy</th>
++                    <th>Còn lại</th>
++                </tr>
++            </thead>
++            <tbody>
++                <?php foreach ($contentGaps as $row):
++                    $daysUntil = (int) $row['days_until'];
++                    $urgencyClass = $daysUntil <= 1 ? 'bg-danger-subtle text-danger' : ($daysUntil <= 3 ? 'bg-warning-subtle text-warning-emphasis' : 'bg-secondary-subtle text-secondary');
++                    $urgencyText  = $daysUntil < 0 ? abs($daysUntil) . ' ngày đã qua' : ($daysUntil === 0 ? 'Hôm nay' : $daysUntil . ' ngày nữa');
++                ?>
++                <tr>
++                    <td class="fw-semibold"><?= e($row['lesson_title']) ?></td>
++                    <td><?= e($row['class_name']) ?></td>
++                    <td><?= e($row['teacher_name'] ?? '—') ?></td>
++                    <td><?= formatDate($row['lesson_date']) ?></td>
++                    <td><span class="badge <?= $urgencyClass ?> fw-bold"><?= $urgencyText ?></span></td>
++                </tr>
++                <?php endforeach; ?>
++            </tbody>
++        </table>
++    </div>
++    <?php endif; ?>
++</div>
++
++<script>
++function toggleAbsenceCustomDates(value) {
++    document.getElementById('absenceCustomDates').classList.toggle('d-none', value !== 'custom');
++}
++</script>
+diff --git a/app/views/home/about.php b/app/views/home/about.php
+new file mode 100644
+index 0000000..1a67b8d
+--- /dev/null
++++ b/app/views/home/about.php
+@@ -0,0 +1,165 @@
++<div class="container py-5" style="max-width:900px;">
++    <div class="text-center mb-5">
++        <span class="badge about-page-badge mb-3">Về chúng tôi</span>
++        <h1 class="fw-bolder text-primary-custom mb-3" style="font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing:-1px;">
++            Về <?= e(APP_NAME) ?>
++        </h1>
++        <p class="text-secondary fw-medium mx-auto" style="max-width:680px;">
++            Trung tâm Anh ngữ chuyên đào tạo IELTS tại Hải Phòng, đồng hành cùng học viên trên hành trình
++            chinh phục điểm số mục tiêu bằng lộ trình rõ ràng và đội ngũ giảng viên tận tâm.
++        </p>
++    </div>
++
++    <div class="row g-4 mb-5">
++        <div class="col-md-4">
++            <div class="about-stat-card text-center p-4">
++                <div class="fw-bolder text-primary-custom" style="font-size:2.2rem;">8</div>
++                <div class="text-secondary small fw-medium">Cấp độ khóa học<br>từ mất gốc đến 7.5+</div>
++            </div>
++        </div>
++        <div class="col-md-4">
++            <div class="about-stat-card text-center p-4">
++                <div class="fw-bolder text-primary-custom" style="font-size:2.2rem;">3</div>
++                <div class="text-secondary small fw-medium">Cơ sở đào tạo<br>tại Hải Phòng</div>
++            </div>
++        </div>
++        <div class="col-md-4">
++            <div class="about-stat-card text-center p-4">
++                <div class="fw-bolder text-primary-custom" style="font-size:2.2rem;">1:12</div>
++                <div class="text-secondary small fw-medium">Tỉ lệ giảng viên<br>trên học viên mỗi lớp</div>
++            </div>
++        </div>
++    </div>
++
++    <div class="row g-4 mb-5 align-items-center">
++        <div class="col-md-6">
++            <h3 class="fw-bold text-primary-custom mb-3"><i class="fas fa-bullseye me-2"></i>Sứ mệnh</h3>
++            <p class="text-secondary">
++                Chúng tôi tin rằng mỗi học viên đều có thể chinh phục IELTS nếu được học đúng lộ trình,
++                đúng phương pháp và có sự đồng hành sát sao. <?= e(APP_NAME) ?> xây dựng hệ thống quản lý học tập
++                giúp học viên, giảng viên và trung tâm luôn nắm rõ tiến độ, điểm số và mục tiêu của từng người học.
++            </p>
++        </div>
++        <div class="col-md-6">
++            <h3 class="fw-bold text-primary-custom mb-3"><i class="fas fa-eye me-2"></i>Tầm nhìn</h3>
++            <p class="text-secondary">
++                Trở thành trung tâm luyện thi IELTS uy tín hàng đầu tại Hải Phòng, nơi công nghệ quản lý học tập
++                và phương pháp giảng dạy chất lượng kết hợp để mang lại kết quả học tập bền vững cho học viên.
++            </p>
++        </div>
++    </div>
++
++    <div class="mb-5">
++        <h3 class="fw-bold text-primary-custom text-center mb-4"><i class="fas fa-star me-2"></i>Giá trị cốt lõi</h3>
++        <div class="row g-4">
++            <div class="col-md-4">
++                <div class="about-value-card h-100 p-4 text-center">
++                    <div class="about-value-icon mx-auto mb-3"><i class="fas fa-route"></i></div>
++                    <h6 class="fw-bold mb-2">Lộ trình cá nhân hóa</h6>
++                    <p class="text-secondary small mb-0">Mỗi học viên có lộ trình phù hợp với trình độ đầu vào và mục tiêu riêng.</p>
++                </div>
++            </div>
++            <div class="col-md-4">
++                <div class="about-value-card h-100 p-4 text-center">
++                    <div class="about-value-icon mx-auto mb-3"><i class="fas fa-hand-holding-heart"></i></div>
++                    <h6 class="fw-bold mb-2">Đồng hành tận tâm</h6>
++                    <p class="text-secondary small mb-0">Giảng viên và giáo vụ luôn sát sao hỗ trợ trong suốt quá trình học.</p>
++                </div>
++            </div>
++            <div class="col-md-4">
++                <div class="about-value-card h-100 p-4 text-center">
++                    <div class="about-value-icon mx-auto mb-3"><i class="fas fa-chart-simple"></i></div>
++                    <h6 class="fw-bold mb-2">Minh bạch kết quả</h6>
++                    <p class="text-secondary small mb-0">Điểm danh, điểm số, bài tập được cập nhật minh bạch, theo dõi được mọi lúc.</p>
++                </div>
++            </div>
++        </div>
++    </div>
++
++    <div class="about-locations p-4 p-md-5">
++        <h3 class="fw-bold text-white text-center mb-4"><i class="fas fa-location-dot me-2"></i>Cơ sở tại Hải Phòng</h3>
++        <div class="row g-3">
++            <div class="col-md-4">
++                <div class="about-location-item">
++                    <strong>Cơ sở 1</strong>
++                    <p class="mb-0">Số 92 Nguyễn Đức Cảnh, phường Lê Chân, Hải Phòng</p>
++                </div>
++            </div>
++            <div class="col-md-4">
++                <div class="about-location-item">
++                    <strong>Cơ sở 2</strong>
++                    <p class="mb-0">Số 59 Trần Thành Ngọ, phường Phù Liễn, Hải Phòng</p>
++                </div>
++            </div>
++            <div class="col-md-4">
++                <div class="about-location-item">
++                    <strong>Cơ sở 3</strong>
++                    <p class="mb-0">Số 205 đường tỉnh 351, phường An Dương, Hải Phòng</p>
++                </div>
++            </div>
++        </div>
++        <div class="text-center mt-4">
++            <a href="tel:0358648258" class="text-white fw-semibold me-4"><i class="fas fa-phone me-1"></i>0358648258</a>
++            <a href="mailto:IELTSloginhaiphong@gmail.com" class="text-white fw-semibold"><i class="fas fa-envelope me-1"></i>IELTSloginhaiphong@gmail.com</a>
++        </div>
++    </div>
++
++    <div class="text-center mt-5">
++        <button type="button" class="btn btn-primary-custom lumina-gradient text-white btn-custom px-5 py-3 fw-bold border-0" data-bs-toggle="modal" data-bs-target="#registerModal">
++            <i class="fas fa-pen-to-square me-2"></i>Đăng ký tư vấn miễn phí
++        </button>
++    </div>
++</div>
++
++<style>
++.about-page-badge {
++    background: rgba(22,83,142,0.08);
++    color: #16538E;
++    font-weight: 700;
++    font-size: 0.8rem;
++    padding: 8px 18px;
++    border-radius: 50px;
++}
++.about-stat-card {
++    background: #fff;
++    border-radius: 18px;
++    border: 1px solid rgba(0,0,0,0.05);
++    box-shadow: 0 4px 16px rgba(22,83,142,0.06);
++}
++.about-value-card {
++    background: #fff;
++    border-radius: 18px;
++    border: 1px solid rgba(0,0,0,0.05);
++    box-shadow: 0 4px 16px rgba(22,83,142,0.06);
++    transition: all 0.25s ease;
++}
++.about-value-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(22,83,142,0.12); }
++.about-value-icon {
++    width: 56px; height: 56px;
++    border-radius: 16px;
++    background: linear-gradient(135deg, #16538E 0%, #1698DC 100%);
++    color: #fff;
++    display: flex; align-items: center; justify-content: center;
++    font-size: 1.4rem;
++}
++.about-locations {
++    background: linear-gradient(135deg, #16538E 0%, #0d3a66 100%);
++    border-radius: 20px;
++    box-shadow: 0 16px 32px rgba(13,58,102,0.2);
++}
++.about-location-item {
++    background: rgba(255,255,255,0.08);
++    border: 1px solid rgba(255,255,255,0.15);
++    border-radius: 14px;
++    padding: 16px;
++    color: #fff;
++    height: 100%;
++}
++.about-location-item strong { color: #F49819; display:block; margin-bottom:6px; }
++.about-location-item p { color: rgba(255,255,255,0.85); font-size: 0.88rem; }
++
++[data-theme="dark"] .about-stat-card, [data-theme="dark"] .about-value-card {
++    background: #161b27; border-color: rgba(255,255,255,0.08);
++}
++[data-theme="dark"] .about-page-badge { background: rgba(244,152,25,0.12); color: #F49819; }
++</style>
+diff --git a/app/views/home/index.php b/app/views/home/index.php
+new file mode 100644
+index 0000000..76c8903
+--- /dev/null
++++ b/app/views/home/index.php
+@@ -0,0 +1,402 @@
++<?php
++$courses   = $courses ?? [];
++$roadmap   = $roadmap ?? [];
++$teachers  = $teachers ?? [];
++$newsList  = $newsList ?? [];
++$documents = $documents ?? [];
++
++// Bảng màu gradient theo tên khóa học (đồng bộ với trang courses/index.php)
++if (!function_exists('homeCourseBadge')) {
++function homeCourseBadge(string $name): array
++{
++    $u = mb_strtoupper($name);
++    if (str_contains($u, 'BEGINNER'))   return ["BEGINNER\nxây gốc", 'linear-gradient(135deg, #F49819 0%, #F8C377 100%)'];
++    if (str_contains($u, 'PRE'))        return ["PRE-IELTS\n0 - 3.0", 'linear-gradient(135deg, #E65C00 0%, #F9D423 100%)'];
++    if (str_contains($u, 'FRESHMAN'))   return ["FRESHMAN\n3.0 - 3.5", 'linear-gradient(135deg, #e052a0 0%, #f1a7c4 100%)'];
++    if (str_contains($u, 'SOPHOMORE'))  return ["SOPHOMORE\n3.5 - 4.5", 'linear-gradient(135deg, #6B0F1A 0%, #B91372 100%)'];
++    if (str_contains($u, 'JUNIOR'))     return ["JUNIOR\n4.5 - 5.5", 'linear-gradient(135deg, #4A00E0 0%, #8E2DE2 100%)'];
++    if (str_contains($u, 'SENIOR'))     return ["SENIOR\n5.5 - 6.5", 'linear-gradient(135deg, #0f2027 0%, #203a43 100%, #2c5364 100%)'];
++    if (str_contains($u, 'EXPERT'))     return ["EXPERT\n6.5 - 7.0", 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)'];
++    if (str_contains($u, 'MASTER'))     return ["MASTER\n7.0 - 7.5", 'linear-gradient(135deg, #3a7bd5 0%, #3a6073 100%)'];
++    return ["IELTS\nCOURSE", 'linear-gradient(135deg, #16538E 0%, #1698DC 100%)'];
++}
++}
++?>
++
++<!-- ============================================================ -->
++<!-- HERO -->
++<!-- ============================================================ -->
++<section class="hero-section rounded-4 mb-5 overflow-hidden position-relative">
++    <div class="row g-0 align-items-center">
++        <div class="col-lg-7 px-4 px-md-5 py-5">
++            <span class="badge hero-badge mb-3">Trung tâm Anh ngữ tại Hải Phòng</span>
++            <h1 class="fw-bolder text-white mb-3" style="font-size: clamp(1.8rem, 4vw, 2.9rem); letter-spacing:-1px; line-height:1.2;">
++                Chinh phục IELTS<br>cùng <?= e(APP_NAME) ?>
++            </h1>
++            <p class="text-white-50 fw-medium mb-4 pe-lg-5" style="font-size:1.05rem;">
++                Lộ trình học rõ ràng từ mất gốc đến 7.5+, đội ngũ giảng viên giàu kinh nghiệm,
++                hệ thống quản lý học tập giúp bạn theo dõi tiến độ mọi lúc mọi nơi.
++            </p>
++            <div class="d-flex flex-wrap gap-3">
++                <button type="button" class="btn btn-hero-primary px-4 py-3 fw-bold" data-bs-toggle="modal" data-bs-target="#registerModal">
++                    <i class="fas fa-pen-to-square me-2"></i>Đăng ký tư vấn miễn phí
++                </button>
++                <a href="<?= url('lo-trinh') ?>" class="btn btn-hero-outline px-4 py-3 fw-bold">
++                    <i class="fas fa-route me-2"></i>Xem lộ trình học
++                </a>
++            </div>
++
++            <div class="d-flex flex-wrap gap-4 gap-md-5 mt-5">
++                <div>
++                    <div class="fw-bolder text-white" style="font-size:1.8rem;"><?= count($roadmap) ?: 8 ?>+</div>
++                    <div class="text-white-50 small fw-medium">Khóa học từ Beginner đến Master</div>
++                </div>
++                <div>
++                    <div class="fw-bolder text-white" style="font-size:1.8rem;">3</div>
++                    <div class="text-white-50 small fw-medium">Cơ sở tại Hải Phòng</div>
++                </div>
++                <div>
++                    <div class="fw-bolder text-white" style="font-size:1.8rem;">1 - 12</div>
++                    <div class="text-white-50 small fw-medium">Mô hình lớp học (1 GV - tối đa 12 HV)</div>
++                </div>
++            </div>
++        </div>
++        <div class="col-lg-5 d-none d-lg-flex align-items-center justify-content-center h-100 py-5">
++            <div class="hero-visual d-flex align-items-center justify-content-center">
++                <i class="fas fa-graduation-cap"></i>
++            </div>
++        </div>
++    </div>
++</section>
++
++<!-- ============================================================ -->
++<!-- VÌ SAO CHỌN CHÚNG TÔI -->
++<!-- ============================================================ -->
++<section class="mb-5">
++    <div class="text-center mb-4">
++        <h2 class="fw-bolder text-primary-custom" style="font-size:1.9rem; letter-spacing:-0.5px;">Vì sao chọn <?= e(APP_NAME) ?>?</h2>
++        <p class="text-secondary fw-medium mb-0">Hệ sinh thái học tập khép kín, đồng hành cùng học viên từ ngày đầu đến khi đạt mục tiêu.</p>
++    </div>
++    <div class="row g-4">
++        <div class="col-md-6 col-lg-3">
++            <div class="feature-card h-100 p-4 text-center">
++                <div class="feature-icon mx-auto mb-3"><i class="fas fa-route"></i></div>
++                <h5 class="fw-bold mb-2">Lộ trình rõ ràng</h5>
++                <p class="text-secondary small mb-0">8 cấp độ từ mất gốc đến 7.5+, mỗi khóa học có mục tiêu điểm số cụ thể.</p>
++            </div>
++        </div>
++        <div class="col-md-6 col-lg-3">
++            <div class="feature-card h-100 p-4 text-center">
++                <div class="feature-icon mx-auto mb-3"><i class="fas fa-chalkboard-user"></i></div>
++                <h5 class="fw-bold mb-2">Giảng viên tận tâm</h5>
++                <p class="text-secondary small mb-0">Mô hình 1 giảng viên - tối đa 12 học viên, sát sao hỗ trợ từng bạn.</p>
++            </div>
++        </div>
++        <div class="col-md-6 col-lg-3">
++            <div class="feature-card h-100 p-4 text-center">
++                <div class="feature-icon mx-auto mb-3"><i class="fas fa-chart-line"></i></div>
++                <h5 class="fw-bold mb-2">Theo dõi tiến độ</h5>
++                <p class="text-secondary small mb-0">Hệ thống quản lý điểm danh, điểm số, bài tập minh bạch theo thời gian thực.</p>
++            </div>
++        </div>
++        <div class="col-md-6 col-lg-3">
++            <div class="feature-card h-100 p-4 text-center">
++                <div class="feature-icon mx-auto mb-3"><i class="fas fa-file-lines"></i></div>
++                <h5 class="fw-bold mb-2">Kho tài liệu phong phú</h5>
++                <p class="text-secondary small mb-0">Tài liệu học tập, đề luyện thi được cập nhật thường xuyên, học mọi lúc.</p>
++            </div>
++        </div>
++    </div>
++</section>
++
++<!-- ============================================================ -->
++<!-- LỘ TRÌNH HỌC (TEASER) -->
++<!-- ============================================================ -->
++<section class="mb-5">
++    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
++        <div>
++            <h2 class="fw-bolder text-primary-custom mb-1" style="font-size:1.9rem; letter-spacing:-0.5px;">Lộ trình học IELTS</h2>
++            <p class="text-secondary fw-medium mb-0">Từ mất gốc đến 7.5+ IELTS, mỗi bước đi đều có mục tiêu rõ ràng.</p>
++        </div>
++        <a href="<?= url('lo-trinh') ?>" class="btn btn-outline-primary-custom fw-bold px-4">
++            Xem lộ trình đầy đủ <i class="fas fa-arrow-right ms-1"></i>
++        </a>
++    </div>
++
++    <div class="row g-3 justify-content-center">
++        <?php foreach ($courses as $course): [$badgeText, $gradient] = homeCourseBadge($course['name']); ?>
++            <div class="col-6 col-sm-4 col-md-3 col-lg-auto d-flex">
++                <a href="<?= url('courses/' . $course['id']) ?>" class="card course-public-card text-decoration-none text-dark w-100 shadow-sm border-0 p-3 text-center">
++                    <div class="course-circle-badge mx-auto my-2 d-flex align-items-center justify-content-center text-white fw-bold shadow"
++                         style="background: <?= $gradient ?>; width: 96px; height: 96px; border-radius: 50%; white-space: pre-line; line-height: 1.2; font-size: 0.68rem;">
++                        <?= $badgeText ?>
++                    </div>
++                    <h6 class="course-card-title fw-bold text-uppercase mb-0 mt-1 text-dark" style="font-size: 0.78rem;">
++                        <?= e($course['name']) ?>
++                    </h6>
++                </a>
++            </div>
++        <?php endforeach; ?>
++    </div>
++</section>
++
++<!-- ============================================================ -->
++<!-- TIN TỨC MỚI NHẤT -->
++<!-- ============================================================ -->
++<?php if (!empty($newsList)): ?>
++<section class="mb-5">
++    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
++        <div>
++            <h2 class="fw-bolder text-primary-custom mb-1" style="font-size:1.9rem; letter-spacing:-0.5px;">Tin tức &amp; sự kiện</h2>
++            <p class="text-secondary fw-medium mb-0">Cập nhật mới nhất từ <?= e(APP_NAME) ?>.</p>
++        </div>
++        <a href="<?= url('tin-tuc') ?>" class="btn btn-outline-primary-custom fw-bold px-4">
++            Xem tất cả tin tức <i class="fas fa-arrow-right ms-1"></i>
++        </a>
++    </div>
++    <div class="row g-4">
++        <?php foreach ($newsList as $news):
++            $thumb = !empty($news['thumbnail']) ? trim($news['thumbnail']) : '';
++            if ($thumb === '' || strtolower($thumb) === 'null') {
++                $thumb = asset('default_images/default.jpg');
++            } elseif (preg_match('~^(https?://|data:)~i', $thumb)) {
++                // giữ nguyên
++            } elseif (preg_match('~^([\\/]?storage|[\\/]?uploads?)[\\/].+~i', $thumb)) {
++                $thumb = get_image(ltrim($thumb, '/'));
++            } else {
++                $thumb = get_image('uploads/news/' . ltrim($thumb, '/'));
++            }
++        ?>
++            <div class="col-md-4">
++                <a href="<?= url('news/' . $news['slug']) ?>" class="text-decoration-none">
++                    <div class="home-news-card h-100">
++                        <img src="<?= $thumb ?>" class="home-news-thumb" alt="<?= e($news['title']) ?>">
++                        <div class="p-4">
++                            <span class="text-muted small"><i class="far fa-clock me-1"></i><?= formatDate($news['created_at']) ?></span>
++                            <h6 class="fw-bold mt-2 mb-2 text-dark"><?= e($news['title']) ?></h6>
++                            <p class="text-secondary small mb-0"><?= e(truncate(strip_tags($news['summary'] ?? ''), 90)) ?></p>
++                        </div>
++                    </div>
++                </a>
++            </div>
++        <?php endforeach; ?>
++    </div>
++</section>
++<?php endif; ?>
++
++<!-- ============================================================ -->
++<!-- KHO TÀI LIỆU MẪU -->
++<!-- ============================================================ -->
++<?php if (!empty($documents)): ?>
++<section class="mb-5">
++    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
++        <div>
++            <h2 class="fw-bolder text-primary-custom mb-1" style="font-size:1.9rem; letter-spacing:-0.5px;">Kho tài liệu học tập</h2>
++            <p class="text-secondary fw-medium mb-0">Một số tài liệu mẫu để bạn tham khảo trước khi đăng ký.</p>
++        </div>
++        <a href="<?= url('tai-lieu') ?>" class="btn btn-outline-primary-custom fw-bold px-4">
++            Xem toàn bộ tài liệu <i class="fas fa-arrow-right ms-1"></i>
++        </a>
++    </div>
++    <div class="row g-3">
++        <?php foreach ($documents as $doc): ?>
++            <div class="col-6 col-md-3">
++                <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="text-decoration-none">
++                    <div class="home-doc-card h-100 p-3 text-center">
++                        <div class="home-doc-icon mx-auto mb-2">
++                            <i class="fas <?= $doc['category'] === 'video' || $doc['category'] === 'listening-video' ? 'fa-circle-play' : ($doc['category'] === 'game' ? 'fa-gamepad' : 'fa-file-lines') ?>"></i>
++                        </div>
++                        <h6 class="fw-bold small mb-0 text-dark"><?= e(truncate($doc['title'], 44)) ?></h6>
++                    </div>
++                </a>
++            </div>
++        <?php endforeach; ?>
++    </div>
++</section>
++<?php endif; ?>
++
++<!-- ============================================================ -->
++<!-- GIẢNG VIÊN (TEASER) -->
++<!-- ============================================================ -->
++<?php if (!empty($teachers)): ?>
++<section class="mb-5">
++    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
++        <div>
++            <h2 class="fw-bolder text-primary-custom mb-1" style="font-size:1.9rem; letter-spacing:-0.5px;">Đội ngũ giảng viên</h2>
++            <p class="text-secondary fw-medium mb-0">Giàu kinh nghiệm, đồng hành cùng học viên trên từng chặng đường.</p>
++        </div>
++        <a href="<?= url('giao-vien') ?>" class="btn btn-outline-primary-custom fw-bold px-4">
++            Xem tất cả giảng viên <i class="fas fa-arrow-right ms-1"></i>
++        </a>
++    </div>
++    <div class="row g-4">
++        <?php foreach ($teachers as $t): ?>
++            <div class="col-6 col-md-3">
++                <div class="teacher-card h-100 p-4 text-center">
++                    <?= renderAvatar($t['avatar'] ?? null, $t['full_name'], 88, '1.4rem', 'mx-auto mb-3') ?>
++                    <h6 class="fw-bold mb-1"><?= e($t['full_name']) ?></h6>
++                    <p class="text-secondary small mb-0"><?= e($t['specialization'] ?: 'Giảng viên IELTS') ?></p>
++                    <?php if (!empty($t['experience_years'])): ?>
++                        <span class="badge teacher-exp-badge mt-2"><?= (int)$t['experience_years'] ?> năm kinh nghiệm</span>
++                    <?php endif; ?>
++                </div>
++            </div>
++        <?php endforeach; ?>
++    </div>
++</section>
++<?php endif; ?>
++
++<!-- ============================================================ -->
++<!-- CTA CUỐI TRANG -->
++<!-- ============================================================ -->
++<section class="cta-banner rounded-4 text-center px-4 py-5 mb-3">
++    <h2 class="fw-bolder text-white mb-2" style="font-size:1.8rem;">Sẵn sàng bắt đầu hành trình IELTS của bạn?</h2>
++    <p class="text-white-50 mb-4">Để lại thông tin, đội ngũ tư vấn sẽ liên hệ và xếp lớp phù hợp với trình độ của bạn.</p>
++    <button type="button" class="btn btn-hero-primary px-5 py-3 fw-bold" data-bs-toggle="modal" data-bs-target="#registerModal">
++        <i class="fas fa-pen-to-square me-2"></i>Đăng ký tư vấn ngay
++    </button>
++</section>
++
++<style>
++.hero-section {
++    background: linear-gradient(135deg, #0d3a66 0%, #16538E 55%, #1698DC 100%);
++    box-shadow: 0 24px 48px rgba(13, 58, 102, 0.25);
++}
++.hero-badge {
++    background: rgba(255,255,255,0.15);
++    color: #fff;
++    font-weight: 600;
++    font-size: 0.8rem;
++    padding: 8px 16px;
++    border-radius: 50px;
++    border: 1px solid rgba(255,255,255,0.25);
++}
++.btn-hero-primary {
++    background: #F49819;
++    color: #fff;
++    border: none;
++    border-radius: 50px;
++    box-shadow: 0 8px 20px rgba(244,152,25,0.35);
++    transition: all 0.25s ease;
++}
++.btn-hero-primary:hover { background: #d9840f; color: #fff; transform: translateY(-2px); }
++.btn-hero-outline {
++    background: transparent;
++    color: #fff;
++    border: 2px solid rgba(255,255,255,0.6);
++    border-radius: 50px;
++    transition: all 0.25s ease;
++}
++.btn-hero-outline:hover { background: rgba(255,255,255,0.12); color: #fff; border-color: #fff; }
++
++.hero-visual {
++    width: 260px;
++    height: 260px;
++    border-radius: 50%;
++    background: rgba(255,255,255,0.1);
++    border: 1px solid rgba(255,255,255,0.2);
++}
++.hero-visual i { font-size: 7rem; color: rgba(255,255,255,0.85); }
++
++.home-news-card {
++    background: #fff;
++    border-radius: 16px;
++    overflow: hidden;
++    border: 1px solid rgba(0,0,0,0.05);
++    box-shadow: 0 4px 16px rgba(22,83,142,0.06);
++    transition: all 0.25s ease;
++}
++.home-news-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(22,83,142,0.12); }
++.home-news-thumb { width: 100%; height: 170px; object-fit: cover; background: #e8eef8; display: block; }
++
++.home-doc-card {
++    background: #fff;
++    border-radius: 16px;
++    border: 1px solid rgba(0,0,0,0.05);
++    box-shadow: 0 4px 16px rgba(22,83,142,0.06);
++    transition: all 0.25s ease;
++}
++.home-doc-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(22,83,142,0.12); }
++.home-doc-icon {
++    width: 48px; height: 48px;
++    border-radius: 14px;
++    background: rgba(22,83,142,0.08);
++    color: #16538E;
++    display: flex; align-items: center; justify-content: center;
++    font-size: 1.2rem;
++}
++
++.feature-card, .teacher-card {
++    background: #fff;
++    border-radius: 18px;
++    border: 1px solid rgba(0,0,0,0.05);
++    box-shadow: 0 4px 16px rgba(22,83,142,0.06);
++    transition: all 0.25s ease;
++}
++.feature-card:hover, .teacher-card:hover {
++    transform: translateY(-4px);
++    box-shadow: 0 12px 24px rgba(22,83,142,0.12);
++}
++.feature-icon {
++    width: 56px; height: 56px;
++    border-radius: 16px;
++    background: linear-gradient(135deg, #16538E 0%, #1698DC 100%);
++    color: #fff;
++    display: flex; align-items: center; justify-content: center;
++    font-size: 1.4rem;
++}
++.teacher-exp-badge {
++    background: rgba(244,152,25,0.12);
++    color: #F49819;
++    font-weight: 600;
++    font-size: 0.72rem;
++    padding: 5px 10px;
++    border-radius: 50px;
++}
++
++.btn-outline-primary-custom {
++    border: 2px solid #16538E;
++    color: #16538E;
++    border-radius: 50px;
++    background: transparent;
++    transition: all 0.25s ease;
++    white-space: nowrap;
++}
++.btn-outline-primary-custom:hover { background: #16538E; color: #fff; }
++
++.course-public-card {
++    border-radius: 16px;
++    background: #ffffff;
++    border: 1px solid rgba(0,0,0,0.05) !important;
++    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
++}
++.course-public-card:hover {
++    transform: translateY(-6px);
++    box-shadow: 0 12px 24px rgba(22, 83, 142, 0.15) !important;
++    border-color: rgba(22, 83, 142, 0.2) !important;
++}
++.course-public-card:hover .course-card-title { color: #16538E !important; }
++
++.cta-banner {
++    background: linear-gradient(135deg, #16538E 0%, #0d3a66 100%);
++    box-shadow: 0 16px 32px rgba(13,58,102,0.2);
++}
++
++/* Dark mode */
++[data-theme="dark"] .feature-card, [data-theme="dark"] .teacher-card,
++[data-theme="dark"] .home-news-card, [data-theme="dark"] .home-doc-card {
++    background: #161b27;
++    border-color: rgba(255,255,255,0.08);
++}
++[data-theme="dark"] .home-news-card h6, [data-theme="dark"] .home-doc-card h6 { color: #f1f5f9 !important; }
++[data-theme="dark"] .home-doc-icon { background: rgba(244,152,25,0.12); color: #F49819; }
++[data-theme="dark"] .course-public-card {
++    background: #161b27;
++    border-color: rgba(255,255,255,0.08) !important;
++}
++[data-theme="dark"] .course-public-card:hover { border-color: #F49819 !important; }
++[data-theme="dark"] .course-public-card:hover .course-card-title { color: #F49819 !important; }
++[data-theme="dark"] .course-card-title { color: #f1f5f9 !important; }
++[data-theme="dark"] .btn-outline-primary-custom { border-color: #F49819; color: #F49819; }
++[data-theme="dark"] .btn-outline-primary-custom:hover { background: #F49819; color: #fff; }
++</style>
+diff --git a/app/views/home/roadmap.php b/app/views/home/roadmap.php
+new file mode 100644
+index 0000000..64d0dd5
+--- /dev/null
++++ b/app/views/home/roadmap.php
+@@ -0,0 +1,173 @@
++<?php
++$roadmap = $roadmap ?? [];
++
++if (!function_exists('roadmapBadge')) {
++function roadmapBadge(string $name): array
++{
++    $u = mb_strtoupper($name);
++    if (str_contains($u, 'BEGINNER'))   return ['linear-gradient(135deg, #F49819 0%, #F8C377 100%)', 'fa-seedling'];
++    if (str_contains($u, 'PRE'))        return ['linear-gradient(135deg, #E65C00 0%, #F9D423 100%)', 'fa-leaf'];
++    if (str_contains($u, 'FRESHMAN'))   return ['linear-gradient(135deg, #e052a0 0%, #f1a7c4 100%)', 'fa-book-open'];
++    if (str_contains($u, 'SOPHOMORE'))  return ['linear-gradient(135deg, #6B0F1A 0%, #B91372 100%)', 'fa-pen-fancy'];
++    if (str_contains($u, 'JUNIOR'))     return ['linear-gradient(135deg, #4A00E0 0%, #8E2DE2 100%)', 'fa-headphones'];
++    if (str_contains($u, 'SENIOR'))     return ['linear-gradient(135deg, #0f2027 0%, #203a43 100%, #2c5364 100%)', 'fa-comments'];
++    if (str_contains($u, 'EXPERT'))     return ['linear-gradient(135deg, #11998e 0%, #38ef7d 100%)', 'fa-bolt'];
++    if (str_contains($u, 'MASTER'))     return ['linear-gradient(135deg, #3a7bd5 0%, #3a6073 100%)', 'fa-crown'];
++    return ['linear-gradient(135deg, #16538E 0%, #1698DC 100%)', 'fa-graduation-cap'];
++}
++}
++?>
++
++<div class="container py-5" style="max-width:980px;">
++    <div class="text-center mb-5">
++        <span class="badge roadmap-badge mb-3">Góc lộ trình</span>
++        <h1 class="fw-bolder text-primary-custom mb-3" style="font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing:-1px;">
++            Lộ trình học IELTS từ mất gốc đến 7.5+
++        </h1>
++        <p class="text-secondary fw-medium mx-auto" style="max-width:680px;">
++            Mỗi học viên đi qua các cấp độ theo đúng năng lực hiện tại, đảm bảo nền tảng vững chắc
++            trước khi bước sang giai đoạn tiếp theo. Dưới đây là lộ trình <?= count($roadmap) ?> khóa học của <?= e(APP_NAME) ?>.
++        </p>
++    </div>
++
++    <div class="roadmap-timeline">
++        <?php foreach ($roadmap as $index => $course):
++            [$gradient, $icon] = roadmapBadge($course['name']);
++            $entry = $course['entry_score'] ?: 'Mất gốc';
++            $target = $course['target_score'] ?: '—';
++        ?>
++        <div class="roadmap-step">
++            <div class="roadmap-step-marker" style="background: <?= $gradient ?>;">
++                <i class="fas <?= $icon ?>"></i>
++            </div>
++            <div class="roadmap-step-card">
++                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
++                    <div>
++                        <span class="text-muted small fw-semibold">Giai đoạn <?= $index + 1 ?></span>
++                        <h5 class="fw-bold mb-0 text-uppercase"><?= e($course['name']) ?></h5>
++                    </div>
++                    <span class="roadmap-score-badge">
++                        <?= e($entry) ?> &rarr; <?= e($target) ?> band
++                    </span>
++                </div>
++                <p class="text-secondary small mb-3">
++                    <?= e(truncate(strip_tags($course['description'] ?? ''), 160)) ?>
++                </p>
++                <div class="d-flex flex-wrap gap-3 mb-3">
++                    <span class="roadmap-meta"><i class="fas fa-clock me-1"></i><?= (int)$course['duration'] ?> buổi</span>
++                    <span class="roadmap-meta"><i class="fas fa-sack-dollar me-1"></i><?= formatCurrency((float)$course['price']) ?></span>
++                </div>
++                <div class="d-flex flex-wrap gap-2">
++                    <a href="<?= url('courses/' . $course['id']) ?>" class="btn btn-outline-primary-custom btn-sm fw-bold px-3">
++                        Xem chi tiết khóa học
++                    </a>
++                    <a href="<?= url('course-registration?course_id=' . $course['id']) ?>" class="btn btn-primary-custom btn-sm fw-bold px-3">
++                        Đăng ký khóa này
++                    </a>
++                </div>
++            </div>
++        </div>
++        <?php endforeach; ?>
++
++        <?php if (empty($roadmap)): ?>
++            <div class="text-center text-secondary py-5">
++                <i class="fas fa-route fa-2x mb-3 d-block"></i>
++                Hiện chưa có khóa học nào được mở. Vui lòng quay lại sau.
++            </div>
++        <?php endif; ?>
++    </div>
++
++    <div class="text-center mt-5">
++        <p class="text-secondary mb-3">Chưa chắc mình đang ở giai đoạn nào? Để lại thông tin, đội ngũ tư vấn sẽ kiểm tra trình độ miễn phí.</p>
++        <button type="button" class="btn btn-primary-custom lumina-gradient text-white btn-custom px-5 py-3 fw-bold border-0" data-bs-toggle="modal" data-bs-target="#registerModal">
++            <i class="fas fa-pen-to-square me-2"></i>Đăng ký kiểm tra trình độ
++        </button>
++    </div>
++</div>
++
++<style>
++.roadmap-badge {
++    background: rgba(22,83,142,0.08);
++    color: #16538E;
++    font-weight: 700;
++    font-size: 0.8rem;
++    padding: 8px 18px;
++    border-radius: 50px;
++}
++.roadmap-timeline {
++    position: relative;
++    padding-left: 48px;
++}
++.roadmap-timeline::before {
++    content: '';
++    position: absolute;
++    left: 23px;
++    top: 12px;
++    bottom: 12px;
++    width: 3px;
++    background: linear-gradient(180deg, #F49819 0%, #16538E 100%);
++    border-radius: 4px;
++}
++.roadmap-step {
++    position: relative;
++    margin-bottom: 28px;
++}
++.roadmap-step-marker {
++    position: absolute;
++    left: -48px;
++    top: 0;
++    width: 46px;
++    height: 46px;
++    border-radius: 50%;
++    display: flex;
++    align-items: center;
++    justify-content: center;
++    color: #fff;
++    font-size: 1.1rem;
++    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
++    z-index: 1;
++}
++.roadmap-step-card {
++    background: #fff;
++    border: 1px solid rgba(0,0,0,0.05);
++    border-radius: 16px;
++    padding: 22px 24px;
++    box-shadow: 0 4px 16px rgba(22,83,142,0.06);
++    transition: all 0.25s ease;
++}
++.roadmap-step-card:hover {
++    box-shadow: 0 10px 22px rgba(22,83,142,0.12);
++    transform: translateY(-2px);
++}
++.roadmap-score-badge {
++    background: rgba(244,152,25,0.12);
++    color: #F49819;
++    font-weight: 700;
++    font-size: 0.8rem;
++    padding: 6px 14px;
++    border-radius: 50px;
++    white-space: nowrap;
++}
++.roadmap-meta {
++    font-size: 0.82rem;
++    color: #16538E;
++    font-weight: 600;
++    background: rgba(22,83,142,0.06);
++    padding: 4px 12px;
++    border-radius: 50px;
++}
++.btn-outline-primary-custom {
++    border: 2px solid #16538E;
++    color: #16538E;
++    border-radius: 50px;
++    background: transparent;
++    transition: all 0.25s ease;
++}
++.btn-outline-primary-custom:hover { background: #16538E; color: #fff; }
++
++[data-theme="dark"] .roadmap-step-card { background: #161b27; border-color: rgba(255,255,255,0.08); }
++[data-theme="dark"] .roadmap-badge { background: rgba(244,152,25,0.12); color: #F49819; }
++[data-theme="dark"] .roadmap-meta { background: rgba(244,152,25,0.1); color: #F49819; }
++[data-theme="dark"] .btn-outline-primary-custom { border-color: #F49819; color: #F49819; }
++[data-theme="dark"] .btn-outline-primary-custom:hover { background: #F49819; color: #fff; }
++</style>
+diff --git a/app/views/home/teachers.php b/app/views/home/teachers.php
+new file mode 100644
+index 0000000..3f6ba0f
+--- /dev/null
++++ b/app/views/home/teachers.php
+@@ -0,0 +1,87 @@
++<?php $teachers = $teachers ?? []; ?>
++
++<div class="container py-5">
++    <div class="text-center mb-5">
++        <span class="badge teachers-page-badge mb-3">Góc giảng viên</span>
++        <h1 class="fw-bolder text-primary-custom mb-3" style="font-size: clamp(1.7rem, 4vw, 2.4rem); letter-spacing:-1px;">
++            Đội ngũ giảng viên <?= e(APP_NAME) ?>
++        </h1>
++        <p class="text-secondary fw-medium mx-auto" style="max-width:680px;">
++            Giảng viên giàu kinh nghiệm, đồng hành sát sao cùng học viên trong suốt quá trình học tập,
++            từ xây nền tảng đến luyện thi chuyên sâu.
++        </p>
++    </div>
++
++    <?php if (empty($teachers)): ?>
++        <div class="text-center text-secondary py-5">
++            <i class="fas fa-chalkboard-user fa-2x mb-3 d-block"></i>
++            Thông tin giảng viên đang được cập nhật. Vui lòng quay lại sau.
++        </div>
++    <?php else: ?>
++    <div class="row g-4">
++        <?php foreach ($teachers as $t): ?>
++            <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
++                <div class="teacher-page-card h-100 p-4 text-center">
++                    <?= renderAvatar($t['avatar'] ?? null, $t['full_name'], 110, '1.6rem', 'mx-auto mb-3') ?>
++                    <h5 class="fw-bold mb-1"><?= e($t['full_name']) ?></h5>
++                    <p class="text-primary-custom fw-semibold small mb-2">
++                        <?= e($t['specialization'] ?: 'Giảng viên IELTS') ?>
++                    </p>
++
++                    <?php if (!empty($t['experience_years'])): ?>
++                        <span class="badge teacher-exp-badge mb-3">
++                            <i class="fas fa-medal me-1"></i><?= (int)$t['experience_years'] ?> năm kinh nghiệm
++                        </span>
++                    <?php endif; ?>
++
++                    <?php if (!empty($t['certificates'])): ?>
++                        <p class="text-secondary small mb-0 mt-2">
++                            <i class="fas fa-certificate me-1 text-warning"></i>
++                            <?= e(truncate($t['certificates'], 90)) ?>
++                        </p>
++                    <?php endif; ?>
++                </div>
++            </div>
++        <?php endforeach; ?>
++    </div>
++    <?php endif; ?>
++
++    <div class="text-center mt-5">
++        <p class="text-secondary mb-3">Muốn được giảng viên tư vấn lộ trình phù hợp với trình độ của bạn?</p>
++        <button type="button" class="btn btn-primary-custom lumina-gradient text-white btn-custom px-5 py-3 fw-bold border-0" data-bs-toggle="modal" data-bs-target="#registerModal">
++            <i class="fas fa-pen-to-square me-2"></i>Đăng ký tư vấn miễn phí
++        </button>
++    </div>
++</div>
++
++<style>
++.teachers-page-badge {
++    background: rgba(22,83,142,0.08);
++    color: #16538E;
++    font-weight: 700;
++    font-size: 0.8rem;
++    padding: 8px 18px;
++    border-radius: 50px;
++}
++.teacher-page-card {
++    background: #fff;
++    border-radius: 18px;
++    border: 1px solid rgba(0,0,0,0.05);
++    box-shadow: 0 4px 16px rgba(22,83,142,0.06);
++    transition: all 0.25s ease;
++}
++.teacher-page-card:hover {
++    transform: translateY(-4px);
++    box-shadow: 0 12px 24px rgba(22,83,142,0.12);
++}
++.teacher-exp-badge {
++    background: rgba(244,152,25,0.12);
++    color: #F49819;
++    font-weight: 700;
++    font-size: 0.75rem;
++    padding: 6px 12px;
++    border-radius: 50px;
++}
++[data-theme="dark"] .teacher-page-card { background: #161b27; border-color: rgba(255,255,255,0.08); }
++[data-theme="dark"] .teachers-page-badge { background: rgba(244,152,25,0.12); color: #F49819; }
++</style>
+diff --git a/app/views/layouts/admin.php b/app/views/layouts/admin.php
+index 0e6b94d..7d9fd7d 100644
+--- a/app/views/layouts/admin.php
++++ b/app/views/layouts/admin.php
+@@ -1475,10 +1475,14 @@ $roleLabel = match ($currentUser['role'] ?? '') {
+                         <span class="material-symbols-outlined fs-6">analytics</span>
+                         <span>Tổng quan</span>
+                     </a>
+-                    <a href="<?= url('admin/reports') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports') ? 'active' : '' ?>">
++                    <a href="<?= url('admin/reports') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports') && !activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
+                         <span class="material-symbols-outlined fs-6">trending_up</span>
+                         <span>Chỉ số</span>
+                     </a>
++                    <a href="<?= url('admin/reports/compliance') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
++                        <span class="material-symbols-outlined fs-6">fact_check</span>
++                        <span>Giám sát tuân thủ</span>
++                    </a>
+                 </div>
+             </div>
+ 
+diff --git a/app/views/layouts/auth.php b/app/views/layouts/auth.php
+index 4159394..f06d0d9 100644
+--- a/app/views/layouts/auth.php
++++ b/app/views/layouts/auth.php
+@@ -469,6 +469,10 @@
+         if (isset($isDocumentPage) && $isDocumentPage === true) $isFullWidth = true;
+         if (isset($isLoginPage) && $isLoginPage === true) $isFullWidth = true;
+         if (isset($isCoursePage) && $isCoursePage === true) $isFullWidth = true;
++        if (isset($isHomePage) && $isHomePage === true) $isFullWidth = true;
++        if (isset($isAboutPage) && $isAboutPage === true) $isFullWidth = true;
++        if (isset($isTeachersPage) && $isTeachersPage === true) $isFullWidth = true;
++        if (isset($isRoadmapPage) && $isRoadmapPage === true) $isFullWidth = true;
+         ?>
+ 
+         <?php if ($isFullWidth): ?>
+diff --git a/app/views/partials/footer.php b/app/views/partials/footer.php
+index 0014488..4ef6fc1 100644
+--- a/app/views/partials/footer.php
++++ b/app/views/partials/footer.php
+@@ -1,3 +1,22 @@
++<?php
++// Đảm bảo luôn có CSRF token hợp lệ cho các modal (đăng nhập / đăng ký học)
++if (empty($_SESSION[CSRF_TOKEN_NAME])) {
++    Session::generateCsrf();
++}
++$footerCsrfToken = $_SESSION[CSRF_TOKEN_NAME];
++
++$footerIsLoggedIn = Session::isLoggedIn();
++
++// Danh sách khóa học cho modal Đăng ký (chỉ cần khi hiển thị cho khách chưa đăng nhập)
++if (!$footerIsLoggedIn && !isset($footerCourses)) {
++    if (isset($courses) && is_array($courses)) {
++        $footerCourses = $courses;
++    } else {
++        require_once BASE_PATH . '/app/models/CourseModel.php';
++        $footerCourses = (new CourseModel())->getActive();
++    }
++}
++?>
+ <style>
+     .bg-footer-custom { background-color: #033366; }
+     .footer-custom a { text-decoration: none; color: #fff; }
+@@ -34,6 +53,7 @@
+                     <div class="footer-divider mb-3"></div>
+                     <ul class="list-unstyled footer-links-list">
+                         <li><a href="<?= url('courses') ?>">Xem tất cả khóa học</a></li>
++                        <li><a href="<?= url('lo-trinh') ?>">Lộ trình học</a></li>
+                     </ul>
+                 </div>
+                 <!-- Danh mục khác -->
+@@ -41,9 +61,13 @@
+                     <h6 class="footer-title text-uppercase fw-bold mb-3">Danh mục khác</h6>
+                     <div class="footer-divider mb-3"></div>
+                     <ul class="list-unstyled footer-links-list">
++                        <li><a href="<?= url('gioi-thieu') ?>">Về <?= e(APP_NAME) ?></a></li>
++                        <li><a href="<?= url('giao-vien') ?>">Góc giảng viên</a></li>
+                         <li><a href="<?= url('tin-tuc') ?>">Tin tức</a></li>
+                         <li><a href="<?= url('tai-lieu') ?>">Tài liệu</a></li>
+-                        <li><a href="<?= url('course-registration') ?>">Đăng ký học</a></li>
++                        <?php if (!$footerIsLoggedIn): ?>
++                            <li><a href="#" data-bs-toggle="modal" data-bs-target="#registerModal">Đăng ký học</a></li>
++                        <?php endif; ?>
+                     </ul>
+                 </div>
+             </div>
+@@ -55,12 +79,12 @@
+                 <ul class="list-unstyled footer-links-list">
+                     <li class="mb-2">
+                         <i class="fa-solid fa-phone me-2 text-orange"></i>
+-                        <strong>Số điện thoại:</strong> 
++                        <strong>Số điện thoại:</strong>
+                         <a href="tel:0358648258" class="text-white text-decoration-none">0358648258</a>
+                     </li>
+                     <li class="mb-2">
+                         <i class="fa-regular fa-envelope me-2 text-orange"></i>
+-                        <strong>Email:</strong> 
++                        <strong>Email:</strong>
+                         <a href="mailto:IELTSloginhaiphong@gmail.com" class="text-white text-decoration-none">IELTSloginhaiphong@gmail.com</a>
+                     </li>
+                 </ul>
+@@ -71,94 +95,155 @@
+     </div>
+ </footer>
+ 
+-<!-- Modal Đăng Ký Học -->
+-<div class="modal fade" id="registerCourseModal" tabindex="-1" aria-labelledby="registerCourseModalLabel" aria-hidden="true">
+-  <div class="modal-dialog">
+-    <div class="modal-content text-dark">
+-      <div class="modal-header">
+-        <h5 class="modal-title" id="registerCourseModalLabel">Đăng Ký Khóa Học</h5>
+-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
++<?php if (!$footerIsLoggedIn): ?>
++<!-- ============================================================ -->
++<!-- MODAL ĐĂNG NHẬP -->
++<!-- ============================================================ -->
++<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
++  <div class="modal-dialog modal-dialog-centered">
++    <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
++      <div class="modal-header border-bottom-0 pb-0">
++        <h5 class="modal-title fw-bold text-primary-custom" id="loginModalLabel">Đăng nhập tài khoản</h5>
++        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+       </div>
+-      <form action="<?= url('api/support/register') ?>" method="POST" id="registerCourseForm">
+-          <div class="modal-body">
+-            <!-- Nếu đã đăng nhập thì ẩn các trường thông tin khách -->
+-            <?php if (!isset($_SESSION['user'])): ?>
+-                <div class="mb-3">
+-                    <label for="guest_name" class="form-label">Họ và tên *</label>
+-                    <input type="text" class="form-control" id="guest_name" name="guest_name" required>
+-                </div>
+-                <div class="mb-3">
+-                    <label for="guest_email" class="form-label">Email</label>
+-                    <input type="email" class="form-control" id="guest_email" name="guest_email">
+-                </div>
+-                <div class="mb-3">
+-                    <label for="guest_phone" class="form-label">Số điện thoại *</label>
+-                    <input type="text" class="form-control" id="guest_phone" name="guest_phone" required>
+-                </div>
+-            <?php endif; ?>
+-            
++      <div class="modal-body pt-2">
++        <p class="text-secondary small mb-4">Hệ thống quản lý, hỗ trợ đào tạo - <?= e(APP_NAME) ?>.</p>
++
++        <form action="<?= url('auth/login') ?>" method="POST" id="modalLoginForm" novalidate>
++            <input type="hidden" name="<?= CSRF_TOKEN_NAME ?>" value="<?= e($footerCsrfToken) ?>">
++
+             <div class="mb-3">
+-                <label for="course_id" class="form-label">Khóa học quan tâm *</label>
+-                <!-- Lưu ý: Cần truyền biến $courses vào view, hoặc load bằng AJAX, tạm thời để danh sách tĩnh hoặc input text -->
+-                <select class="form-select" id="course_id" name="course_id" required>
+-                    <option value="">-- Chọn khóa học --</option>
+-                    <option value="1">Khóa học Beginner</option>
+-                    <option value="2">Khóa học Pre IELTS</option>
+-                    <option value="3">Khóa học Freshman</option>
+-                    <option value="4">Khóa học Sophomore</option>
+-                    <option value="5">Khóa học Junior</option>
+-                    <option value="6">Khóa học Senior</option>
+-                    <option value="7">Khóa học Expert</option>
+-                    <option value="8">Khóa học Master</option>
+-                </select>
+-                <div class="form-text">Vui lòng chọn khóa học bạn muốn đăng ký.</div>
++                <label for="modalLoginEmail" class="form-label fw-bold">Email truy cập</label>
++                <input id="modalLoginEmail" name="email" type="email" class="form-control form-control-custom"
++                       placeholder="Điền email đã được hệ thống cấp" autocomplete="email" required>
+             </div>
+ 
+             <div class="mb-3">
+-                <label for="shift" class="form-label">Ca học mong muốn *</label>
+-                <select class="form-select" id="shift" name="shift" required>
+-                    <option value="">-- Chọn ca học --</option>
+-                    <option value="morning">Sáng</option>
+-                    <option value="afternoon">Chiều</option>
+-                    <option value="evening">Tối</option>
+-                </select>
++                <label for="modalLoginPassword" class="form-label fw-bold">Mật khẩu</label>
++                <div class="position-relative">
++                    <input id="modalLoginPassword" name="password" type="password" class="form-control form-control-custom pe-5"
++                           placeholder="••••••••" autocomplete="current-password" required>
++                    <button type="button" id="modalTogglePassword"
++                            class="btn btn-link position-absolute top-50 end-0 translate-middle-y me-1 text-muted p-2 border-0"
++                            style="z-index:10;" aria-label="Hiện/ẩn mật khẩu">
++                        <i class="fas fa-eye" id="modalEyeIcon"></i>
++                    </button>
++                </div>
++            </div>
++
++            <button type="submit" class="btn btn-primary-custom lumina-gradient text-white btn-custom w-100 py-2 mt-2 shadow border-0" style="font-size:1.05rem;">
++                Đăng nhập
++            </button>
++
++            <div class="d-flex justify-content-between align-items-center mt-3">
++                <button type="button" class="btn btn-link text-primary text-decoration-none fw-bold p-0" style="font-size:0.9rem;"
++                        data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#registerModal">
++                    Đăng ký học ngay
++                </button>
++                <a href="<?= url('auth/login') ?>" class="btn btn-link text-primary text-decoration-none fw-medium p-0 m-0" style="font-size:0.9rem;">
++                    Quên mật khẩu?
++                </a>
+             </div>
+-          </div>
+-          <div class="modal-footer">
+-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+-            <button type="submit" class="btn btn-primary">Gửi Yêu Cầu</button>
+-          </div>
++        </form>
++
++        <p class="text-center text-secondary small mt-4 mb-0">
++            Vui lòng liên hệ <strong>Quản lý / Admin</strong> nếu bạn chưa có tài khoản.
++        </p>
++      </div>
++    </div>
++  </div>
++</div>
++
++<!-- ============================================================ -->
++<!-- MODAL ĐĂNG KÝ HỌC -->
++<!-- ============================================================ -->
++<div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
++  <div class="modal-dialog modal-dialog-centered modal-lg">
++    <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
++      <div class="modal-header border-bottom-0 pb-0">
++        <h5 class="modal-title fw-bold text-primary-custom" id="registerModalLabel">Đăng ký học</h5>
++        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
++      </div>
++      <form action="<?= url('course-registration/submit') ?>" method="POST" id="modalRegisterForm">
++        <div class="modal-body pt-2">
++            <p class="text-secondary small mb-4">Gửi thông tin để trung tâm tư vấn và xếp lớp phù hợp. Chúng tôi sẽ liên hệ lại sớm nhất.</p>
++            <input type="hidden" name="<?= CSRF_TOKEN_NAME ?>" value="<?= e($footerCsrfToken) ?>">
++            <div class="row g-3">
++                <div class="col-md-6">
++                    <label class="form-label fw-medium">Họ và tên <span class="text-danger">*</span></label>
++                    <input class="form-control form-control-custom" name="name" required>
++                </div>
++                <div class="col-md-6">
++                    <label class="form-label fw-medium">Email <span class="text-danger">*</span></label>
++                    <input class="form-control form-control-custom" type="email" name="email" required>
++                </div>
++                <div class="col-md-6">
++                    <label class="form-label fw-medium">Số điện thoại <span class="text-danger">*</span></label>
++                    <input class="form-control form-control-custom" name="phone" required>
++                </div>
++                <div class="col-md-6">
++                    <label class="form-label fw-medium">Khóa học quan tâm <span class="text-danger">*</span></label>
++                    <select class="form-select form-control-custom" name="course_id" id="modalRegisterCourse" required>
++                        <option value="">-- Chọn khóa học --</option>
++                        <?php foreach ($footerCourses as $fc): ?>
++                            <option value="<?= (int)$fc['id'] ?>"><?= e($fc['name']) ?></option>
++                        <?php endforeach; ?>
++                    </select>
++                </div>
++                <div class="col-md-6">
++                    <label class="form-label fw-medium">Ca học mong muốn</label>
++                    <select class="form-select form-control-custom" name="requested_schedule">
++                        <option value="">Không cố định</option>
++                        <option value="Sáng">Sáng</option>
++                        <option value="Chiều">Chiều</option>
++                        <option value="Tối">Tối</option>
++                    </select>
++                </div>
++                <div class="col-12">
++                    <label class="form-label fw-medium">Ghi chú / mục tiêu học</label>
++                    <textarea class="form-control form-control-custom" name="reason" rows="3" style="border-radius:16px;"></textarea>
++                </div>
++            </div>
++        </div>
++        <div class="modal-footer border-top-0">
++            <button type="button" class="btn btn-light fw-medium px-4" data-bs-dismiss="modal">Hủy</button>
++            <button type="submit" class="btn btn-primary-custom fw-medium px-4">Gửi yêu cầu</button>
++        </div>
+       </form>
+     </div>
+   </div>
+ </div>
+ 
+ <script>
+-document.addEventListener('DOMContentLoaded', function() {
+-    const form = document.getElementById('registerCourseForm');
+-    if (form) {
+-        form.addEventListener('submit', function(e) {
+-            e.preventDefault();
+-            const formData = new FormData(this);
+-            fetch(this.action, {
+-                method: 'POST',
+-                body: formData
+-            })
+-            .then(res => res.json())
+-            .then(data => {
+-                if (data.success) {
+-                    alert('Đăng ký thành công! Chúng tôi sẽ liên hệ lại sớm.');
+-                    bootstrap.Modal.getInstance(document.getElementById('registerCourseModal')).hide();
+-                    this.reset();
+-                } else {
+-                    alert('Lỗi: ' + (data.message || 'Đã có lỗi xảy ra.'));
+-                }
+-            })
+-            .catch(err => {
+-                alert('Có lỗi hệ thống khi gửi form.');
+-                console.error(err);
+-            });
++document.addEventListener('DOMContentLoaded', function () {
++    // Toggle hiện/ẩn mật khẩu trong modal đăng nhập
++    var toggleBtn = document.getElementById('modalTogglePassword');
++    var pwInput   = document.getElementById('modalLoginPassword');
++    var eyeIcon   = document.getElementById('modalEyeIcon');
++    if (toggleBtn && pwInput && eyeIcon) {
++        toggleBtn.addEventListener('click', function () {
++            var isHidden = pwInput.type === 'password';
++            pwInput.type = isHidden ? 'text' : 'password';
++            eyeIcon.classList.toggle('fa-eye', !isHidden);
++            eyeIcon.classList.toggle('fa-eye-slash', isHidden);
++            pwInput.focus();
+         });
+     }
++
++    // Nếu URL có ?course_id=xx (từ trang lộ trình / khóa học), mở sẵn modal đăng ký với khóa đã chọn
++    var params = new URLSearchParams(window.location.search);
++    var openRegister = params.get('open_register');
++    var courseId = params.get('course_id');
++    if (courseId) {
++        var select = document.getElementById('modalRegisterCourse');
++        if (select) select.value = courseId;
++    }
++    if (openRegister === '1') {
++        var modalEl = document.getElementById('registerModal');
++        if (modalEl && window.bootstrap) {
++            new bootstrap.Modal(modalEl).show();
++        }
++    }
+ });
+ </script>
++<?php endif; ?>
+diff --git a/app/views/partials/header.php b/app/views/partials/header.php
+index 0af6052..58c8479 100644
+--- a/app/views/partials/header.php
++++ b/app/views/partials/header.php
+@@ -1,27 +1,67 @@
++<?php
++$isLoginPageFlag = isset($isLoginPage) && $isLoginPage;
++$isGuestPublicNav = !Session::isLoggedIn();
++?>
+     <!-- Top AppBar Toolbar Full Width -->
+-    <header class="header-custom d-flex justify-content-between align-items-center w-100">
+-        <div>
+-            <a href="<?= url() ?>">
+-                <img src="<?= url('default_images/logo.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="max-height:55px;width:auto;">
+-            </a>
+-        </div>
+-
+-        <div class="d-flex align-items-center gap-3">
+-            <!-- Nút chuyển đổi Dark/Light Mode -->
+-            <button id="themeToggleBtn"
+-                    class="btn theme-toggle-btn"
+-                    aria-label="Chuyển đổi chế độ sáng/tối"
+-                    title="Chuyển đổi chế độ sáng/tối">
+-                <span class="theme-icon-sun"><i class="fas fa-sun"></i></span>
+-                <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
+-            </button>
+-
+-            <?php if (!(isset($isLoginPage) && $isLoginPage)): ?>
+-            <a href="<?= url() ?>" class="btn btn-header-login px-4 py-2">
+-                &lt;--- Quay lại
+-            </a>
+-            <?php endif; ?>
+-        </div>
++    <header class="header-custom">
++        <nav class="navbar navbar-expand-lg p-0">
++            <div class="container-fluid px-0">
++                <a class="navbar-brand p-0 me-4" href="<?= url() ?>">
++                    <img src="<?= url('default_images/logo.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="max-height:50px;width:auto;">
++                </a>
++
++                <?php if ($isGuestPublicNav): ?>
++                <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Mở menu">
++                    <i class="fas fa-bars fa-lg"></i>
++                </button>
++
++                <div class="collapse navbar-collapse" id="publicNavbar">
++                    <ul class="navbar-nav mx-auto gap-lg-2 my-3 my-lg-0">
++                        <li class="nav-item">
++                            <a class="nav-link nav-link-custom px-3 <?= active('', 'nav-link-active') ?>" href="<?= url() ?>">Trang chủ</a>
++                        </li>
++                        <li class="nav-item">
++                            <a class="nav-link nav-link-custom px-3 <?= activeGroup('courses', 'nav-link-active') ?>" href="<?= url('courses') ?>">Khóa học</a>
++                        </li>
++                        <li class="nav-item">
++                            <a class="nav-link nav-link-custom px-3 <?= activeGroup('tin-tuc', 'nav-link-active') ?><?= activeGroup('news', 'nav-link-active') ?>" href="<?= url('tin-tuc') ?>">Tin tức</a>
++                        </li>
++                        <li class="nav-item">
++                            <a class="nav-link nav-link-custom px-3 <?= activeGroup('tai-lieu', 'nav-link-active') ?>" href="<?= url('tai-lieu') ?>">Tài liệu</a>
++                        </li>
++                        <li class="nav-item">
++                            <a class="nav-link nav-link-custom px-3" href="#" data-bs-toggle="modal" data-bs-target="#registerModal">Đăng ký học</a>
++                        </li>
++                    </ul>
++
++                    <div class="d-flex align-items-center gap-2 gap-lg-3 flex-wrap">
++                        <button id="themeToggleBtn" class="btn theme-toggle-btn" aria-label="Chuyển đổi chế độ sáng/tối" title="Chuyển đổi chế độ sáng/tối">
++                            <span class="theme-icon-sun"><i class="fas fa-sun"></i></span>
++                            <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
++                        </button>
++
++                        <?php if (!$isLoginPageFlag): ?>
++                            <button type="button" class="btn btn-header-login px-4 py-2" data-bs-toggle="modal" data-bs-target="#loginModal">
++                                Đăng nhập
++                            </button>
++                        <?php endif; ?>
++                    </div>
++                </div>
++
++                <?php else: ?>
++                <!-- Đã đăng nhập nhưng đang xem trang public (courses/tin-tuc/tai-lieu) -->
++                <div class="d-flex align-items-center gap-3 ms-auto">
++                    <button id="themeToggleBtn" class="btn theme-toggle-btn" aria-label="Chuyển đổi chế độ sáng/tối" title="Chuyển đổi chế độ sáng/tối">
++                        <span class="theme-icon-sun"><i class="fas fa-sun"></i></span>
++                        <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
++                    </button>
++                    <a href="<?= url() ?>" class="btn btn-header-login px-4 py-2">
++                        &lt;--- Quay lại
++                    </a>
++                </div>
++                <?php endif; ?>
++            </div>
++        </nav>
+     </header>
+ 
+     <style>
+@@ -36,6 +76,17 @@
+             transition: all 0.3s ease;
+         }
+ 
++        .nav-link-custom {
++            color: #ffffff !important;
++            font-weight: 600;
++            border-radius: 50px;
++            transition: all 0.3s;
++        }
++        .nav-link-custom:hover { background-color: rgba(255,255,255,0.15); }
++        .nav-link-custom.nav-link-active {
++            background-color: rgba(255,255,255,0.22);
++        }
++
+         .btn-header-nav {
+             border: 2px solid #ffffff;
+             background-color: transparent;
+@@ -52,12 +103,29 @@
+             transform: translateY(-1px);
+         }
+ 
++        .btn-header-outline {
++            border: 2px solid #ffffff;
++            background-color: transparent;
++            color: #ffffff;
++            border-radius: 50px;
++            font-weight: 700;
++            font-size: 0.9rem;
++            white-space: nowrap;
++            transition: all 0.3s ease;
++        }
++        .btn-header-outline:hover {
++            background-color: rgba(255,255,255,0.15);
++            color: #ffffff;
++        }
++
+         .btn-header-login {
+             border: 2px solid #ffffff;
+             background-color: #ffffff;
+             color: #16538E;
+             border-radius: 50px;
+             font-weight: 700;
++            font-size: 0.9rem;
++            white-space: nowrap;
+             transition: all 0.3s ease;
+             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+         }
+@@ -105,6 +173,7 @@
+             position: relative;
+             overflow: hidden;
+             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
++            flex-shrink: 0;
+         }
+         .theme-toggle-btn:hover {
+             background: #16538E;
+@@ -148,6 +217,22 @@
+         [data-theme="dark"] .nav-link-custom:hover {
+             color: #F49819 !important;
+         }
++        [data-theme="dark"] .nav-link-custom.nav-link-active {
++            background-color: rgba(244, 152, 25, 0.18);
++            color: #F49819 !important;
++        }
++
++        @media (max-width: 991.98px) {
++            .navbar-collapse {
++                background: #F49819;
++                border-radius: 12px;
++                padding: 16px;
++                margin-top: 8px;
++            }
++            [data-theme="dark"] .navbar-collapse {
++                background: #070d18;
++            }
++        }
+     </style>
+ 
+     <script>
+diff --git a/routes/web.php b/routes/web.php
+index 13c1473..5346e19 100644
+--- a/routes/web.php
++++ b/routes/web.php
+@@ -11,6 +11,9 @@
+ // ==========================================
+ $router->get('', 'HomeController', 'index');
+ $router->get('home', 'HomeController', 'index');
++$router->get('gioi-thieu', 'HomeController', 'about');
++$router->get('giao-vien', 'HomeController', 'teachers');
++$router->get('lo-trinh', 'HomeController', 'roadmap');
+ 
+ // ==========================================
+ // KHÓA HỌC - PUBLIC
+@@ -124,6 +127,7 @@ $router->post('admin/documents/delete/{id}', 'Admin\DocumentController', 'destro
+ 
+ // Báo cáo thống kê
+ $router->get('admin/reports',               'Admin\ReportController', 'index');
++$router->get('admin/reports/compliance',    'Admin\ReportController', 'compliance');
+ $router->get('admin/reports/revenue',       'Admin\ReportController', 'revenue');
+ $router->get('admin/reports/students',      'Admin\ReportController', 'students');
+ 

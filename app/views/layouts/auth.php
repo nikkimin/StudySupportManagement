@@ -469,6 +469,10 @@
         if (isset($isDocumentPage) && $isDocumentPage === true) $isFullWidth = true;
         if (isset($isLoginPage) && $isLoginPage === true) $isFullWidth = true;
         if (isset($isCoursePage) && $isCoursePage === true) $isFullWidth = true;
+        if (isset($isHomePage) && $isHomePage === true) $isFullWidth = true;
+        if (isset($isAboutPage) && $isAboutPage === true) $isFullWidth = true;
+        if (isset($isTeachersPage) && $isTeachersPage === true) $isFullWidth = true;
+        if (isset($isRoadmapPage) && $isRoadmapPage === true) $isFullWidth = true;
         ?>
 
         <?php if ($isFullWidth): ?>

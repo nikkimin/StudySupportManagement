@@ -205,6 +205,22 @@ class UserModel extends Model
     }
 
     public function getTeachers(): array { return $this->getByRole(ROLE_TEACHER); }
+
+    /**
+     * Danh sách giáo viên hiển thị công khai ở trang "Góc giảng viên".
+     * Chỉ lấy tài khoản đang hoạt động và các trường thông tin phù hợp để công khai.
+     */
+    public function getPublicTeachers(): array
+    {
+        return $this->db->query(
+            "SELECT `id`, `full_name`, `avatar`, `gender`, `specialization`,
+                    `experience_years`, `certificates`
+             FROM `users`
+             WHERE `role` = ? AND `status` = 'active'
+             ORDER BY `experience_years` DESC, `full_name` ASC",
+            [ROLE_TEACHER]
+        );
+    }
     public function getStudents(): array { return $this->getByRole(ROLE_STUDENT); }
     public function getAdminsAndTeachers(): array {
         return $this->db->query("SELECT id, full_name, email, role FROM users WHERE role IN ('admin', 'teacher', 'manager') ORDER BY full_name ASC");

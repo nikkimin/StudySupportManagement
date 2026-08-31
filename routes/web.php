@@ -11,6 +11,9 @@
 // ==========================================
 $router->get('', 'HomeController', 'index');
 $router->get('home', 'HomeController', 'index');
+$router->get('gioi-thieu', 'HomeController', 'about');
+$router->get('giao-vien', 'HomeController', 'teachers');
+$router->get('lo-trinh', 'HomeController', 'roadmap');
 
 // ==========================================
 // KHÓA HỌC - PUBLIC
@@ -124,6 +127,7 @@ $router->post('admin/documents/delete/{id}', 'Admin\DocumentController', 'destro
 
 // Báo cáo thống kê
 $router->get('admin/reports',               'Admin\ReportController', 'index');
+$router->get('admin/reports/compliance',    'Admin\ReportController', 'compliance');
 $router->get('admin/reports/revenue',       'Admin\ReportController', 'revenue');
 $router->get('admin/reports/students',      'Admin\ReportController', 'students');
 
