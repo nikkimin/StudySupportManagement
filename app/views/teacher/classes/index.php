@@ -26,7 +26,7 @@ $statusStyle = [
         [$stBg, $stColor] = $statusStyle[$st] ?? $statusStyle['active'];
         $max = (int)($c['max_students'] ?? 1);
         $cur = (int)($c['student_count'] ?? 0);
-        $pct = $max > 0 ? min(100, round($cur/$max*100)) : 0;//tính phần trăm sĩ số hiện tại so với sĩ số tối đa, để hiển thị thanh tiến độ
+        $cur = (int)($c['student_count'] ?? 0);
     ?>
     <div class="col-12 col-md-6 col-xl-4">
         <a href="<?= url('teacher/classes/' . $c['id']) ?>"
@@ -78,35 +78,43 @@ $statusStyle = [
                     <?php endif; ?>
                 </div>
 
+                <!-- Cảnh báo chưa cập nhật bài học -->
+                <?php if (!empty($c['missing_lesson_date'])): ?>
+                <div class="alert alert-danger p-2 mb-3 fw-bold d-flex align-items-center gap-1" style="font-size:0.75rem; border-radius: 8px;">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">warning</span>
+                    Cảnh báo: Chưa cập nhật bài học cho buổi ngày <?= date('d/m/Y', strtotime($c['missing_lesson_date'])) ?>
+                </div>
+                <?php endif; ?>
+
                 <!-- Stats row -->
                 <div class="d-flex gap-3 mb-3 mt-auto">
                     <div class="text-center flex-fill p-2 rounded-3"
                          style="background:var(--surface-container-low);">
-                        <div class="fw-black" style="font-size:1.2rem;color:var(--primary);"><?= $cur ?></div>
-                        <div class="fw-bold text-uppercase" style="font-size:0.6rem;letter-spacing:0.08em;color:var(--outline);">Học viên</div>
+                        <div class="fw-black" style="font-size:1.2rem;color:var(--primary);"><?= $cur ?>/<?= $max ?></div>
+                        <div class="fw-bold text-uppercase" style="font-size:0.6rem;letter-spacing:0.08em;color:var(--outline);">Sĩ số</div>
                     </div>
                     <div class="text-center flex-fill p-2 rounded-3"
                          style="background:var(--surface-container-low);">
                         <div class="fw-black" style="font-size:1.2rem;color:var(--primary);"><?= $c['lesson_count'] ?? 0 ?></div>
                         <div class="fw-bold text-uppercase" style="font-size:0.6rem;letter-spacing:0.08em;color:var(--outline);">Bài học</div>
                     </div>
-                    <div class="text-center flex-fill p-2 rounded-3"
-                         style="background:var(--surface-container-low);">
-                        <div class="fw-black" style="font-size:1.2rem;color:var(--primary);"><?= $max ?></div>
-                        <div class="fw-bold text-uppercase" style="font-size:0.6rem;letter-spacing:0.08em;color:var(--outline);">Sĩ số tối đa</div>
-                    </div>
                 </div>
 
-                <!-- Thanh sĩ số -->
+                <!-- Thanh tiến độ bài học -->
+                <?php
+                $totSess = $c['total_sessions'] ?? 0;
+                $tauSess = $c['taught_sessions'] ?? 0;
+                $progPct = $totSess > 0 ? min(100, round($tauSess / $totSess * 100)) : 0;
+                ?>
                 <div>
                     <div class="d-flex justify-content-between mb-1">
-                        <span class="fw-bold" style="font-size:0.72rem;color:var(--outline);">Sĩ số</span>
-                        <span class="fw-bold" style="font-size:0.72rem;color:<?= $pct>=100?'var(--error)':'var(--primary)' ?>;">
-                            <?= $pct ?>%<?= $pct>=100?' (Đầy)':'' ?>
+                        <span class="fw-bold" style="font-size:0.72rem;color:var(--outline);">Tiến độ buổi học đã dạy</span>
+                        <span class="fw-bold" style="font-size:0.72rem;color:var(--primary);">
+                            <?= $progPct ?>% (<?= $tauSess ?>/<?= $totSess ?> buổi)
                         </span>
                     </div>
                     <div class="rounded-pill overflow-hidden" style="height:5px;background:var(--surface-container);">
-                        <div style="width:<?= $pct ?>%;height:100%;background:<?= $pct>=100?'var(--error)':'var(--primary)' ?>;border-radius:999px;transition:width .4s;"></div>
+                        <div style="width:<?= $progPct ?>%;height:100%;background:var(--primary);border-radius:999px;transition:width .4s;"></div>
                     </div>
                 </div>
             </div>

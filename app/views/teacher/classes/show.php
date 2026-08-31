@@ -30,6 +30,13 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
     <!-- CỘT TRÁI: Thông tin lớp -->
     <div class="col-12 col-lg-4">
         <div class="card-custom border-0 mb-4">
+            <?php if (!empty($class['missing_lesson_date'])): ?>
+            <div class="alert alert-danger p-2 mb-3 fw-bold d-flex align-items-center gap-1" style="font-size:0.75rem; border-radius: 8px;">
+                <span class="material-symbols-outlined" style="font-size:1rem;">warning</span>
+                Cảnh báo: Chưa cập nhật bài học cho buổi ngày <?= date('d/m/Y', strtotime($class['missing_lesson_date'])) ?>
+            </div>
+            <?php endif; ?>
+
             <h6 class="fw-black text-uppercase mb-3" style="font-size:0.7rem;letter-spacing:0.1em;color:var(--outline);">
                 Thông tin lớp
             </h6>
@@ -38,7 +45,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                 ['meeting_room',   'Phòng học',  $class['room']     ?? 'Chưa xếp phòng'],
                 ['calendar_month', 'Lịch học',   $class['schedule'] ?? 'Chưa có lịch'],
                 ['person',         'Giáo viên',  $class['teacher_name'] ?? 'Chưa phân công'],
-                ['group',          'Sĩ số tối đa', ($class['max_students']??0) . ' học viên'],
+                ['group',          'Sĩ số', $totalStudents . ' học viên (Tối đa: ' . ($class['max_students']??0) . ')'],
             ];
             foreach ($infos as [$icon,$label,$val]):
             ?>
@@ -54,18 +61,19 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
             </div>
             <?php endforeach; ?>
 
-            <!-- Thanh sĩ số -->
+            <!-- Thanh tiến độ bài học -->
             <?php
-            $pct = ($class['max_students']??0)>0
-                    ? min(100,round($totalStudents/($class['max_students']??1)*100)) : 0;
+            $totSess = $class['total_sessions'] ?? 0;
+            $tauSess = $class['taught_sessions'] ?? 0;
+            $progPct = $totSess > 0 ? min(100, round($tauSess / $totSess * 100)) : 0;
             ?>
             <div class="mt-3 pt-3" style="border-top:1px solid var(--surface-container-high);">
                 <div class="d-flex justify-content-between mb-1">
-                    <span class="fw-bold" style="font-size:0.72rem;color:var(--outline);">Sĩ số hiện tại</span>
-                    <span class="fw-bold" style="font-size:0.72rem;color:var(--primary);"><?= $totalStudents ?>/<?= $class['max_students']??0 ?></span>
+                    <span class="fw-bold" style="font-size:0.72rem;color:var(--outline);">Tiến độ buổi học đã dạy</span>
+                    <span class="fw-bold" style="font-size:0.72rem;color:var(--primary);"><?= $progPct ?>% (<?= $tauSess ?>/<?= $totSess ?> buổi)</span>
                 </div>
                 <div class="rounded-pill overflow-hidden" style="height:6px;background:var(--surface-container);">
-                    <div style="width:<?= $pct ?>%;height:100%;background:var(--primary);border-radius:999px;"></div>
+                    <div style="width:<?= $progPct ?>%;height:100%;background:var(--primary);border-radius:999px;"></div>
                 </div>
             </div>
         </div>
@@ -219,6 +227,14 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                 </div>
             </div>
             <?php endforeach; ?>
+            </div>
+            <div class="p-3 border-top text-center" style="background:var(--surface-container-low);">
+                <a href="<?= url('teacher/lessons/create?class_id='.$class['id']) ?>"
+                   class="btn rounded-pill fw-bold px-4 py-2 text-white"
+                   style="background:var(--primary);border:none;">
+                    <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">add</span>
+                    Tạo bài học
+                </a>
             </div>
             <?php else: ?>
             <div class="text-center py-5">
