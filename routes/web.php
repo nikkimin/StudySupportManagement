@@ -245,8 +245,9 @@ $router->post('student/assignments/{id}/submit','Student\AssignmentController', 
 $router->get('student/grades',                  'Student\GradeController', 'index');
 $router->get('student/attendance',              'Student\AttendanceController', 'index');
 
-// Bài kiểm tra trắc nghiệm
+// Bài kiểm tra (Quiz v2)
 $router->get('student/quizzes',                 'Student\QuizController', 'index');
+$router->post('student/quizzes/verify-code',    'Student\QuizController', 'verifyCode');
 $router->get('student/quizzes/{id}',            'Student\QuizController', 'show');
 $router->post('student/quizzes/{id}/submit',    'Student\QuizController', 'submit');
 $router->get('student/quizzes/result/{id}',     'Student\QuizController', 'result');
@@ -309,3 +310,7 @@ $router->post('admin/support/reject',           'Admin\SupportController', 'reje
 $router->post('admin/support/start',            'Admin\\SupportController', 'start');
 $router->post('admin/support/change-status',    'Admin\SupportController', 'changeStatus');
 $router->post('admin/support/delete',           'Admin\SupportController', 'delete');
+$router->post('admin/support/bulk-start',       'Admin\SupportController', 'bulkStart');
+$router->post('admin/support/bulk-approve',     'Admin\SupportController', 'bulkApprove');
+$router->post('admin/support/bulk-reject',      'Admin\SupportController', 'bulkReject');
+$router->post('admin/support/bulk-complete',    'Admin\SupportController', 'bulkComplete');

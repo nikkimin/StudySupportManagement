@@ -6,7 +6,7 @@ class SupportRequestModel extends Model
 
     public function createRequest(?int $userId, string $title, string $content, string $requestType = 'other', array $extra = []): int
     {
-        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening'];
+        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening', 'leave_request'];
         $status = in_array($requestType, $managerTypes, true) ? 'pending_approval' : 'sent';
         $accountType = $extra['account_type'] ?? null;
 
@@ -43,7 +43,7 @@ class SupportRequestModel extends Model
     }
     public function createGeneral(?int $userId, array $data): int
     {
-        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening'];
+        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening', 'leave_request'];
         $status = in_array($data['request_type'], $managerTypes, true) ? 'pending_approval' : 'sent';
 
         $courseId = (!empty($data['course_id']) && (int)$data['course_id'] > 0) ? (int)$data['course_id'] : null;
@@ -183,6 +183,21 @@ class SupportRequestModel extends Model
                 $params[] = $filters[$filter];
             }
         }
+        
+        if (!empty($filters['q'])) {
+            $q = '%' . $filters['q'] . '%';
+            $sql .= " AND (u.full_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ? OR sr.guest_name LIKE ? OR sr.guest_email LIKE ? OR sr.guest_phone LIKE ? OR sr.title LIKE ? OR sr.content LIKE ?)";
+            array_push($params, $q, $q, $q, $q, $q, $q, $q, $q);
+        }
+        if (!empty($filters['role'])) {
+            if ($filters['role'] === 'guest') {
+                $sql .= " AND sr.user_id IS NULL";
+            } else {
+                $sql .= " AND u.role = ?";
+                $params[] = $filters['role'];
+            }
+        }
+
         return $this->db->query($sql . ' ORDER BY sr.created_at DESC', $params);
     }
 
@@ -221,7 +236,7 @@ class SupportRequestModel extends Model
         $request = $this->getById($id);
         if (!$request) return false;
 
-        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening'];
+        $managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening', 'leave_request'];
         if (in_array($request['request_type'], $managerTypes, true)) {
             return $request['status'] === 'processing';
         } else {

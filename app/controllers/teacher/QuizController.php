@@ -1,57 +1,72 @@
 <?php
 /**
- * Teacher\QuizController - Quản lý bài kiểm tra trắc nghiệm (phía Giáo viên)
+ * Teacher\QuizController v2 - Quản lý bài kiểm tra (phía Giáo viên)
+ * Hỗ trợ: Exercise/Test, Listening/Reading/Writing, PDF đề bài, Part > Section > Answers
  */
 class QuizController extends Controller
 {
-    private QuizModel         $quizModel;
-    private ClassModel        $classModel;
-    public function __construct()//hàm tạo, được gọi khi class QuizController được khởi tạo
+    private QuizModel  $quizModel;
+    private ClassModel $classModel;
+
+    public function __construct()
     {
-        parent::__construct(); // Gọi constructor của class cha (Controller)
-        $this->requireRole(ROLE_TEACHER, ROLE_ADMIN, ROLE_MANAGER); // Yêu cầu quyền giáo viên, admin hoặc manager
+        parent::__construct();
+        $this->requireRole(ROLE_TEACHER, ROLE_ADMIN, ROLE_MANAGER);
         $this->quizModel  = new QuizModel();
         $this->classModel = new ClassModel();
     }
 
-    // GET teacher/quizzes
+    // ═══════════════════════════════════════════════════════════
+    // INDEX — Danh sách bài kiểm tra (dạng bảng)
+    // ═══════════════════════════════════════════════════════════
+
     public function index(): void
     {
         $teacherId = (int) $this->session->currentUser()['id'];
-        $quizzes   = $this->isAdmin() ? $this->quizModel->getAllWithDetails() : $this->quizModel->getByTeacher($teacherId);
+        $quizzes   = $this->isAdmin()
+            ? $this->quizModel->getAllWithDetails()
+            : $this->quizModel->getByTeacher($teacherId);
 
-        $classIds = (array)($_GET['class_ids'] ?? []);
-        $status = (array)($_GET['status'] ?? []);
+        // Thêm question_count cho mỗi quiz
+        foreach ($quizzes as &$q) {
+            $q['question_count'] = $this->quizModel->getQuestionCount((int) $q['id']);
+        }
 
-        if (!empty($classIds) || !empty($status)) {
-            $quizzes = array_filter($quizzes, function($q) use ($classIds, $status) {
-                $passClass = true;
-                if (!empty($classIds)) {
-                    $hasEmpty = in_array('empty', $classIds);
-                    $cIds = array_filter($classIds, fn($c) => $c !== 'empty');
-                    $qClass = (string)($q['class_id'] ?? '');
-                    $passClass = in_array($qClass, $cIds) || ($hasEmpty && empty($qClass));
+        // Filters
+        $filterCategory  = $_GET['category'] ?? '';
+        $filterSkill     = $_GET['skill_type'] ?? '';
+        $filterStatus    = $_GET['status'] ?? '';
+        $filterClassIds  = (array) ($_GET['class_ids'] ?? []);
+
+        if ($filterCategory || $filterSkill || $filterStatus || !empty($filterClassIds)) {
+            $quizzes = array_filter($quizzes, function ($q) use ($filterCategory, $filterSkill, $filterStatus, $filterClassIds) {
+                if ($filterCategory && ($q['category'] ?? '') !== $filterCategory) return false;
+                if ($filterSkill && ($q['skill_type'] ?? '') !== $filterSkill) return false;
+                if ($filterStatus) {
+                    $isActive = !empty($q['is_active']);
+                    if ($filterStatus === 'active' && !$isActive) return false;
+                    if ($filterStatus === 'inactive' && $isActive) return false;
                 }
-                $passStatus = true;
-                if (!empty($status)) {
-                    $hasEmpty = in_array('empty', $status);
-                    $sIds = array_filter($status, fn($s) => $s !== 'empty');
-                    $qStatus = empty($q['is_active']) ? 'inactive' : 'active';
-                    $passStatus = in_array($qStatus, $sIds) || ($hasEmpty && !isset($q['is_active']));
+                if (!empty($filterClassIds)) {
+                    $qClassIds = $this->quizModel->getClassIds((int) $q['id']);
+                    if (empty(array_intersect($filterClassIds, $qClassIds))) return false;
                 }
-                return $passClass && $passStatus;
+                return true;
             });
         }
 
         $this->view('teacher/quizzes/index', [
             'title'       => 'Quản lý bài kiểm tra',
             'currentUser' => $this->session->currentUser(),
-            'quizzes'     => $quizzes,
+            'quizzes'     => array_values($quizzes),
         ], $this->getLayout());
     }
 
-    // GET teacher/quizzes/create
-    public function create(): void // Hiển thị form tạo quiz
+    // ═══════════════════════════════════════════════════════════
+    // CREATE — Form tạo bài mới (Wizard 2 bước)
+    // ═══════════════════════════════════════════════════════════
+
+    public function create(): void
     {
         $teacherId = (int) $this->session->currentUser()['id'];
         $classes   = $this->getAvailableClasses($teacherId);
@@ -67,195 +82,201 @@ class QuizController extends Controller
         unset($_SESSION['_errors'], $_SESSION['_old_input']);
     }
 
-    // POST teacher/quizzes/create
-    public function store(): void // Xử lý form tạo quiz
+    // ═══════════════════════════════════════════════════════════
+    // STORE — Xử lý lưu bài mới
+    // ═══════════════════════════════════════════════════════════
+
+    public function store(): void
     {
-        // Form gửi class_ids[] (multi-select checkbox)
-        $classIds = array_values(array_filter(//lấy mảng class_ids từ form, chuyển về int, lọc bỏ giá trị không hợp lệ
-            array_map('intval', $_POST['class_ids'] ?? []), 
+        $classIds = array_values(array_filter(
+            array_map('intval', $_POST['class_ids'] ?? []),
             fn($id) => $id > 0
         ));
-        $primaryClassId = $classIds[0] ?? 0;//lấy class_id chính để gán cho quiz, nếu có nhiều lớp thì sẽ giao thêm sau (quiz_classes)
 
-        $data = [
-            'class_id'         => $primaryClassId,
-            'title'            => trim($_POST['title'] ?? ''),
-            'description'      => trim($_POST['description'] ?? ''),
-            'duration_minutes' => (int) ($_POST['duration_minutes'] ?? 30),
-            'max_attempts'     => (int) ($_POST['max_attempts'] ?? 1),
-            'pass_score'       => (float) ($_POST['pass_score'] ?? 5.0),
-            'due_date'         => $_POST['due_date'] ?: null,
-        ];
+        $category  = $_POST['category'] ?? 'exercise';
+        $skillType = $_POST['skill_type'] ?? 'reading';
+        $title     = trim($_POST['title'] ?? '');
 
-        // Gom tất cả câu hỏi từ sections vào 1 mảng phẳng
-        $sections     = $_POST['sections']  ?? []; // sections có thể có hoặc không, mặc định là mảng rỗng
-        $allQuestions = [];
-        foreach ($sections as $sec) {
-            foreach ($sec['questions'] ?? [] as $q) {//với mỗi section, lấy mảng questions (nếu có) và gom vào mảng allQuestions
-                $allQuestions[] = $q;
-            }
-        }
-        // Hỗ trợ câu hỏi gửi thẳng (legacy)
-        foreach ($_POST['questions'] ?? [] as $q) { //nếu có mảng questions ở ngoài sections (câu hỏi không thuộc section nào), cũng gom vào allQuestions để validate chung
-            $allQuestions[] = $q;
-        }
-
-        // Validate cơ bản
+        // ── Validate ──
         $errors = [];
-        if (empty($data['title']))  $errors['title']    = 'Vui lòng nhập tiêu đề.';
-        if (empty($classIds))       $errors['class_id'] = 'Vui lòng chọn ít nhất 1 lớp học.';
-        if (empty($allQuestions))   $errors['questions'] = 'Vui lòng thêm ít nhất 1 câu hỏi.';
+        if (empty($title))     $errors['title']    = 'Vui lòng nhập tiêu đề.';
+        if (empty($classIds))  $errors['class_id'] = 'Vui lòng chọn ít nhất 1 lớp học.';
 
-        // Validate từng câu hỏi
-        foreach ($allQuestions as $qi => $q) {
-            if (empty(trim($q['text'] ?? ''))) {
-                $errors["q_{$qi}"] = "Câu hỏi " . ($qi + 1) . " không được để trống.";
-            }
-            if (($q['question_type'] ?? 'mcq') === 'writing') {
-                continue; // Writing không cần đáp án
-            }
-            $options    = $q['options'] ?? [];
-            $hasCorrect = false;
-            if (count($options) < 2) {
-                $errors["q_{$qi}_opts"] = "Câu " . ($qi + 1) . " phải có ít nhất 2 đáp án.";
-            }
-            foreach ($options as $opt) {
-                if (!empty($opt['is_correct'])) $hasCorrect = true;
-            }
-            if (!$hasCorrect) {
-                $errors["q_{$qi}_correct"] = "Câu " . ($qi + 1) . " chưa chọn đáp án đúng.";
+        // PDF required
+        if (empty($_FILES['pdf_file']['tmp_name']) || $_FILES['pdf_file']['error'] !== UPLOAD_ERR_OK) {
+            $errors['pdf'] = 'Vui lòng upload file PDF đề bài.';
+        }
+
+        // Audio required for Listening
+        if ($skillType === 'listening') {
+            if (empty($_FILES['audio_file']['tmp_name']) || $_FILES['audio_file']['error'] !== UPLOAD_ERR_OK) {
+                $errors['audio'] = 'Bài Listening cần upload file audio.';
             }
         }
 
-        if (!empty($errors)) {//nếu có lỗi, lưu lỗi và dữ liệu cũ vào session để hiển thị lại form với thông tin đã nhập
+        // Test: duration required
+        if ($category === 'test') {
+            $duration = (int) ($_POST['duration_minutes'] ?? 0);
+            if ($duration <= 0) $errors['duration'] = 'Bài kiểm tra cần có thời gian làm bài.';
+        }
+
+        // Validate questions/tasks
+        if ($skillType === 'writing') {
+            $taskCount = (int) ($_POST['writing_task_count'] ?? 1);
+            if ($taskCount < 1 || $taskCount > 2) {
+                $errors['tasks'] = 'Số tasks phải là 1 hoặc 2.';
+            }
+        } else {
+            // L/R: validate parts + sections
+            $parts = $_POST['parts'] ?? [];
+            $totalQuestions = 0;
+            foreach ($parts as $part) {
+                foreach ($part['sections'] ?? [] as $sec) {
+                    $totalQuestions += (int) ($sec['question_count'] ?? 0);
+                }
+            }
+            if ($totalQuestions === 0) {
+                $errors['questions'] = 'Vui lòng thêm ít nhất 1 câu hỏi.';
+            }
+            if ($totalQuestions > 40) {
+                $errors['questions'] = 'Tổng số câu hỏi không được vượt quá 40 câu (hiện tại: ' . $totalQuestions . ').';
+            }
+        }
+
+        // Permission check
+        $teacherId = (int) $this->session->currentUser()['id'];
+        foreach ($classIds as $cid) {
+            $cls = $this->classModel->find($cid);
+            if (!$this->canAccessClass($cls, $teacherId)) {
+                $errors['class_id'] = 'Bạn không có quyền tạo bài cho lớp này.';
+                break;
+            }
+        }
+
+        if (!empty($errors)) {
             $_SESSION['_errors']    = $errors;
             $_SESSION['_old_input'] = $_POST;
             $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/create');
             return;
         }
 
-        // Kiểm tra quyền sở hữu tất cả lớp được chọn
-        $teacherId = (int) $this->session->currentUser()['id'];
-        foreach ($classIds as $cid) {
-            $cls = $this->classModel->find($cid);
-            if (!$this->canAccessClass($cls, $teacherId)) {
-                $this->session->flash('error', 'Bạn không có quyền tạo bài tập cho lớp này.');
-                $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
-                return;
+        // ── Upload files ──
+        $pdfUrl   = $this->quizModel->uploadFile('pdf_file', 'pdf');
+        $audioUrl = ($skillType === 'listening') ? $this->quizModel->uploadFile('audio_file', 'audio') : null;
+
+        if (!$pdfUrl) {
+            $_SESSION['_errors'] = ['pdf' => 'Upload PDF thất bại. Vui lòng thử lại.'];
+            $_SESSION['_old_input'] = $_POST;
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/create');
+            return;
+        }
+
+        if ($skillType === 'listening' && !$audioUrl) {
+            $_SESSION['_errors'] = ['audio' => 'Upload file nghe (audio) thất bại. Vui lòng thử lại.'];
+            $_SESSION['_old_input'] = $_POST;
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/create');
+            return;
+        }
+
+        // ── Access code for test ──
+        $accessCode = null;
+        if ($category === 'test') {
+            $accessCode = trim($_POST['access_code'] ?? '');
+            if (strlen($accessCode) !== 5 || !ctype_digit($accessCode)) {
+                $accessCode = $this->quizModel->generateAccessCode();
             }
         }
-        // Xác định quiz_type tổng hợp từ các section
-        $sectionTypes = array_column($sections, 'content_type');//lấy mảng content_type của tất cả section để xác định quiz_type tổng thể
-        $hasAudio = in_array('audio', $sectionTypes);//kiểm tra xem có section nào là audio không
-        $hasText  = in_array('text',  $sectionTypes);// kiểm tra xem có section nào là text không
-        if ($hasAudio && $hasText)    $quizType = 'mixed';//nếu có cả audio và text thì quiz_type là mixed
-        elseif ($hasAudio)            $quizType = 'listening';
-        elseif ($hasText)             $quizType = 'reading';
-        else                          $quizType = 'standard';
 
-        // Lưu quiz
-        $quizId = $this->quizModel->create([ //tạo quiz mới, trả về id của quiz vừa tạo
-            'class_id'         => $data['class_id'],
-            'title'            => $data['title'],
-            'description'      => $data['description'],
-            'quiz_type'        => $quizType,
-            'max_plays'        => (int) ($_POST['max_plays'] ?? 0),
-            'show_result'      => isset($_POST['show_result']) ? 1 : 0,
-            'duration_minutes' => $data['duration_minutes'],
-            'max_attempts'     => $data['max_attempts'],
-            'pass_score'       => $data['pass_score'],
-            'due_date'         => $data['due_date'],
-            'is_active'        => 1,
+        // ── Save quiz ──
+        $quizId = $this->quizModel->create([
+            'title'              => $title,
+            'description'        => trim($_POST['description'] ?? ''),
+            'category'           => $category,
+            'skill_type'         => $skillType,
+            'pdf_url'            => $pdfUrl,
+            'audio_url'          => $audioUrl,
+            'max_attempts'       => (int) ($_POST['max_attempts'] ?? 1),
+            'show_result'        => isset($_POST['show_result']) ? 1 : 0,
+            'pass_score'         => (float) ($_POST['pass_score'] ?? 5.0),
+            'due_date'           => $_POST['due_date'] ?: null,
+            'access_code'        => $accessCode,
+            'duration_minutes'   => ($category === 'test') ? (int) ($_POST['duration_minutes'] ?? 30) : 0,
+            'audio_max_plays'    => ($skillType === 'listening') ? (int) ($_POST['audio_max_plays'] ?? 0) : 0,
+            'writing_task_count' => ($skillType === 'writing') ? (int) ($_POST['writing_task_count'] ?? 1) : null,
+            'is_active'          => 1,
+            'created_by'         => $teacherId,
         ]);
 
-        // Lưu sections + câu hỏi thuộc section
-        $totalQuestions = 0;
-        foreach ($sections as $si => $sec) { //với mỗi section, tạo section trước để lấy secId, sau đó mới tạo câu hỏi thuộc section đó
-            $secId = $this->quizModel->addSection((int) $quizId, [
-                'order_num'       => $si + 1,
-                'title'           => trim($sec['title'] ?? ''),
-                'instruction'     => trim($sec['instruction'] ?? ''),
-                'content_type'    => $sec['content_type'] ?? 'none',
-                'content_text'    => trim($sec['content_text'] ?? '') ?: null,
-                'audio_url'       => trim($sec['audio_url'] ?? '') ?: null,
-                'audio_max_plays' => (int) ($sec['audio_max_plays'] ?? 0),
-            ]);
+        // ── Assign to classes ──
+        $this->quizModel->assignToClasses((int) $quizId, $classIds);
 
-            foreach ($sec['questions'] ?? [] as $qi => $q) { //với mỗi câu hỏi thuộc section, tạo câu hỏi với secId để liên kết, nếu là writing thì lưu vào bảng writing_questions, còn lại lưu vào questions + options
-                if (empty(trim($q['text'] ?? ''))) continue;
-                $totalQuestions++;
-                if (($q['question_type'] ?? 'mcq') === 'writing') {
-                    $uploaded = $this->uploadQuizImage("{$si}_{$qi}");
-                    $imageUrl = $uploaded ?? (trim($q['image_url'] ?? '') ?: null);
-                    $this->quizModel->addWritingQuestion(
-                        (int) $quizId, (int) $secId, trim($q['text']),
-                        (int) ($q['min_words'] ?? 0),
-                        $imageUrl,
-                        $qi + 1
-                    );
-                } else { //câu hỏi trắc nghiệm bình thường, lưu vào bảng questions với secId, sau đó lưu options vào bảng options với qId vừa tạo
-                    $qId = $this->quizModel->addQuestionToSection((int) $quizId, (int) $secId, trim($q['text']), $qi + 1);
-                    foreach ($q['options'] ?? [] as $oi => $opt) {
-                        if (empty(trim($opt['text'] ?? ''))) continue;
-                        $this->quizModel->addOption((int) $qId, trim($opt['text']), !empty($opt['is_correct']), $oi + 1);
+        // ── Save parts + sections + answers (L/R only) ──
+        $totalQuestions = 0;
+        if ($skillType !== 'writing') {
+            $parts = $_POST['parts'] ?? [];
+            $globalQuestionNum = 0; // Đánh số câu liên tục xuyên suốt
+
+            foreach ($parts as $pi => $part) {
+                $partId = $this->quizModel->addPart((int) $quizId, [
+                    'order_num' => $pi + 1,
+                    'title'     => trim($part['title'] ?? 'Part ' . ($pi + 1)),
+                ]);
+
+                foreach ($part['sections'] ?? [] as $si => $sec) {
+                    $qCount = (int) ($sec['question_count'] ?? 0);
+                    $totalQuestions += $qCount;
+
+                    $sectionId = $this->quizModel->addSection((int) $partId, (int) $quizId, [
+                        'order_num'      => $si + 1,
+                        'title'          => trim($sec['title'] ?? ''),
+                        'question_type'  => $sec['question_type'] ?? 'mcq_single',
+                        'question_count' => $qCount,
+                        'option_count'   => (int) ($sec['option_count'] ?? 4),
+                    ]);
+
+                    // Lưu đáp án
+                    $answers = $sec['answers'] ?? [];
+                    for ($q = 1; $q <= $qCount; $q++) {
+                        $answerText = trim($answers[$q] ?? $answers[$q - 1] ?? '');
+                        $this->quizModel->addAnswer((int) $sectionId, $q, $answerText ?: null);
                     }
                 }
             }
         }
 
-        // Câu hỏi không thuộc section (legacy)
-        // Với những quiz cũ, có thể có câu hỏi gửi thẳng mà không nằm trong section nào, vẫn hỗ trợ tạo bình thường và lưu vào bảng questions với secId = null
-        foreach ($_POST['questions'] ?? [] as $qi => $q) {
-            if (empty(trim($q['text'] ?? ''))) continue;
-            $qId = $this->quizModel->addQuestion((int) $quizId, trim($q['text']), $qi + 1);
-            $totalQuestions++;
-            foreach ($q['options'] ?? [] as $oi => $opt) {
-                if (empty(trim($opt['text'] ?? ''))) continue;
-                $this->quizModel->addOption((int) $qId, trim($opt['text']), !empty($opt['is_correct']), $oi + 1);
-            }
-        }
+        $label = $skillType === 'writing'
+            ? ($_POST['writing_task_count'] ?? 1) . ' task(s)'
+            : "{$totalQuestions} câu hỏi";
 
-        // Giao quiz cho tất cả lớp được chọn (nếu có nhiều lớp)
-        if (count($classIds) > 1) {
-            try {
-                $this->quizModel->assignToClasses((int) $quizId, $classIds);
-            } catch (\Exception) {
-                // Bảng quiz_classes chưa tồn tại, bỏ qua (vẫn giao cho lớp chính)
-            }
-        }
-
-
-
-        $this->session->flash('success', "Tạo bài kiểm tra thành công! ({$totalQuestions} câu hỏi)");
+        $this->session->flash('success', "Tạo bài kiểm tra thành công! ({$label})");
         $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
     }
 
-    // GET teacher/quizzes/{id}
-    // Hiển thị chi tiết quiz, chỉ cho phép xem nếu quiz thuộc lớp của giáo viên
+    // ═══════════════════════════════════════════════════════════
+    // SHOW — Chi tiết bài kiểm tra
+    // ═══════════════════════════════════════════════════════════
+
     public function show(string $id): void
     {
-        $quiz = $this->quizModel->getWithQuestions((int) $id);
+        $quiz = $this->quizModel->getFullQuiz((int) $id);
         if (!$quiz) {
             $this->session->flash('error', 'Không tìm thấy bài kiểm tra.');
             $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
-        // Kiểm tra quyền
-        $class = $this->classModel->find((int) $quiz['class_id']);
+        // Kiểm tra quyền qua class_ids
         $teacherId = (int) $this->session->currentUser()['id'];
-        if (!$this->canAccessClass($class, $teacherId)) {
+        if (!$this->canAccessQuiz($quiz, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền xem bài kiểm tra này.');
             $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
-        // Lấy tất cả lớp được giao
-        $allClassIds   = array_merge([$quiz['class_id']], $this->quizModel->getClassIds((int) $id));//lấy mảng class_id chính của quiz, sau đó merge với mảng class_id từ bảng quiz_classes để có danh sách tất cả lớp được giao quiz này
-        $allClassIds   = array_unique(array_map('intval', $allClassIds));
-        $classNames    = [];
-        foreach ($allClassIds as $cid) {//với mỗi class_id trong danh sách lớp được giao, lấy thông tin lớp để hiển thị tên lớp
-            $c = $this->classModel->find($cid); 
+        // Lấy tên lớp
+        $classNames = [];
+        foreach ($quiz['class_ids'] as $cid) {
+            $c = $this->classModel->find((int) $cid);
             if ($c) $classNames[] = $c['name'];
         }
 
@@ -264,11 +285,13 @@ class QuizController extends Controller
             'currentUser' => $this->session->currentUser(),
             'quiz'        => $quiz,
             'className'   => implode(', ', $classNames),
-            'classIds'    => $allClassIds,
         ], $this->getLayout());
     }
 
-    // GET teacher/quizzes/edit/{id}
+    // ═══════════════════════════════════════════════════════════
+    // EDIT — Form chỉnh sửa
+    // ═══════════════════════════════════════════════════════════
+
     public function edit(string $id): void
     {
         $quiz = $this->quizModel->getFullQuiz((int) $id);
@@ -277,146 +300,160 @@ class QuizController extends Controller
             $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
+
         $teacherId = (int) $this->session->currentUser()['id'];
-        $class = $this->classModel->find((int) $quiz['class_id']);
-        if (!$this->canAccessClass($class, $teacherId)) {
+        if (!$this->canAccessQuiz($quiz, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền sửa bài kiểm tra này.');
             $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
-        $classes       = $this->getAvailableClasses($teacherId);
-        $allClassIds   = array_unique(array_merge([$quiz['class_id']], $this->quizModel->getClassIds((int) $id)));
+        $classes = $this->getAvailableClasses($teacherId);
 
         $this->view('teacher/quizzes/edit', [
             'title'       => 'Sửa: ' . $quiz['title'],
             'currentUser' => $this->session->currentUser(),
             'quiz'        => $quiz,
             'classes'     => $classes,
-            'selectedClassIds' => $allClassIds,
         ], $this->getLayout());
     }
 
-    // POST teacher/quizzes/update/{id}
+    // ═══════════════════════════════════════════════════════════
+    // UPDATE — Xử lý cập nhật bài
+    // ═══════════════════════════════════════════════════════════
+
     public function update(string $id): void
     {
         $quiz = $this->quizModel->find((int) $id);
-        if (!$quiz) { $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes'); return; }
-
-        $teacherId = (int) $this->session->currentUser()['id'];
-        $class = $this->classModel->find((int) $quiz['class_id']);
-        if (!$this->canAccessClass($class, $teacherId)) {
-            $this->session->flash('error', 'Bạn không có quyền sửa bài kiểm tra này.');
+        if (!$quiz) {
             $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
-        $classIds = array_values(array_filter(array_map('intval', $_POST['class_ids'] ?? []), fn($v) => $v > 0));
-        $sections = $_POST['sections'] ?? [];
-        $allQuestions = [];
-        foreach ($sections as $sec) {
-            foreach ($sec['questions'] ?? [] as $q) $allQuestions[] = $q;
-        }
-        foreach ($_POST['questions'] ?? [] as $q) $allQuestions[] = $q;
+        $teacherId = (int) $this->session->currentUser()['id'];
+        $classIds  = array_values(array_filter(array_map('intval', $_POST['class_ids'] ?? []), fn($v) => $v > 0));
+        $category  = $_POST['category'] ?? $quiz['category'];
+        $skillType = $_POST['skill_type'] ?? $quiz['skill_type'];
+        $title     = trim($_POST['title'] ?? '');
 
+        // Validate
         $errors = [];
-        $title  = trim($_POST['title'] ?? '');
-        if (empty($title))        $errors['title']    = 'Vui lòng nhập tiêu đề.';
-        if (empty($classIds))     $errors['class_id'] = 'Vui lòng chọn ít nhất 1 lớp.';
-        if (empty($allQuestions)) $errors['questions'] = 'Vui lòng thêm ít nhất 1 câu hỏi.';
+        if (empty($title))    $errors['title']    = 'Vui lòng nhập tiêu đề.';
+        if (empty($classIds)) $errors['class_id'] = 'Vui lòng chọn ít nhất 1 lớp.';
 
-        foreach ($allQuestions as $qi => $q) {
-            if (empty(trim($q['text'] ?? ''))) $errors["q_{$qi}"] = "Câu " . ($qi+1) . " không được để trống.";
-            if (($q['question_type'] ?? 'mcq') === 'writing') continue;
-            $opts = $q['options'] ?? [];
-            $hasCorrect = false;
-            if (count($opts) < 2) $errors["q_{$qi}_opts"] = "Câu " . ($qi+1) . " cần ít nhất 2 đáp án.";
-            foreach ($opts as $opt) { if (!empty($opt['is_correct'])) $hasCorrect = true; }
-            if (!$hasCorrect) $errors["q_{$qi}_correct"] = "Câu " . ($qi+1) . " chưa chọn đáp án đúng.";
+        if ($skillType !== 'writing') {
+            $parts = $_POST['parts'] ?? [];
+            $totalQuestions = 0;
+            foreach ($parts as $part) {
+                foreach ($part['sections'] ?? [] as $sec) {
+                    $totalQuestions += (int) ($sec['question_count'] ?? 0);
+                }
+            }
+            if ($totalQuestions === 0) $errors['questions'] = 'Vui lòng thêm ít nhất 1 câu hỏi.';
+            if ($totalQuestions > 40) $errors['questions'] = 'Tổng câu hỏi không được vượt quá 40.';
         }
 
         if (!empty($errors)) {
-            $_SESSION['_errors']    = $errors;
+            $_SESSION['_errors'] = $errors;
             $this->session->flash('error', 'Vui lòng kiểm tra lại thông tin.');
             $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/edit/{$id}");
             return;
         }
 
-        $sectionTypes = array_column($sections, 'content_type');
-        $hasAudio = in_array('audio', $sectionTypes);
-        $hasText  = in_array('text',  $sectionTypes);
-        if ($hasAudio && $hasText)  $quizType = 'mixed';
-        elseif ($hasAudio)          $quizType = 'listening';
-        elseif ($hasText)           $quizType = 'reading';
-        else                        $quizType = 'standard';
+        // Upload PDF/Audio mới (nếu có), hoặc giữ cũ
+        $pdfUrl = $quiz['pdf_url'];
+        if (!empty($_FILES['pdf_file']['tmp_name'])) {
+            $uploadedPdf = $this->quizModel->uploadFile('pdf_file', 'pdf');
+            if (!$uploadedPdf) {
+                $_SESSION['_errors'] = ['pdf' => 'Upload file PDF mới thất bại. Vui lòng thử lại.'];
+                $this->session->flash('error', 'Vui lòng kiểm tra lại thông tin.');
+                $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/edit/{$id}");
+                return;
+            }
+            $pdfUrl = $uploadedPdf;
+        }
 
-        // Cập nhật thông tin cơ bản
+        $audioUrl = null;
+        if ($skillType === 'listening') {
+            $audioUrl = $quiz['audio_url'];
+            if (!empty($_FILES['audio_file']['tmp_name'])) {
+                $uploadedAudio = $this->quizModel->uploadFile('audio_file', 'audio');
+                if (!$uploadedAudio) {
+                    $_SESSION['_errors'] = ['audio' => 'Upload file nghe (audio) mới thất bại. Vui lòng thử lại.'];
+                    $this->session->flash('error', 'Vui lòng kiểm tra lại thông tin.');
+                    $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/edit/{$id}");
+                    return;
+                }
+                $audioUrl = $uploadedAudio;
+            }
+        }
+
+        // Access code
+        $accessCode = null;
+        if ($category === 'test') {
+            $accessCode = trim($_POST['access_code'] ?? $quiz['access_code'] ?? '');
+            if (strlen($accessCode) !== 5 || !ctype_digit($accessCode)) {
+                $accessCode = $this->quizModel->generateAccessCode();
+            }
+        }
+
+        // Update quiz
         $this->quizModel->update((int) $id, [
-            'title'            => $title,
-            'description'      => trim($_POST['description'] ?? ''),
-            'quiz_type'        => $quizType,
-            'duration_minutes' => (int) ($_POST['duration_minutes'] ?? 30),
-            'max_attempts'     => (int) ($_POST['max_attempts'] ?? 1),
-            'pass_score'       => (float) ($_POST['pass_score'] ?? 5.0),
-            'show_result'      => isset($_POST['show_result']) ? 1 : 0,
-            'due_date'         => $_POST['due_date'] ?: null,
+            'title'              => $title,
+            'description'        => trim($_POST['description'] ?? ''),
+            'category'           => $category,
+            'skill_type'         => $skillType,
+            'pdf_url'            => $pdfUrl,
+            'audio_url'          => $audioUrl,
+            'max_attempts'       => (int) ($_POST['max_attempts'] ?? 1),
+            'show_result'        => isset($_POST['show_result']) ? 1 : 0,
+            'pass_score'         => (float) ($_POST['pass_score'] ?? 5.0),
+            'due_date'           => $_POST['due_date'] ?: null,
+            'access_code'        => $accessCode,
+            'duration_minutes'   => ($category === 'test') ? (int) ($_POST['duration_minutes'] ?? 30) : 0,
+            'audio_max_plays'    => ($skillType === 'listening') ? (int) ($_POST['audio_max_plays'] ?? 0) : 0,
+            'writing_task_count' => ($skillType === 'writing') ? (int) ($_POST['writing_task_count'] ?? 1) : null,
         ]);
 
-        // Xóa sections + questions cũ, lưu lại mới
-        $this->quizModel->deleteSections((int) $id);
-        $this->quizModel->deleteQuestions((int) $id);
+        // Xóa parts cũ, tạo lại
+        $this->quizModel->deleteParts((int) $id);
 
-        $totalQuestions = 0;
-        foreach ($sections as $si => $sec) {
-            $secId = $this->quizModel->addSection((int) $id, [
-                'order_num'       => $si + 1,
-                'title'           => trim($sec['title'] ?? ''),
-                'instruction'     => trim($sec['instruction'] ?? '') ?: null,
-                'content_type'    => $sec['content_type'] ?? 'none',
-                'content_text'    => trim($sec['content_text'] ?? '') ?: null,
-                'audio_url'       => trim($sec['audio_url'] ?? '') ?: null,
-                'audio_max_plays' => (int) ($sec['audio_max_plays'] ?? 0),
-            ]);
-            foreach ($sec['questions'] ?? [] as $qi => $q) {
-                if (empty(trim($q['text'] ?? ''))) continue;
-                $totalQuestions++;
-                if (($q['question_type'] ?? 'mcq') === 'writing') {
-                    $uploaded = $this->uploadQuizImage("{$si}_{$qi}");
-                    $imageUrl = $uploaded ?? (trim($q['image_url'] ?? '') ?: null);
-                    $this->quizModel->addWritingQuestion(
-                        (int) $id, (int) $secId, trim($q['text']),
-                        (int) ($q['min_words'] ?? 0),
-                        $imageUrl,
-                        $qi + 1
-                    );
-                } else {
-                    $qId = $this->quizModel->addQuestionToSection((int) $id, (int) $secId, trim($q['text']), $qi + 1);
-                    foreach ($q['options'] ?? [] as $oi => $opt) {
-                        if (empty(trim($opt['text'] ?? ''))) continue;
-                        $this->quizModel->addOption((int) $qId, trim($opt['text']), !empty($opt['is_correct']), $oi + 1);
+        if ($skillType !== 'writing') {
+            $parts = $_POST['parts'] ?? [];
+            foreach ($parts as $pi => $part) {
+                $partId = $this->quizModel->addPart((int) $id, [
+                    'order_num' => $pi + 1,
+                    'title'     => trim($part['title'] ?? 'Part ' . ($pi + 1)),
+                ]);
+                foreach ($part['sections'] ?? [] as $si => $sec) {
+                    $qCount = (int) ($sec['question_count'] ?? 0);
+                    $sectionId = $this->quizModel->addSection((int) $partId, (int) $id, [
+                        'order_num'      => $si + 1,
+                        'title'          => trim($sec['title'] ?? ''),
+                        'question_type'  => $sec['question_type'] ?? 'mcq_single',
+                        'question_count' => $qCount,
+                        'option_count'   => (int) ($sec['option_count'] ?? 4),
+                    ]);
+                    $answers = $sec['answers'] ?? [];
+                    for ($q = 1; $q <= $qCount; $q++) {
+                        $answerText = trim($answers[$q] ?? $answers[$q - 1] ?? '');
+                        $this->quizModel->addAnswer((int) $sectionId, $q, $answerText ?: null);
                     }
                 }
             }
         }
-        foreach ($_POST['questions'] ?? [] as $qi => $q) {
-            if (empty(trim($q['text'] ?? ''))) continue;
-            $qId = $this->quizModel->addQuestion((int) $id, trim($q['text']), $qi + 1);
-            $totalQuestions++;
-            foreach ($q['options'] ?? [] as $oi => $opt) {
-                if (empty(trim($opt['text'] ?? ''))) continue;
-                $this->quizModel->addOption((int) $qId, trim($opt['text']), !empty($opt['is_correct']), $oi + 1);
-            }
-        }
 
         // Cập nhật giao lớp
-        try { $this->quizModel->assignToClasses((int) $id, $classIds); } catch (\Exception) {}
+        $this->quizModel->assignToClasses((int) $id, $classIds);
 
-        $this->session->flash('success', "Đã cập nhật bài kiểm tra! ({$totalQuestions} câu hỏi)");
+        $this->session->flash('success', 'Đã cập nhật bài kiểm tra!');
         $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$id}");
     }
 
-    // POST teacher/quizzes/toggle/{id}
-    // Kích hoạt / tạm ẩn quiz, chỉ cho phép thao tác nếu quiz thuộc lớp của giáo viên
+    // ═══════════════════════════════════════════════════════════
+    // TOGGLE / DELETE
+    // ═══════════════════════════════════════════════════════════
+
     public function toggle(string $id): void
     {
         $quiz = $this->quizModel->find((int) $id);
@@ -429,14 +466,12 @@ class QuizController extends Controller
         $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
     }
 
-    // POST teacher/quizzes/delete/{id}
     public function destroy(string $id): void
     {
         $quiz = $this->quizModel->find((int) $id);
         if ($quiz) {
-            $class = $this->classModel->find((int) $quiz['class_id']);
             $teacherId = (int) $this->session->currentUser()['id'];
-            if ($this->canAccessClass($class, $teacherId)) {
+            if ($this->canAccessQuiz(['class_ids' => $this->quizModel->getClassIds((int) $id)], $teacherId)) {
                 $this->quizModel->delete((int) $id);
                 $this->session->flash('success', 'Đã xóa bài kiểm tra.');
             }
@@ -444,20 +479,21 @@ class QuizController extends Controller
         $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
     }
 
-    // GET teacher/quizzes/{id}/submissions - Danh sách kết quả bài làm
+    // ═══════════════════════════════════════════════════════════
+    // SUBMISSIONS — Kết quả làm bài
+    // ═══════════════════════════════════════════════════════════
+
     public function submissions(string $id): void
     {
-        $quiz = $this->quizModel->getWithQuestions((int) $id);
+        $quiz = $this->quizModel->getFullQuiz((int) $id);
         if (!$quiz) {
             $this->session->flash('error', 'Không tìm thấy bài kiểm tra.');
             $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
-        // Kiểm tra quyền
-        $class = $this->classModel->find((int) $quiz['class_id']);
         $teacherId = (int) $this->session->currentUser()['id'];
-        if (!$this->canAccessClass($class, $teacherId)) {
+        if (!$this->canAccessQuiz($quiz, $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền xem.');
             $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
@@ -465,16 +501,26 @@ class QuizController extends Controller
 
         $students = $this->quizModel->getStudentStatusByQuiz((int) $id);
 
+        // Lấy tên lớp
+        $classNames = [];
+        foreach ($quiz['class_ids'] as $cid) {
+            $c = $this->classModel->find((int) $cid);
+            if ($c) $classNames[] = $c['name'];
+        }
+
         $this->view('teacher/quizzes/submissions', [
             'title'       => 'Kết quả: ' . $quiz['title'],
             'currentUser' => $this->session->currentUser(),
             'quiz'        => $quiz,
-            'className'   => $class['name'],
+            'className'   => implode(', ', $classNames),
             'students'    => $students,
         ], $this->getLayout());
     }
 
-    // GET teacher/quizzes/review/{attemptId} - Xem chi tiết bài làm 1 học sinh
+    // ═══════════════════════════════════════════════════════════
+    // REVIEW — Xem chi tiết bài làm 1 học sinh
+    // ═══════════════════════════════════════════════════════════
+
     public function review(string $id): void
     {
         $attempt = $this->quizModel->getAttemptResult((int) $id);
@@ -484,79 +530,38 @@ class QuizController extends Controller
             return;
         }
 
-        // Kiểm tra quyền (quiz thuộc lớp của GV)
         $quiz = $this->quizModel->find((int) $attempt['quiz_id']);
-        $class = $this->classModel->find((int) $quiz['class_id']);
         $teacherId = (int) $this->session->currentUser()['id'];
-        if (!$this->canAccessClass($class, $teacherId)) {
+        $quizClassIds = $this->quizModel->getClassIds((int) $attempt['quiz_id']);
+        if (!$this->canAccessQuiz(['class_ids' => $quizClassIds], $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền xem bài làm này.');
             $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             return;
         }
 
-        // Lấy tên học sinh
         $db = \Database::getInstance();
         $student = $db->queryOne("SELECT full_name FROM users WHERE id = ?", [$attempt['student_id']]);
 
+        // Lấy writing submissions nếu là bài Writing
+        $writingSubmissions = [];
+        if ($quiz && $quiz['skill_type'] === 'writing') {
+            $writingSubmissions = $this->quizModel->getWritingSubmissionsByAttempt((int) $id);
+        }
+
         $this->view('teacher/quizzes/review', [
-            'title'       => 'Bài làm: ' . ($student['full_name'] ?? 'Học viên'),
-            'currentUser' => $this->session->currentUser(),
-            'attempt'     => $attempt,
-            'studentName' => $student['full_name'] ?? 'Học viên',
-            'className'   => $class['name'],
+            'title'              => 'Bài làm: ' . ($student['full_name'] ?? 'Học viên'),
+            'currentUser'        => $this->session->currentUser(),
+            'attempt'            => $attempt,
+            'quiz'               => $quiz,
+            'studentName'        => $student['full_name'] ?? 'Học viên',
+            'writingSubmissions' => $writingSubmissions,
         ], $this->getLayout());
     }
 
-    // ─── IMAGE UPLOAD ────────────────────────────────────────────
+    // ═══════════════════════════════════════════════════════════
+    // WRITING GRADING — Chấm bài viết
+    // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Upload ảnh đề bài writing. Key = "{si}_{qi}" khớp với name="img_upload[si_qi]" trong form.
-     * Trả về đường dẫn relative (uploads/quiz/xxx.jpg) hoặc null nếu không có / lỗi.
-     */
-    private function uploadQuizImage(string $siQiKey): ?string
-    {
-        $tmp   = $_FILES['img_upload']['tmp_name'][$siQiKey] ?? ''; //lấy đường dẫn tạm của file upload từ form, key là si_qi để xác định ảnh của câu hỏi nào
-        $error = $_FILES['img_upload']['error'][$siQiKey]    ?? UPLOAD_ERR_NO_FILE;
-
-        if ($error !== UPLOAD_ERR_OK || empty($tmp)) { //nếu có lỗi upload hoặc không có file nào được upload, trả về null để sử dụng ảnh cũ (nếu có) hoặc không ảnh
-            return null;
-        }
-
-        $allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-        $finfo   = new \finfo(FILEINFO_MIME_TYPE);//sử dụng finfo để kiểm tra MIME type của file upload, đảm bảo chỉ cho phép các định dạng ảnh an toàn
-        $mime    = $finfo->file($tmp);
-        if (!in_array($mime, $allowed, true)) {
-            return null;
-        }
-
-        if ($_FILES['img_upload']['size'][$siQiKey] > 5 * 1024 * 1024) {
-            return null;
-        }
-
-        $ext = match($mime) { //xác định phần mở rộng file dựa trên MIME type, để lưu file với đuôi đúng
-            'image/jpeg' => 'jpg',
-            'image/png'  => 'png',
-            'image/gif'  => 'gif',
-            'image/webp' => 'webp',
-            default      => 'jpg',
-        };
-
-        $dir = dirname(__DIR__, 3) . '/public/uploads/quiz/'; //xác định thư mục lưu ảnh, nằm trong public/uploads/quiz để có thể truy cập trực tiếp qua URL, tạo thư mục nếu chưa tồn tại
-        if (!is_dir($dir)) {
-            mkdir($dir, 0755, true);
-        }
-
-        $filename = uniqid('qimg_', true) . '.' . $ext;
-        if (!move_uploaded_file($tmp, $dir . $filename)) {
-            return null;
-        }
-
-        return 'uploads/quiz/' . $filename;
-    }
-
-    // ─── WRITING ─────────────────────────────────────────────────
-
-    // GET teacher/quizzes/pending-writing
     public function pendingWriting(): void
     {
         $teacherId = (int) $this->session->currentUser()['id'];
@@ -569,7 +574,6 @@ class QuizController extends Controller
         ], $this->getLayout());
     }
 
-    // GET teacher/quizzes/grade-writing/{id}
     public function showGradeWriting(string $id): void
     {
         $submission = $this->quizModel->getWritingSubmissionById((int) $id);
@@ -579,33 +583,31 @@ class QuizController extends Controller
             return;
         }
 
-        $teacherId = (int) $this->session->currentUser()['id'];
-        $class     = $this->classModel->find((int) $submission['class_id']);
-        if (!$this->canAccessClass($class, $teacherId)) {
-            $this->session->flash('error', 'Bạn không có quyền chấm bài này.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/pending-writing');
-            return;
-        }
-
         $this->view('teacher/quizzes/grade_writing', [
             'title'       => 'Chấm bài: ' . ($submission['student_name'] ?? ''),
             'currentUser' => $this->session->currentUser(),
             'submission'  => $submission,
-            'className'   => $class['name'],
         ], $this->getLayout());
     }
 
-    // POST teacher/quizzes/grade-writing
     public function gradeWriting(): void
     {
         $submissionId = (int) ($_POST['submission_id'] ?? 0);
-        $score        = (float) ($_POST['score'] ?? 0);
-        $feedback     = trim($_POST['feedback'] ?? '');
+        $scores = [
+            'task_achievement' => (float) ($_POST['score_task_achievement'] ?? 0),
+            'coherence'        => (float) ($_POST['score_coherence'] ?? 0),
+            'lexical'          => (float) ($_POST['score_lexical'] ?? 0),
+            'grammar'          => (float) ($_POST['score_grammar'] ?? 0),
+        ];
+        $feedback = trim($_POST['feedback'] ?? '');
 
-        if (!$submissionId || $score < 0 || $score > 10) {
-            $this->session->flash('error', 'Thông tin không hợp lệ.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/pending-writing');
-            return;
+        // Validate scores 0-9
+        foreach ($scores as $key => $val) {
+            if ($val < 0 || $val > 9) {
+                $this->session->flash('error', 'Điểm phải từ 0 đến 9.');
+                $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/grade-writing/{$submissionId}");
+                return;
+            }
         }
 
         $submission = $this->quizModel->getWritingSubmissionById($submissionId);
@@ -615,22 +617,17 @@ class QuizController extends Controller
             return;
         }
 
-        $teacherId = (int) $this->session->currentUser()['id'];
-        $class     = $this->classModel->find((int) $submission['class_id']);
-        if (!$this->canAccessClass($class, $teacherId)) {
-            $this->session->flash('error', 'Bạn không có quyền chấm bài này.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/pending-writing');
-            return;
-        }
-
-        $this->quizModel->gradeWriting($submissionId, $score, $feedback);
+        $this->quizModel->gradeWriting($submissionId, $scores, $feedback);
         $this->quizModel->checkAndUpdateAttemptScore((int) $submission['attempt_id']);
 
-
-
-        $this->session->flash('success', "Đã chấm điểm {$score}/10 cho bài của {$submission['student_name']}.");
+        $avgScore = round(array_sum($scores) / 4, 1);
+        $this->session->flash('success', "Đã chấm điểm {$avgScore}/9 cho bài của {$submission['student_name']}.");
         $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/pending-writing');
     }
+
+    // ═══════════════════════════════════════════════════════════
+    // HELPERS
+    // ═══════════════════════════════════════════════════════════
 
     private function isAdmin(): bool
     {
@@ -650,9 +647,19 @@ class QuizController extends Controller
 
     private function canAccessClass(array|false $class, int $teacherId): bool
     {
-        if ($this->isAdmin()) {
-            return true;
-        }
+        if ($this->isAdmin()) return true;
         return ($class && (int) $class['teacher_id'] === $teacherId);
+    }
+
+    /** Kiểm tra quyền truy cập quiz thông qua class_ids */
+    private function canAccessQuiz(array $quiz, int $teacherId): bool
+    {
+        if ($this->isAdmin()) return true;
+        $classIds = $quiz['class_ids'] ?? [];
+        foreach ($classIds as $cid) {
+            $class = $this->classModel->find((int) $cid);
+            if ($class && (int) $class['teacher_id'] === $teacherId) return true;
+        }
+        return false;
     }
 }

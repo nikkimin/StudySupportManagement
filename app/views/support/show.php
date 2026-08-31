@@ -28,6 +28,7 @@ if (!function_exists('getShowTypeLabel')) {
             'contract_support' => 'Hỗ trợ hợp đồng',
             'class_opening' => 'Khai giảng khóa/lớp học',
             'feedback' => 'Góp ý',
+            'leave_request' => 'Xin nghỉ học',
             'other' => 'Khác',
         ];
         return $labels[$type] ?? 'Khác';
@@ -165,7 +166,7 @@ if (!empty($request['attachments'])) {
 
                             <?php if (!empty($request['current_class_name'])): ?>
                                 <div class="col-6 col-sm-4">
-                                    <div class="info-label">Lớp học hiện tại</div>
+                                    <div class="info-label"><?= $request['request_type'] === 'leave_request' ? 'Lớp học xin nghỉ' : 'Lớp học hiện tại' ?></div>
                                     <div class="info-value"><?= e($request['current_class_name']) ?></div>
                                 </div>
                             <?php endif; ?>

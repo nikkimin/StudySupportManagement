@@ -286,37 +286,49 @@ function formatReportComment(?string $text): string {
         <!-- Điểm mạnh -->
         <div class="mb-3">
             <strong class="text-success"><span class="material-symbols-outlined align-middle fs-6 text-success me-1">thumb_up</span> Điểm mạnh:</strong>
-            <ul class="mt-1" style="padding-left: 20px;">
-                <?php foreach (['listening_strength' => 'Nghe', 'speaking_strength' => 'Nói', 'reading_strength' => 'Đọc', 'writing_strength' => 'Viết'] as $key => $lbl): ?>
-                    <?php if (!empty($report[$key])): ?>
-                        <li class="mb-1" style="text-align: justify;"><strong>Kỹ năng <?= $lbl ?>:</strong> <?= e($report[$key]) ?></li>
-                    <?php endif; ?>
-                <?php endforeach; ?>
-            </ul>
+            <?php if (!empty($report['overall_strength'])): ?>
+                <div class="mt-1 ps-3 text-secondary" style="text-align: justify; white-space: pre-wrap; font-size: 13px;"><?= e($report['overall_strength']) ?></div>
+            <?php else: ?>
+                <ul class="mt-1" style="padding-left: 20px;">
+                    <?php foreach (['listening_strength' => 'Nghe', 'speaking_strength' => 'Nói', 'reading_strength' => 'Đọc', 'writing_strength' => 'Viết'] as $key => $lbl): ?>
+                        <?php if (!empty($report[$key])): ?>
+                            <li class="mb-1 text-secondary" style="text-align: justify; font-size: 13px;"><strong>Kỹ năng <?= $lbl ?>:</strong> <?= e($report[$key]) ?></li>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
         </div>
 
         <!-- Điểm yếu -->
         <div class="mb-3">
             <strong class="text-danger"><span class="material-symbols-outlined align-middle fs-6 text-danger me-1">thumb_down</span> Điểm yếu:</strong>
-            <ul class="mt-1" style="padding-left: 20px;">
-                <?php foreach (['listening_weakness' => 'Nghe', 'speaking_weakness' => 'Nói', 'reading_weakness' => 'Đọc', 'writing_weakness' => 'Viết'] as $key => $lbl): ?>
-                    <?php if (!empty($report[$key])): ?>
-                        <li class="mb-1" style="text-align: justify;"><strong>Kỹ năng <?= $lbl ?>:</strong> <?= e($report[$key]) ?></li>
-                    <?php endif; ?>
-                <?php endforeach; ?>
-            </ul>
+            <?php if (!empty($report['overall_weakness'])): ?>
+                <div class="mt-1 ps-3 text-secondary" style="text-align: justify; white-space: pre-wrap; font-size: 13px;"><?= e($report['overall_weakness']) ?></div>
+            <?php else: ?>
+                <ul class="mt-1" style="padding-left: 20px;">
+                    <?php foreach (['listening_weakness' => 'Nghe', 'speaking_weakness' => 'Nói', 'reading_weakness' => 'Đọc', 'writing_weakness' => 'Viết'] as $key => $lbl): ?>
+                        <?php if (!empty($report[$key])): ?>
+                            <li class="mb-1 text-secondary" style="text-align: justify; font-size: 13px;"><strong>Kỹ năng <?= $lbl ?>:</strong> <?= e($report[$key]) ?></li>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
         </div>
 
         <!-- Phương án cải thiện -->
         <div class="mb-3">
             <strong class="text-primary"><span class="material-symbols-outlined align-middle fs-6 text-primary me-1">trending_up</span> Phương án cải thiện:</strong>
-            <ul class="mt-1" style="padding-left: 20px;">
-                <?php foreach (['listening_improve' => 'Nghe', 'speaking_improve' => 'Nói', 'reading_improve' => 'Đọc', 'writing_improve' => 'Viết'] as $key => $lbl): ?>
-                    <?php if (!empty($report[$key])): ?>
-                        <li class="mb-1" style="text-align: justify;"><strong>Kỹ năng <?= $lbl ?>:</strong> <?= e($report[$key]) ?></li>
-                    <?php endif; ?>
-                <?php endforeach; ?>
-            </ul>
+            <?php if (!empty($report['overall_improve'])): ?>
+                <div class="mt-1 ps-3 text-secondary" style="text-align: justify; white-space: pre-wrap; font-size: 13px;"><?= e($report['overall_improve']) ?></div>
+            <?php else: ?>
+                <ul class="mt-1" style="padding-left: 20px;">
+                    <?php foreach (['listening_improve' => 'Nghe', 'speaking_improve' => 'Nói', 'reading_improve' => 'Đọc', 'writing_improve' => 'Viết'] as $key => $lbl): ?>
+                        <?php if (!empty($report[$key])): ?>
+                            <li class="mb-1 text-secondary" style="text-align: justify; font-size: 13px;"><strong>Kỹ năng <?= $lbl ?>:</strong> <?= e($report[$key]) ?></li>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
         </div>
     </div>
 

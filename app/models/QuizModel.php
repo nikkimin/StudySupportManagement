@@ -1,147 +1,292 @@
 <?php
 /**
- * QuizModel - Quản lý bài kiểm tra trắc nghiệm
+ * QuizModel v2 - Quản lý bài kiểm tra (Exercise / Test)
+ * Hỗ trợ 3 kỹ năng: Listening, Reading, Writing
+ * Cấu trúc: Quiz > Part > Section > Answers
  */
 class QuizModel extends Model
 {
     protected string $table = 'quizzes';
 
-    // ─── QUIZ CRUD ───
+    // ═══════════════════════════════════════════════════════════
+    // QUIZ CRUD
+    // ═══════════════════════════════════════════════════════════
 
-    /** Lấy tất cả quiz của 1 giáo viên (qua classes + quiz_classes) */
+    /** Lấy tất cả quiz của giáo viên (qua classes) */
     public function getByTeacher(int $teacherId): array
     {
         return $this->db->query(
-            "SELECT q.*, c.name AS class_name,
-                    c.id AS class_id,
-                    (SELECT COUNT(*) FROM quiz_questions WHERE quiz_id = q.id) AS question_count
+            "SELECT q.*,
+                    GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names
              FROM quizzes q
-             JOIN (
-                 SELECT id AS quiz_id, class_id FROM quizzes
-                 UNION
-                 SELECT quiz_id, class_id FROM quiz_classes
-             ) AS qmap ON qmap.quiz_id = q.id
-             JOIN classes c ON c.id = qmap.class_id
+             JOIN quiz_classes qc ON qc.quiz_id = q.id
+             JOIN classes c ON c.id = qc.class_id
              WHERE c.teacher_id = ?
+             GROUP BY q.id
              ORDER BY q.created_at DESC",
             [$teacherId]
         );
     }
 
-    public function getAllQuizzesForAssign(): array
-    {
-        return $this->db->query(
-            "SELECT q.*, 
-                    (SELECT COUNT(*) FROM quiz_questions WHERE quiz_id = q.id) AS question_count
-             FROM quizzes q
-             ORDER BY q.title ASC"
-        );
-    }
-
-    /** Lấy tất cả quiz kèm thông tin chi tiết (cho admin) */
+    /** Lấy tất cả quiz kèm thông tin (cho admin) */
     public function getAllWithDetails(): array
     {
         return $this->db->query(
-            "SELECT q.*, c.name AS class_name,
-                    c.id AS class_id,
-                    (SELECT COUNT(*) FROM quiz_questions WHERE quiz_id = q.id) AS question_count
+            "SELECT q.*,
+                    GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names
              FROM quizzes q
-             LEFT JOIN (
-                 SELECT id AS quiz_id, class_id FROM quizzes
-                 UNION
-                 SELECT quiz_id, class_id FROM quiz_classes
-             ) AS qmap ON qmap.quiz_id = q.id
-             LEFT JOIN classes c ON c.id = qmap.class_id
+             LEFT JOIN quiz_classes qc ON qc.quiz_id = q.id
+             LEFT JOIN classes c ON c.id = qc.class_id
+             GROUP BY q.id
              ORDER BY q.created_at DESC"
         );
     }
 
-    /** Lấy quiz theo class_id */
-    public function getByClass(int $classId): array
+    /** Tổng số câu hỏi của quiz */
+    public function getQuestionCount(int $quizId): int
     {
-        return $this->db->query(
-            "SELECT q.*,
-                    (SELECT COUNT(*) FROM quiz_questions WHERE quiz_id = q.id) AS question_count
-             FROM quizzes q
-             WHERE q.class_id = ?
-             ORDER BY q.created_at DESC",
-            [$classId]
+        $row = $this->db->queryOne(
+            "SELECT COALESCE(SUM(s.question_count), 0) AS total
+             FROM quiz_sections s
+             WHERE s.quiz_id = ?",
+            [$quizId]
         );
-    }
-    public function getActiveByClassForStudent(int $classId, int $studentId): array
-    {
-        return $this->db->query(
-            "SELECT DISTINCT q.*,
-                    (SELECT COUNT(*) FROM quiz_questions WHERE quiz_id = q.id) AS question_count,
-                    qs.score, qs.submitted_at, qs.id AS submission_id
-             FROM quizzes q
-             JOIN (
-                 SELECT id AS quiz_id, class_id FROM quizzes WHERE is_active = 1
-                 UNION
-                 SELECT quiz_id, class_id FROM quiz_classes
-             ) AS qmap ON qmap.quiz_id = q.id
-             LEFT JOIN quiz_attempts qs ON qs.quiz_id = q.id AND qs.student_id = ? AND qs.submitted_at IS NOT NULL
-             WHERE qmap.class_id = ? AND q.is_active = 1
-             ORDER BY q.created_at DESC",
-            [$studentId, $classId]
-        );
-    }
-    public function getQuizzesByClass(int $classId): array
-    {
-        return $this->db->query(
-            "SELECT DISTINCT q.*,
-                    (SELECT COUNT(*) FROM quiz_questions WHERE quiz_id = q.id) AS question_count
-             FROM quizzes q
-             JOIN (
-                 SELECT id AS quiz_id, class_id FROM quizzes
-                 UNION
-                 SELECT quiz_id, class_id FROM quiz_classes
-             ) AS qmap ON qmap.quiz_id = q.id
-             WHERE qmap.class_id = ?
-             ORDER BY q.created_at DESC",
-            [$classId]
-        );
+        return (int) ($row['total'] ?? 0);
     }
 
+    // ═══════════════════════════════════════════════════════════
+    // PARTS
+    // ═══════════════════════════════════════════════════════════
 
-
-    /** Lấy chi tiết quiz kèm câu hỏi + đáp án (dùng cho giáo viên) */
-    public function getWithQuestions(int $quizId): array|false
-    {
-        return $this->getFullQuiz($quizId);
-    }
-
-    // ─── QUESTIONS ───
-
-    /** Thêm câu hỏi (không thuộc section) */
-    public function addQuestion(int $quizId, string $text, int $orderNum): string
+    /** Thêm Part */
+    public function addPart(int $quizId, array $data): string
     {
         $this->db->execute(
-            "INSERT INTO quiz_questions (quiz_id, question_text, order_num) VALUES (?, ?, ?)",
-            [$quizId, $text, $orderNum]
+            "INSERT INTO quiz_parts (quiz_id, order_num, title) VALUES (?, ?, ?)",
+            [$quizId, $data['order_num'] ?? 1, $data['title'] ?? null]
         );
         return $this->db->lastInsertId();
     }
 
-    /** Xóa tất cả câu hỏi của quiz (cascade sẽ xóa options) */
-    public function deleteQuestions(int $quizId): void
+    /** Xóa tất cả parts (cascade xóa sections + answers) */
+    public function deleteParts(int $quizId): void
     {
-        $this->db->execute("DELETE FROM quiz_questions WHERE quiz_id = ?", [$quizId]);
+        $this->db->execute("DELETE FROM quiz_parts WHERE quiz_id = ?", [$quizId]);
     }
 
-    // ─── OPTIONS ───
+    /** Lấy parts của quiz */
+    public function getParts(int $quizId): array
+    {
+        return $this->db->query(
+            "SELECT * FROM quiz_parts WHERE quiz_id = ? ORDER BY order_num ASC",
+            [$quizId]
+        );
+    }
 
-    /** Thêm đáp án cho câu hỏi */
-    public function addOption(int $questionId, string $text, bool $isCorrect, int $orderNum): string
+    // ═══════════════════════════════════════════════════════════
+    // SECTIONS
+    // ═══════════════════════════════════════════════════════════
+
+    /** Thêm Section vào Part */
+    public function addSection(int $partId, int $quizId, array $data): string
     {
         $this->db->execute(
-            "INSERT INTO quiz_options (question_id, option_text, is_correct, order_num) VALUES (?, ?, ?, ?)",
-            [$questionId, $text, $isCorrect ? 1 : 0, $orderNum]
+            "INSERT INTO quiz_sections
+             (part_id, quiz_id, order_num, title, question_type, question_count, option_count)
+             VALUES (?, ?, ?, ?, ?, ?, ?)",
+            [
+                $partId,
+                $quizId,
+                $data['order_num'] ?? 1,
+                $data['title'] ?? null,
+                $data['question_type'],
+                (int) ($data['question_count'] ?? 1),
+                (int) ($data['option_count'] ?? 4),
+            ]
         );
         return $this->db->lastInsertId();
     }
 
-    // ─── ATTEMPTS (Student) ───
+    /** Lấy sections của quiz kèm answers */
+    public function getSectionsWithAnswers(int $quizId): array
+    {
+        $sections = $this->db->query(
+            "SELECT s.*, p.title AS part_title, p.order_num AS part_order
+             FROM quiz_sections s
+             JOIN quiz_parts p ON p.id = s.part_id
+             WHERE s.quiz_id = ?
+             ORDER BY p.order_num ASC, s.order_num ASC",
+            [$quizId]
+        );
+        foreach ($sections as &$s) {
+            $s['answers'] = $this->db->query(
+                "SELECT * FROM quiz_answers WHERE section_id = ? ORDER BY question_num ASC",
+                [$s['id']]
+            );
+        }
+        return $sections;
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // ANSWERS (Đáp án giáo viên nhập)
+    // ═══════════════════════════════════════════════════════════
+
+    /** Thêm đáp án cho 1 câu trong section */
+    public function addAnswer(int $sectionId, int $questionNum, ?string $answerText): string
+    {
+        $this->db->execute(
+            "INSERT INTO quiz_answers (section_id, question_num, answer_text) VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE answer_text = VALUES(answer_text)",
+            [$sectionId, $questionNum, $answerText]
+        );
+        return $this->db->lastInsertId();
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // MULTI-CLASS
+    // ═══════════════════════════════════════════════════════════
+
+    /** Giao quiz cho nhiều lớp */
+    public function assignToClasses(int $quizId, array $classIds): void
+    {
+        $this->db->execute("DELETE FROM quiz_classes WHERE quiz_id = ?", [$quizId]);
+        foreach ($classIds as $cid) {
+            $this->db->execute(
+                "INSERT IGNORE INTO quiz_classes (quiz_id, class_id) VALUES (?, ?)",
+                [$quizId, (int) $cid]
+            );
+        }
+    }
+
+    /** Lấy danh sách class_id */
+    public function getClassIds(int $quizId): array
+    {
+        $rows = $this->db->query(
+            "SELECT class_id FROM quiz_classes WHERE quiz_id = ?",
+            [$quizId]
+        );
+        return array_column($rows, 'class_id');
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // FULL QUIZ (kèm Parts + Sections + Answers)
+    // ═══════════════════════════════════════════════════════════
+
+    /** Lấy quiz đầy đủ cấu trúc Part > Section > Answers */
+    public function getFullQuiz(int $quizId): array|false
+    {
+        $quiz = $this->find($quizId);
+        if (!$quiz) return false;
+
+        // Lấy Parts
+        $quiz['parts'] = $this->getParts($quizId);
+
+        // Lấy Sections + Answers cho mỗi Part
+        foreach ($quiz['parts'] as &$part) {
+            $part['sections'] = $this->db->query(
+                "SELECT * FROM quiz_sections WHERE part_id = ? AND quiz_id = ? ORDER BY order_num ASC",
+                [$part['id'], $quizId]
+            );
+            foreach ($part['sections'] as &$section) {
+                $section['answers'] = $this->db->query(
+                    "SELECT * FROM quiz_answers WHERE section_id = ? ORDER BY question_num ASC",
+                    [$section['id']]
+                );
+            }
+        }
+
+        // Tính tổng câu hỏi
+        $quiz['total_questions'] = $this->getQuestionCount($quizId);
+
+        // Lấy class_ids
+        $quiz['class_ids'] = $this->getClassIds($quizId);
+
+        return $quiz;
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // ACCESS CODE (Mã truy cập 5 số cho bài kiểm tra)
+    // ═══════════════════════════════════════════════════════════
+
+    /** Tạo mã truy cập 5 số ngẫu nhiên unique */
+    public function generateAccessCode(): string
+    {
+        do {
+            $code = str_pad((string) random_int(0, 99999), 5, '0', STR_PAD_LEFT);
+            $exists = $this->db->queryOne(
+                "SELECT id FROM quizzes WHERE access_code = ? AND is_active = 1",
+                [$code]
+            );
+        } while ($exists);
+
+        return $code;
+    }
+
+    /** Xác thực mã truy cập */
+    public function verifyAccessCode(int $quizId, string $code): bool
+    {
+        $quiz = $this->find($quizId);
+        if (!$quiz || $quiz['category'] !== 'test') return false;
+        return $quiz['access_code'] === $code;
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // FILE UPLOAD (PDF + Audio)
+    // ═══════════════════════════════════════════════════════════
+
+    /**
+     * Upload file PDF hoặc Audio
+     * @param string $inputName Tên input trong form (VD: 'pdf_file', 'audio_file')
+     * @param string $type 'pdf' hoặc 'audio'
+     * @return string|null Đường dẫn relative nếu upload thành công, null nếu không
+     */
+    public function uploadFile(string $inputName, string $type): ?string
+    {
+        $tmp   = $_FILES[$inputName]['tmp_name'] ?? '';
+        $error = $_FILES[$inputName]['error'] ?? UPLOAD_ERR_NO_FILE;
+
+        if ($error !== UPLOAD_ERR_OK || empty($tmp)) {
+            return null;
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime  = $finfo->file($tmp);
+
+        if ($type === 'pdf') {
+            if ($mime !== 'application/pdf') return null;
+            $maxSize = 20 * 1024 * 1024; // 20MB
+            $subDir  = 'pdf';
+            $ext     = 'pdf';
+        } elseif ($type === 'audio') {
+            $allowed = ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/wave'];
+            if (!in_array($mime, $allowed, true)) return null;
+            $maxSize = 50 * 1024 * 1024; // 50MB
+            $subDir  = 'audio';
+            $ext     = ($mime === 'audio/wav' || $mime === 'audio/x-wav' || $mime === 'audio/wave') ? 'wav' : 'mp3';
+        } else {
+            return null;
+        }
+
+        if ($_FILES[$inputName]['size'] > $maxSize) {
+            return null;
+        }
+
+        $dir = dirname(__DIR__, 2) . '/public/uploads/quiz/' . $subDir . '/';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $filename = uniqid("quiz_{$type}_", true) . '.' . $ext;
+        if (!move_uploaded_file($tmp, $dir . $filename)) {
+            return null;
+        }
+
+        return "uploads/quiz/{$subDir}/{$filename}";
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // ATTEMPTS (Lượt làm bài)
+    // ═══════════════════════════════════════════════════════════
 
     /** Đếm số lần đã làm */
     public function countAttempts(int $quizId, int $studentId): int
@@ -153,7 +298,7 @@ class QuizModel extends Model
         return (int) ($row['cnt'] ?? 0);
     }
 
-    /** Tạo lần làm bài mới */
+    /** Tạo lượt làm bài mới */
     public function createAttempt(int $quizId, int $studentId, int $totalQuestions): string
     {
         $this->db->execute(
@@ -163,57 +308,248 @@ class QuizModel extends Model
         return $this->db->lastInsertId();
     }
 
-    /** Lưu câu trả lời */
-    public function saveAnswer(int $attemptId, int $questionId, ?int $optionId): void
+    /** Lưu câu trả lời của học sinh (L/R) */
+    public function saveAttemptAnswer(int $attemptId, int $sectionId, int $questionNum, ?string $answerText): void
     {
         $this->db->execute(
-            "INSERT INTO quiz_attempt_answers (attempt_id, question_id, selected_option_id) VALUES (?, ?, ?)",
-            [$attemptId, $questionId, $optionId]
+            "INSERT INTO quiz_attempt_answers (attempt_id, section_id, question_num, answer_text) VALUES (?, ?, ?, ?)",
+            [$attemptId, $sectionId, $questionNum, $answerText]
         );
     }
 
-    /** Chấm điểm và cập nhật attempt */
+    /** Lưu bài viết Writing */
+    public function saveWritingSubmission(int $attemptId, int $taskNum, string $answerText, int $wordCount): void
+    {
+        $this->db->execute(
+            "INSERT INTO writing_submissions (attempt_id, task_num, answer_text, word_count)
+             VALUES (?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE answer_text = VALUES(answer_text), word_count = VALUES(word_count), submitted_at = NOW()",
+            [$attemptId, $taskNum, $answerText, $wordCount]
+        );
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // GRADING — Chấm điểm tự động (Listening / Reading)
+    // ═══════════════════════════════════════════════════════════
+
+    /**
+     * Chấm điểm tự động cho bài Listening/Reading.
+     * So sánh quiz_attempt_answers.answer_text với quiz_answers.answer_text
+     */
     public function gradeAttempt(int $attemptId): array
     {
-        // Đếm số câu đúng
-        $row = $this->db->queryOne(
-            "SELECT COUNT(*) as correct_count
-             FROM quiz_attempt_answers aa
-             JOIN quiz_options o ON aa.selected_option_id = o.id
-             WHERE aa.attempt_id = ? AND o.is_correct = 1",
-            [$attemptId]
-        );
-        $correct = (int) ($row['correct_count'] ?? 0);
-
-        // Lấy tổng câu hỏi
         $attempt = $this->db->queryOne(
             "SELECT total_questions, quiz_id FROM quiz_attempts WHERE id = ?",
             [$attemptId]
         );
-        $total = (int) ($attempt['total_questions'] ?? 0);
+        if (!$attempt) return ['correct' => 0, 'total' => 0, 'score' => 0, 'quiz_id' => 0];
 
-        // Tính điểm trên thang 10
+        $total   = (int) $attempt['total_questions'];
+        $correct = 0;
+
+        // Group student answers by section so we can grade mcq_multiple as a set!
+        $studentAnswers = $this->db->query(
+            "SELECT aa.id, aa.section_id, aa.question_num, aa.answer_text,
+                    s.question_type
+             FROM quiz_attempt_answers aa
+             JOIN quiz_sections s ON s.id = aa.section_id
+             WHERE aa.attempt_id = ?
+             ORDER BY aa.section_id ASC, aa.question_num ASC",
+            [$attemptId]
+        );
+
+        $grouped = [];
+        foreach ($studentAnswers as $sa) {
+            $grouped[$sa['section_id']]['type'] = $sa['question_type'];
+            $grouped[$sa['section_id']]['answers'][] = $sa;
+        }
+
+        foreach ($grouped as $sectionId => $secData) {
+            $type = $secData['type'];
+            $answers = $secData['answers'];
+
+            // Get correct answers for this section
+            $correctAnswers = $this->db->query(
+                "SELECT question_num, answer_text FROM quiz_answers WHERE section_id = ? ORDER BY question_num ASC",
+                [$sectionId]
+            );
+            $correctMap = [];
+            foreach ($correctAnswers as $ca) {
+                $correctMap[$ca['question_num']] = $ca['answer_text'];
+            }
+
+            if ($type === 'mcq_multiple') {
+                // Grade as a set!
+                $correctSet = array_map('strtoupper', array_map('trim', array_values(array_filter($correctMap, fn($v) => $v !== null && $v !== ''))));
+                
+                $tempCorrectSet = $correctSet;
+                $studentResultFlags = [];
+                $matchedCount = 0;
+
+                foreach ($answers as $sa) {
+                    $val = strtoupper(trim($sa['answer_text'] ?? ''));
+                    $isCorrectFlag = 0;
+                    if ($val !== '') {
+                        $matchIndex = array_search($val, $tempCorrectSet);
+                        if ($matchIndex !== false) {
+                            $isCorrectFlag = 1;
+                            $matchedCount++;
+                            unset($tempCorrectSet[$matchIndex]); // Prevent duplicate matching
+                        }
+                    }
+                    $studentResultFlags[$sa['id']] = $isCorrectFlag;
+                }
+
+                $correct += $matchedCount;
+
+                // Update is_correct in DB
+                foreach ($studentResultFlags as $saId => $flag) {
+                    $this->db->execute(
+                        "UPDATE quiz_attempt_answers SET is_correct = ? WHERE id = ?",
+                        [$flag, $saId]
+                    );
+                }
+            } else {
+                // Standard 1-to-1 grading
+                foreach ($answers as $sa) {
+                    $correctText = $correctMap[$sa['question_num']] ?? null;
+                    if ($correctText === null) continue;
+
+                    $isCorrect = $this->compareAnswers(
+                        $sa['answer_text'] ?? '',
+                        $correctText,
+                        $type
+                    );
+
+                    if ($isCorrect) $correct++;
+
+                    $this->db->execute(
+                        "UPDATE quiz_attempt_answers SET is_correct = ? WHERE id = ?",
+                        [$isCorrect ? 1 : 0, $sa['id']]
+                    );
+                }
+            }
+        }
+
+        // Tính điểm
         $score = $total > 0 ? round(($correct / $total) * 10, 1) : 0;
 
-        // Cập nhật
+        // Cập nhật attempt
         $this->db->execute(
             "UPDATE quiz_attempts SET submitted_at = NOW(), score = ?, correct_count = ? WHERE id = ?",
             [$score, $correct, $attemptId]
         );
 
         return [
-            'correct' => $correct,
-            'total'   => $total,
-            'score'   => $score,
-            'quiz_id' => $attempt['quiz_id'],
+            'correct'  => $correct,
+            'total'    => $total,
+            'score'    => $score,
+            'quiz_id'  => $attempt['quiz_id'],
         ];
     }
+
+    /**
+     * So sánh đáp án học sinh vs đáp án đúng
+     * - MCQ: so sánh chính xác (A = A)
+     * - MCQ Multiple: so sánh set (A,C,E = C,A,E — thứ tự không quan trọng)
+     * - Fill-in, Short Answer, Map Labeling: case-insensitive, trim
+     * - T/F/NG, Y/N/NG: case-insensitive
+     * - Matching: case-insensitive
+     */
+    private function compareAnswers(string $student, string $correct, string $questionType): bool
+    {
+        $student = trim($student);
+        $correct = trim($correct);
+
+        if ($student === '' || $correct === '') return false;
+
+        switch ($questionType) {
+            case 'mcq_single':
+            case 'true_false_ng':
+            case 'yes_no_ng':
+                return strtoupper($student) === strtoupper($correct);
+
+            case 'mcq_multiple':
+                // So sánh set: "A,C,E" vs "C,A,E"
+                $studentSet = array_map('trim', explode(',', strtoupper($student)));
+                $correctSet = array_map('trim', explode(',', strtoupper($correct)));
+                sort($studentSet);
+                sort($correctSet);
+                return $studentSet === $correctSet;
+
+            case 'fill_in':
+            case 'short_answer':
+            case 'map_labeling':
+            case 'matching':
+                return mb_strtolower($student) === mb_strtolower($correct);
+
+            default:
+                return strtoupper($student) === strtoupper($correct);
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // GRADING — Chấm bài Writing (Rubric IELTS)
+    // ═══════════════════════════════════════════════════════════
+
+    /** Chấm điểm bài Writing với rubric 4 tiêu chí */
+    public function gradeWriting(int $submissionId, array $scores, string $feedback): void
+    {
+        $ta = round((float) ($scores['task_achievement'] ?? 0), 1);
+        $cc = round((float) ($scores['coherence'] ?? 0), 1);
+        $lr = round((float) ($scores['lexical'] ?? 0), 1);
+        $gr = round((float) ($scores['grammar'] ?? 0), 1);
+        $total = round(($ta + $cc + $lr + $gr) / 4, 1);
+
+        $this->db->execute(
+            "UPDATE writing_submissions
+             SET score_task_achievement = ?, score_coherence = ?, score_lexical = ?, score_grammar = ?,
+                 score = ?, feedback = ?, graded_at = NOW()
+             WHERE id = ?",
+            [$ta, $cc, $lr, $gr, $total, $feedback, $submissionId]
+        );
+    }
+
+    /**
+     * Kiểm tra & cập nhật điểm attempt sau khi chấm xong tất cả writing.
+     * Bài Writing: điểm attempt = trung bình điểm các tasks.
+     * Bài L/R kèm writing (mixed): (mcqScore + writingAvg) / 2
+     * Nhưng trong v2, mỗi bài chỉ 1 kỹ năng, nên:
+     *   - Writing quiz: attempt.score = avg writing scores (đã đổi sang thang 10)
+     */
+    public function checkAndUpdateAttemptScore(int $attemptId): void
+    {
+        $stat = $this->db->queryOne(
+            "SELECT COUNT(*) AS total,
+                    SUM(graded_at IS NOT NULL) AS graded,
+                    AVG(CASE WHEN graded_at IS NOT NULL THEN score END) AS avg_writing
+             FROM writing_submissions WHERE attempt_id = ?",
+            [$attemptId]
+        );
+        if (!$stat || (int)$stat['total'] === 0) return;
+        if ((int)$stat['graded'] < (int)$stat['total']) return; // chưa chấm hết
+
+        // Writing quiz: điểm = trung bình 4 tiêu chí, thang 9 → chuyển sang thang 10
+        $writingAvg = (float) $stat['avg_writing'];
+        $finalScore = round(($writingAvg / 9) * 10, 1);
+        if ($finalScore > 10) $finalScore = 10.0;
+
+        $this->db->execute(
+            "UPDATE quiz_attempts SET score = ?, submitted_at = COALESCE(submitted_at, NOW()) WHERE id = ?",
+            [$finalScore, $attemptId]
+        );
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // ATTEMPT RESULTS
+    // ═══════════════════════════════════════════════════════════
 
     /** Lấy kết quả attempt (cho trang kết quả) */
     public function getAttemptResult(int $attemptId): array|false
     {
         $attempt = $this->db->queryOne(
-            "SELECT a.*, q.title AS quiz_title, q.pass_score, q.show_result
+            "SELECT a.*, q.title AS quiz_title, q.pass_score, q.show_result,
+                    q.skill_type, q.category, q.pdf_url
              FROM quiz_attempts a
              JOIN quizzes q ON a.quiz_id = q.id
              WHERE a.id = ?",
@@ -221,18 +557,19 @@ class QuizModel extends Model
         );
         if (!$attempt) return false;
 
-        // Lấy chi tiết câu trả lời
+        // Lấy chi tiết câu trả lời (L/R)
         $attempt['answers'] = $this->db->query(
-            "SELECT aa.question_id, aa.selected_option_id,
-                    qq.question_text, qq.order_num,
-                    o.option_text AS selected_text,
-                    o.is_correct AS selected_is_correct,
-                    (SELECT option_text FROM quiz_options WHERE question_id = qq.id AND is_correct = 1 LIMIT 1) AS correct_text
+            "SELECT aa.section_id, aa.question_num, aa.answer_text AS student_answer,
+                    aa.is_correct,
+                    ca.answer_text AS correct_answer,
+                    s.question_type, s.title AS section_title,
+                    p.title AS part_title, p.order_num AS part_order
              FROM quiz_attempt_answers aa
-             JOIN quiz_questions qq ON aa.question_id = qq.id
-             LEFT JOIN quiz_options o ON aa.selected_option_id = o.id
+             JOIN quiz_sections s ON s.id = aa.section_id
+             JOIN quiz_parts p ON p.id = s.part_id
+             LEFT JOIN quiz_answers ca ON ca.section_id = aa.section_id AND ca.question_num = aa.question_num
              WHERE aa.attempt_id = ?
-             ORDER BY qq.order_num ASC",
+             ORDER BY p.order_num ASC, s.order_num ASC, aa.question_num ASC",
             [$attemptId]
         );
 
@@ -243,80 +580,54 @@ class QuizModel extends Model
     public function getStudentAttempts(int $studentId): array
     {
         return $this->db->query(
-            "SELECT a.*, q.title AS quiz_title, q.pass_score, c.name AS class_name
+            "SELECT a.*, q.title AS quiz_title, q.pass_score, q.skill_type, q.category
              FROM quiz_attempts a
              JOIN quizzes q ON a.quiz_id = q.id
-             JOIN classes c ON q.class_id = c.id
              WHERE a.student_id = ?
              ORDER BY a.started_at DESC",
             [$studentId]
         );
     }
 
-    /** Lấy danh sách quiz active cho học sinh (theo enrollment + quiz_classes) */
+    /** Lấy quiz active cho học sinh */
     public function getActiveForStudent(int $studentId): array
     {
         return $this->db->query(
             "SELECT DISTINCT q.*,
-                    ec.id AS class_id,
-                    ec.name AS class_name,
-                    (SELECT COUNT(*) FROM quiz_questions WHERE quiz_id = q.id) AS question_count,
+                    c.name AS class_name,
+                    (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count,
                     (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ?) AS attempt_count
              FROM enrollments e
-             JOIN classes ec ON ec.id = e.class_id
-             JOIN quizzes q ON q.is_active = 1
-                  AND (
-                      q.class_id = e.class_id
-                      OR EXISTS (SELECT 1 FROM quiz_classes qc WHERE qc.quiz_id = q.id AND qc.class_id = e.class_id)
-                  )
+             JOIN classes c ON c.id = e.class_id
+             JOIN quiz_classes qc ON qc.class_id = c.id
+             JOIN quizzes q ON q.id = qc.quiz_id AND q.is_active = 1
              WHERE e.student_id = ? AND e.status = 'active'
              ORDER BY q.created_at DESC",
             [$studentId, $studentId]
         );
     }
 
-    // ─── TEACHER: XEM KẾT QUẢ ───
+    // ═══════════════════════════════════════════════════════════
+    // TEACHER: Xem kết quả & Chấm Writing
+    // ═══════════════════════════════════════════════════════════
 
-    /**
-     * Lấy toàn bộ bài đã nộp của tất cả lớp thuộc giáo viên (trang sổ điểm tổng hợp).
-     */
-    public function getAllAttemptsByTeacher(int $teacherId): array
-    {
-        return $this->db->query(
-            "SELECT a.id AS attempt_id, a.score, a.submitted_at,
-                    a.correct_count, a.total_questions,
-                    u.id AS student_id, u.full_name AS student_name, u.email,
-                    q.id AS quiz_id, q.title AS quiz_title, q.pass_score,
-                    c.id AS class_id, c.name AS class_name,
-                    (SELECT COUNT(*) FROM writing_submissions ws
-                     WHERE ws.attempt_id = a.id AND ws.graded_at IS NULL) AS pending_writing
-             FROM quiz_attempts a
-             JOIN quizzes q  ON a.quiz_id   = q.id
-             JOIN classes c  ON q.class_id  = c.id
-             JOIN users u    ON a.student_id = u.id
-             WHERE c.teacher_id = ? AND a.submitted_at IS NOT NULL
-             ORDER BY a.submitted_at DESC",
-            [$teacherId]
-        );
-    }
-
-    /** Lấy danh sách tất cả học sinh trong lớp kèm trạng thái đã làm/chưa làm quiz */
+    /** Danh sách trạng thái làm bài của học sinh theo quiz */
     public function getStudentStatusByQuiz(int $quizId): array
     {
-        $quiz = $this->find($quizId);
-        if (!$quiz) return [];
+        // Lấy danh sách class_ids
+        $classIds = $this->getClassIds($quizId);
+        if (empty($classIds)) return [];
 
-        // Lấy tất cả học sinh trong lớp
+        $placeholders = implode(',', array_fill(0, count($classIds), '?'));
         $students = $this->db->query(
-            "SELECT u.id, u.full_name, u.email, u.avatar
+            "SELECT DISTINCT u.id, u.full_name, u.email, u.avatar
              FROM users u
              JOIN enrollments e ON e.student_id = u.id
-             WHERE e.class_id = ? AND e.status = 'active'
+             WHERE e.class_id IN ({$placeholders}) AND e.status = 'active'
              ORDER BY u.full_name ASC",
-            [$quiz['class_id']]
+            $classIds
         );
 
-        // Lấy attempts của quiz này
         foreach ($students as &$s) {
             $s['attempts'] = $this->db->query(
                 "SELECT id, started_at, submitted_at, score, correct_count, total_questions
@@ -328,8 +639,7 @@ class QuizModel extends Model
             $s['attempt_count'] = count($s['attempts']);
             $s['best_score'] = null;
             if ($s['attempt_count'] > 0) {
-                $scores = array_column($s['attempts'], 'score');
-                $scores = array_filter($scores, fn($v) => $v !== null);
+                $scores = array_filter(array_column($s['attempts'], 'score'), fn($v) => $v !== null);
                 $s['best_score'] = !empty($scores) ? max($scores) : null;
             }
         }
@@ -337,7 +647,55 @@ class QuizModel extends Model
         return $students;
     }
 
-    /** Lấy tất cả attempts của quiz (cho bảng thống kê giáo viên) */
+    /** Bài writing chờ chấm */
+    public function getPendingWritingByTeacher(int $teacherId): array
+    {
+        return $this->db->query(
+            "SELECT ws.id AS submission_id, ws.attempt_id, ws.task_num,
+                    ws.answer_text, ws.word_count, ws.submitted_at,
+                    u.full_name AS student_name, u.avatar,
+                    q.id AS quiz_id, q.title AS quiz_title, q.pdf_url,
+                    GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_name
+             FROM writing_submissions ws
+             JOIN quiz_attempts a ON ws.attempt_id = a.id
+             JOIN users u ON a.student_id = u.id
+             JOIN quizzes q ON a.quiz_id = q.id
+             JOIN quiz_classes qc ON qc.quiz_id = q.id
+             JOIN classes c ON c.id = qc.class_id
+             WHERE c.teacher_id = ? AND ws.graded_at IS NULL
+             GROUP BY ws.id
+             ORDER BY ws.submitted_at ASC",
+            [$teacherId]
+        );
+    }
+
+    /** Lấy writing submission theo ID */
+    public function getWritingSubmissionById(int $submissionId): array|false
+    {
+        return $this->db->queryOne(
+            "SELECT ws.*,
+                    u.full_name AS student_name,
+                    a.student_id, a.started_at,
+                    q.title AS quiz_title, q.id AS quiz_id, q.pdf_url, q.writing_task_count
+             FROM writing_submissions ws
+             JOIN quiz_attempts a ON ws.attempt_id = a.id
+             JOIN users u ON a.student_id = u.id
+             JOIN quizzes q ON a.quiz_id = q.id
+             WHERE ws.id = ?",
+            [$submissionId]
+        );
+    }
+
+    /** Lấy tất cả writing submissions của 1 attempt */
+    public function getWritingSubmissionsByAttempt(int $attemptId): array
+    {
+        return $this->db->query(
+            "SELECT * FROM writing_submissions WHERE attempt_id = ? ORDER BY task_num ASC",
+            [$attemptId]
+        );
+    }
+
+    /** Lấy tất cả attempts của quiz */
     public function getAllAttemptsByQuiz(int $quizId): array
     {
         return $this->db->query(
@@ -350,160 +708,9 @@ class QuizModel extends Model
         );
     }
 
-    // ─── MULTI-CLASS ─────────────────────────────────────────────
-
-    /** Giao quiz cho nhiều lớp */
-    public function assignToClasses(int $quizId, array $classIds): void
-    {
-        $this->db->execute("DELETE FROM `quiz_classes` WHERE quiz_id = ?", [$quizId]);
-        foreach ($classIds as $cid) {
-            $this->db->execute(
-                "INSERT IGNORE INTO `quiz_classes` (quiz_id, class_id) VALUES (?, ?)",
-                [$quizId, (int) $cid]
-            );
-        }
-    }
-
-    /** Lấy danh sách class_id của quiz */
-    public function getClassIds(int $quizId): array
-    {
-        $rows = $this->db->query(
-            "SELECT class_id FROM `quiz_classes` WHERE quiz_id = ?", [$quizId]
-        );
-        return array_column($rows, 'class_id');
-    }
-
-    public function assignToSingleClass(int $quizId, int $classId): void
-    {
-        $quiz = $this->find($quizId);
-        if ($quiz && (int)$quiz['class_id'] === $classId) {
-            return;
-        }
-        $this->db->execute(
-            "INSERT IGNORE INTO `quiz_classes` (quiz_id, class_id) VALUES (?, ?)",
-            [$quizId, $classId]
-        );
-    }
-
-    public function unassignFromSingleClass(int $quizId, int $classId): void
-    {
-        $this->db->execute(
-            "DELETE FROM `quiz_classes` WHERE quiz_id = ? AND class_id = ?",
-            [$quizId, $classId]
-        );
-    }
-
-
-    /** Lấy quiz active cho học sinh (check cả class_id cũ và quiz_classes) */
-    public function getActiveForStudentV2(int $studentId): array
-    {
-        return $this->db->query(
-            "SELECT DISTINCT q.*, c.name AS class_name
-             FROM `quizzes` q
-             JOIN `classes` c ON (
-                 q.class_id = c.id
-                 OR c.id IN (SELECT class_id FROM quiz_classes WHERE quiz_id = q.id)
-             )
-             JOIN `enrollments` e ON e.class_id = c.id AND e.student_id = ? AND e.status = 'active'
-             WHERE q.is_active = 1
-             ORDER BY q.created_at DESC",
-            [$studentId]
-        );
-    }
-
-    // ─── SECTIONS ────────────────────────────────────────────────
-
-    /** Lấy sections kèm questions + options */
-    public function getSectionsWithQuestions(int $quizId): array
-    {
-        $sections = $this->db->query(
-            "SELECT * FROM `quiz_sections` WHERE quiz_id = ? ORDER BY order_num ASC",
-            [$quizId]
-        );
-        foreach ($sections as &$s) {
-            $s['questions'] = $this->db->query(
-                "SELECT * FROM `quiz_questions` WHERE section_id = ? ORDER BY order_num ASC",
-                [$s['id']]
-            );
-            foreach ($s['questions'] as &$q) {
-                $q['options'] = $this->db->query(
-                    "SELECT * FROM `quiz_options` WHERE question_id = ? ORDER BY order_num ASC",
-                    [$q['id']]
-                );
-            }
-        }
-        return $sections;
-    }
-
-    /** Tạo section */
-    public function addSection(int $quizId, array $data): string
-    {
-        $this->db->execute(
-            "INSERT INTO `quiz_sections`
-             (quiz_id, order_num, title, instruction, content_type, content_text, audio_url, audio_max_plays)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            [
-                $quizId,
-                $data['order_num']      ?? 1,
-                $data['title']          ?: null,
-                $data['instruction']    ?: null,
-                $data['content_type']   ?? 'none',
-                $data['content_text']   ?: null,
-                $data['audio_url']      ?: null,
-                (int)($data['audio_max_plays'] ?? 0),
-            ]
-        );
-        return $this->db->lastInsertId();
-    }
-
-    /** Xóa sections của quiz */
-    public function deleteSections(int $quizId): void
-    {
-        $this->db->execute("DELETE FROM `quiz_sections` WHERE quiz_id = ?", [$quizId]);
-    }
-
-    /** Thêm câu hỏi vào section */
-    public function addQuestionToSection(int $quizId, int $sectionId, string $text, int $orderNum): string
-    {
-        $this->db->execute(
-            "INSERT INTO `quiz_questions` (quiz_id, section_id, question_text, order_num)
-             VALUES (?, ?, ?, ?)",
-            [$quizId, $sectionId, $text, $orderNum]
-        );
-        return $this->db->lastInsertId();
-    }
-
-    /** Lấy full quiz kèm sections + questions */
-    public function getFullQuiz(int $quizId): array|false
-    {
-        $quiz = $this->find($quizId);
-        if (!$quiz) return false;
-
-        // Câu hỏi không thuộc section
-        $quiz['questions'] = $this->db->query(
-            "SELECT * FROM `quiz_questions` WHERE quiz_id = ? AND section_id IS NULL ORDER BY order_num ASC",
-            [$quizId]
-        );
-        foreach ($quiz['questions'] as &$q) {
-            $q['options'] = $this->db->query(
-                "SELECT * FROM `quiz_options` WHERE question_id = ? ORDER BY order_num ASC",
-                [$q['id']]
-            );
-        }
-
-        $quiz['sections'] = $this->getSectionsWithQuestions($quizId);
-
-        // Gộp tất cả câu hỏi
-        $quiz['all_questions'] = [];
-        foreach ($quiz['questions'] as $q) $quiz['all_questions'][] = $q;
-        foreach ($quiz['sections'] as $s) {
-            foreach ($s['questions'] as $q) $quiz['all_questions'][] = $q;
-        }
-
-        $quiz['class_ids'] = $this->getClassIds($quizId);
-
-        return $quiz;
-    }
+    // ═══════════════════════════════════════════════════════════
+    // EMBED URL HELPER
+    // ═══════════════════════════════════════════════════════════
 
     /** Chuyển YouTube/Drive URL sang embed URL */
     public static function toEmbedUrl(string $url): string
@@ -517,131 +724,46 @@ class QuizModel extends Model
         return $url;
     }
 
-    // ─── WRITING ─────────────────────────────────────────────────
+    // ═══════════════════════════════════════════════════════════
+    // CLASS ASSIGNMENT HELPERS
+    // ═══════════════════════════════════════════════════════════
 
-    public function addWritingQuestion(int $quizId, ?int $sectionId, string $text, int $minWords, ?string $imageUrl, int $orderNum): string
-    {
-        $this->db->execute(
-            "INSERT INTO `quiz_questions` (quiz_id, section_id, question_text, question_type, image_url, min_words, order_num)
-             VALUES (?, ?, ?, 'writing', ?, ?, ?)",
-            [$quizId, $sectionId, $text, $imageUrl, $minWords, $orderNum]
-        );
-        return $this->db->lastInsertId();
-    }
-
-    public function saveWritingAnswer(int $attemptId, int $questionId, string $answerText, int $wordCount): void
-    {
-        $this->db->execute(
-            "INSERT INTO `writing_submissions` (attempt_id, question_id, answer_text, word_count)
-             VALUES (?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE answer_text = VALUES(answer_text), word_count = VALUES(word_count), submitted_at = NOW()",
-            [$attemptId, $questionId, $answerText, $wordCount]
-        );
-    }
-    // Lưu câu trả lời viết của học sinh, nếu đã có thì cập nhật lại answer_text, word_count và submitted_at
-    public function getPendingWritingByTeacher(int $teacherId): array
+    public function getQuizzesByClass(int $classId): array
     {
         return $this->db->query(
-            "SELECT ws.id AS submission_id, ws.attempt_id, ws.question_id,
-                    ws.answer_text, ws.word_count, ws.submitted_at,
-                    u.full_name AS student_name, u.avatar,
-                    qq.question_text, qq.min_words, qq.image_url,
-                    q.id AS quiz_id, q.title AS quiz_title,
-                    c.name AS class_name
-             FROM `writing_submissions` ws
-             JOIN `quiz_attempts` a   ON ws.attempt_id  = a.id
-             JOIN `users` u           ON a.student_id   = u.id
-             JOIN `quiz_questions` qq ON ws.question_id = qq.id
-             JOIN `quizzes` q         ON a.quiz_id      = q.id
-             JOIN `classes` c         ON q.class_id     = c.id
-             WHERE c.teacher_id = ? AND ws.graded_at IS NULL
-             ORDER BY ws.submitted_at ASC",
-            [$teacherId]
+            "SELECT DISTINCT q.*,
+                    (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count
+             FROM quizzes q
+             JOIN quiz_classes qc ON qc.quiz_id = q.id
+             WHERE qc.class_id = ?
+             ORDER BY q.created_at DESC",
+            [$classId]
         );
     }
 
-    public function gradeWriting(int $submissionId, float $score, string $feedback): void
-    {
-        $this->db->execute(
-            "UPDATE `writing_submissions` SET score = ?, feedback = ?, graded_at = NOW() WHERE id = ?",
-            [$score, $feedback, $submissionId]
-        );
-    }
-
-    /**
-     * Sau khi chấm 1 bài viết: nếu tất cả writing của attempt đã được chấm,
-     * tính điểm tổng và cập nhật quiz_attempts.score.
-     */
-    public function checkAndUpdateAttemptScore(int $attemptId): void
-    {
-        $stat = $this->db->queryOne(
-            "SELECT COUNT(*)                                                 AS total,
-                    SUM(graded_at IS NOT NULL)                               AS graded,
-                    AVG(CASE WHEN graded_at IS NOT NULL THEN score END)      AS avg_writing
-             FROM `writing_submissions` WHERE attempt_id = ?",
-            [$attemptId]
-        );
-        if (!$stat || (int)$stat['total'] === 0) return;
-        if ((int)$stat['graded'] < (int)$stat['total']) return; // chưa chấm hết
-        //thống kê số câu hỏi trắc nghiệm và câu trả lời đúng
-        $attempt = $this->db->queryOne(
-            "SELECT total_questions, correct_count FROM quiz_attempts WHERE id = ?",
-            [$attemptId]
-        );
-        if (!$attempt) return;
-
-        $mcqTotal    = (int) $attempt['total_questions']; //số câu hỏi trắc nghiệm
-        $writingAvg  = (float) $stat['avg_writing']; //điểm trung bình câu trả lời
-
-        if ($mcqTotal === 0) { //nếu không có câu hỏi trắc nghiệm, điểm cuối cùng là điểm trung bình câu trả lời
-            $finalScore = round($writingAvg, 1);
-        } else { //nếu có câu hỏi trắc nghiệm, tính điểm cuối cùng là điểm trung bình của điểm trắc nghiệm và điểm trung bình câu trả lời
-            $mcqScore   = round(((int)$attempt['correct_count'] / $mcqTotal) * 10, 1);
-            $finalScore = round(($mcqScore + $writingAvg) / 2, 1);
-        }
-
-        $this->db->execute(
-            "UPDATE quiz_attempts SET score = ? WHERE id = ?",
-            [$finalScore, $attemptId]
-        );
-    }
-
-    public function getWritingSubmission(int $attemptId, int $questionId): array|false
-    {
-        return $this->db->queryOne(
-            "SELECT * FROM `writing_submissions` WHERE attempt_id = ? AND question_id = ?",
-            [$attemptId, $questionId]
-        );
-    }
-
-    public function getWritingSubmissionsByAttempt(int $attemptId): array
+    public function getAllQuizzesForAssign(): array
     {
         return $this->db->query(
-            "SELECT ws.*, qq.question_text, qq.min_words, qq.image_url, qq.order_num
-             FROM `writing_submissions` ws
-             JOIN `quiz_questions` qq ON ws.question_id = qq.id
-             WHERE ws.attempt_id = ?
-             ORDER BY qq.order_num ASC",
-            [$attemptId]
+            "SELECT q.*,
+                    (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count
+             FROM quizzes q
+             ORDER BY q.created_at DESC"
         );
     }
 
-    public function getWritingSubmissionById(int $submissionId): array|false
+    public function assignToSingleClass(int $quizId, int $classId): void
     {
-        return $this->db->queryOne(
-            "SELECT ws.*, qq.question_text, qq.min_words, qq.image_url,
-                    u.full_name AS student_name,
-                    a.student_id,
-                    q.title AS quiz_title, q.id AS quiz_id, q.class_id,
-                    a.started_at
-             FROM `writing_submissions` ws
-             JOIN `quiz_attempts` a   ON ws.attempt_id  = a.id
-             JOIN `users` u           ON a.student_id   = u.id
-             JOIN `quiz_questions` qq ON ws.question_id = qq.id
-             JOIN `quizzes` q         ON a.quiz_id      = q.id
-             WHERE ws.id = ?",
-            [$submissionId]
+        $this->db->execute(
+            "INSERT IGNORE INTO quiz_classes (quiz_id, class_id) VALUES (?, ?)",
+            [$quizId, $classId]
         );
     }
 
+    public function unassignFromSingleClass(int $quizId, int $classId): void
+    {
+        $this->db->execute(
+            "DELETE FROM quiz_classes WHERE quiz_id = ? AND class_id = ?",
+            [$quizId, $classId]
+        );
+    }
 }

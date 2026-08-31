@@ -88,12 +88,13 @@ class SupportController extends Controller
             'contract_support' => 'Hỗ trợ hợp đồng',
             'class_opening' => 'Khai giảng khóa/lớp học',
             'feedback' => 'Góp ý',
+            'leave_request' => 'Xin nghỉ học',
             'other' => 'Khác',
         ];
         
         $roleMapping = [
             'guest' => ['course_registration', 'account_support', 'error_report'],
-            ROLE_STUDENT => ['class_transfer', 'course_registration', 'account_support', 'error_report', 'contract_support', 'feedback', 'other'],
+            ROLE_STUDENT => ['class_transfer', 'course_registration', 'account_support', 'error_report', 'contract_support', 'feedback', 'leave_request', 'other'],
             ROLE_TEACHER => ['account_support', 'error_report', 'contract_support', 'feedback', 'other'],
             ROLE_ADMIN => ['contract_support', 'class_opening', 'feedback', 'other'],
             ROLE_MANAGER => ['feedback', 'other']
@@ -178,6 +179,7 @@ class SupportController extends Controller
             'contract_support' => 'Hỗ trợ hợp đồng',
             'class_opening' => 'Khai giảng khóa/lớp học',
             'feedback' => 'Góp ý',
+            'leave_request' => 'Xin nghỉ học',
             'other' => 'Khác',
         ];
 
