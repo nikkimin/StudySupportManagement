@@ -139,6 +139,33 @@ $statusOpts = ['present' => ['Có mặt','#2E7D32','#E8F5E9'], 'late' => ['Muộ
                 <input type="hidden" name="class_id"  value="<?= $class['id'] ?>">
                 <input type="hidden" name="lesson_id" value="<?= $currentLesson['id'] ?>">
 
+                <!-- Form nhập thông tin bài học -->
+                <div class="px-4 py-3 border-bottom bg-light">
+                    <h6 class="fw-bolder text-primary mb-3" style="font-size:0.85rem;letter-spacing:0.5px;">
+                        <span class="material-symbols-outlined fs-6 align-middle me-1">auto_stories</span>
+                        Thông tin bài học & giáo án
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-5">
+                            <label class="form-label fw-bold mb-1" style="font-size:0.8rem;color:var(--on-surface-variant);">Tiêu đề bài học <span class="text-danger">*</span></label>
+                            <input type="text" name="lesson_title" class="form-control rounded-2" 
+                                   value="<?= e($currentLesson['title']) ?>" required 
+                                   placeholder="Ví dụ: Lesson 1: Introduction to IELTS Listening" style="font-size:0.85rem;padding:8px 12px;border-color:var(--outline-variant);">
+                        </div>
+                        <div class="col-12 col-md-7">
+                            <label class="form-label fw-bold mb-1" style="font-size:0.8rem;color:var(--on-surface-variant);">Link video bài giảng (nếu có)</label>
+                            <input type="url" name="lesson_video_url" class="form-control rounded-2" 
+                                   value="<?= e($currentLesson['video_url'] ?? '') ?>" 
+                                   placeholder="https://youtube.com/watch?v=..." style="font-size:0.85rem;padding:8px 12px;border-color:var(--outline-variant);">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold mb-1" style="font-size:0.8rem;color:var(--on-surface-variant);">Tóm tắt nội dung bài học</label>
+                            <textarea name="lesson_content" class="form-control rounded-2" rows="2" 
+                                      placeholder="Mô tả tóm tắt nội dung chính đã dạy trong buổi học..." style="font-size:0.85rem;padding:8px 12px;border-color:var(--outline-variant);"><?= e($currentLesson['content'] ?? '') ?></textarea>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Danh sách học viên -->
                 <div class="table-responsive">
                     <table class="table mb-0 align-middle">

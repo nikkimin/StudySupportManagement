@@ -29,10 +29,10 @@ $avgPct = $totalStudents > 0
             <strong><?= (strpos(mb_strtolower($class['name']), 'lớp') === 0 ? '' : 'Lớp ') . e($class['name']) ?></strong>
         </p>
     </div>
-    <a href="<?= url('teacher/attendance/' . $class['id']) ?>"
+    <a href="<?= url('teacher/classes/' . $class['id'] . '?tab=lessons') ?>"
        class="btn rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2"
        style="background:var(--primary);color:white;font-size:.85rem;">
-        <span class="material-symbols-outlined fs-6">how_to_reg</span> Điểm danh
+        <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại lớp học
     </a>
 </div>
 

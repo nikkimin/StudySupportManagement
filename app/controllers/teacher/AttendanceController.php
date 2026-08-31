@@ -52,56 +52,12 @@ class AttendanceController extends Controller
         $teacherId = (int) $this->session->currentUser()['id'];
         $class     = $this->findClassOr404((int) $classId, $teacherId);
 
-        // Lấy buổi học đang được chọn (mặc định buổi gần nhất chưa điểm danh)
         $lessonId  = (int) ($_GET['lesson_id'] ?? 0);
-        $lessons   = $this->lessonModel->getByClass((int) $classId);
-
-        // Nếu không chọn buổi → tự động chọn buổi gần nhất chưa điểm danh
-        if (!$lessonId && !empty($lessons)) {
-            foreach ($lessons as $l) {
-                if (!$this->attendanceModel->isRecorded((int) $l['id'])) {
-                    $lessonId = (int) $l['id'];
-                    break;
-                }
-            }
-            // Nếu tất cả đã điểm danh → chọn buổi cuối
-            if (!$lessonId) {
-                $lessonId = (int) end($lessons)['id'];
-            }
+        if ($lessonId > 0) {
+            $this->redirect('teacher/classes/' . $classId . '?tab=lessons&lesson_id=' . $lessonId);
+        } else {
+            $this->redirect('teacher/classes/' . $classId . '?tab=lessons');
         }
-
-        $currentLesson  = $lessonId ? $this->lessonModel->find($lessonId) : null;
-        $students       = $this->classModel->getStudents((int) $classId);
-        $existingRecords = $lessonId ? $this->attendanceModel->getByLesson($lessonId) : [];
-
-        // Map existing records để dễ lookup
-        $recordMap = [];
-        foreach ($existingRecords as $r) { //tạo một mảng $recordMap có key là student_id và value là record điểm danh của học sinh đó, giúp dễ dàng tra cứu khi hiển thị form điểm danh
-            $recordMap[$r['student_id']] = $r;
-        }
-
-        // Pre-compute trạng thái đã điểm danh của từng buổi học (tránh gọi model trong view)
-        $recordedLessons = [];
-        foreach ($lessons as $l) {
-            $recordedLessons[(int) $l['id']] = $this->attendanceModel->isRecorded((int) $l['id']);
-        }
-
-        $isRecorded = $lessonId ? $this->attendanceModel->isRecorded($lessonId) : false;
-        $summary    = $this->attendanceModel->getSummaryByClass((int) $classId);
-
-        $this->view('teacher/attendance/index', [
-            'title'          => 'Điểm danh — ' . $class['name'],
-            'currentUser'    => $this->session->currentUser(),
-            'class'          => $class,
-            'lessons'        => $lessons,
-            'currentLesson'  => $currentLesson,
-            'lessonId'       => $lessonId,
-            'students'       => $students,
-            'recordMap'      => $recordMap,
-            'recordedLessons'=> $recordedLessons,
-            'isRecorded'     => $isRecorded,
-            'summary'        => $summary,
-        ], 'teacher');
     }
 
     // ── GET teacher/attendance/{classId}/report ───────────────────
@@ -147,13 +103,67 @@ class AttendanceController extends Controller
         $teacherId = (int) $this->session->currentUser()['id'];
         $classId   = (int) ($_POST['class_id']  ?? 0);
         $lessonId  = (int) ($_POST['lesson_id'] ?? 0);
+        $classSessionId = (int) ($_POST['class_session_id'] ?? 0);
 
         $class  = $this->findClassOr404($classId, $teacherId);
+        $db = \Database::getInstance();
+
+        // Tự động tạo bài học (lazy-create) nếu chưa tồn tại
+        if ($lessonId === 0 && $classSessionId > 0) {
+            $existing = $db->queryOne(
+                "SELECT id FROM lessons WHERE class_session_id = ? LIMIT 1",
+                [$classSessionId]
+            );
+            if ($existing) {
+                $lessonId = (int)$existing['id'];
+            } else {
+                $session = $db->queryOne("SELECT * FROM class_sessions WHERE id = ?", [$classSessionId]);
+                if ($session && (int)$session['class_id'] === $classId) {
+                    $orderNum = (int)$db->queryOne(
+                        "SELECT COUNT(*) as cnt FROM class_sessions WHERE class_id = ? AND (session_date < ? OR (session_date = ? AND id <= ?))",
+                        [$classId, $session['session_date'], $session['session_date'], $classSessionId]
+                    )['cnt'];
+                    
+                    $lessonTitle = trim($_POST['lesson_title'] ?? '');
+                    
+                    $db->execute(
+                        "INSERT INTO lessons (course_id, class_id, title, order_num, lesson_date, class_session_id, status, is_public, created_at)
+                         VALUES (?, ?, ?, ?, ?, ?, 'taught', 1, NOW())",
+                        [
+                            (int)$class['course_id'],
+                            $classId,
+                            $lessonTitle ?: ("Lesson " . $orderNum),
+                            $orderNum,
+                            $session['session_date'],
+                            $classSessionId
+                        ]
+                    );
+                    $lessonId = (int)$db->lastInsertId();
+                }
+            }
+        }
+
         $lesson = $this->lessonModel->find($lessonId);
 
         if (!$lesson || (int) $lesson['class_id'] !== $classId) {
             $this->session->flash('error', 'Buổi học không hợp lệ.');
-            $this->redirect('teacher/attendance/' . $classId);
+            $this->redirect('teacher/classes/' . $classId);
+            return;
+        }
+
+        // Nhận và kiểm tra hợp lệ thông tin bài học từ form
+        $lessonTitle   = trim($_POST['lesson_title'] ?? '');
+        $lessonContent = trim($_POST['lesson_content'] ?? '');
+        $lessonVideoUrl= trim($_POST['lesson_video_url'] ?? '');
+
+        if (empty($lessonTitle)) {
+            $this->session->flash('error', 'Tiêu đề bài học không được để trống.');
+            $redirectTo = $_POST['redirect_to'] ?? '';
+            if ($redirectTo) {
+                $this->redirect($redirectTo);
+            } else {
+                $this->redirect('teacher/attendance/' . $classId . '?lesson_id=' . $lessonId);
+            }
             return;
         }
 
@@ -179,15 +189,26 @@ class AttendanceController extends Controller
 
         $this->attendanceModel->saveAll($classId, $lessonId, $records);
 
-        // Cập nhật trạng thái buổi học → "Đã dạy"
-        $this->lessonModel->update($lessonId, ['status' => 'taught']);
+        // Cập nhật thông tin bài học và trạng thái buổi học → "Đã dạy"
+        $this->lessonModel->update($lessonId, [
+            'title'     => $lessonTitle,
+            'content'   => $lessonContent ?: null,
+            'video_url' => $lessonVideoUrl ?: null,
+            'status'    => 'taught'
+        ]);
 
         $present = count(array_filter($records, fn($r) => $r['status'] === 'present'));
         $total   = count($records);
         $this->session->flash('success',
-            "Đã lưu điểm danh buổi \"{$lesson['title']}\": {$present}/{$total} học viên có mặt."
+            "Đã lưu điểm danh buổi \"" . e($lessonTitle) . "\": {$present}/{$total} học viên có mặt."
         );
-        $this->redirect('teacher/attendance/' . $classId . '?lesson_id=' . $lessonId);
+
+        $redirectTo = $_POST['redirect_to'] ?? '';
+        if ($redirectTo) {
+            $this->redirect($redirectTo);
+        } else {
+            $this->redirect('teacher/attendance/' . $classId . '?lesson_id=' . $lessonId);
+        }
     }
 
     // ── Helpers ───────────────────────────────────────────────────
