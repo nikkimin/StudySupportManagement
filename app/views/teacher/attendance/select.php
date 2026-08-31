@@ -14,7 +14,7 @@
         $pct = $max > 0 ? min(100, round($cur/$max*100)) : 0;
     ?>
     <div class="col-12 col-md-6 col-lg-4">
-        <a href="<?= url('teacher/attendance/' . $c['id']) ?>" class="text-decoration-none d-block h-100">
+        <a href="<?= url('teacher/classes/' . $c['id'] . '?tab=lessons') ?>" class="text-decoration-none d-block h-100">
             <div class="card-custom h-100 border-0 d-flex flex-column"
                  style="transition:transform .18s,box-shadow .18s;"
                  onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 8px 24px rgba(26,52,100,0.12)'"

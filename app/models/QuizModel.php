@@ -607,6 +607,25 @@ class QuizModel extends Model
         );
     }
 
+    /** Lấy quiz active cho học sinh theo lớp học cụ thể */
+    public function getActiveByClassForStudent(int $classId, int $studentId): array
+    {
+        return $this->db->query(
+            "SELECT DISTINCT q.*,
+                    c.name AS class_name,
+                    qc.lesson_id,
+                    (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count,
+                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ?) AS attempt_count
+             FROM enrollments e
+             JOIN classes c ON c.id = e.class_id
+             JOIN quiz_classes qc ON qc.class_id = c.id
+             JOIN quizzes q ON q.id = qc.quiz_id AND q.is_active = 1
+             WHERE e.student_id = ? AND e.status = 'active' AND c.id = ?
+             ORDER BY q.created_at DESC",
+            [$studentId, $studentId, $classId]
+        );
+    }
+
     // ═══════════════════════════════════════════════════════════
     // TEACHER: Xem kết quả & Chấm Writing
     // ═══════════════════════════════════════════════════════════
@@ -731,7 +750,7 @@ class QuizModel extends Model
     public function getQuizzesByClass(int $classId): array
     {
         return $this->db->query(
-            "SELECT DISTINCT q.*,
+            "SELECT DISTINCT q.*, qc.lesson_id,
                     (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count
              FROM quizzes q
              JOIN quiz_classes qc ON qc.quiz_id = q.id
@@ -751,19 +770,26 @@ class QuizModel extends Model
         );
     }
 
-    public function assignToSingleClass(int $quizId, int $classId): void
+    public function assignToSingleClass(int $quizId, int $classId, ?int $lessonId = null): void
     {
         $this->db->execute(
-            "INSERT IGNORE INTO quiz_classes (quiz_id, class_id) VALUES (?, ?)",
-            [$quizId, $classId]
+            "INSERT IGNORE INTO quiz_classes (quiz_id, class_id, lesson_id) VALUES (?, ?, ?)",
+            [$quizId, $classId, $lessonId]
         );
     }
 
-    public function unassignFromSingleClass(int $quizId, int $classId): void
+    public function unassignFromSingleClass(int $quizId, int $classId, ?int $lessonId = null): void
     {
-        $this->db->execute(
-            "DELETE FROM quiz_classes WHERE quiz_id = ? AND class_id = ?",
-            [$quizId, $classId]
-        );
+        if ($lessonId !== null) {
+            $this->db->execute(
+                "DELETE FROM quiz_classes WHERE quiz_id = ? AND class_id = ? AND lesson_id = ?",
+                [$quizId, $classId, $lessonId]
+            );
+        } else {
+            $this->db->execute(
+                "DELETE FROM quiz_classes WHERE quiz_id = ? AND class_id = ? AND lesson_id IS NULL",
+                [$quizId, $classId]
+            );
+        }
     }
 }

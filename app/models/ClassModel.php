@@ -368,7 +368,13 @@ class ClassModel extends Model
 
         if (empty($activeDays)) return;
 
-        // Xóa các buổi học chưa diễn ra (chưa có bài học liên kết)
+        // 1. Xóa các bài học (lessons) của lớp này có trạng thái 'upcoming' (chưa dạy)
+        $this->db->execute(
+            "DELETE FROM lessons WHERE class_id = ? AND status = 'upcoming'",
+            [$classId]
+        );
+
+        // 2. Xóa các ca học (class_sessions) của lớp này mà không có bài học liên kết
         $this->db->execute(
             "DELETE FROM class_sessions 
              WHERE class_id = ? 
@@ -384,6 +390,13 @@ class ClassModel extends Model
         $sessionsToGenerate = $totalSessions - $existingSessionsCount;
         if ($sessionsToGenerate <= 0) return;
 
+        // Lấy số thứ tự bài học tiếp theo (order_num) của các bài học cũ còn giữ lại
+        $maxOrderNumRow = $this->db->queryOne(
+            "SELECT COALESCE(MAX(order_num), 0) AS max_order FROM lessons WHERE class_id = ?",
+            [$classId]
+        );
+        $startOrderNum = (int)($maxOrderNumRow['max_order'] ?? 0) + 1;
+
         $currentDate = new DateTime($startDateStr);
         $generatedCount = 0;
         $searchLimit = 365;
@@ -396,6 +409,15 @@ class ClassModel extends Model
                 foreach ($activeDays[$dayOfWeek] as $slot) {
                     if ($generatedCount >= $sessionsToGenerate) break;
                     
+                    // Kiểm tra xem ca học tại ngày này, giờ này đã có trong CSDL chưa (tránh tạo đè các ca cũ)
+                    $exists = $this->db->queryOne(
+                        "SELECT id FROM class_sessions WHERE class_id = ? AND session_date = ? AND start_time = ?",
+                        [$classId, $currentDate->format('Y-m-d'), $slot['start']]
+                    );
+                    if ($exists) {
+                        continue;
+                    }
+
                     $this->db->execute(
                         "INSERT INTO class_sessions (class_id, session_date, start_time, end_time, room, status)
                          VALUES (?, ?, ?, ?, ?, 'upcoming')",
@@ -407,6 +429,8 @@ class ClassModel extends Model
                             $class['room'] ?: null
                         ]
                     );
+                    $classSessionId = $this->db->lastInsertId();
+
                     $generatedCount++;
                 }
             }

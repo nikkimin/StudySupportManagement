@@ -138,6 +138,11 @@ class ReportModel extends Model
                 'news_by_status' => $this->getNewsStatusDistribution(),
                 'documents_by_category' => $this->getDocumentCategoryDistribution(),
             ],
+            'compliance' => [
+                'attendance_compliance' => $this->getAttendanceComplianceAudit($startDate, $endDate),
+                'high_absentee_classes' => $this->getHighAbsenteeClasses($startDate, $endDate),
+                'lesson_material_alerts'=> $this->getLessonMaterialAlerts($startDate, $endDate),
+            ],
         ];
     }
 
@@ -603,5 +608,111 @@ class ReportModel extends Model
             $t['assignments_graded'] = $perf['assignments_graded'];
         }
         return $teachers;
+    }
+
+    public function getAttendanceComplianceAudit(?string $startDate = null, ?string $endDate = null): array
+    {
+        $cond = "";
+        $params = [];
+        if ($startDate && $endDate) {
+            $cond = " AND cs.session_date BETWEEN ? AND ? ";
+            $params = [$startDate, $endDate];
+        }
+
+        $results = $this->db->query(
+            "SELECT l.id, l.title, l.lesson_date, cl.name as class_name, u.full_name as teacher_name, 
+                    cs.start_time, cs.end_time, l.status,
+                    (SELECT MAX(recorded_at) FROM attendances a WHERE a.lesson_id = l.id) as recorded_at,
+                    CONCAT(cs.session_date, ' ', cs.end_time) as session_end_time
+             FROM lessons l
+             JOIN classes cl ON l.class_id = cl.id
+             JOIN users u ON cl.teacher_id = u.id
+             LEFT JOIN class_sessions cs ON l.class_session_id = cs.id
+             WHERE cs.session_date IS NOT NULL AND CONCAT(cs.session_date, ' ', cs.end_time) <= NOW() {$cond}
+             ORDER BY cs.session_date DESC, cs.start_time DESC",
+            $params
+        );
+
+        $complianceIssues = [];
+        foreach ($results as $row) {
+            $sessionEnd = new DateTime($row['session_end_time']);
+            if ($row['status'] !== 'taught') {
+                $diffSeconds = time() - $sessionEnd->getTimestamp();
+                $diffHours = $diffSeconds / 3600;
+                $complianceIssues[] = [
+                    'class_name' => $row['class_name'],
+                    'teacher_name' => $row['teacher_name'],
+                    'lesson_title' => $row['title'],
+                    'session_time' => date('d/m/Y', strtotime($row['lesson_date'])) . ' ' . substr($row['start_time'], 0, 5) . '-' . substr($row['end_time'], 0, 5),
+                    'issue_type' => 'unrecorded',
+                    'delay_hours' => round($diffHours),
+                    'recorded_at' => null
+                ];
+            } else if ($row['recorded_at']) {
+                $recordedAt = new DateTime($row['recorded_at']);
+                $diffSeconds = $recordedAt->getTimestamp() - $sessionEnd->getTimestamp();
+                $diffHours = $diffSeconds / 3600;
+                if ($diffHours > 24) {
+                    $complianceIssues[] = [
+                        'class_name' => $row['class_name'],
+                        'teacher_name' => $row['teacher_name'],
+                        'lesson_title' => $row['title'],
+                        'session_time' => date('d/m/Y', strtotime($row['lesson_date'])) . ' ' . substr($row['start_time'], 0, 5) . '-' . substr($row['end_time'], 0, 5),
+                        'issue_type' => 'late_recording',
+                        'delay_hours' => round($diffHours),
+                        'recorded_at' => $row['recorded_at']
+                    ];
+                }
+            }
+        }
+        return $complianceIssues;
+    }
+
+    public function getHighAbsenteeClasses(?string $startDate = null, ?string $endDate = null): array
+    {
+        $cond = "";
+        $params = [];
+        if ($startDate && $endDate) {
+            $cond = " AND a.recorded_at BETWEEN ? AND ? ";
+            $params = [$startDate, $endDate];
+        }
+
+        return $this->db->query(
+            "SELECT cl.id as class_id, cl.name as class_name, u.full_name as teacher_name,
+                    COUNT(a.id) as total_records,
+                    SUM(a.status = 'absent') as absent_count,
+                    ROUND((SUM(a.status = 'absent') / COUNT(a.id)) * 100, 1) as absent_rate
+             FROM attendances a
+             JOIN classes cl ON a.class_id = cl.id
+             JOIN users u ON cl.teacher_id = u.id
+             WHERE 1=1 {$cond}
+             GROUP BY cl.id, cl.name, u.full_name
+             HAVING absent_count > 0
+             ORDER BY absent_rate DESC, absent_count DESC
+             LIMIT 10",
+            $params
+        );
+    }
+
+    public function getLessonMaterialAlerts(?string $startDate = null, ?string $endDate = null): array
+    {
+        $cond = "";
+        $params = [];
+        if ($startDate && $endDate) {
+            $cond = " AND l.lesson_date BETWEEN ? AND ? ";
+            $params = [$startDate, $endDate];
+        }
+
+        return $this->db->query(
+            "SELECT l.id, l.title, l.lesson_date, cl.name as class_name, u.full_name as teacher_name, cs.start_time, cs.end_time
+             FROM lessons l
+             JOIN classes cl ON l.class_id = cl.id
+             JOIN users u ON cl.teacher_id = u.id
+             LEFT JOIN class_sessions cs ON l.class_session_id = cs.id
+             WHERE l.status = 'taught' AND (l.content IS NULL OR TRIM(l.content) = '') {$cond}
+             ORDER BY l.lesson_date DESC
+             LIMIT 20",
+            $params
+        );
     }
 }
