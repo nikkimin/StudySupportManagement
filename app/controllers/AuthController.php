@@ -76,6 +76,19 @@ class AuthController extends Controller
             $this->recordAttempt($email);
             $left = self::MAX_ATTEMPTS - $this->attemptCount($email);
 
+            audit_log(
+                'LOGIN_FAILED',
+                'Auth',
+                "Đăng nhập thất bại: Email {$email} (Mật khẩu không chính xác)",
+                'User',
+                $user ? (string)$user['id'] : null,
+                null,
+                ['email' => $email, 'attempts_left' => $left],
+                $user ? (int)$user['id'] : null,
+                $user ? $user['full_name'] : $email,
+                $user ? $user['role'] : 'guest'
+            );
+
             $this->session->flashOld(['email' => $email]);
             $this->session->flash('error',
                 $left > 0
@@ -89,6 +102,19 @@ class AuthController extends Controller
 
         // 6. Kiểm tra trạng thái tài khoản
         if ($user['status'] !== 'active') {
+            audit_log(
+                'LOGIN_BLOCKED',
+                'Auth',
+                "Đăng nhập bị từ chối: Tài khoản {$user['full_name']} ({$email}) đang bị khóa",
+                'User',
+                (string)$user['id'],
+                null,
+                ['status' => $user['status']],
+                (int)$user['id'],
+                $user['full_name'],
+                $user['role']
+            );
+
             $this->session->flashOld(['email' => $email]);
             $this->session->flash('error', 'Tài khoản đã bị vô hiệu hóa. Liên hệ quản trị viên.');
             $this->redirect('auth/login');
@@ -99,6 +125,19 @@ class AuthController extends Controller
         $this->session->login($user);
         $this->userModel->touchLastLogin((int) $user['id']);
 
+        audit_log(
+            'LOGIN_SUCCESS',
+            'Auth',
+            "Đăng nhập thành công: {$user['full_name']} ({$email})",
+            'User',
+            (string)$user['id'],
+            null,
+            ['role' => $user['role'], 'email' => $email],
+            (int)$user['id'],
+            $user['full_name'],
+            $user['role']
+        );
+
         $this->session->flash('success', 'Chào mừng, ' . e($user['full_name']) . '!');
         $this->redirectByRole($user['role']);
     }
@@ -106,6 +145,21 @@ class AuthController extends Controller
     // ── POST /auth/logout ───────────────────────────────────────────
     public function logout(): void
     {
+        $currentUser = $this->session->currentUser();
+        if ($currentUser) {
+            audit_log(
+                'LOGOUT',
+                'Auth',
+                "Đăng xuất khỏi hệ thống: {$currentUser['full_name']} ({$currentUser['email']})",
+                'User',
+                (string)$currentUser['id'],
+                null,
+                null,
+                (int)$currentUser['id'],
+                $currentUser['full_name'],
+                $currentUser['role']
+            );
+        }
         $this->session->logout();
         $this->redirect('auth/login');
     }
@@ -140,6 +194,15 @@ class AuthController extends Controller
             // 3. Kiểm tra email có tồn tại trong hệ thống không
             $user = $this->userModel->findByEmail($email);
             if (!$user) {
+                audit_log(
+                    'FORGOT_PASSWORD_FAIL',
+                    'Auth',
+                    "Yêu cầu quên mật khẩu không thành công: Email {$email} không tồn tại",
+                    'User',
+                    null,
+                    null,
+                    ['email' => $email]
+                );
                 $this->json(['success' => false, 'message' => 'Email không tồn tại trong hệ thống. Vui lòng liên hệ Quản trị viên.']);
                 return;
             }
@@ -149,6 +212,19 @@ class AuthController extends Controller
                 (int) $user['id'],
                 'Yêu cầu quên mật khẩu',
                 "Người dùng {$user['full_name']} ({$email}) đã gửi yêu cầu khôi phục mật khẩu."
+            );
+
+            audit_log(
+                'FORGOT_PASSWORD_REQUEST',
+                'Auth',
+                "Người dùng gửi yêu cầu cấp lại mật khẩu: {$user['full_name']} ({$email})",
+                'User',
+                (string)$user['id'],
+                null,
+                ['email' => $email],
+                (int)$user['id'],
+                $user['full_name'],
+                $user['role']
             );
 
             logError("Yêu cầu quên mật khẩu đã gửi: email={$email} ip=" . $this->clientIp(), 'INFO');

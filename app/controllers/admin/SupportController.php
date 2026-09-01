@@ -39,7 +39,21 @@ class SupportController extends Controller
         $this->requireCsrf();
         if (!$this->isPost()) $this->json(['success' => false, 'message' => 'Invalid method'], 405);
         $id = (int)($_POST['id'] ?? 0);
+        $request = $this->supportModel->getById($id);
         $ok = $id > 0 && $this->supportModel->approve($id, (int)$this->session->get('user_id'));
+
+        if ($ok && $request) {
+            audit_log(
+                'SUPPORT_APPROVE',
+                'Support',
+                "Quản lý (Manager) phê duyệt đơn yêu cầu hỗ trợ #{$id} - Tiêu đề: {$request['title']}",
+                'SupportRequest',
+                (string)$id,
+                ['status' => $request['status']],
+                ['status' => 'approved', 'reviewed_by' => $this->session->get('user_id')]
+            );
+        }
+
         $this->json(['success' => $ok, 'message' => $ok ? 'Đã duyệt yêu cầu.' : 'Yêu cầu không ở trạng thái chờ duyệt.'], $ok ? 200 : 422);
     }
 
@@ -51,7 +65,22 @@ class SupportController extends Controller
         $id = (int)($_POST['id'] ?? 0);
         $reason = trim($_POST['reason'] ?? '');
         if ($id <= 0 || $reason === '') $this->json(['success' => false, 'message' => 'Bắt buộc nhập lý do từ chối.'], 422);
+        
+        $request = $this->supportModel->getById($id);
         $ok = $this->supportModel->reject($id, (int)$this->session->get('user_id'), $reason);
+
+        if ($ok && $request) {
+            audit_log(
+                'SUPPORT_REJECT',
+                'Support',
+                "Quản lý (Manager) từ chối đơn yêu cầu hỗ trợ #{$id} - Lý do: {$reason}",
+                'SupportRequest',
+                (string)$id,
+                ['status' => $request['status']],
+                ['status' => 'rejected', 'reject_reason' => $reason, 'reviewed_by' => $this->session->get('user_id')]
+            );
+        }
+
         $this->json(['success' => $ok, 'message' => $ok ? 'Đã từ chối yêu cầu.' : 'Yêu cầu không ở trạng thái chờ duyệt.'], $ok ? 200 : 422);
     }
 
@@ -69,6 +98,19 @@ class SupportController extends Controller
         }
 
         $ok = $this->supportModel->startProcessing($id, (int)$this->session->get('user_id'));
+
+        if ($ok) {
+            audit_log(
+                'SUPPORT_PROCESS_START',
+                'Support',
+                "Quản trị viên tiếp nhận xử lý yêu cầu #{$id} - Tiêu đề: {$request['title']}",
+                'SupportRequest',
+                (string)$id,
+                ['status' => $request['status']],
+                ['status' => 'in_progress']
+            );
+        }
+
         $this->json(['success' => $ok, 'message' => $ok ? 'Đã tiếp nhận yêu cầu.' : 'Yêu cầu không thể tiếp nhận.'], $ok ? 200 : 422);
     }
 

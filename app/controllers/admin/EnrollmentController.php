@@ -152,10 +152,24 @@ class EnrollmentController extends Controller
             }
         }
 
-        $this->enrollmentModel->update($id, [
+        $newData = [
             'course_id' => $courseId,
             'class_id'  => ($classId > 0) ? $classId : null
-        ]);
+        ];
+
+        $diff = AuditLogger::diff($enrollment, $newData);
+
+        $this->enrollmentModel->update($id, $newData);
+
+        audit_log(
+            'ENROLLMENT_UPDATE',
+            'Enrollment',
+            "Cập nhật thông tin đăng ký học #" . $id . " (Học viên ID: {$studentId})",
+            'Enrollment',
+            (string)$id,
+            $diff['old'],
+            $diff['new']
+        );
 
         $this->sendResponse(true, 'Cập nhật đăng ký thành công!');
     }
@@ -189,6 +203,16 @@ class EnrollmentController extends Controller
             $this->redirect('admin/enrollments');
             return;
         }
+
+        audit_log(
+            'ENROLLMENT_DELETE',
+            'Enrollment',
+            "Hủy/xóa đăng ký học #" . $id . " (Học viên ID: " . ($enrollment['student_id'] ?? '') . ")",
+            'Enrollment',
+            (string)$id,
+            $enrollment,
+            null
+        );
 
         $this->enrollmentModel->delete((int) $id);
         

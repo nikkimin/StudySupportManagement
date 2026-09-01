@@ -104,6 +104,16 @@ class QuizController extends Controller
             return;
         }
 
+        audit_log(
+            'QUIZ_START',
+            'Quiz',
+            "Học viên bắt đầu làm bài: {$quiz['title']} (Lần làm thứ: " . ($attemptCount + 1) . ")",
+            'Quiz',
+            (string)$id,
+            null,
+            ['category' => $quiz['category'], 'skill_type' => $quiz['skill_type'], 'attempt_num' => $attemptCount + 1]
+        );
+
         $this->view('student/quizzes/take', [
             'title'        => 'Làm bài: ' . $quiz['title'],
             'currentUser'  => $this->session->currentUser(),
@@ -175,6 +185,16 @@ class QuizController extends Controller
                 [$attemptId]
             );
 
+            audit_log(
+                'WRITING_SUBMIT',
+                'Quiz',
+                "Học viên nộp bài viết tự luận (Writing) cho bài \"{$quiz['title']}\" (Mã bài nộp: #{$attemptId})",
+                'QuizAttempt',
+                (string)$attemptId,
+                null,
+                ['quiz_id' => $id, 'quiz_title' => $quiz['title'], 'task_count' => $taskCount]
+            );
+
             $this->session->flash('success', "Nộp bài thành công! {$taskCount} task(s) đang chờ giáo viên chấm.");
         } else {
             // ── Listening / Reading ──
@@ -204,6 +224,17 @@ class QuizController extends Controller
 
             // Chấm điểm tự động
             $result = $this->quizModel->gradeAttempt((int) $attemptId);
+
+            audit_log(
+                'QUIZ_SUBMIT',
+                'Quiz',
+                "Học viên hoàn thành bài kiểm tra trắc nghiệm \"{$quiz['title']}\": Điểm {$result['score']}/10 ({$result['correct']}/{$result['total']} câu)",
+                'QuizAttempt',
+                (string)$attemptId,
+                null,
+                ['score' => $result['score'], 'correct' => $result['correct'], 'total' => $result['total']]
+            );
+
             $this->session->flash('success',
                 "Nộp bài thành công! Điểm: {$result['score']}/10 ({$result['correct']}/{$result['total']} câu đúng)"
             );

@@ -187,6 +187,10 @@ class AttendanceController extends Controller
             return;
         }
 
+        // Lấy dữ liệu điểm danh cũ để so sánh diff
+        $oldRecords = $this->attendanceModel->getByLesson($lessonId);
+        $isUpdate   = !empty($oldRecords);
+
         $this->attendanceModel->saveAll($classId, $lessonId, $records);
 
         // Cập nhật thông tin bài học và trạng thái buổi học → "Đã dạy"
@@ -198,7 +202,46 @@ class AttendanceController extends Controller
         ]);
 
         $present = count(array_filter($records, fn($r) => $r['status'] === 'present'));
+        $absent  = count(array_filter($records, fn($r) => $r['status'] === 'absent'));
+        $late    = count(array_filter($records, fn($r) => $r['status'] === 'late'));
         $total   = count($records);
+
+        if ($isUpdate) {
+            $oldMap = [];
+            foreach ($oldRecords as $or) {
+                $oldMap[$or['student_id']] = $or['status'];
+            }
+            $changes = [];
+            foreach ($records as $nr) {
+                $sid = $nr['student_id'];
+                $oldSt = $oldMap[$sid] ?? 'chưa có';
+                if ($oldSt !== $nr['status']) {
+                    $changes[] = "Học viên #{$sid}: {$oldSt} → {$nr['status']}";
+                }
+            }
+            $changeDesc = !empty($changes) ? ' (Thay đổi: ' . implode(', ', array_slice($changes, 0, 5)) . ')' : '';
+
+            audit_log(
+                'ATTENDANCE_UPDATE',
+                'Attendance',
+                "Sửa kết quả điểm danh lớp {$class['name']}, buổi \"{$lessonTitle}\": Có mặt {$present}, Vắng {$absent}, Trễ {$late}{$changeDesc}",
+                'Class',
+                (string)$classId,
+                $oldMap,
+                array_column($records, 'status', 'student_id')
+            );
+        } else {
+            audit_log(
+                'ATTENDANCE_RECORD',
+                'Attendance',
+                "Thực hiện điểm danh lớp {$class['name']}, buổi \"{$lessonTitle}\": {$present}/{$total} có mặt, {$absent} vắng, {$late} trễ",
+                'Class',
+                (string)$classId,
+                null,
+                ['present' => $present, 'absent' => $absent, 'late' => $late, 'total' => $total]
+            );
+        }
+
         $this->session->flash('success',
             "Đã lưu điểm danh buổi \"" . e($lessonTitle) . "\": {$present}/{$total} học viên có mặt."
         );

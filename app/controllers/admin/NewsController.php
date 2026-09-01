@@ -94,7 +94,7 @@ class NewsController extends Controller
 
         $slug = $this->generateSlug($data['title']);
         
-        $this->newsModel->create([
+        $newId = $this->newsModel->create([
             'title'     => $data['title'],
             'slug'      => $slug,
             'summary'   => $data['summary'],
@@ -106,6 +106,16 @@ class NewsController extends Controller
             'created_by'=> ($data['creator_type'] ?? 'system') === 'admin' ? ($this->session->currentUser()['id'] ?? null) : null,
             'created_at'=> date('Y-m-d H:i:s')
         ]);
+
+        audit_log(
+            'NEWS_CREATE',
+            'News',
+            "Đăng bài viết/tin tức: {$data['title']} (Danh mục: {$data['category']})",
+            'News',
+            (string)$newId,
+            null,
+            $data
+        );
 
         $this->session->flash('success', 'Đã tạo tin tức "' . e($data['title']) . '" thành công!');
         $this->redirect('admin/news');
@@ -182,7 +192,20 @@ class NewsController extends Controller
             $updateData['thumbnail'] = $data['thumbnail'];
         }
 
+        $diff = AuditLogger::diff($article, $updateData);
+
         $this->newsModel->update((int) $id, $updateData);
+
+        audit_log(
+            'NEWS_UPDATE',
+            'News',
+            "Cập nhật bài viết/tin tức: {$data['title']} (ID: {$id})",
+            'News',
+            (string)$id,
+            $diff['old'],
+            $diff['new']
+        );
+
         $this->session->flash('success', 'Đã cập nhật tin tức "' . e($data['title']) . '".');
         $this->redirect('admin/news');
     }
@@ -205,6 +228,16 @@ class NewsController extends Controller
             $this->redirect('admin/news');
             return;
         }
+
+        audit_log(
+            'NEWS_DELETE',
+            'News',
+            "Xóa bài viết/tin tức: {$article['title']} (ID: {$id})",
+            'News',
+            (string)$id,
+            ['title' => $article['title'], 'category' => $article['category']],
+            null
+        );
 
         $this->newsModel->delete((int) $id);
         

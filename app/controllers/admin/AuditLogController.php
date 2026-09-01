@@ -1,0 +1,190 @@
+<?php
+/**
+ * AuditLogController — Phân hệ Quản lý & Thống kê Nhật ký hệ thống (System Activity Logs)
+ */
+class AuditLogController extends Controller
+{
+    private AuditLogModel $auditLogModel;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        $this->auditLogModel = new AuditLogModel();
+    }
+
+    /**
+     * Màn hình danh sách & tra cứu nhật ký hệ thống
+     */
+    public function index(): void
+    {
+        $page       = max(1, (int) ($_GET['page'] ?? 1));
+        $fromDate   = trim($_GET['from_date'] ?? '');
+        $toDate     = trim($_GET['to_date'] ?? '');
+        $role       = trim($_GET['role'] ?? '');
+        $module     = trim($_GET['module'] ?? '');
+        $action     = trim($_GET['action'] ?? '');
+        $search     = trim($_GET['search'] ?? '');
+        $datePreset = trim($_GET['date_preset'] ?? '');
+
+        // Xử lý preset ngày
+        if ($datePreset === 'today') {
+            $fromDate = date('Y-m-d');
+            $toDate   = date('Y-m-d');
+        } elseif ($datePreset === '7days') {
+            $fromDate = date('Y-m-d', strtotime('-7 days'));
+            $toDate   = date('Y-m-d');
+        } elseif ($datePreset === '30days') {
+            $fromDate = date('Y-m-d', strtotime('-30 days'));
+            $toDate   = date('Y-m-d');
+        } elseif ($datePreset === 'this_month') {
+            $fromDate = date('Y-m-01');
+            $toDate   = date('Y-m-t');
+        }
+
+        $filters = [
+            'from_date'   => $fromDate,
+            'to_date'     => $toDate,
+            'role'        => $role,
+            'module'      => $module,
+            'action'      => $action,
+            'search'      => $search,
+            'date_preset' => $datePreset,
+        ];
+
+        $pagination = $this->auditLogModel->paginate($filters, $page, 20);
+        $stats      = $this->auditLogModel->getStats();
+        $modules    = $this->auditLogModel->getDistinctModules();
+        $actions    = $this->auditLogModel->getDistinctActions();
+        $roles      = $this->auditLogModel->getDistinctRoles();
+
+        $this->view('admin/audit_logs/index', [
+            'title'       => 'Nhật ký hệ thống',
+            'currentUser' => $this->session->currentUser(),
+            'logs'        => $pagination['data'],
+            'pagination'  => $pagination,
+            'stats'       => $stats,
+            'modules'     => $modules,
+            'actions'     => $actions,
+            'roles'       => $roles,
+            'filters'     => $filters,
+        ], 'admin');
+    }
+
+    /**
+     * API xem chi tiết một bản ghi log (kèm Diff old & new thân thiện)
+     */
+    public function detail(string $id): void
+    {
+        $log = $this->auditLogModel->find((int) $id);
+        if (!$log) {
+            $this->json(['success' => false, 'message' => 'Không tìm thấy bản ghi nhật ký.'], 404);
+            return;
+        }
+
+        $oldData = $log['old_data'] ? json_decode($log['old_data'], true) : null;
+        $newData = $log['new_data'] ? json_decode($log['new_data'], true) : null;
+
+        $this->json([
+            'success' => true,
+            'data'    => [
+                'id'          => $log['id'],
+                'user_id'     => $log['user_id'],
+                'user_name'   => $log['user_name'] ?? 'Khách / Hệ thống',
+                'user_role'   => $log['user_role'] ?? 'guest',
+                'action'      => $log['action'],
+                'module'      => $log['module'],
+                'description' => $log['description'],
+                'target_type' => $log['target_type'],
+                'target_id'   => $log['target_id'],
+                'old_data'    => $oldData,
+                'new_data'    => $newData,
+                'ip_address'  => $log['ip_address'],
+                'user_agent'  => $log['user_agent'],
+                'device'      => $log['device'] ?? 'Máy tính bàn (Desktop)',
+                'created_at'  => formatDateTime($log['created_at']),
+                'raw_created' => $log['created_at'],
+            ]
+        ]);
+    }
+
+    /**
+     * Xuất dữ liệu nhật ký hệ thống lọc được ra file CSV (UTF-8 BOM)
+     */
+    public function export(): void
+    {
+        $fromDate   = trim($_GET['from_date'] ?? '');
+        $toDate     = trim($_GET['to_date'] ?? '');
+        $role       = trim($_GET['role'] ?? '');
+        $module     = trim($_GET['module'] ?? '');
+        $action     = trim($_GET['action'] ?? '');
+        $search     = trim($_GET['search'] ?? '');
+        $datePreset = trim($_GET['date_preset'] ?? '');
+
+        if ($datePreset === 'today') {
+            $fromDate = date('Y-m-d');
+            $toDate   = date('Y-m-d');
+        } elseif ($datePreset === '7days') {
+            $fromDate = date('Y-m-d', strtotime('-7 days'));
+            $toDate   = date('Y-m-d');
+        } elseif ($datePreset === '30days') {
+            $fromDate = date('Y-m-d', strtotime('-30 days'));
+            $toDate   = date('Y-m-d');
+        } elseif ($datePreset === 'this_month') {
+            $fromDate = date('Y-m-01');
+            $toDate   = date('Y-m-t');
+        }
+
+        $filters = [
+            'from_date' => $fromDate,
+            'to_date'   => $toDate,
+            'role'      => $role,
+            'module'    => $module,
+            'action'    => $action,
+            'search'    => $search,
+        ];
+
+        $rows = $this->auditLogModel->exportRows($filters);
+
+        $filename = 'nhat_ky_he_thong_' . date('Ymd_His') . '.csv';
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        $out = fopen('php://output', 'w');
+        // Ghi UTF-8 BOM để Excel hiển thị đúng tiếng Việt
+        fprintf($out, chr(0xEF).chr(0xBB).chr(0xBF));
+
+        // Header CSV tiếng Việt thân thiện
+        fputcsv($out, [
+            'Mã bản ghi (ID)',
+            'Thời gian thực hiện',
+            'Người thực hiện',
+            'Vai trò',
+            'Phân hệ',
+            'Mã hành động',
+            'Mô tả chi tiết hoạt động',
+            'Loại đối tượng',
+            'Mã đối tượng'
+        ]);
+
+        foreach ($rows as $r) {
+            fputcsv($out, [
+                $r['id'],
+                $r['created_at'],
+                $r['user_name'] ?? 'Khách / Hệ thống',
+                $r['user_role'] ?? 'guest',
+                $r['module'],
+                $r['action'],
+                $r['description'],
+                $r['target_type'] ?? '',
+                $r['target_id'] ?? ''
+            ]);
+        }
+
+        fclose($out);
+        exit;
+    }
+}

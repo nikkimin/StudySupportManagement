@@ -261,7 +261,7 @@ class SupportController extends Controller
 
         $attachments = $this->uploadSupportFiles();
 
-        $this->supportModel->createGeneral($userId, [
+        $newReqId = $this->supportModel->createGeneral($userId, [
             'account_type' => $role,
             'title' => $title . ($role === 'guest' ? " (Khách: $guestName)" : ''),
             'content' => $content,
@@ -277,6 +277,19 @@ class SupportController extends Controller
             'guest_email' => $guestEmail,
             'guest_phone' => $guestPhone,
         ]);
+
+        audit_log(
+            'SUPPORT_CREATE',
+            'Support',
+            "Gửi yêu cầu hỗ trợ mới: {$title} (Loại: {$requestType})",
+            'SupportRequest',
+            (string)$newReqId,
+            null,
+            ['type' => $requestType, 'title' => $title, 'content' => truncate($content, 100)],
+            $userId ?: null,
+            $userId ? ($this->session->currentUser()['full_name'] ?? null) : $guestName,
+            $role
+        );
 
         $this->session->flash('success', 'Đã gửi yêu cầu hỗ trợ.');
         

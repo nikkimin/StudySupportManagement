@@ -131,6 +131,11 @@ $router->get('admin/reports/compliance',    'Admin\ReportController', 'complianc
 $router->get('admin/reports/revenue',       'Admin\ReportController', 'revenue');
 $router->get('admin/reports/students',      'Admin\ReportController', 'students');
 
+// Nhật ký kiểm toán hệ thống (Audit Logs)
+$router->get('admin/audit-logs',            'Admin\AuditLogController', 'index');
+$router->get('admin/audit-logs/detail/{id}','Admin\AuditLogController', 'detail');
+$router->get('admin/audit-logs/export',     'Admin\AuditLogController', 'export');
+
 // ==========================================
 // TEACHER - Giáo viên
 // ==========================================

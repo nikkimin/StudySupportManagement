@@ -131,7 +131,7 @@ class UserController extends Controller
                 continue;
             }
 
-            $this->userModel->create([
+            $newId = $this->userModel->create([
                 'full_name'  => $name,
                 'email'      => strtolower($email),
                 'role'       => 'student',
@@ -140,6 +140,16 @@ class UserController extends Controller
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
             $successCount++;
+
+            audit_log(
+                'USER_CREATE',
+                'User',
+                "Thêm nhanh học viên: {$name} ({$email})",
+                'User',
+                (string)$newId,
+                null,
+                ['full_name' => $name, 'email' => $email, 'role' => 'student']
+            );
         }
 
         if ($successCount > 0) {
@@ -182,7 +192,7 @@ class UserController extends Controller
                 continue;
             }
 
-            $this->userModel->create([
+            $newId = $this->userModel->create([
                 'full_name'  => $name,
                 'email'      => strtolower($email),
                 'role'       => $role,
@@ -191,6 +201,16 @@ class UserController extends Controller
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
             $successCount++;
+
+            audit_log(
+                'USER_CREATE',
+                'User',
+                "Thêm nhanh nhân viên: {$name} ({$email}) - Vai trò: {$role}",
+                'User',
+                (string)$newId,
+                null,
+                ['full_name' => $name, 'email' => $email, 'role' => $role]
+            );
         }
 
         if ($successCount > 0) {
@@ -249,7 +269,7 @@ class UserController extends Controller
             $avatarPath = $result['path'];
         }
 
-        $this->userModel->create([
+        $newUserId = $this->userModel->create([
             'full_name'   => $data['full_name'],
             'email'       => strtolower($data['email']),
             'phone'       => $data['phone'] ?: null,
@@ -271,6 +291,16 @@ class UserController extends Controller
             'avatar'         => $avatarPath,
             'created_at'     => date('Y-m-d H:i:s'),
         ]);
+
+        audit_log(
+            'USER_CREATE',
+            'User',
+            "Tạo mới người dùng: {$data['full_name']} ({$data['email']}) - Vai trò: {$data['role']}",
+            'User',
+            (string)$newUserId,
+            null,
+            $data
+        );
 
         $this->session->flash('success', 'Đã tạo tài khoản "' . e($data['full_name']) . '" thành công!');
 
@@ -368,7 +398,20 @@ class UserController extends Controller
             $updateData['password'] = password_hash($newPassword, PASSWORD_BCRYPT);
         }
 
+        $diff = AuditLogger::diff($user, $updateData);
+
         $this->userModel->update((int) $id, $updateData);
+
+        audit_log(
+            'USER_UPDATE',
+            'User',
+            "Cập nhật thông tin người dùng: {$data['full_name']} (ID: {$id})",
+            'User',
+            (string)$id,
+            $diff['old'],
+            $diff['new']
+        );
+
         $this->session->flash('success', 'Đã cập nhật tài khoản "' . e($data['full_name']) . '".');
         $this->redirect(in_array($user['role'], ['admin', 'teacher', 'manager'], true)
             ? 'admin/users/staff'
@@ -394,7 +437,18 @@ class UserController extends Controller
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
 
-        $label = $newStatus === 'active' ? 'kích hoạt' : 'vô hiệu hóa';
+        $label = $newStatus === 'active' ? 'kích hoạt (Mở khóa)' : 'vô hiệu hóa (Khóa)';
+
+        audit_log(
+            'USER_TOGGLE_STATUS',
+            'User',
+            "Thay đổi trạng thái tài khoản {$user['full_name']} thành {$label}",
+            'User',
+            (string)$id,
+            ['status' => $user['status']],
+            ['status' => $newStatus]
+        );
+
         $this->session->flash('success', 'Đã ' . $label . ' tài khoản "' . e($user['full_name']) . '".');
         $this->redirect(in_array($user['role'], ['admin', 'teacher', 'manager'], true)
             ? 'admin/users/staff'
@@ -424,6 +478,16 @@ class UserController extends Controller
                 return;
             }
         }
+
+        audit_log(
+            'USER_DELETE',
+            'User',
+            "Xóa tài khoản người dùng: {$user['full_name']} ({$user['email']}) - Vai trò: {$user['role']}",
+            'User',
+            (string)$id,
+            ['full_name' => $user['full_name'], 'email' => $user['email'], 'role' => $user['role']],
+            null
+        );
 
         $this->userModel->delete((int) $id);
         $this->session->flash('success', 'Đã xóa tài khoản "' . e($user['full_name']) . '".');
