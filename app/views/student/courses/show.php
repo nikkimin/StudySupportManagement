@@ -4,22 +4,15 @@ $lessons      = $lessons      ?? [];
 ?>
 
 <!-- Header -->
-<div class="d-flex align-items-center gap-3 mb-4">
-    <a href="<?= url('student/courses') ?>"
-       class="btn p-2 rounded-circle border-0"
-       style="background:var(--surface-container-high);">
-        <span class="material-symbols-outlined fs-5">arrow_back</span>
-    </a>
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;letter-spacing:-0.5px;">
-            <?= e($courseDetail['class_name'] ?? 'Chi tiết lớp học') ?>
-        </h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.9rem;">
-            <?= e($courseDetail['course_name'] ?? '') ?>
-            · <span class="fw-bold" style="color:var(--primary);">Đầu vào: <?= e($courseDetail['entry_score'] ?: '—') ?></span>
-            · <span class="fw-bold" style="color:var(--primary);">Đầu ra: <?= e($courseDetail['target_score'] ?: '—') ?></span>
-        </p>
-    </div>
+<div class="mb-4">
+    <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;letter-spacing:-0.5px;">
+        <?= e($courseDetail['class_name'] ?? 'Chi tiết lớp học') ?>
+    </h2>
+    <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.9rem;">
+        <?= e($courseDetail['course_name'] ?? '') ?>
+        · <span class="fw-bold" style="color:var(--primary);">Đầu vào: <?= e($courseDetail['entry_score'] ?: '—') ?></span>
+        · <span class="fw-bold" style="color:var(--primary);">Đầu ra: <?= e($courseDetail['target_score'] ?: '—') ?></span>
+    </p>
 </div>
 
 <div class="row g-4">

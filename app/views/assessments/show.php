@@ -47,11 +47,8 @@ function formatReportComment(?string $text): string {
 }
 ?>
 
-<div class="no-print d-flex justify-content-between align-items-center mb-4">
-    <a href="<?= url('assessments') ?>" class="btn rounded-pill px-4" style="background:var(--surface-container-high);color:var(--on-surface);border:none;">
-        <span class="material-symbols-outlined align-middle me-1">arrow_back</span> Quay lại danh sách
-    </a>
-    <button onclick="window.print()" class="btn btn-primary rounded-pill px-4">
+<div class="no-print d-flex justify-content-end align-items-center mb-4">
+    <button type="button" onclick="window.print()" class="btn btn-primary rounded-pill px-4">
         <span class="material-symbols-outlined align-middle me-1">print</span> In báo cáo
     </button>
 </div>

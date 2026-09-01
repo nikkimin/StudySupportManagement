@@ -83,11 +83,8 @@ if (!empty($request['attachments'])) {
 </style>
 
 <div class="container-fluid p-4">
-    <!-- Back Header -->
+    <!-- Header -->
     <div class="d-flex align-items-center mb-4">
-        <a href="<?= url('support/requests') ?>" class="btn btn-light border rounded-circle d-flex align-items-center justify-content-center me-3" style="width:40px; height:40px;" title="Quay lại danh sách">
-            <span class="material-symbols-outlined">arrow_back</span>
-        </a>
         <div class="me-auto">
             <h1 class="h4 fw-bold mb-0" style="color: var(--on-surface, #0d1c38);">Chi tiết yêu cầu hỗ trợ</h1>
             <p class="text-muted small mb-0">Mã yêu cầu: #<?= e($request['id']) ?></p>

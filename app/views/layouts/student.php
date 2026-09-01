@@ -1351,44 +1351,18 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
         <!-- Navigation -->
         <?php
-        $isReportsActive = activeGroup('student/dashboard') || activeGroup('student/reports') || activeGroup('student/reports/analytics') || activeGroup('student/reports/learning-path') || activeGroup('student/grades');
-        $isStudyActive = activeGroup('student/schedule') || activeGroup('student/courses');
-        $isLibraryActive = activeGroup('student/quizzes') || activeGroup('tai-lieu') || activeGroup('tin-tuc');
+        $isStudyActive    = activeGroup('student/schedule') || activeGroup('student/courses') || activeGroup('student/quizzes');
+        $isLibraryActive  = activeGroup('tai-lieu') || activeGroup('tin-tuc');
+        $isProgressActive = activeGroup('student/grades') || activeGroup('student/reports') || activeGroup('assessments');
         ?>
         <nav class="flex-grow-1 d-flex flex-column mt-2">
-            <!-- Dropdown: Báo cáo -->
-            <div class="sidebar-dropdown-wrapper position-relative">
-                <a href="javascript:void(0)" 
-                   class="s-nav-link sidebar-dropdown-toggle <?= $isReportsActive ? 'active-parent expanded-open' : '' ?>" 
-                   id="reportsDropdownToggle" 
-                   data-label="Báo cáo" 
-                   onclick="toggleSidebarDropdown(event, 'reportsDropdown')">
-                    <span class="material-symbols-outlined">insights</span>
-                    <span class="nav-label">Báo cáo</span>
-                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
-                </a>
-                <div class="sidebar-submenu <?= $isReportsActive ? 'show' : '' ?>" id="reportsDropdown">
-                    <div class="floating-menu-title">Báo cáo</div>
-                    <a href="<?= url('student/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('student/dashboard') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">analytics</span>
-                        <span>Tổng quan</span>
-                    </a>
-                    <a href="<?= url('student/reports/analytics') ?>" class="sidebar-sub-link <?= (activeGroup('student/reports/analytics') || activeGroup('student/reports')) && !activeGroup('student/reports/learning-path') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">radar</span>
-                        <span>Phân tích 4 kỹ năng</span>
-                    </a>
-                    <a href="<?= url('student/reports/learning-path') ?>" class="sidebar-sub-link <?= activeGroup('student/reports/learning-path') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">route</span>
-                        <span>Bản đồ học tập</span>
-                    </a>
-                    <a href="<?= url('student/grades') ?>" class="sidebar-sub-link <?= activeGroup('student/grades') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">military_tech</span>
-                        <span>Kết quả học tập</span>
-                    </a>
-                </div>
-            </div>
+            <!-- 1. TỔNG QUAN -->
+            <a href="<?= url('student/dashboard') ?>" class="s-nav-link <?= activeGroup('student/dashboard') && !activeGroup('student/reports') && !activeGroup('student/grades') ? 'active' : '' ?>" data-label="Tổng quan">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="nav-label">Tổng quan</span>
+            </a>
 
-            <!-- Dropdown: Học tập -->
+            <!-- 2. HỌC TẬP -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="s-nav-link sidebar-dropdown-toggle <?= $isStudyActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1396,39 +1370,39 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                    data-label="Học tập" 
                    onclick="toggleSidebarDropdown(event, 'studyDropdown')">
                     <span class="material-symbols-outlined">school</span>
-                    <span class="nav-label">Học tập</span>
+                    <span class="nav-label">Góc học tập</span>
                     <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
                 </a>
                 <div class="sidebar-submenu <?= $isStudyActive ? 'show' : '' ?>" id="studyDropdown">
-                    <div class="floating-menu-title">Học tập</div>
+                    <div class="floating-menu-title">Góc học tập</div>
                     <a href="<?= url('student/schedule') ?>" class="sidebar-sub-link <?= activeGroup('student/schedule') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">event_note</span>
                         <span>Lịch học</span>
                     </a>
                     <a href="<?= url('student/courses') ?>" class="sidebar-sub-link <?= activeGroup('student/courses') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">local_library</span>
-                        <span>Khóa học của tôi</span>
+                        <span>Khóa học</span>
                     </a>
-                </div>
-            </div>
-
-            <!-- Dropdown: Thư viện -->
-            <div class="sidebar-dropdown-wrapper position-relative">
-                <a href="javascript:void(0)" 
-                   class="s-nav-link sidebar-dropdown-toggle <?= $isLibraryActive ? 'active-parent expanded-open' : '' ?>" 
-                   id="libraryDropdownToggle" 
-                   data-label="Thư viện" 
-                   onclick="toggleSidebarDropdown(event, 'libraryDropdown')">
-                    <span class="material-symbols-outlined">library_books</span>
-                    <span class="nav-label">Thư viện</span>
-                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
-                </a>
-                <div class="sidebar-submenu <?= $isLibraryActive ? 'show' : '' ?>" id="libraryDropdown">
-                    <div class="floating-menu-title">Thư viện</div>
                     <a href="<?= url('student/quizzes') ?>" class="sidebar-sub-link <?= activeGroup('student/quizzes') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">assignment</span>
                         <span>Bài tập</span>
                     </a>
+                </div>
+            </div>
+
+            <!-- 3. HỌC LIỆU -->
+            <div class="sidebar-dropdown-wrapper position-relative">
+                <a href="javascript:void(0)" 
+                   class="s-nav-link sidebar-dropdown-toggle <?= $isLibraryActive ? 'active-parent expanded-open' : '' ?>" 
+                   id="libraryDropdownToggle" 
+                   data-label="Học liệu" 
+                   onclick="toggleSidebarDropdown(event, 'libraryDropdown')">
+                    <span class="material-symbols-outlined">folder_special</span>
+                    <span class="nav-label">Kho học liệu</span>
+                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+                </a>
+                <div class="sidebar-submenu <?= $isLibraryActive ? 'show' : '' ?>" id="libraryDropdown">
+                    <div class="floating-menu-title">Kho học liệu</div>
                     <a href="<?= url('tai-lieu') ?>" class="sidebar-sub-link <?= activeGroup('tai-lieu') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">folder_open</span>
                         <span>Tài liệu</span>
@@ -1439,25 +1413,55 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     </a>
                 </div>
             </div>
-            <a href="<?= url('assessments') ?>" class="s-nav-link <?= activeGroup('assessments') ? 'active' : '' ?>" data-label="Phiếu đánh giá">
-                <span class="material-symbols-outlined">assignment_turned_in</span>
-                <span class="nav-label">Phiếu đánh giá</span>
-            </a>
-            <a href="<?= url('support/requests') ?>" class="s-nav-link <?= activeGroup('support/requests') ? 'active' : '' ?>" data-label="Yêu cầu hỗ trợ">
+
+            <!-- 4. KẾT QUẢ -->
+            <div class="sidebar-dropdown-wrapper position-relative">
+                <a href="javascript:void(0)" 
+                   class="s-nav-link sidebar-dropdown-toggle <?= $isProgressActive ? 'active-parent expanded-open' : '' ?>" 
+                   id="progressDropdownToggle" 
+                   data-label="Kết quả" 
+                   onclick="toggleSidebarDropdown(event, 'progressDropdown')">
+                    <span class="material-symbols-outlined">insights</span>
+                    <span class="nav-label">Tiến độ học tập</span>
+                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+                </a>
+                <div class="sidebar-submenu <?= $isProgressActive ? 'show' : '' ?>" id="progressDropdown">
+                    <div class="floating-menu-title">Tiến độ học tập</div>
+                    <a href="<?= url('student/grades') ?>" class="sidebar-sub-link <?= activeGroup('student/grades') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">military_tech</span>
+                        <span>Bảng điểm</span>
+                    </a>
+                    <a href="<?= url('student/reports/analytics') ?>" class="sidebar-sub-link <?= (activeGroup('student/reports/analytics') || activeGroup('student/reports')) && !activeGroup('student/reports/learning-path') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">radar</span>
+                        <span>Phân tích kỹ năng</span>
+                    </a>
+                    <a href="<?= url('student/reports/learning-path') ?>" class="sidebar-sub-link <?= activeGroup('student/reports/learning-path') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">route</span>
+                        <span>Lộ trình học</span>
+                    </a>
+                    <a href="<?= url('assessments') ?>" class="sidebar-sub-link <?= activeGroup('assessments') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">psychology</span>
+                        <span>Phiếu đánh giá</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 5. HỖ TRỢ -->
+            <a href="<?= url('support/requests') ?>" class="s-nav-link <?= activeGroup('support/requests') ? 'active' : '' ?>" data-label="Hỗ trợ">
                 <span class="material-symbols-outlined">support_agent</span>
-                <span class="nav-label">Yêu cầu hỗ trợ</span>
+                <span class="nav-label">Hỗ trợ</span>
             </a>
         </nav>
 
         <!-- CTA -->
         <div class="mt-auto pt-3 sidebar-bottom-section" style="border-top: 1px solid rgba(255,255,255,.12);">
-            <a href="<?= url('student/courses') ?>" class="sidebar-cta-btn mb-3" data-label="Học thôi">
+            <a href="<?= url('student/courses') ?>" class="sidebar-cta-btn mb-3" data-label="Vào học ngay">
                 <span class="cta-icon-wrapper">
                     <span class="material-symbols-outlined">rocket_launch</span>
                 </span>
                 <span class="cta-text">
-                    <span class="cta-title">Học thôi</span>
-                    <span class="cta-subtitle">Vào lớp học ngay</span>
+                    <span class="cta-title">Vào học ngay</span>
+                    <span class="cta-subtitle">Khóa học của bạn</span>
                 </span>
                 <span class="material-symbols-outlined cta-arrow">arrow_forward</span>
             </a>
@@ -1469,7 +1473,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     </aside>
 
     <!-- Sidebar Collapse Button (outside aside to avoid z-index clipping) -->
-    <button class="sidebar-collapse-btn shadow-sm" id="sidebarToggleBtn" title="Đóng/Mở menu">
+    <button type="button" class="sidebar-collapse-btn shadow-sm" id="sidebarToggleBtn" title="Đóng/Mở menu">
         <span class="material-symbols-outlined" id="toggleIcon" style="font-size: 1rem;"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
     </button>
 
@@ -1481,7 +1485,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 <!-- Toggle Button & Breadcrumbs -->
             <div class="d-flex align-items-center gap-3">
                 <!-- Back Button -->
-                <button class="topbar-toggle-btn flex-shrink-0" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
+                <button type="button" class="topbar-toggle-btn flex-shrink-0" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
                     <span class="material-symbols-outlined fs-4" id="backIcon">arrow_back</span>
                 </button>
                 <div id="topbarPageTitle" class="h5 mb-0 fw-bold ms-1 text-on-surface d-flex align-items-center gap-2 text-truncate" style="max-width: 500px;">
@@ -1494,7 +1498,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
 
                 <!-- Theme Toggle -->
-                <button class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
                     <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
                 </button>
 
@@ -1861,65 +1865,134 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     });
     </script>
     <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // ═══ Prevent Unwanted Reload when Clicking Active Sidebar Links ═══
+        document.querySelectorAll('.s-nav-link, .sidebar-sub-link').forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (!href || href === 'javascript:void(0)' || href.startsWith('#')) return;
+
+                try {
+                    const targetUrl = new URL(this.href, window.location.origin);
+                    const currentUrl = new URL(window.location.href);
+
+                    if (targetUrl.pathname === currentUrl.pathname && targetUrl.search === currentUrl.search) {
+                        e.preventDefault();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                } catch (err) {}
+            });
+        });
+    });
+
     (function() {
         const BASE = '<?= rtrim(BASE_URL, '/') ?>';
         const ROLE_PREFIX = BASE + '/student/';
         const DASHBOARD_URL = BASE + '/student/dashboard';
         
-        const currentHref = window.location.href.split('?')[0].split('#')[0];
-        let relativePath = currentHref.toLowerCase().startsWith(ROLE_PREFIX.toLowerCase()) ? currentHref.substring(ROLE_PREFIX.length) : '';
-        if (relativePath.endsWith('/')) {
-            relativePath = relativePath.slice(0, -1);
-        }
-        const segments = relativePath.split('/').filter(Boolean);
-        const isHomeLevel = segments.length <= 1;
+        const currentPath = window.location.pathname.replace(/\/+$/, '');
+        let basePath = '';
+        try {
+            basePath = new URL(BASE, window.location.origin).pathname.replace(/\/+$/, '');
+        } catch(e) {}
+        
+        let appRelative = currentPath.startsWith(basePath) ? currentPath.substring(basePath.length).replace(/^\/+/, '') : '';
+        const segments = appRelative.split('/').filter(Boolean);
+        
+        const isDashboard = segments.length === 0 || 
+                            (segments.length === 1 && segments[0] === 'student') ||
+                            (segments.length === 2 && segments[0] === 'student' && segments[1] === 'dashboard');
+
+        let isMenuLevel = false;
 
         document.addEventListener('DOMContentLoaded', function() {
+            // Collect all sidebar navigation paths
+            const sidebarPaths = Array.from(document.querySelectorAll('.s-nav-link, .sidebar-sub-link'))
+                .map(a => {
+                    const href = a.getAttribute('href');
+                    if (!href || href === 'javascript:void(0)' || href.startsWith('#')) return null;
+                    try {
+                        return new URL(a.href, window.location.origin).pathname.replace(/\/+$/, '');
+                    } catch (e) {
+                        return null;
+                    }
+                })
+                .filter(Boolean);
+
+            isMenuLevel = isDashboard || sidebarPaths.includes(currentPath);
+
+            const backBtn = document.querySelector('.topbar-toggle-btn');
             const backIcon = document.getElementById('backIcon');
-            if (!backIcon) return;
-            backIcon.textContent = isHomeLevel ? 'home' : 'arrow_back';
+            
+            if (backIcon) {
+                backIcon.textContent = isMenuLevel ? 'home' : 'arrow_back';
+            }
+            if (backBtn) {
+                backBtn.setAttribute('title', isDashboard ? 'Trang chủ' : (isMenuLevel ? 'Về trang chủ (Dashboard)' : 'Quay lại danh sách'));
+            }
         });
 
         window.handleBackButton = function() {
-            if (isHomeLevel) {
+            if (isDashboard) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            // If on a menu level page, return directly to dashboard
+            if (isMenuLevel) {
                 window.location.href = DASHBOARD_URL;
                 return;
             }
 
-            const actionVerbs = ['edit', 'show', 'create', 'update', 'delete', 'destroy', 'grade-writing', 'result', 'review', 'submissions', 'pending-writing'];
+            // 1. Check document.referrer for same-origin navigation
+            const referrer = document.referrer;
+            if (referrer) {
+                try {
+                    const refUrl = new URL(referrer);
+                    const curUrl = new URL(window.location.href);
+                    const isSameOrigin = refUrl.origin === curUrl.origin;
+                    const isAuth = refUrl.pathname.includes('/auth/');
+                    const isSamePage = refUrl.pathname === curUrl.pathname;
 
+                    if (isSameOrigin && !isAuth && !isSamePage && refUrl.pathname.startsWith(basePath)) {
+                        window.location.href = referrer;
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            // 2. Smart Hierarchical Route Fallbacks for Student
             if (segments.length > 0) {
-                // Pop the current page action/ID
-                segments.pop();
+                if (segments[0] === 'assessments') {
+                    window.location.href = BASE + '/assessments';
+                    return;
+                }
 
-                // Recursively pop parent segments if they are action verbs or numeric IDs
-                while (segments.length > 0) {
-                    const lastSegment = segments[segments.length - 1];
-                    if (/^\d+$/.test(lastSegment) || actionVerbs.includes(lastSegment)) {
-                        segments.pop();
-                    } else {
-                        break;
+                if (segments[0] === 'support' || segments[0] === 'profile' || segments[0] === 'tin-tuc' || segments[0] === 'tai-lieu') {
+                    window.location.href = DASHBOARD_URL;
+                    return;
+                }
+
+                if (segments[0] === 'student') {
+                    const mod = segments[1] || '';
+
+                    if (mod === 'courses' || mod === 'schedule' || mod === 'quizzes' || mod === 'grades') {
+                        if (segments.length > 2) {
+                            window.location.href = ROLE_PREFIX + mod;
+                            return;
+                        }
+                        window.location.href = DASHBOARD_URL;
+                        return;
+                    }
+
+                    if (mod === 'reports') {
+                        window.location.href = DASHBOARD_URL;
+                        return;
                     }
                 }
             }
 
-            if (segments.length === 0) {
-                window.location.href = DASHBOARD_URL;
-                return;
-            }
-
-            // Custom redirections for non-existent parent categories
-            if (segments.length === 1 && segments[0] === 'lessons') {
-                window.location.href = ROLE_PREFIX + 'courses';
-                return;
-            }
-            if (segments.length === 1 && segments[0] === 'reports') {
-                window.location.href = DASHBOARD_URL;
-                return;
-            }
-
-            const targetUrl = ROLE_PREFIX + segments.join('/');
-            window.location.href = targetUrl;
+            window.location.href = DASHBOARD_URL;
         };
     })();
     </script>

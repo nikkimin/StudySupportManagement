@@ -22,18 +22,13 @@ $avgPct = $totalStudents > 0
 ?>
 
 <!-- Header -->
-<div class="d-flex align-items-center gap-3 mb-4">
-    <div class="flex-grow-1">
+<div class="mb-4">
+    <div>
         <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Báo cáo chuyên cần</h2>
         <p class="text-on-surface-variant fw-medium mb-0" style="font-size:.9rem;">
             <strong><?= (strpos(mb_strtolower($class['name']), 'lớp') === 0 ? '' : 'Lớp ') . e($class['name']) ?></strong>
         </p>
     </div>
-    <a href="<?= url('teacher/classes/' . $class['id'] . '?tab=lessons') ?>"
-       class="btn rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2"
-       style="background:var(--primary);color:white;font-size:.85rem;">
-        <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại lớp học
-    </a>
 </div>
 
 <!-- Thống kê tổng quan -->

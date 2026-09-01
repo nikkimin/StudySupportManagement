@@ -63,14 +63,7 @@ $pdfUrl = $sub['pdf_url'] ?? '';
     }
 </style>
 
-<!-- Breadcrumb / Back button -->
-<nav class="mb-4">
-    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>"
-       class="text-decoration-none fw-semibold text-outline d-inline-flex align-items-center gap-1"
-       style="font-size:.9rem;">
-        <span class="material-symbols-outlined fs-5">arrow_back</span> Trở lại danh sách chờ chấm
-    </a>
-</nav>
+
 
 <div class="d-flex align-items-start justify-content-between gap-3 mb-4 flex-wrap">
     <div>
