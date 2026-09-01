@@ -56,8 +56,15 @@ class ReportController extends Controller
         ], 'admin');
     }
 
-    public function revenue(): void {}
-    public function students(): void {}
+    public function revenue(): void
+    {
+        $this->redirect('admin/reports');
+    }
+
+    public function students(): void
+    {
+        $this->redirect('admin/reports');
+    }
 
     // ── GET admin/reports/compliance — Giám sát tuân thủ giảng viên ──
     public function compliance(): void
