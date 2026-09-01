@@ -1057,59 +1057,39 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         </a>
     </div>
     <?php
-    $isReportsActive = activeGroup('teacher/dashboard') || activeGroup('teacher/reports/grades') || activeGroup('teacher/reports/attendance') || activeGroup('teacher/grades');
     $isTrainingActive = activeGroup('teacher/classes') || activeGroup('teacher/schedule') || activeGroup('teacher/attendance');
-    $isMyContentActive = activeGroup('teacher/lessons') || activeGroup('teacher/quizzes') || activeGroup('teacher/documents');
+    $isLibraryActive  = activeGroup('teacher/lessons') || activeGroup('teacher/quizzes') || activeGroup('teacher/documents') || activeGroup('tin-tuc');
+    $isReportsActive  = activeGroup('teacher/reports') || activeGroup('teacher/grades') || activeGroup('assessments');
     ?>
     <nav class="d-flex flex-column flex-grow-1 overflow-auto mt-2">
-        <!-- Dropdown: Báo cáo -->
-        <div class="sidebar-dropdown-wrapper position-relative">
-            <a href="javascript:void(0)" 
-               class="sidebar-nav-link sidebar-dropdown-toggle <?= $isReportsActive ? 'active-parent expanded-open' : '' ?>" 
-               id="reportsDropdownToggle" 
-               data-label="Báo cáo" 
-               onclick="toggleSidebarDropdown(event, 'reportsDropdown')">
-                <span class="material-symbols-outlined">insights</span>
-                <span class="nav-label">Báo cáo</span>
-                <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
-            </a>
-            <div class="sidebar-submenu <?= $isReportsActive ? 'show' : '' ?>" id="reportsDropdown">
-                <div class="floating-menu-title">Báo cáo</div>
-                <a href="<?= url('teacher/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('teacher/dashboard') ? 'active' : '' ?>">
-                    <span class="material-symbols-outlined fs-6">analytics</span>
-                    <span>Tổng quan</span>
-                </a>
-                <a href="<?= url('teacher/reports/grades') ?>" class="sidebar-sub-link <?= activeGroup('teacher/reports/grades') ? 'active' : '' ?>">
-                    <span class="material-symbols-outlined fs-6">military_tech</span>
-                    <span>Báo cáo điểm số</span>
-                </a>
-                <a href="<?= url('teacher/reports/attendance') ?>" class="sidebar-sub-link <?= activeGroup('teacher/reports/attendance') ? 'active' : '' ?>">
-                    <span class="material-symbols-outlined fs-6">calendar_month</span>
-                    <span>Báo cáo chuyên cần</span>
-                </a>
-            </div>
-        </div>
+        <!-- 1. TỔNG QUAN -->
+        <div class="nav-category">Tổng quan</div>
+        <a href="<?= url('teacher/dashboard') ?>" class="sidebar-nav-link <?= activeGroup('teacher/dashboard') && !activeGroup('teacher/reports') && !activeGroup('teacher/grades') ? 'active' : '' ?>" data-label="Tổng quan">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="nav-label">Tổng quan</span>
+        </a>
 
-        <!-- Dropdown: Đào tạo -->
+        <!-- 2. GIẢNG DẠY -->
+        <div class="nav-category">Giảng dạy</div>
         <div class="sidebar-dropdown-wrapper position-relative">
             <a href="javascript:void(0)" 
                class="sidebar-nav-link sidebar-dropdown-toggle <?= $isTrainingActive ? 'active-parent expanded-open' : '' ?>" 
                id="trainingDropdownToggle" 
-               data-label="Đào tạo" 
+               data-label="Giảng dạy" 
                onclick="toggleSidebarDropdown(event, 'trainingDropdown')">
                 <span class="material-symbols-outlined">school</span>
-                <span class="nav-label">Đào tạo</span>
+                <span class="nav-label">Hoạt động giảng dạy</span>
                 <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
             </a>
             <div class="sidebar-submenu <?= $isTrainingActive ? 'show' : '' ?>" id="trainingDropdown">
-                <div class="floating-menu-title">Đào tạo</div>
-                <a href="<?= url('teacher/classes') ?>" class="sidebar-sub-link <?= activeGroup('teacher/classes') ? 'active' : '' ?>">
-                    <span class="material-symbols-outlined fs-6">local_library</span>
-                    <span>Lớp học của tôi</span>
-                </a>
+                <div class="floating-menu-title">Hoạt động giảng dạy</div>
                 <a href="<?= url('teacher/schedule') ?>" class="sidebar-sub-link <?= activeGroup('teacher/schedule') ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">event_note</span>
                     <span>Lịch dạy</span>
+                </a>
+                <a href="<?= url('teacher/classes') ?>" class="sidebar-sub-link <?= activeGroup('teacher/classes') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">local_library</span>
+                    <span>Lớp học</span>
                 </a>
                 <a href="<?= url('teacher/attendance') ?>" class="sidebar-sub-link <?= activeGroup('teacher/attendance') ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">co_present</span>
@@ -1118,22 +1098,20 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </div>
         </div>
 
-        <?php
-        $isLibraryActive = activeGroup('teacher/lessons') || activeGroup('teacher/quizzes') || activeGroup('teacher/documents') || activeGroup('tin-tuc');
-        ?>
-        <!-- Dropdown: Thư viện -->
+        <!-- 3. HỌC LIỆU -->
+        <div class="nav-category">Học liệu</div>
         <div class="sidebar-dropdown-wrapper position-relative">
             <a href="javascript:void(0)" 
                class="sidebar-nav-link sidebar-dropdown-toggle <?= $isLibraryActive ? 'active-parent expanded-open' : '' ?>" 
                id="libraryDropdownToggle" 
-               data-label="Thư viện" 
+               data-label="Học liệu" 
                onclick="toggleSidebarDropdown(event, 'libraryDropdown')">
                 <span class="material-symbols-outlined">folder_special</span>
-                <span class="nav-label">Thư viện</span>
+                <span class="nav-label">Kho học liệu</span>
                 <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
             </a>
             <div class="sidebar-submenu <?= $isLibraryActive ? 'show' : '' ?>" id="libraryDropdown">
-                <div class="floating-menu-title">Thư viện</div>
+                <div class="floating-menu-title">Kho học liệu</div>
                 <a href="<?= url('teacher/lessons') ?>" class="sidebar-sub-link <?= activeGroup('teacher/lessons') ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">auto_stories</span>
                     <span>Bài học</span>
@@ -1152,23 +1130,50 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 </a>
             </div>
         </div>
-        <a href="<?= url('assessments') ?>" class="sidebar-nav-link <?= activeGroup('assessments') ? 'active' : '' ?>" data-label="Phiếu đánh giá">
-            <span class="material-symbols-outlined">assignment_turned_in</span>
-            <span class="nav-label">Phiếu đánh giá</span>
-        </a>
-        <a href="<?= url('support/requests') ?>" class="sidebar-nav-link <?= activeGroup('support/requests') ? 'active' : '' ?>" data-label="Yêu cầu hỗ trợ">
-            <span class="material-symbols-outlined">support_agent</span>
-            <span class="nav-label">Yêu cầu hỗ trợ</span>
-        </a>
 
-        </nav>
+        <!-- 4. ĐÁNH GIÁ -->
+        <div class="nav-category">Đánh giá</div>
+        <div class="sidebar-dropdown-wrapper position-relative">
+            <a href="javascript:void(0)" 
+               class="sidebar-nav-link sidebar-dropdown-toggle <?= $isReportsActive ? 'active-parent expanded-open' : '' ?>" 
+               id="reportsDropdownToggle" 
+               data-label="Đánh giá" 
+               onclick="toggleSidebarDropdown(event, 'reportsDropdown')">
+                <span class="material-symbols-outlined">insights</span>
+                <span class="nav-label">Đánh giá và báo cáo</span>
+                <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+            </a>
+            <div class="sidebar-submenu <?= $isReportsActive ? 'show' : '' ?>" id="reportsDropdown">
+                <div class="floating-menu-title">Đánh giá và báo cáo</div>
+                <a href="<?= url('assessments') ?>" class="sidebar-sub-link <?= activeGroup('assessments') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">psychology</span>
+                    <span>Phiếu đánh giá</span>
+                </a>
+                <a href="<?= url('teacher/reports/grades') ?>" class="sidebar-sub-link <?= activeGroup('teacher/reports/grades') || activeGroup('teacher/grades') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">military_tech</span>
+                    <span>Báo cáo điểm số</span>
+                </a>
+                <a href="<?= url('teacher/reports/attendance') ?>" class="sidebar-sub-link <?= activeGroup('teacher/reports/attendance') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">calendar_month</span>
+                    <span>Báo cáo chuyên cần</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 5. HỖ TRỢ -->
+        <div class="nav-category">Hỗ trợ</div>
+        <a href="<?= url('support/requests') ?>" class="sidebar-nav-link <?= activeGroup('support/requests') ? 'active' : '' ?>" data-label="Hỗ trợ">
+            <span class="material-symbols-outlined">support_agent</span>
+            <span class="nav-label">Hỗ trợ</span>
+        </a>
+    </nav>
 
     <!-- CTA -->
     <div class="mt-auto pt-3 sidebar-bottom-section" style="border-top: 1px solid rgba(255,255,255,.12);">
         <div class="sidebar-dropdown-wrapper position-relative mb-2">
             <a href="javascript:void(0)" 
                class="sidebar-cta-btn sidebar-dropdown-toggle" 
-               id="createQuickDropdownToggle"
+               id="createQuickDropdownToggle" 
                data-label="Tạo nhanh" 
                onclick="toggleSidebarDropdown(event, 'createQuickDropdown')">
                 <span class="cta-icon-wrapper">
@@ -1183,11 +1188,23 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                 <div class="floating-menu-title">Tạo nhanh</div>
                 <a href="<?= url('teacher/lessons/create') ?>" class="sidebar-sub-link">
                     <span class="material-symbols-outlined fs-6">auto_stories</span>
-                    <span>Bài học mới</span>
+                    <span>Thêm bài học</span>
                 </a>
                 <a href="<?= url('teacher/quizzes/create') ?>" class="sidebar-sub-link">
                     <span class="material-symbols-outlined fs-6">quiz</span>
-                    <span>Bài tập mới</span>
+                    <span>Thêm bài tập</span>
+                </a>
+                <a href="<?= url('teacher/documents/create') ?>" class="sidebar-sub-link">
+                    <span class="material-symbols-outlined fs-6">upload_file</span>
+                    <span>Thêm tài liệu</span>
+                </a>
+                <a href="<?= url('assessments/create') ?>" class="sidebar-sub-link">
+                    <span class="material-symbols-outlined fs-6">psychology</span>
+                    <span>Thêm phiếu đánh giá</span>
+                </a>
+                <a href="<?= url('support/form') ?>" class="sidebar-sub-link">
+                    <span class="material-symbols-outlined fs-6">support_agent</span>
+                    <span>Gửi hỗ trợ</span>
                 </a>
             </div>
         </div>
@@ -1195,7 +1212,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             <span class="material-symbols-outlined">logout</span>
             <span class="nav-label">Đăng xuất</span>
         </a>
-        </button>
     </div>
 </aside>
 
