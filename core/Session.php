@@ -4,15 +4,17 @@ class Session
     public static function start(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
-            ini_set('session.gc_maxlifetime', SESSION_LIFETIME);
-            session_set_cookie_params([
-                'lifetime' => SESSION_LIFETIME,
-                'path'     => '/',
-                'secure'   => false,
-                'httponly' => true,
-                'samesite' => 'Lax',
-            ]);
-            session_start();
+            if (!headers_sent()) {
+                ini_set('session.gc_maxlifetime', (string)SESSION_LIFETIME);
+                session_set_cookie_params([
+                    'lifetime' => SESSION_LIFETIME,
+                    'path'     => '/',
+                    'secure'   => false,
+                    'httponly' => true,
+                    'samesite' => 'Lax',
+                ]);
+            }
+            @session_start();
         }
     }
 
@@ -38,8 +40,11 @@ class Session
 
     public static function destroy(): void
     {
-        session_unset();
-        session_destroy();
+        $_SESSION = [];
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_unset();
+            session_destroy();
+        }
     }
 
     public static function flash(string $key, string $message): void
@@ -79,7 +84,9 @@ class Session
 
     public static function login(array $user): void
     {
-        session_regenerate_id(true);
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
         self::set('user_id',     $user['id']);
         self::set('user_name',   $user['full_name']);
         self::set('user_email',  $user['email']);

@@ -48,7 +48,7 @@ class GradeController extends Controller
             $grades[] = [
                 'id'         => $a['id'],
                 'title'      => $a['quiz_title'],
-                'class_name' => $a['class_name'],
+                'class_name' => $a['class_name'] ?? 'Tất cả lớp',
                 'score'      => $score,
                 'pass_score' => $passScore,
                 'status'     => $status,

@@ -299,7 +299,7 @@ class QuizModel extends Model
     }
 
     /** Tạo lượt làm bài mới */
-    public function createAttempt(int $quizId, int $studentId, int $totalQuestions): string
+    public function createAttempt(int $quizId, int $studentId, int $totalQuestions = 0): string
     {
         $this->db->execute(
             "INSERT INTO quiz_attempts (quiz_id, student_id, total_questions) VALUES (?, ?, ?)",
@@ -465,9 +465,20 @@ class QuizModel extends Model
 
         switch ($questionType) {
             case 'mcq_single':
+                return strtoupper($student) === strtoupper($correct);
+
             case 'true_false_ng':
             case 'yes_no_ng':
-                return strtoupper($student) === strtoupper($correct);
+                $normalizeTf = function(string $val): string {
+                    $u = strtoupper(trim($val));
+                    if ($u === 'T') return 'TRUE';
+                    if ($u === 'F') return 'FALSE';
+                    if ($u === 'NG') return 'NOT GIVEN';
+                    if ($u === 'Y') return 'YES';
+                    if ($u === 'N') return 'NO';
+                    return $u;
+                };
+                return $normalizeTf($student) === $normalizeTf($correct);
 
             case 'mcq_multiple':
                 // So sánh set: "A,C,E" vs "C,A,E"
@@ -481,7 +492,8 @@ class QuizModel extends Model
             case 'short_answer':
             case 'map_labeling':
             case 'matching':
-                return mb_strtolower($student) === mb_strtolower($correct);
+                $correctVariants = array_map('trim', explode('/', mb_strtolower($correct)));
+                return in_array(mb_strtolower($student), $correctVariants, true);
 
             default:
                 return strtoupper($student) === strtoupper($correct);
@@ -580,7 +592,8 @@ class QuizModel extends Model
     public function getStudentAttempts(int $studentId): array
     {
         return $this->db->query(
-            "SELECT a.*, q.title AS quiz_title, q.pass_score, q.skill_type, q.category
+            "SELECT a.*, q.title AS quiz_title, q.pass_score, q.skill_type, q.category,
+                    (SELECT c.name FROM quiz_classes qc JOIN classes c ON c.id = qc.class_id WHERE qc.quiz_id = q.id LIMIT 1) AS class_name
              FROM quiz_attempts a
              JOIN quizzes q ON a.quiz_id = q.id
              WHERE a.student_id = ?

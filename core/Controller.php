@@ -47,15 +47,25 @@ abstract class Controller
         } elseif (($this->session->get('user_role') ?? '') === 'manager' && $cleanUrl === 'admin') {
             $cleanUrl = 'manager';
         }
-        header("Location: " . BASE_URL . '/' . $cleanUrl);
+        if (!headers_sent()) {
+            header("Location: " . BASE_URL . '/' . $cleanUrl);
+        }
+        if (defined('IN_TEST') && IN_TEST) {
+            return;
+        }
         exit;
     }
 
     protected function json(mixed $data, int $statusCode = 200): void
     {
         http_response_code($statusCode);
-        header('Content-Type: application/json; charset=utf-8');
+        if (!headers_sent()) {
+            header('Content-Type: application/json; charset=utf-8');
+        }
         echo json_encode($data, JSON_UNESCAPED_UNICODE);
+        if (defined('IN_TEST') && IN_TEST) {
+            return;
+        }
         exit;
     }
 
@@ -67,6 +77,9 @@ abstract class Controller
             require_once $errorView;
         } else {
             echo "<h1>Lỗi {$code}</h1><p>{$message}</p>";
+        }
+        if (defined('IN_TEST') && IN_TEST) {
+            return;
         }
         exit;
     }
