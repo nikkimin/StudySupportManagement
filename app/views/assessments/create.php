@@ -1,14 +1,9 @@
 <!-- Header -->
-<div class="d-flex align-items-center gap-3 mb-4">
-    <a href="<?= url('assessments') ?>" class="btn p-2 rounded-circle border-0" style="background:var(--surface-container-high);">
-        <span class="material-symbols-outlined fs-5">arrow_back</span>
-    </a>
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Tạo Phiếu Đánh Giá Mới</h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.9rem;">
-            Tạo thông báo kết quả đánh giá giữa khóa cho học viên
-        </p>
-    </div>
+<div class="mb-4">
+    <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Tạo Phiếu Đánh Giá Mới</h2>
+    <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.9rem;">
+        Tạo thông báo kết quả đánh giá giữa khóa cho học viên
+    </p>
 </div>
 
 <form id="createAssessmentForm" action="<?= url('assessments/create') ?>" method="POST">
@@ -180,7 +175,7 @@
                         </div>
 
                         <div class="d-flex justify-content-between mt-4">
-                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" onclick="switchTab('info-tab')">Quay lại</button>
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" onclick="switchTab('info-tab')">Bước trước</button>
                             <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" onclick="switchTab('writing-speaking-tab')">Tiếp theo</button>
                         </div>
                     </div>
@@ -323,7 +318,7 @@
                         </div>
 
                         <div class="d-flex justify-content-between mt-4">
-                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" onclick="switchTab('listening-reading-tab')">Quay lại</button>
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" onclick="switchTab('listening-reading-tab')">Bước trước</button>
                             <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold" onclick="switchTab('summary-tab')">Tiếp theo</button>
                         </div>
                     </div>
@@ -382,7 +377,7 @@
 
                     <!-- Nút Actions -->
                     <div class="d-flex justify-content-between mb-5">
-                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" onclick="switchTab('writing-speaking-tab')">Quay lại</button>
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" onclick="switchTab('writing-speaking-tab')">Bước trước</button>
                         <div class="d-flex gap-2">
                             <a href="<?= url('assessments') ?>" class="btn rounded-pill px-4 border" style="background:var(--surface-container-high);color:var(--on-surface);">
                                 Hủy bỏ

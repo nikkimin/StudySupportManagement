@@ -151,7 +151,7 @@ $formAction = $isEdit
         <a href="<?= url('admin/courses') ?>"
            class="btn px-4 py-2 fw-bold rounded-pill"
            style="background:var(--surface-container-high);color:var(--on-surface-variant);border:none;">
-            Quay lại
+            Hủy bỏ
         </a>
         <?php if (!$isViewMode): ?>
         <button type="submit" id="submitBtn"

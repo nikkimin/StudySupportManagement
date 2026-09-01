@@ -274,11 +274,8 @@ $old = $_POST ?: $quiz;
     .remove-btn:hover { background: rgba(186,26,26,0.1); }
 </style>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="mb-4">
     <h2 class="fw-bolder m-0" style="font-size:1.6rem;letter-spacing:-.5px;">Chỉnh sửa bài làm</h2>
-    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>" class="btn btn-outline-secondary rounded-pill px-3 py-1 fw-bold small d-flex align-items-center gap-1">
-        <span class="material-symbols-outlined fs-5">arrow_back</span> Trở lại
-    </a>
 </div>
 
 <?php if (!empty($errors)): ?>
@@ -549,7 +546,7 @@ $old = $_POST ?: $quiz;
         <!-- Step 2 Actions -->
         <div class="d-flex justify-content-between mt-4 pt-3 border-top">
             <button type="button" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-bold d-flex align-items-center gap-1" onclick="goToStep(1)">
-                <span class="material-symbols-outlined fs-5">arrow_back</span> Quay lại
+                <span class="material-symbols-outlined fs-5">arrow_back</span> Bước trước
             </button>
             <button type="submit" class="btn btn-success rounded-pill px-5 py-2 fw-bold d-flex align-items-center gap-1">
                 <span class="material-symbols-outlined fs-5">save</span> Lưu thay đổi

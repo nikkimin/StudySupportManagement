@@ -220,10 +220,6 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
 <!-- Sticky Top bar -->
 <div class="take-topbar d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">
     <div class="d-flex align-items-center gap-3">
-        <!-- Back Button for Focus Mode -->
-        <a href="<?= url('student/quizzes') ?>" class="btn btn-outline-secondary d-flex align-items-center justify-content-center p-2 rounded-circle" style="width: 40px; height: 40px; border-color: var(--outline-variant); color: var(--on-surface);" title="Quay lại danh sách">
-            <span class="material-symbols-outlined fs-4">arrow_back</span>
-        </a>
         <div>
             <h4 class="fw-bold text-dark m-0">
                 <?php if ($skill === 'listening'): ?>🎧 Listening

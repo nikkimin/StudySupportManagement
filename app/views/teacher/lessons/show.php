@@ -41,12 +41,8 @@ if (!empty($lesson['video_url'])) {
 ?>
 
 <!-- Header -->
-<div class="d-flex align-items-center gap-3 mb-4">
-    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons?class_id=' . ($lesson['class_id'] ?? '')) ?>"
-       class="btn p-2 rounded-circle border-0" style="background:var(--surface-container-high);" title="Quay lại">
-        <span class="material-symbols-outlined fs-5">arrow_back</span>
-    </a>
-    <div class="flex-grow-1">
+<div class="mb-4">
+    <div>
         <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
             <h2 class="fw-black mb-0" style="font-size:1.6rem;letter-spacing:-.02em;color:var(--on-surface);">
                 <?= e($lesson['title']) ?>

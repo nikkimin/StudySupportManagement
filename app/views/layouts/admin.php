@@ -2066,20 +2066,48 @@ $roleLabel = match ($currentUser['role'] ?? '') {
         let appRelative = currentPath.startsWith(basePath) ? currentPath.substring(basePath.length).replace(/^\/+/, '') : '';
         const segments = appRelative.split('/').filter(Boolean);
         
-        const isHomeLevel = segments.length === 0 || 
+        const isDashboard = segments.length === 0 || 
                             (segments.length === 1 && (segments[0] === 'admin' || segments[0] === 'manager')) ||
                             (segments.length === 2 && (segments[0] === 'admin' || segments[0] === 'manager') && segments[1] === 'dashboard');
 
+        let isMenuLevel = false;
+
         document.addEventListener('DOMContentLoaded', function() {
+            // Collect all sidebar navigation paths
+            const sidebarPaths = Array.from(document.querySelectorAll('.sidebar-nav-link, .sidebar-sub-link'))
+                .map(a => {
+                    const href = a.getAttribute('href');
+                    if (!href || href === 'javascript:void(0)' || href.startsWith('#')) return null;
+                    try {
+                        return new URL(a.href, window.location.origin).pathname.replace(/\/+$/, '');
+                    } catch (e) {
+                        return null;
+                    }
+                })
+                .filter(Boolean);
+
+            isMenuLevel = isDashboard || sidebarPaths.includes(currentPath);
+
+            const backBtn = document.querySelector('.sidebar-toggle-btn');
             const backIcon = document.getElementById('backIcon');
+            
             if (backIcon) {
-                backIcon.textContent = isHomeLevel ? 'home' : 'arrow_back';
+                backIcon.textContent = isMenuLevel ? 'home' : 'arrow_back';
+            }
+            if (backBtn) {
+                backBtn.setAttribute('title', isDashboard ? 'Trang chủ' : (isMenuLevel ? 'Về trang chủ (Dashboard)' : 'Quay lại danh sách'));
             }
         });
 
         window.handleBackButton = function() {
-            if (isHomeLevel) {
+            if (isDashboard) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            // If on a menu level page, return directly to dashboard
+            if (isMenuLevel) {
+                window.location.href = DASHBOARD_URL;
                 return;
             }
 
@@ -2103,11 +2131,7 @@ $roleLabel = match ($currentUser['role'] ?? '') {
             // 2. Smart Hierarchical Route Fallbacks
             if (segments.length > 0) {
                 if (segments[0] === 'assessments') {
-                    if (segments.length > 1) {
-                        window.location.href = BASE + '/assessments';
-                        return;
-                    }
-                    window.location.href = DASHBOARD_URL;
+                    window.location.href = BASE + '/assessments';
                     return;
                 }
 
@@ -2118,34 +2142,19 @@ $roleLabel = match ($currentUser['role'] ?? '') {
 
                 if (segments[0] === 'admin' || segments[0] === 'manager') {
                     const mod = segments[1] || '';
-                    const sub = segments[2] || '';
 
                     if (mod === 'users') {
-                        if (sub === 'create' || sub === 'edit') {
-                            window.location.href = BASE + '/' + role + '/users/students';
-                            return;
-                        }
-                        if (sub === 'students' || sub === 'staff') {
-                            window.location.href = DASHBOARD_URL;
-                            return;
-                        }
+                        window.location.href = BASE + '/' + role + '/users/students';
+                        return;
                     }
 
                     if (mod === 'reports') {
-                        if (sub === 'compliance') {
-                            window.location.href = BASE + '/' + role + '/reports';
-                            return;
-                        }
-                        window.location.href = DASHBOARD_URL;
+                        window.location.href = BASE + '/' + role + '/reports';
                         return;
                     }
 
                     if (['classes', 'courses', 'contracts', 'documents', 'news', 'lessons', 'quizzes', 'enrollments'].includes(mod)) {
-                        if (segments.length > 2) {
-                            window.location.href = BASE + '/' + role + '/' + mod;
-                            return;
-                        }
-                        window.location.href = DASHBOARD_URL;
+                        window.location.href = BASE + '/' + role + '/' + mod;
                         return;
                     }
                 }

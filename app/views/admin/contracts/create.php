@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $old = $old ?? [];
 $errors = $errors ?? [];
 $users = $users ?? [];
@@ -15,10 +15,7 @@ $oldContent = isset($old['content']) ? (is_array($old['content']) ? $old['conten
 
 <div class="container-fluid p-4">
   <!-- Header -->
-  <div class="d-flex align-items-center gap-3 mb-4">
-    <a href="<?= url('admin/contracts') ?>" class="btn btn-light btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width:38px;height:38px;border:1.5px solid var(--outline-variant);">
-      <span class="material-symbols-outlined" style="font-size:1.1rem;">arrow_back</span>
-    </a>
+  <div class="mb-4">
     <div>
       <h4 class="mb-0 fw-bold">Tạo mới Hợp đồng</h4>
       <nav aria-label="breadcrumb">

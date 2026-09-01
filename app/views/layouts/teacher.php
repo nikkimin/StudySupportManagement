@@ -1547,20 +1547,48 @@ document.addEventListener('DOMContentLoaded', function() {
         let appRelative = currentPath.startsWith(basePath) ? currentPath.substring(basePath.length).replace(/^\/+/, '') : '';
         const segments = appRelative.split('/').filter(Boolean);
         
-        const isHomeLevel = segments.length === 0 || 
+        const isDashboard = segments.length === 0 || 
                             (segments.length === 1 && segments[0] === 'teacher') ||
                             (segments.length === 2 && segments[0] === 'teacher' && segments[1] === 'dashboard');
 
+        let isMenuLevel = false;
+
         document.addEventListener('DOMContentLoaded', function() {
+            // Collect all sidebar navigation paths
+            const sidebarPaths = Array.from(document.querySelectorAll('.sidebar-nav-link, .sidebar-sub-link'))
+                .map(a => {
+                    const href = a.getAttribute('href');
+                    if (!href || href === 'javascript:void(0)' || href.startsWith('#')) return null;
+                    try {
+                        return new URL(a.href, window.location.origin).pathname.replace(/\/+$/, '');
+                    } catch (e) {
+                        return null;
+                    }
+                })
+                .filter(Boolean);
+
+            isMenuLevel = isDashboard || sidebarPaths.includes(currentPath);
+
+            const backBtn = document.querySelector('.sidebar-toggle-btn');
             const backIcon = document.getElementById('backIcon');
+            
             if (backIcon) {
-                backIcon.textContent = isHomeLevel ? 'home' : 'arrow_back';
+                backIcon.textContent = isMenuLevel ? 'home' : 'arrow_back';
+            }
+            if (backBtn) {
+                backBtn.setAttribute('title', isDashboard ? 'Trang chủ' : (isMenuLevel ? 'Về trang chủ (Dashboard)' : 'Quay lại danh sách'));
             }
         });
 
         window.handleBackButton = function() {
-            if (isHomeLevel) {
+            if (isDashboard) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            // If on a menu level page, return directly to dashboard
+            if (isMenuLevel) {
+                window.location.href = DASHBOARD_URL;
                 return;
             }
 
@@ -1584,11 +1612,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // 2. Smart Hierarchical Route Fallbacks for Teacher
             if (segments.length > 0) {
                 if (segments[0] === 'assessments') {
-                    if (segments.length > 1) {
-                        window.location.href = BASE + '/assessments';
-                        return;
-                    }
-                    window.location.href = DASHBOARD_URL;
+                    window.location.href = BASE + '/assessments';
                     return;
                 }
 
@@ -1601,11 +1625,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     const mod = segments[1] || '';
 
                     if (['lessons', 'quizzes', 'classes', 'schedule', 'attendance', 'documents'].includes(mod)) {
-                        if (segments.length > 2) {
-                            window.location.href = ROLE_PREFIX + mod;
-                            return;
-                        }
-                        window.location.href = DASHBOARD_URL;
+                        window.location.href = ROLE_PREFIX + mod;
                         return;
                     }
 
