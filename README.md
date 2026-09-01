@@ -1,167 +1,130 @@
-# Website Quản Lý và Hỗ Trợ Học Tập Tại IELTS Login
+# Website Quản Lý Trung Tâm & Hỗ Trợ Học Tập IELTS Login
 
-Hệ thống quản lý trung tâm Anh ngữ và nền tảng hỗ trợ học tập IELTS trực tuyến cho trung tâm **IELTS Login**, được xây dựng bằng **PHP thuần theo mô hình MVC hiện đại**, kết nối MySQL qua PDO, giao diện chuẩn responsive với **Bootstrap 5.3**, Dark/Light Mode, cùng **Bộ Kiểm Thử Tự Động Hóa (QA Test Automation Suite)** đạt 100% Pass Rate.
-
----
-
-## 🌟 Tính Năng Chính
-
-- **Phân quyền 4 cấp độ (RBAC)**: Quản trị viên (Admin), Quản lý (Manager), Giáo viên (Teacher), Học viên (Student).
-- **Quản lý khóa học & lộ trình IELTS**: Lộ trình theo thang điểm (Band score), phân loại học phí, cấp độ (Beginner, Intermediate, Advanced).
-- **Quản lý lớp học & lịch học thông minh**: Tự động sinh lịch học (Class Sessions) từ cấu hình thời khóa biểu, tài liệu đính kèm lớp.
-- **Đăng ký khóa học & Kiểm tra điều kiện (Enrollment Engine)**: Chống trùng lịch/khóa học, kiểm tra điều kiện điểm đầu vào.
-- **Hệ thống thi & làm bài tập IELTS trực tuyến (Quiz Engine)**:
-  - Hỗ trợ đầy đủ các dạng bài: Trắc nghiệm đơn/nhiều đáp án (MCQ), True/False/Not Given, Yes/No/Not Given, Điền từ (Fill-in), Map/Diagram, Chấm bài Writing theo Rubric IELTS.
-  - Tự động chuẩn hóa câu trả lời và hỗ trợ nhiều phương án thay thế.
-  - Bảo mật bằng mã truy cập (Access Code) và chống gian lận.
-- **Điểm danh & Chấm điểm (Attendance & Grading)**: Điểm danh hàng loạt, kiểm toán vi phạm thời gian điểm danh, tính điểm trung bình và xếp hạng (Ranking).
-- **Trung tâm hỗ trợ (Support Center)**: Tiếp nhận và xử lý luồng yêu cầu (Chuyển lớp, bảo lưu, hỗ trợ tài khoản) qua quy trình phê duyệt chặt chẽ.
-- **Kiểm toán hệ thống (Audit Logging)**: Tự động ghi log chi tiết lịch sử thao tác, so khớp diff dữ liệu, ẩn thông tin nhạy cảm và nhận diện thiết bị người dùng.
-- **Báo cáo & Thống kê KPI**: Dashboard trực quan với biểu đồ xu hướng học viên, tỉ lệ chuyên cần, tỉ lệ đạt chuẩn trung tâm.
-- **Bảo mật & Rate Limiting**: Chống tấn công Brute-force đăng nhập, bảo vệ CSRF token, mã hóa mật khẩu `bcrypt`, lọc dữ liệu XSS.
+> **Đề tài đồ án**: Xây dựng nền tảng quản lý trung tâm Anh ngữ và hỗ trợ học tập trực tuyến chuẩn IELTS.  
+> **Kiến trúc**: PHP thuần mô hình MVC, kết nối MySQL qua PDO Prepared Statements, giao diện Responsive với Bootstrap 5.3, Dark/Light Mode và tích hợp bộ kiểm thử tự động QA đạt 100% Pass Rate.
 
 ---
 
-## 📋 Yêu Cầu Hệ Thống
+## 1. Giới Thiệu Dự Án
 
-- **Web Server**: Apache với `mod_rewrite` được kích hoạt (khuyến nghị XAMPP / WAMP).
-- **PHP**: Phiên bản 8.0 trở lên (hỗ trợ PDO, OpenSSL, mbstring, ctype).
-- **Database**: MySQL 5.7+ hoặc MariaDB 10.4+.
-- **Trình duyệt**: Hỗ trợ JavaScript hiện đại và LocalStorage (Chrome, Edge, Firefox, Safari).
+Dự án là giải pháp quản lý đào tạo và hỗ trợ học tập trực tuyến tại trung tâm Anh ngữ **IELTS Login**. Website được thiết kế theo mô hình MVC gọn gàng, không phụ thuộc vào framework nặng, phù hợp cho học sinh, sinh viên tham khảo học tập, làm đồ án môn học hoặc khóa luận tốt nghiệp ngành Công nghệ thông tin / Kỹ thuật phần mềm.
+
+### Điểm nổi bật của hệ thống:
+- **Dễ cài đặt và triển khai**: Chạy trực tiếp trên môi trường XAMPP / WAMP với Apache và MySQL mà không cần cài đặt gói bổ trợ phức tạp.
+- **Phân quyền người dùng (RBAC 4 cấp)**: Tách biệt quyền hạn giữa Quản trị viên (Admin), Quản lý (Manager), Giáo viên (Teacher) và Học viên (Student).
+- **Luyện thi và khảo thí IELTS trực tuyến**:
+  - Bài thi Listening & Reading: Tự động chấm điểm, hỗ trợ câu hỏi Trắc nghiệm (MCQ), Điền từ (Fill-in), True/False/Not Given, Yes/No/Not Given, Bản đồ (Map Labeling).
+  - Bài thi Writing: Học viên nộp bài Task 1 & Task 2, giáo viên chấm điểm trực tiếp theo 4 tiêu chí chuẩn IELTS (*Task Achievement, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy*).
+- **Quản lý lớp học và điểm danh**: Tự động sinh lịch học, giáo viên điểm danh theo từng ca học, theo dõi tỉ lệ chuyên cần và kiểm toán thời gian điểm danh.
+- **Báo cáo và thống kê**: Dashboard trực quan với biểu đồ Chart.js thống kê tăng trưởng học viên, chuyên cần, điểm trung bình và bảng xếp hạng.
+- **Bảo mật hệ thống**: Mã hóa mật khẩu `bcrypt`, cơ chế Rate Limiting chống tấn công Brute-force, bảo vệ CSRF Token, lọc dữ liệu đầu vào chống XSS và SQL Injection qua PDO.
 
 ---
 
-## 🚀 Hướng Dẫn Cài Đặt
+## 2. Hướng Dẫn Cài Đặt (4 Bước)
 
-### 1. Đặt source code vào thư mục Web Server
-Đặt thư mục dự án vào `htdocs` của XAMPP:
+### Bước 1: Sao chép mã nguồn vào thư mục Web Server
+Đặt toàn bộ thư mục dự án `EnglishDoAn` vào thư mục `htdocs` của XAMPP:
 ```text
 D:\xampp\htdocs\EnglishDoAn
 ```
+*(Nếu cài đặt XAMPP ở ổ đĩa C, đường dẫn tương ứng là `C:\xampp\htdocs\EnglishDoAn`)*.
 
-### 2. Khởi động dịch vụ
-Khởi động **Apache** và **MySQL** từ XAMPP Control Panel.
+---
 
-### 3. Tạo cơ sở dữ liệu
-1. Mở phpMyAdmin tại `http://localhost/phpmyadmin/`.
-2. Tạo database mới với tên: `englishcenter_db` (Collation: `utf8mb4_unicode_ci`).
-3. Import file dữ liệu mẫu: [`database/englishcenter_db.sql`](database/englishcenter_db.sql).
+### Bước 2: Khởi động dịch vụ
+Mở **XAMPP Control Panel** và bật 2 dịch vụ:
+- **Apache** (Cổng mặc định: 80, 443)
+- **MySQL** (Cổng mặc định: 3306)
 
-### 4. Cấu hình kết nối
-Kiểm tra cấu hình trong [`config/app.php`](config/app.php):
-```php
-define('DB_HOST', 'localhost');
-define('DB_PORT', '3306');
-define('DB_NAME', 'englishcenter_db');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-```
+---
 
-### 5. Truy cập ứng dụng
+### Bước 3: Tạo và Import Cơ Sở Dữ Liệu
+1. Mở trình duyệt web và truy cập phpMyAdmin: [`http://localhost/phpmyadmin/`](http://localhost/phpmyadmin/).
+2. Tạo mới một cơ sở dữ liệu với tên: `englishcenter_db` (Bảng mã: `utf8mb4_unicode_ci`).
+3. Chọn cơ sở dữ liệu vừa tạo -> Chọn tab **Import** (Nhập) -> Chọn tệp tin [`database/englishcenter_db.sql`](database/englishcenter_db.sql) trong thư mục dự án -> Nhấn **Import**.
+
+---
+
+### Bước 4: Truy cập ứng dụng
 Mở trình duyệt và truy cập:
 ```text
 http://localhost/EnglishDoAn/
 ```
 
+> **Thông số cấu hình kết nối mặc định** trong file [`config/app.php`](config/app.php):
+> ```php
+> define('DB_HOST', 'localhost');
+> define('DB_NAME', 'englishcenter_db');
+> define('DB_USER', 'root');
+> define('DB_PASS', ''); // Mặc định trong XAMPP để trống
+> ```
+
 ---
 
-## 👥 Tài Khoản Demo & Phân Quyền
+## 3. Tài Khoản Dùng Thử & Phân Quyền
 
 > **Mật khẩu chung cho tất cả tài khoản:** `123456`
 
-| Vai trò | Email đăng nhập | Mô tả quyền hạn |
+| Vai trò | Email đăng nhập | Chức năng nghiệp vụ chính |
 | :--- | :--- | :--- |
-| **Quản trị viên (Admin)** | `admin@educentre.vn` | Toàn quyền hệ thống: quản lý người dùng, khóa học, lớp, duyệt yêu cầu, xem báo cáo, cấu hình và audit log. |
-| **Quản lý (Manager)** | `manager@educentre.vn` | Giám sát vận hành, duyệt yêu cầu chuyển lớp/hỗ trợ, theo dõi báo cáo và tình hình lớp học. |
-| **Giáo viên (Teacher)** | `teacher@educentre.vn` | Quản lý lớp phụ trách, giáo án, điểm danh học viên, tạo đề thi, chấm điểm Writing/Speaking. |
-| **Học viên (Student)** | `student@educentre.vn` | Xem thời khóa biểu, tài liệu bài học, làm bài thi/luyện tập trực tuyến, theo dõi bảng điểm và gửi yêu cầu hỗ trợ. |
+| **Quản trị viên (Admin)** | `admin@educentre.vn` | Quản lý toàn bộ người dùng, lớp học, khóa học, duyệt yêu cầu hỗ trợ, xem báo cáo thống kê KPI, theo dõi nhật ký kiểm toán (Audit Logs). |
+| **Quản lý (Manager)** | `manager@educentre.vn` | Giám sát vận hành trung tâm, xử lý đơn xin chuyển lớp, bảo lưu, theo dõi tình trạng các lớp học đang mở. |
+| **Giáo viên (Teacher)** | `teacher@educentre.vn` | Quản lý lớp phụ trách, điểm danh học viên từng buổi học, tạo bài tập về nhà, chấm bài thi IELTS Writing theo chuẩn 4 tiêu chí. |
+| **Học viên (Student)** | `student@educentre.vn` | Xem thời khóa biểu cá nhân, tải tài liệu bài học, làm bài kiểm tra Listening/Reading online, nộp bài tập Writing, theo dõi bảng điểm và gửi yêu cầu hỗ trợ. |
 
 ---
 
-## 🧪 Kiểm Thử Tự Động Hóa (QA Test Automation)
+## 4. Bộ Kiểm Thử Tự Động Hóa (QA Test Automation)
 
-Dự án được trang bị bộ kiểm thử toàn diện (Unit & Integration Test Engine) được thiết kế chuyên biệt để bảo đảm tính toàn vẹn và độ tin cậy của hệ thống.
+Dự án tích hợp sẵn bộ kiểm thử tự động phục vụ đánh giá chất lượng phần mềm khi báo cáo và bảo vệ đồ án:
 
-```
-================================================================
-                    TEST SUMMARY REPORT                         
-================================================================
-Total Test Cases  : 66 Test Methods
-Total Assertions  : 517 Assertions
-Pass Rate         : 100% PASS (66/66)
-Execution Time    : ~470 ms
-Target Coverage   : 100.0%
-================================================================
-```
-
-### Chạy Bộ Kiểm Thử Đơn Vị & Tích Hợp (Unit & Integration Tests)
-Chạy lệnh sau trên terminal PowerShell:
+### 1. Kiểm thử đơn vị và tích hợp (Unit & Integration Tests):
+Kiểm tra tính đúng đắn của logic nghiệp vụ, models, controllers, phân quyền và bảo mật:
 ```powershell
 & "D:\xampp\php\php.exe" tests/runner.php
 ```
+*(Kết quả: **66/66 test cases PASS (100%)** với 541 assertions, thời gian thực thi ~0.6 giây).*
 
-### Chạy Bộ Kiểm Thử Tự Động Đa Phân Quyền & Quét Lỗi Toàn Bộ Nút Bấm (E2E Multi-Role UI Crawler)
-Tự động đăng nhập lần lượt từng vai trò (Admin, Manager, Teacher, Student, Guest), bóc tách DOM, duyệt qua hàng trăm trang và kiểm thử hàng nghìn nút bấm, liên kết, modal và biểu mẫu:
+### 2. Kiểm thử tự động giao diện và nút bấm (E2E Multi-Role UI Crawler):
+Tự động đăng nhập lần lượt 5 vai trò (Admin, Manager, Teacher, Student, Guest), bóc tách DOM và kiểm tra toàn bộ liên kết, biểu mẫu, nút bấm:
 ```powershell
-# Chạy toàn bộ 5 phân quyền & xuất báo cáo HTML/Markdown
 & "D:\xampp\php\php.exe" tests/e2e_runner.php
-
-# Hoặc chạy riêng từng vai trò cụ thể:
-& "D:\xampp\php\php.exe" tests/e2e_runner.php --role=admin
-& "D:\xampp\php\php.exe" tests/e2e_runner.php --role=teacher
-& "D:\xampp\php\php.exe" tests/e2e_runner.php --role=student
-& "D:\xampp\php\php.exe" tests/e2e_runner.php --role=manager
-& "D:\xampp\php\php.exe" tests/e2e_runner.php --role=guest
 ```
-
-> **Báo cáo trực quan sinh tự động tại:**
-> - `tests/reports/e2e_button_test_report.html` (Mở trực tiếp trên trình duyệt)
-> - `tests/reports/e2e_button_test_report.md`
-> - `tests/reports/e2e_button_test_report.json`
-
-### Kiểm Tra Cú Pháp Toàn Dự Án
-```powershell
-$php = 'D:\xampp\php\php.exe'
-Get-ChildItem -Recurse -Filter *.php | ForEach-Object { & $php -l $_.FullName }
-```
+*(Báo cáo kết quả kiểm thử giao diện được xuất tự động tại: [`tests/reports/e2e_button_test_report.html`](tests/reports/e2e_button_test_report.html)).*
 
 ---
 
-## 📁 Cấu Trúc Thư Mục Dự Án
+## 5. Cấu Trúc Thư Mục Dự Án
 
 ```text
 EnglishDoAn/
 ├── app/
-│   ├── controllers/          # Bộ điều hướng nghiệp vụ & phân quyền (Admin, Teacher, Student)
-│   ├── models/               # Xử lý truy vấn dữ liệu & logic nghiệp vụ
-│   └── views/                # Giao diện người dùng theo từng vai trò (Layouts, Partials, Errors)
-├── config/                   # Cấu hình hệ thống, database, constants và routes
-├── core/                     # Khung kiến trúc MVC (App, Controller, Model, Database, Router, Session, AuditLogger, Helpers)
-├── database/                 # CSDL mẫu englishcenter_db.sql
-├── public/                   # Tài nguyên tĩnh (assets, CSS, JS, hình ảnh tải lên) và index.php
-├── routes/                   # Định nghĩa các tuyến đường (web routes)
-├── storage/                  # Lưu trữ file tạm, logs ứng dụng
-├── tests/                    # Bộ kiểm thử tự động hóa (QA Test Suite)
-│   ├── bootstrap.php         # Khởi tạo môi trường test
-│   ├── TestCase.php          # Base test class & assertions engine
-│   ├── runner.php            # CLI Test Runner & Báo cáo độ bao phủ
-│   ├── Unit/                 # Kiểm thử đơn vị (Core, Models, Controllers)
-│   └── Integration/          # Kiểm thử tích hợp & Regression workflow
-└── README.md                 # Tài liệu hướng dẫn dự án
+│   ├── controllers/          # Xử lý điều hướng và logic nghiệp vụ (Admin, Teacher, Student...)
+│   ├── models/               # Xử lý truy vấn CSDL qua PDO (UserModel, ClassModel, QuizModel...)
+│   └── views/                # Giao diện người dùng HTML/PHP chuẩn Bootstrap 5.3
+├── config/                   # Cấu hình hệ thống, kết nối cơ sở dữ liệu (app.php)
+├── core/                     # Khung kiến trúc MVC (Router, Controller, Model, Database, Session, AuditLogger)
+├── database/                 # Chứa CSDL mẫu (englishcenter_db.sql) đã nạp sẵn dữ liệu thực tế
+├── public/                   # Thư mục gốc web chứa tài nguyên tĩnh (CSS, JS, hình ảnh) và file index.php
+├── routes/                   # Định nghĩa các tuyến đường URL của website (web.php)
+├── storage/                  # Lưu trữ file tải lên và log ứng dụng
+├── tests/                    # Bộ kiểm thử tự động hóa (Unit tests, Integration tests, E2E runner)
+└── README.md                 # Tài liệu hướng dẫn sử dụng
 ```
 
 ---
 
-## 🛠️ Công Nghệ Sử Dụng
+## 6. Công Nghệ Sử Dụng
 
-- **Backend**: PHP 8.0+ (OOP, MVC Pattern, Custom Router, PDO Prepared Statements).
-- **Database**: MySQL 5.7+ / MariaDB với quan hệ khóa ngoại (Foreign Keys) và Transactions.
-- **Frontend**: Bootstrap 5.3, JavaScript (ES6+), Font Awesome 6, Material Symbols, Chart.js.
-- **Testing**: Custom PHP Testing Engine, CLI Color Reporter, Reflection-based Method Coverage.
-- **Server**: Apache 2.4 với module URL Rewriting (`.htaccess`).
+- **Backend**: PHP 8.0+ thuần (Lập trình hướng đối tượng OOP, kiến trúc MVC, PDO Prepared Statements).
+- **Cơ sở dữ liệu**: MySQL / MariaDB (Quan hệ khóa ngoại Foreign Keys, Transactions).
+- **Frontend**: Bootstrap 5.3, JavaScript ES6, Font Awesome 6, Chart.js (biểu đồ thống kê), SweetAlert2.
+- **Kiểm thử**: Custom PHP Testing Framework & E2E DOM Crawler tích hợp sẵn.
+- **Web Server**: Apache 2.4 với module URL Rewriting (`.htaccess`).
 
 ---
 
-## 📄 Bản Quyền & Giấy Phép
+## 7. Bản Quyền & Mục Đích Học Tập
 
-Dự án được phát triển phục vụ đề tài môn học / đồ án tốt nghiệp: **"Website quản lý và hỗ trợ học tập tại IELTS Login"**.
+Dự án được phát triển phục vụ đề tài học tập: **"Website Quản Lý và Hỗ Trợ Học Tập Tại IELTS Login"**. Sinh viên có thể tự do tham khảo, kế thừa và mở rộng thêm các tính năng theo yêu cầu đề tài.
