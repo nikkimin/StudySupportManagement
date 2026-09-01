@@ -7,7 +7,7 @@
         </button>
         <ul class="dropdown-menu dropdown-menu-end shadow border-0">
             <li><a class="dropdown-item py-2" href="<?= url('admin/users/create') ?>"><span class="material-symbols-outlined align-middle me-2 fs-6">person</span> Thêm bình thường</a></li>
-            <li><a class="dropdown-item py-2" href="#" data-bs-toggle="modal" data-bs-target="#quickAddStudentModal"><span class="material-symbols-outlined align-middle me-2 fs-6">bolt</span> Thêm nhanh</a></li>
+            <li><a class="dropdown-item py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#quickAddStudentModal"><span class="material-symbols-outlined align-middle me-2 fs-6">bolt</span> Thêm nhanh</a></li>
         </ul>
     </div>
     <?php endif; ?>

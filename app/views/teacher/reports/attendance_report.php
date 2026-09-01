@@ -263,7 +263,7 @@ document.addEventListener('DOMContentLoaded', function () {
             // Prev
             const prevLi = document.createElement('li');
             prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
-            prevLi.innerHTML = `<a class="page-link" href="#">Trước</a>`;
+            prevLi.innerHTML = `<a class="page-link" href="javascript:void(0)">Trước</a>`;
             prevLi.onclick = (e) => { e.preventDefault(); if (currentPage > 1) { currentPage--; updateTable(); } };
             pagination.appendChild(prevLi);
 
@@ -271,7 +271,7 @@ document.addEventListener('DOMContentLoaded', function () {
             for (let i = 1; i <= totalPages; i++) {
                 const li = document.createElement('li');
                 li.className = `page-item ${currentPage === i ? 'active' : ''}`;
-                li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+                li.innerHTML = `<a class="page-link" href="javascript:void(0)">${i}</a>`;
                 li.onclick = (e) => { e.preventDefault(); currentPage = i; updateTable(); };
                 pagination.appendChild(li);
             }
@@ -279,7 +279,7 @@ document.addEventListener('DOMContentLoaded', function () {
             // Next
             const nextLi = document.createElement('li');
             nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
-            nextLi.innerHTML = `<a class="page-link" href="#">Sau</a>`;
+            nextLi.innerHTML = `<a class="page-link" href="javascript:void(0)">Sau</a>`;
             nextLi.onclick = (e) => { e.preventDefault(); if (currentPage < totalPages) { currentPage++; updateTable(); } };
             pagination.appendChild(nextLi);
         }

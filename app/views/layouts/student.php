@@ -1478,7 +1478,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     </aside>
 
     <!-- Sidebar Collapse Button (outside aside to avoid z-index clipping) -->
-    <button class="sidebar-collapse-btn shadow-sm" id="sidebarToggleBtn" title="Đóng/Mở menu">
+    <button type="button" class="sidebar-collapse-btn shadow-sm" id="sidebarToggleBtn" title="Đóng/Mở menu">
         <span class="material-symbols-outlined" id="toggleIcon" style="font-size: 1rem;"><?= ($sidebarState === 'collapsed') ? 'chevron_right' : 'chevron_left' ?></span>
     </button>
 
@@ -1490,7 +1490,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 <!-- Toggle Button & Breadcrumbs -->
             <div class="d-flex align-items-center gap-3">
                 <!-- Back Button -->
-                <button class="topbar-toggle-btn flex-shrink-0" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
+                <button type="button" class="topbar-toggle-btn flex-shrink-0" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
                     <span class="material-symbols-outlined fs-4" id="backIcon">arrow_back</span>
                 </button>
                 <div id="topbarPageTitle" class="h5 mb-0 fw-bold ms-1 text-on-surface d-flex align-items-center gap-2 text-truncate" style="max-width: 500px;">
@@ -1503,7 +1503,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
 
                 <!-- Theme Toggle -->
-                <button class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
                     <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
                 </button>
 
@@ -1870,65 +1870,110 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     });
     </script>
     <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // ═══ Prevent Unwanted Reload when Clicking Active Sidebar Links ═══
+        document.querySelectorAll('.s-nav-link, .sidebar-sub-link').forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (!href || href === 'javascript:void(0)' || href.startsWith('#')) return;
+
+                try {
+                    const targetUrl = new URL(this.href, window.location.origin);
+                    const currentUrl = new URL(window.location.href);
+
+                    if (targetUrl.pathname === currentUrl.pathname && targetUrl.search === currentUrl.search) {
+                        e.preventDefault();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
+                } catch (err) {}
+            });
+        });
+    });
+
     (function() {
         const BASE = '<?= rtrim(BASE_URL, '/') ?>';
         const ROLE_PREFIX = BASE + '/student/';
         const DASHBOARD_URL = BASE + '/student/dashboard';
         
-        const currentHref = window.location.href.split('?')[0].split('#')[0];
-        let relativePath = currentHref.toLowerCase().startsWith(ROLE_PREFIX.toLowerCase()) ? currentHref.substring(ROLE_PREFIX.length) : '';
-        if (relativePath.endsWith('/')) {
-            relativePath = relativePath.slice(0, -1);
-        }
-        const segments = relativePath.split('/').filter(Boolean);
-        const isHomeLevel = segments.length <= 1;
+        const currentPath = window.location.pathname.replace(/\/+$/, '');
+        let basePath = '';
+        try {
+            basePath = new URL(BASE, window.location.origin).pathname.replace(/\/+$/, '');
+        } catch(e) {}
+        
+        let appRelative = currentPath.startsWith(basePath) ? currentPath.substring(basePath.length).replace(/^\/+/, '') : '';
+        const segments = appRelative.split('/').filter(Boolean);
+        
+        const isHomeLevel = segments.length === 0 || 
+                            (segments.length === 1 && segments[0] === 'student') ||
+                            (segments.length === 2 && segments[0] === 'student' && segments[1] === 'dashboard');
 
         document.addEventListener('DOMContentLoaded', function() {
             const backIcon = document.getElementById('backIcon');
-            if (!backIcon) return;
-            backIcon.textContent = isHomeLevel ? 'home' : 'arrow_back';
+            if (backIcon) {
+                backIcon.textContent = isHomeLevel ? 'home' : 'arrow_back';
+            }
         });
 
         window.handleBackButton = function() {
             if (isHomeLevel) {
-                window.location.href = DASHBOARD_URL;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
             }
 
-            const actionVerbs = ['edit', 'show', 'create', 'update', 'delete', 'destroy', 'grade-writing', 'result', 'review', 'submissions', 'pending-writing'];
+            // 1. Check document.referrer for same-origin navigation
+            const referrer = document.referrer;
+            if (referrer) {
+                try {
+                    const refUrl = new URL(referrer);
+                    const curUrl = new URL(window.location.href);
+                    const isSameOrigin = refUrl.origin === curUrl.origin;
+                    const isAuth = refUrl.pathname.includes('/auth/');
+                    const isSamePage = refUrl.pathname === curUrl.pathname;
 
+                    if (isSameOrigin && !isAuth && !isSamePage && refUrl.pathname.startsWith(basePath)) {
+                        window.location.href = referrer;
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            // 2. Smart Hierarchical Route Fallbacks for Student
             if (segments.length > 0) {
-                // Pop the current page action/ID
-                segments.pop();
+                if (segments[0] === 'assessments') {
+                    if (segments.length > 1) {
+                        window.location.href = BASE + '/assessments';
+                        return;
+                    }
+                    window.location.href = DASHBOARD_URL;
+                    return;
+                }
 
-                // Recursively pop parent segments if they are action verbs or numeric IDs
-                while (segments.length > 0) {
-                    const lastSegment = segments[segments.length - 1];
-                    if (/^\d+$/.test(lastSegment) || actionVerbs.includes(lastSegment)) {
-                        segments.pop();
-                    } else {
-                        break;
+                if (segments[0] === 'support' || segments[0] === 'profile' || segments[0] === 'tin-tuc' || segments[0] === 'tai-lieu') {
+                    window.location.href = DASHBOARD_URL;
+                    return;
+                }
+
+                if (segments[0] === 'student') {
+                    const mod = segments[1] || '';
+
+                    if (mod === 'courses' || mod === 'schedule' || mod === 'quizzes' || mod === 'grades') {
+                        if (segments.length > 2) {
+                            window.location.href = ROLE_PREFIX + mod;
+                            return;
+                        }
+                        window.location.href = DASHBOARD_URL;
+                        return;
+                    }
+
+                    if (mod === 'reports') {
+                        window.location.href = DASHBOARD_URL;
+                        return;
                     }
                 }
             }
 
-            if (segments.length === 0) {
-                window.location.href = DASHBOARD_URL;
-                return;
-            }
-
-            // Custom redirections for non-existent parent categories
-            if (segments.length === 1 && segments[0] === 'lessons') {
-                window.location.href = ROLE_PREFIX + 'courses';
-                return;
-            }
-            if (segments.length === 1 && segments[0] === 'reports') {
-                window.location.href = DASHBOARD_URL;
-                return;
-            }
-
-            const targetUrl = ROLE_PREFIX + segments.join('/');
-            window.location.href = targetUrl;
+            window.location.href = DASHBOARD_URL;
         };
     })();
     </script>
