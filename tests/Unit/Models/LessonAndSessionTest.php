@@ -1,0 +1,65 @@
+<?php
+/**
+ * Lesson and ClassSession Models Unit Tests - EnglishDoAn QA Automation
+ */
+
+class LessonAndSessionTest extends TestCase
+{
+    private LessonModel $lessonModel;
+    private ClassSessionModel $sessionModel;
+
+    public function setUp(): void
+    {
+        parent::setUp();
+        $this->lessonModel = new LessonModel();
+        $this->sessionModel = new ClassSessionModel();
+    }
+
+    public function testGetContentGapAlerts(): void
+    {
+        $alerts = $this->lessonModel->getContentGapAlerts(7);
+        $this->assertIsArray($alerts);
+        foreach ($alerts as $a) {
+            $this->assertArrayHasKey('class_name', $a);
+            $this->assertArrayHasKey('lesson_date', $a);
+        }
+    }
+
+    public function testCollapseDisplayDuplicates(): void
+    {
+        $refMethod = new ReflectionMethod(LessonModel::class, 'collapseDisplayDuplicates');
+        $refMethod->setAccessible(true);
+
+        $rawLessons = [
+            ['id' => 1, 'course_id' => 1, 'title' => 'Lesson 1', 'content' => 'Content A', 'video_url' => '', 'created_at' => '2026-09-01 10:00:00', 'class_id' => 10],
+            ['id' => 2, 'course_id' => 1, 'title' => 'Lesson 1', 'content' => 'Content A', 'video_url' => '', 'created_at' => '2026-09-01 10:00:00', 'class_id' => 11],
+            ['id' => 3, 'course_id' => 1, 'title' => 'Lesson 2', 'content' => 'Content B', 'video_url' => '', 'created_at' => '2026-09-01 10:00:00', 'class_id' => 10],
+        ];
+
+        $collapsed = $refMethod->invoke($this->lessonModel, $rawLessons);
+        $this->assertCount(2, $collapsed);
+    }
+
+    public function testClassSessionProgressCalculation(): void
+    {
+        $classModel = new ClassModel();
+        $courseModel = new CourseModel();
+
+        $courseId = (int)$courseModel->create(['name' => 'Session Progress Course', 'price' => 1000, 'status' => 'active']);
+        $classId = (int)$classModel->create(['name' => 'Session Progress Class', 'course_id' => $courseId, 'status' => 'active']);
+
+        $db = Database::getInstance();
+        // Insert a past session (< NOW()) and a future session
+        $db->execute("INSERT INTO class_sessions (class_id, session_date, start_time, end_time, status) VALUES (?, '2020-01-01', '18:00:00', '19:30:00', 'completed')", [$classId]);
+        $db->execute("INSERT INTO class_sessions (class_id, session_date, start_time, end_time, status) VALUES (?, '2030-01-01', '18:00:00', '19:30:00', 'upcoming')", [$classId]);
+
+        $progress = $this->sessionModel->getProgress($classId);
+        $this->assertEquals(2, $progress['total']);
+        $this->assertEquals(1, $progress['taught']);
+
+        // Clean up
+        $db->execute("DELETE FROM class_sessions WHERE class_id = ?", [$classId]);
+        $classModel->delete($classId);
+        $courseModel->delete($courseId);
+    }
+}

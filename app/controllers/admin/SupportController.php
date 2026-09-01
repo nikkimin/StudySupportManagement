@@ -379,7 +379,7 @@ class SupportController extends Controller
         $successCount = 0;
         $errors = [];
         
-        $db = \core\Database::getInstance();
+        $db = Database::getInstance();
         
         foreach ($ids as $id) {
             $id = (int)$id;

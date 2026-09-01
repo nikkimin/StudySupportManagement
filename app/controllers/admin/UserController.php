@@ -581,8 +581,8 @@ class UserController extends Controller
         $user = $this->userModel->find($id);
         if (!$user) {
             $this->session->flash('error', 'Người dùng không tồn tại.');
-            $this->redirect($user['role'] === ROLE_STUDENT ? 'admin/users/students' : 'admin/users/staff');
-            exit;
+            $this->redirect('admin/users/students');
+            return [];
         }
         return $user;
     }
