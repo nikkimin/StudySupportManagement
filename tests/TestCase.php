@@ -16,6 +16,32 @@ abstract class TestCase
     public function tearDown(): void
     {
         $this->resetSession();
+        $this->cleanupTestData();
+    }
+
+    protected function cleanupTestData(): void
+    {
+        try {
+            $db = Database::getInstance();
+            $db->query("DELETE FROM enrollments WHERE student_id IN (SELECT id FROM users WHERE email LIKE '%@test.com%') OR class_id IN (SELECT id FROM classes WHERE name LIKE 'Conflict%' OR name LIKE 'Grade%')");
+            $db->query("DELETE FROM quiz_classes WHERE quiz_id IN (SELECT id FROM quizzes WHERE title LIKE 'Regression%')");
+            $db->query("DELETE FROM quiz_attempt_answers WHERE attempt_id IN (SELECT id FROM quiz_attempts WHERE quiz_id IN (SELECT id FROM quizzes WHERE title LIKE 'Regression%'))");
+            $db->query("DELETE FROM quiz_attempts WHERE quiz_id IN (SELECT id FROM quizzes WHERE title LIKE 'Regression%')");
+            $db->query("DELETE FROM quiz_answers WHERE section_id IN (SELECT id FROM quiz_sections WHERE part_id IN (SELECT id FROM quiz_parts WHERE quiz_id IN (SELECT id FROM quizzes WHERE title LIKE 'Regression%')))");
+            $db->query("DELETE FROM quiz_sections WHERE part_id IN (SELECT id FROM quiz_parts WHERE quiz_id IN (SELECT id FROM quizzes WHERE title LIKE 'Regression%'))");
+            $db->query("DELETE FROM quiz_parts WHERE quiz_id IN (SELECT id FROM quizzes WHERE title LIKE 'Regression%')");
+            $db->query("DELETE FROM quizzes WHERE title LIKE 'Regression%'");
+            $db->query("DELETE FROM attendances WHERE class_id IN (SELECT id FROM classes WHERE name LIKE 'Conflict%' OR name LIKE 'Grade%')");
+            $db->query("DELETE FROM class_sessions WHERE class_id IN (SELECT id FROM classes WHERE name LIKE 'Conflict%' OR name LIKE 'Grade%')");
+            $db->query("DELETE FROM lessons WHERE class_id IN (SELECT id FROM classes WHERE name LIKE 'Conflict%' OR name LIKE 'Grade%')");
+            $db->query("DELETE FROM classes WHERE name LIKE 'Conflict%' OR name LIKE 'Grade%'");
+            $db->query("DELETE FROM courses WHERE name LIKE 'Conflict%' OR name LIKE 'Grade%'");
+            $db->query("DELETE FROM audit_logs WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@test.com%')");
+            $db->query("DELETE FROM support_requests WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@test.com%')");
+            $db->query("DELETE FROM users WHERE email LIKE '%@test.com%'");
+        } catch (\Throwable $e) {
+            // Ignore if DB is not connected or in non-DB tests
+        }
     }
 
     public function getAssertionCount(): int
