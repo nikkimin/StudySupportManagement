@@ -25,25 +25,19 @@ class Router
         $method = $_SERVER['REQUEST_METHOD'];
         $url    = trim(filter_var($_GET['url'] ?? '', FILTER_SANITIZE_URL), '/');
 
-        // Rewrite 'manager/' to 'admin/' internally for route matching
-        $matchedUrl = $url;
-        if (str_starts_with($url, 'manager')) {
-            $matchedUrl = preg_replace('/^manager/', 'admin', $url);
-        }
-
         foreach ($this->routes as [$routeMethod, $path, $controllerName, $action]) {
             if ($routeMethod !== $method) continue;
 
             $pattern = '#^' . preg_replace('/\{[^}]+\}/', '([^/]+)', $path) . '$#';
 
-            if (preg_match($pattern, $matchedUrl, $matches)) {
+            if (preg_match($pattern, $url, $matches)) {
                 array_shift($matches);
                 $this->dispatch($controllerName, $action, $matches);
                 return;
             }
         }
 
-        $this->resolveLegacy($matchedUrl);
+        $this->resolveLegacy($url);
     }
 
 

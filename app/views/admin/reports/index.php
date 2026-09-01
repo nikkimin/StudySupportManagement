@@ -18,6 +18,7 @@ $courseAnalytics = $report['course_analytics'] ?? [];
 $contentAnalytics = $report['content_analytics'] ?? [];
 $students = $report['students'] ?? [];
 $teachersPerformance = $report['teachers_performance'] ?? [];
+$assessments = $report['assessments'] ?? ['total_reports' => 0, 'total_assessed_students' => 0, 'total_assessed_classes' => 0, 'recent_reports' => []];
 
 $roleTotal = max(1, array_sum($roles));
 $statusTotal = max(1, array_sum($statuses));
@@ -27,9 +28,27 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+<style>
+@media print {
+    .sidebar, .navbar, .header-navbar, #app-sidebar, #app-navbar, .btn, form, #reportNavTabs, .nav-pills, .badge-action-bar, .no-print, footer, .footer, .pagination {
+        display: none !important;
+    }
+    body, .main-content, .content-wrapper, .container-fluid, main {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+    }
+    .card-custom {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+        break-inside: avoid;
+    }
+}
+</style>
+
 <!-- Tab điều hướng chuyển đổi Báo cáo -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-2 border-bottom">
-    <ul class="nav nav-pills gap-2" id="reportNavTabs">
+    <ul class="nav nav-pills gap-2 no-print" id="reportNavTabs">
         <li class="nav-item">
             <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url('admin/reports/compliance') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
                 <span class="material-symbols-outlined" style="font-size: 1.15rem;">fact_check</span>
@@ -49,7 +68,11 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
             </a>
         </li>
     </ul>
-    <div>
+    <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 no-print" onclick="window.print()" title="In hoặc xuất PDF báo cáo">
+            <span class="material-symbols-outlined fs-6">print</span>
+            <span class="d-none d-sm-inline">In báo cáo</span>
+        </button>
         <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 rounded-pill fw-bold" style="font-size: 0.8rem;">
             <span class="material-symbols-outlined align-middle me-1" style="font-size: 1rem;">insights</span>
             Thống kê học vụ & Hiệu suất
@@ -252,6 +275,81 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
     </div>
 </div>
 
+<!-- Báo cáo Đánh giá Năng lực 4 Kỹ năng (Assessment Reports Analytics) -->
+<div class="card-custom mb-4 border-0 shadow-sm rounded-4 overflow-hidden" style="background: var(--surface-container-lowest);">
+    <div class="p-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--outline-variant)!important;">
+        <div>
+            <div class="d-flex align-items-center gap-2">
+                <h2 class="fs-5 fw-bolder mb-0">Đánh giá Năng lực 4 Kỹ năng & Thi thử định kỳ</h2>
+                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-bold"><?= (int)($assessments['total_reports'] ?? 0) ?> bài đánh giá</span>
+            </div>
+            <p class="text-outline small mb-0 mt-1">Tổng hợp kết quả kiểm tra năng lực Listening, Reading, Speaking, Writing và thang điểm IELTS theo lớp.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2 no-print">
+            <a href="<?= url('assessments') ?>" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1">
+                <span>Xem tất cả bài đánh giá</span>
+                <span class="material-symbols-outlined fs-6">arrow_forward</span>
+            </a>
+        </div>
+    </div>
+    <div class="p-4">
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3" style="background: var(--surface-container-low);">
+                    <span class="text-outline small d-block">Tổng số lượt đánh giá</span>
+                    <h4 class="fw-extrabold mb-0 text-primary-custom"><?= number_format((int)($assessments['total_reports'] ?? 0)) ?> <small class="fs-6 text-outline fw-normal">lượt</small></h4>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3" style="background: var(--surface-container-low);">
+                    <span class="text-outline small d-block">Học viên được đánh giá</span>
+                    <h4 class="fw-extrabold mb-0 text-success"><?= number_format((int)($assessments['total_assessed_students'] ?? 0)) ?> <small class="fs-6 text-outline fw-normal">học viên</small></h4>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="p-3 rounded-3" style="background: var(--surface-container-low);">
+                    <span class="text-outline small d-block">Lớp học có bài đánh giá</span>
+                    <h4 class="fw-extrabold mb-0" style="color: #7c3aed;"><?= number_format((int)($assessments['total_assessed_classes'] ?? 0)) ?> <small class="fs-6 text-outline fw-normal">lớp</small></h4>
+                </div>
+            </div>
+        </div>
+
+        <?php if (!empty($assessments['recent_reports'])): ?>
+            <h6 class="fw-bold mb-3 text-on-surface">Bài đánh giá định kỳ mới nhất:</h6>
+            <div class="row g-3">
+                <?php foreach ($assessments['recent_reports'] as $ar): ?>
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="p-3 rounded-3 border h-100 d-flex flex-column justify-content-between" style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important;">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <?= renderAvatar($ar['student_avatar'] ?? null, $ar['student_name'], 32, '0.7rem', '', 'student') ?>
+                                        <div>
+                                            <strong class="d-block text-on-surface small text-truncate" style="max-width: 140px;"><?= e($ar['student_name']) ?></strong>
+                                            <small class="text-outline" style="font-size: 0.72rem;"><?= e($ar['class_name']) ?></small>
+                                        </div>
+                                    </div>
+                                    <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill px-2 py-1" style="font-size: 0.7rem;"><?= e($ar['level'] ?: 'IELTS') ?></span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center gap-1 p-2 rounded-2 mb-2" style="background: var(--surface-container-low); font-size: 0.75rem;">
+                                    <div class="text-center"><span class="text-outline d-block" style="font-size: 0.65rem;">Nghe</span><strong><?= e($ar['listening_ielts'] ?: ($ar['listening_score'] ?: '—')) ?></strong></div>
+                                    <div class="text-center"><span class="text-outline d-block" style="font-size: 0.65rem;">Đọc</span><strong><?= e($ar['reading_ielts'] ?: ($ar['reading_score'] ?: '—')) ?></strong></div>
+                                    <div class="text-center"><span class="text-outline d-block" style="font-size: 0.65rem;">Nói</span><strong><?= e($ar['speaking_ielts'] ?: ($ar['speaking_score'] ?: '—')) ?></strong></div>
+                                    <div class="text-center"><span class="text-outline d-block" style="font-size: 0.65rem;">Viết</span><strong><?= e($ar['writing_ielts'] ?: ($ar['writing_score'] ?: '—')) ?></strong></div>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--outline-variant) !important; font-size: 0.75rem;">
+                                <span class="text-outline"><?= !empty($ar['created_at']) ? date('d/m/Y', strtotime($ar['created_at'])) : '—' ?></span>
+                                <a href="<?= url('assessments/' . $ar['id']) ?>" class="fw-bold text-primary-custom text-decoration-none">Chi tiết →</a>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+</div>
+
 <!-- Báo cáo hiệu suất giảng dạy giáo viên (Có phân trang, tìm kiếm, sắp xếp) -->
 <div class="card-custom mb-4 border-0 shadow-sm rounded-4 overflow-hidden" style="background: var(--surface-container-lowest);">
     <div class="p-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--outline-variant)!important;">
@@ -259,7 +357,11 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
             <h2 class="fs-5 fw-bolder mb-1">Hiệu suất Giảng dạy & Chấm điểm (Giáo viên)</h2>
             <p class="text-outline small mb-0">Thống kê số buổi đã dạy và tổng số bài đã chấm điểm.</p>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 no-print">
+            <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('teacherTable', 'Bao_cao_hieu_suat_giao_vien.csv')" title="Xuất file CSV cho Excel">
+                <span class="material-symbols-outlined fs-6">download</span>
+                <span class="d-none d-sm-inline">Xuất CSV</span>
+            </button>
             <input type="text" id="teacherSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm giáo viên..." style="max-width: 250px;">
         </div>
     </div>
@@ -302,13 +404,17 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 </div>
 
 <!-- Báo cáo Học viên Cảnh báo học tập (GPA thấp hoặc Chuyên cần thấp) -->
-<div class="card-custom border-0 shadow-sm rounded-4 overflow-hidden" style="background: var(--surface-container-lowest);">
+<div class="card-custom border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="background: var(--surface-container-lowest);">
     <div class="p-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--outline-variant)!important;">
         <div>
             <h2 class="fs-5 fw-bolder mb-1">Cảnh báo Học lực & Điểm chuyên cần (Học viên)</h2>
             <p class="text-outline small mb-0">Học viên có nguy cơ cần hỗ trợ: Chuyên cần < 75% hoặc Điểm TB < 5.0.</p>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 no-print">
+            <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('studentTable', 'Bao_cao_canh_bao_hoc_vien.csv')" title="Xuất file CSV cho Excel">
+                <span class="material-symbols-outlined fs-6">download</span>
+                <span class="d-none d-sm-inline">Xuất CSV</span>
+            </button>
             <select id="studentAlertFilter" class="form-select form-select-sm rounded-pill px-3" style="max-width: 200px;">
                 <option value="all">Tất cả học viên cảnh báo</option>
                 <option value="attendance">Cảnh báo chuyên cần (< 75%)</option>
@@ -381,7 +487,7 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
         <p class="text-outline small mb-3">Quản lý và theo dõi thời gian điểm danh, chất lượng giáo án và tình hình chuyên cần của các lớp học.</p>
         
         <!-- Điều hướng Tabs -->
-        <ul class="nav nav-pills gap-2" id="complianceTabs" role="tablist" style="border: none;">
+        <ul class="nav nav-pills gap-2 no-print" id="complianceTabs" role="tablist" style="border: none;">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active rounded-pill fw-bold" id="compliance-tab" data-bs-toggle="tab" data-bs-target="#compliance-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
                     Giám sát điểm danh (<?= count($report['compliance']['attendance_compliance'] ?? []) ?>)
@@ -403,9 +509,15 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
     <div class="tab-content" id="complianceTabContent">
         <!-- TAB 1: Giám sát điểm danh -->
         <div class="tab-pane fade show active" id="compliance-pane" role="tabpanel" aria-labelledby="compliance-tab">
-            <div class="p-3 bg-light d-flex justify-content-between align-items-center border-bottom" style="border-color:var(--outline-variant)!important;">
+            <div class="p-3 bg-light d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom" style="border-color:var(--outline-variant)!important;">
                 <span class="small text-outline">Danh sách ca học quá hạn chưa điểm danh hoặc điểm danh trễ > 24 giờ.</span>
-                <input type="text" id="complianceSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm kiếm..." style="max-width: 250px;">
+                <div class="d-flex align-items-center gap-2 no-print">
+                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('complianceTable', 'Bao_cao_tuan_thu_diem_danh.csv')" title="Xuất file CSV cho Excel">
+                        <span class="material-symbols-outlined fs-6">download</span>
+                        <span class="d-none d-sm-inline">Xuất CSV</span>
+                    </button>
+                    <input type="text" id="complianceSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm kiếm..." style="max-width: 250px;">
+                </div>
             </div>
             <div class="table-responsive">
                 <table class="table table-custom align-middle mb-0" id="complianceTable">
@@ -450,9 +562,15 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 
         <!-- TAB 2: Tỷ lệ vắng học -->
         <div class="tab-pane fade" id="absentee-pane" role="tabpanel" aria-labelledby="absentee-tab">
-            <div class="p-3 bg-light d-flex justify-content-between align-items-center border-bottom" style="border-color:var(--outline-variant)!important;">
+            <div class="p-3 bg-light d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom" style="border-color:var(--outline-variant)!important;">
                 <span class="small text-outline">Danh sách các lớp học có học viên vắng học cần lưu ý.</span>
-                <input type="text" id="absenteeSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm lớp..." style="max-width: 250px;">
+                <div class="d-flex align-items-center gap-2 no-print">
+                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('absenteeTable', 'Bao_cao_ty_le_vang_hoc.csv')" title="Xuất file CSV cho Excel">
+                        <span class="material-symbols-outlined fs-6">download</span>
+                        <span class="d-none d-sm-inline">Xuất CSV</span>
+                    </button>
+                    <input type="text" id="absenteeSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm lớp..." style="max-width: 250px;">
+                </div>
             </div>
             <div class="table-responsive">
                 <table class="table table-custom align-middle mb-0" id="absenteeTable">
@@ -493,9 +611,15 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 
         <!-- TAB 3: Cảnh báo giáo án -->
         <div class="tab-pane fade" id="materials-alert-pane" role="tabpanel" aria-labelledby="materials-alert-tab">
-            <div class="p-3 bg-light d-flex justify-content-between align-items-center border-bottom" style="border-color:var(--outline-variant)!important;">
+            <div class="p-3 bg-light d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom" style="border-color:var(--outline-variant)!important;">
                 <span class="small text-outline">Danh sách các buổi học đã dạy nhưng giáo viên chưa cập nhật tóm tắt nội dung giáo án.</span>
-                <input type="text" id="materialsSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm kiếm..." style="max-width: 250px;">
+                <div class="d-flex align-items-center gap-2 no-print">
+                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('materialsTable', 'Bao_cao_canh_bao_giao_an.csv')" title="Xuất file CSV cho Excel">
+                        <span class="material-symbols-outlined fs-6">download</span>
+                        <span class="d-none d-sm-inline">Xuất CSV</span>
+                    </button>
+                    <input type="text" id="materialsSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm kiếm..." style="max-width: 250px;">
+                </div>
             </div>
             <div class="table-responsive">
                 <table class="table table-custom align-middle mb-0" id="materialsTable">
@@ -701,6 +825,39 @@ function validateGlobalReportDates() {
     if (start.value && end.value && start.value > end.value) {
         end.value = start.value;
     }
+}
+
+function exportTableToCSV(tableId, filename) {
+    const table = document.getElementById(tableId);
+    if (!table) return;
+
+    let csv = [];
+    const rows = table.querySelectorAll('tr');
+
+    rows.forEach(row => {
+        if (row.classList.contains('no-data')) return;
+        let rowData = [];
+        const cols = row.querySelectorAll('th, td');
+        cols.forEach((col, idx) => {
+            if (col.querySelector('a.btn, button.btn') && idx === cols.length - 1) return;
+            let text = col.innerText.replace(/(\r\n|\n|\r)/gm, ' ').replace(/\s+/g, ' ').trim();
+            text = text.replace(/[↕↑↓]/g, '').trim();
+            text = text.replace(/"/g, '""');
+            rowData.push('"' + text + '"');
+        });
+        if (rowData.length > 0) {
+            csv.push(rowData.join(','));
+        }
+    });
+
+    const csvContent = "\uFEFF" + csv.join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.setAttribute('download', filename || 'bao_cao.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 }
 
 document.addEventListener('DOMContentLoaded', function () {

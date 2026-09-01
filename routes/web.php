@@ -137,6 +137,39 @@ $router->get('admin/audit-logs/detail/{id}','Admin\AuditLogController', 'detail'
 $router->get('admin/audit-logs/export',     'Admin\AuditLogController', 'export');
 
 // ==========================================
+// MANAGER - Giám đốc Điều hành & Học vụ
+// ==========================================
+$router->get('manager',                         'ManagerController', 'dashboard');
+$router->get('manager/dashboard',               'ManagerController', 'dashboard');
+
+// Báo cáo & Giám sát tuân thủ
+$router->get('manager/reports',                 'Admin\ReportController', 'index');
+$router->get('manager/reports/compliance',      'Admin\ReportController', 'compliance');
+$router->get('manager/reports/revenue',         'Admin\ReportController', 'revenue');
+$router->get('manager/reports/students',        'Admin\ReportController', 'students');
+
+// Quản lý & Phê duyệt yêu cầu hỗ trợ / khiếu nại
+$router->get('manager/support',                 'Admin\SupportController', 'index');
+
+// Quản lý hợp đồng đào tạo & nhân sự
+$router->get('manager/contracts',               'Admin\ContractController', 'index');
+$router->get('manager/contracts/show/{id}',     'Admin\ContractController', 'show');
+
+// Giám sát Đào tạo & Lớp học (View mode)
+$router->get('manager/courses',                 'Admin\CourseController', 'index');
+$router->get('manager/classes',                 'Admin\ClassController', 'index');
+$router->get('manager/classes/{id}',            'Admin\ClassController', 'show');
+$router->get('manager/enrollments',             'Admin\EnrollmentController', 'index');
+
+// Danh sách Học viên & Nhân sự (View mode)
+$router->get('manager/users/students',          'Admin\UserController', 'students');
+$router->get('manager/users/staff',             'Admin\UserController', 'staff');
+
+// Nhật ký hệ thống (Audit Logs)
+$router->get('manager/audit-logs',              'Admin\AuditLogController', 'index');
+$router->get('manager/audit-logs/detail/{id}',  'Admin\AuditLogController', 'detail');
+
+// ==========================================
 // TEACHER - Giáo viên
 // ==========================================
 $router->get('teacher',                         'TeacherController', 'dashboard');
@@ -233,6 +266,8 @@ $router->get('admin/quizzes/review/{id}',     'Teacher\QuizController', 'review'
 // ==========================================
 $router->get('student',                         'StudentController', 'dashboard');
 $router->get('student/dashboard',               'StudentController', 'dashboard');
+$router->get('student/reports',                 'StudentController', 'analytics');
+$router->get('student/reports/analytics',       'StudentController', 'analytics');
 $router->get('student/reports/learning-path',   'StudentController', 'learningPath');
 
 // Lịch học

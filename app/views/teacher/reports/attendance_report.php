@@ -22,9 +22,9 @@ $atRiskCount = $atRiskCount ?? 0;
         <div class="col-sm-6">
             <h5 class="fw-bolder mb-1 d-flex align-items-center gap-2">
                 <span class="material-symbols-outlined text-primary-custom">calendar_month</span>
-                Báo cáo chuyên cần lớp học
+                Báo cáo chuyên cần & Ma trận điểm danh
             </h5>
-            <p class="text-outline mb-0 small">Chọn lớp học để xem lưới chuyên cần chi tiết.</p>
+            <p class="text-outline mb-0 small">Theo dõi chi tiết mức độ chuyên cần từng buổi học của học viên theo lớp.</p>
         </div>
         <div class="col-sm-6">
             <form method="GET" action="" class="d-flex justify-content-sm-end gap-2">
@@ -37,6 +37,9 @@ $atRiskCount = $atRiskCount ?? 0;
                     <?php endforeach; ?>
                 </select>
                 <?php if ($class): ?>
+                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportAttendanceTableToCsv()">
+                        <span class="material-symbols-outlined" style="font-size: 1.1rem;">download</span> Xuất CSV
+                    </button>
                     <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="window.print()">
                         <span class="material-symbols-outlined" style="font-size: 1.1rem;">print</span> In
                     </button>
@@ -68,8 +71,8 @@ $atRiskCount = $atRiskCount ?? 0;
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center" style="background: var(--surface-container-lowest);">
-            <p class="text-outline text-uppercase fw-bold mb-1" style="font-size:.65rem;">Học viên nghỉ học nhiều (>20%)</p>
+        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer" onclick="toggleAtRiskFilter()" style="background: rgba(220, 38, 38, 0.06);">
+            <p class="text-danger text-uppercase fw-bold mb-1" style="font-size:.65rem;">Nguy cơ vắng &ge; 20%</p>
             <p class="fs-4 fw-bolder mb-0 text-danger"><?= $atRiskCount ?></p>
         </div>
     </div>
@@ -78,7 +81,13 @@ $atRiskCount = $atRiskCount ?? 0;
 <!-- Lưới Chuyên cần -->
 <div class="card-custom border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="background: var(--surface-container-lowest);">
     <div class="p-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--outline-variant)!important;">
-        <h6 class="fw-bold mb-0">Ma trận điểm danh học viên</h6>
+        <div class="d-flex align-items-center gap-2">
+            <h6 class="fw-bold mb-0">Ma trận điểm danh học viên</h6>
+            <div class="btn-group btn-group-sm rounded-pill border p-0.5 ms-2" role="group">
+                <button type="button" class="btn btn-sm rounded-pill fw-bold active" id="btnFilterAll" onclick="setAttRiskFilter(false)">Tất cả (<?= count($summary) ?>)</button>
+                <button type="button" class="btn btn-sm rounded-pill fw-bold text-danger" id="btnFilterRisk" onclick="setAttRiskFilter(true)">Cần chú ý (<?= $atRiskCount ?>)</button>
+            </div>
+        </div>
         <input type="text" id="attSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm học viên..." style="max-width: 250px;">
     </div>
     
@@ -86,7 +95,7 @@ $atRiskCount = $atRiskCount ?? 0;
         <table class="table table-bordered table-custom align-middle mb-0" id="attTable" style="border-color: var(--outline-variant)!important;">
             <thead>
                 <tr class="table-light">
-                    <th class="px-4 py-3" style="cursor: pointer; min-width: 180px;" onclick="sortTable(0)">Học viên <span class="sort-icon small text-muted">↕</span></th>
+                    <th class="px-4 py-3" style="cursor: pointer; min-width: 200px;" onclick="sortTable(0)">Học viên <span class="sort-icon small text-muted">↕</span></th>
                     <th class="px-3 py-3 text-center" style="cursor: pointer;" onclick="sortTable(1)">Tỷ lệ có mặt <span class="sort-icon small text-muted">↕</span></th>
                     <?php foreach ($lessons as $index => $l): ?>
                         <th class="px-2 py-3 text-center" style="font-size: 0.72rem; min-width: 70px;" title="<?= e($l['title']) ?> (<?= !empty($l['lesson_date']) ? date('d/m/Y', strtotime($l['lesson_date'])) : '' ?>)">
@@ -100,19 +109,25 @@ $atRiskCount = $atRiskCount ?? 0;
                 <?php foreach ($summary as $s): 
                     $studentId = (int)$s['student_id'];
                     $attPct = (int)($s['attendance_pct'] ?? 100);
+                    $isAtRisk = ($attPct < 80);
                 ?>
-                    <tr>
+                    <tr data-at-risk="<?= $isAtRisk ? '1' : '0' ?>" style="<?= $isAtRisk ? 'background-color: rgba(254, 242, 242, 0.5);' : '' ?>">
                         <td class="px-4 py-3">
                             <div class="d-flex align-items-center gap-2">
                                 <?= renderAvatar($s['avatar'] ?? null, $s['full_name'], 30, '0.65rem', '', 'student') ?>
                                 <div class="min-w-0">
-                                    <span class="fw-bold text-dark d-block text-truncate" style="font-size:0.85rem;"><?= e($s['full_name']) ?></span>
+                                    <div class="d-flex align-items-center gap-1.5">
+                                        <span class="fw-bold text-dark d-block text-truncate" style="font-size:0.85rem;"><?= e($s['full_name']) ?></span>
+                                        <?php if ($isAtRisk): ?>
+                                            <span class="badge bg-danger-subtle text-danger extra-small py-0 px-1.5 rounded-pill" style="font-size:0.65rem;">Cảnh báo</span>
+                                        <?php endif; ?>
+                                    </div>
                                     <span class="text-outline d-block text-truncate" style="font-size:0.7rem;"><?= e($s['email'] ?? '') ?></span>
                                 </div>
                             </div>
                         </td>
                         <td class="px-3 py-3 text-center">
-                            <span class="badge rounded-pill px-2 py-1 <?= $attPct >= 80 ? 'bg-success text-white' : ($attPct >= 65 ? 'bg-warning text-white' : 'bg-danger text-white') ?>" style="font-size:0.75rem;">
+                            <span class="badge rounded-pill px-2.5 py-1 <?= $attPct >= 80 ? 'bg-success text-white' : ($attPct >= 65 ? 'bg-warning text-dark' : 'bg-danger text-white') ?>" style="font-size:0.75rem;">
                                 <?= $attPct ?>%
                             </span>
                         </td>
@@ -122,13 +137,13 @@ $atRiskCount = $atRiskCount ?? 0;
                         ?>
                             <td class="px-2 py-3 text-center">
                                 <?php if ($status === 'present'): ?>
-                                    <span class="badge bg-success-subtle text-success p-2 rounded-circle" style="font-size:0.7rem; display:inline-flex; width:22px; height:22px; align-items:center; justify-content:center; background: #e8f5e9;">✓</span>
+                                    <span class="badge bg-success text-white p-1 rounded-circle" style="font-size:0.65rem; display:inline-flex; width:20px; height:20px; align-items:center; justify-content:center;">✓</span>
                                 <?php elseif ($status === 'absent'): ?>
-                                    <span class="badge bg-danger-subtle text-danger p-2 rounded-circle" style="font-size:0.7rem; display:inline-flex; width:22px; height:22px; align-items:center; justify-content:center; background: #ffebee;">✗</span>
+                                    <span class="badge bg-danger text-white p-1 rounded-circle" style="font-size:0.65rem; display:inline-flex; width:20px; height:20px; align-items:center; justify-content:center;">✗</span>
                                 <?php elseif ($status === 'late'): ?>
-                                    <span class="badge bg-warning-subtle text-warning p-2 rounded-circle" style="font-size:0.7rem; display:inline-flex; width:22px; height:22px; align-items:center; justify-content:center; background: #fff3e0;">L</span>
+                                    <span class="badge bg-warning text-dark p-1 rounded-circle" style="font-size:0.65rem; display:inline-flex; width:20px; height:20px; align-items:center; justify-content:center;">L</span>
                                 <?php else: ?>
-                                    <span class="text-outline">—</span>
+                                    <span class="text-outline small">—</span>
                                 <?php endif; ?>
                             </td>
                         <?php endforeach; ?>
@@ -153,14 +168,59 @@ $atRiskCount = $atRiskCount ?? 0;
 <div class="card-custom p-3 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
     <div class="d-flex align-items-center gap-4 flex-wrap small text-outline">
         <span class="fw-bold text-dark">Ký hiệu chuyên cần:</span>
-        <span class="d-flex align-items-center gap-1"><span class="badge bg-success-subtle text-success p-1 rounded-circle" style="font-size:0.6rem; display:inline-flex; width:18px; height:18px; align-items:center; justify-content:center; background: #e8f5e9;">✓</span> Có mặt</span>
-        <span class="d-flex align-items-center gap-1"><span class="badge bg-danger-subtle text-danger p-1 rounded-circle" style="font-size:0.6rem; display:inline-flex; width:18px; height:18px; align-items:center; justify-content:center; background: #ffebee;">✗</span> Vắng mặt</span>
-        <span class="d-flex align-items-center gap-1"><span class="badge bg-warning-subtle text-warning p-1 rounded-circle" style="font-size:0.6rem; display:inline-flex; width:18px; height:18px; align-items:center; justify-content:center; background: #fff3e0;">L</span> Đi muộn</span>
-        <span class="d-flex align-items-center gap-1"><span>—</span> Chưa điểm danh / Chưa dạy</span>
+        <span class="d-flex align-items-center gap-1"><span class="badge bg-success text-white p-1 rounded-circle" style="font-size:0.6rem; display:inline-flex; width:18px; height:18px; align-items:center; justify-content:center;">✓</span> Có mặt</span>
+        <span class="d-flex align-items-center gap-1"><span class="badge bg-danger text-white p-1 rounded-circle" style="font-size:0.6rem; display:inline-flex; width:18px; height:18px; align-items:center; justify-content:center;">✗</span> Vắng mặt (Nghỉ học)</span>
+        <span class="d-flex align-items-center gap-1"><span class="badge bg-warning text-dark p-1 rounded-circle" style="font-size:0.6rem; display:inline-flex; width:18px; height:18px; align-items:center; justify-content:center;">L</span> Đi muộn</span>
+        <span class="d-flex align-items-center gap-1"><span>—</span> Chưa điểm danh / Chưa diễn ra</span>
     </div>
 </div>
 
 <script>
+let onlyRiskFilter = false;
+
+function setAttRiskFilter(isRiskOnly) {
+    onlyRiskFilter = isRiskOnly;
+    const btnAll = document.getElementById('btnFilterAll');
+    const btnRisk = document.getElementById('btnFilterRisk');
+    if (isRiskOnly) {
+        btnRisk.classList.add('active', 'bg-danger', 'text-white');
+        btnRisk.classList.remove('text-danger');
+        btnAll.classList.remove('active');
+    } else {
+        btnAll.classList.add('active');
+        btnRisk.classList.remove('active', 'bg-danger', 'text-white');
+        btnRisk.classList.add('text-danger');
+    }
+    updateTable();
+}
+
+function toggleAtRiskFilter() {
+    setAttRiskFilter(!onlyRiskFilter);
+}
+
+function exportAttendanceTableToCsv() {
+    const table = document.getElementById('attTable');
+    if (!table) return;
+    let csv = [];
+    const rows = table.querySelectorAll('tr');
+    
+    for (let i = 0; i < rows.length; i++) {
+        let row = [], cols = rows[i].querySelectorAll('td, th');
+        for (let j = 0; j < cols.length; j++) {
+            let data = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, '').replace(/(\s\s+)/gm, ' ');
+            data = data.replace(/"/g, '""');
+            row.push('"' + data + '"');
+        }
+        csv.push(row.join(','));
+    }
+    const csvString = "\uFEFF" + csv.join('\n');
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'Bao_cao_chuyen_can_lop_<?= e($class['name'] ?? 'class') ?>.csv';
+    link.click();
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     const table = document.getElementById('attTable');
     const searchInput = document.getElementById('attSearchInput');
@@ -168,15 +228,17 @@ document.addEventListener('DOMContentLoaded', function () {
     const info = document.getElementById('attTableInfo');
     
     let currentPage = 1;
-    const rowsPerPage = 5;
+    const rowsPerPage = 8;
 
-    function updateTable() {
+    window.updateTable = function() {
         if (!table) return;
         const rows = Array.from(table.querySelectorAll('tbody tr:not(.no-data)'));
-        const keyword = searchInput.value.toLowerCase().trim();
+        const keyword = searchInput ? searchInput.value.toLowerCase().trim() : '';
 
         let visibleRows = rows.filter(row => {
-            return row.cells[0].textContent.toLowerCase().includes(keyword);
+            const matchesText = row.cells[0].textContent.toLowerCase().includes(keyword);
+            const matchesRisk = !onlyRiskFilter || row.getAttribute('data-at-risk') === '1';
+            return matchesText && matchesRisk;
         });
 
         const totalRows = visibleRows.length;
@@ -194,7 +256,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const startIdx = totalRows > 0 ? (currentPage - 1) * rowsPerPage + 1 : 0;
         const endIdx = Math.min(currentPage * rowsPerPage, totalRows);
-        info.textContent = `Hiển thị từ ${startIdx} đến ${endIdx} trong tổng số ${totalRows} dòng`;
+        info.textContent = `Hiển thị từ ${startIdx} đến ${endIdx} trong tổng số ${totalRows} học viên`;
 
         pagination.innerHTML = '';
         if (totalPages > 1) {
@@ -221,7 +283,7 @@ document.addEventListener('DOMContentLoaded', function () {
             nextLi.onclick = (e) => { e.preventDefault(); if (currentPage < totalPages) { currentPage++; updateTable(); } };
             pagination.appendChild(nextLi);
         }
-    }
+    };
 
     if (searchInput) {
         searchInput.oninput = () => { currentPage = 1; updateTable(); };

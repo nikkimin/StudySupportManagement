@@ -39,11 +39,16 @@ class ClassSessionModel extends Model
     public function getNextSession(int $studentId): array|false
     {
         return $this->db->queryOne(
-            "SELECT cs.*, cl.name AS class_name, c.name AS course_name, cl.room
+            "SELECT cs.*, cl.name AS class_name, c.name AS course_name, 
+                    COALESCE(cs.room, cl.room) AS room,
+                    u.full_name AS teacher_name, u.avatar AS teacher_avatar,
+                    l.id AS lesson_id, l.title AS lesson_title
              FROM class_sessions cs
              JOIN classes cl ON cs.class_id = cl.id
              JOIN courses c  ON cl.course_id = c.id
              JOIN enrollments e ON e.class_id = cl.id AND e.student_id = ?
+             LEFT JOIN users u ON cl.teacher_id = u.id
+             LEFT JOIN lessons l ON l.class_session_id = cs.id
              WHERE e.status = 'active' AND cs.session_date >= CURDATE() AND cs.status = 'upcoming'
              ORDER BY cs.session_date ASC, cs.start_time ASC
              LIMIT 1",
@@ -54,9 +59,10 @@ class ClassSessionModel extends Model
     public function getTodayByTeacher(int $teacherId): array
     {
         return $this->db->query(
-            "SELECT cs.start_time, cl.name AS class_name, 
+            "SELECT cs.id AS session_id, cs.class_id, cs.start_time, cs.end_time, cl.name AS class_name, 
                     COALESCE(cs.room, cl.room) AS room, 
-                    cs.topic AS lesson_title
+                    cs.topic AS lesson_title,
+                    (SELECT l.id FROM lessons l WHERE l.class_session_id = cs.id OR (l.class_id = cl.id AND l.lesson_date = cs.session_date) LIMIT 1) AS lesson_id
              FROM class_sessions cs
              JOIN classes cl ON cs.class_id = cl.id
              WHERE cl.teacher_id = ? AND cs.session_date = CURDATE()

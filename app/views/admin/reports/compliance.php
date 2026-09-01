@@ -15,9 +15,27 @@ $totalAlerts = count($notRecorded) + count($lateRecorded);
 $worstAbsence = $absenceStats[0] ?? null;
 ?>
 
+<style>
+@media print {
+    .sidebar, .navbar, .header-navbar, #app-sidebar, #app-navbar, .btn, form, #reportNavTabs, .nav-pills, .badge-action-bar, .no-print, footer, .footer {
+        display: none !important;
+    }
+    body, .main-content, .content-wrapper, .container-fluid, main {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+    }
+    .card-custom {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+        break-inside: avoid;
+    }
+}
+</style>
+
 <!-- Tab điều hướng chuyển đổi Báo cáo -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-2 border-bottom">
-    <ul class="nav nav-pills gap-2" id="reportNavTabs">
+    <ul class="nav nav-pills gap-2 no-print" id="reportNavTabs">
         <li class="nav-item">
             <a class="nav-link active rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2 shadow-sm" href="<?= url('admin/reports/compliance') ?>" style="font-size: 0.9rem;">
                 <span class="material-symbols-outlined" style="font-size: 1.15rem;">fact_check</span>
@@ -37,7 +55,11 @@ $worstAbsence = $absenceStats[0] ?? null;
             </a>
         </li>
     </ul>
-    <div>
+    <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 no-print" onclick="window.print()" title="In hoặc xuất PDF báo cáo tuân thủ">
+            <span class="material-symbols-outlined fs-6">print</span>
+            <span class="d-none d-sm-inline">In báo cáo</span>
+        </button>
         <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 rounded-pill fw-bold" style="font-size: 0.8rem;">
             <span class="material-symbols-outlined align-middle me-1" style="font-size: 1rem;">verified_user</span>
             Dành cho Quản lý & Điều hành
@@ -100,18 +122,26 @@ $worstAbsence = $absenceStats[0] ?? null;
     <?php else: ?>
 
     <!-- Tab chuyển giữa 2 danh sách -->
-    <ul class="nav nav-pills mb-3" id="complianceTabs" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabNotRecorded" type="button">
-                Chưa điểm danh <span class="badge bg-danger ms-1"><?= count($notRecorded) ?></span>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <ul class="nav nav-pills" id="complianceTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active rounded-pill fw-bold" data-bs-toggle="pill" data-bs-target="#tabNotRecorded" type="button">
+                    Chưa điểm danh <span class="badge bg-danger ms-1"><?= count($notRecorded) ?></span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill fw-bold" data-bs-toggle="pill" data-bs-target="#tabLate" type="button">
+                    Điểm danh trễ <span class="badge bg-warning text-dark ms-1"><?= count($lateRecorded) ?></span>
+                </button>
+            </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2 no-print">
+            <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('notRecordedTable', 'Danh_sach_chua_diem_danh.csv')" title="Xuất CSV danh sách chưa điểm danh">
+                <span class="material-symbols-outlined fs-6">download</span>
+                <span class="d-none d-sm-inline">Xuất CSV</span>
             </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabLate" type="button">
-                Điểm danh trễ <span class="badge bg-warning text-dark ms-1"><?= count($lateRecorded) ?></span>
-            </button>
-        </li>
-    </ul>
+        </div>
+    </div>
 
     <div class="tab-content">
         <!-- Chưa điểm danh -->
@@ -120,7 +150,7 @@ $worstAbsence = $absenceStats[0] ?? null;
                 <p class="text-outline small text-center py-3 mb-0">Không có buổi nào chưa điểm danh.</p>
             <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0" id="notRecordedTable">
                     <thead>
                         <tr class="text-outline text-uppercase" style="font-size:.72rem;">
                             <th>Buổi học</th>
@@ -154,7 +184,7 @@ $worstAbsence = $absenceStats[0] ?? null;
                 <p class="text-outline small text-center py-3 mb-0">Không có buổi nào điểm danh trễ.</p>
             <?php else: ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0" id="lateRecordedTable">
                     <thead>
                         <tr class="text-outline text-uppercase" style="font-size:.72rem;">
                             <th>Buổi học</th>
@@ -195,27 +225,33 @@ $worstAbsence = $absenceStats[0] ?? null;
             <h5 class="fw-bold mb-0">Thống kê chuyên cần theo lớp/giáo viên</h5>
         </div>
 
-        <form method="GET" action="<?= url('admin/reports/compliance') ?>" class="d-flex flex-wrap align-items-center gap-2">
-            <select name="date_preset" id="absenceDatePreset" class="form-select form-select-sm rounded-pill px-3" onchange="toggleAbsenceCustomDates(this.value)">
-                <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
-                <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
-                <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
-                <option value="custom" <?= $preset === 'custom' ? 'selected' : '' ?>>Tự chọn khoảng ngày</option>
-            </select>
-            <div id="absenceCustomDates" class="d-flex align-items-center gap-1 <?= $preset === 'custom' ? '' : 'd-none' ?>">
-                <input type="date" id="absence_start_date" name="start_date" min="2020-01-01" max="<?= date('Y-m-d') ?>" class="form-control form-control-sm rounded-pill px-2" value="<?= e($filters['start_date'] ?? '') ?>" onchange="validateAbsenceDates()">
-                <span class="text-outline small">đến</span>
-                <input type="date" id="absence_end_date" name="end_date" min="2020-01-01" max="<?= date('Y-m-d') ?>" class="form-control form-control-sm rounded-pill px-2" value="<?= e($filters['end_date'] ?? '') ?>" onchange="validateAbsenceDates()">
-            </div>
-            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm">Lọc</button>
-        </form>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <form method="GET" action="<?= url('admin/reports/compliance') ?>" class="d-flex flex-wrap align-items-center gap-2 no-print">
+                <select name="date_preset" id="absenceDatePreset" class="form-select form-select-sm rounded-pill px-3" onchange="toggleAbsenceCustomDates(this.value)">
+                    <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
+                    <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
+                    <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
+                    <option value="custom" <?= $preset === 'custom' ? 'selected' : '' ?>>Tự chọn khoảng ngày</option>
+                </select>
+                <div id="absenceCustomDates" class="d-flex align-items-center gap-1 <?= $preset === 'custom' ? '' : 'd-none' ?>">
+                    <input type="date" id="absence_start_date" name="start_date" min="2020-01-01" max="<?= date('Y-m-d') ?>" class="form-control form-control-sm rounded-pill px-2" value="<?= e($filters['start_date'] ?? '') ?>" onchange="validateAbsenceDates()">
+                    <span class="text-outline small">đến</span>
+                    <input type="date" id="absence_end_date" name="end_date" min="2020-01-01" max="<?= date('Y-m-d') ?>" class="form-control form-control-sm rounded-pill px-2" value="<?= e($filters['end_date'] ?? '') ?>" onchange="validateAbsenceDates()">
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm">Lọc</button>
+            </form>
+            <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1 no-print" onclick="exportTableToCSV('absenceStatsTable', 'Thong_ke_chuyen_can_theo_lop.csv')" title="Xuất CSV thống kê chuyên cần">
+                <span class="material-symbols-outlined fs-6">download</span>
+                <span class="d-none d-sm-inline">Xuất CSV</span>
+            </button>
+        </div>
     </div>
 
     <?php if (empty($absenceStats)): ?>
         <p class="text-outline small text-center py-3 mb-0">Chưa có dữ liệu điểm danh trong khoảng thời gian này.</p>
     <?php else: ?>
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0" id="absenceStatsTable">
             <thead>
                 <tr class="text-outline text-uppercase" style="font-size:.72rem;">
                     <th>Lớp</th>
@@ -257,9 +293,15 @@ $worstAbsence = $absenceStats[0] ?? null;
 <!-- 3. CẢNH BÁO GIÁO ÁN -->
 <!-- ============================================================ -->
 <div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-3" style="background: var(--surface-container-lowest);">
-    <div class="d-flex align-items-center gap-2 mb-3">
-        <span class="material-symbols-outlined text-primary-custom">warning</span>
-        <h5 class="fw-bold mb-0">Cảnh báo giáo án chưa cập nhật</h5>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <span class="material-symbols-outlined text-primary-custom">warning</span>
+            <h5 class="fw-bold mb-0">Cảnh báo giáo án chưa cập nhật</h5>
+        </div>
+        <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1 no-print" onclick="exportTableToCSV('contentGapsTable', 'Canh_bao_giao_an_chua_cap_nhat.csv')" title="Xuất CSV cảnh báo giáo án">
+            <span class="material-symbols-outlined fs-6">download</span>
+            <span class="d-none d-sm-inline">Xuất CSV</span>
+        </button>
     </div>
     <p class="text-outline small mb-4">
         Buổi học trong <strong>7 ngày tới</strong> mà giáo viên chưa soạn nội dung bài giảng (content) và
@@ -273,7 +315,7 @@ $worstAbsence = $absenceStats[0] ?? null;
         </div>
     <?php else: ?>
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0" id="contentGapsTable">
             <thead>
                 <tr class="text-outline text-uppercase" style="font-size:.72rem;">
                     <th>Buổi học</th>
@@ -324,5 +366,37 @@ function validateAbsenceDates() {
     if (start.value && end.value && start.value > end.value) {
         end.value = start.value;
     }
+}
+
+function exportTableToCSV(tableId, filename) {
+    const table = document.getElementById(tableId);
+    if (!table) return;
+
+    let csv = [];
+    const rows = table.querySelectorAll('tr');
+
+    rows.forEach(row => {
+        let rowData = [];
+        const cols = row.querySelectorAll('th, td');
+        cols.forEach((col, idx) => {
+            if (col.querySelector('a.btn, button.btn') && idx === cols.length - 1) return;
+            let text = col.innerText.replace(/(\r\n|\n|\r)/gm, ' ').replace(/\s+/g, ' ').trim();
+            text = text.replace(/[↕↑↓]/g, '').trim();
+            text = text.replace(/"/g, '""');
+            rowData.push('"' + text + '"');
+        });
+        if (rowData.length > 0) {
+            csv.push(rowData.join(','));
+        }
+    });
+
+    const csvContent = "\uFEFF" + csv.join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.setAttribute('download', filename || 'bao_cao_tuan_thu.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 }
 </script>

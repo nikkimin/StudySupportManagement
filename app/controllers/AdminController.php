@@ -7,7 +7,11 @@ class AdminController extends Controller
     public function __construct()
     {
         parent::__construct();
-        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        $currentUser = $this->session->currentUser();
+        if (($currentUser['role'] ?? '') === ROLE_MANAGER) {
+            $this->redirect('manager/dashboard');
+        }
+        $this->requireRole(ROLE_ADMIN);
         $this->reportModel = new ReportModel();
     }
 
@@ -35,15 +39,28 @@ class AdminController extends Controller
             }
         }
 
+        $currentUser = $this->session->currentUser();
+
+        audit_log(
+            'ADMIN_DASHBOARD_VIEW',
+            'Admin',
+            'Truy cập Bảng điều khiển Quản trị Hệ thống',
+            'Dashboard',
+            null,
+            null,
+            ['preset' => $preset, 'start_date' => $startDate, 'end_date' => $endDate]
+        );
+
         $this->view('admin/dashboard', [
-            'title' => 'Tổng quan | Admin',
-            'currentUser' => $this->session->currentUser(),
-            'overview' => $this->reportModel->getOverviewStats($startDate, $endDate),
-            'trend' => $this->reportModel->getEnrollmentTrend(6),
-            'filters' => [
+            'title'       => 'Bảng Điều Khiển Quản Trị Hệ Thống',
+            'currentUser' => $currentUser,
+            'overview'    => $this->reportModel->getOverviewStats($startDate, $endDate),
+            'trend'       => $this->reportModel->getEnrollmentTrend(6),
+            'managerData' => $this->reportModel->getManagerDashboardData($startDate, $endDate),
+            'filters'     => [
                 'date_preset' => $preset,
-                'start_date' => $_GET['start_date'] ?? '',
-                'end_date' => $_GET['end_date'] ?? '',
+                'start_date'  => $_GET['start_date'] ?? '',
+                'end_date'    => $_GET['end_date'] ?? '',
             ]
         ], 'admin');
     }

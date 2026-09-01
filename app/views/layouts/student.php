@@ -1351,7 +1351,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
         <!-- Navigation -->
         <?php
-        $isReportsActive = activeGroup('student/dashboard') || activeGroup('student/reports/learning-path') || activeGroup('student/grades');
+        $isReportsActive = activeGroup('student/dashboard') || activeGroup('student/reports') || activeGroup('student/reports/analytics') || activeGroup('student/reports/learning-path') || activeGroup('student/grades');
         $isStudyActive = activeGroup('student/schedule') || activeGroup('student/courses');
         $isLibraryActive = activeGroup('student/quizzes') || activeGroup('tai-lieu') || activeGroup('tin-tuc');
         ?>
@@ -1372,6 +1372,10 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <a href="<?= url('student/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('student/dashboard') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">analytics</span>
                         <span>Tổng quan</span>
+                    </a>
+                    <a href="<?= url('student/reports/analytics') ?>" class="sidebar-sub-link <?= (activeGroup('student/reports/analytics') || activeGroup('student/reports')) && !activeGroup('student/reports/learning-path') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">radar</span>
+                        <span>Phân tích 4 kỹ năng</span>
                     </a>
                     <a href="<?= url('student/reports/learning-path') ?>" class="sidebar-sub-link <?= activeGroup('student/reports/learning-path') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">route</span>
