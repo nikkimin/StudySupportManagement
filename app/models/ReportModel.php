@@ -65,6 +65,7 @@ class ReportModel extends Model
             'total_news'           => $totalNews,
             'pass_rate'            => $this->getCenterWidePassRate($startDate, $endDate),
             'attendance_rate'      => $this->getCenterWideAttendanceRate($startDate, $endDate),
+            'capacity'             => $this->getClassCapacityUtilization(),
             'recent_students'      => $this->getRecentStudents(5),
             'active_classes'       => $this->getFeaturedActiveClasses(5),
             'recent_news'          => $this->getRecentNews(5),
@@ -143,6 +144,7 @@ class ReportModel extends Model
                 'high_absentee_classes' => $this->getHighAbsenteeClasses($startDate, $endDate),
                 'lesson_material_alerts'=> $this->getLessonMaterialAlerts($startDate, $endDate),
             ],
+            'assessments' => $this->getAssessmentReportAnalytics($startDate, $endDate),
         ];
     }
 
@@ -788,6 +790,7 @@ class ReportModel extends Model
         // Pending items needing attention
         $pendingSupport = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM support_requests WHERE status IN ('pending_approval', 'sent')") ?: [])['total'] ?? 0);
         $pendingContracts = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM contracts WHERE status = 'draft'") ?: [])['total'] ?? 0);
+        $pendingEnrollments = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM enrollments WHERE status = 'pending' OR (status = 'active' AND (class_id IS NULL OR class_id = 0))") ?: [])['total'] ?? 0);
 
         // Recent Audit logs
         $recentLogs = $this->db->query("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 5");
@@ -804,7 +807,80 @@ class ReportModel extends Model
             'top_teachers' => $topTeachers,
             'pending_support_count' => $pendingSupport,
             'pending_contracts_count' => $pendingContracts,
+            'pending_enrollments_count' => $pendingEnrollments,
+            'capacity' => $this->getClassCapacityUtilization(),
             'recent_logs' => $recentLogs,
+        ];
+    }
+
+    /**
+     * Calculate room / seat capacity utilization across all active classes.
+     */
+    public function getClassCapacityUtilization(): array
+    {
+        $row = $this->db->queryOne(
+            "SELECT 
+                COUNT(cl.id) as total_active_classes,
+                COALESCE(SUM(cl.max_students), 0) as total_max_capacity,
+                COALESCE((SELECT COUNT(*) FROM enrollments e JOIN classes c2 ON e.class_id = c2.id WHERE c2.status = 'active' AND e.status = 'active'), 0) as total_active_enrolled
+             FROM classes cl
+             WHERE cl.status = 'active'"
+        ) ?: [];
+
+        $totalMax = (int)($row['total_max_capacity'] ?? 0);
+        $totalEnrolled = (int)($row['total_active_enrolled'] ?? 0);
+        $utilizationRate = $totalMax > 0 ? (int)round(($totalEnrolled / $totalMax) * 100) : 0;
+
+        return [
+            'total_active_classes' => (int)($row['total_active_classes'] ?? 0),
+            'total_max_capacity' => $totalMax,
+            'total_active_enrolled' => $totalEnrolled,
+            'utilization_rate' => $utilizationRate,
+        ];
+    }
+
+    /**
+     * Return aggregate statistics from 4-skill mock tests & assessment reports.
+     */
+    public function getAssessmentReportAnalytics(?string $startDate = null, ?string $endDate = null): array
+    {
+        $cond = "";
+        $params = [];
+        if ($startDate && $endDate) {
+            $cond = " WHERE r.created_at BETWEEN ? AND ? ";
+            $params = [$startDate, $endDate];
+        }
+
+        $summary = $this->db->queryOne(
+            "SELECT 
+                COUNT(*) as total_reports,
+                COUNT(DISTINCT r.student_id) as total_assessed_students,
+                COUNT(DISTINCT r.class_id) as total_assessed_classes
+             FROM assessment_reports r" . $cond,
+            $params
+        ) ?: [];
+
+        $recent = $this->db->query(
+            "SELECT r.id, r.student_id, r.class_id, r.level, r.teacher_name, r.examiner_name,
+                    r.listening_ielts, r.reading_ielts, r.speaking_ielts, r.writing_ielts,
+                    r.listening_score, r.reading_score, r.speaking_score, r.writing_score,
+                    r.created_at,
+                    u.full_name as student_name, u.email as student_email, u.avatar as student_avatar,
+                    c.name as class_name
+             FROM assessment_reports r
+             JOIN users u ON r.student_id = u.id
+             JOIN classes c ON r.class_id = c.id
+             {$cond}
+             ORDER BY r.created_at DESC
+             LIMIT 6",
+            $params
+        );
+
+        return [
+            'total_reports' => (int)($summary['total_reports'] ?? 0),
+            'total_assessed_students' => (int)($summary['total_assessed_students'] ?? 0),
+            'total_assessed_classes' => (int)($summary['total_assessed_classes'] ?? 0),
+            'recent_reports' => $recent,
         ];
     }
 }

@@ -19,53 +19,77 @@ $managerData = $managerData ?? [
     'top_teachers' => [],
     'pending_support_count' => 0,
     'pending_contracts_count' => 0,
+    'pending_enrollments_count' => 0,
+    'capacity' => ['total_active_classes' => 0, 'total_max_capacity' => 0, 'total_active_enrolled' => 0, 'utilization_rate' => 0],
     'recent_logs' => []
 ];
 
-$compliance = $managerData['compliance'];
-$gradeDist = $managerData['grade_distribution'];
+$compliance = $managerData['compliance'] ?? ['not_recorded' => [], 'late_recorded' => [], 'content_gaps' => [], 'total_alerts' => 0];
+$gradeDist = $managerData['grade_distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' => 0, 'weak' => 0, 'total' => 0];
 $atRiskStudents = $managerData['at_risk_students'] ?? [];
 $topTeachers = $managerData['top_teachers'] ?? [];
 $recentLogs = $managerData['recent_logs'] ?? [];
 $activeClasses = $overview['active_classes'] ?? [];
 $recentStudents = $overview['recent_students'] ?? [];
+$capacity = $overview['capacity'] ?? $managerData['capacity'] ?? ['total_active_classes' => 0, 'total_max_capacity' => 0, 'total_active_enrolled' => 0, 'utilization_rate' => 0];
+$pendingEnrollments = (int)($managerData['pending_enrollments_count'] ?? 0);
+$pendingSupport = (int)($managerData['pending_support_count'] ?? 0);
+$pendingContracts = (int)($managerData['pending_contracts_count'] ?? 0);
+$totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + $pendingContracts + $pendingEnrollments;
 ?>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+<style>
+@media print {
+    .sidebar, .navbar, .header-navbar, #app-sidebar, #app-navbar, .btn, form, #reportNavTabs, .nav-pills, .badge-action-bar, .no-print, footer, .footer {
+        display: none !important;
+    }
+    body, .main-content, .content-wrapper, .container-fluid, main {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+    }
+    .card-custom {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+        break-inside: avoid;
+    }
+}
+</style>
+
 <!-- ═══════════════════════════════════════════════════════════════════
-     1. EXECUTIVE HEADER & BREADCRUMB
+     1. ADMIN EXECUTIVE HEADER & CONTROLS
      ═══════════════════════════════════════════════════════════════════ -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-2 border-bottom" style="border-color: var(--outline-variant) !important;">
     <div>
         <div class="d-flex align-items-center gap-2 mb-1">
-            <h1 class="h3 fw-extrabold mb-0 text-on-surface">
-                <?= $isManager ? 'Trung tâm Điều hành & Quản lý' : 'Bảng Điều khiển Quản trị' ?>
-            </h1>
-            <span class="badge rounded-pill px-3 py-1 fw-bold <?= $isManager ? 'bg-primary-custom text-white' : 'bg-secondary-container text-primary' ?>" style="font-size: 0.78rem;">
-                <span class="material-symbols-outlined align-middle fs-6 me-1"><?= $isManager ? 'admin_panel_settings' : 'shield_person' ?></span>
-                <?= $isManager ? 'Phân quyền Giám đốc / Manager' : 'Phân quyền Administrator' ?>
+            <h1 class="h3 fw-extrabold mb-0 text-on-surface">Bảng Điều Khiển Quản Trị Hệ Thống</h1>
+            <span class="badge rounded-pill px-3 py-1 fw-bold bg-primary text-white" style="font-size: 0.78rem;">
+                <span class="material-symbols-outlined align-middle fs-6 me-1">admin_panel_settings</span>
+                Administrator
             </span>
         </div>
-        <p class="text-outline small mb-0">Báo cáo tổng hợp số liệu vận hành, chất lượng đào tạo và cảnh báo rủi ro thời gian thực.</p>
+        <p class="text-outline small mb-0">Quản trị toàn diện tài khoản, đào tạo, dữ liệu học tập, nội dung và bảo mật hệ thống.</p>
     </div>
 
-    <!-- Quick Switcher Tabs -->
-    <div class="d-flex align-items-center gap-2">
-        <a href="<?= url('admin/reports/compliance') ?>" class="btn btn-sm rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 <?= $compliance['total_alerts'] > 0 ? 'btn-outline-danger' : 'btn-outline-secondary' ?>" style="font-size: 0.85rem;">
-            <span class="material-symbols-outlined fs-6">fact_check</span>
-            <span>Giám sát tuân thủ</span>
-            <?php if ($compliance['total_alerts'] > 0): ?>
-                <span class="badge bg-danger ms-1"><?= $compliance['total_alerts'] ?></span>
-            <?php endif; ?>
+    <!-- Quick Switcher Tabs & Print -->
+    <div class="d-flex align-items-center gap-2 no-print">
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" onclick="window.print()" title="In hoặc xuất PDF báo cáo Dashboard">
+            <span class="material-symbols-outlined fs-6">print</span>
+            <span class="d-none d-sm-inline">In / Xuất PDF</span>
+        </button>
+        <a href="<?= url('admin/users/create') ?>" class="btn btn-sm btn-primary rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 shadow-sm" style="font-size: 0.85rem;">
+            <span class="material-symbols-outlined fs-6">person_add</span>
+            <span>Thêm người dùng</span>
         </a>
-        <a href="<?= url('admin/reports') ?>" class="btn btn-sm btn-outline-primary rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="font-size: 0.85rem;">
-            <span class="material-symbols-outlined fs-6">trending_up</span>
-            <span>Chỉ số & KPI</span>
+        <a href="<?= url('admin/courses/create') ?>" class="btn btn-sm btn-outline-primary rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="font-size: 0.85rem;">
+            <span class="material-symbols-outlined fs-6">add_circle</span>
+            <span>Tạo khóa học</span>
         </a>
         <a href="<?= url('admin/audit-logs') ?>" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1" style="font-size: 0.85rem;">
             <span class="material-symbols-outlined fs-6">manage_history</span>
-            <span>Nhật ký</span>
+            <span>Nhật ký bảo mật</span>
         </a>
     </div>
 </div>
@@ -73,7 +97,7 @@ $recentStudents = $overview['recent_students'] ?? [];
 <!-- ═══════════════════════════════════════════════════════════════════
      2. GLOBAL TIME FILTER BAR
      ═══════════════════════════════════════════════════════════════════ -->
-<form method="GET" action="" class="card-custom p-3 mb-4 bg-surface-container-low border-0 shadow-sm rounded-4">
+<form method="GET" action="" class="card-custom p-3 mb-4 bg-surface-container-low border-0 shadow-sm rounded-4 no-print">
     <div class="row g-3 align-items-center">
         <div class="col-auto">
             <div class="d-flex align-items-center gap-1">
@@ -113,9 +137,9 @@ $recentStudents = $overview['recent_students'] ?? [];
 </form>
 
 <!-- ═══════════════════════════════════════════════════════════════════
-     3. SMART EXECUTIVE RISK & COMPLIANCE ALERT BANNER
+     3. SMART EXECUTIVE ACTION & COMPLIANCE COMMAND CENTER
      ═══════════════════════════════════════════════════════════════════ -->
-<?php if ($compliance['total_alerts'] > 0 || $managerData['pending_support_count'] > 0 || $managerData['pending_contracts_count'] > 0): ?>
+<?php if ($totalActionItems > 0): ?>
 <div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4 position-relative overflow-hidden" 
      style="background: linear-gradient(135deg, rgba(244, 152, 25, 0.12) 0%, rgba(220, 38, 38, 0.08) 100%); border-left: 5px solid #F49819 !important;">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
@@ -125,42 +149,51 @@ $recentStudents = $overview['recent_students'] ?? [];
                 <span class="material-symbols-outlined fs-4">crisis_alert</span>
             </div>
             <div>
-                <h5 class="fw-bold mb-1 text-on-surface">Cảnh báo Quản trị & Yêu cầu Cần Xử lý</h5>
-                <div class="d-flex flex-wrap align-items-center gap-3 mt-2">
-                    <?php if (count($compliance['not_recorded']) > 0): ?>
-                        <span class="badge bg-danger rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1">
+                <div class="d-flex align-items-center gap-2">
+                    <h5 class="fw-bold mb-0 text-on-surface">Trung tâm Xử lý Khẩn cấp & Cần Phê duyệt</h5>
+                    <span class="badge bg-danger rounded-pill px-2 py-1 small"><?= $totalActionItems ?> mục cần xử lý</span>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                    <?php if (count($compliance['not_recorded'] ?? []) > 0): ?>
+                        <a href="<?= url('admin/reports/compliance') ?>" class="badge bg-danger text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
                             <span class="material-symbols-outlined fs-6">event_busy</span>
-                            <?= count($compliance['not_recorded']) ?> buổi chưa điểm danh
-                        </span>
+                            <?= count($compliance['not_recorded']) ?> ca chưa điểm danh
+                        </a>
                     <?php endif; ?>
-                    <?php if (count($compliance['late_recorded']) > 0): ?>
-                        <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1">
+                    <?php if (count($compliance['late_recorded'] ?? []) > 0): ?>
+                        <a href="<?= url('admin/reports/compliance') ?>" class="badge bg-warning text-dark rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
                             <span class="material-symbols-outlined fs-6">schedule</span>
-                            <?= count($compliance['late_recorded']) ?> buổi điểm danh trễ >24h
-                        </span>
+                            <?= count($compliance['late_recorded']) ?> ca điểm danh trễ >24h
+                        </a>
                     <?php endif; ?>
-                    <?php if (count($compliance['content_gaps']) > 0): ?>
-                        <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1">
+                    <?php if (count($compliance['content_gaps'] ?? []) > 0): ?>
+                        <a href="<?= url('admin/reports/compliance') ?>" class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 border border-danger-subtle">
                             <span class="material-symbols-outlined fs-6">menu_book</span>
-                            <?= count($compliance['content_gaps']) ?> buổi chưa có giáo án (7 ngày tới)
-                        </span>
+                            <?= count($compliance['content_gaps']) ?> ca chưa có giáo án
+                        </a>
                     <?php endif; ?>
-                    <?php if ($managerData['pending_support_count'] > 0): ?>
-                        <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1">
+                    <?php if ($pendingSupport > 0): ?>
+                        <a href="<?= url('admin/support') ?>" class="badge bg-info text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
                             <span class="material-symbols-outlined fs-6">support_agent</span>
-                            <?= $managerData['pending_support_count'] ?> yêu cầu hỗ trợ / duyệt ghi danh
-                        </span>
+                            <?= $pendingSupport ?> yêu cầu hỗ trợ chờ duyệt
+                        </a>
                     <?php endif; ?>
-                    <?php if ($managerData['pending_contracts_count'] > 0): ?>
-                        <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1">
+                    <?php if ($pendingContracts > 0): ?>
+                        <a href="<?= url('admin/contracts') ?>" class="badge bg-secondary text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
                             <span class="material-symbols-outlined fs-6">description</span>
-                            <?= $managerData['pending_contracts_count'] ?> hợp đồng bản nháp cần duyệt
-                        </span>
+                            <?= $pendingContracts ?> hợp đồng nháp cần ký
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($pendingEnrollments > 0): ?>
+                        <a href="<?= url('admin/enrollments') ?>" class="badge bg-primary text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
+                            <span class="material-symbols-outlined fs-6">how_to_reg</span>
+                            <?= $pendingEnrollments ?> ghi danh chờ xếp lớp
+                        </a>
                     <?php endif; ?>
                 </div>
             </div>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 no-print">
             <a href="<?= url('admin/reports/compliance') ?>" class="btn btn-warning btn-sm rounded-pill px-3 py-2 fw-bold text-dark shadow-sm">
                 Xử lý tuân thủ ngay <span class="material-symbols-outlined align-middle fs-6">arrow_forward</span>
             </a>
@@ -258,7 +291,7 @@ $recentStudents = $overview['recent_students'] ?? [];
         </a>
     </div>
 
-    <!-- Card 4: Quy mô Lớp học & Đội ngũ -->
+    <!-- Card 4: Quy mô Lớp học & Tỷ lệ Lấp đầy chỗ ngồi -->
     <div class="col-12 col-sm-6 col-xl-3">
         <a href="<?= url('admin/classes') ?>" class="text-decoration-none text-body">
             <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4 position-relative overflow-hidden" 
@@ -267,18 +300,24 @@ $recentStudents = $overview['recent_students'] ?? [];
                  onmouseout="this.style.transform=''; this.style.boxShadow='';">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                     <div>
-                        <span class="text-outline text-uppercase fw-bold small" style="letter-spacing: .05em; font-size: .72rem;">Lớp Đang Hoạt Động</span>
-                        <h3 class="fw-extrabold mb-0 mt-1" style="color: #7c3aed;"><?= number_format((int)($overview['total_active_classes'] ?? 0)) ?></h3>
+                        <span class="text-outline text-uppercase fw-bold small" style="letter-spacing: .05em; font-size: .72rem;">Lớp Học & Lấp Đầy Chỗ</span>
+                        <h3 class="fw-extrabold mb-0 mt-1" style="color: #7c3aed;">
+                            <?= (int)($capacity['utilization_rate'] ?? 0) ?>%
+                            <small class="fs-6 fw-bold text-outline">(<?= number_format((int)($overview['total_active_classes'] ?? 0)) ?> lớp)</small>
+                        </h3>
                     </div>
                     <div class="rounded-3 d-flex align-items-center justify-content-center" 
                          style="width: 44px; height: 44px; background: rgba(124, 58, 237, 0.12); color: #7c3aed;">
-                        <span class="material-symbols-outlined fs-4">local_library</span>
+                        <span class="material-symbols-outlined fs-4">meeting_room</span>
                     </div>
                 </div>
-                <div class="d-flex align-items-center justify-content-between pt-2 border-top" style="border-color: var(--outline-variant) !important;">
-                    <span class="text-outline small">Giảng viên / Khóa học:</span>
+                <div class="progress mb-2" style="height: 6px; background: var(--surface-container-high); border-radius: 4px;">
+                    <div class="progress-bar" style="width: <?= min(100, max(0, (int)($capacity['utilization_rate'] ?? 0))) ?>%; background: #7c3aed; border-radius: 4px;"></div>
+                </div>
+                <div class="d-flex align-items-center justify-content-between pt-1 border-top" style="border-color: var(--outline-variant) !important;">
+                    <span class="text-outline small">Sĩ số thực / Tối đa:</span>
                     <span class="fw-bold text-on-surface small">
-                        <?= (int)($overview['total_teachers'] ?? 0) ?> GV · <?= (int)($overview['total_courses'] ?? 0) ?> khóa
+                        <?= (int)($capacity['total_active_enrolled'] ?? 0) ?> / <?= (int)($capacity['total_max_capacity'] ?? 0) ?> chỗ
                     </span>
                 </div>
             </div>
