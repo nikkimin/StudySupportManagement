@@ -74,6 +74,16 @@ class GradeController extends Controller
         $presentCnt = (int) $attendanceStat['present_count'];
         $attendancePct = $totalAtt > 0 ? round($presentCnt / $totalAtt * 100) : 0;
 
+        audit_log(
+            'GRADE_VIEW',
+            'Grade',
+            "Học viên xem bảng kết quả học tập & chuyên cần (Điểm TB: {$avgScore}, Chuyên cần: {$attendancePct}%)",
+            'Grade',
+            (string)$studentId,
+            null,
+            ['avg_score' => $avgScore, 'attendance_pct' => $attendancePct, 'total_grades' => $totalGrades]
+        );
+
         $this->view('student/grades', [
             'title'         => 'Kết quả học tập',
             'currentUser'   => $currentUser,

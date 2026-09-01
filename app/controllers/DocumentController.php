@@ -48,6 +48,16 @@ class DocumentController extends Controller
             $this->abort(404, 'Tài liệu không tồn tại');
         }
 
+        audit_log(
+            'DOCUMENT_VIEW',
+            'Document',
+            "Xem/Tải chi tiết tài liệu: {$document['title']}",
+            'Document',
+            (string)$document['id'],
+            null,
+            ['slug' => $slug, 'is_internal' => $document['is_internal']]
+        );
+
         return $this->view('documents/detail', [
             'document' => $document,
             'title' => htmlspecialchars($document['title']) . ' - EduCenter',

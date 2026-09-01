@@ -58,7 +58,9 @@ class EnrollmentModel extends Model
         array|string $classIds = '',
         int $recentTime = 0,
         string $recentUnit = 'days',
-        string $enrolledMonth = ''
+        string $enrolledMonth = '',
+        string $fromDate = '',
+        string $toDate = ''
     ): array {
         $sql = "SELECT e.*, c.name as course_name, cl.name as class_name, u.full_name as student_name, u.email as student_email
                 FROM enrollments e
@@ -67,6 +69,16 @@ class EnrollmentModel extends Model
                 LEFT JOIN classes cl ON e.class_id = cl.id
                 WHERE 1=1";
         $params = [];
+
+        if ($fromDate !== '') {
+            $sql .= " AND DATE(e.enrolled_at) >= ?";
+            $params[] = $fromDate;
+        }
+
+        if ($toDate !== '') {
+            $sql .= " AND DATE(e.enrolled_at) <= ?";
+            $params[] = $toDate;
+        }
 
         if ($enrolledMonth !== '') {
             $sql .= " AND DATE_FORMAT(e.enrolled_at, '%Y-%m') = ?";
@@ -101,7 +113,7 @@ class EnrollmentModel extends Model
             $params[] = $status;
         }
 
-        if ($recentTime > 0) {
+        if ($recentTime > 0 && $fromDate === '' && $toDate === '') {
             $unitMap = ['days' => 'DAY', 'months' => 'MONTH', 'years' => 'YEAR'];
             $unit = $unitMap[$recentUnit] ?? 'DAY';
             $sql .= " AND DATE(e.enrolled_at) >= DATE_SUB(CURDATE(), INTERVAL ? $unit)";
@@ -121,15 +133,27 @@ class EnrollmentModel extends Model
         }
 
         if (is_array($classIds) && !empty($classIds)) {
-            $validClassIds = array_map('intval', array_filter($classIds, 'is_numeric'));
+            $hasEmpty = in_array('empty', $classIds) || in_array('0', $classIds) || in_array('unassigned', $classIds);
+            $validClassIds = array_map('intval', array_filter($classIds, fn($v) => is_numeric($v) && (int)$v > 0));
+            $classConds = [];
             if (!empty($validClassIds)) {
                 $placeholders = implode(',', array_fill(0, count($validClassIds), '?'));
-                $sql .= " AND e.class_id IN ($placeholders)";
+                $classConds[] = "e.class_id IN ($placeholders)";
                 foreach ($validClassIds as $clid) $params[] = $clid;
             }
-        } elseif (is_string($classIds) && $classIds !== '' && is_numeric($classIds)) {
-            $sql .= " AND e.class_id = ?";
-            $params[] = (int) $classIds;
+            if ($hasEmpty) {
+                $classConds[] = "e.class_id IS NULL OR e.class_id = 0";
+            }
+            if (!empty($classConds)) {
+                $sql .= " AND (" . implode(" OR ", $classConds) . ")";
+            }
+        } elseif (is_string($classIds) && $classIds !== '') {
+            if ($classIds === 'empty' || $classIds === '0' || $classIds === 'unassigned') {
+                $sql .= " AND (e.class_id IS NULL OR e.class_id = 0)";
+            } elseif (is_numeric($classIds)) {
+                $sql .= " AND e.class_id = ?";
+                $params[] = (int) $classIds;
+            }
         }
 
         $sql .= " ORDER BY e.enrolled_at DESC";

@@ -227,6 +227,16 @@ class LessonController extends Controller
             $createdCount++;
         }
 
+        audit_log(
+            'LESSON_CREATE',
+            'Lesson',
+            "Tạo bài học mới: {$data['title']} (cho {$createdCount} lớp)",
+            'Lesson',
+            (string)$firstLessonId,
+            null,
+            $data
+        );
+
         $msg = $createdCount > 1
             ? 'Đã tạo bài học "' . e($data['title']) . '" cho ' . $createdCount . ' lớp thành công!'
             : 'Đã tạo bài học "' . e($data['title']) . '" thành công!';
@@ -449,6 +459,16 @@ class LessonController extends Controller
 
         
 
+        audit_log(
+            'LESSON_UPDATE',
+            'Lesson',
+            "Cập nhật nội dung bài học: {$data['title']} (ID: {$id})",
+            'Lesson',
+            (string)$id,
+            $lesson,
+            $lessonData
+        );
+
         $this->session->flash('success', 'Đã cập nhật bài học "' . e($data['title']) . '".');
         $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/lessons?class_id=' . $firstClassId);
     }
@@ -462,7 +482,15 @@ class LessonController extends Controller
         }
         $lesson = $this->findOr404((int) $id);
 
-        
+        audit_log(
+            'LESSON_DELETE',
+            'Lesson',
+            "Xóa bài học: {$lesson['title']} (ID: {$id})",
+            'Lesson',
+            (string)$id,
+            $lesson,
+            null
+        );
 
         $this->lessonModel->delete((int) $id);
         $this->session->flash('success', 'Đã xóa bài học "' . e($lesson['title']) . '".');

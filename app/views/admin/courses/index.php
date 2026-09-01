@@ -293,11 +293,13 @@ $statusColor = [
                             <span class="material-symbols-outlined fs-1 text-outline-variant mb-3">sentiment_dissatisfied</span>
                             <p class="mb-1 fw-bolder text-on-surface">Chưa có khóa học nào</p>
                             <p class="mb-3 fw-medium text-outline" style="font-size:0.9rem;">Bắt đầu bằng cách thêm chương trình đào tạo đầu tiên.</p>
+                            <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                             <a href="<?= url('admin/courses/create') ?>"
                                class="btn px-4 py-2 fw-bold rounded-pill text-white"
                                style="background-color:var(--primary);">
                                 <span class="material-symbols-outlined fs-6 align-middle me-1">add</span> Thêm khóa học
                             </a>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endif; ?>

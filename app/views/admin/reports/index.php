@@ -27,6 +27,36 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+<!-- Tab điều hướng chuyển đổi Báo cáo -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-2 border-bottom">
+    <ul class="nav nav-pills gap-2" id="reportNavTabs">
+        <li class="nav-item">
+            <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url('admin/reports/compliance') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
+                <span class="material-symbols-outlined" style="font-size: 1.15rem;">fact_check</span>
+                <span>Báo cáo tuân thủ</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link active rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2 shadow-sm" href="<?= url('admin/reports') ?>" style="font-size: 0.9rem;">
+                <span class="material-symbols-outlined" style="font-size: 1.15rem;">trending_up</span>
+                <span>Chỉ số hoạt động & Hiệu suất</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url('admin/dashboard') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
+                <span class="material-symbols-outlined" style="font-size: 1.15rem;">analytics</span>
+                <span>Tổng quan</span>
+            </a>
+        </li>
+    </ul>
+    <div>
+        <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 rounded-pill fw-bold" style="font-size: 0.8rem;">
+            <span class="material-symbols-outlined align-middle me-1" style="font-size: 1rem;">insights</span>
+            Thống kê học vụ & Hiệu suất
+        </span>
+    </div>
+</div>
+
 <!-- Bộ lọc thời gian toàn cục -->
 <form method="GET" action="" class="card-custom p-3 mb-4 bg-surface-container-low border-0 shadow-sm rounded-4">
     <div class="row g-3 align-items-center">
@@ -47,9 +77,9 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
         </div>
         <div class="col-sm-auto d-none" id="customDateInputs">
             <div class="d-flex align-items-center gap-2">
-                <input type="date" name="start_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['start_date'] ?? '') ?>">
+                <input type="date" id="global_start_date" name="start_date" min="2020-01-01" max="<?= date('Y-m-d') ?>" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['start_date'] ?? '') ?>" onchange="validateGlobalReportDates()">
                 <span class="text-outline small">đến</span>
-                <input type="date" name="end_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['end_date'] ?? '') ?>">
+                <input type="date" id="global_end_date" name="end_date" min="2020-01-01" max="<?= date('Y-m-d') ?>" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['end_date'] ?? '') ?>" onchange="validateGlobalReportDates()">
             </div>
         </div>
         <div class="col-auto">
@@ -655,6 +685,21 @@ function sortTable(tableId, colIndex) {
         initTableControls('absenteeTable', 'absenteeSearchInput', 'absenteePagination', 'absenteeTableInfo');
     } else if (tableId === 'materialsTable') {
         initTableControls('materialsTable', 'materialsSearchInput', 'materialsPagination', 'materialsTableInfo');
+    }
+}
+
+function validateGlobalReportDates() {
+    const start = document.getElementById('global_start_date');
+    const end = document.getElementById('global_end_date');
+    if (!start || !end) return;
+
+    if (start.value && start.value < '2020-01-01') {
+        alert('Năm bắt đầu tối thiểu là 2020.');
+        start.value = '2020-01-01';
+    }
+
+    if (start.value && end.value && start.value > end.value) {
+        end.value = start.value;
     }
 }
 

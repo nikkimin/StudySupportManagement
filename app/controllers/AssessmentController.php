@@ -119,6 +119,15 @@ class AssessmentController extends Controller
 
         $insertedId = $this->assessmentModel->create($data);
         if ($insertedId) {
+            audit_log(
+                'ASSESSMENT_CREATE',
+                'Assessment',
+                "Tạo mới phiếu đánh giá học viên ID #{$studentId} (Lớp ID: {$classId})",
+                'AssessmentReport',
+                (string)$insertedId,
+                null,
+                $data
+            );
             $this->json(['success' => true, 'message' => 'Tạo phiếu đánh giá thành công!', 'id' => $insertedId]);
         } else {
             $this->json(['success' => false, 'message' => 'Không thể tạo phiếu đánh giá.'], 500);
@@ -187,9 +196,19 @@ class AssessmentController extends Controller
         }
 
         $data = $this->extractFormData();
+        $diff = AuditLogger::diff($report, $data);
         $ok = $this->assessmentModel->update((int)$id, $data);
 
         if ($ok >= 0) {
+            audit_log(
+                'ASSESSMENT_UPDATE',
+                'Assessment',
+                "Cập nhật phiếu đánh giá #{$id} (Học viên ID: {$report['student_id']})",
+                'AssessmentReport',
+                (string)$id,
+                $diff['old'],
+                $diff['new']
+            );
             $this->json(['success' => true, 'message' => 'Cập nhật phiếu đánh giá thành công!']);
         } else {
             $this->json(['success' => false, 'message' => 'Không thể cập nhật phiếu đánh giá.'], 500);
@@ -220,6 +239,16 @@ class AssessmentController extends Controller
             $this->json(['success' => false, 'message' => 'Bạn chỉ có quyền xóa phiếu đánh giá do bạn tạo.'], 403);
             return;
         }
+
+        audit_log(
+            'ASSESSMENT_DELETE',
+            'Assessment',
+            "Xóa phiếu đánh giá #{$id} (Học viên ID: {$report['student_id']})",
+            'AssessmentReport',
+            (string)$id,
+            $report,
+            null
+        );
 
         $this->assessmentModel->delete((int)$id);
         $this->json(['success' => true, 'message' => 'Đã xóa phiếu đánh giá thành công.']);

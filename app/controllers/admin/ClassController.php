@@ -163,6 +163,16 @@ class ClassController extends Controller
                 $student = $this->userModel->find($studentId);
                 $names[] = e($student['full_name'] ?? "ID#{$studentId}");
                 $added++;
+
+                audit_log(
+                    'CLASS_ADD_STUDENT',
+                    'Class',
+                    "Thêm học viên {$student['full_name']} vào lớp {$class['name']}",
+                    'Class',
+                    (string)$id,
+                    null,
+                    ['class_id' => $id, 'class_name' => $class['name'], 'student_id' => $studentId, 'student_name' => $student['full_name'] ?? null]
+                );
             }
         }
 
@@ -184,7 +194,7 @@ class ClassController extends Controller
     public function removeStudent(string $id): void
     {
         $this->requireRole(ROLE_ADMIN);
-        $this->findOr404((int) $id); // Kiểm tra lớp tồn tại
+        $class = $this->findOr404((int) $id); // Kiểm tra lớp tồn tại
 
         $enrollmentId = (int) ($_POST['enrollment_id'] ?? 0);
         if (!$enrollmentId) {
@@ -192,6 +202,16 @@ class ClassController extends Controller
             $this->redirect('admin/classes/' . $id);
             return;
         }
+
+        audit_log(
+            'CLASS_REMOVE_STUDENT',
+            'Class',
+            "Xóa học viên khỏi lớp {$class['name']} (Mã ghi danh: #{$enrollmentId})",
+            'Class',
+            (string)$id,
+            ['enrollment_id' => $enrollmentId, 'class_id' => $id, 'class_name' => $class['name']],
+            null
+        );
 
         $this->classModel->removeStudent($enrollmentId);
         $this->session->flash('success', 'Đã xóa học viên khỏi lớp.');
@@ -240,6 +260,17 @@ class ClassController extends Controller
         ]);
         $this->classModel->generateSessions((int) $newId);
         $this->handleFileUploads((int) $newId);
+
+        audit_log(
+            'CLASS_CREATE',
+            'Class',
+            "Tạo mới lớp học: {$data['name']} (Sĩ số tối đa: {$data['max_students']})",
+            'Class',
+            (string)$newId,
+            null,
+            $data
+        );
+
         $this->session->flash('success', 'Đã tạo lớp "' . e($data['name']) . '" thành công!');
         $this->redirect('admin/classes');
     }
@@ -279,7 +310,7 @@ class ClassController extends Controller
             return;
         }
 
-        $this->classModel->update((int) $id, [
+        $updateData = [
             'name'         => $data['name'],
             'course_id'    => $data['course_id'],
             'teacher_id'   => $data['teacher_id'] ?: null,
@@ -287,7 +318,11 @@ class ClassController extends Controller
             'schedule'     => $data['schedule'] ?: null,
             'max_students' => $data['max_students'],
             'status'       => $data['status'],
-        ]);
+        ];
+
+        $diff = AuditLogger::diff($class, $updateData);
+
+        $this->classModel->update((int) $id, $updateData);
 
         $this->handleFileUploads((int) $id);
         $this->classModel->generateSessions((int) $id);
@@ -300,6 +335,16 @@ class ClassController extends Controller
                 if (file_exists($fullPath)) @unlink($fullPath);
             }
         }
+
+        audit_log(
+            'CLASS_UPDATE',
+            'Class',
+            "Cập nhật thông tin lớp học: {$data['name']} (ID: {$id})",
+            'Class',
+            (string)$id,
+            $diff['old'],
+            $diff['new']
+        );
 
         $this->session->flash('success', 'Đã cập nhật lớp "' . e($data['name']) . '".');
         $this->redirect('admin/classes');
@@ -326,6 +371,16 @@ class ClassController extends Controller
             $this->redirect('admin/classes');
             return;
         }
+
+        audit_log(
+            'CLASS_DELETE',
+            'Class',
+            "Xóa lớp học: {$class['name']} (ID: {$id})",
+            'Class',
+            (string)$id,
+            ['name' => $class['name'], 'status' => $class['status']],
+            null
+        );
 
         $this->classModel->delete((int) $id);
         $this->session->flash('success', 'Đã xóa lớp "' . e($class['name']) . '".');

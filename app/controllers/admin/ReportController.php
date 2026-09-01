@@ -34,6 +34,16 @@ class ReportController extends Controller
             }
         }
 
+        audit_log(
+            'REPORT_VIEW',
+            'Report',
+            "Xem báo cáo thống kê chỉ số hoạt động trung tâm (" . ($preset ?: 'toàn thời gian') . ")",
+            'Report',
+            null,
+            null,
+            ['preset' => $preset, 'start_date' => $startDate, 'end_date' => $endDate]
+        );
+
         $this->view('admin/reports/index', [
             'title' => 'Thống kê báo cáo',
             'currentUser' => $this->session->currentUser(),
@@ -84,6 +94,16 @@ class ReportController extends Controller
 
         $absenceStats = $attendanceModel->getAbsenceStatsByClass($startDate, $endDate);
         $contentGaps  = $lessonModel->getContentGapAlerts(7);
+
+        audit_log(
+            'COMPLIANCE_AUDIT_VIEW',
+            'Report',
+            "Xem báo cáo giám sát tuân thủ giảng viên",
+            'Report',
+            null,
+            null,
+            ['not_recorded_count' => count($notRecorded), 'late_recorded_count' => count($lateRecorded)]
+        );
 
         $this->view('admin/reports/compliance', [
             'title'         => 'Giám sát tuân thủ giảng viên',

@@ -78,7 +78,19 @@ class ContractController extends Controller
             return;
         }
 
-        $this->contractModel->create($data);
+        $newId = $this->contractModel->create($data);
+
+        $targetUser = $this->userModel->find((int)$data['user_id']);
+        audit_log(
+            'CONTRACT_CREATE',
+            'Contract',
+            "Tạo hợp đồng mới cho: " . ($targetUser['full_name'] ?? "User #{$data['user_id']}") . " - Loại: {$data['type']}",
+            'Contract',
+            (string)$newId,
+            null,
+            $data
+        );
+
         $this->session->flash('success', 'Tạo hợp đồng thành công.');
         $this->redirect('admin/contracts');
     }
@@ -138,7 +150,21 @@ class ContractController extends Controller
             return;
         }
 
+        $diff = AuditLogger::diff($contract, $data);
+
         $this->contractModel->update((int)$id, $data);
+
+        $targetUser = $this->userModel->find((int)$data['user_id']);
+        audit_log(
+            'CONTRACT_UPDATE',
+            'Contract',
+            "Cập nhật hợp đồng #" . $id . " của: " . ($targetUser['full_name'] ?? "User #{$data['user_id']}") . " (Trạng thái: {$data['status']})",
+            'Contract',
+            (string)$id,
+            $diff['old'],
+            $diff['new']
+        );
+
         $this->session->flash('success', 'Cập nhật hợp đồng thành công.');
         $this->redirect('admin/contracts');
     }
@@ -146,6 +172,18 @@ class ContractController extends Controller
     public function destroy(string $id): void
     {
         $this->requireRole(ROLE_ADMIN);
+        $contract = $this->contractModel->find((int)$id);
+
+        audit_log(
+            'CONTRACT_DELETE',
+            'Contract',
+            "Xóa hợp đồng #" . $id . ($contract ? " (User ID: {$contract['user_id']})" : ""),
+            'Contract',
+            (string)$id,
+            $contract ?: null,
+            null
+        );
+
         $this->contractModel->delete((int)$id);
         $this->session->flash('success', 'Đã xóa hợp đồng.');
         $this->redirect('admin/contracts');

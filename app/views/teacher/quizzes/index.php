@@ -223,6 +223,7 @@ $filterStatus   = $filters['status'] ?? '';
         <h2>Quản lý bài tập & kiểm tra</h2>
         <p class="mb-0">Tạo, sửa đổi và chấm điểm các bài tập kỹ năng chuẩn IELTS.</p>
     </div>
+    <?php if (currentRole() !== ROLE_MANAGER): ?>
     <div class="d-flex gap-2">
         <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>" class="btn btn-writing d-flex align-items-center gap-2">
             <span class="material-symbols-outlined fs-5">rate_review</span> Chấm bài viết
@@ -231,6 +232,7 @@ $filterStatus   = $filters['status'] ?? '';
             <span class="material-symbols-outlined fs-5">add_circle</span> Tạo bài mới
         </a>
     </div>
+    <?php endif; ?>
 </div>
 
 <!-- ===== Stats Bar ===== -->
@@ -446,12 +448,18 @@ $filterStatus   = $filters['status'] ?? '';
                             <?php endif; ?>
                         </td>
                         <td>
+                            <?php if (currentRole() === ROLE_MANAGER): ?>
+                                <span class="badge rounded-pill <?= $quiz['is_active'] ? 'bg-success' : 'bg-secondary' ?>" style="font-size:0.75rem;">
+                                    <?= $quiz['is_active'] ? 'Đang mở' : 'Tạm ẩn' ?>
+                                </span>
+                            <?php else: ?>
                             <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/toggle/{$quiz['id']}") ?>" id="toggleForm_<?= $quiz['id'] ?>">
                                 <label class="status-switch">
                                     <input type="checkbox" <?= $quiz['is_active'] ? 'checked' : '' ?> onchange="document.getElementById('toggleForm_<?= $quiz['id'] ?>').submit()">
                                     <span class="slider"></span>
                                 </label>
                             </form>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <div class="dropdown">
@@ -465,13 +473,14 @@ $filterStatus   = $filters['status'] ?? '';
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/edit/{$quiz['id']}") ?>">
-                                            <span class="material-symbols-outlined text-warning">edit</span> Chỉnh sửa
-                                        </a>
-                                    </li>
-                                    <li>
                                         <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}/submissions") ?>">
                                             <span class="material-symbols-outlined text-success">assessment</span> Sổ điểm kết quả
+                                        </a>
+                                    </li>
+                                    <?php if (currentRole() !== ROLE_MANAGER): ?>
+                                    <li>
+                                        <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/edit/{$quiz['id']}") ?>">
+                                            <span class="material-symbols-outlined text-warning">edit</span> Chỉnh sửa
                                         </a>
                                     </li>
                                     <li><hr class="dropdown-divider"></li>
@@ -482,6 +491,7 @@ $filterStatus   = $filters['status'] ?? '';
                                             </button>
                                         </form>
                                     </li>
+                                    <?php endif; ?>
                                 </ul>
                             </div>
                         </td>
@@ -501,11 +511,13 @@ $filterStatus   = $filters['status'] ?? '';
         <p class="text-outline fw-medium mb-4" style="font-size:0.9rem;max-width:400px;margin:0 auto;">
             Tạo bài tập hoặc bài kiểm tra trắc nghiệm đầu tiên cho lớp học của bạn.
         </p>
+        <?php if (currentRole() !== ROLE_MANAGER): ?>
         <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/create') ?>"
            class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2"
            style="background:var(--primary);border:none;box-shadow:0 4px 15px rgba(26,52,100,0.2);">
             <span class="material-symbols-outlined" style="font-size:1.1rem;">add_circle</span> Tạo bài kiểm tra đầu tiên
         </a>
+        <?php endif; ?>
     </div>
 <?php endif; ?>
 

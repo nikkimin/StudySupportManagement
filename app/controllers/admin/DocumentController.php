@@ -63,6 +63,7 @@ class DocumentController extends Controller
 
     public function create(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $this->view('admin/documents/create', [
             'title'       => 'Thêm Tài Liệu',
             'currentUser' => $this->session->currentUser(),
@@ -74,6 +75,7 @@ class DocumentController extends Controller
 
     public function store(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $data = $this->collectFormData();
         $errors = $this->validateDocument($data);
 
@@ -98,7 +100,7 @@ class DocumentController extends Controller
         $slug = $this->generateSlug($data['title']);
         
         $currentUser = $this->session->currentUser();
-        $this->documentModel->create([
+        $newId = $this->documentModel->create([
             'title'      => $data['title'],
             'slug'       => $slug,
             'summary'    => $data['summary'],
@@ -110,7 +112,18 @@ class DocumentController extends Controller
             'status'     => $data['status'],
             'created_by' => ($data['creator_type'] ?? 'system') === 'admin' ? $currentUser['id'] : null,
             'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
         ]);
+
+        audit_log(
+            'DOCUMENT_CREATE',
+            'Document',
+            "Tải lên/Tạo tài liệu mới: {$data['title']} (Nội bộ: " . ($data['is_internal'] ? 'Có' : 'Không') . ")",
+            'Document',
+            (string)$newId,
+            null,
+            $data
+        );
 
         $this->session->flash('success', 'Đã tạo tài liệu "' . e($data['title']) . '" thành công!');
         $this->redirect('admin/documents');
@@ -119,7 +132,7 @@ class DocumentController extends Controller
     public function edit(string $id): void
     {
         $currentUser = $this->session->currentUser();
-        $isViewMode = ($_GET['view'] ?? '') === '1';
+        $isViewMode = ($_GET['view'] ?? '') === '1' || (($currentUser['role'] ?? '') === ROLE_MANAGER);
         $document = $this->documentModel->find((int) $id);
         if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {
             $this->session->flash('error', 'Không tìm thấy tài liệu.');
@@ -140,6 +153,7 @@ class DocumentController extends Controller
 
     public function update(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
         if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {
@@ -185,13 +199,27 @@ class DocumentController extends Controller
             $updateData['thumbnail'] = $data['thumbnail'];
         }
 
+        $diff = AuditLogger::diff($document, $updateData);
+
         $this->documentModel->update((int) $id, $updateData);
+
+        audit_log(
+            'DOCUMENT_UPDATE',
+            'Document',
+            "Cập nhật tài liệu: {$data['title']} (ID: {$id})",
+            'Document',
+            (string)$id,
+            $diff['old'],
+            $diff['new']
+        );
+
         $this->session->flash('success', 'Đã cập nhật tài liệu "' . e($data['title']) . '".');
         $this->redirect('admin/documents');
     }
 
     public function destroy(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
         if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {
@@ -205,6 +233,16 @@ class DocumentController extends Controller
             $this->redirect('admin/documents');
             return;
         }
+
+        audit_log(
+            'DOCUMENT_DELETE',
+            'Document',
+            "Xóa tài liệu: {$document['title']} (ID: {$id})",
+            'Document',
+            (string)$id,
+            ['title' => $document['title'], 'file_path' => $document['file_path']],
+            null
+        );
 
         $this->documentModel->delete((int) $id);
         

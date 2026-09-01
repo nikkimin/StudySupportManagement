@@ -44,6 +44,19 @@ class ProfileController extends Controller
             'old'         => $_SESSION['_old_input'] ?? $user,
         ], $layout);
         unset($_SESSION['_errors'], $_SESSION['_old_input']);
+
+        audit_log(
+            'VIEW_PROFILE',
+            'Profile',
+            "Xem trang thông tin cá nhân: {$user['full_name']}",
+            'User',
+            (string)$userId,
+            null,
+            null,
+            $userId,
+            $user['full_name'],
+            $user['role']
+        );
     }
 
     // ── Cập nhật thông tin ────────────────────────────────────────
@@ -108,7 +121,7 @@ class ProfileController extends Controller
             return;
         }
 
-        $this->userModel->update($userId, [
+        $newData = [
             'full_name'   => $fullName,
             'phone'       => $phone ?: null,
             'address'     => $address ?: null,
@@ -116,10 +129,27 @@ class ProfileController extends Controller
             'birth_date'  => $birthDate ?: null,
             'avatar'      => $avatarPath,
             'updated_at'  => date('Y-m-d H:i:s'),
-        ]);
+        ];
+
+        $diff = AuditLogger::diff($user, $newData);
+
+        $this->userModel->update($userId, $newData);
 
         // Cập nhật session
         $this->session->set('user_name', $fullName);
+
+        audit_log(
+            'UPDATE_PROFILE',
+            'Profile',
+            "Cập nhật thông tin cá nhân: {$fullName}",
+            'User',
+            (string)$userId,
+            $diff['old'],
+            $diff['new'],
+            $userId,
+            $fullName,
+            $user['role']
+        );
 
         $this->session->flash('success', 'Đã cập nhật hồ sơ thành công!');
         $this->redirect('profile');
@@ -158,6 +188,20 @@ class ProfileController extends Controller
         }
 
         $this->userModel->updateAvatar($userId, $result['path']);
+
+        audit_log(
+            'UPDATE_AVATAR',
+            'Profile',
+            "Thay đổi ảnh đại diện tài khoản: {$user['full_name']}",
+            'User',
+            (string)$userId,
+            ['avatar' => $user['avatar'] ?? null],
+            ['avatar' => $result['path']],
+            $userId,
+            $user['full_name'],
+            $user['role']
+        );
+
         $this->session->flash('success', 'Đã cập nhật ảnh đại diện thành công!');
         $this->redirect('profile');
     }
@@ -194,6 +238,20 @@ class ProfileController extends Controller
         }
 
         $this->userModel->updatePassword($userId, password_hash($new, PASSWORD_BCRYPT));
+
+        audit_log(
+            'CHANGE_PASSWORD',
+            'Profile',
+            "Người dùng tự đổi mật khẩu: {$user['full_name']}",
+            'User',
+            (string)$userId,
+            null,
+            null,
+            $userId,
+            $user['full_name'],
+            $user['role']
+        );
+
         $this->session->flash('success', 'Đã đổi mật khẩu thành công!');
         $this->redirect('profile');
     }

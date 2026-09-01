@@ -222,3 +222,32 @@ function uploadImage(array $file, string $folder = 'uploads'): string|false
     $dest = "{$dir}/{$filename}";
     return move_uploaded_file($file['tmp_name'], $dest) ? "uploads/{$folder}/{$filename}" : false;
 }
+
+/**
+ * Ghi nhật ký kiểm toán hệ thống
+ */
+function audit_log(
+    string $action,
+    string $module,
+    string $description,
+    ?string $targetType = null,
+    ?string $targetId = null,
+    ?array $oldData = null,
+    ?array $newData = null,
+    ?int $userId = null,
+    ?string $userName = null,
+    ?string $userRole = null
+): int|bool {
+    return AuditLogger::log(
+        $action,
+        $module,
+        $description,
+        $targetType,
+        $targetId,
+        $oldData,
+        $newData,
+        $userId,
+        $userName,
+        $userRole
+    );
+}

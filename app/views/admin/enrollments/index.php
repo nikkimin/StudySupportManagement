@@ -102,6 +102,9 @@
                                     <?php 
                                     $selectedClasses = (array)($class_ids ?? []);
                                     $selectedClassNames = [];
+                                    if (in_array('empty', $selectedClasses)) {
+                                        $selectedClassNames[] = 'Chưa xếp lớp';
+                                    }
                                     foreach (($classes ?? []) as $cl) {
                                         if (in_array((string)$cl['id'], $selectedClasses)) {
                                             $selectedClassNames[] = $cl['name'];
@@ -120,6 +123,11 @@
                             </button>
                             <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
                                 <div class="d-flex flex-column gap-2">
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="class_ids[]" value="empty" <?= in_array('empty', (array)($class_ids ?? [])) ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span class="fw-bold text-warning">Chưa xếp lớp</span>
+                                    </label>
+                                    <hr class="my-1">
                                     <?php foreach (($classes ?? []) as $cl):
                                         $isChecked = in_array((string)$cl['id'], (array)($class_ids ?? [])); ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
@@ -172,24 +180,52 @@
                             </div>
                         </div>
                     </div>
-                    </div>
 
-                    <!-- Đăng ký gần đây -->
-                    <div class="col-12 col-md-4">
-                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Đăng ký gần đây</h6>
-                        <div class="d-flex gap-2">
-                            <input type="number" name="recent_time" class="form-control rounded-3 px-3 w-50" min="0" step="1" value="<?= $recentTime > 0 ? e($recentTime) : '' ?>" placeholder="Trong..." style="font-size:0.85rem;">
-                            <select name="recent_unit" class="form-select rounded-3 px-3 w-50" style="font-size:0.85rem;">
-                                <option value="days" <?= ($recentUnit ?? 'days') === 'days' ? 'selected' : '' ?>>Ngày</option>
-                                <option value="months" <?= ($recentUnit ?? 'days') === 'months' ? 'selected' : '' ?>>Tháng</option>
-                                <option value="years" <?= ($recentUnit ?? 'days') === 'years' ? 'selected' : '' ?>>Năm</option>
-                            </select>
+                    <!-- Thời gian đăng ký (Ngày - Tháng - Năm) -->
+                    <div class="col-12 col-md-12">
+                        <div class="p-3 rounded-3" style="background:var(--surface-container-low); border:1px dashed var(--outline-variant);">
+                            <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">
+                                <span class="material-symbols-outlined align-middle me-1" style="font-size:1.1rem;">calendar_month</span>
+                                Thời gian đăng ký
+                            </h6>
+                            <div class="row g-3 align-items-center">
+                                <div class="col-12 col-md-3">
+                                    <select name="date_preset" id="enrollmentDatePreset" class="form-select rounded-3" style="font-size:0.85rem;" onchange="onEnrollmentDatePresetChange(this.value)">
+                                        <option value="" <?= empty($date_preset) && empty($from_date) && empty($to_date) ? 'selected' : '' ?>>Tất cả thời gian</option>
+                                        <option value="today" <?= ($date_preset ?? '') === 'today' ? 'selected' : '' ?>>Hôm nay</option>
+                                        <option value="7days" <?= ($date_preset ?? '') === '7days' ? 'selected' : '' ?>>7 ngày qua</option>
+                                        <option value="30days" <?= ($date_preset ?? '') === '30days' ? 'selected' : '' ?>>30 ngày qua</option>
+                                        <option value="this_month" <?= ($date_preset ?? '') === 'this_month' ? 'selected' : '' ?>>Tháng này</option>
+                                        <option value="this_year" <?= ($date_preset ?? '') === 'this_year' ? 'selected' : '' ?>>Năm nay (2026)</option>
+                                        <option value="custom" <?= ($date_preset ?? '') === 'custom' || (!empty($from_date) || !empty($to_date)) ? 'selected' : '' ?>>Tự chọn khoảng ngày</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-9" id="enrollmentCustomDateWrap">
+                                    <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
+                                        <div class="d-flex align-items-center gap-1 flex-grow-1">
+                                            <span class="text-outline small fw-semibold text-nowrap">Từ ngày:</span>
+                                            <input type="date" id="enrollment_from_date" name="from_date" class="form-control rounded-3" 
+                                                   min="2020-01-01" max="<?= date('Y-m-d') ?>" 
+                                                   value="<?= e($from_date ?? '') ?>" style="font-size:0.85rem;" onchange="validateEnrollmentDates()">
+                                        </div>
+                                        <div class="d-flex align-items-center gap-1 flex-grow-1">
+                                            <span class="text-outline small fw-semibold text-nowrap">Đến ngày:</span>
+                                            <input type="date" id="enrollment_to_date" name="to_date" class="form-control rounded-3" 
+                                                   min="2020-01-01" max="<?= date('Y-m-d') ?>" 
+                                                   value="<?= e($to_date ?? '') ?>" style="font-size:0.85rem;" onchange="validateEnrollmentDates()">
+                                        </div>
+                                    </div>
+                                    <small class="text-outline d-block mt-1" style="font-size:0.75rem;">
+                                        * Năm tối thiểu: 2020. Tự động kiểm tra số ngày hợp lệ theo tháng (28/29/30/31 ngày) và năm nhuận.
+                                    </small>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
                 
                 <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                    <?php if ($hasFilters || $keyword): ?>
+                    <?php if ($hasFilters || $keyword || !empty($from_date) || !empty($to_date) || !empty($date_preset)): ?>
                         <a href="<?= url('admin/enrollments') ?>" class="btn btn-outline-danger rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Xóa lọc</a>
                     <?php endif; ?>
                     <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4 py-2" style="font-size:0.85rem;">Áp dụng</button>
@@ -544,4 +580,63 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+
+function formatDateISO(d) {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+}
+
+function onEnrollmentDatePresetChange(val) {
+    const fromInput = document.getElementById('enrollment_from_date');
+    const toInput = document.getElementById('enrollment_to_date');
+    if (!fromInput || !toInput) return;
+
+    const today = new Date();
+    if (val === 'today') {
+        fromInput.value = formatDateISO(today);
+        toInput.value = formatDateISO(today);
+    } else if (val === '7days') {
+        const d = new Date();
+        d.setDate(today.getDate() - 7);
+        fromInput.value = formatDateISO(d);
+        toInput.value = formatDateISO(today);
+    } else if (val === '30days') {
+        const d = new Date();
+        d.setDate(today.getDate() - 30);
+        fromInput.value = formatDateISO(d);
+        toInput.value = formatDateISO(today);
+    } else if (val === 'this_month') {
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+        const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+        fromInput.value = formatDateISO(firstDay);
+        toInput.value = formatDateISO(lastDay);
+    } else if (val === 'this_year') {
+        fromInput.value = `${today.getFullYear()}-01-01`;
+        toInput.value = `${today.getFullYear()}-12-31`;
+    } else if (val === '') {
+        fromInput.value = '';
+        toInput.value = '';
+    }
+}
+
+function validateEnrollmentDates() {
+    const fromInput = document.getElementById('enrollment_from_date');
+    const toInput = document.getElementById('enrollment_to_date');
+    const presetSelect = document.getElementById('enrollmentDatePreset');
+
+    if (presetSelect && (fromInput.value || toInput.value)) {
+        presetSelect.value = 'custom';
+    }
+
+    if (fromInput.value && fromInput.value < '2020-01-01') {
+        alert('Năm bắt đầu tối thiểu là 2020.');
+        fromInput.value = '2020-01-01';
+    }
+
+    if (fromInput.value && toInput.value && fromInput.value > toInput.value) {
+        toInput.value = fromInput.value;
+    }
+}
 </script>

@@ -1454,7 +1454,7 @@ $roleLabel = match ($currentUser['role'] ?? '') {
         <!-- Navigation -->
         <?php
         $isMyContentActive   = activeGroup('admin/documents') || activeGroup('admin/news');
-        $isReportsActive     = activeGroup('admin/dashboard') || activeGroup('admin/reports');
+        $isReportsActive     = activeGroup('admin/dashboard') || activeGroup('admin/reports') || activeGroup('admin/audit-logs');
         $isClassManageActive = activeGroup('admin/classes') || activeGroup('teacher/quizzes') || activeGroup('teacher/lessons') || activeGroup('admin/quizzes') || activeGroup('admin/lessons') || activeGroup('admin/enrollments') || activeGroup('admin/enrollment') || activeGroup('admin/courses');
         ?>
         <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
@@ -1471,6 +1471,24 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                 </a>
                 <div class="sidebar-submenu <?= $isReportsActive ? 'show' : '' ?>" id="reportsDropdown">
                     <div class="floating-menu-title">Báo cáo</div>
+                    <?php if (($currentUser['role'] ?? '') === ROLE_MANAGER): ?>
+                    <a href="<?= url('admin/reports/compliance') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">fact_check</span>
+                        <span>Giám sát tuân thủ</span>
+                    </a>
+                    <a href="<?= url('admin/reports') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports') && !activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">trending_up</span>
+                        <span>Chỉ số hoạt động</span>
+                    </a>
+                    <a href="<?= url('admin/audit-logs') ?>" class="sidebar-sub-link <?= activeGroup('admin/audit-logs') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">manage_history</span>
+                        <span>Nhật ký hệ thống</span>
+                    </a>
+                    <a href="<?= url('admin/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">analytics</span>
+                        <span>Tổng quan</span>
+                    </a>
+                    <?php else: ?>
                     <a href="<?= url('admin/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">analytics</span>
                         <span>Tổng quan</span>
@@ -1483,6 +1501,11 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                         <span class="material-symbols-outlined fs-6">fact_check</span>
                         <span>Giám sát tuân thủ</span>
                     </a>
+                    <a href="<?= url('admin/audit-logs') ?>" class="sidebar-sub-link <?= activeGroup('admin/audit-logs') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">manage_history</span>
+                        <span>Nhật ký hệ thống</span>
+                    </a>
+                    <?php endif; ?>
                 </div>
             </div>
 

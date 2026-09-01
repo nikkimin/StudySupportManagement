@@ -39,7 +39,21 @@ class SupportController extends Controller
         $this->requireCsrf();
         if (!$this->isPost()) $this->json(['success' => false, 'message' => 'Invalid method'], 405);
         $id = (int)($_POST['id'] ?? 0);
+        $request = $this->supportModel->getById($id);
         $ok = $id > 0 && $this->supportModel->approve($id, (int)$this->session->get('user_id'));
+
+        if ($ok && $request) {
+            audit_log(
+                'SUPPORT_APPROVE',
+                'Support',
+                "Quản lý (Manager) phê duyệt đơn yêu cầu hỗ trợ #{$id} - Tiêu đề: {$request['title']}",
+                'SupportRequest',
+                (string)$id,
+                ['status' => $request['status']],
+                ['status' => 'approved', 'reviewed_by' => $this->session->get('user_id')]
+            );
+        }
+
         $this->json(['success' => $ok, 'message' => $ok ? 'Đã duyệt yêu cầu.' : 'Yêu cầu không ở trạng thái chờ duyệt.'], $ok ? 200 : 422);
     }
 
@@ -51,12 +65,28 @@ class SupportController extends Controller
         $id = (int)($_POST['id'] ?? 0);
         $reason = trim($_POST['reason'] ?? '');
         if ($id <= 0 || $reason === '') $this->json(['success' => false, 'message' => 'Bắt buộc nhập lý do từ chối.'], 422);
+        
+        $request = $this->supportModel->getById($id);
         $ok = $this->supportModel->reject($id, (int)$this->session->get('user_id'), $reason);
+
+        if ($ok && $request) {
+            audit_log(
+                'SUPPORT_REJECT',
+                'Support',
+                "Quản lý (Manager) từ chối đơn yêu cầu hỗ trợ #{$id} - Lý do: {$reason}",
+                'SupportRequest',
+                (string)$id,
+                ['status' => $request['status']],
+                ['status' => 'rejected', 'reject_reason' => $reason, 'reviewed_by' => $this->session->get('user_id')]
+            );
+        }
+
         $this->json(['success' => $ok, 'message' => $ok ? 'Đã từ chối yêu cầu.' : 'Yêu cầu không ở trạng thái chờ duyệt.'], $ok ? 200 : 422);
     }
 
     public function start(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $this->requireCsrf();
         if (!$this->isPost()) $this->json(['success' => false, 'message' => 'Invalid method'], 405);
         $id = (int)($_POST['id'] ?? 0);
@@ -67,19 +97,26 @@ class SupportController extends Controller
             return;
         }
 
-        // feedback/other cho cả admin/manager tiếp nhận, còn lại chỉ dành cho admin
-        $role = $this->session->get('user_role');
-        if (!in_array($request['request_type'], ['feedback', 'other'], true) && $role !== ROLE_ADMIN) {
-            $this->json(['success' => false, 'message' => 'Bạn không có quyền tiếp nhận yêu cầu này.'], 403);
-            return;
+        $ok = $this->supportModel->startProcessing($id, (int)$this->session->get('user_id'));
+
+        if ($ok) {
+            audit_log(
+                'SUPPORT_PROCESS_START',
+                'Support',
+                "Quản trị viên tiếp nhận xử lý yêu cầu #{$id} - Tiêu đề: {$request['title']}",
+                'SupportRequest',
+                (string)$id,
+                ['status' => $request['status']],
+                ['status' => 'in_progress']
+            );
         }
 
-        $ok = $this->supportModel->startProcessing($id, (int)$this->session->get('user_id'));
         $this->json(['success' => $ok, 'message' => $ok ? 'Đã tiếp nhận yêu cầu.' : 'Yêu cầu không thể tiếp nhận.'], $ok ? 200 : 422);
     }
 
     public function complete(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $this->requireCsrf();
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['success' => false, 'message' => 'Invalid method'], 405);
@@ -95,13 +132,6 @@ class SupportController extends Controller
         $request = $this->supportModel->getById($id);
         if (!$request) {
             $this->json(['success' => false, 'message' => 'Không tìm thấy yêu cầu.'], 404);
-            return;
-        }
-
-        $role = $this->session->get('user_role');
-        // Đối với feedback và other, cả admin và manager đều hoàn tất được. Còn lại chỉ admin hoàn tất.
-        if (!in_array($request['request_type'], ['feedback', 'other'], true) && $role !== ROLE_ADMIN) {
-            $this->json(['success' => false, 'message' => 'Chỉ Admin mới được phép xử lý hoàn tất loại đơn này.'], 403);
             return;
         }
 
@@ -227,6 +257,7 @@ class SupportController extends Controller
 
     public function bulkStart(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $this->requireCsrf();
         if (!$this->isPost()) $this->json(['success' => false, 'message' => 'Invalid method'], 405);
         $ids = $_POST['ids'] ?? [];
@@ -235,7 +266,6 @@ class SupportController extends Controller
             return;
         }
         
-        $role = $this->session->get('user_role');
         $userId = (int)$this->session->get('user_id');
         $successCount = 0;
         $errors = [];
@@ -245,10 +275,6 @@ class SupportController extends Controller
             $request = $this->supportModel->getById($id);
             if (!$request) {
                 $errors[] = "ID {$id}: Không tìm thấy yêu cầu.";
-                continue;
-            }
-            if (!in_array($request['request_type'], ['feedback', 'other'], true) && $role !== ROLE_ADMIN) {
-                $errors[] = "ID {$id}: Bạn không có quyền tiếp nhận loại đơn này.";
                 continue;
             }
             if ($this->supportModel->startProcessing($id, $userId)) {
@@ -334,6 +360,7 @@ class SupportController extends Controller
 
     public function bulkComplete(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $this->requireCsrf();
         if (!$this->isPost()) $this->json(['success' => false, 'message' => 'Invalid method'], 405);
         $ids = $_POST['ids'] ?? [];

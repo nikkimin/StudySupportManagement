@@ -86,7 +86,7 @@ class CourseController extends Controller
             return;
         }
 
-        $this->courseModel->create([
+        $newId = $this->courseModel->create([
             'name'        => $data['name'],
             'description' => $data['description'] ?: null,
             'entry_score' => $data['entry_score'] ?: null,
@@ -96,6 +96,16 @@ class CourseController extends Controller
             'status'      => $data['status'],
             'created_at'  => date('Y-m-d H:i:s'),
         ]);
+
+        audit_log(
+            'COURSE_CREATE',
+            'Course',
+            "Tạo mới khóa học: {$data['name']} (Giá: " . formatCurrency($data['price']) . ")",
+            'Course',
+            (string)$newId,
+            null,
+            $data
+        );
 
         $this->session->flash('success', 'Đã tạo khóa học "' . e($data['name']) . '" thành công!');
         $this->redirect('admin/courses');
@@ -140,7 +150,7 @@ class CourseController extends Controller
             return;
         }
 
-        $this->courseModel->update((int) $id, [
+        $updateData = [
             'name'        => $data['name'],
             'description' => $data['description'] ?: null,
             'entry_score' => $data['entry_score'] ?: null,
@@ -149,7 +159,21 @@ class CourseController extends Controller
             'duration'    => $data['duration'] ?: null,
             'status'      => $data['status'],
             'updated_at'  => date('Y-m-d H:i:s'),
-        ]);
+        ];
+
+        $diff = AuditLogger::diff($course, $updateData);
+
+        $this->courseModel->update((int) $id, $updateData);
+
+        audit_log(
+            'COURSE_UPDATE',
+            'Course',
+            "Cập nhật khóa học: {$data['name']} (ID: {$id})",
+            'Course',
+            (string)$id,
+            $diff['old'],
+            $diff['new']
+        );
 
         $this->session->flash('success', 'Đã cập nhật khóa học "' . e($data['name']) . '".');
         $this->redirect('admin/courses');
@@ -169,6 +193,16 @@ class CourseController extends Controller
             $this->redirect('admin/courses');
             return;
         }
+
+        audit_log(
+            'COURSE_DELETE',
+            'Course',
+            "Xóa khóa học: {$course['name']} (ID: {$id})",
+            'Course',
+            (string)$id,
+            ['name' => $course['name'], 'price' => $course['price'], 'status' => $course['status']],
+            null
+        );
 
         $this->courseModel->delete((int) $id);
         $this->session->flash('success', 'Đã xóa khóa học "' . e($course['name']) . '".');

@@ -294,24 +294,19 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
                                                 title="Từ chối đơn này" onclick="quickRejectWithPrompt(<?= (int)$req['id'] ?>)">
                                             <span class="material-symbols-outlined fs-5">close</span>
                                         </button>
-                                    <?php elseif ($req['status'] === 'sent'): 
-                                        $canStart = $isAdmin || ($isManager && in_array($req['request_type'], ['feedback', 'other'], true));
-                                        if ($canStart):
-                                    ?>
-                                            <button type="button" class="btn btn-quick-action text-primary bg-primary-subtle border-primary" 
-                                                    title="Tiếp nhận xử lý" onclick="startRequest(<?= (int)$req['id'] ?>)">
-                                                <span class="material-symbols-outlined fs-5">play_arrow</span>
-                                            </button>
-                                        <?php endif; ?>
-                                    <?php elseif ($req['status'] === 'processing'): 
-                                        $canComplete = $isAdmin || ($isManager && in_array($req['request_type'], ['feedback', 'other'], true));
+                                    <?php elseif ($isAdmin && $req['status'] === 'sent'): ?>
+                                        <button type="button" class="btn btn-quick-action text-primary bg-primary-subtle border-primary" 
+                                                title="Tiếp nhận xử lý" onclick="startRequest(<?= (int)$req['id'] ?>)">
+                                            <span class="material-symbols-outlined fs-5">play_arrow</span>
+                                        </button>
+                                    <?php elseif ($isAdmin && $req['status'] === 'processing'): 
                                         $needsClass = in_array($req['request_type'], ['course_registration', 'class_transfer'], true);
-                                        if ($canComplete && !$needsClass):
+                                        if (!$needsClass):
                                     ?>
-                                            <button type="button" class="btn btn-quick-action text-success bg-success-subtle border-success" 
-                                                    title="Hoàn tất xử lý nhanh" onclick="quickCompleteWithPrompt(<?= htmlspecialchars(json_encode($req)) ?>)">
-                                                <span class="material-symbols-outlined fs-5">check_circle</span>
-                                            </button>
+                                        <button type="button" class="btn btn-quick-action text-success bg-success-subtle border-success" 
+                                                title="Hoàn tất xử lý nhanh" onclick="quickCompleteWithPrompt(<?= htmlspecialchars(json_encode($req)) ?>)">
+                                            <span class="material-symbols-outlined fs-5">check_circle</span>
+                                        </button>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </div>
@@ -354,12 +349,16 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
         <span>Đã chọn <span id="selectedCount" class="fw-bold text-warning" style="font-size: 1.1rem;">0</span> yêu cầu</span>
     </div>
     <div class="d-flex align-items-center gap-2">
-        <button type="button" id="bulkStartBtn" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-bold" onclick="executeBulkAction('start')">Tiếp nhận</button>
-        <?php if ($isManager || $isAdmin): ?>
+        <?php if ($isAdmin): ?>
+            <button type="button" id="bulkStartBtn" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-bold" onclick="executeBulkAction('start')">Tiếp nhận</button>
+        <?php endif; ?>
+        <?php if ($isManager): ?>
             <button type="button" id="bulkApproveBtn" class="btn btn-success btn-sm rounded-pill px-3 fw-bold" onclick="executeBulkAction('approve')">Duyệt</button>
             <button type="button" id="bulkRejectBtn" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold" onclick="executeBulkAction('reject')">Từ chối</button>
         <?php endif; ?>
-        <button type="button" id="bulkCompleteBtn" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold" onclick="executeBulkAction('complete')">Hoàn tất</button>
+        <?php if ($isAdmin): ?>
+            <button type="button" id="bulkCompleteBtn" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold" onclick="executeBulkAction('complete')">Hoàn tất</button>
+        <?php endif; ?>
         <button type="button" class="btn btn-link text-white-50 btn-sm text-decoration-none border-start ps-3 ms-2" onclick="deselectAllReqs()">Hủy chọn</button>
     </div>
 </div>
@@ -543,7 +542,7 @@ function toggleBulkActionBar() {
             }
         }
         if (bulkStartBtn) {
-            if (hasSent && (isAdmin || isManager)) {
+            if (hasSent && isAdmin) {
                 bulkStartBtn.classList.remove('d-none');
             } else {
                 bulkStartBtn.classList.add('d-none');
@@ -551,7 +550,7 @@ function toggleBulkActionBar() {
         }
         if (bulkCompleteBtn) {
             const hasClassRelated = checkedBoxes.some(cb => ['course_registration', 'class_transfer'].includes(cb.getAttribute('data-type')));
-            if ((hasProcessing || hasSent) && (isAdmin || isManager) && !hasClassRelated) {
+            if ((hasProcessing || hasSent) && isAdmin && !hasClassRelated) {
                 bulkCompleteBtn.classList.remove('d-none');
             } else {
                 bulkCompleteBtn.classList.add('d-none');
@@ -751,26 +750,26 @@ function viewDetails(req) {
         processAdminNote.placeholder = "Yêu cầu đã bị từ chối. Lý do từ chối hiển thị ở trên.";
     } else {
         // 1. Phân quyền duyệt của Manager (Khi đơn ở trạng thái pending_approval)
-        if (isManager && req.status === 'pending_approval') {
-            modalApproveBtn.classList.remove('d-none');
-            modalRejectBtn.classList.remove('d-none');
-            processAdminNote.placeholder = "Vui lòng nhập lý do từ chối vào đây trước khi bấm Từ chối đơn, hoặc duyệt trực tiếp...";
+        if (isManager) {
+            if (req.status === 'pending_approval') {
+                modalApproveBtn.classList.remove('d-none');
+                modalRejectBtn.classList.remove('d-none');
+                processAdminNote.placeholder = "Vui lòng nhập lý do từ chối vào đây trước khi bấm Từ chối đơn, hoặc duyệt trực tiếp...";
+            } else {
+                processAdminNote.readOnly = true;
+                processAdminNote.placeholder = "Chỉ xem thông tin yêu cầu.";
+            }
         }
         
-        // 2. Phân quyền hoàn tất xử lý (Complete)
+        // 2. Phân quyền hoàn tất xử lý (Complete - Chỉ Admin)
         const managerTypes = ['class_transfer', 'course_registration', 'contract_support', 'class_opening', 'leave_request'];
-        const isFeedbackOrOther = ['feedback', 'other'].includes(req.request_type);
         
         let canComplete = false;
-        if (isFeedbackOrOther) {
-            canComplete = ['sent', 'processing'].includes(req.status);
-        } else {
-            if (isAdmin) {
-                if (managerTypes.includes(req.request_type)) {
-                    canComplete = (req.status === 'processing');
-                } else {
-                    canComplete = ['sent', 'processing'].includes(req.status);
-                }
+        if (isAdmin) {
+            if (managerTypes.includes(req.request_type)) {
+                canComplete = (req.status === 'processing');
+            } else {
+                canComplete = ['sent', 'processing'].includes(req.status);
             }
         }
         
