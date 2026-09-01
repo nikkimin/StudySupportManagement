@@ -285,8 +285,8 @@ class UserController extends Controller
 
     public function edit(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
-        $isViewMode = ($_GET['view'] ?? '') === '1';
+        $currentRole = $this->session->get('user_role');
+        $isViewMode  = ($_GET['view'] ?? '') === '1' || $currentRole === ROLE_MANAGER;
         $this->requireRole(...($isViewMode ? [ROLE_ADMIN, ROLE_MANAGER] : [ROLE_ADMIN]));
         $user = $this->findUserOr404((int) $id);
 

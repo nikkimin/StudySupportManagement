@@ -68,6 +68,9 @@ class QuizController extends Controller
 
     public function create(): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $teacherId = (int) $this->session->currentUser()['id'];
         $classes   = $this->getAvailableClasses($teacherId);
 
@@ -88,6 +91,9 @@ class QuizController extends Controller
 
     public function store(): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $classIds = array_values(array_filter(
             array_map('intval', $_POST['class_ids'] ?? []),
             fn($id) => $id > 0
@@ -294,6 +300,9 @@ class QuizController extends Controller
 
     public function edit(string $id): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $quiz = $this->quizModel->getFullQuiz((int) $id);
         if (!$quiz) {
             $this->session->flash('error', 'Không tìm thấy bài kiểm tra.');
@@ -324,6 +333,9 @@ class QuizController extends Controller
 
     public function update(string $id): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $quiz = $this->quizModel->find((int) $id);
         if (!$quiz) {
             $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
@@ -456,6 +468,9 @@ class QuizController extends Controller
 
     public function toggle(string $id): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $quiz = $this->quizModel->find((int) $id);
         if ($quiz) {
             $newStatus = $quiz['is_active'] ? 0 : 1;
@@ -468,6 +483,9 @@ class QuizController extends Controller
 
     public function destroy(string $id): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $quiz = $this->quizModel->find((int) $id);
         if ($quiz) {
             $teacherId = (int) $this->session->currentUser()['id'];
@@ -564,6 +582,9 @@ class QuizController extends Controller
 
     public function pendingWriting(): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $teacherId = (int) $this->session->currentUser()['id'];
         $pending   = $this->quizModel->getPendingWritingByTeacher($teacherId);
 
@@ -576,6 +597,9 @@ class QuizController extends Controller
 
     public function showGradeWriting(string $id): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $submission = $this->quizModel->getWritingSubmissionById((int) $id);
         if (!$submission) {
             $this->session->flash('error', 'Không tìm thấy bài viết.');
@@ -592,6 +616,9 @@ class QuizController extends Controller
 
     public function gradeWriting(): void
     {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
         $submissionId = (int) ($_POST['submission_id'] ?? 0);
         $scores = [
             'task_achievement' => (float) ($_POST['score_task_achievement'] ?? 0),

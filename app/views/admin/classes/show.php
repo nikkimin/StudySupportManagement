@@ -39,11 +39,13 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
             <?php endif; ?>
         </p>
     </div>
+    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
     <a href="<?= url('admin/classes/edit/' . $class['id']) ?>"
        class="btn px-4 py-2 fw-bold rounded-pill d-flex align-items-center gap-2"
        style="background:var(--surface-container-high);color:var(--on-surface);border:none;">
         <span class="material-symbols-outlined fs-6">edit</span> Sửa lớp
     </a>
+    <?php endif; ?>
 </div>
 
 <div class="row g-4">
@@ -148,19 +150,21 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
                     <p class="mb-0 text-outline fw-medium" style="font-size:0.78rem;"><?= $studentCount ?> học viên đang theo học</p>
                 </div>
 
-                <?php if ($studentCount < $maxStudents): ?>
-                <!-- Nút thêm học viên -->
-                <button type="button"
-                        class="btn px-3 py-2 fw-bold rounded-pill d-flex align-items-center gap-2"
-                        style="background:var(--primary);color:white;border:none;font-size:0.85rem;"
-                        data-bs-toggle="modal" data-bs-target="#addStudentModal">
-                    <span class="material-symbols-outlined" style="font-size:1rem;">person_add</span>
-                    Thêm học viên
-                </button>
-                <?php else: ?>
-                <span class="badge rounded-pill fw-bold px-3 py-2" style="background:#FFEBEE;color:#C62828;font-size:0.78rem;">
-                    Lớp đã đủ sĩ số
-                </span>
+                <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+                    <?php if ($studentCount < $maxStudents): ?>
+                    <!-- Nút thêm học viên -->
+                    <button type="button"
+                            class="btn px-3 py-2 fw-bold rounded-pill d-flex align-items-center gap-2"
+                            style="background:var(--primary);color:white;border:none;font-size:0.85rem;"
+                            data-bs-toggle="modal" data-bs-target="#addStudentModal">
+                        <span class="material-symbols-outlined" style="font-size:1rem;">person_add</span>
+                        Thêm học viên
+                    </button>
+                    <?php else: ?>
+                    <span class="badge rounded-pill fw-bold px-3 py-2" style="background:#FFEBEE;color:#C62828;font-size:0.78rem;">
+                        Lớp đã đủ sĩ số
+                    </span>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
 
@@ -173,7 +177,9 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
                             <th class="px-4 py-3 text-outline text-uppercase fw-bolder" style="font-size:0.7rem;letter-spacing:1px;border-color:rgba(195,201,176,0.3);">Liên hệ</th>
                             <th class="px-4 py-3 text-outline text-uppercase fw-bolder" style="font-size:0.7rem;letter-spacing:1px;border-color:rgba(195,201,176,0.3);">Ngày vào lớp</th>
                             <th class="px-4 py-3 text-outline text-uppercase fw-bolder" style="font-size:0.7rem;letter-spacing:1px;border-color:rgba(195,201,176,0.3);">Trạng thái</th>
+                            <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                             <th class="px-4 py-3 text-end" style="border-color:rgba(195,201,176,0.3);"></th>
+                            <?php endif; ?>
                         </tr>
                     </thead>
                     <tbody>
@@ -237,6 +243,7 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
                                     <?php endif; ?>
                                 </td>
                                 <!-- Xóa -->
+                                <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                                 <td class="px-4 py-3 text-end">
                                     <form action="<?= url('admin/classes/' . $class['id'] . '/students/remove') ?>"
                                           method="POST" class="d-inline form-remove-student"
@@ -249,6 +256,7 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
                                         </button>
                                     </form>
                                 </td>
+                                <?php endif; ?>
                             </tr>
                             <?php endforeach; ?>
                         <?php else: ?>

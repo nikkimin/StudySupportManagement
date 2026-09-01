@@ -63,6 +63,7 @@ class DocumentController extends Controller
 
     public function create(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $this->view('admin/documents/create', [
             'title'       => 'Thêm Tài Liệu',
             'currentUser' => $this->session->currentUser(),
@@ -74,6 +75,7 @@ class DocumentController extends Controller
 
     public function store(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $data = $this->collectFormData();
         $errors = $this->validateDocument($data);
 
@@ -110,6 +112,7 @@ class DocumentController extends Controller
             'status'     => $data['status'],
             'created_by' => ($data['creator_type'] ?? 'system') === 'admin' ? $currentUser['id'] : null,
             'created_at' => date('Y-m-d H:i:s'),
+            'updated_at' => date('Y-m-d H:i:s'),
         ]);
 
         $this->session->flash('success', 'Đã tạo tài liệu "' . e($data['title']) . '" thành công!');
@@ -119,7 +122,7 @@ class DocumentController extends Controller
     public function edit(string $id): void
     {
         $currentUser = $this->session->currentUser();
-        $isViewMode = ($_GET['view'] ?? '') === '1';
+        $isViewMode = ($_GET['view'] ?? '') === '1' || (($currentUser['role'] ?? '') === ROLE_MANAGER);
         $document = $this->documentModel->find((int) $id);
         if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {
             $this->session->flash('error', 'Không tìm thấy tài liệu.');
@@ -140,6 +143,7 @@ class DocumentController extends Controller
 
     public function update(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
         if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {
@@ -192,6 +196,7 @@ class DocumentController extends Controller
 
     public function destroy(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
         if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {

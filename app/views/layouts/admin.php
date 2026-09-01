@@ -1471,6 +1471,20 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                 </a>
                 <div class="sidebar-submenu <?= $isReportsActive ? 'show' : '' ?>" id="reportsDropdown">
                     <div class="floating-menu-title">Báo cáo</div>
+                    <?php if (($currentUser['role'] ?? '') === ROLE_MANAGER): ?>
+                    <a href="<?= url('admin/reports/compliance') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">fact_check</span>
+                        <span>Giám sát tuân thủ</span>
+                    </a>
+                    <a href="<?= url('admin/reports') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports') && !activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">trending_up</span>
+                        <span>Chỉ số hoạt động</span>
+                    </a>
+                    <a href="<?= url('admin/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">analytics</span>
+                        <span>Tổng quan</span>
+                    </a>
+                    <?php else: ?>
                     <a href="<?= url('admin/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">analytics</span>
                         <span>Tổng quan</span>
@@ -1483,6 +1497,7 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                         <span class="material-symbols-outlined fs-6">fact_check</span>
                         <span>Giám sát tuân thủ</span>
                     </a>
+                    <?php endif; ?>
                 </div>
             </div>
 

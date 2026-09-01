@@ -11,16 +11,46 @@ class EnrollmentController extends Controller
     }
 
     public function index(): void {
-        $keyword   = trim($_GET['keyword'] ?? '');
-        $status    = $_GET['status'] ?? [];
-        $courseIds = $_GET['course_ids'] ?? [];
-        $classIds  = $_GET['class_ids'] ?? [];
-        $recentTime = (int)($_GET['recent_time'] ?? 0);
-        $recentUnit = $_GET['recent_unit'] ?? 'days';
+        $keyword       = trim($_GET['keyword'] ?? '');
+        $status        = $_GET['status'] ?? [];
+        $courseIds     = $_GET['course_ids'] ?? [];
+        $classIds      = $_GET['class_ids'] ?? [];
+        $datePreset    = trim($_GET['date_preset'] ?? '');
+        $fromDate      = trim($_GET['from_date'] ?? '');
+        $toDate        = trim($_GET['to_date'] ?? '');
+        $recentTime    = (int)($_GET['recent_time'] ?? 0);
+        $recentUnit    = $_GET['recent_unit'] ?? 'days';
         $enrolledMonth = trim($_GET['enrolled_month'] ?? '');
-        $page      = max(1, (int) ($_GET['page'] ?? 1));
+        $page          = max(1, (int) ($_GET['page'] ?? 1));
 
-        $enrollments = $this->enrollmentModel->getFilteredEnrollments($keyword, $status, $courseIds, $classIds, $recentTime, $recentUnit, $enrolledMonth);
+        if ($datePreset === 'today') {
+            $fromDate = date('Y-m-d');
+            $toDate   = date('Y-m-d');
+        } elseif ($datePreset === '7days') {
+            $fromDate = date('Y-m-d', strtotime('-7 days'));
+            $toDate   = date('Y-m-d');
+        } elseif ($datePreset === '30days') {
+            $fromDate = date('Y-m-d', strtotime('-30 days'));
+            $toDate   = date('Y-m-d');
+        } elseif ($datePreset === 'this_month') {
+            $fromDate = date('Y-m-01');
+            $toDate   = date('Y-m-t');
+        } elseif ($datePreset === 'this_year') {
+            $fromDate = date('Y-01-01');
+            $toDate   = date('Y-12-31');
+        }
+
+        $enrollments = $this->enrollmentModel->getFilteredEnrollments(
+            $keyword,
+            $status,
+            $courseIds,
+            $classIds,
+            $recentTime,
+            $recentUnit,
+            $enrolledMonth,
+            $fromDate,
+            $toDate
+        );
         $total = count($enrollments);
 
         $perPage = self::PER_PAGE;
@@ -30,22 +60,25 @@ class EnrollmentController extends Controller
         $classes = (new ClassModel())->getAllWithStudentCount();
 
         $this->view('admin/enrollments/index', [
-            'title'       => 'Quản lý Đăng ký',
-            'currentUser' => $this->session->currentUser(),
-            'enrollments' => $enrollments,
-            'courses'     => $courses,
-            'classes'     => $classes,
-            'keyword'     => $keyword,
-            'status'      => $status,
-            'course_ids'  => $courseIds,
-            'class_ids'   => $classIds,
-            'recentTime'  => $recentTime,
-            'recentUnit'  => $recentUnit,
+            'title'          => 'Quản lý Đăng ký',
+            'currentUser'    => $this->session->currentUser(),
+            'enrollments'    => $enrollments,
+            'courses'        => $courses,
+            'classes'        => $classes,
+            'keyword'        => $keyword,
+            'status'         => $status,
+            'course_ids'     => $courseIds,
+            'class_ids'      => $classIds,
+            'date_preset'    => $datePreset,
+            'from_date'      => $fromDate,
+            'to_date'        => $toDate,
+            'recentTime'     => $recentTime,
+            'recentUnit'     => $recentUnit,
             'enrolled_month' => $enrolledMonth,
-            'page'        => $page,
-            'perPage'     => $perPage,
-            'total'       => $total,
-            'totalPages'  => (int) ceil($total / $perPage),
+            'page'           => $page,
+            'perPage'        => $perPage,
+            'total'          => $total,
+            'totalPages'     => (int) ceil($total / $perPage),
         ], 'admin');
     }
 

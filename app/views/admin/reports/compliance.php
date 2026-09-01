@@ -15,6 +15,36 @@ $totalAlerts = count($notRecorded) + count($lateRecorded);
 $worstAbsence = $absenceStats[0] ?? null;
 ?>
 
+<!-- Tab điều hướng chuyển đổi Báo cáo -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-2 border-bottom">
+    <ul class="nav nav-pills gap-2" id="reportNavTabs">
+        <li class="nav-item">
+            <a class="nav-link active rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2 shadow-sm" href="<?= url('admin/reports/compliance') ?>" style="font-size: 0.9rem;">
+                <span class="material-symbols-outlined" style="font-size: 1.15rem;">fact_check</span>
+                <span>Báo cáo tuân thủ</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url('admin/reports') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
+                <span class="material-symbols-outlined" style="font-size: 1.15rem;">trending_up</span>
+                <span>Chỉ số hoạt động & Hiệu suất</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url('admin/dashboard') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
+                <span class="material-symbols-outlined" style="font-size: 1.15rem;">analytics</span>
+                <span>Tổng quan</span>
+            </a>
+        </li>
+    </ul>
+    <div>
+        <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-2 rounded-pill fw-bold" style="font-size: 0.8rem;">
+            <span class="material-symbols-outlined align-middle me-1" style="font-size: 1rem;">verified_user</span>
+            Dành cho Quản lý & Điều hành
+        </span>
+    </div>
+</div>
+
 <!-- KPI tổng quan -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
@@ -165,19 +195,19 @@ $worstAbsence = $absenceStats[0] ?? null;
             <h5 class="fw-bold mb-0">Thống kê chuyên cần theo lớp/giáo viên</h5>
         </div>
 
-        <form method="GET" action="<?= url('admin/reports/compliance') ?>" class="d-flex align-items-center gap-2">
+        <form method="GET" action="<?= url('admin/reports/compliance') ?>" class="d-flex flex-wrap align-items-center gap-2">
             <select name="date_preset" id="absenceDatePreset" class="form-select form-select-sm rounded-pill px-3" onchange="toggleAbsenceCustomDates(this.value)">
                 <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
                 <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
                 <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
-                <option value="custom" <?= $preset === 'custom' ? 'selected' : '' ?>>Tự chọn</option>
+                <option value="custom" <?= $preset === 'custom' ? 'selected' : '' ?>>Tự chọn khoảng ngày</option>
             </select>
-            <div id="absenceCustomDates" class="d-flex align-items-center gap-2 <?= $preset === 'custom' ? '' : 'd-none' ?>">
-                <input type="date" name="start_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['start_date'] ?? '') ?>">
+            <div id="absenceCustomDates" class="d-flex align-items-center gap-1 <?= $preset === 'custom' ? '' : 'd-none' ?>">
+                <input type="date" id="absence_start_date" name="start_date" min="2020-01-01" max="<?= date('Y-m-d') ?>" class="form-control form-control-sm rounded-pill px-2" value="<?= e($filters['start_date'] ?? '') ?>" onchange="validateAbsenceDates()">
                 <span class="text-outline small">đến</span>
-                <input type="date" name="end_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['end_date'] ?? '') ?>">
+                <input type="date" id="absence_end_date" name="end_date" min="2020-01-01" max="<?= date('Y-m-d') ?>" class="form-control form-control-sm rounded-pill px-2" value="<?= e($filters['end_date'] ?? '') ?>" onchange="validateAbsenceDates()">
             </div>
-            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold">Lọc</button>
+            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm">Lọc</button>
         </form>
     </div>
 
@@ -275,6 +305,24 @@ $worstAbsence = $absenceStats[0] ?? null;
 
 <script>
 function toggleAbsenceCustomDates(value) {
-    document.getElementById('absenceCustomDates').classList.toggle('d-none', value !== 'custom');
+    const customDiv = document.getElementById('absenceCustomDates');
+    if (customDiv) {
+        customDiv.classList.toggle('d-none', value !== 'custom');
+    }
+}
+
+function validateAbsenceDates() {
+    const start = document.getElementById('absence_start_date');
+    const end = document.getElementById('absence_end_date');
+    if (!start || !end) return;
+
+    if (start.value && start.value < '2020-01-01') {
+        alert('Năm bắt đầu tối thiểu là 2020.');
+        start.value = '2020-01-01';
+    }
+
+    if (start.value && end.value && start.value > end.value) {
+        end.value = start.value;
+    }
 }
 </script>

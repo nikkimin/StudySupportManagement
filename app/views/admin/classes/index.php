@@ -298,14 +298,8 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                         <?php endif; ?>
                     </td>
 
-                    <td class="px-3 py-4" style="min-width:130px;">
-                        <div class="d-flex justify-content-between mb-1">
-                            <span class="fw-bold" style="font-size:0.78rem;"><?= $cur ?>/<?= $max ?></span>
-                            <span class="fw-bold" style="font-size:0.78rem;color:<?= $full?'var(--error)':'var(--primary)' ?>;"><?= $full?'Full':$pct.'%' ?></span>
-                        </div>
-                        <div class="rounded-pill overflow-hidden" style="height:5px;background:var(--surface-container);">
-                            <div style="width:<?= $pct ?>%;height:100%;background:<?= $full?'var(--error)':'var(--primary)' ?>;border-radius:999px;transition:width .4s;"></div>
-                        </div>
+                    <td class="px-3 py-4">
+                        <span class="fw-bold" style="font-size:0.875rem; color:var(--on-surface);"><?= $cur ?>/<?= $max ?></span>
                     </td>
 
                     <td class="px-3 py-4 column-extra">
@@ -363,7 +357,7 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                         <p class="fw-medium mb-3" style="font-size:0.875rem;color:var(--outline);">
                             <?= ($keyword||$filterStatus) ? 'Không tìm thấy kết quả phù hợp.' : 'Bắt đầu bằng cách tạo lớp học đầu tiên.' ?>
                         </p>
-                        <?php if (!$keyword && !$filterStatus): ?>
+                        <?php if (!$keyword && !$filterStatus && (($currentUser['role'] ?? '') !== ROLE_MANAGER)): ?>
                         <a href="<?= url('admin/classes/create') ?>"
                            class="btn rounded-pill fw-bold px-4 py-2 text-white"
                            style="background:var(--primary);border:none;">

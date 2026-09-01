@@ -57,6 +57,7 @@ class NewsController extends Controller
 
     public function create(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $this->view('admin/news/create', [
             'title'       => 'Thêm Tin Tức',
             'currentUser' => $this->session->currentUser(),
@@ -68,6 +69,7 @@ class NewsController extends Controller
 
     public function store(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $data = $this->collectFormData();
         $errors = $this->validateNews($data);
 
@@ -113,7 +115,8 @@ class NewsController extends Controller
 
     public function edit(string $id): void
     {
-        $isViewMode = ($_GET['view'] ?? '') === '1';
+        $currentUser = $this->session->currentUser();
+        $isViewMode = ($_GET['view'] ?? '') === '1' || (($currentUser['role'] ?? '') === ROLE_MANAGER);
         $article = $this->newsModel->find((int) $id);
         if (!$article) {
             $this->session->flash('error', 'Không tìm thấy bài viết.');
@@ -123,7 +126,7 @@ class NewsController extends Controller
 
         $this->view('admin/news/edit', [
             'title'       => $isViewMode ? 'Xem Tin Tức' : 'Sửa Tin Tức',
-            'currentUser' => $this->session->currentUser(),
+            'currentUser' => $currentUser,
             'article'     => $article,
             'old'         => $_SESSION['_old_input'] ?? $article,
             'errors'      => $_SESSION['_errors'] ?? [],
@@ -134,6 +137,7 @@ class NewsController extends Controller
 
     public function update(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $article = $this->newsModel->find((int) $id);
         if (!$article) {
             $this->session->flash('error', 'Không tìm thấy bài viết.');
@@ -187,6 +191,7 @@ class NewsController extends Controller
 
     public function destroy(string $id): void
     {
+        $this->requireRole(ROLE_ADMIN);
         $article = $this->newsModel->find((int) $id);
         if (!$article) {
             // Kiểm tra xem có phải AJAX request không
@@ -218,6 +223,7 @@ class NewsController extends Controller
 
     public function uploadImage(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         header('Content-Type: application/json');
 
         if (empty($_FILES['image']) || $_FILES['image']['error'] !== UPLOAD_ERR_OK) {
@@ -265,6 +271,7 @@ class NewsController extends Controller
 
     public function updateBanner(): void
     {
+        $this->requireRole(ROLE_ADMIN);
         if (empty($_FILES['banner_file']) || $_FILES['banner_file']['error'] !== UPLOAD_ERR_OK) {
             $this->session->flash('error', 'Upload ảnh thất bại.');
             $this->redirect('admin/news');
