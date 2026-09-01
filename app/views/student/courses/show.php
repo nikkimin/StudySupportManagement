@@ -105,62 +105,101 @@ $lessons      = $lessons      ?? [];
             <div id="tab-lessons" class="d-flex flex-column">
                 <?php if (!empty($lessons)): ?>
                     <?php
-                    $statusLabel = ['upcoming'=>'Sắp dạy','taught'=>'Đã dạy','cancelled'=>'Đã hủy'];
+                    $statusLabel = ['upcoming'=>'Sắp học','taught'=>'Đã dạy','cancelled'=>'Đã hủy'];
                     $statusStyle = [
                         'upcoming'  => ['#1565C0','#E3F2FD'],
                         'taught'    => ['#2E7D32','#E8F5E9'],
                         'cancelled' => ['#C62828','#FFEBEE'],
                     ];
                     foreach ($lessons as $i => $l):
-                        $st = $l['status'] ?? 'upcoming';
+                        $st = !empty($l['lesson_status']) ? $l['lesson_status'] : ($l['session_status'] ?? 'upcoming');
                         [$stColor, $stBg] = $statusStyle[$st] ?? ['#1565C0','#E3F2FD'];
-                        $hasVideo = !empty($l['video_url']);
-                        $hasMat   = !empty($l['material_count']);
+                        $hasVideo = !empty($l['lesson_video']);
+                        $lessonQuizzes = [];
+                        if (!empty($l['lesson_id'])) {
+                            $lessonQuizzes = array_filter($quizzes ?? [], fn($q) => (int)($q['lesson_id'] ?? 0) === (int)$l['lesson_id']);
+                        }
                     ?>
-                    <div class="d-flex align-items-center gap-3 px-4 py-3 hover-row"
-                         style="border-bottom:1px solid var(--outline-variant);">
+                    <div class="px-4 py-3 hover-row" style="border-bottom:1px solid var(--outline-variant);">
+                        <div class="d-flex align-items-center gap-3">
+                            <!-- Số thứ tự -->
+                            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bolder text-white flex-shrink-0"
+                                 style="width:32px;height:32px;font-size:0.75rem;background:<?= $st === 'taught' ? 'var(--primary)' : 'var(--outline)' ?>;">
+                                <?= $i+1 ?>
+                            </div>
 
-                        <!-- Số thứ tự -->
-                        <div class="rounded-circle d-flex align-items-center justify-content-center fw-bolder text-white flex-shrink-0"
-                             style="width:32px;height:32px;font-size:0.75rem;background:<?= $st === 'taught' ? 'var(--primary)' : 'var(--outline)' ?>;">
-                            <?= $l['order_num'] ?? $i+1 ?>
+                            <!-- Nội dung -->
+                            <div class="flex-grow-1 overflow-hidden">
+                                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                    <span class="fw-bold" style="font-size:0.9rem;">Buổi <?= $i+1 ?>: <?= !empty($l['lesson_title']) ? e($l['lesson_title']) : 'Chưa cập nhật bài học' ?></span>
+                                    <span class="badge rounded-pill fw-bold"
+                                          style="background:<?= $stBg ?>;color:<?= $stColor ?>;font-size:0.65rem;padding:3px 8px;">
+                                        <?= $statusLabel[$st] ?? $st ?>
+                                    </span>
+                                </div>
+                                <div class="d-flex gap-3 flex-wrap" style="font-size:0.75rem;color:var(--outline);">
+                                    <?php if (!empty($l['session_date'])): ?>
+                                    <span><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">calendar_today</span> <?= date('d/m/Y', strtotime($l['session_date'])) ?></span>
+                                    <?php endif; ?>
+                                    <?php if ($hasVideo): ?>
+                                    <span style="color:var(--primary);"><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">smart_display</span> Video bài giảng</span>
+                                    <?php endif; ?>
+                                    <?php if (!empty($lessonQuizzes)): ?>
+                                    <span style="color:var(--primary);"><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">assignment</span> <?= count($lessonQuizzes) ?> bài tập</span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+
+                            <!-- Nút xem -->
+                            <?php if ($st === 'taught' && !empty($l['lesson_id'])): ?>
+                            <a href="<?= url('student/lessons/' . $l['lesson_id']) ?>"
+                               class="btn btn-sm fw-bold rounded-pill flex-shrink-0"
+                               style="background:var(--primary);color:white;border:none;font-size:0.78rem;padding:6px 14px;">
+                                <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">play_arrow</span>
+                                Xem bài học
+                            </a>
+                            <?php else: ?>
+                            <span class="badge rounded-pill fw-medium flex-shrink-0"
+                                  style="background:var(--surface-container-high);color:var(--outline);font-size:0.72rem;padding:6px 12px;">
+                                Chưa mở
+                            </span>
+                            <?php endif; ?>
                         </div>
 
-                        <!-- Nội dung -->
-                        <div class="flex-grow-1 overflow-hidden">
-                            <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-                                <span class="fw-bold" style="font-size:0.9rem;"><?= e($l['title']) ?></span>
-                                <span class="badge rounded-pill fw-bold"
-                                      style="background:<?= $stBg ?>;color:<?= $stColor ?>;font-size:0.65rem;padding:3px 8px;">
-                                    <?= $statusLabel[$st] ?>
-                                </span>
+                        <!-- Nested Quizzes (Bài tập của buổi học) -->
+                        <?php if (!empty($lessonQuizzes)): ?>
+                            <div class="mt-3 ps-5 border-start ms-3" style="border-width: 2px !important; border-color: var(--primary-container) !important;">
+                                <div class="d-flex flex-column gap-2">
+                                    <?php foreach ($lessonQuizzes as $q): 
+                                        $hasSub = !empty($q['submission_id']);
+                                        $isOverdue = !empty($q['due_date']) && strtotime($q['due_date']) < time() && !$hasSub;
+                                    ?>
+                                        <div class="d-flex align-items-center justify-content-between p-2 rounded-2 bg-light border" style="font-size: 0.8rem;">
+                                            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                                <span class="material-symbols-outlined text-primary" style="font-size: 1.1rem;">assignment</span>
+                                                <span class="fw-bold text-truncate"><?= e($q['title']) ?></span>
+                                                <span class="text-outline" style="font-size: 0.72rem;">(<?= $q['question_count'] ?> câu)</span>
+                                                <?php if ($hasSub): ?>
+                                                    <span class="badge rounded-pill bg-success-subtle text-success fw-bold px-2 py-0_5" style="font-size: 0.65rem;">Điểm: <?= $q['score'] ?></span>
+                                                <?php elseif ($isOverdue): ?>
+                                                    <span class="badge rounded-pill bg-danger-subtle text-danger fw-bold px-2 py-0_5" style="font-size: 0.65rem;">Quá hạn</span>
+                                                <?php else: ?>
+                                                    <span class="badge rounded-pill bg-warning-subtle text-warning fw-bold px-2 py-0_5" style="font-size: 0.65rem;">Chưa làm</span>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div class="ps-3 flex-shrink-0">
+                                                <?php if ($hasSub): ?>
+                                                    <a href="<?= url('student/quizzes/result/' . $q['id']) ?>" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0_5 fw-bold" style="font-size: 0.7rem;">Kết quả</a>
+                                                <?php elseif ($isOverdue): ?>
+                                                    <button class="btn btn-xs rounded-pill px-2 py-0_5 disabled" style="font-size: 0.7rem;">Khóa</button>
+                                                <?php else: ?>
+                                                    <a href="<?= url('student/quizzes/' . $q['id']) ?>" class="btn btn-xs btn-primary text-white rounded-pill px-3 py-0_5 fw-bold" style="font-size: 0.7rem;">Làm bài</a>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
                             </div>
-                            <div class="d-flex gap-3 flex-wrap" style="font-size:0.75rem;color:var(--outline);">
-                                <?php if (!empty($l['lesson_date'])): ?>
-                                <span><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">calendar_today</span> <?= date('d/m/Y', strtotime($l['lesson_date'])) ?></span>
-                                <?php endif; ?>
-                                <?php if ($hasVideo): ?>
-                                <span style="color:var(--primary);"><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">smart_display</span> Video</span>
-                                <?php endif; ?>
-                                <?php if ($hasMat): ?>
-                                <span style="color:var(--primary);"><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">attach_file</span> <?= $l['material_count'] ?> tài liệu</span>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-
-                        <!-- Nút xem -->
-                        <?php if ($st === 'taught' || $hasVideo || $hasMat): ?>
-                        <a href="<?= url('student/lessons/' . $l['id']) ?>"
-                           class="btn btn-sm fw-bold rounded-pill flex-shrink-0"
-                           style="background:var(--primary);color:white;border:none;font-size:0.78rem;padding:6px 14px;">
-                            <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">play_arrow</span>
-                            Xem
-                        </a>
-                        <?php else: ?>
-                        <span class="badge rounded-pill fw-medium flex-shrink-0"
-                              style="background:var(--surface-container-high);color:var(--outline);font-size:0.72rem;padding:6px 12px;">
-                            Chưa mở
-                        </span>
                         <?php endif; ?>
                     </div>
                     <?php endforeach; ?>

@@ -15,12 +15,25 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
 ?>
 
 <!-- Breadcrumb + Header --> 
-<div class="d-flex align-items-center gap-3 mb-4">
-    <div>
+<div class="d-flex justify-content-between align-items-center gap-3 mb-4 flex-wrap">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
         <h2 class="fw-black mb-0" style="font-size:1.8rem;letter-spacing:-0.02em;color:var(--primary);">
             <?= e($class['name']) ?>
         </h2>
+        <?php if (!empty($class['missing_lesson_date'])): ?>
+        <div class="alert alert-danger py-1 px-3 mb-0 fw-bold d-flex align-items-center gap-1" style="font-size:0.75rem; border-radius: 50px; border:none; background:#FFEBEE; color:#C62828;">
+            <span class="material-symbols-outlined" style="font-size:1rem;">warning</span>
+            Cảnh báo: Chưa cập nhật bài học cho ngày <?= date('d/m/Y', strtotime($class['missing_lesson_date'])) ?>
+        </div>
+        <?php endif; ?>
     </div>
+    <button class="btn btn-outline-secondary btn-sm rounded-pill fw-bold px-3 d-flex align-items-center gap-1"
+            id="toggle-info-btn"
+            onclick="toggleInfoCol()"
+            style="border-color: var(--outline-variant); color: var(--on-surface-variant); font-size: 0.75rem;">
+        <span class="material-symbols-outlined" style="font-size:1rem;" id="toggle-info-icon">info</span>
+        <span id="toggle-info-text">Xem thông tin lớp</span>
+    </button>
 </div>
 
 
@@ -28,8 +41,9 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
 <div class="row g-4">
 
     <!-- CỘT TRÁI: Thông tin lớp -->
-    <div class="col-12 col-lg-4">
+    <div class="col-12 col-lg-4" id="class-info-col" style="display: none;">
         <div class="card-custom border-0 mb-4">
+
             <h6 class="fw-black text-uppercase mb-3" style="font-size:0.7rem;letter-spacing:0.1em;color:var(--outline);">
                 Thông tin lớp
             </h6>
@@ -38,7 +52,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                 ['meeting_room',   'Phòng học',  $class['room']     ?? 'Chưa xếp phòng'],
                 ['calendar_month', 'Lịch học',   $class['schedule'] ?? 'Chưa có lịch'],
                 ['person',         'Giáo viên',  $class['teacher_name'] ?? 'Chưa phân công'],
-                ['group',          'Sĩ số tối đa', ($class['max_students']??0) . ' học viên'],
+                ['group',          'Sĩ số', $totalStudents . ' học viên (Tối đa: ' . ($class['max_students']??0) . ')'],
             ];
             foreach ($infos as [$icon,$label,$val]):
             ?>
@@ -54,18 +68,19 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
             </div>
             <?php endforeach; ?>
 
-            <!-- Thanh sĩ số -->
+            <!-- Thanh tiến độ bài học -->
             <?php
-            $pct = ($class['max_students']??0)>0
-                    ? min(100,round($totalStudents/($class['max_students']??1)*100)) : 0;
+            $totSess = $class['total_sessions'] ?? 0;
+            $tauSess = $class['taught_sessions'] ?? 0;
+            $progPct = $totSess > 0 ? min(100, round($tauSess / $totSess * 100)) : 0;
             ?>
             <div class="mt-3 pt-3" style="border-top:1px solid var(--surface-container-high);">
                 <div class="d-flex justify-content-between mb-1">
-                    <span class="fw-bold" style="font-size:0.72rem;color:var(--outline);">Sĩ số hiện tại</span>
-                    <span class="fw-bold" style="font-size:0.72rem;color:var(--primary);"><?= $totalStudents ?>/<?= $class['max_students']??0 ?></span>
+                    <span class="fw-bold" style="font-size:0.72rem;color:var(--outline);">Tiến độ buổi học đã dạy</span>
+                    <span class="fw-bold" style="font-size:0.72rem;color:var(--primary);"><?= $progPct ?>% (<?= $tauSess ?>/<?= $totSess ?> buổi)</span>
                 </div>
                 <div class="rounded-pill overflow-hidden" style="height:6px;background:var(--surface-container);">
-                    <div style="width:<?= $pct ?>%;height:100%;background:var(--primary);border-radius:999px;"></div>
+                    <div style="width:<?= $progPct ?>%;height:100%;background:var(--primary);border-radius:999px;"></div>
                 </div>
             </div>
         </div>
@@ -74,13 +89,14 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
     </div>
 
     <!-- CỘT PHẢI: Tabs học viên + bài học -->
-    <div class="col-12 col-lg-8">
+    <div class="col-12 col-lg-12" id="class-content-col">
 
         <!-- Tab nav -->
         <ul class="nav nav-pills mb-3 gap-2" id="classTab">
             <li class="nav-item">
                 <button class="nav-link active fw-bold rounded-pill px-4"
                         style="background:var(--primary);color:white;border:none;font-size:0.875rem;"
+                        id="btn-tab-students"
                         onclick="showTab('students',this)">
                     <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">group</span>
                     Học viên (<?= $totalStudents ?>)
@@ -89,24 +105,19 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
             <li class="nav-item">
                 <button class="nav-link fw-bold rounded-pill px-4"
                         style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:0.875rem;"
+                        id="btn-tab-lessons"
                         onclick="showTab('lessons',this)">
-                    <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">menu_book</span>
-                    Bài học (<?= count($lessons) ?>)
+                    <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">calendar_month</span>
+                    Buổi học (<?= count($lessons) ?>)
                 </button>
             </li>
             <li class="nav-item">
                 <button class="nav-link fw-bold rounded-pill px-4"
                         style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:0.875rem;"
+                        id="btn-tab-materials"
                         onclick="showTab('materials',this)">
                     <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">folder</span>
                     Tài liệu giảng dạy (<?= count($materials ?? []) ?>)
-                </button>
-            <li class="nav-item">
-                <button class="nav-link fw-bold rounded-pill px-4"
-                        style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:0.875rem;"
-                        onclick="showTab('quizzes',this)">
-                    <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">assignment</span>
-                    Bài tập (<?= count($quizzes ?? []) ?>)
                 </button>
             </li>
         </ul>
@@ -176,60 +187,308 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
             <?php endif; ?>
         </div>
 
-        <!-- Tab: Bài học -->
+        <!-- Tab: Buổi học -->
         <div id="tab-lessons" class="card-custom p-0 overflow-hidden border-0" style="display:none;">
             <?php if (!empty($lessons)): ?>
-            <div class="d-flex flex-column">
-            <?php foreach ($lessons as $i => $l):
-                $lst = $l['status'] ?? 'upcoming';
-                [$lsBg,$lsClr] = $statusStyle[$lst] ?? $statusStyle['upcoming'];//xác định màu nền và màu chữ cho trạng thái của bài học dựa trên bảng $statusStyle, nếu trạng thái không xác định thì mặc định là 'upcoming'
-            ?>
-            <div class="d-flex align-items-center gap-3 px-4 py-3"
-                 style="border-bottom:1px solid var(--surface-container-high);">
-                <div class="rounded-circle d-flex align-items-center justify-content-center fw-black text-white flex-shrink-0"
-                     style="width:30px;height:30px;font-size:0.72rem;background:<?= $lst==='taught'?'var(--primary)':'var(--outline)' ?>;">
-                    <?= $l['order_num'] ?? $i+1 ?>
-                </div>
-                <div class="flex-grow-1">
-                    <div class="fw-bold" style="font-size:0.875rem;"><?= e($l['title']) ?></div>
-                    <?php if (!empty($l['lesson_date'])): ?>
-                    <div class="fw-medium" style="font-size:0.75rem;color:var(--outline);">
-                        <span class="material-symbols-outlined align-middle" style="font-size:0.8rem;">calendar_today</span>
-                        <?= date('d/m/Y', strtotime($l['lesson_date'])) ?>
+            <div class="row g-0">
+                <!-- Cột trái: Danh sách buổi học -->
+                <div class="col-12 col-md-4 border-end" style="max-height: 600px; overflow-y: auto; border-color: var(--outline-variant)!important;">
+                    <div class="list-group list-group-flush">
+                        <?php foreach ($lessons as $i => $l):
+                            $lst = !empty($l['lesson_status']) ? $l['lesson_status'] : ($l['session_status'] ?? 'upcoming');
+                            [$lsBg,$lsClr] = $statusStyle[$lst] ?? $statusStyle['upcoming'];
+                        ?>
+                            <button type="button" 
+                                    class="list-group-item list-group-item-action border-0 px-3 py-3 d-flex align-items-center gap-3 session-list-item"
+                                    id="session-item-<?= $l['id'] ?>"
+                                    onclick="selectSession(<?= $l['id'] ?>)"
+                                    style="border-bottom: 1px solid var(--surface-container-high)!important; transition: all 0.2s;">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center fw-black text-white flex-shrink-0"
+                                     style="width:28px;height:28px;font-size:0.7rem;background:<?= $lst === 'taught' ? 'var(--primary)' : 'var(--outline)' ?>;">
+                                    <?= $l['order_num'] ?? $i+1 ?>
+                                </div>
+                                <div class="flex-grow-1 text-start overflow-hidden">
+                                    <div class="fw-bold text-truncate" style="font-size:0.8rem;">Buổi <?= $l['order_num'] ?? $i+1 ?></div>
+                                    <div class="text-outline text-truncate font-monospace" style="font-size: 0.72rem; font-weight: 500;" id="sidebar-title-<?= $l['id'] ?>">
+                                        <?= !empty($l['title']) ? e($l['title']) : 'Chưa cập nhật bài học' ?>
+                                    </div>
+                                    <?php if (!empty($l['lesson_date'])): ?>
+                                        <div class="text-outline small d-flex align-items-center gap-1" style="font-size: 0.72rem; margin-top: 2px;">
+                                            <span class="material-symbols-outlined" style="font-size: 0.8rem;">calendar_today</span>
+                                            <?= date('d/m/Y', strtotime($l['lesson_date'])) ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                                <span class="badge rounded-pill flex-shrink-0" style="background:<?= $lsBg ?>; color:<?= $lsClr ?>; font-size:0.6rem; padding:4px 8px;">
+                                    <?= $statusLabel[$lst] ?? $lst ?>
+                                </span>
+                            </button>
+                        <?php endforeach; ?>
                     </div>
-                    <?php endif; ?>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge rounded-pill fw-bold"
-                          style="background:<?= $lsBg ?>;color:<?= $lsClr ?>;font-size:0.65rem;padding:4px 10px;">
-                        <?= $statusLabel[$lst] ?? $lst ?>
-                    </span>
-                    <?php if ($lst !== 'taught'): ?>
-                    <a href="<?= url('teacher/attendance/'.$class['id'].'?lesson_id='.$l['id']) ?>"
-                       class="btn btn-sm rounded-pill fw-bold px-3"
-                       style="background:var(--secondary-container);color:var(--on-secondary-container);border:none;font-size:0.72rem;">
-                        Điểm danh
-                    </a>
-                    <?php endif; ?>
-                    <a href="<?= url('teacher/lessons/edit/'.$l['id']) ?>"
-                       class="btn btn-sm rounded-pill fw-bold px-3"
-                       style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:0.72rem;">
-                        Sửa
-                    </a>
+
+                <!-- Cột phải: Giao diện con (Điểm danh, Bài học, Bài tập) -->
+                <div class="col-12 col-md-8 d-flex flex-column bg-white">
+                    <?php foreach ($lessons as $i => $l):
+                        $lst = !empty($l['lesson_status']) ? $l['lesson_status'] : ($l['session_status'] ?? 'upcoming');
+                        [$lsBg,$lsClr] = $statusStyle[$lst] ?? $statusStyle['upcoming'];
+                        $curLessonRecords = $attendanceMap[(int)($l['lesson_id'] ?? 0)] ?? [];
+                        $isRecorded = $recordedLessons[(int)($l['lesson_id'] ?? 0)] ?? false;
+                    ?>
+                        <div class="lesson-pane p-4" id="lesson-pane-<?= $l['id'] ?>" style="display: none; height: 100%; overflow-y: auto;">
+                            <!-- Header bài học -->
+                            <div class="d-flex justify-content-between align-items-start gap-3 mb-3 pb-3 border-bottom" style="border-color: var(--outline-variant)!important;">
+                                <div>
+                                    <h5 class="fw-bolder mb-1">Buổi <?= $i+1 ?>: <span id="pane-title-<?= $l['id'] ?>"><?= !empty($l['lesson_title']) ? e($l['lesson_title']) : 'Lesson ' . ($i+1) ?></span></h5>
+                                    <p class="text-outline small mb-0">
+                                        <?= !empty($l['session_date']) ? date('d/m/Y', strtotime($l['session_date'])) : 'Chưa xếp ngày' ?>
+                                        · Trạng thái: 
+                                        <span class="badge rounded-pill fw-bold" style="background:<?= $lsBg ?>;color:<?= $lsClr ?>;font-size:0.65rem;padding:3px 8px;">
+                                            <?= $statusLabel[$lst] ?? $lst ?>
+                                        </span>
+                                    </p>
+                                </div>
+                                <a href="<?= url('teacher/attendance/' . $class['id'] . '/report') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-bold d-flex align-items-center gap-1" style="font-size: 0.75rem; border-color: var(--outline-variant); color: var(--primary);">
+                                    <span class="material-symbols-outlined" style="font-size: 0.9rem;">analytics</span>
+                                    Báo cáo chuyên cần
+                                </a>
+                            </div>
+
+                            <!-- Sub-tabs navigation -->
+                            <ul class="nav nav-tabs mb-4 border-bottom-0" role="tablist" style="gap: 5px;">
+                                <li class="nav-item">
+                                    <button class="nav-link subtab-btn-<?= $l['id'] ?> active rounded-top fw-bold" 
+                                            onclick="showSubTab(<?= $l['id'] ?>, 'attendance', this)"
+                                            style="font-size:0.8rem; border: 1.5px solid var(--outline-variant); border-bottom: none; color: var(--on-surface-variant);">
+                                        Điểm danh
+                                    </button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link subtab-btn-<?= $l['id'] ?> rounded-top fw-bold" 
+                                            onclick="showSubTab(<?= $l['id'] ?>, 'lesson', this)"
+                                            style="font-size:0.8rem; border: 1.5px solid transparent; border-bottom: none; color: var(--outline);">
+                                        Nội dung bài học
+                                    </button>
+                                </li>
+                                <li class="nav-item">
+                                    <button class="nav-link subtab-btn-<?= $l['id'] ?> rounded-top fw-bold" 
+                                            onclick="showSubTab(<?= $l['id'] ?>, 'quizzes', this)"
+                                            style="font-size:0.8rem; border: 1.5px solid transparent; border-bottom: none; color: var(--outline);">
+                                        Bài tập
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <!-- Form lưu điểm danh + bài giảng -->
+                            <form action="<?= url('teacher/attendance/save') ?>" method="POST" id="form-attendance-<?= $l['id'] ?>" class="m-0">
+                                <input type="hidden" name="class_id" value="<?= $class['id'] ?>">
+                                <input type="hidden" name="lesson_id" value="<?= $l['lesson_id'] ?? 0 ?>">
+                                <input type="hidden" name="class_session_id" value="<?= $l['id'] ?>">
+                                <input type="hidden" name="redirect_to" value="teacher/classes/<?= $class['id'] ?>?tab=lessons&lesson_id=<?= $l['id'] ?>">
+
+                                <!-- PANE 1: Điểm danh -->
+                                <div id="subtab-attendance-<?= $l['id'] ?>" class="subtab-content-<?= $l['id'] ?>">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span class="small text-outline">Danh sách điểm danh học viên</span>
+                                        <div class="d-flex gap-2">
+                                            <button type="button" onclick="markAllInPane(<?= $l['id'] ?>, 'present')" class="btn btn-sm fw-bold rounded-pill" style="background:#E8F5E9;color:#2E7D32;font-size:0.7rem;border:none;padding:4px 10px;">✓ Có mặt hết</button>
+                                            <button type="button" onclick="markAllInPane(<?= $l['id'] ?>, 'absent')" class="btn btn-sm fw-bold rounded-pill" style="background:#FFEBEE;color:#C62828;font-size:0.7rem;border:none;padding:4px 10px;">✗ Vắng hết</button>
+                                        </div>
+                                    </div>
+
+                                    <?php if (!empty($students)): ?>
+                                        <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+                                            <table class="table table-sm align-middle mb-0" style="font-size: 0.8rem;">
+                                                <thead class="sticky-top bg-white">
+                                                    <tr class="border-bottom" style="border-color: var(--outline-variant)!important;">
+                                                        <th class="py-2 text-outline text-uppercase" style="font-size:0.65rem;">Học viên</th>
+                                                        <th class="py-2 text-outline text-uppercase text-center">Trạng thái</th>
+                                                        <th class="py-2 text-outline text-uppercase">Ghi chú</th>
+                                                        <th class="py-2 text-outline text-uppercase text-center">Hoàn thành</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <?php foreach ($students as $s):
+                                                        $existing = $curLessonRecords[$s['id']] ?? null;
+                                                        $curStatus = $existing['status'] ?? 'present';
+                                                        $statusColors = ['present' => '#2E7D32', 'late' => '#E65100', 'absent' => '#C62828'];
+                                                        $statusBgs = ['present' => '#E8F5E9', 'late' => '#FFF3E0', 'absent' => '#FFEBEE'];
+                                                    ?>
+                                                        <tr class="student-row-<?= $l['id'] ?> align-middle" id="row-<?= $l['id'] ?>-<?= $s['id'] ?>" style="border-bottom: 1px solid var(--surface-container-high);">
+                                                            <td class="py-2">
+                                                                <div class="fw-bold"><?= e($s['full_name']) ?></div>
+                                                                <div class="text-outline" style="font-size: 0.7rem;"><?= e($s['email']) ?></div>
+                                                            </td>
+                                                            <td class="py-2">
+                                                                <div class="d-flex gap-1 justify-content-center">
+                                                                    <?php foreach (['present' => 'Có mặt', 'late' => 'Muộn', 'absent' => 'Vắng'] as $val => $lbl): 
+                                                                        $isActiveStatus = $curStatus === $val;
+                                                                        $btnBorder = $isActiveStatus ? $statusColors[$val] : 'var(--outline-variant)';
+                                                                        $btnBg = $isActiveStatus ? $statusBgs[$val] : 'transparent';
+                                                                        $btnColor = $isActiveStatus ? $statusColors[$val] : 'var(--outline)';
+                                                                    ?>
+                                                                        <label class="status-btn-<?= $l['id'] ?>-<?= $s['id'] ?> d-flex align-items-center justify-content-center fw-bold rounded-pill px-2 py-1"
+                                                                               style="font-size:0.65rem; cursor:pointer; min-width: 52px; border: 1.5px solid <?= $btnBorder ?>; background: <?= $btnBg ?>; color: <?= $btnColor ?>; transition: all 0.15s; margin-bottom: 0;">
+                                                                            <input type="radio" name="status[<?= $s['id'] ?>]" value="<?= $val ?>"
+                                                                                   <?= $isActiveStatus ? 'checked' : '' ?>
+                                                                                   class="d-none status-radio-<?= $l['id'] ?>"
+                                                                                   data-color="<?= $statusColors[$val] ?>"
+                                                                                   data-bg="<?= $statusBgs[$val] ?>"
+                                                                                   data-student="<?= $s['id'] ?>"
+                                                                                   onchange="updateStatusBtnInPane(<?= $l['id'] ?>, this)">
+                                                                            <?= $lbl ?>
+                                                                        </label>
+                                                                    <?php endforeach; ?>
+                                                                </div>
+                                                            </td>
+                                                            <td class="py-2">
+                                                                <select name="note[<?= $s['id'] ?>]" class="form-select form-select-sm" style="font-size: 0.75rem; padding: 2px 6px;">
+                                                                    <option value="" <?= empty($existing['note']) ? 'selected' : '' ?>>-- Ghi chú --</option>
+                                                                    <?php
+                                                                    $fixedNotes = ['Có phép', 'Không phép', 'Phụ đạo'];
+                                                                    $currentNote = $existing['note'] ?? '';
+                                                                    ?>
+                                                                    <?php foreach ($fixedNotes as $opt): ?>
+                                                                        <option value="<?= $opt ?>" <?= $currentNote === $opt ? 'selected' : '' ?>><?= $opt ?></option>
+                                                                    <?php endforeach; ?>
+                                                                    <?php if (!empty($currentNote) && !in_array($currentNote, $fixedNotes)): ?>
+                                                                        <option value="<?= e($currentNote) ?>" selected><?= e($currentNote) ?> (Cũ)</option>
+                                                                    <?php endif; ?>
+                                                                </select>
+                                                            </td>
+                                                            <td class="py-2 text-center">
+                                                                <input type="checkbox" name="is_completed[<?= $s['id'] ?>]" value="1"
+                                                                       <?= !empty($existing['is_completed']) ? 'checked' : '' ?>
+                                                                       class="form-check-input" style="width:16px;height:16px;accent-color:var(--primary);">
+                                                            </td>
+                                                        </tr>
+                                                    <?php endforeach; ?>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    <?php else: ?>
+                                        <div class="text-center py-4">Lớp chưa có học viên nào.</div>
+                                    <?php endif; ?>
+                                </div>
+
+                                <!-- PANE 2: Bài học -->
+                                <div id="subtab-lesson-<?= $l['id'] ?>" class="subtab-content-<?= $l['id'] ?>" style="display: none;">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label class="form-label fw-bold small mb-1">Tiêu đề bài học <span class="text-danger">*</span></label>
+                                            <input type="text" name="lesson_title" class="form-control form-control-sm rounded-2" 
+                                                   value="<?= e(!empty($l['lesson_title']) ? $l['lesson_title'] : 'Lesson ' . ($i+1)) ?>" required 
+                                                   oninput="document.getElementById('pane-title-<?= $l['id'] ?>').textContent = this.value; document.getElementById('sidebar-title-<?= $l['id'] ?>').textContent = this.value || 'Chưa cập nhật bài học';"
+                                                   placeholder="Nhập tiêu đề bài học..." style="font-size:0.8rem;">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label fw-bold small mb-1">Link video bài giảng (nếu có)</label>
+                                            <input type="url" name="lesson_video_url" class="form-control form-control-sm rounded-2" 
+                                                   value="<?= e($l['lesson_video'] ?? '') ?>" 
+                                                   placeholder="https://..." style="font-size:0.8rem;">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label fw-bold small mb-1">Tóm tắt nội dung bài học</label>
+                                            <textarea name="lesson_content" class="form-control form-control-sm rounded-2" rows="3" 
+                                                      placeholder="Nội dung tóm tắt..." style="font-size:0.8rem;"><?= e($l['lesson_content'] ?? '') ?></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Thanh nút Lưu (Dành cho tab Điểm danh và Bài học) -->
+                                <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center" id="save-bar-<?= $l['id'] ?>" style="border-color: var(--outline-variant)!important;">
+                                    <span class="small text-outline" id="counts-summary-<?= $l['id'] ?>">0 có mặt / 0 vắng / 0 muộn</span>
+                                    <button type="submit" class="btn text-white fw-bold px-4 py-2" style="background:var(--primary); font-size: 0.8rem; border-radius: 50px; box-shadow: 0 4px 12px rgba(26,52,100,0.2);">
+                                        <span class="material-symbols-outlined fs-6 align-middle me-1">save</span>
+                                        Lưu điểm danh & bài học
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- PANE 3: Bài tập (Quizzes) - Đặt ngoài form điểm danh để tránh lồng form -->
+                            <div id="subtab-quizzes-<?= $l['id'] ?>" class="subtab-content-<?= $l['id'] ?>" style="display: none;">
+                                <?php 
+                                $lessonQuizzes = [];
+                                if (!empty($l['lesson_id'])) {
+                                    $lessonQuizzes = array_filter($quizzes ?? [], fn($q) => (int)($q['lesson_id'] ?? 0) === (int)$l['lesson_id']);
+                                }
+                                ?>
+                                <!-- Form giao bài tập -->
+                                <div class="p-3 bg-light rounded-3 mb-3 border">
+                                    <h6 class="fw-bold mb-2" style="font-size: 0.8rem;"><span class="material-symbols-outlined fs-6 align-middle me-1">add_task</span> Giao bài tập cho buổi học này</h6>
+                                    <form action="<?= url('teacher/classes/' . $class['id'] . '/quizzes/add') ?>" method="POST" class="row g-2 align-items-center">
+                                        <input type="hidden" name="<?= CSRF_TOKEN_NAME ?>" value="<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>">
+                                        <input type="hidden" name="lesson_id" value="<?= $l['lesson_id'] ?? 0 ?>">
+                                        <input type="hidden" name="class_session_id" value="<?= $l['id'] ?>">
+                                        <input type="hidden" name="redirect_to" value="teacher/classes/<?= $class['id'] ?>?tab=lessons&lesson_id=<?= $l['id'] ?>">
+                                        <div class="col-8">
+                                            <select name="quiz_id" class="form-select form-select-sm" required style="font-size:0.75rem;">
+                                                <option value="">-- Chọn bài tập cần giao --</option>
+                                                <?php 
+                                                $assignedQuizIds = array_column($lessonQuizzes, 'id');
+                                                foreach ($teacherQuizzes ?? [] as $tq): 
+                                                    if (in_array($tq['id'], $assignedQuizIds)) continue;
+                                                ?>
+                                                    <option value="<?= $tq['id'] ?>">
+                                                        <?= e($tq['title']) ?> (<?= $tq['question_count'] ?> câu)
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                        <div class="col-4">
+                                            <button type="submit" class="btn text-white fw-bold px-3 py-1 w-100 btn-sm" style="background:var(--primary); font-size:0.75rem;">Giao bài</button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <!-- Danh sách bài tập đã giao -->
+                                <h6 class="fw-bold mb-2 text-outline" style="font-size: 0.75rem;">Danh sách bài tập của buổi học này</h6>
+                                <div class="d-flex flex-column gap-2" style="max-height: 250px; overflow-y: auto;">
+                                    <?php 
+                                    $qi = 0;
+                                    foreach ($lessonQuizzes as $q): 
+                                        $qi++;
+                                    ?>
+                                        <div class="d-flex align-items-center gap-3 p-3 rounded-3 border bg-white">
+                                            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white flex-shrink-0"
+                                                 style="width:24px;height:24px;font-size:0.65rem;background:var(--primary);">
+                                                <?= $qi ?>
+                                            </div>
+                                            <div class="flex-grow-1 overflow-hidden">
+                                                <div class="fw-bold text-truncate" style="font-size:0.8rem;"><?= e($q['title']) ?></div>
+                                                <div class="text-outline" style="font-size:0.7rem;">
+                                                    <?= $q['question_count'] ?> câu hỏi
+                                                    <?php if (!empty($q['due_date'])): ?>
+                                                        · Hạn: <?= date('d/m/Y H:i', strtotime($q['due_date'])) ?>
+                                                    <?php endif; ?>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <a href="<?= url('teacher/quizzes/edit/' . $q['id']) ?>"
+                                                   class="btn btn-sm btn-outline-secondary px-2 py-1" style="font-size: 0.65rem;">Sửa</a>
+                                                <form action="<?= url('teacher/classes/' . $class['id'] . '/quizzes/remove') ?>" method="POST" class="m-0" onsubmit="return confirm('Bạn có chắc muốn gỡ bài tập này?')">
+                                                    <input type="hidden" name="<?= CSRF_TOKEN_NAME ?>" value="<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>">
+                                                    <input type="hidden" name="quiz_id" value="<?= $q['id'] ?>">
+                                                    <input type="hidden" name="lesson_id" value="<?= $l['lesson_id'] ?? 0 ?>">
+                                                    <input type="hidden" name="redirect_to" value="teacher/classes/<?= $class['id'] ?>?tab=lessons&lesson_id=<?= $l['id'] ?>">
+                                                    <button type="submit" class="btn btn-sm btn-danger px-2 py-1 text-white" style="font-size: 0.65rem; background:#c62828;">Gỡ</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
+                                    <?php if (empty($lessonQuizzes)): ?>
+                                        <div class="text-center text-outline py-3 small">Chưa có bài tập nào được giao cho buổi học này.</div>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
-            </div>
-            <?php endforeach; ?>
             </div>
             <?php else: ?>
             <div class="text-center py-5">
                 <span class="material-symbols-outlined d-block mb-2" style="font-size:3rem;color:var(--outline-variant);">menu_book</span>
-                <p class="fw-bold mb-1">Chưa có bài học nào.</p>
-                <a href="<?= url('teacher/lessons/create?class_id='.$class['id']) ?>"
-                   class="btn rounded-pill fw-bold px-4 py-2 text-white mt-2"
-                   style="background:var(--primary);border:none;">
-                    <span class="material-symbols-outlined align-middle me-1" style="font-size:0.9rem;">add</span>
-                    Tạo bài học đầu tiên
-                </a>
+                <p class="fw-bold mb-1">Chưa có buổi học nào.</p>
             </div>
             <?php endif; ?>
         </div>
@@ -268,84 +527,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
             <?php endif; ?>
         </div>
         
-        <!-- Tab: Bài tập (Quizzes) -->
-        <div id="tab-quizzes" class="card-custom p-0 overflow-hidden border-0" style="display:none;">
-            <!-- Form Giao bài tập (Searchable Dropdown) -->
-            <div class="p-4 border-bottom" style="background:var(--surface-container-low);">
-                <h6 class="fw-bold mb-3"><span class="material-symbols-outlined align-middle me-1" style="font-size:1.1rem;">add_task</span> Giao bài tập cho lớp</h6>
-                <form action="<?= url('teacher/classes/' . $class['id'] . '/quizzes/add') ?>" method="POST" class="row g-3 align-items-center">
-                    <input type="hidden" name="<?= CSRF_TOKEN_NAME ?>" value="<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>">
-                    <div class="col-12 col-md-8">
-                        <div class="input-group mb-2">
-                            <span class="input-group-text bg-white" style="border-right:none;border-color:var(--outline-variant);"><span class="material-symbols-outlined fs-6" style="color:var(--outline);">search</span></span>
-                            <input type="text" id="quiz_search_input" class="form-control" style="border-left:none;border-color:var(--outline-variant);" placeholder="Nhập để tìm bài tập..." oninput="filterQuizOptions()">
-                        </div>
-                        <select name="quiz_id" id="searchable_quiz_select" class="form-select" required>
-                            <option value="">-- Chọn bài tập cần giao --</option>
-                            <?php 
-                            $assignedQuizIds = array_column($quizzes ?? [], 'id');
-                            foreach ($teacherQuizzes ?? [] as $tq): 
-                                if (in_array($tq['id'], $assignedQuizIds)) continue;
-                            ?>
-                                <option value="<?= $tq['id'] ?>" data-search="<?= e(mb_strtolower($tq['title'])) ?>">
-                                    <?= e($tq['title']) ?> (<?= $tq['question_count'] ?> câu hỏi)
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                    <div class="col-12 col-md-4">
-                        <button type="submit" class="btn text-white fw-bold px-4 py-2 w-100" style="background:var(--primary);">
-                            Giao bài tập
-                        </button>
-                    </div>
-                </form>
-            </div>
 
-            <?php if (!empty($quizzes)): ?>
-            <div class="d-flex flex-column">
-                <?php foreach ($quizzes as $i => $q): ?>
-                <div class="d-flex align-items-center gap-3 px-4 py-3"
-                     style="border-bottom:1px solid var(--surface-container-high);">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center fw-black text-white flex-shrink-0"
-                         style="width:30px;height:30px;font-size:0.72rem;background:var(--primary);">
-                        <?= $i + 1 ?>
-                    </div>
-                    <div class="flex-grow-1 overflow-hidden">
-                        <div class="fw-bold text-truncate" style="font-size:0.875rem;"><?= e($q['title']) ?></div>
-                        <div class="d-flex gap-3 flex-wrap" style="font-size:0.75rem;color:var(--outline);">
-                            <span><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">question_mark</span> <?= $q['question_count'] ?> câu hỏi</span>
-                            <?php if (!empty($q['due_date'])): ?>
-                                <span><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">alarm</span> Hạn nộp: <?= date('d/m/Y H:i', strtotime($q['due_date'])) ?></span>
-                            <?php endif; ?>
-                            <span class="badge rounded-pill" style="background:var(--secondary-container);color:var(--on-secondary-container);font-size:0.65rem;">
-                                <?= ($q['is_active'] ?? 0) == 1 ? 'Đang mở' : 'Lưu nháp' ?>
-                            </span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <a href="<?= url('teacher/quizzes/edit/' . $q['id']) ?>"
-                           class="btn btn-sm rounded-pill fw-bold px-3"
-                           style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:0.72rem;">
-                            Sửa bài
-                        </a>
-                        <form action="<?= url('teacher/classes/' . $class['id'] . '/quizzes/remove') ?>" method="POST" class="m-0" onsubmit="return confirm('Bạn có chắc muốn gỡ bài tập này khỏi lớp không?')">
-                            <input type="hidden" name="<?= CSRF_TOKEN_NAME ?>" value="<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>">
-                            <input type="hidden" name="quiz_id" value="<?= $q['id'] ?>">
-                            <button type="submit" class="btn btn-sm text-white rounded-pill fw-bold px-3" style="background:#c62828;border:none;font-size:0.72rem;">
-                                Gỡ
-                            </button>
-                        </form>
-                    </div>
-                </div>
-                <?php endforeach; ?>
-            </div>
-            <?php else: ?>
-            <div class="text-center py-5">
-                <span class="material-symbols-outlined d-block mb-2" style="font-size:3rem;color:var(--outline-variant);">assignment</span>
-                <p class="fw-bold mb-1">Chưa có bài tập nào được giao cho lớp.</p>
-            </div>
-            <?php endif; ?>
-        </div>
         
     </div>
 </div>
@@ -360,40 +542,203 @@ function showTab(tab, btn) {
         b.style.color      = 'var(--on-surface)';
     });
     // Hiện tab được chọn
-    document.getElementById('tab-' + tab).style.display = 'block';
-    btn.style.background = 'var(--primary)';
-    btn.style.color      = 'white';
+    const tabEl = document.getElementById('tab-' + tab);
+    if (tabEl) {
+        tabEl.style.display = 'block';
+    }
+    
+    // Tìm button tương ứng nếu không truyền btn trực tiếp (ví dụ khi gọi từ URL check)
+    if (!btn) {
+        btn = document.getElementById('btn-tab-' + tab);
+    }
+    
+    if (btn) {
+        btn.style.background = 'var(--primary)';
+        btn.style.color      = 'white';
+    }
+    
+    // Cập nhật query parameter mà không load lại trang
+    const url = new URL(window.location);
+    url.searchParams.set('tab', tab);
+    window.history.replaceState({}, '', url);
 }
 
-const masterQuizzes = [];
+function toggleInfoCol() {
+    const infoCol = document.getElementById('class-info-col');
+    const contentCol = document.getElementById('class-content-col');
+    const icon = document.getElementById('toggle-info-icon');
+    const text = document.getElementById('toggle-info-text');
+    
+    if (!infoCol || !contentCol) return;
+    
+    if (infoCol.style.display === 'none') {
+        infoCol.style.display = 'block';
+        contentCol.className = 'col-12 col-lg-8';
+        if (icon) icon.textContent = 'visibility_off';
+        if (text) text.textContent = 'Ẩn thông tin lớp';
+        localStorage.setItem('hideClassInfo', 'false');
+    } else {
+        infoCol.style.display = 'none';
+        contentCol.className = 'col-12 col-lg-12';
+        if (icon) icon.textContent = 'info';
+        if (text) text.textContent = 'Xem thông tin lớp';
+        localStorage.setItem('hideClassInfo', 'true');
+    }
+}
+
+function selectSession(lessonId) {
+    // Ẩn tất cả lesson detail panes
+    document.querySelectorAll('.lesson-pane').forEach(el => el.style.display = 'none');
+    
+    // Hiển thị pane được chọn
+    const activePane = document.getElementById('lesson-pane-' + lessonId);
+    if (activePane) {
+        activePane.style.display = 'block';
+    }
+    
+    // Bỏ active tất cả các mục trong danh sách cột trái
+    document.querySelectorAll('.session-list-item').forEach(el => {
+        el.style.background = 'transparent';
+    });
+    
+    // Kích hoạt mục hiện tại
+    const activeItem = document.getElementById('session-item-' + lessonId);
+    if (activeItem) {
+        activeItem.style.background = 'rgba(26, 52, 100, 0.05)';
+    }
+    
+    // Cập nhật query parameter
+    const url = new URL(window.location);
+    url.searchParams.set('lesson_id', lessonId);
+    window.history.replaceState({}, '', url);
+    
+    // Cập nhật số lượng đếm
+    updatePaneCounts(lessonId);
+}
+
+function showSubTab(lessonId, tabName, btn) {
+    // Ẩn tất cả subtab contents
+    document.querySelectorAll('.subtab-content-' + lessonId).forEach(el => el.style.display = 'none');
+    
+    // Hiện subtab được chọn
+    const subTabEl = document.getElementById('subtab-' + tabName + '-' + lessonId);
+    if (subTabEl) {
+        subTabEl.style.display = 'block';
+    }
+    
+    // Bỏ active tất cả nút subtab
+    document.querySelectorAll('.subtab-btn-' + lessonId).forEach(b => {
+        b.style.borderColor = 'transparent';
+        b.style.color = 'var(--outline)';
+        b.classList.remove('active');
+    });
+    
+    // Kích hoạt nút hiện tại
+    if (btn) {
+        btn.style.borderColor = 'var(--outline-variant)';
+        btn.style.color = 'var(--on-surface-variant)';
+        btn.classList.add('active');
+    }
+    
+    // Ẩn thanh nút Lưu khi ở tab Bài tập
+    const saveBar = document.getElementById('save-bar-' + lessonId);
+    if (saveBar) {
+        saveBar.style.display = (tabName === 'quizzes') ? 'none' : 'flex';
+    }
+}
+
+function updateStatusBtnInPane(lessonId, radio) {
+    const studentId = radio.dataset.student;
+    const row = document.getElementById('row-' + lessonId + '-' + studentId);
+    if (row) {
+        row.querySelectorAll('.status-btn-' + lessonId + '-' + studentId).forEach(btn => {
+            const r = btn.querySelector('input');
+            if (r.checked) {
+                btn.style.borderColor = r.dataset.color;
+                btn.style.background  = r.dataset.bg;
+                btn.style.color       = r.dataset.color;
+            } else {
+                btn.style.borderColor = 'var(--outline-variant)';
+                btn.style.background  = 'transparent';
+                btn.style.color       = 'var(--outline)';
+            }
+        });
+    }
+    
+    updatePaneCounts(lessonId);
+}
+
+function markAllInPane(lessonId, status) {
+    document.querySelectorAll(`.status-radio-${lessonId}[value="${status}"]`).forEach(r => {
+        r.checked = true;
+        updateStatusBtnInPane(lessonId, r);
+    });
+}
+
+function updatePaneCounts(lessonId) {
+    const p = document.querySelectorAll(`.status-radio-${lessonId}[value="present"]:checked`).length;
+    const a = document.querySelectorAll(`.status-radio-${lessonId}[value="absent"]:checked`).length;
+    const l = document.querySelectorAll(`.status-radio-${lessonId}[value="late"]:checked`).length;
+    
+    const summaryEl = document.getElementById('counts-summary-' + lessonId);
+    if (summaryEl) {
+        summaryEl.textContent = `${p} có mặt / ${a} vắng / ${l} muộn`;
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-    const select = document.getElementById('searchable_quiz_select');
-    if (select) {
-        for (let i = 1; i < select.options.length; i++) {
-            const opt = select.options[i];
-            masterQuizzes.push({
-                value: opt.value,
-                text: opt.text,
-                search: opt.getAttribute('data-search') || ''
-            });
+    // 1. Phân tích tham số từ URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const activeTab = urlParams.get('tab') || 'students';
+    const activeLessonId = urlParams.get('lesson_id');
+    
+    // Hiển thị tab chính
+    showTab(activeTab);
+    
+    // 2. Chọn buổi học mặc định hoặc theo URL
+    let defaultLessonBtn = null;
+    if (activeLessonId) {
+        defaultLessonBtn = document.getElementById('session-item-' + activeLessonId);
+    }
+    
+    if (!defaultLessonBtn) {
+        // Mặc định chọn buổi học đầu tiên hoặc buổi học gần nhất chưa dạy
+        const items = document.querySelectorAll('.session-list-item');
+        if (items.length > 0) {
+            defaultLessonBtn = items[0];
+            // Ưu tiên chọn buổi học chưa dạy gần nhất
+            for (const item of items) {
+                if (item.innerHTML.includes('Sắp dạy')) {
+                    defaultLessonBtn = item;
+                    break;
+                }
+            }
+        }
+    }
+    
+    if (defaultLessonBtn) {
+        defaultLessonBtn.click();
+    }
+    
+    // Cập nhật bộ đếm cho tất cả các buổi học khi load
+    document.querySelectorAll('.lesson-pane').forEach(pane => {
+        const id = pane.id.replace('lesson-pane-', '');
+        updatePaneCounts(id);
+    });
+
+    // 3. Khôi phục trạng thái Ẩn/Hiện cột thông tin lớp từ localStorage
+    const hideClassInfo = localStorage.getItem('hideClassInfo') === 'true';
+    if (hideClassInfo) {
+        const infoCol = document.getElementById('class-info-col');
+        const contentCol = document.getElementById('class-content-col');
+        const icon = document.getElementById('toggle-info-icon');
+        const text = document.getElementById('toggle-info-text');
+        if (infoCol && contentCol) {
+            infoCol.style.display = 'none';
+            contentCol.className = 'col-12 col-lg-12';
+            if (icon) icon.textContent = 'info';
+            if (text) text.textContent = 'Xem thông tin lớp';
         }
     }
 });
-
-function filterQuizOptions() {
-    const query = document.getElementById('quiz_search_input').value.toLowerCase().trim();
-    const select = document.getElementById('searchable_quiz_select');
-    
-    // Xóa và khôi phục lựa chọn đầu
-    select.innerHTML = '<option value="">-- Chọn bài tập cần giao --</option>';
-    
-    masterQuizzes.forEach(item => {
-        if (item.search.includes(query) || item.text.toLowerCase().includes(query)) {
-            const opt = document.createElement('option');
-            opt.value = item.value;
-            opt.text = item.text;
-            select.appendChild(opt);
-        }
-    });
-}
 </script>

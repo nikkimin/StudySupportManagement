@@ -344,6 +344,166 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
     </div>
 </div>
 
+<!-- Báo cáo Giám sát Tuân thủ Giảng viên (Attendance Compliance Auditing) -->
+<div class="card-custom mb-4 border-0 shadow-sm rounded-4 overflow-hidden" style="background: var(--surface-container-lowest);">
+    <div class="p-4 border-bottom" style="border-color:var(--outline-variant)!important;">
+        <h2 class="fs-5 fw-bolder mb-1">Giám sát & Đánh giá Tuân thủ Giảng viên</h2>
+        <p class="text-outline small mb-3">Quản lý và theo dõi thời gian điểm danh, chất lượng giáo án và tình hình chuyên cần của các lớp học.</p>
+        
+        <!-- Điều hướng Tabs -->
+        <ul class="nav nav-pills gap-2" id="complianceTabs" role="tablist" style="border: none;">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active rounded-pill fw-bold" id="compliance-tab" data-bs-toggle="tab" data-bs-target="#compliance-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
+                    Giám sát điểm danh (<?= count($report['compliance']['attendance_compliance'] ?? []) ?>)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill fw-bold" id="absentee-tab" data-bs-toggle="tab" data-bs-target="#absentee-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
+                    Tỷ lệ vắng học (<?= count($report['compliance']['high_absentee_classes'] ?? []) ?>)
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill fw-bold" id="materials-alert-tab" data-bs-toggle="tab" data-bs-target="#materials-alert-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
+                    Cảnh báo giáo án (<?= count($report['compliance']['lesson_material_alerts'] ?? []) ?>)
+                </button>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="tab-content" id="complianceTabContent">
+        <!-- TAB 1: Giám sát điểm danh -->
+        <div class="tab-pane fade show active" id="compliance-pane" role="tabpanel" aria-labelledby="compliance-tab">
+            <div class="p-3 bg-light d-flex justify-content-between align-items-center border-bottom" style="border-color:var(--outline-variant)!important;">
+                <span class="small text-outline">Danh sách ca học quá hạn chưa điểm danh hoặc điểm danh trễ > 24 giờ.</span>
+                <input type="text" id="complianceSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm kiếm..." style="max-width: 250px;">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-custom align-middle mb-0" id="complianceTable">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-3" style="cursor: pointer;" onclick="sortTable('complianceTable', 0)">Lớp học <span class="sort-icon small text-muted">↕</span></th>
+                            <th class="px-3 py-3" style="cursor: pointer;" onclick="sortTable('complianceTable', 1)">Giáo viên <span class="sort-icon small text-muted">↕</span></th>
+                            <th class="px-3 py-3">Buổi học</th>
+                            <th class="px-3 py-3 text-center">Ca học</th>
+                            <th class="px-3 py-3 text-center" style="cursor: pointer;" onclick="sortTable('complianceTable', 4)">Thời gian lưu <span class="sort-icon small text-muted">↕</span></th>
+                            <th class="px-4 py-3 text-end">Tình trạng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach (($report['compliance']['attendance_compliance'] ?? []) as $row): ?>
+                            <tr>
+                                <td class="px-4 py-3 fw-bold"><?= e($row['class_name']) ?></td>
+                                <td class="px-3 py-3"><?= e($row['teacher_name']) ?></td>
+                                <td class="px-3 py-3 small text-outline"><?= e($row['lesson_title']) ?></td>
+                                <td class="px-3 py-3 text-center small"><?= e($row['session_time']) ?></td>
+                                <td class="px-3 py-3 text-center small text-outline"><?= $row['recorded_at'] ? date('d/m/Y H:i:s', strtotime($row['recorded_at'])) : 'N/A' ?></td>
+                                <td class="px-4 py-3 text-end">
+                                    <?php if ($row['issue_type'] === 'unrecorded'): ?>
+                                        <span class="badge bg-danger text-white px-2 py-1 rounded-pill small fw-bold" style="font-size:0.75rem;">Chưa điểm danh (Trễ <?= $row['delay_hours'] ?>h)</span>
+                                    <?php else: ?>
+                                        <span class="badge bg-warning text-dark px-2 py-1 rounded-pill small fw-bold" style="font-size:0.75rem;">Điểm danh trễ (<?= $row['delay_hours'] ?>h)</span>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <?php if (empty($report['compliance']['attendance_compliance'])): ?>
+                            <tr class="no-data"><td colspan="6" class="text-center text-outline py-4">Tuyệt vời! Không phát hiện vi phạm điểm danh nào.</td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3 border-top d-flex justify-content-between align-items-center" style="border-color:var(--outline-variant)!important;">
+                <span class="small text-outline" id="complianceTableInfo">Đang hiển thị...</span>
+                <nav><ul class="pagination pagination-sm mb-0" id="compliancePagination"></ul></nav>
+            </div>
+        </div>
+
+        <!-- TAB 2: Tỷ lệ vắng học -->
+        <div class="tab-pane fade" id="absentee-pane" role="tabpanel" aria-labelledby="absentee-tab">
+            <div class="p-3 bg-light d-flex justify-content-between align-items-center border-bottom" style="border-color:var(--outline-variant)!important;">
+                <span class="small text-outline">Danh sách các lớp học có học viên vắng học cần lưu ý.</span>
+                <input type="text" id="absenteeSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm lớp..." style="max-width: 250px;">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-custom align-middle mb-0" id="absenteeTable">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-3" style="cursor: pointer;" onclick="sortTable('absenteeTable', 0)">Lớp học <span class="sort-icon small text-muted">↕</span></th>
+                            <th class="px-3 py-3" style="cursor: pointer;" onclick="sortTable('absenteeTable', 1)">Giáo viên <span class="sort-icon small text-muted">↕</span></th>
+                            <th class="px-3 py-3 text-center" style="cursor: pointer;" onclick="sortTable('absenteeTable', 2)">Tổng lượt điểm danh <span class="sort-icon small text-muted">↕</span></th>
+                            <th class="px-3 py-3 text-center" style="cursor: pointer;" onclick="sortTable('absenteeTable', 3)">Lượt học sinh vắng <span class="sort-icon small text-muted">↕</span></th>
+                            <th class="px-4 py-3 text-end" style="cursor: pointer;" onclick="sortTable('absenteeTable', 4)">Tỷ lệ vắng <span class="sort-icon small text-muted">↕</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach (($report['compliance']['high_absentee_classes'] ?? []) as $row): ?>
+                            <tr>
+                                <td class="px-4 py-3 fw-bold"><?= e($row['class_name']) ?></td>
+                                <td class="px-3 py-3"><?= e($row['teacher_name']) ?></td>
+                                <td class="px-3 py-3 text-center fw-semibold"><?= (int)$row['total_records'] ?></td>
+                                <td class="px-3 py-3 text-center text-danger fw-semibold"><?= (int)$row['absent_count'] ?></td>
+                                <td class="px-4 py-3 text-end">
+                                    <span class="badge rounded-pill px-2 py-1 <?= $row['absent_rate'] >= 20 ? 'bg-danger text-white' : 'bg-warning text-dark' ?> fw-bold">
+                                        <?= $row['absent_rate'] ?>%
+                                    </span>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <?php if (empty($report['compliance']['high_absentee_classes'])): ?>
+                            <tr class="no-data"><td colspan="5" class="text-center text-outline py-4">Chưa có dữ liệu chuyên cần vắng học.</td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3 border-top d-flex justify-content-between align-items-center" style="border-color:var(--outline-variant)!important;">
+                <span class="small text-outline" id="absenteeTableInfo">Đang hiển thị...</span>
+                <nav><ul class="pagination pagination-sm mb-0" id="absenteePagination"></ul></nav>
+            </div>
+        </div>
+
+        <!-- TAB 3: Cảnh báo giáo án -->
+        <div class="tab-pane fade" id="materials-alert-pane" role="tabpanel" aria-labelledby="materials-alert-tab">
+            <div class="p-3 bg-light d-flex justify-content-between align-items-center border-bottom" style="border-color:var(--outline-variant)!important;">
+                <span class="small text-outline">Danh sách các buổi học đã dạy nhưng giáo viên chưa cập nhật tóm tắt nội dung giáo án.</span>
+                <input type="text" id="materialsSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm kiếm..." style="max-width: 250px;">
+            </div>
+            <div class="table-responsive">
+                <table class="table table-custom align-middle mb-0" id="materialsTable">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-3" style="cursor: pointer;" onclick="sortTable('materialsTable', 0)">Lớp học <span class="sort-icon small text-muted">↕</span></th>
+                            <th class="px-3 py-3" style="cursor: pointer;" onclick="sortTable('materialsTable', 1)">Giáo viên <span class="sort-icon small text-muted">↕</span></th>
+                            <th class="px-3 py-3">Buổi học</th>
+                            <th class="px-3 py-3 text-center" style="cursor: pointer;" onclick="sortTable('materialsTable', 3)">Ngày dạy <span class="sort-icon small text-muted">↕</span></th>
+                            <th class="px-4 py-3 text-end">Tình trạng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach (($report['compliance']['lesson_material_alerts'] ?? []) as $row): ?>
+                            <tr>
+                                <td class="px-4 py-3 fw-bold"><?= e($row['class_name']) ?></td>
+                                <td class="px-3 py-3"><?= e($row['teacher_name']) ?></td>
+                                <td class="px-3 py-3 small text-outline"><?= e($row['title']) ?></td>
+                                <td class="px-3 py-3 text-center small"><?= date('d/m/Y', strtotime($row['lesson_date'])) ?></td>
+                                <td class="px-4 py-3 text-end">
+                                    <span class="badge bg-warning text-dark px-2 py-1 rounded-pill small fw-bold" style="font-size:0.75rem;">Chưa soạn nội dung giáo án</span>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <?php if (empty($report['compliance']['lesson_material_alerts'])): ?>
+                            <tr class="no-data"><td colspan="5" class="text-center text-outline py-4">Tốt lắm! 100% buổi học đã được cập nhật giáo án đầy đủ.</td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3 border-top d-flex justify-content-between align-items-center" style="border-color:var(--outline-variant)!important;">
+                <span class="small text-outline" id="materialsTableInfo">Đang hiển thị...</span>
+                <nav><ul class="pagination pagination-sm mb-0" id="materialsPagination"></ul></nav>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 function toggleCustomDates(val) {
     const customDiv = document.getElementById('customDateInputs');
@@ -489,6 +649,12 @@ function sortTable(tableId, colIndex) {
         initTableControls('teacherTable', 'teacherSearchInput', 'teacherPagination', 'teacherTableInfo');
     } else if (tableId === 'studentTable') {
         initTableControls('studentTable', 'studentSearchInput', 'studentPagination', 'studentTableInfo', 'studentAlertFilter');
+    } else if (tableId === 'complianceTable') {
+        initTableControls('complianceTable', 'complianceSearchInput', 'compliancePagination', 'complianceTableInfo');
+    } else if (tableId === 'absenteeTable') {
+        initTableControls('absenteeTable', 'absenteeSearchInput', 'absenteePagination', 'absenteeTableInfo');
+    } else if (tableId === 'materialsTable') {
+        initTableControls('materialsTable', 'materialsSearchInput', 'materialsPagination', 'materialsTableInfo');
     }
 }
 
@@ -497,5 +663,8 @@ document.addEventListener('DOMContentLoaded', function () {
     
     initTableControls('teacherTable', 'teacherSearchInput', 'teacherPagination', 'teacherTableInfo');
     initTableControls('studentTable', 'studentSearchInput', 'studentPagination', 'studentTableInfo', 'studentAlertFilter');
+    initTableControls('complianceTable', 'complianceSearchInput', 'compliancePagination', 'complianceTableInfo');
+    initTableControls('absenteeTable', 'absenteeSearchInput', 'absenteePagination', 'absenteeTableInfo');
+    initTableControls('materialsTable', 'materialsSearchInput', 'materialsPagination', 'materialsTableInfo');
 });
 </script>

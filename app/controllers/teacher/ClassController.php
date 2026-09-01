@@ -17,11 +17,17 @@ class ClassController extends Controller
     {
         $teacherId = (int) $this->session->currentUser()['id'];
         $classes   = $this->classModel->getByTeacher($teacherId);
+        $classSessionModel = new ClassSessionModel();
 
         // Đếm số bài học + học viên cho mỗi lớp
         foreach ($classes as &$c) {
             $c['lesson_count']  = count($this->lessonModel->getByClass((int) $c['id']));//đếm số bài học của lớp
             $c['student_count'] = $this->classModel->countStudents((int) $c['id']);
+            
+            $progress = $classSessionModel->getProgress((int) $c['id']);
+            $c['total_sessions'] = $progress['total'];
+            $c['taught_sessions'] = $progress['taught'];
+            $c['missing_lesson_date'] = $classSessionModel->getMissingLessonSession((int) $c['id']);
         }
 
         $this->view('teacher/classes/index', [
@@ -44,13 +50,49 @@ class ClassController extends Controller
             return;
         }
 
+        $classSessionModel = new ClassSessionModel();
+        $progress = $classSessionModel->getProgress((int) $id);
+        $class['total_sessions'] = $progress['total'];
+        $class['taught_sessions'] = $progress['taught'];
+        $class['missing_lesson_date'] = $classSessionModel->getMissingLessonSession((int) $id);
+
         $students = $this->classModel->getStudents((int) $id);
-        $lessons  = $this->lessonModel->getByClass((int) $id);
         $materials = $this->classModel->getMaterials((int) $id);
         
         $quizModel = new QuizModel();
         $quizzes = $quizModel->getQuizzesByClass((int) $id);
         $teacherQuizzes = $quizModel->getAllQuizzesForAssign();
+
+        // Lấy tất cả các Buổi học (sessions) của lớp, kết hợp thông tin bài học (lessons) nếu có
+        $db = \Database::getInstance();
+        $lessons = $db->query(
+            "SELECT cs.id, cs.session_date, cs.start_time, cs.end_time, cs.status AS session_status,
+                    l.id AS lesson_id, l.title AS lesson_title, l.content AS lesson_content, 
+                    l.video_url AS lesson_video, l.status AS lesson_status
+             FROM class_sessions cs
+             LEFT JOIN lessons l ON cs.id = l.class_session_id
+             WHERE cs.class_id = ?
+             ORDER BY cs.session_date ASC, cs.start_time ASC",
+            [(int) $id]
+        );
+
+        // Lấy tất cả dữ liệu điểm danh của lớp để hiển thị trong các buổi học
+        $attendanceRecords = $db->query(
+            "SELECT student_id, lesson_id, status, note, is_completed FROM `attendances` WHERE class_id = ?",
+            [(int) $id]
+        );
+        $attendanceMap = [];
+        foreach ($attendanceRecords as $ar) {
+            $attendanceMap[(int)$ar['lesson_id']][(int)$ar['student_id']] = $ar;
+        }
+
+        $recordedLessons = [];
+         foreach ($lessons as $l) {
+            $lid = (int)($l['lesson_id'] ?? 0);
+            if ($lid > 0) {
+                $recordedLessons[$lid] = isset($attendanceMap[$lid]) && !empty($attendanceMap[$lid]);
+            }
+        }
 
         $this->view('teacher/classes/show', [
             'title'       => 'Chi tiết lớp: ' . $class['name'],
@@ -61,6 +103,8 @@ class ClassController extends Controller
             'materials'   => $materials,
             'quizzes'     => $quizzes,
             'teacherQuizzes' => $teacherQuizzes,
+            'attendanceMap'  => $attendanceMap,
+            'recordedLessons'=> $recordedLessons,
         ], 'teacher');
     }
 
@@ -77,14 +121,59 @@ class ClassController extends Controller
         }
 
         $quizId = (int)($_POST['quiz_id'] ?? 0);
+        $lessonId = (int)($_POST['lesson_id'] ?? 0);
+        $classSessionId = (int)($_POST['class_session_id'] ?? 0);
+
         if ($quizId > 0) {
+            $db = \Database::getInstance();
+            
+            // Lazy-create lesson nếu chưa tồn tại
+            if ($lessonId === 0 && $classSessionId > 0) {
+                $existing = $db->queryOne("SELECT id FROM lessons WHERE class_session_id = ? LIMIT 1", [$classSessionId]);
+                if ($existing) {
+                    $lessonId = (int)$existing['id'];
+                } else {
+                    $session = $db->queryOne("SELECT * FROM class_sessions WHERE id = ?", [$classSessionId]);
+                    if ($session && (int)$session['class_id'] === (int)$id) {
+                        $orderNum = (int)$db->queryOne(
+                            "SELECT COUNT(*) as cnt FROM class_sessions WHERE class_id = ? AND (session_date < ? OR (session_date = ? AND id <= ?))",
+                            [(int)$id, $session['session_date'], $session['session_date'], $classSessionId]
+                        )['cnt'];
+                        
+                        $db->execute(
+                            "INSERT INTO lessons (course_id, class_id, title, order_num, lesson_date, class_session_id, status, is_public, created_at)
+                             VALUES (?, ?, ?, ?, ?, ?, 'taught', 1, NOW())",
+                            [
+                                (int)$class['course_id'],
+                                (int)$id,
+                                "Lesson " . $orderNum,
+                                $orderNum,
+                                $session['session_date'],
+                                $classSessionId
+                            ]
+                        );
+                        $lessonId = (int)$db->lastInsertId();
+                    }
+                }
+            }
+
             $quizModel = new QuizModel();
-            $quizModel->assignToSingleClass($quizId, (int)$id);
-            $this->session->flash('success', 'Đã giao bài tập vào lớp học thành công.');
+            $quizModel->assignToSingleClass($quizId, (int)$id, $lessonId > 0 ? $lessonId : null);
+            $this->session->flash('success', 'Đã giao bài tập thành công.');
         } else {
             $this->session->flash('error', 'Vui lòng chọn bài tập hợp lệ.');
         }
-        $this->redirect('teacher/classes/' . $id);
+
+        $redirectTo = $_POST['redirect_to'] ?? '';
+        if ($redirectTo) {
+            // Cập nhật lại redirect_to với lesson_id mới nếu có lazy-create
+            if ($lessonId > 0 && strpos($redirectTo, 'lesson_id=0') !== false) {
+                $redirectTo = str_replace('lesson_id=0', 'lesson_id=' . $lessonId, $redirectTo);
+            }
+            $this->redirect($redirectTo);
+        } else {
+            $this->redirect('teacher/classes/' . $id);
+        }
     }
 
     // POST teacher/classes/{id}/quizzes/remove
@@ -100,13 +189,21 @@ class ClassController extends Controller
         }
 
         $quizId = (int)($_POST['quiz_id'] ?? 0);
+        $lessonId = (int)($_POST['lesson_id'] ?? 0);
+
         if ($quizId > 0) {
             $quizModel = new QuizModel();
-            $quizModel->unassignFromSingleClass($quizId, (int)$id);
-            $this->session->flash('success', 'Đã gỡ bài tập khỏi lớp học.');
+            $quizModel->unassignFromSingleClass($quizId, (int)$id, $lessonId > 0 ? $lessonId : null);
+            $this->session->flash('success', 'Đã gỡ bài tập.');
         } else {
             $this->session->flash('error', 'Vui lòng chọn bài tập hợp lệ.');
         }
-        $this->redirect('teacher/classes/' . $id);
+
+        $redirectTo = $_POST['redirect_to'] ?? '';
+        if ($redirectTo) {
+            $this->redirect($redirectTo);
+        } else {
+            $this->redirect('teacher/classes/' . $id);
+        }
     }
 }

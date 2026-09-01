@@ -82,4 +82,27 @@ class ClassSessionModel extends Model
             [$teacherId]
         );
     }
+
+    public function getProgress(int $classId): array
+    {
+        $total = $this->db->queryOne("SELECT COUNT(*) as cnt FROM class_sessions WHERE class_id = ?", [$classId])['cnt'] ?? 0;
+        $taught = $this->db->queryOne("SELECT COUNT(*) as cnt FROM class_sessions WHERE class_id = ? AND CONCAT(session_date, ' ', end_time) < NOW()", [$classId])['cnt'] ?? 0;
+        return ['total' => (int)$total, 'taught' => (int)$taught];
+    }
+
+    public function getMissingLessonSession(int $classId): ?string
+    {
+        $row = $this->db->queryOne(
+            "SELECT cs.session_date 
+             FROM class_sessions cs 
+             LEFT JOIN lessons l ON cs.id = l.class_session_id 
+             WHERE cs.class_id = ? 
+               AND cs.session_date <= CURDATE() 
+               AND l.id IS NULL 
+             ORDER BY cs.session_date ASC 
+             LIMIT 1",
+            [$classId]
+        );
+        return $row ? $row['session_date'] : null;
+    }
 }
