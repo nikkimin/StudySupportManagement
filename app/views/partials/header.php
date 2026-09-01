@@ -41,9 +41,9 @@ $isGuestPublicNav = !Session::isLoggedIn();
                         </button>
 
                         <?php if (!$isLoginPageFlag): ?>
-                            <button type="button" class="btn btn-header-login px-4 py-2" data-bs-toggle="modal" data-bs-target="#loginModal">
+                            <a href="<?= url('auth/login') ?>" class="btn btn-header-login px-4 py-2">
                                 Đăng nhập
-                            </button>
+                            </a>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -126,6 +126,10 @@ $isGuestPublicNav = !Session::isLoggedIn();
             font-weight: 700;
             font-size: 0.9rem;
             white-space: nowrap;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             transition: all 0.3s ease;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
         }

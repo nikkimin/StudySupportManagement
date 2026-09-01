@@ -37,13 +37,34 @@ function homeCourseBadge(string $name): array
                 Lộ trình học rõ ràng từ mất gốc đến 7.5+, đội ngũ giảng viên giàu kinh nghiệm,
                 hệ thống quản lý học tập giúp bạn theo dõi tiến độ mọi lúc mọi nơi.
             </p>
-            <div class="d-flex flex-wrap gap-3">
-                <button type="button" class="btn btn-hero-primary px-4 py-3 fw-bold" data-bs-toggle="modal" data-bs-target="#registerModal">
-                    <i class="fas fa-pen-to-square me-2"></i>Đăng ký tư vấn miễn phí
-                </button>
-                <a href="<?= url('lo-trinh') ?>" class="btn btn-hero-outline px-4 py-3 fw-bold">
-                    <i class="fas fa-route me-2"></i>Xem lộ trình học
-                </a>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+                <?php if (!Session::isLoggedIn()): ?>
+                    <button type="button" class="btn btn-hero-login px-4 py-3 fw-bold" data-bs-toggle="modal" data-bs-target="#loginModal">
+                        <i class="fas fa-right-to-bracket me-2"></i>Đăng nhập
+                    </button>
+                    <a href="<?= url('lo-trinh') ?>" class="btn btn-hero-outline px-4 py-3 fw-bold">
+                        <i class="fas fa-route me-2"></i>Xem lộ trình học
+                    </a>
+                    <button type="button" class="btn btn-hero-primary px-4 py-3 fw-bold" data-bs-toggle="modal" data-bs-target="#registerModal">
+                        <i class="fas fa-pen-to-square me-2"></i>Đăng ký tư vấn
+                    </button>
+                <?php else: ?>
+                    <?php
+                        $userRole = Session::get('user_role');
+                        $dashboardUrl = match($userRole) {
+                            ROLE_ADMIN   => 'admin/dashboard',
+                            ROLE_MANAGER => 'manager/dashboard',
+                            ROLE_TEACHER => 'teacher/dashboard',
+                            default      => 'student/dashboard',
+                        };
+                    ?>
+                    <a href="<?= url($dashboardUrl) ?>" class="btn btn-hero-login px-4 py-3 fw-bold">
+                        <i class="fas fa-gauge-high me-2"></i>Vào trang quản lý
+                    </a>
+                    <a href="<?= url('lo-trinh') ?>" class="btn btn-hero-outline px-4 py-3 fw-bold">
+                        <i class="fas fa-route me-2"></i>Xem lộ trình học
+                    </a>
+                <?php endif; ?>
             </div>
 
             <div class="d-flex flex-wrap gap-4 gap-md-5 mt-5">
@@ -271,23 +292,50 @@ function homeCourseBadge(string $name): array
     border-radius: 50px;
     border: 1px solid rgba(255,255,255,0.25);
 }
+.btn-hero-login {
+    background: #ffffff;
+    color: #16538E;
+    border: 2px solid #ffffff;
+    border-radius: 50px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    transition: all 0.25s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-hero-login:hover {
+    background: #16538E;
+    color: #ffffff;
+    border-color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+}
 .btn-hero-primary {
     background: #F49819;
     color: #fff;
-    border: none;
+    border: 2px solid #F49819;
     border-radius: 50px;
     box-shadow: 0 8px 20px rgba(244,152,25,0.35);
     transition: all 0.25s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
-.btn-hero-primary:hover { background: #d9840f; color: #fff; transform: translateY(-2px); }
+.btn-hero-primary:hover { background: #d9840f; border-color: #d9840f; color: #fff; transform: translateY(-2px); }
 .btn-hero-outline {
     background: transparent;
     color: #fff;
-    border: 2px solid rgba(255,255,255,0.6);
+    border: 2px solid rgba(255,255,255,0.7);
     border-radius: 50px;
     transition: all 0.25s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
-.btn-hero-outline:hover { background: rgba(255,255,255,0.12); color: #fff; border-color: #fff; }
+.btn-hero-outline:hover { background: rgba(255,255,255,0.15); color: #fff; border-color: #fff; transform: translateY(-2px); }
 
 .hero-visual {
     width: 260px;
@@ -399,4 +447,15 @@ function homeCourseBadge(string $name): array
 [data-theme="dark"] .course-card-title { color: #f1f5f9 !important; }
 [data-theme="dark"] .btn-outline-primary-custom { border-color: #F49819; color: #F49819; }
 [data-theme="dark"] .btn-outline-primary-custom:hover { background: #F49819; color: #fff; }
+[data-theme="dark"] .btn-hero-login {
+    background: #F49819;
+    color: #ffffff;
+    border-color: #F49819;
+    box-shadow: 0 8px 20px rgba(244, 152, 25, 0.35);
+}
+[data-theme="dark"] .btn-hero-login:hover {
+    background: #16538E;
+    border-color: #16538E;
+    color: #ffffff;
+}
 </style>
