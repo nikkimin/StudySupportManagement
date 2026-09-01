@@ -25,7 +25,18 @@ class TeacherController extends Controller
     {
         $teacherId = (int) $this->session->currentUser()['id'];//lấy id của giáo viên
         $classes = $this->classModel->getByTeacher($teacherId);//lấy danh sách lớp của giáo viên
+        
+        require_once __DIR__ . '/../models/QuizModel.php';
+        $quizModel = new QuizModel();
+        $pendingWriting = $quizModel->getPendingWritingByTeacher($teacherId);
         $pendingAssignments = $this->assignmentModel->getPendingGrading($teacherId);//lấy danh sách bài tập đang chờ chấm của giáo viên
+
+        $pendingWritingCount = count($pendingWriting);
+        $pendingAssignmentSubmissionsCount = (int)array_sum(array_column($pendingAssignments, 'pending_count'));
+        $totalPendingCount = $pendingWritingCount + $pendingAssignmentSubmissionsCount;
+
+        // Lấy danh sách học viên có nguy cơ cần can thiệp sớm
+        $atRiskStudents = $this->reportModel->getTeacherAtRiskStudents($teacherId, 6);
 
         $preset = $_GET['date_preset'] ?? '';
         $startDate = null;
@@ -96,19 +107,23 @@ class TeacherController extends Controller
         $perf = $this->reportModel->getTeacherPerformanceStats($teacherId, $startDate, $endDate);
 
         $this->view('teacher/dashboard', [
-            'title'              => 'Dashboard | Giáo viên',
-            'currentUser'        => $this->session->currentUser(),
-            'classes'            => $classes,
-            'pendingAssignments' => $pendingAssignments,
-            'totalLessons'       => $this->lessonModel->countByTeacher($teacherId),
-            'openAssignments'    => $this->assignmentModel->countOpen($teacherId),
-            'pendingGrading'     => count($pendingAssignments),
-            'todayLessons'       => $this->sessionModel->getTodayByTeacher($teacherId),
-            'studentsPerClass'   => $studentsPerClass,
-            'attendanceStats'    => $attendanceStats,
-            'completionStats'    => $completionStats,
-            'performance'        => $perf,
-            'filters'            => [
+            'title'                 => 'Dashboard | Giáo viên',
+            'currentUser'           => $this->session->currentUser(),
+            'classes'               => $classes,
+            'pendingWriting'        => $pendingWriting,
+            'pendingAssignments'    => $pendingAssignments,
+            'pendingWritingCount'   => $pendingWritingCount,
+            'pendingAssignmentCount'=> $pendingAssignmentSubmissionsCount,
+            'totalLessons'          => $this->lessonModel->countByTeacher($teacherId),
+            'openAssignments'       => $this->assignmentModel->countOpen($teacherId),
+            'pendingGrading'        => $totalPendingCount,
+            'todayLessons'          => $this->sessionModel->getTodayByTeacher($teacherId),
+            'studentsPerClass'      => $studentsPerClass,
+            'attendanceStats'       => $attendanceStats,
+            'completionStats'       => $completionStats,
+            'performance'           => $perf,
+            'atRiskStudents'        => $atRiskStudents,
+            'filters'               => [
                 'date_preset' => $preset,
                 'start_date' => $_GET['start_date'] ?? '',
                 'end_date' => $_GET['end_date'] ?? '',
@@ -128,10 +143,12 @@ class TeacherController extends Controller
 
         $class = null;
         $analytics = [];
+        $skills = [];
         if ($classId) {
             $class = $this->classModel->find($classId);
             if ($class && (int)$class['teacher_id'] === $teacherId) {
                 $analytics = $this->reportModel->getGradebookAnalytics($classId);
+                $skills = $this->reportModel->getTeacherSkillsAnalytics($classId);
             }
         }
 
@@ -142,6 +159,7 @@ class TeacherController extends Controller
             'classId'     => $classId,
             'class'       => $class,
             'analytics'   => $analytics,
+            'skills'      => $skills,
         ], 'teacher');
     }
 

@@ -3,10 +3,24 @@
 /** @var int $classId */
 /** @var array|null $class */
 /** @var array $analytics */
+/** @var array $skills */
 
 $classes = $classes ?? [];
 $classId = $classId ?? 0;
 $analytics = $analytics ?? [];
+$skills = $skills ?? [
+    'listening' => 6.0,
+    'reading' => 6.0,
+    'writing' => 5.5,
+    'speaking' => 5.5,
+    'has_real_data' => false,
+    'writing_rubrics' => [
+        'task_achievement' => 5.5,
+        'coherence' => 5.5,
+        'lexical' => 5.5,
+        'grammar' => 5.5,
+    ]
+];
 $students = $analytics['students'] ?? [];
 $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' => 0, 'weak' => 0, 'not_graded' => 0];
 ?>
@@ -18,12 +32,12 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
         <div class="col-sm-6">
             <h5 class="fw-bolder mb-1 d-flex align-items-center gap-2">
                 <span class="material-symbols-outlined text-primary-custom">military_tech</span>
-                Báo cáo phổ điểm & bảng điểm lớp học
+                Báo cáo phổ điểm & Phân tích 4 kỹ năng IELTS
             </h5>
-            <p class="text-outline mb-0 small">Chọn lớp học để xem thống kê phổ điểm chi tiết.</p>
+            <p class="text-outline mb-0 small">Theo dõi phổ điểm, năng lực từng kỹ năng và bảng điểm chi tiết của lớp học.</p>
         </div>
         <div class="col-sm-6">
-            <form method="GET" action="" class="d-flex justify-content-sm-end">
+            <form method="GET" action="" class="d-flex justify-content-sm-end gap-2">
                 <select name="class_id" class="form-select form-select-sm rounded-pill px-3" style="max-width: 300px;" onchange="this.form.submit()">
                     <option value="">-- Chọn lớp học --</option>
                     <?php foreach ($classes as $c): ?>
@@ -32,6 +46,14 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
                         </option>
                     <?php endforeach; ?>
                 </select>
+                <?php if ($class): ?>
+                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportGradeTableToCsv()">
+                        <span class="material-symbols-outlined" style="font-size: 1.1rem;">download</span> Xuất CSV
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="window.print()">
+                        <span class="material-symbols-outlined" style="font-size: 1.1rem;">print</span> In
+                    </button>
+                <?php endif; ?>
             </form>
         </div>
     </div>
@@ -40,58 +62,128 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
 <?php if ($class): ?>
 <div class="row g-4 mb-4">
     <!-- Phổ điểm Chart.js -->
-    <div class="col-12 col-xl-5">
-        <div class="card-custom p-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest); height:100%;">
-            <h6 class="fw-bold mb-3">Biểu đồ phổ điểm học tập</h6>
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
+            <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary-custom" style="font-size:1.2rem;">pie_chart</span>
+                Phổ điểm học tập
+            </h6>
             <div style="height: 220px; position: relative;" class="d-flex align-items-center justify-content-center">
                 <canvas id="gradeDistChart" style="max-height: 100%;"></canvas>
             </div>
         </div>
     </div>
 
-    <!-- Tóm tắt số liệu -->
-    <div class="col-12 col-xl-7">
-        <div class="card-custom p-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest); height:100%;">
-            <h6 class="fw-bold mb-4">Thống kê xếp loại học tập</h6>
-            <div class="row g-3">
-                <div class="col-6 col-sm-3">
-                    <div class="rounded-3 p-3 text-center" style="background: rgba(46,125,50,.1); color: #2E7D32;">
-                        <strong class="fs-4 d-block"><?= (int)$dist['excellent'] ?></strong>
-                        <small class="text-outline">Giỏi (>=8.0)</small>
+    <!-- Biểu đồ Radar 4 kỹ năng IELTS -->
+    <div class="col-12 col-md-6 col-xl-4">
+        <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h6 class="fw-bold mb-0 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-warning" style="font-size:1.2rem;">radar</span>
+                    Năng lực 4 kỹ năng IELTS
+                </h6>
+                <span class="badge bg-primary-subtle text-primary rounded-pill extra-small">Thang điểm 9.0</span>
+            </div>
+            <div style="height: 220px; position: relative;" class="d-flex align-items-center justify-content-center">
+                <canvas id="skillsRadarChart" style="max-height: 100%;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tóm tắt số liệu & Rubric Kỹ năng -->
+    <div class="col-12 col-xl-4">
+        <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100 d-flex flex-column justify-content-between" style="background: var(--surface-container-lowest);">
+            <div>
+                <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-success" style="font-size:1.2rem;">checklist</span>
+                    Đánh giá tiêu chí Writing
+                </h6>
+                <?php $rubrics = $skills['writing_rubrics'] ?? []; ?>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-outline">Task Achievement / Response</span>
+                        <strong class="text-dark"><?= number_format((float)($rubrics['task_achievement'] ?? 5.5), 1) ?>/9.0</strong>
+                    </div>
+                    <div class="progress" style="height: 5px;">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: <?= (($rubrics['task_achievement'] ?? 5.5) / 9) * 100 ?>%"></div>
                     </div>
                 </div>
-                <div class="col-6 col-sm-3">
-                    <div class="rounded-3 p-3 text-center" style="background: rgba(2,136,209,.1); color: #0288D1;">
-                        <strong class="fs-4 d-block"><?= (int)$dist['good'] ?></strong>
-                        <small class="text-outline">Khá (6.5 - 7.9)</small>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-outline">Coherence & Cohesion</span>
+                        <strong class="text-dark"><?= number_format((float)($rubrics['coherence'] ?? 5.5), 1) ?>/9.0</strong>
+                    </div>
+                    <div class="progress" style="height: 5px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: <?= (($rubrics['coherence'] ?? 5.5) / 9) * 100 ?>%"></div>
                     </div>
                 </div>
-                <div class="col-6 col-sm-3">
-                    <div class="rounded-3 p-3 text-center" style="background: rgba(245,124,0,.1); color: #F57C00;">
-                        <strong class="fs-4 d-block"><?= (int)$dist['average'] ?></strong>
-                        <small class="text-outline">Trung bình (5.0 - 6.4)</small>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-outline">Lexical Resource (Từ vựng)</span>
+                        <strong class="text-dark"><?= number_format((float)($rubrics['lexical'] ?? 5.5), 1) ?>/9.0</strong>
+                    </div>
+                    <div class="progress" style="height: 5px;">
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: <?= (($rubrics['lexical'] ?? 5.5) / 9) * 100 ?>%"></div>
                     </div>
                 </div>
-                <div class="col-6 col-sm-3">
-                    <div class="rounded-3 p-3 text-center" style="background: rgba(198,40,40,.1); color: #C62828;">
-                        <strong class="fs-4 d-block"><?= (int)$dist['weak'] ?></strong>
-                        <small class="text-outline">Yếu (<5.0)</small>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-outline">Grammar & Accuracy (Ngữ pháp)</span>
+                        <strong class="text-dark"><?= number_format((float)($rubrics['grammar'] ?? 5.5), 1) ?>/9.0</strong>
+                    </div>
+                    <div class="progress" style="height: 5px;">
+                        <div class="progress-bar bg-info" role="progressbar" style="width: <?= (($rubrics['grammar'] ?? 5.5) / 9) * 100 ?>%"></div>
                     </div>
                 </div>
             </div>
-            <div class="border-top mt-4 pt-3 text-outline small d-flex justify-content-between">
-                <span>Tổng sĩ số: <strong><?= count($students) ?> học viên</strong></span>
-                <span>Chưa có điểm: <strong><?= (int)$dist['not_graded'] ?> học viên</strong></span>
+
+            <div class="border-top pt-2.5 mt-3 text-outline extra-small d-flex justify-content-between">
+                <span>Tổng sĩ số: <strong class="text-dark"><?= count($students) ?> học viên</strong></span>
+                <span>Chưa có điểm: <strong class="text-danger"><?= (int)$dist['not_graded'] ?></strong></span>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Thống kê xếp loại học tập thẻ ngang -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-sm-3">
+        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer filter-pill" onclick="filterByGrade('excellent')" style="background: rgba(46,125,50,.08); color: #2E7D32;">
+            <strong class="fs-4 d-block"><?= (int)$dist['excellent'] ?></strong>
+            <small class="fw-bold">Giỏi (&ge; 8.0)</small>
+        </div>
+    </div>
+    <div class="col-6 col-sm-3">
+        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer filter-pill" onclick="filterByGrade('good')" style="background: rgba(2,136,209,.08); color: #0288D1;">
+            <strong class="fs-4 d-block"><?= (int)$dist['good'] ?></strong>
+            <small class="fw-bold">Khá (6.5 - 7.9)</small>
+        </div>
+    </div>
+    <div class="col-6 col-sm-3">
+        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer filter-pill" onclick="filterByGrade('average')" style="background: rgba(245,124,0,.08); color: #F57C00;">
+            <strong class="fs-4 d-block"><?= (int)$dist['average'] ?></strong>
+            <small class="fw-bold">Trung bình (5.0 - 6.4)</small>
+        </div>
+    </div>
+    <div class="col-6 col-sm-3">
+        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer filter-pill" onclick="filterByGrade('weak')" style="background: rgba(198,40,40,.08); color: #C62828;">
+            <strong class="fs-4 d-block"><?= (int)$dist['weak'] ?></strong>
+            <small class="fw-bold">Yếu (< 5.0)</small>
+        </div>
+    </div>
+</div>
+
 <!-- Bảng điểm chi tiết -->
-<div class="card-custom border-0 shadow-sm rounded-4 overflow-hidden" style="background: var(--surface-container-lowest);">
+<div class="card-custom border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="background: var(--surface-container-lowest);">
     <div class="p-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--outline-variant)!important;">
-        <h6 class="fw-bold mb-0">Bảng điểm lớp học chi tiết</h6>
-        <input type="text" id="gradeSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm học viên..." style="max-width: 250px;">
+        <div>
+            <h6 class="fw-bold mb-0">Bảng điểm lớp học chi tiết</h6>
+            <small class="text-outline">Tổng hợp điểm số và xếp hạng học viên</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold" id="clearFilterBtn" style="display:none;" onclick="clearGradeFilter()">Xóa lọc</button>
+            <input type="text" id="gradeSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm tên hoặc email..." style="max-width: 250px;">
+        </div>
     </div>
     <div class="table-responsive">
         <table class="table table-custom align-middle mb-0" id="gradeTable">
@@ -99,14 +191,26 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
                 <tr>
                     <th class="px-4 py-3" style="cursor:pointer;" onclick="sortTable(0)">Hạng <span class="sort-icon small text-muted">↕</span></th>
                     <th class="px-3 py-3" style="cursor:pointer;" onclick="sortTable(1)">Học viên <span class="sort-icon small text-muted">↕</span></th>
-                    <th class="px-3 py-3 text-center" style="cursor:pointer;" onclick="sortTable(2)">Điểm Quiz trung bình <span class="sort-icon small text-muted">↕</span></th>
-                    <th class="px-3 py-3 text-center" style="cursor:pointer;" onclick="sortTable(3)">Điểm tự luận trung bình <span class="sort-icon small text-muted">↕</span></th>
+                    <th class="px-3 py-3 text-center" style="cursor:pointer;" onclick="sortTable(2)">Điểm Quiz TB <span class="sort-icon small text-muted">↕</span></th>
+                    <th class="px-3 py-3 text-center" style="cursor:pointer;" onclick="sortTable(3)">Điểm tự luận TB <span class="sort-icon small text-muted">↕</span></th>
                     <th class="px-4 py-3 text-center" style="cursor:pointer;" onclick="sortTable(4)">Tổng điểm <span class="sort-icon small text-muted">↕</span></th>
+                    <th class="px-3 py-3 text-center">Xếp loại</th>
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($students as $st): ?>
-                    <tr>
+                <?php foreach ($students as $st): 
+                    $avgTotal = $st['avg_total_score'];
+                    $gradeGroup = 'not_graded';
+                    $gradeLabel = 'Chưa có';
+                    $badgeClass = 'bg-secondary';
+                    if ($avgTotal !== null) {
+                        if ($avgTotal >= 8.0) { $gradeGroup = 'excellent'; $gradeLabel = 'Giỏi'; $badgeClass = 'bg-success'; }
+                        elseif ($avgTotal >= 6.5) { $gradeGroup = 'good'; $gradeLabel = 'Khá'; $badgeClass = 'bg-info text-dark'; }
+                        elseif ($avgTotal >= 5.0) { $gradeGroup = 'average'; $gradeLabel = 'Trung bình'; $badgeClass = 'bg-warning text-dark'; }
+                        else { $gradeGroup = 'weak'; $gradeLabel = 'Yếu'; $badgeClass = 'bg-danger text-white'; }
+                    }
+                ?>
+                    <tr data-grade-group="<?= $gradeGroup ?>">
                         <td class="px-4 py-3 fw-bold text-outline">
                             <?php if ($st['rank'] === 1): ?>
                                 <span class="badge rounded-circle p-2 bg-warning text-dark" style="font-size:0.75rem;">🥇</span>
@@ -135,17 +239,22 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
                         </td>
                         <td class="px-4 py-3 text-center">
                             <?php if ($st['avg_total_score'] !== null): ?>
-                                <span class="badge rounded-pill px-2 py-1 <?= $st['avg_total_score'] >= 5.0 ? 'bg-success text-white' : 'bg-danger text-white' ?>" style="font-size:0.8rem;">
+                                <span class="badge rounded-pill px-2.5 py-1 <?= $st['avg_total_score'] >= 5.0 ? 'bg-success text-white' : 'bg-danger text-white' ?>" style="font-size:0.85rem;">
                                     <?= number_format((float)$st['avg_total_score'], 1) ?>
                                 </span>
                             <?php else: ?>
                                 <span class="text-outline">—</span>
                             <?php endif; ?>
                         </td>
+                        <td class="px-3 py-3 text-center">
+                            <span class="badge rounded-pill px-2 py-1 <?= $badgeClass ?>" style="font-size:0.75rem;">
+                                <?= $gradeLabel ?>
+                            </span>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($students)): ?>
-                    <tr class="no-data"><td colspan="5" class="text-center text-outline py-4">Chưa có học viên nào được ghi danh vào lớp.</td></tr>
+                    <tr class="no-data"><td colspan="6" class="text-center text-outline py-4">Chưa có học viên nào được ghi danh vào lớp.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>
@@ -159,6 +268,43 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
 </div>
 
 <script>
+let currentGradeFilter = '';
+
+function filterByGrade(group) {
+    currentGradeFilter = group;
+    document.getElementById('clearFilterBtn').style.display = 'inline-block';
+    updateTable();
+}
+
+function clearGradeFilter() {
+    currentGradeFilter = '';
+    document.getElementById('clearFilterBtn').style.display = 'none';
+    updateTable();
+}
+
+function exportGradeTableToCsv() {
+    const table = document.getElementById('gradeTable');
+    if (!table) return;
+    let csv = [];
+    const rows = table.querySelectorAll('tr');
+    
+    for (let i = 0; i < rows.length; i++) {
+        let row = [], cols = rows[i].querySelectorAll('td, th');
+        for (let j = 0; j < cols.length; j++) {
+            let data = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, '').replace(/(\s\s+)/gm, ' ');
+            data = data.replace(/"/g, '""');
+            row.push('"' + data + '"');
+        }
+        csv.push(row.join(','));
+    }
+    const csvString = "\uFEFF" + csv.join('\n');
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'Bao_cao_diem_so_lop_<?= e($class['name'] ?? 'class') ?>.csv';
+    link.click();
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     // 1. Vẽ biểu đồ phổ điểm
     const ctx = document.getElementById('gradeDistChart');
@@ -177,7 +323,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         parseInt(dist.not_graded)
                     ],
                     backgroundColor: ['#2E7D32', '#0288D1', '#F57C00', '#C62828', '#E8ECFA'],
-                    borderWidth: 1
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
                 }]
             },
             options: {
@@ -185,29 +332,93 @@ document.addEventListener('DOMContentLoaded', function () {
                 maintainAspectRatio: false,
                 plugins: {
                     legend: {
-                        position: 'right'
+                        position: 'right',
+                        labels: {
+                            font: {
+                                size: 11,
+                                family: "'Plus Jakarta Sans', sans-serif"
+                            }
+                        }
                     }
+                },
+                cutout: '60%'
+            }
+        });
+    }
+
+    // 2. Vẽ biểu đồ Radar 4 kỹ năng IELTS
+    const radarCtx = document.getElementById('skillsRadarChart');
+    if (radarCtx) {
+        const skillsData = <?= json_encode($skills) ?>;
+        new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Listening', 'Reading', 'Writing', 'Speaking'],
+                datasets: [{
+                    label: 'Band điểm TB',
+                    data: [
+                        parseFloat(skillsData.listening) || 6.0,
+                        parseFloat(skillsData.reading) || 6.0,
+                        parseFloat(skillsData.writing) || 5.5,
+                        parseFloat(skillsData.speaking) || 5.5
+                    ],
+                    backgroundColor: 'rgba(22, 83, 142, 0.2)',
+                    borderColor: '#16538E',
+                    pointBackgroundColor: '#F49819',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#F49819',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(0,0,0,0.08)' },
+                        grid: { color: 'rgba(0,0,0,0.08)' },
+                        suggestedMin: 0,
+                        suggestedMax: 9,
+                        ticks: {
+                            stepSize: 1.5,
+                            backdropColor: 'transparent',
+                            font: { size: 10 }
+                        },
+                        pointLabels: {
+                            font: {
+                                size: 12,
+                                weight: 'bold',
+                                family: "'Plus Jakarta Sans', sans-serif"
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
                 }
             }
         });
     }
 
-    // 2. Phân trang & Tìm kiếm nhanh cho bảng điểm
+    // 3. Phân trang & Tìm kiếm nhanh cho bảng điểm
     const table = document.getElementById('gradeTable');
     const searchInput = document.getElementById('gradeSearchInput');
     const pagination = document.getElementById('gradePagination');
     const info = document.getElementById('gradeTableInfo');
     
     let currentPage = 1;
-    const rowsPerPage = 5;
+    const rowsPerPage = 8;
 
-    function updateTable() {
+    window.updateTable = function() {
         if (!table) return;
         const rows = Array.from(table.querySelectorAll('tbody tr:not(.no-data)'));
         const keyword = searchInput.value.toLowerCase().trim();
 
         let visibleRows = rows.filter(row => {
-            return row.textContent.toLowerCase().includes(keyword);
+            const matchesText = row.textContent.toLowerCase().includes(keyword);
+            const matchesGroup = !currentGradeFilter || row.getAttribute('data-grade-group') === currentGradeFilter;
+            return matchesText && matchesGroup;
         });
 
         const totalRows = visibleRows.length;
@@ -225,7 +436,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const startIdx = totalRows > 0 ? (currentPage - 1) * rowsPerPage + 1 : 0;
         const endIdx = Math.min(currentPage * rowsPerPage, totalRows);
-        info.textContent = `Hiển thị từ ${startIdx} đến ${endIdx} trong tổng số ${totalRows} dòng`;
+        info.textContent = `Hiển thị từ ${startIdx} đến ${endIdx} trong tổng số ${totalRows} học viên`;
 
         pagination.innerHTML = '';
         if (totalPages > 1) {
@@ -252,9 +463,11 @@ document.addEventListener('DOMContentLoaded', function () {
             nextLi.onclick = (e) => { e.preventDefault(); if (currentPage < totalPages) { currentPage++; updateTable(); } };
             pagination.appendChild(nextLi);
         }
-    }
+    };
 
-    searchInput.oninput = () => { currentPage = 1; updateTable(); };
+    if (searchInput) {
+        searchInput.oninput = () => { currentPage = 1; updateTable(); };
+    }
     updateTable();
 
     window.sortTable = function(colIndex) {

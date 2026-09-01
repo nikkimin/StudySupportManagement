@@ -266,6 +266,8 @@ $router->get('admin/quizzes/review/{id}',     'Teacher\QuizController', 'review'
 // ==========================================
 $router->get('student',                         'StudentController', 'dashboard');
 $router->get('student/dashboard',               'StudentController', 'dashboard');
+$router->get('student/reports',                 'StudentController', 'analytics');
+$router->get('student/reports/analytics',       'StudentController', 'analytics');
 $router->get('student/reports/learning-path',   'StudentController', 'learningPath');
 
 // Lịch học

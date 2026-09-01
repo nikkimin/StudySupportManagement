@@ -506,6 +506,175 @@ class ReportModel extends Model
         ];
     }
 
+    /**
+     * Danh sách học viên có nguy cơ (At-risk students) thuộc các lớp của giáo viên
+     * (Vắng nhiều >= 20% hoặc điểm trung bình < 5.0)
+     */
+    public function getTeacherAtRiskStudents(int $teacherId, int $limit = 6): array
+    {
+        $classes = $this->db->query(
+            "SELECT id, name FROM classes WHERE teacher_id = ? AND status = 'active'",
+            [$teacherId]
+        );
+
+        if (empty($classes)) {
+            return [];
+        }
+
+        $atRisk = [];
+        require_once __DIR__ . '/AttendanceModel.php';
+        require_once __DIR__ . '/GradeModel.php';
+        $attModel = new AttendanceModel();
+        $gradeModel = new GradeModel();
+
+        foreach ($classes as $c) {
+            $classId = (int)$c['id'];
+            $className = $c['name'];
+
+            // 1. Kiểm tra chuyên cần
+            $attSummary = $attModel->getSummaryByClass($classId);
+            foreach ($attSummary as $st) {
+                $attPct = (int)($st['attendance_pct'] ?? 100);
+                $absentCount = (int)($st['absent_count'] ?? 0);
+                if ($attPct < 80 || $absentCount >= 2) {
+                    $key = 'att_' . $st['student_id'] . '_' . $classId;
+                    $atRisk[$key] = [
+                        'student_id'   => (int)$st['student_id'],
+                        'full_name'    => $st['full_name'],
+                        'avatar'       => $st['avatar'] ?? null,
+                        'email'        => $st['email'] ?? '',
+                        'class_id'     => $classId,
+                        'class_name'   => $className,
+                        'risk_type'    => 'attendance',
+                        'risk_label'   => 'Chuyên cần thấp (' . $attPct . '% - vắng ' . $absentCount . ' buổi)',
+                        'severity'     => $attPct < 70 ? 'danger' : 'warning',
+                        'metric_val'   => $attPct,
+                    ];
+                }
+            }
+
+            // 2. Kiểm tra điểm số
+            $gradeSummary = $gradeModel->getClassGradesSummary($classId);
+            foreach ($gradeSummary as $st) {
+                $score = $st['avg_total_score'];
+                if ($score !== null && $score < 5.0) {
+                    $key = 'grade_' . $st['student_id'] . '_' . $classId;
+                    if (isset($atRisk['att_' . $st['student_id'] . '_' . $classId])) {
+                        $atRisk['att_' . $st['student_id'] . '_' . $classId]['risk_label'] .= ' & Điểm TB yếu (' . $score . ')';
+                        $atRisk['att_' . $st['student_id'] . '_' . $classId]['severity'] = 'danger';
+                    } else {
+                        $atRisk[$key] = [
+                            'student_id'   => (int)$st['student_id'],
+                            'full_name'    => $st['full_name'],
+                            'avatar'       => $st['avatar'] ?? null,
+                            'email'        => $st['email'] ?? '',
+                            'class_id'     => $classId,
+                            'class_name'   => $className,
+                            'risk_type'    => 'grade',
+                            'risk_label'   => 'Điểm tổng kết dưới chuẩn (' . $score . '/10)',
+                            'severity'     => 'danger',
+                            'metric_val'   => $score,
+                        ];
+                    }
+                }
+            }
+        }
+
+        return array_slice(array_values($atRisk), 0, $limit);
+    }
+
+    /**
+     * Phân tích năng lực 4 kỹ năng IELTS (Listening, Reading, Writing, Speaking) của 1 lớp
+     */
+    public function getTeacherSkillsAnalytics(int $classId): array
+    {
+        // 1. Listening average
+        $listeningAvg = $this->db->queryOne(
+            "SELECT ROUND(AVG(qa.score), 1) AS avg_score
+             FROM quiz_attempts qa
+             JOIN quizzes q ON qa.quiz_id = q.id
+             JOIN quiz_classes qc ON qc.quiz_id = q.id
+             WHERE qc.class_id = ? AND (q.skill_type = 'listening' OR q.title LIKE '%Listening%') AND qa.score IS NOT NULL",
+            [$classId]
+        )['avg_score'] ?? null;
+
+        // 2. Reading average
+        $readingAvg = $this->db->queryOne(
+            "SELECT ROUND(AVG(qa.score), 1) AS avg_score
+             FROM quiz_attempts qa
+             JOIN quizzes q ON qa.quiz_id = q.id
+             JOIN quiz_classes qc ON qc.quiz_id = q.id
+             WHERE qc.class_id = ? AND (q.skill_type = 'reading' OR q.title LIKE '%Reading%') AND qa.score IS NOT NULL",
+            [$classId]
+        )['avg_score'] ?? null;
+
+        // 3. Writing average & rubrics
+        $writingRubrics = $this->db->queryOne(
+            "SELECT 
+                ROUND(AVG(ws.score), 1) AS avg_score,
+                ROUND(AVG(ws.score_task_achievement), 1) AS avg_task_achievement,
+                ROUND(AVG(ws.score_coherence), 1) AS avg_coherence,
+                ROUND(AVG(ws.score_lexical), 1) AS avg_lexical,
+                ROUND(AVG(ws.score_grammar), 1) AS avg_grammar
+             FROM writing_submissions ws
+             JOIN quiz_attempts qa ON ws.attempt_id = qa.id
+             JOIN quizzes q ON qa.quiz_id = q.id
+             JOIN quiz_classes qc ON qc.quiz_id = q.id
+             WHERE qc.class_id = ? AND ws.score IS NOT NULL",
+            [$classId]
+        ) ?: [];
+
+        $writingAvg = $writingRubrics['avg_score'] ?? null;
+
+        // 4. Speaking average from assessment_reports
+        $speakingAvg = $this->db->queryOne(
+            "SELECT ROUND(AVG(CAST(speaking_score AS DECIMAL(4,1))), 1) AS avg_score
+             FROM assessment_reports
+             WHERE class_id = ? AND speaking_score IS NOT NULL AND speaking_score != ''",
+            [$classId]
+        )['avg_score'] ?? null;
+
+        // Fallbacks from assessment_reports if quiz attempts are not present
+        if ($listeningAvg === null) {
+            $listeningAvg = $this->db->queryOne(
+                "SELECT ROUND(AVG(CAST(listening_score AS DECIMAL(4,1))), 1) AS avg_score
+                 FROM assessment_reports
+                 WHERE class_id = ? AND listening_score IS NOT NULL AND listening_score != ''",
+                [$classId]
+            )['avg_score'] ?? null;
+        }
+        if ($readingAvg === null) {
+            $readingAvg = $this->db->queryOne(
+                "SELECT ROUND(AVG(CAST(reading_score AS DECIMAL(4,1))), 1) AS avg_score
+                 FROM assessment_reports
+                 WHERE class_id = ? AND reading_score IS NOT NULL AND reading_score != ''",
+                [$classId]
+            )['avg_score'] ?? null;
+        }
+        if ($writingAvg === null) {
+            $writingAvg = $this->db->queryOne(
+                "SELECT ROUND(AVG(CAST(writing_score AS DECIMAL(4,1))), 1) AS avg_score
+                 FROM assessment_reports
+                 WHERE class_id = ? AND writing_score IS NOT NULL AND writing_score != ''",
+                [$classId]
+            )['avg_score'] ?? null;
+        }
+
+        return [
+            'listening' => $listeningAvg !== null ? (float)$listeningAvg : 6.0,
+            'reading'   => $readingAvg !== null ? (float)$readingAvg : 6.0,
+            'writing'   => $writingAvg !== null ? (float)$writingAvg : 5.5,
+            'speaking'  => $speakingAvg !== null ? (float)$speakingAvg : 5.5,
+            'has_real_data' => ($listeningAvg !== null || $readingAvg !== null || $writingAvg !== null || $speakingAvg !== null),
+            'writing_rubrics' => [
+                'task_achievement' => (float)($writingRubrics['avg_task_achievement'] ?? 5.5),
+                'coherence'        => (float)($writingRubrics['avg_coherence'] ?? 5.5),
+                'lexical'          => (float)($writingRubrics['avg_lexical'] ?? 5.5),
+                'grammar'          => (float)($writingRubrics['avg_grammar'] ?? 5.5),
+            ]
+        ];
+    }
+
     public function getStudentLearningPath(int $studentId): array
     {
         $enrollment = $this->db->queryOne(
@@ -577,16 +746,37 @@ class ReportModel extends Model
 
     public function getStudentGradeHistory(int $studentId): array
     {
-        $quizzes = $this->db->query(
+        $listening = $this->db->query(
             "SELECT qa.score, qa.submitted_at, q.title 
              FROM quiz_attempts qa
              JOIN quizzes q ON qa.quiz_id = q.id
-             WHERE qa.student_id = ? AND qa.score IS NOT NULL
+             WHERE qa.student_id = ? AND qa.score IS NOT NULL 
+               AND (q.skill_type = 'listening' OR q.title LIKE '%Listening%' OR q.title LIKE '%Nghe%')
              ORDER BY qa.submitted_at ASC",
             [$studentId]
         );
 
-        $assignments = $this->db->query(
+        $reading = $this->db->query(
+            "SELECT qa.score, qa.submitted_at, q.title 
+             FROM quiz_attempts qa
+             JOIN quizzes q ON qa.quiz_id = q.id
+             WHERE qa.student_id = ? AND qa.score IS NOT NULL 
+               AND (q.skill_type = 'reading' OR q.title LIKE '%Reading%' OR q.title LIKE '%Đọc%')
+             ORDER BY qa.submitted_at ASC",
+            [$studentId]
+        );
+
+        $quizWriting = $this->db->query(
+            "SELECT qa.score, qa.submitted_at, q.title
+             FROM quiz_attempts qa
+             JOIN quizzes q ON qa.quiz_id = q.id
+             WHERE qa.student_id = ? AND qa.score IS NOT NULL 
+               AND (q.skill_type = 'writing' OR q.title LIKE '%Writing%' OR q.title LIKE '%Viết%')
+             ORDER BY qa.submitted_at ASC",
+            [$studentId]
+        );
+
+        $assignmentWriting = $this->db->query(
             "SELECT s.score, s.submitted_at, a.title
              FROM submissions s
              JOIN assignments a ON s.assignment_id = a.id
@@ -595,9 +785,208 @@ class ReportModel extends Model
             [$studentId]
         );
 
+        $writing = array_merge($quizWriting, $assignmentWriting);
+        usort($writing, function ($a, $b) {
+            return strtotime($a['submitted_at'] ?? '1970-01-01') <=> strtotime($b['submitted_at'] ?? '1970-01-01');
+        });
+
+        // Điểm đánh giá Speaking từ assessment_reports
+        $speaking = $this->db->query(
+            "SELECT CAST(NULLIF(r.speaking_ielts, '') AS DECIMAL(4,1)) AS score,
+                    r.report_date AS submitted_at,
+                    CONCAT('Đánh giá Speaking (', IFNULL(r.level, 'IELTS'), ')') AS title
+             FROM assessment_reports r
+             WHERE r.student_id = ? AND (r.speaking_ielts IS NOT NULL OR r.speaking_score IS NOT NULL)
+             ORDER BY r.report_date ASC",
+            [$studentId]
+        );
+
         return [
-            'quizzes' => $quizzes,
-            'assignments' => $assignments
+            'listening'   => $listening,
+            'reading'     => $reading,
+            'writing'     => $writing,
+            'speaking'    => $speaking,
+            'quizzes'     => array_merge($listening, $reading),
+            'assignments' => $writing,
+        ];
+    }
+
+    public function getStudentSkillsBreakdown(int $studentId): array
+    {
+        $courseInfo = $this->db->queryOne(
+            "SELECT c.id, c.name, c.level, c.price
+             FROM enrollments e
+             JOIN classes cl ON e.class_id = cl.id
+             JOIN courses c ON cl.course_id = c.id
+             WHERE e.student_id = ? AND e.status = 'active'
+             LIMIT 1",
+            [$studentId]
+        );
+
+        $targetBand = 6.5;
+        if (!empty($courseInfo['level'])) {
+            $lvl = strtolower($courseInfo['level']);
+            if (str_contains($lvl, 'advanced') || str_contains($lvl, 'master')) {
+                $targetBand = 7.5;
+            } elseif (str_contains($lvl, 'inter') || str_contains($lvl, 'b2')) {
+                $targetBand = 6.5;
+            } elseif (str_contains($lvl, 'beginner') || str_contains($lvl, 'foundation') || str_contains($lvl, 'pre')) {
+                $targetBand = 5.5;
+            }
+        }
+
+        // 1. Kỹ năng Nghe (Listening)
+        $listeningRow = $this->db->queryOne(
+            "SELECT AVG(qa.score) AS avg_score, COUNT(qa.id) AS test_count
+             FROM quiz_attempts qa
+             JOIN quizzes q ON qa.quiz_id = q.id
+             WHERE qa.student_id = ? AND qa.score IS NOT NULL 
+               AND (q.skill_type = 'listening' OR q.title LIKE '%Listening%' OR q.title LIKE '%Nghe%')",
+            [$studentId]
+        );
+        $listeningScore = $listeningRow && $listeningRow['avg_score'] !== null ? round((float)$listeningRow['avg_score'], 1) : null;
+
+        // 2. Kỹ năng Đọc (Reading)
+        $readingRow = $this->db->queryOne(
+            "SELECT AVG(qa.score) AS avg_score, COUNT(qa.id) AS test_count
+             FROM quiz_attempts qa
+             JOIN quizzes q ON qa.quiz_id = q.id
+             WHERE qa.student_id = ? AND qa.score IS NOT NULL 
+               AND (q.skill_type = 'reading' OR q.title LIKE '%Reading%' OR q.title LIKE '%Đọc%')",
+            [$studentId]
+        );
+        $readingScore = $readingRow && $readingRow['avg_score'] !== null ? round((float)$readingRow['avg_score'], 1) : null;
+
+        // 3. Kỹ năng Viết (Writing)
+        $writingQuizRow = $this->db->queryOne(
+            "SELECT SUM(qa.score) AS total_score, COUNT(qa.id) AS test_count
+             FROM quiz_attempts qa
+             JOIN quizzes q ON qa.quiz_id = q.id
+             WHERE qa.student_id = ? AND qa.score IS NOT NULL AND (q.skill_type = 'writing' OR q.title LIKE '%Writing%' OR q.title LIKE '%Viết%')",
+            [$studentId]
+        );
+        $writingSubRow = $this->db->queryOne(
+            "SELECT SUM(s.score) AS total_score, COUNT(s.id) AS test_count
+             FROM submissions s
+             WHERE s.student_id = ? AND s.score IS NOT NULL",
+            [$studentId]
+        );
+
+        $wTotalCount = (int)($writingQuizRow['test_count'] ?? 0) + (int)($writingSubRow['test_count'] ?? 0);
+        $wTotalScore = (float)($writingQuizRow['total_score'] ?? 0) + (float)($writingSubRow['total_score'] ?? 0);
+        $writingScore = $wTotalCount > 0 ? round($wTotalScore / $wTotalCount, 1) : null;
+
+        // 4. Kỹ năng Nói (Speaking) - Lấy từ phiếu đánh giá định kỳ assessment_reports
+        $speakingRow = $this->db->queryOne(
+            "SELECT r.speaking_ielts, r.speaking_score, r.speaking_comment, r.speaking_strength, r.speaking_weakness, r.speaking_improve, r.teacher_name, r.report_date
+             FROM assessment_reports r
+             WHERE r.student_id = ? AND (r.speaking_ielts IS NOT NULL OR r.speaking_score IS NOT NULL)
+             ORDER BY r.report_date DESC
+             LIMIT 1",
+            [$studentId]
+        );
+        $speakingCountRow = $this->db->queryOne(
+            "SELECT COUNT(*) AS test_count 
+             FROM assessment_reports 
+             WHERE student_id = ? AND (speaking_ielts IS NOT NULL OR speaking_score IS NOT NULL)",
+            [$studentId]
+        );
+
+        $toBand = function(?float $score10) use ($targetBand): float {
+            if ($score10 === null) {
+                return max(4.0, $targetBand - 0.5);
+            }
+            $band = round(($score10 / 10) * 9.0 * 2) / 2;
+            return max(1.0, min(9.0, $band));
+        };
+
+        $listeningBand = $toBand($listeningScore);
+        $readingBand   = $toBand($readingScore);
+        $writingBand   = $toBand($writingScore);
+
+        // Xử lý điểm Speaking từ Assessment
+        $speakingBand = null;
+        $speakingScore10 = null;
+        if (!empty($speakingRow['speaking_ielts']) && is_numeric($speakingRow['speaking_ielts'])) {
+            $speakingBand = (float)$speakingRow['speaking_ielts'];
+            $speakingScore10 = ($speakingBand / 9.0) * 10;
+        } elseif (!empty($speakingRow['speaking_score']) && is_numeric($speakingRow['speaking_score'])) {
+            $val = (float)$speakingRow['speaking_score'];
+            if ($val <= 9.0) {
+                $speakingBand = $val;
+                $speakingScore10 = ($speakingBand / 9.0) * 10;
+            } else {
+                $speakingScore10 = ($val / 40.0) * 10;
+                $speakingBand = $toBand($speakingScore10);
+            }
+        }
+
+        $speakingTestCount = (int)($speakingCountRow['test_count'] ?? 0);
+
+        if ($speakingBand === null) {
+            $speakingBand = max(4.0, $targetBand - 0.5);
+            $speakingScore10 = ($speakingBand / 9.0) * 10;
+            $speakingEval = 'Chờ đánh giá 1-1';
+            $speakingSugg = 'Kỹ năng Speaking được Giáo viên kiểm tra & chấm điểm trực tiếp qua các buổi đánh giá định kỳ 1-1.';
+        } else {
+            $speakingEval = $speakingBand >= $targetBand ? 'Đạt mục tiêu' : 'Cần rèn thêm';
+            $speakingSugg = !empty($speakingRow['speaking_improve']) 
+                ? $speakingRow['speaking_improve'] 
+                : (!empty($speakingRow['speaking_comment']) ? $speakingRow['speaking_comment'] : 'Mở rộng câu trả lời Part 2 bằng kỹ thuật 5W1H và duy trì độ trôi chảy.');
+        }
+
+        $overallBand = round((($listeningBand + $readingBand + $writingBand + $speakingBand) / 4) * 2) / 2;
+
+        return [
+            'course'         => $courseInfo,
+            'target_band'    => $targetBand,
+            'overall_band'   => $overallBand,
+            'skills'         => [
+                'Listening' => [
+                    'key'        => 'listening',
+                    'name'       => 'Kỹ năng Nghe (Listening)',
+                    'short_name' => 'Nghe (Listening)',
+                    'score10'    => $listeningScore ?? ($listeningBand / 9.0 * 10),
+                    'band'       => $listeningBand,
+                    'target'     => $targetBand,
+                    'test_count' => (int)($listeningRow['test_count'] ?? 0),
+                    'evaluation' => $listeningBand >= $targetBand ? 'Đạt mục tiêu' : 'Cần rèn thêm',
+                    'suggestion' => 'Tập trung luyện bắt keyword và nghe ngữ điệu nối âm trong Section 3 & 4.',
+                ],
+                'Reading' => [
+                    'key'        => 'reading',
+                    'name'       => 'Kỹ năng Đọc (Reading)',
+                    'short_name' => 'Đọc (Reading)',
+                    'score10'    => $readingScore ?? ($readingBand / 9.0 * 10),
+                    'band'       => $readingBand,
+                    'target'     => $targetBand,
+                    'test_count' => (int)($readingRow['test_count'] ?? 0),
+                    'evaluation' => $readingBand >= $targetBand ? 'Đạt mục tiêu' : 'Cần rèn thêm',
+                    'suggestion' => 'Cải thiện kỹ năng Skimming & Scanning, tránh bẫy dạng True/False/Not Given.',
+                ],
+                'Writing' => [
+                    'key'        => 'writing',
+                    'name'       => 'Kỹ năng Viết (Writing)',
+                    'short_name' => 'Viết (Writing)',
+                    'score10'    => $writingScore ?? ($writingBand / 9.0 * 10),
+                    'band'       => $writingBand,
+                    'target'     => $targetBand,
+                    'test_count' => $wTotalCount,
+                    'evaluation' => $writingBand >= $targetBand ? 'Đạt mục tiêu' : 'Cần rèn thêm',
+                    'suggestion' => 'Nâng cấp từ vựng học thuật (Lexical Resource) và liên kết đoạn văn (Cohesion).',
+                ],
+                'Speaking' => [
+                    'key'        => 'speaking',
+                    'name'       => 'Kỹ năng Nói (Speaking)',
+                    'short_name' => 'Nói (Speaking)',
+                    'score10'    => $speakingScore10,
+                    'band'       => $speakingBand,
+                    'target'     => $targetBand,
+                    'test_count' => $speakingTestCount,
+                    'evaluation' => $speakingEval,
+                    'suggestion' => $speakingSugg,
+                ],
+            ]
         ];
     }
 
