@@ -35,11 +35,15 @@ class AdminController extends Controller
             }
         }
 
+        $currentUser = $this->session->currentUser();
+        $isManager = ($currentUser['role'] ?? '') === ROLE_MANAGER;
+
         $this->view('admin/dashboard', [
-            'title' => 'Tổng quan | Admin',
-            'currentUser' => $this->session->currentUser(),
+            'title' => $isManager ? 'Trung tâm Điều hành | Quản lý' : 'Tổng quan | Admin',
+            'currentUser' => $currentUser,
             'overview' => $this->reportModel->getOverviewStats($startDate, $endDate),
             'trend' => $this->reportModel->getEnrollmentTrend(6),
+            'managerData' => $this->reportModel->getManagerDashboardData($startDate, $endDate),
             'filters' => [
                 'date_preset' => $preset,
                 'start_date' => $_GET['start_date'] ?? '',

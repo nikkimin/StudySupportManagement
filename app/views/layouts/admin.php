@@ -4,7 +4,7 @@ $sidebarState = $_COOKIE['admin_sidebar_state'] ?? 'expanded';
 $sidebarClass = ($sidebarState === 'collapsed') ? 'sidebar-collapsed' : '';
 $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 $roleLabel = match ($currentUser['role'] ?? '') {
-    ROLE_MANAGER => 'Quản lý',
+    ROLE_MANAGER => 'Giám đốc / Quản lý',
     ROLE_ADMIN => 'Quản trị viên',
     default => 'Quản trị hệ thống',
 };
@@ -1470,42 +1470,23 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                     <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
                 </a>
                 <div class="sidebar-submenu <?= $isReportsActive ? 'show' : '' ?>" id="reportsDropdown">
-                    <div class="floating-menu-title">Báo cáo</div>
-                    <?php if (($currentUser['role'] ?? '') === ROLE_MANAGER): ?>
+                    <div class="floating-menu-title"><?= ($currentUser['role'] ?? '') === ROLE_MANAGER ? 'Điều hành & Báo cáo' : 'Báo cáo' ?></div>
+                    <a href="<?= url('admin/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">dashboard</span>
+                        <span><?= ($currentUser['role'] ?? '') === ROLE_MANAGER ? 'Trung tâm điều hành' : 'Tổng quan' ?></span>
+                    </a>
                     <a href="<?= url('admin/reports/compliance') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">fact_check</span>
                         <span>Giám sát tuân thủ</span>
                     </a>
                     <a href="<?= url('admin/reports') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports') && !activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">trending_up</span>
-                        <span>Chỉ số hoạt động</span>
+                        <span>Chỉ số hoạt động & KPI</span>
                     </a>
                     <a href="<?= url('admin/audit-logs') ?>" class="sidebar-sub-link <?= activeGroup('admin/audit-logs') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">manage_history</span>
                         <span>Nhật ký hệ thống</span>
                     </a>
-                    <a href="<?= url('admin/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">analytics</span>
-                        <span>Tổng quan</span>
-                    </a>
-                    <?php else: ?>
-                    <a href="<?= url('admin/dashboard') ?>" class="sidebar-sub-link <?= activeGroup('admin/dashboard') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">analytics</span>
-                        <span>Tổng quan</span>
-                    </a>
-                    <a href="<?= url('admin/reports') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports') && !activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">trending_up</span>
-                        <span>Chỉ số</span>
-                    </a>
-                    <a href="<?= url('admin/reports/compliance') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">fact_check</span>
-                        <span>Giám sát tuân thủ</span>
-                    </a>
-                    <a href="<?= url('admin/audit-logs') ?>" class="sidebar-sub-link <?= activeGroup('admin/audit-logs') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">manage_history</span>
-                        <span>Nhật ký hệ thống</span>
-                    </a>
-                    <?php endif; ?>
                 </div>
             </div>
 

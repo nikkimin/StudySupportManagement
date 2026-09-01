@@ -715,4 +715,96 @@ class ReportModel extends Model
             $params
         );
     }
+
+    /**
+     * Executive Manager Dashboard aggregated dataset.
+     */
+    public function getManagerDashboardData(?string $startDate = null, ?string $endDate = null): array
+    {
+        require_once __DIR__ . '/AttendanceModel.php';
+        require_once __DIR__ . '/LessonModel.php';
+
+        $attendanceModel = new AttendanceModel();
+        $lessonModel     = new LessonModel();
+
+        $complianceAudit = $attendanceModel->getComplianceAudit();
+        $notRecorded = array_values(array_filter($complianceAudit, fn($r) => (int) $r['attendance_count'] === 0));
+        $lateRecorded = array_values(array_filter($complianceAudit, fn($r) => (int) $r['attendance_count'] > 0));
+        $contentGaps  = $lessonModel->getContentGapAlerts(7);
+
+        // Grade distribution from all graded tasks
+        $scoreRows = $this->db->query(
+            "SELECT score FROM (
+                SELECT score FROM submissions WHERE score IS NOT NULL
+                UNION ALL
+                SELECT score FROM quiz_attempts WHERE score IS NOT NULL
+            ) as all_scores"
+        );
+        $gradeDistribution = ['excellent' => 0, 'good' => 0, 'average' => 0, 'weak' => 0, 'total' => count($scoreRows)];
+        foreach ($scoreRows as $r) {
+            $s = (float)$r['score'];
+            if ($s >= 8.0) $gradeDistribution['excellent']++;
+            elseif ($s >= 6.5) $gradeDistribution['good']++;
+            elseif ($s >= 5.0) $gradeDistribution['average']++;
+            else $gradeDistribution['weak']++;
+        }
+
+        // At-risk students (low attendance < 75% or GPA < 5.0)
+        $atRiskStudents = $this->db->query(
+            "SELECT u.id, u.full_name, u.email, u.phone, u.avatar,
+                    COALESCE(
+                        (SELECT ROUND((SUM(a.status = 'present') / COUNT(*)) * 100) 
+                         FROM attendances a WHERE a.student_id = u.id),
+                        100
+                    ) AS attendance_rate,
+                    COALESCE(
+                        (SELECT ROUND(AVG(score), 1) 
+                         FROM (
+                             SELECT student_id, score FROM submissions WHERE score IS NOT NULL
+                             UNION ALL
+                             SELECT student_id, score FROM quiz_attempts WHERE score IS NOT NULL
+                         ) AS scores WHERE scores.student_id = u.id),
+                        0.0
+                    ) AS gpa
+             FROM users u
+             WHERE u.role = 'student' AND u.status = 'active'
+             HAVING attendance_rate < 75 OR (gpa > 0 AND gpa < 5.0)
+             ORDER BY attendance_rate ASC, gpa ASC
+             LIMIT 5"
+        );
+
+        // Top teachers
+        $topTeachers = $this->db->query(
+            "SELECT u.id, u.full_name, u.email, u.avatar,
+                    (SELECT COUNT(*) FROM classes cl WHERE cl.teacher_id = u.id AND cl.status = 'active') as active_classes_count,
+                    (SELECT COUNT(*) FROM class_sessions cs JOIN classes cl ON cs.class_id = cl.id WHERE cl.teacher_id = u.id AND cs.session_date <= CURDATE()) as sessions_taught,
+                    (SELECT COUNT(*) FROM submissions s JOIN assignments a ON s.assignment_id = a.id WHERE a.teacher_id = u.id AND s.score IS NOT NULL) as assignments_graded
+             FROM users u
+             WHERE u.role = 'teacher' AND u.status = 'active'
+             ORDER BY sessions_taught DESC, assignments_graded DESC
+             LIMIT 4"
+        );
+
+        // Pending items needing attention
+        $pendingSupport = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM support_requests WHERE status IN ('pending_approval', 'sent')") ?: [])['total'] ?? 0);
+        $pendingContracts = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM contracts WHERE status = 'draft'") ?: [])['total'] ?? 0);
+
+        // Recent Audit logs
+        $recentLogs = $this->db->query("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 5");
+
+        return [
+            'compliance' => [
+                'not_recorded' => $notRecorded,
+                'late_recorded' => $lateRecorded,
+                'content_gaps' => $contentGaps,
+                'total_alerts' => count($notRecorded) + count($lateRecorded) + count($contentGaps),
+            ],
+            'grade_distribution' => $gradeDistribution,
+            'at_risk_students' => $atRiskStudents,
+            'top_teachers' => $topTeachers,
+            'pending_support_count' => $pendingSupport,
+            'pending_contracts_count' => $pendingContracts,
+            'recent_logs' => $recentLogs,
+        ];
+    }
 }
