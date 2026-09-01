@@ -1463,14 +1463,12 @@ $roleLabel = match ($currentUser['role'] ?? '') {
         ?>
         <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
             <!-- 1. TỔNG QUAN -->
-            <div class="nav-category">Tổng quan</div>
             <a href="<?= url('manager/dashboard') ?>" class="sidebar-nav-link <?= (activeGroup('manager/dashboard') || activeGroup('manager')) && !activeGroup('manager/reports') && !activeGroup('manager/support') && !activeGroup('manager/contracts') && !activeGroup('manager/classes') && !activeGroup('manager/courses') && !activeGroup('manager/enrollments') && !activeGroup('manager/users') && !activeGroup('manager/audit-logs') && !activeGroup('assessments') ? 'active' : '' ?>" data-label="Tổng quan">
                 <span class="material-symbols-outlined">dashboard</span>
                 <span class="nav-label">Tổng quan</span>
             </a>
 
             <!-- 2. BÁO CÁO & GIÁM SÁT (Đẩy lên ưu tiên cho Manager) -->
-            <div class="nav-category">Báo cáo</div>
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isManagerReportsActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1503,7 +1501,6 @@ $roleLabel = match ($currentUser['role'] ?? '') {
             </a>
 
             <!-- 3. PHÊ DUYỆT & VẬN HÀNH -->
-            <div class="nav-category">Vận hành</div>
             <a href="<?= url('manager/contracts') ?>" class="sidebar-nav-link <?= activeGroup('manager/contracts') || activeGroup('admin/contracts') ? 'active' : '' ?>" data-label="Hợp đồng">
                 <span class="material-symbols-outlined">description</span>
                 <span class="nav-label">Hợp đồng</span>
@@ -1514,7 +1511,6 @@ $roleLabel = match ($currentUser['role'] ?? '') {
             </a>
 
             <!-- 4. ĐÀO TẠO -->
-            <div class="nav-category">Đào tạo</div>
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isManagerTrainingActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1543,7 +1539,6 @@ $roleLabel = match ($currentUser['role'] ?? '') {
             </div>
 
             <!-- 5. NHÂN SỰ & HỌC VIÊN -->
-            <div class="nav-category">Nhân sự</div>
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isManagerUsersActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1577,14 +1572,12 @@ $roleLabel = match ($currentUser['role'] ?? '') {
         ?>
         <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
             <!-- 1. TỔNG QUAN -->
-            <div class="nav-category">Tổng quan</div>
             <a href="<?= url('admin/dashboard') ?>" class="sidebar-nav-link <?= (activeGroup('admin/dashboard') || activeGroup('admin')) && !activeGroup('admin/reports') && !activeGroup('admin/support') && !activeGroup('admin/contracts') && !activeGroup('admin/classes') && !activeGroup('admin/courses') && !activeGroup('admin/enrollments') && !activeGroup('admin/enrollment') && !activeGroup('admin/users') && !activeGroup('admin/documents') && !activeGroup('admin/news') && !activeGroup('admin/quizzes') && !activeGroup('admin/lessons') && !activeGroup('admin/audit-logs') && !activeGroup('assessments') ? 'active' : '' ?>" data-label="Tổng quan">
                 <span class="material-symbols-outlined">dashboard</span>
                 <span class="nav-label">Tổng quan</span>
             </a>
 
             <!-- 2. ĐÀO TẠO (Học vụ) -->
-            <div class="nav-category">Đào tạo</div>
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isAdminTrainingActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1625,7 +1618,6 @@ $roleLabel = match ($currentUser['role'] ?? '') {
             </a>
 
             <!-- 3. NGƯỜI DÙNG -->
-            <div class="nav-category">Người dùng</div>
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isAdminUsersActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1654,7 +1646,6 @@ $roleLabel = match ($currentUser['role'] ?? '') {
             </div>
 
             <!-- 4. NỘI DUNG -->
-            <div class="nav-category">Nội dung</div>
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isAdminContentActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1679,7 +1670,6 @@ $roleLabel = match ($currentUser['role'] ?? '') {
             </div>
 
             <!-- 5. VẬN HÀNH -->
-            <div class="nav-category">Vận hành</div>
             <a href="<?= url('admin/contracts') ?>" class="sidebar-nav-link <?= activeGroup('admin/contracts') ? 'active' : '' ?>" data-label="Hợp đồng">
                 <span class="material-symbols-outlined">description</span>
                 <span class="nav-label">Hợp đồng</span>
@@ -1690,7 +1680,6 @@ $roleLabel = match ($currentUser['role'] ?? '') {
             </a>
 
             <!-- 6. BÁO CÁO -->
-            <div class="nav-category">Báo cáo</div>
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isAdminReportsActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1715,7 +1704,6 @@ $roleLabel = match ($currentUser['role'] ?? '') {
             </div>
 
             <!-- 7. HỆ THỐNG -->
-            <div class="nav-category">Hệ thống</div>
             <a href="<?= url('admin/audit-logs') ?>" class="sidebar-nav-link <?= activeGroup('admin/audit-logs') ? 'active' : '' ?>" data-label="Nhật ký">
                 <span class="material-symbols-outlined">manage_history</span>
                 <span class="nav-label">Nhật ký hệ thống</span>

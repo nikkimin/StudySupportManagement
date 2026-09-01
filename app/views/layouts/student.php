@@ -1357,14 +1357,12 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         ?>
         <nav class="flex-grow-1 d-flex flex-column mt-2">
             <!-- 1. TỔNG QUAN -->
-            <div class="s-nav-category">Tổng quan</div>
             <a href="<?= url('student/dashboard') ?>" class="s-nav-link <?= activeGroup('student/dashboard') && !activeGroup('student/reports') && !activeGroup('student/grades') ? 'active' : '' ?>" data-label="Tổng quan">
                 <span class="material-symbols-outlined">dashboard</span>
                 <span class="nav-label">Tổng quan</span>
             </a>
 
             <!-- 2. HỌC TẬP -->
-            <div class="s-nav-category">Học tập</div>
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="s-nav-link sidebar-dropdown-toggle <?= $isStudyActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1393,7 +1391,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </div>
 
             <!-- 3. HỌC LIỆU -->
-            <div class="s-nav-category">Học liệu</div>
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="s-nav-link sidebar-dropdown-toggle <?= $isLibraryActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1418,7 +1415,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </div>
 
             <!-- 4. KẾT QUẢ -->
-            <div class="s-nav-category">Kết quả</div>
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="s-nav-link sidebar-dropdown-toggle <?= $isProgressActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1451,7 +1447,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             </div>
 
             <!-- 5. HỖ TRỢ -->
-            <div class="s-nav-category">Hỗ trợ</div>
             <a href="<?= url('support/requests') ?>" class="s-nav-link <?= activeGroup('support/requests') ? 'active' : '' ?>" data-label="Hỗ trợ">
                 <span class="material-symbols-outlined">support_agent</span>
                 <span class="nav-label">Hỗ trợ</span>
