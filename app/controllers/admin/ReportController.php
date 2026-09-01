@@ -48,4 +48,55 @@ class ReportController extends Controller
 
     public function revenue(): void {}
     public function students(): void {}
+
+    // ── GET admin/reports/compliance — Giám sát tuân thủ giảng viên ──
+    public function compliance(): void
+    {
+        $attendanceModel = new AttendanceModel();
+        $lessonModel     = new LessonModel();
+
+        // Bộ lọc khoảng thời gian cho phần "Thống kê chuyên cần"
+        $preset = $_GET['date_preset'] ?? 'month';
+        $startDate = null;
+        $endDate   = null;
+
+        if ($preset === 'today') {
+            $startDate = date('Y-m-d');
+            $endDate   = date('Y-m-d');
+        } elseif ($preset === 'week') {
+            $startDate = date('Y-m-d', strtotime('monday this week'));
+            $endDate   = date('Y-m-d', strtotime('sunday this week'));
+        } elseif ($preset === 'month') {
+            $startDate = date('Y-m-01');
+            $endDate   = date('Y-m-t');
+        } elseif ($preset === 'custom') {
+            $startInput = $_GET['start_date'] ?? '';
+            $endInput   = $_GET['end_date'] ?? '';
+            if ($startInput && $endInput) {
+                $startDate = date('Y-m-d', strtotime($startInput));
+                $endDate   = date('Y-m-d', strtotime($endInput));
+            }
+        }
+
+        $complianceAudit = $attendanceModel->getComplianceAudit();
+        $notRecorded = array_values(array_filter($complianceAudit, fn($r) => (int) $r['attendance_count'] === 0));
+        $lateRecorded = array_values(array_filter($complianceAudit, fn($r) => (int) $r['attendance_count'] > 0));
+
+        $absenceStats = $attendanceModel->getAbsenceStatsByClass($startDate, $endDate);
+        $contentGaps  = $lessonModel->getContentGapAlerts(7);
+
+        $this->view('admin/reports/compliance', [
+            'title'         => 'Giám sát tuân thủ giảng viên',
+            'currentUser'   => $this->session->currentUser(),
+            'notRecorded'   => $notRecorded,
+            'lateRecorded'  => $lateRecorded,
+            'absenceStats'  => $absenceStats,
+            'contentGaps'   => $contentGaps,
+            'filters'       => [
+                'date_preset' => $preset,
+                'start_date'  => $_GET['start_date'] ?? '',
+                'end_date'    => $_GET['end_date'] ?? '',
+            ],
+        ], 'admin');
+    }
 }

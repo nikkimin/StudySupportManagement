@@ -120,4 +120,95 @@ class AttendanceModel extends Model
             [$classId, $classId]
         );
     }
+
+    // ═══════════════════════════════════════════════════════════
+    // GIÁM SÁT & ĐÁNH GIÁ TUÂN THỦ GIẢNG VIÊN (Admin/Manager)
+    // ═══════════════════════════════════════════════════════════
+
+    /**
+     * Audit điểm danh: với mỗi buổi học đã tới ngày dạy (lesson_date <= hôm nay),
+     * xác định buổi đó:
+     *  - 'not_recorded' : chưa có bản ghi điểm danh nào
+     *  - 'late'         : có điểm danh nhưng ghi nhận (recorded_at) trễ hơn 24h
+     *                     so với giờ kết thúc buổi học (class_session.end_time,
+     *                     nếu buổi học không gắn session cụ thể thì coi như
+     *                     kết thúc lúc 23:59:59 ngày lesson_date)
+     *  - 'ontime'       : điểm danh đúng hạn
+     *
+     * @return array Danh sách buổi học kèm cờ audit, chỉ trả về các buổi
+     *                thuộc diện 'not_recorded' hoặc 'late' (dùng cho cảnh báo).
+     */
+    public function getComplianceAudit(): array
+    {
+        return $this->db->query(
+            "SELECT
+                l.id            AS lesson_id,
+                l.title         AS lesson_title,
+                l.lesson_date,
+                l.status        AS lesson_status,
+                cl.id           AS class_id,
+                cl.name         AS class_name,
+                u.id            AS teacher_id,
+                u.full_name     AS teacher_name,
+                cs.end_time     AS session_end_time,
+                COALESCE(
+                    TIMESTAMP(cs.session_date, cs.end_time),
+                    TIMESTAMP(l.lesson_date, '23:59:59')
+                )               AS expected_end_at,
+                MAX(a.recorded_at) AS last_recorded_at,
+                COUNT(a.id)        AS attendance_count,
+                TIMESTAMPDIFF(
+                    HOUR,
+                    COALESCE(TIMESTAMP(cs.session_date, cs.end_time), TIMESTAMP(l.lesson_date, '23:59:59')),
+                    MAX(a.recorded_at)
+                )               AS hours_late
+             FROM `lessons` l
+             JOIN `classes` cl ON l.class_id = cl.id
+             LEFT JOIN `users` u ON cl.teacher_id = u.id
+             LEFT JOIN `class_sessions` cs ON cs.id = l.class_session_id
+             LEFT JOIN `attendances` a ON a.lesson_id = l.id
+             WHERE l.status != 'cancelled'
+               AND l.lesson_date <= CURDATE()
+             GROUP BY l.id
+             HAVING attendance_count = 0
+                 OR hours_late > 24
+             ORDER BY l.lesson_date DESC"
+        );
+    }
+
+    /**
+     * Thống kê tỷ lệ vắng theo lớp/giáo viên trong khoảng thời gian
+     * (dựa trên lesson_date của buổi học, không phải recorded_at).
+     * Sắp xếp giảm dần theo tỷ lệ vắng để lộ ra lớp/GV cần nhắc nhở trước.
+     */
+    public function getAbsenceStatsByClass(?string $startDate = null, ?string $endDate = null): array
+    {
+        $dateCond = '';
+        $params = [];
+        if ($startDate && $endDate) {
+            $dateCond = ' AND l.lesson_date BETWEEN ? AND ? ';
+            $params = [$startDate, $endDate];
+        }
+
+        return $this->db->query(
+            "SELECT
+                cl.id            AS class_id,
+                cl.name          AS class_name,
+                u.id             AS teacher_id,
+                u.full_name      AS teacher_name,
+                COUNT(a.id)                        AS total_records,
+                SUM(a.status = 'absent')            AS absent_count,
+                SUM(a.status = 'late')              AS late_count,
+                SUM(a.status = 'present')           AS present_count,
+                ROUND(SUM(a.status = 'absent') / COUNT(a.id) * 100, 1) AS absent_rate
+             FROM `attendances` a
+             JOIN `lessons` l  ON a.lesson_id = l.id {$dateCond}
+             JOIN `classes` cl ON a.class_id = cl.id
+             LEFT JOIN `users` u ON cl.teacher_id = u.id
+             GROUP BY cl.id
+             HAVING total_records > 0
+             ORDER BY absent_rate DESC",
+            $params
+        );
+    }
 }

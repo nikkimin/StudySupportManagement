@@ -122,6 +122,22 @@ class CourseModel extends Model
         );
     }
 
+    /**
+     * Danh sách khóa học active, sắp xếp theo lộ trình tăng dần điểm số
+     * (dùng cho trang chủ & trang "Góc lộ trình").
+     * Ưu tiên sắp theo entry_score, sau đó theo giá — trùng khớp thứ tự
+     * Beginner -> Pre-IELTS -> ... -> Master trong dữ liệu hiện tại.
+     */
+    public function getRoadmap(): array
+    {
+        return $this->db->query(
+            "SELECT c.*
+             FROM `courses` c
+             WHERE c.`status` = 'active'
+             ORDER BY (c.`entry_score` + 0) ASC, c.`price` ASC, c.`id` ASC"
+        );
+    }
+
     public function search(string $keyword): array
     {
         $kw = "%{$keyword}%";

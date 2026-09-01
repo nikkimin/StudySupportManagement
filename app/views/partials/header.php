@@ -1,27 +1,67 @@
+<?php
+$isLoginPageFlag = isset($isLoginPage) && $isLoginPage;
+$isGuestPublicNav = !Session::isLoggedIn();
+?>
     <!-- Top AppBar Toolbar Full Width -->
-    <header class="header-custom d-flex justify-content-between align-items-center w-100">
-        <div>
-            <a href="<?= url() ?>">
-                <img src="<?= url('default_images/logo.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="max-height:55px;width:auto;">
-            </a>
-        </div>
+    <header class="header-custom">
+        <nav class="navbar navbar-expand-lg p-0">
+            <div class="container-fluid px-0">
+                <a class="navbar-brand p-0 me-4" href="<?= url() ?>">
+                    <img src="<?= url('default_images/logo.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="max-height:50px;width:auto;">
+                </a>
 
-        <div class="d-flex align-items-center gap-3">
-            <!-- Nút chuyển đổi Dark/Light Mode -->
-            <button id="themeToggleBtn"
-                    class="btn theme-toggle-btn"
-                    aria-label="Chuyển đổi chế độ sáng/tối"
-                    title="Chuyển đổi chế độ sáng/tối">
-                <span class="theme-icon-sun"><i class="fas fa-sun"></i></span>
-                <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
-            </button>
+                <?php if ($isGuestPublicNav): ?>
+                <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Mở menu">
+                    <i class="fas fa-bars fa-lg"></i>
+                </button>
 
-            <?php if (!(isset($isLoginPage) && $isLoginPage)): ?>
-            <a href="<?= url() ?>" class="btn btn-header-login px-4 py-2">
-                &lt;--- Quay lại
-            </a>
-            <?php endif; ?>
-        </div>
+                <div class="collapse navbar-collapse" id="publicNavbar">
+                    <ul class="navbar-nav mx-auto gap-lg-2 my-3 my-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom px-3 <?= active('', 'nav-link-active') ?>" href="<?= url() ?>">Trang chủ</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom px-3 <?= activeGroup('courses', 'nav-link-active') ?>" href="<?= url('courses') ?>">Khóa học</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom px-3 <?= activeGroup('tin-tuc', 'nav-link-active') ?><?= activeGroup('news', 'nav-link-active') ?>" href="<?= url('tin-tuc') ?>">Tin tức</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom px-3 <?= activeGroup('tai-lieu', 'nav-link-active') ?>" href="<?= url('tai-lieu') ?>">Tài liệu</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom px-3" href="#" data-bs-toggle="modal" data-bs-target="#registerModal">Đăng ký học</a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex align-items-center gap-2 gap-lg-3 flex-wrap">
+                        <button id="themeToggleBtn" class="btn theme-toggle-btn" aria-label="Chuyển đổi chế độ sáng/tối" title="Chuyển đổi chế độ sáng/tối">
+                            <span class="theme-icon-sun"><i class="fas fa-sun"></i></span>
+                            <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
+                        </button>
+
+                        <?php if (!$isLoginPageFlag): ?>
+                            <a href="<?= url('auth/login') ?>" class="btn btn-header-login px-4 py-2">
+                                Đăng nhập
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <?php else: ?>
+                <!-- Đã đăng nhập nhưng đang xem trang public (courses/tin-tuc/tai-lieu) -->
+                <div class="d-flex align-items-center gap-3 ms-auto">
+                    <button id="themeToggleBtn" class="btn theme-toggle-btn" aria-label="Chuyển đổi chế độ sáng/tối" title="Chuyển đổi chế độ sáng/tối">
+                        <span class="theme-icon-sun"><i class="fas fa-sun"></i></span>
+                        <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
+                    </button>
+                    <a href="<?= url() ?>" class="btn btn-header-login px-4 py-2">
+                        &lt;--- Quay lại
+                    </a>
+                </div>
+                <?php endif; ?>
+            </div>
+        </nav>
     </header>
 
     <style>
@@ -34,6 +74,17 @@
             top: 0;
             z-index: 1030;
             transition: all 0.3s ease;
+        }
+
+        .nav-link-custom {
+            color: #ffffff !important;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s;
+        }
+        .nav-link-custom:hover { background-color: rgba(255,255,255,0.15); }
+        .nav-link-custom.nav-link-active {
+            background-color: rgba(255,255,255,0.22);
         }
 
         .btn-header-nav {
@@ -52,12 +103,33 @@
             transform: translateY(-1px);
         }
 
+        .btn-header-outline {
+            border: 2px solid #ffffff;
+            background-color: transparent;
+            color: #ffffff;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+        .btn-header-outline:hover {
+            background-color: rgba(255,255,255,0.15);
+            color: #ffffff;
+        }
+
         .btn-header-login {
             border: 2px solid #ffffff;
             background-color: #ffffff;
             color: #16538E;
             border-radius: 50px;
             font-weight: 700;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             transition: all 0.3s ease;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
         }
@@ -105,6 +177,7 @@
             position: relative;
             overflow: hidden;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+            flex-shrink: 0;
         }
         .theme-toggle-btn:hover {
             background: #16538E;
@@ -147,6 +220,22 @@
         }
         [data-theme="dark"] .nav-link-custom:hover {
             color: #F49819 !important;
+        }
+        [data-theme="dark"] .nav-link-custom.nav-link-active {
+            background-color: rgba(244, 152, 25, 0.18);
+            color: #F49819 !important;
+        }
+
+        @media (max-width: 991.98px) {
+            .navbar-collapse {
+                background: #F49819;
+                border-radius: 12px;
+                padding: 16px;
+                margin-top: 8px;
+            }
+            [data-theme="dark"] .navbar-collapse {
+                background: #070d18;
+            }
         }
     </style>
 
