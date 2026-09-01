@@ -94,11 +94,30 @@ Target Coverage   : 100.0%
 ================================================================
 ```
 
-### Chạy Toàn Bộ Test Suite
+### Chạy Bộ Kiểm Thử Đơn Vị & Tích Hợp (Unit & Integration Tests)
 Chạy lệnh sau trên terminal PowerShell:
 ```powershell
 & "D:\xampp\php\php.exe" tests/runner.php
 ```
+
+### Chạy Bộ Kiểm Thử Tự Động Đa Phân Quyền & Quét Lỗi Toàn Bộ Nút Bấm (E2E Multi-Role UI Crawler)
+Tự động đăng nhập lần lượt từng vai trò (Admin, Manager, Teacher, Student, Guest), bóc tách DOM, duyệt qua hàng trăm trang và kiểm thử hàng nghìn nút bấm, liên kết, modal và biểu mẫu:
+```powershell
+# Chạy toàn bộ 5 phân quyền & xuất báo cáo HTML/Markdown
+& "D:\xampp\php\php.exe" tests/e2e_runner.php
+
+# Hoặc chạy riêng từng vai trò cụ thể:
+& "D:\xampp\php\php.exe" tests/e2e_runner.php --role=admin
+& "D:\xampp\php\php.exe" tests/e2e_runner.php --role=teacher
+& "D:\xampp\php\php.exe" tests/e2e_runner.php --role=student
+& "D:\xampp\php\php.exe" tests/e2e_runner.php --role=manager
+& "D:\xampp\php\php.exe" tests/e2e_runner.php --role=guest
+```
+
+> **Báo cáo trực quan sinh tự động tại:**
+> - `tests/reports/e2e_button_test_report.html` (Mở trực tiếp trên trình duyệt)
+> - `tests/reports/e2e_button_test_report.md`
+> - `tests/reports/e2e_button_test_report.json`
 
 ### Kiểm Tra Cú Pháp Toàn Dự Án
 ```powershell

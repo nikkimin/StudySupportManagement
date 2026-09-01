@@ -314,6 +314,7 @@ $router->post('profile/password',               'ProfileController', 'changePass
 // ==========================================
 $router->get('assessments',                    'AssessmentController', 'index');
 $router->get('assessments/show/{id}',          'AssessmentController', 'show');
+$router->get('assessments/{id}',               'AssessmentController', 'show');
 $router->get('assessments/create',              'AssessmentController', 'create');
 $router->post('assessments/create',             'AssessmentController', 'store');
 $router->get('assessments/edit/{id}',          'AssessmentController', 'edit');
