@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Aug 30, 2026 at 12:21 PM
+-- Generation Time: Sep 01, 2026 at 02:13 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -149,24 +149,6 @@ INSERT INTO `attendances` (`id`, `class_id`, `lesson_id`, `student_id`, `status`
 (192, 10, 102, 5, 'late', 'Bus delayed', 1, '2026-08-25 18:39:38'),
 (193, 10, 102, 32, 'present', '', 1, '2026-08-25 18:39:38'),
 (194, 10, 102, 45, 'absent', 'Excused medical leave', 1, '2026-08-25 18:39:38'),
-(195, 12, 120, 24, 'present', '', 1, '2026-08-25 18:39:38'),
-(196, 12, 120, 8, 'present', '', 1, '2026-08-25 18:39:38'),
-(197, 12, 120, 11, 'present', '', 1, '2026-08-25 18:39:38'),
-(198, 12, 120, 33, 'absent', '', 1, '2026-08-25 18:39:38'),
-(199, 12, 120, 38, 'present', '', 1, '2026-08-25 18:39:38'),
-(200, 12, 120, 49, 'present', '', 1, '2026-08-25 18:39:38'),
-(201, 12, 121, 24, 'present', '', 1, '2026-08-25 18:39:38'),
-(202, 12, 121, 8, 'present', '', 1, '2026-08-25 18:39:38'),
-(203, 12, 121, 11, 'absent', '', 1, '2026-08-25 18:39:38'),
-(204, 12, 121, 33, 'present', '', 1, '2026-08-25 18:39:38'),
-(205, 12, 121, 38, 'present', '', 1, '2026-08-25 18:39:38'),
-(206, 12, 121, 49, 'present', '', 1, '2026-08-25 18:39:38'),
-(207, 12, 122, 24, 'present', '', 1, '2026-08-25 18:39:38'),
-(208, 12, 122, 8, 'present', '', 1, '2026-08-25 18:39:38'),
-(209, 12, 122, 11, 'present', '', 1, '2026-08-25 18:39:38'),
-(210, 12, 122, 33, 'present', '', 1, '2026-08-25 18:39:38'),
-(211, 12, 122, 38, 'absent', '', 1, '2026-08-25 18:39:38'),
-(212, 12, 122, 49, 'present', '', 1, '2026-08-25 18:39:38'),
 (213, 14, 140, 64, 'present', '', 1, '2026-08-25 18:39:38'),
 (214, 14, 140, 7, 'present', '', 1, '2026-08-25 18:39:38'),
 (215, 14, 140, 12, 'present', '', 1, '2026-08-25 18:39:38'),
@@ -181,7 +163,285 @@ INSERT INTO `attendances` (`id`, `class_id`, `lesson_id`, `student_id`, `status`
 (224, 14, 142, 7, 'present', '', 1, '2026-08-25 18:39:38'),
 (225, 14, 142, 12, 'present', '', 1, '2026-08-25 18:39:38'),
 (226, 14, 142, 34, 'absent', '', 1, '2026-08-25 18:39:38'),
-(227, 14, 142, 42, 'present', '', 1, '2026-08-25 18:39:38');
+(227, 14, 142, 42, 'present', '', 1, '2026-08-25 18:39:38'),
+(236, 12, 398, 3, 'late', '', 0, '2026-09-01 14:04:14'),
+(237, 12, 398, 8, 'present', '', 0, '2026-09-01 14:04:14'),
+(238, 12, 398, 11, 'late', '', 0, '2026-09-01 14:04:14'),
+(239, 12, 398, 33, 'present', '', 0, '2026-09-01 14:04:14'),
+(240, 12, 398, 38, 'present', '', 0, '2026-09-01 14:04:14'),
+(241, 12, 398, 43, 'present', '', 0, '2026-09-01 14:04:14'),
+(242, 12, 398, 49, 'present', '', 0, '2026-09-01 14:04:14'),
+(243, 12, 398, 24, 'absent', '', 0, '2026-09-01 14:04:14');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `audit_logs`
+--
+
+CREATE TABLE `audit_logs` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED DEFAULT NULL,
+  `user_name` varchar(150) DEFAULT NULL,
+  `user_role` varchar(50) DEFAULT NULL,
+  `action` varchar(50) NOT NULL COMMENT 'LOGIN, LOGOUT, CREATE, UPDATE, DELETE, GRADE, EXPORT, SUBMIT',
+  `module` varchar(50) NOT NULL COMMENT 'auth, users, contracts, assessments, assignments, classes',
+  `description` text NOT NULL,
+  `target_type` varchar(100) DEFAULT NULL,
+  `target_id` varchar(100) DEFAULT NULL,
+  `old_data` longtext DEFAULT NULL,
+  `new_data` longtext DEFAULT NULL,
+  `ip_address` varchar(45) DEFAULT NULL,
+  `user_agent` text DEFAULT NULL,
+  `device` varchar(100) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `audit_logs`
+--
+
+INSERT INTO `audit_logs` (`id`, `user_id`, `user_name`, `user_role`, `action`, `module`, `description`, `target_type`, `target_id`, `old_data`, `new_data`, `ip_address`, `user_agent`, `device`, `created_at`) VALUES
+(1, NULL, NULL, NULL, 'SYSTEM_TEST', 'test', 'Test audit log system verification', 'system', '1', '{\"test\":1}', '{\"test\":2}', '127.0.0.1', NULL, NULL, '2026-09-01 14:00:16'),
+(2, NULL, NULL, NULL, 'SYSTEM_TEST', 'test', 'Test audit log system verification', 'system', '1', '{\"test\":1}', '{\"test\":2}', '127.0.0.1', NULL, NULL, '2026-09-01 14:00:58'),
+(3, NULL, NULL, NULL, 'SYSTEM_TEST', 'test', 'Test audit log system verification', 'system', '1', '{\"test\":1}', '{\"test\":2}', '127.0.0.1', NULL, NULL, '2026-09-01 14:01:20'),
+(4, 65, 'Quan Ly Trung Tam', 'manager', 'LOGOUT', 'auth', 'Đăng xuất tài khoản: Quan Ly Trung Tam (manager@educentre.vn)', 'users', '65', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', NULL, '2026-09-01 14:03:19'),
+(5, 1, 'Quản Trị Viên', 'admin', 'LOGIN', 'auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'users', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', NULL, '2026-09-01 14:03:22'),
+(6, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'auth', 'Đăng xuất tài khoản: Quản Trị Viên (admin@educentre.vn)', 'users', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', NULL, '2026-09-01 14:03:43'),
+(7, 2, 'Giảng Viên', 'teacher', 'LOGIN', 'auth', 'Đăng nhập thành công: Giảng Viên (teacher@educentre.vn)', 'users', '2', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', NULL, '2026-09-01 14:03:47'),
+(8, 2, 'Giảng Viên', 'teacher', 'LOGOUT', 'auth', 'Đăng xuất tài khoản: Giảng Viên (teacher@educentre.vn)', 'users', '2', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', NULL, '2026-09-01 14:04:18'),
+(9, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN', 'auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'users', '65', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', NULL, '2026-09-01 14:04:21'),
+(10, 65, 'Quan Ly Trung Tam', 'manager', 'LOGOUT', 'auth', 'Đăng xuất tài khoản: Quan Ly Trung Tam (manager@educentre.vn)', 'users', '65', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', NULL, '2026-09-01 14:05:02'),
+(11, 1, 'Quản Trị Viên', 'admin', 'LOGIN', 'auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'users', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', NULL, '2026-09-01 14:05:05'),
+(12, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'auth', 'Đăng xuất tài khoản: Quản Trị Viên (admin@educentre.vn)', 'users', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', NULL, '2026-09-01 14:07:23'),
+(13, 2, 'Giảng Viên', 'teacher', 'LOGIN', 'auth', 'Đăng nhập thành công: Giảng Viên (teacher@educentre.vn)', 'users', '2', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', NULL, '2026-09-01 14:07:25'),
+(14, 1, 'Administrator', 'admin', 'TEST_INIT', 'System', 'Khởi tạo thử nghiệm hệ thống Audit Log', 'System', '1', '{\"status\":\"inactive\"}', '{\"status\":\"active\"}', '127.0.0.1', '', 'Không xác định', '2026-09-01 14:19:54'),
+(15, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 14:20:13'),
+(16, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 14:20:15'),
+(17, 65, 'Quan Ly Trung Tam', 'manager', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":2,\"late_recorded_count\":7}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 14:24:40'),
+(18, 65, 'Quan Ly Trung Tam', 'manager', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 14:24:43'),
+(19, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 14:24:46'),
+(20, 1, 'Administrator', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Administrator (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\"}', '127.0.0.1', '', 'Không xác định', '2026-09-01 14:26:25'),
+(21, 1, 'Administrator', 'admin', 'USER_CREATE', 'User', 'Tạo tài khoản học viên mới: Nguyễn Văn An', 'User', '101', NULL, '{\"full_name\":\"Nguyễn Văn An\",\"role\":\"student\",\"status\":\"active\"}', '127.0.0.1', '', 'Không xác định', '2026-09-01 14:26:25'),
+(22, 65, 'Quan Ly Trung Tam', 'manager', 'SUPPORT_APPROVE', 'Support', 'Quản lý (Manager) phê duyệt đơn xin bảo lưu học tập #45', 'SupportRequest', '45', '{\"status\":\"pending_approval\"}', '{\"status\":\"approved\"}', '127.0.0.1', '', 'Không xác định', '2026-09-01 14:26:25'),
+(23, 2, 'Giảng Viên', 'teacher', 'ATTENDANCE_UPDATE', 'Attendance', 'Sửa kết quả điểm danh lớp IELTS-01, buổi \"Lesson 5\": Có mặt 18, Vắng 2, Trễ 1', 'Class', '12', '{\"student_45\":\"absent\"}', '{\"student_45\":\"present\"}', '127.0.0.1', '', 'Không xác định', '2026-09-01 14:26:25'),
+(24, 2, 'Giảng Viên', 'teacher', 'WRITING_GRADE', 'Grade', 'Chấm bài viết Writing Task 2 cho học viên Trần Thị B: Điểm 7.5/9', 'WritingSubmission', '88', NULL, '{\"score\":7.5,\"feedback\":\"Bài viết tốt, luận điểm rõ ràng.\"}', '127.0.0.1', '', 'Không xác định', '2026-09-01 14:26:25'),
+(25, 10, 'Nguyễn Học Viên', 'student', 'QUIZ_SUBMIT', 'Quiz', 'Học viên hoàn thành bài kiểm tra Reading Test 1: Điểm 8.5/10 (34/40 câu đúng)', 'QuizAttempt', '230', NULL, '{\"score\":8.5,\"correct\":34,\"total\":40}', '127.0.0.1', '', 'Không xác định', '2026-09-01 14:26:25'),
+(26, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 14:30:14'),
+(27, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 14:30:17'),
+(28, 65, 'Quan Ly Trung Tam', 'manager', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 14:33:09'),
+(29, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 14:33:13'),
+(30, 65, 'Quan Ly Trung Tam', 'manager', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 14:34:10'),
+(31, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 14:34:12'),
+(32, 1, 'Quản Trị Viên', 'admin', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":2,\"late_recorded_count\":7}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 14:40:27'),
+(33, 1, 'Quản Trị Viên', 'admin', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:05:06'),
+(34, 1, 'Quản Trị Viên', 'admin', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:05:07'),
+(35, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:05:09'),
+(36, 3, 'Học Viên', 'student', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Học Viên (student@educentre.vn)', 'User', '3', NULL, '{\"role\":\"student\",\"email\":\"student@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:05:17'),
+(37, 3, 'Học Viên', 'student', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Học Viên (student@educentre.vn)', 'User', '3', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:21:24'),
+(38, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:21:26'),
+(39, 65, 'Quan Ly Trung Tam', 'manager', 'VIEW_PROFILE', 'Profile', 'Xem trang thông tin cá nhân: Quan Ly Trung Tam', 'User', '65', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:22:16'),
+(40, 65, 'Quan Ly Trung Tam', 'manager', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:22:21'),
+(41, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:22:23'),
+(42, 65, 'Quan Ly Trung Tam', 'manager', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:22:26'),
+(43, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:22:26'),
+(44, 65, 'Quan Ly Trung Tam', 'manager', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:22:31'),
+(45, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:22:33'),
+(46, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:27:30'),
+(47, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:27:32'),
+(48, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:27:38'),
+(49, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:27:42'),
+(50, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:40:08'),
+(51, 65, 'Quan Ly Trung Tam', 'manager', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:41:51'),
+(52, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:41:53'),
+(53, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:42:38'),
+(54, 65, 'Quan Ly Trung Tam', 'manager', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:42:50'),
+(55, 65, 'Quan Ly Trung Tam', 'manager', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:51:25'),
+(56, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:51:28'),
+(57, 1, 'Quản Trị Viên', 'admin', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:55:35'),
+(58, 1, 'Quản Trị Viên', 'admin', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:55:56'),
+(59, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:56:04'),
+(60, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:56:06'),
+(61, 65, 'Quan Ly Trung Tam', 'manager', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:56:43'),
+(62, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:56:45'),
+(63, 1, 'Quản Trị Viên', 'admin', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:56:56'),
+(64, 1, 'Quản Trị Viên', 'admin', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:57:50'),
+(65, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:58:27'),
+(66, 3, 'Học Viên', 'student', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Học Viên (student@educentre.vn)', 'User', '3', NULL, '{\"role\":\"student\",\"email\":\"student@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:58:30'),
+(67, 3, 'Học Viên', 'student', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Học Viên (student@educentre.vn)', 'User', '3', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:58:42'),
+(68, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:58:44'),
+(69, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:58:49'),
+(70, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:58:53'),
+(71, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 15:59:02'),
+(72, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:03:07'),
+(73, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:03:32'),
+(74, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:03:32'),
+(75, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:04:15'),
+(76, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:04:23'),
+(77, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:04:45'),
+(78, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"today\",\"start_date\":\"2026-09-01 00:00:00\",\"end_date\":\"2026-09-01 23:59:59\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:04:51'),
+(79, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:04:58'),
+(80, 1, 'Quản Trị Viên', 'admin', 'SUPPORT_PROCESS_START', 'Support', 'Quản trị viên tiếp nhận xử lý yêu cầu #103 - Tiêu đề: Báo lỗi', 'SupportRequest', '103', '{\"status\":\"sent\"}', '{\"status\":\"in_progress\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:06:11'),
+(81, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:06:24'),
+(82, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:06:26'),
+(83, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:06:26'),
+(84, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:06:46'),
+(85, 65, 'Quan Ly Trung Tam', 'manager', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:06:47'),
+(86, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:08:19'),
+(87, 65, 'Quan Ly Trung Tam', 'manager', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:08:21'),
+(88, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:08:24'),
+(89, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:08:24'),
+(90, 1, 'Quản Trị Viên', 'admin', 'ENROLLMENT_UPDATE', 'Enrollment', 'Cập nhật thông tin đăng ký học #78 (Học viên ID: 59)', 'Enrollment', '78', '{\"course_id\":10,\"class_id\":null}', '{\"course_id\":5,\"class_id\":12}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:09:16'),
+(91, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:12:21'),
+(92, 2, 'Giảng Viên', 'teacher', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, '{\"role\":\"teacher\",\"email\":\"teacher@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:12:25'),
+(93, 2, 'Giảng Viên', 'teacher', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:17:51'),
+(94, 2, 'Giảng Viên', 'teacher', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, '{\"role\":\"teacher\",\"email\":\"teacher@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:18:01'),
+(95, 2, 'Giảng Viên', 'teacher', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:18:03'),
+(96, 2, 'Giảng Viên', 'teacher', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, '{\"role\":\"teacher\",\"email\":\"teacher@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:22:27'),
+(97, 2, 'Giảng Viên', 'teacher', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:24:42'),
+(98, 3, 'Học Viên', 'student', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Học Viên (student@educentre.vn)', 'User', '3', NULL, '{\"role\":\"student\",\"email\":\"student@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:24:46'),
+(99, 3, 'Học Viên', 'student', 'GRADE_VIEW', 'Grade', 'Học viên xem bảng kết quả học tập & chuyên cần (Điểm TB: 0.3, Chuyên cần: 0%)', 'Grade', '3', NULL, '{\"avg_score\":0.3,\"attendance_pct\":0,\"total_grades\":1}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:28:21'),
+(100, 3, 'Học Viên', 'student', 'VIEW_PROFILE', 'Profile', 'Xem trang thông tin cá nhân: Học Viên', 'User', '3', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:31:48'),
+(101, 3, 'Học Viên', 'student', 'VIEW_PROFILE', 'Profile', 'Xem trang thông tin cá nhân: Học Viên', 'User', '3', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:32:15'),
+(102, 3, 'Học Viên', 'student', 'GRADE_VIEW', 'Grade', 'Học viên xem bảng kết quả học tập & chuyên cần (Điểm TB: 0.3, Chuyên cần: 0%)', 'Grade', '3', NULL, '{\"avg_score\":0.3,\"attendance_pct\":0,\"total_grades\":1}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:32:28'),
+(103, 3, 'Học Viên', 'student', 'GRADE_VIEW', 'Grade', 'Học viên xem bảng kết quả học tập & chuyên cần (Điểm TB: 0.3, Chuyên cần: 0%)', 'Grade', '3', NULL, '{\"avg_score\":0.3,\"attendance_pct\":0,\"total_grades\":1}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:33:32'),
+(104, 3, 'Học Viên', 'student', 'GRADE_VIEW', 'Grade', 'Học viên xem bảng kết quả học tập & chuyên cần (Điểm TB: 0.3, Chuyên cần: 0%)', 'Grade', '3', NULL, '{\"avg_score\":0.3,\"attendance_pct\":0,\"total_grades\":1}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:34:48'),
+(105, 3, 'Học Viên', 'student', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Học Viên (student@educentre.vn)', 'User', '3', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:47:23'),
+(106, 3, 'Học Viên', 'student', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Học Viên (student@educentre.vn)', 'User', '3', NULL, '{\"role\":\"student\",\"email\":\"student@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:47:29'),
+(107, 3, 'Học Viên', 'student', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Học Viên (student@educentre.vn)', 'User', '3', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:47:32'),
+(108, 2, 'Giảng Viên', 'teacher', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, '{\"role\":\"teacher\",\"email\":\"teacher@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:47:34'),
+(109, 2, 'Giảng Viên', 'teacher', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:47:57'),
+(110, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:48:00'),
+(111, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:48:00'),
+(112, 1, 'Quản Trị Viên', 'admin', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:48:03'),
+(113, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:48:05'),
+(114, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:49:11'),
+(115, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:49:33'),
+(116, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:54:40'),
+(117, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:54:44'),
+(118, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:54:44'),
+(119, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:54:48'),
+(120, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:54:52'),
+(121, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:55:19'),
+(122, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:55:52'),
+(123, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:55:52'),
+(124, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:55:55'),
+(125, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:55:56'),
+(126, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:56:01'),
+(127, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:56:01'),
+(128, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:56:09'),
+(129, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:56:12'),
+(130, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:56:12'),
+(131, 65, 'Quan Ly Trung Tam', 'manager', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:56:16'),
+(132, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:56:17'),
+(133, 65, 'Quan Ly Trung Tam', 'manager', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:57:12'),
+(134, 3, 'Học Viên', 'student', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Học Viên (student@educentre.vn)', 'User', '3', NULL, '{\"role\":\"student\",\"email\":\"student@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:57:15'),
+(135, 3, 'Học Viên', 'student', 'GRADE_VIEW', 'Grade', 'Học viên xem bảng kết quả học tập & chuyên cần (Điểm TB: 0.3, Chuyên cần: 0%)', 'Grade', '3', NULL, '{\"avg_score\":0.3,\"attendance_pct\":0,\"total_grades\":1}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:57:21'),
+(136, 3, 'Học Viên', 'student', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Học Viên (student@educentre.vn)', 'User', '3', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:57:24'),
+(137, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:58:26');
+INSERT INTO `audit_logs` (`id`, `user_id`, `user_name`, `user_role`, `action`, `module`, `description`, `target_type`, `target_id`, `old_data`, `new_data`, `ip_address`, `user_agent`, `device`, `created_at`) VALUES
+(138, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:58:26'),
+(139, 65, 'Quan Ly Trung Tam', 'manager', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:58:28'),
+(140, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:58:29'),
+(141, 65, 'Quan Ly Trung Tam', 'manager', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:58:31'),
+(142, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:58:36'),
+(143, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:58:36'),
+(144, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:58:38'),
+(145, 2, 'Giảng Viên', 'teacher', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, '{\"role\":\"teacher\",\"email\":\"teacher@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:58:41'),
+(146, 2, 'Giảng Viên', 'teacher', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:59:34'),
+(147, 2, 'Giảng Viên', 'teacher', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, '{\"role\":\"teacher\",\"email\":\"teacher@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 16:59:38'),
+(148, 2, 'Giảng Viên', 'teacher', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, NULL, '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 17:01:07'),
+(149, NULL, NULL, 'guest', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Nội quy lớp học', 'Document', '14', NULL, '{\"slug\":\"noi-quy-lop-hoc\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:06'),
+(150, NULL, NULL, 'guest', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Tài liệu IELTS', 'Document', '1', NULL, '{\"slug\":\"tai-lieu-ielts\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:06'),
+(151, NULL, NULL, 'guest', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Video Luyện Nghe', 'Document', '2', NULL, '{\"slug\":\"video-luyen-nghe\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:07'),
+(152, NULL, NULL, 'guest', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Trò Chơi Tiếng Anh', 'Document', '3', NULL, '{\"slug\":\"tro-choi-tieng-anh\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:07'),
+(153, 3, 'Học Viên', 'student', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Học Viên (student@educentre.vn)', 'User', '3', NULL, '{\"role\":\"student\",\"email\":\"student@educentre.vn\"}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:10'),
+(154, 3, 'Học Viên', 'student', 'GRADE_VIEW', 'Grade', 'Học viên xem bảng kết quả học tập & chuyên cần (Điểm TB: 0.3, Chuyên cần: 0%)', 'Grade', '3', NULL, '{\"avg_score\":0.3,\"attendance_pct\":0,\"total_grades\":1}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:24'),
+(155, 3, 'Học Viên', 'student', 'VIEW_PROFILE', 'Profile', 'Xem trang thông tin cá nhân: Học Viên', 'User', '3', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:26'),
+(156, 3, 'Học Viên', 'student', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Nội quy lớp học', 'Document', '14', NULL, '{\"slug\":\"noi-quy-lop-hoc\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:36'),
+(157, 3, 'Học Viên', 'student', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Tài liệu IELTS', 'Document', '1', NULL, '{\"slug\":\"tai-lieu-ielts\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:36'),
+(158, 3, 'Học Viên', 'student', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Video Luyện Nghe', 'Document', '2', NULL, '{\"slug\":\"video-luyen-nghe\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:37'),
+(159, 3, 'Học Viên', 'student', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Trò Chơi Tiếng Anh', 'Document', '3', NULL, '{\"slug\":\"tro-choi-tieng-anh\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:37'),
+(160, 3, 'Học Viên', 'student', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Học Viên (student@educentre.vn)', 'User', '3', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:39'),
+(161, 2, 'Giảng Viên', 'teacher', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, '{\"role\":\"teacher\",\"email\":\"teacher@educentre.vn\"}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:40'),
+(162, 2, 'Giảng Viên', 'teacher', 'VIEW_PROFILE', 'Profile', 'Xem trang thông tin cá nhân: Giảng Viên', 'User', '2', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:46'),
+(163, 2, 'Giảng Viên', 'teacher', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Nội quy lớp học', 'Document', '14', NULL, '{\"slug\":\"noi-quy-lop-hoc\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:54'),
+(164, 2, 'Giảng Viên', 'teacher', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Tài liệu IELTS', 'Document', '1', NULL, '{\"slug\":\"tai-lieu-ielts\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:54'),
+(165, 2, 'Giảng Viên', 'teacher', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Video Luyện Nghe', 'Document', '2', NULL, '{\"slug\":\"video-luyen-nghe\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:54'),
+(166, 2, 'Giảng Viên', 'teacher', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Trò Chơi Tiếng Anh', 'Document', '3', NULL, '{\"slug\":\"tro-choi-tieng-anh\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:55'),
+(167, 2, 'Giảng Viên', 'teacher', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:57'),
+(168, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:58'),
+(169, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:58'),
+(170, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:59'),
+(171, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:59'),
+(172, 65, 'Quan Ly Trung Tam', 'manager', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:37:59'),
+(173, 65, 'Quan Ly Trung Tam', 'manager', 'VIEW_PROFILE', 'Profile', 'Xem trang thông tin cá nhân: Quan Ly Trung Tam', 'User', '65', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:04'),
+(174, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:04'),
+(175, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:04'),
+(176, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:04'),
+(177, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:05'),
+(178, 65, 'Quan Ly Trung Tam', 'manager', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:05'),
+(179, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:05'),
+(180, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:05'),
+(181, 65, 'Quan Ly Trung Tam', 'manager', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:11'),
+(182, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:12'),
+(183, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:12'),
+(184, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:12'),
+(185, 1, 'Quản Trị Viên', 'admin', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:15'),
+(186, 1, 'Quản Trị Viên', 'admin', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:16'),
+(187, 1, 'Quản Trị Viên', 'admin', 'VIEW_PROFILE', 'Profile', 'Xem trang thông tin cá nhân: Quản Trị Viên', 'User', '1', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:17'),
+(188, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:17'),
+(189, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:18'),
+(190, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:18'),
+(191, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:18'),
+(192, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:38:22'),
+(193, NULL, NULL, 'guest', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Nội quy lớp học', 'Document', '14', NULL, '{\"slug\":\"noi-quy-lop-hoc\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:44'),
+(194, NULL, NULL, 'guest', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Tài liệu IELTS', 'Document', '1', NULL, '{\"slug\":\"tai-lieu-ielts\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:44'),
+(195, NULL, NULL, 'guest', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Video Luyện Nghe', 'Document', '2', NULL, '{\"slug\":\"video-luyen-nghe\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:44'),
+(196, NULL, NULL, 'guest', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Trò Chơi Tiếng Anh', 'Document', '3', NULL, '{\"slug\":\"tro-choi-tieng-anh\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:44'),
+(197, 3, 'Học Viên', 'student', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Học Viên (student@educentre.vn)', 'User', '3', NULL, '{\"role\":\"student\",\"email\":\"student@educentre.vn\"}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:46'),
+(198, 3, 'Học Viên', 'student', 'GRADE_VIEW', 'Grade', 'Học viên xem bảng kết quả học tập & chuyên cần (Điểm TB: 0.3, Chuyên cần: 0%)', 'Grade', '3', NULL, '{\"avg_score\":0.3,\"attendance_pct\":0,\"total_grades\":1}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:47'),
+(199, 3, 'Học Viên', 'student', 'VIEW_PROFILE', 'Profile', 'Xem trang thông tin cá nhân: Học Viên', 'User', '3', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:47'),
+(200, 3, 'Học Viên', 'student', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Nội quy lớp học', 'Document', '14', NULL, '{\"slug\":\"noi-quy-lop-hoc\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:50'),
+(201, 3, 'Học Viên', 'student', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Tài liệu IELTS', 'Document', '1', NULL, '{\"slug\":\"tai-lieu-ielts\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:50'),
+(202, 3, 'Học Viên', 'student', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Video Luyện Nghe', 'Document', '2', NULL, '{\"slug\":\"video-luyen-nghe\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:50'),
+(203, 3, 'Học Viên', 'student', 'DOCUMENT_VIEW', 'Document', 'Xem/Tải chi tiết tài liệu: Trò Chơi Tiếng Anh', 'Document', '3', NULL, '{\"slug\":\"tro-choi-tieng-anh\",\"is_internal\":0}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:50'),
+(204, 3, 'Học Viên', 'student', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Học Viên (student@educentre.vn)', 'User', '3', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:53'),
+(205, 2, 'Giảng Viên', 'teacher', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, '{\"role\":\"teacher\",\"email\":\"teacher@educentre.vn\"}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:53'),
+(206, 2, 'Giảng Viên', 'teacher', 'VIEW_PROFILE', 'Profile', 'Xem trang thông tin cá nhân: Giảng Viên', 'User', '2', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:39:54'),
+(207, 2, 'Giảng Viên', 'teacher', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Giảng Viên (teacher@educentre.vn)', 'User', '2', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:02'),
+(208, 65, 'Quan Ly Trung Tam', 'manager', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, '{\"role\":\"manager\",\"email\":\"manager@educentre.vn\"}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:02'),
+(209, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:03'),
+(210, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:03'),
+(211, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:03'),
+(212, 65, 'Quan Ly Trung Tam', 'manager', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:03'),
+(213, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:03'),
+(214, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:03'),
+(215, 65, 'Quan Ly Trung Tam', 'manager', 'VIEW_PROFILE', 'Profile', 'Xem trang thông tin cá nhân: Quan Ly Trung Tam', 'User', '65', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:04'),
+(216, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:04'),
+(217, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:05'),
+(218, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:05'),
+(219, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:05'),
+(220, 65, 'Quan Ly Trung Tam', 'manager', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:05'),
+(221, 65, 'Quan Ly Trung Tam', 'manager', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:05'),
+(222, 65, 'Quan Ly Trung Tam', 'manager', 'MANAGER_DASHBOARD_VIEW', 'Manager', 'Truy cập Trung tâm Điều hành & Quản lý Học vụ', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:05'),
+(223, 65, 'Quan Ly Trung Tam', 'manager', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quan Ly Trung Tam (manager@educentre.vn)', 'User', '65', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:11'),
+(224, 1, 'Quản Trị Viên', 'admin', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, '{\"role\":\"admin\",\"email\":\"admin@educentre.vn\"}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:11'),
+(225, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:12'),
+(226, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:12'),
+(227, 1, 'Quản Trị Viên', 'admin', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:13'),
+(228, 1, 'Quản Trị Viên', 'admin', 'COMPLIANCE_AUDIT_VIEW', 'Report', 'Xem báo cáo giám sát tuân thủ giảng viên', 'Report', NULL, NULL, '{\"not_recorded_count\":3,\"late_recorded_count\":7}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:14'),
+(229, 1, 'Quản Trị Viên', 'admin', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:14'),
+(230, 1, 'Quản Trị Viên', 'admin', 'REPORT_VIEW', 'Report', 'Xem báo cáo thống kê chỉ số hoạt động trung tâm (toàn thời gian)', 'Report', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:14'),
+(231, 1, 'Quản Trị Viên', 'admin', 'VIEW_PROFILE', 'Profile', 'Xem trang thông tin cá nhân: Quản Trị Viên', 'User', '1', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:15'),
+(232, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:16'),
+(233, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:16'),
+(234, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:16'),
+(235, 1, 'Quản Trị Viên', 'admin', 'ADMIN_DASHBOARD_VIEW', 'Admin', 'Truy cập Bảng điều khiển Quản trị Hệ thống', 'Dashboard', NULL, NULL, '{\"preset\":\"\",\"start_date\":null,\"end_date\":null}', '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:16'),
+(236, 1, 'Quản Trị Viên', 'admin', 'LOGOUT', 'Auth', 'Đăng xuất khỏi hệ thống: Quản Trị Viên (admin@educentre.vn)', 'User', '1', NULL, NULL, '::1', 'EnglishDoAn-E2E-Crawler/1.0 (Windows NT 10.0; Win64; x64) TestSuite', 'Desktop - Browser - Windows 10/11', '2026-09-01 18:40:21'),
+(237, 3, 'Học Viên', 'student', 'LOGIN_SUCCESS', 'Auth', 'Đăng nhập thành công: Học Viên (student@educentre.vn)', 'User', '3', NULL, '{\"role\":\"student\",\"email\":\"student@educentre.vn\"}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 18:45:21'),
+(238, 3, 'Học Viên', 'student', 'GRADE_VIEW', 'Grade', 'Học viên xem bảng kết quả học tập & chuyên cần (Điểm TB: 0.3, Chuyên cần: 0%)', 'Grade', '3', NULL, '{\"avg_score\":0.3,\"attendance_pct\":0,\"total_grades\":1}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 19:03:45'),
+(239, 3, 'Học Viên', 'student', 'GRADE_VIEW', 'Grade', 'Học viên xem bảng kết quả học tập & chuyên cần (Điểm TB: 0.3, Chuyên cần: 0%)', 'Grade', '3', NULL, '{\"avg_score\":0.3,\"attendance_pct\":0,\"total_grades\":1}', '::1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36 Edg/152.0.0.0', 'Desktop - Edge - Windows 10/11', '2026-09-01 19:04:03');
 
 -- --------------------------------------------------------
 
@@ -216,7 +476,16 @@ INSERT INTO `classes` (`id`, `name`, `course_id`, `teacher_id`, `room`, `schedul
 (27, 'Lớp Bổ Trợ - KHÓA HỌC PRE IELTS', 5, 2, 'Phòng 2', 'Thứ 2, 4, 6 | 14:00 - 17:00', 30, 'active', '2026-08-19 15:43:52'),
 (28, 'Lớp Bổ Trợ - KHÓA HỌC FRESHMAN', 6, 23, 'Phòng 4', 'Thứ 2, 4, 6 | 08:00 - 11:00', 30, 'active', '2026-08-19 15:43:52'),
 (29, 'PRE-IELTS - Lớp sáng', 5, 2, 'Phòng 1', 'Thứ 3, 4, 5 | 18:00 - 21:00', 30, 'active', '2026-08-23 15:14:58'),
-(30, 'PRE-IELTS - Lớp chiều', 5, 2, 'Phòng 2', 'Thứ 3, 6, 7 | 18:00 - 21:00', 30, 'active', '2026-08-23 15:22:35');
+(30, 'PRE-IELTS - Lớp chiều', 5, 2, 'Phòng 2', 'Thứ 3, 6, 7 | 18:00 - 21:00', 30, 'active', '2026-08-23 15:22:35'),
+(1000, 'Regression Class 101', 1000, NULL, NULL, NULL, 30, 'active', '2026-09-01 14:51:29'),
+(1001, 'Att Class', 1001, NULL, NULL, NULL, 30, 'active', '2026-09-01 14:51:29'),
+(1002, 'QA Test Class 6a968401d3b02', 1001, NULL, 'Phòng 204', 'Thứ 2, 4, 6 (18:00 - 19:30)', 25, 'active', '2026-09-01 14:51:29'),
+(1003, 'Conflict Class 6a968401de6e1', 1003, NULL, NULL, NULL, 30, 'active', '2026-09-01 14:51:29'),
+(1004, 'Grade Class', 1004, NULL, NULL, NULL, 30, 'active', '2026-09-01 14:51:29'),
+(1005, 'Session Progress Class', 1005, NULL, NULL, NULL, 30, 'active', '2026-09-01 14:51:29'),
+(1006, 'Regression Class 101', 1006, NULL, NULL, NULL, 30, 'active', '2026-09-01 14:55:20'),
+(1008, 'QA Test Class 6a9684e8efcd8', 1001, NULL, 'Phòng 204', 'Thứ 2, 4, 6 (18:00 - 19:30)', 25, 'active', '2026-09-01 14:55:20'),
+(1009, 'Conflict Class 6a9684e905c01', 1009, NULL, NULL, NULL, 30, 'active', '2026-09-01 14:55:21');
 
 -- --------------------------------------------------------
 
@@ -275,7 +544,7 @@ INSERT INTO `class_sessions` (`id`, `class_id`, `session_date`, `start_time`, `e
 (35, 11, '2026-09-24', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
 (36, 11, '2026-09-26', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
 (37, 11, '2026-09-29', '18:00:00', '21:00:00', NULL, 'Phòng 1', 'upcoming', NULL),
-(38, 12, '2026-08-24', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(38, 12, '2026-08-24', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'completed', NULL),
 (39, 12, '2026-08-26', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
 (40, 12, '2026-08-28', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
 (41, 12, '2026-08-31', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
@@ -486,7 +755,9 @@ INSERT INTO `class_sessions` (`id`, `class_id`, `session_date`, `start_time`, `e
 (246, 30, '2026-10-16', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
 (247, 30, '2026-10-17', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
 (248, 30, '2026-10-20', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
-(249, 30, '2026-10-23', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL);
+(249, 30, '2026-10-23', '18:00:00', '21:00:00', NULL, 'Phòng 2', 'upcoming', NULL),
+(255, 1005, '2026-09-01', '18:00:00', '19:30:00', NULL, NULL, 'completed', NULL),
+(256, 1005, '2026-09-03', '18:00:00', '19:30:00', NULL, NULL, '', NULL);
 
 -- --------------------------------------------------------
 
@@ -609,7 +880,14 @@ INSERT INTO `courses` (`id`, `name`, `description`, `thumbnail`, `level`, `entry
 (8, 'IELTS JUNIOR', '<h4>Giới thiệu khóa học</h4>\n<p>Khóa học dành cho các bạn học viên mong muốn chinh phục IELTS 5.5-6.0, phát triển tất cả các kỹ năng toàn diện để học viên dễ dàng nâng cao điểm số IELTS của mình.</p>\n<h4>A. Lợi ích khóa học</h4>\n<ul>\n<li>Khóa học được thiết kế đặc biệt, tập trung vào luyện thi đọc học thuật, viết luận văn, phát triển kỹ năng nghe - nói, giúp học viên xây dựng được chiến lược làm bài thi hiệu quả.</li>\n<li>Học viên được trải nghiệm các bài thi thử thường xuyên theo tuần/ quý, từ đó dễ dàng chinh phục mục tiêu 4.5 - 6.0 IELTS.</li>\n<li>Cải thiện từ vựng, ngữ pháp, phát âm IELTS và sự linh hoạt khi áp dụng Speaking & Writing.</li>\n<li>Cải thiện khả năng Listening thông qua luyện tập các dạng đề chính.</li>\n<li>Tập trung cải thiện từ vựng và sự thành thạo khi luyện Speaking.</li>\n<li>Phân tích và áp dụng thành thạo kỹ thuật làm bài Reading & Listening cho tất cả các dạng đề.</li>\n</ul>\n<h4>B. Giáo trình & Nội dung</h4>\n<p><strong>Giáo trình:</strong> Mindset for IELTS (Cambridge), Complete IELTS, Cambridge 10-17,…</p>\n<p><strong>Thời lượng:</strong> 30 buổi (28 buổi học + 1 buổi midterm test + 1 buổi final test)</p>\n<ul>\n<li><strong>Từ vựng:</strong> 150 từ vựng thuộc 08 chủ đề phổ biến khác nhau: relationships, places and building, food and drink, leisure time, nature world,...</li>\n<li><strong>Ngữ pháp:</strong> Hệ thống các điểm ngữ pháp căn bản cho bài thi IELTS: thì của động từ, số đếm, câu điều kiện, mệnh đề.... cung cấp các hướng dẫn ngữ pháp quan trọng từ đại học Cambridge.</li>\n<li><strong>Phát âm:</strong> Chuẩn hóa hệ thống phát âm, sắp xếp ý tưởng, vận dụng từ vựng, đặc biệt nhấn mạnh vào những phần học viên hay mắc lỗi.</li>\n<li><strong>Kỹ năng:</strong> Học viên sẽ được thực hành với các dạng câu hỏi khác nhau trong phần thi IELTS Listening và IELTS Reading: Gap fills, multiple choice, classification, labeling a diagram,… và một số chiến lược làm bài hiệu quả. Tập trung chuyên sâu vào Speaking part 1 và 2. Hướng dẫn chiến thuật làm bài, cấu trúc câu trả lời, sắp xếp ý tưởng, sử dụng từ vựng. Ngoài ra, học viên được giới thiệu cơ bản về part 3 trong thời gian thực hành trên lớp. Khóa học giới thiệu về Writing task 1, task 2 và chiến lược làm bài cơ bản. Luyện tập viết task 1 cho 2 dạng: pie chart và line/bar graph dưới dạng các câu so sánh cơ bản. Thực hành viết task 2 dạng Problem – Solution.</li>\n</ul>\n<h4>C. Bài tập và Bổ trợ</h4>\n<p><strong>Tests:</strong> Mini skill test (online and offline): 20 tests, Midterm test + Final test (offline): 2 tests</p>\n<p><strong>Bổ trợ:</strong> Bổ trợ: 1 buổi/tuần</p>\n<p><strong>Tài liệu:</strong> Mindset for IELTS 2, Complete IELTS band 5.0-6.5, Cambridge IELTS (10-17)</p>\n<h4>D. Mô hình lớp học</h4>\n<p><strong>Mô hình:</strong> 1 giảng viên - (10-12) học viên</p>\n<ul>\n<li>Học viên sau khi lên lớp phải hoàn thành đầy đủ bài tập về nhà trước buổi học kỹ năng đó tiếp theo.</li>\n<li>Trong mỗi buổi học, học viên được yêu cầu ghi chép theo chỉ dẫn của giảng viên. Học viên phải tích cực tham gia các hoạt động nhóm trên lớp để đạt kết quả tốt nhất.</li>\n<li>Học viên viết lại hoặc ghi âm lại bài nói nếu được giáo viên yêu cầu.</li>\n<li>Trong quá trình làm bài tập ở nhà, tất cả những thắc mắc đều được giáo viên trực tiếp giải đáp bằng điện thoại, email hoặc Zalo group lớp. Các câu hỏi dài hoặc cần ví dụ minh hoạ cụ thể sẽ được giải đáp bằng email.</li>\n</ul>\n', NULL, 'intermediate', '4.5', '5.5', 5000000.00, 30, '2026-08-22', '2029-08-22', 'active', '2026-08-19 15:14:55', '2026-08-21 23:31:42'),
 (9, 'IELTS SENIOR', '<h4>Giới thiệu khóa học</h4>\n<p>Khóa học giúp tối ưu hóa điểm thi từng kỹ năng chuyên nghiệp, phát triển toàn diện cả 4 kỹ năng Nghe, Nói, Đọc, Viết qua việc cọ xát liên tục bằng các bài thi thử, phát triển vốn từ vựng theo chủ đề, từ đó tăng cường khả năng nghe, nói, phản xạ Anh ngữ và tự tin đối diện với giám khảo chấm thi, dễ dàng chinh phục mục tiêu.</p>\n<h4>A. Lợi ích khóa học</h4>\n<ul>\n<li>Tăng tốc cải thiện hệ thống từ vựng, ngữ pháp và phát âm để tăng tốc điểm số.</li>\n<li>Tăng cường và cải thiện khả năng Listening thông qua luyện tập tăng tốc độ nghe và luyện tập các dạng đề.</li>\n<li>Tăng cường khả năng Speaking với tất cả các topic thông dụng nhất; luyện nói, thuyết trình, thảo luận các chủ đề chính.</li>\n<li>Áp dụng chiến lược, chiến thuật đơn giản, đạt điểm cao trong quá trình làm đề thi.</li>\n<li>Sử dụng nhiều tài liệu và gói học bổ trợ như: tài liệu bổ trợ, giáo viên hướng dẫn bổ trợ giúp học viên có thêm nhiều thời gian học.</li>\n</ul>\n<h4>B. Giáo trình & Nội dung</h4>\n<p><strong>Giáo trình:</strong> Mindset for IELTS (Cambridge), Complete IELTS, Cambridge 10-17, National Geographic Achieve IELTS 1,….</p>\n<p><strong>Thời lượng:</strong> 35 buổi (33 buổi học + 1 buổi midterm test + 1 buổi final test)</p>\n<ul>\n<li><strong>Từ vựng:</strong> Phát triển vốn từ vựng với các chủ đề thường gặp xuyên suốt 35 bài học tại lớp. Cung cấp các từ vựng phổ biến bổ trợ luyện tập Speaking.</li>\n<li><strong>Ngữ pháp:</strong> Bổ sung những điểm ngữ pháp nâng cao, xen kẽ các điểm ngữ pháp cần thiết giúp nâng cao điểm Writing và Speaking trên 6.5.</li>\n<li><strong>Phát âm:</strong> Chuẩn hóa hệ thống phát âm, sắp xếp ý tưởng, vận dụng từ vựng, đặc biệt nhấn mạnh vào những phần học viên hay mắc lỗi.</li>\n<li><strong>Kỹ năng:</strong> Toàn bộ các dạng câu hỏi trong bài thi Listening và Reading đều được luyện tập theo các chủ đề với độ dài và độ khó như bài thi thật. Học viên được luyện tập cả 3 phần trong bài thi Speaking vào mỗi buổi học nhằm biết được phương pháp hình thành nên bài nói theo đúng format bài thi IELTS. Hướng dẫn nhận dạng tất cả các dạng câu hỏi và cách thức xây dựng câu trả lời để đạt điểm tối đa trong phần thi Speaking. Khóa học sẽ tập trung vào tất cả các dạng bài Writing reports và essays, cách sử dụng các điểm từ ngữ để làm bài viết trở nên mượt mà hơn và xây dựng được vốn từ vựng theo từng chủ đề. Học viên sẽ được thực hành 6 bài viết Task 1 và 4 bài viết Task 2 do giảng viên trực tiếp chấm điểm và nhận xét.</li>\n</ul>\n<h4>C. Bài tập và Bổ trợ</h4>\n<p><strong>Tests:</strong> Mini skill test (online and offline): 25 tests, Midterm test + Final test (offline): 2 tests</p>\n<p><strong>Bổ trợ:</strong> Bổ trợ: 1 buổi/tuần</p>\n<p><strong>Tài liệu:</strong> Mindset for IELTS 3, Complete IELTS band 6.5-7.5, Cambridge IELTS (10-17), TEST builder 2</p>\n<h4>D. Mô hình lớp học</h4>\n<p><strong>Mô hình:</strong> 1 giảng viên - (9-10) học viên</p>\n<ul>\n<li>Học viên sau khi lên lớp phải hoàn thành đầy đủ bài tập về nhà trước buổi học kỹ năng đó tiếp theo.</li>\n<li>Trong mỗi buổi học, học viên được yêu cầu ghi chép theo chỉ dẫn của giảng viên. Học viên phải tích cực tham gia các hoạt động nhóm trên lớp để đạt kết quả tốt nhất.</li>\n<li>Học viên viết lại hoặc ghi âm lại bài nói nếu được giáo viên yêu cầu.</li>\n<li>Trong quá trình làm bài tập ở nhà, tất cả những thắc mắc đều được giáo viên trực tiếp giải đáp bằng điện thoại, email hoặc Zalo group lớp. Các câu hỏi dài hoặc cần ví dụ minh hoạ cụ thể sẽ được giải đáp bằng email.</li>\n</ul>\n', NULL, 'advanced', '5.5', '6.5', 5500000.00, 35, '2026-08-22', '2029-08-22', 'active', '2026-08-19 15:14:55', '2026-08-21 23:14:29'),
 (10, 'IELTS EXPERT', '<h4>Giới thiệu khóa học</h4>\n<p>Khóa học dành cho các bạn có vốn kiến thức tốt về cả tiếng Anh và format kỳ thi IELTS, mong muốn đạt mức điểm cao, sử dụng tiếng Anh trôi chảy hơn để phục vụ các mục đích đi du học, xin học bổng.</p>\n<h4>A. Lợi ích khóa học</h4>\n<ul>\n<li>Khóa học tập trung phát triển các kỹ năng tiếng Anh học thuật nâng cao; Viết luận, Nghe, Nói, Phản xạ Anh ngữ.</li>\n<li>Khóa học tập trung vào luyện tập các dạng bài thi sát với bài thi thật và khó hơn, lạ hơn, để giúp học viên tự tin khi đi thi và đạt điểm số cao từ 7.0 – 7.5 trong kỳ thi IELTS.</li>\n<li>Học viên được chỉnh sửa Ngữ âm và luyện tập sử dụng các cách diễn đạt nâng cao một cách tự nhiên để đạt điểm số cao trong phần thi Nói.</li>\n</ul>\n<h4>B. Giáo trình & Nội dung</h4>\n<p><strong>Giáo trình:</strong> Mindset for IELTS (Cambridge), Complete IELTS, Cambridge 10-17, McMillan Improve your Skills for IELTS 7.0,…</p>\n<p><strong>Thời lượng:</strong> 20 buổi (18 buổi học + 1 buổi midterm test + 1 buổi final test)</p>\n<ul>\n<li><strong>Từ vựng:</strong> Phát triển vốn từ vựng với các chủ đề thường gặp xuyên suốt 20 bài học tại lớp. Cung cấp các từ vựng phổ biến bổ trợ luyện tập Speaking.</li>\n<li><strong>Ngữ pháp:</strong> Bổ sung những điểm ngữ pháp nâng cao, xen kẽ các điểm ngữ pháp cần thiết giúp nâng cao điểm Writing và Speaking trên 7.0.</li>\n<li><strong>Phát âm:</strong> Chuẩn hóa hệ thống phát âm, sắp xếp ý tưởng, vận dụng từ vựng đắt giá, đặc biệt nhấn mạnh vào những phần học viên hay mắc lỗi.</li>\n<li><strong>Kỹ năng:</strong> Toàn bộ các dạng câu hỏi trong bài thi Listening và Reading đều được luyện tập theo các chủ đề với độ dài và độ khó như bài thi thật. Học viên được luyện tập cả 3 phần trong bài thi Speaking vào mỗi buổi học nhằm biết được phương pháp hình thành nên bài nói theo đúng format bài thi IELTS. Hướng dẫn nhận dạng tất cả các dạng câu hỏi và cách thức xây dựng câu trả lời để đạt điểm tối đa trong phần thi Speaking. Khóa học sẽ tập trung vào tất cả các dạng bài Writing reports và essays, cách sử dụng các điểm từ ngữ để làm bài viết trở nên mượt mà hơn và xây dựng được vốn từ vựng theo từng chủ đề. Học viên sẽ được thực hành 6 bài viết Task 1 và 4 bài viết Task 2 do giảng viên trực tiếp chấm điểm và nhận xét.</li>\n</ul>\n<h4>C. Bài tập và Bổ trợ</h4>\n<p><strong>Tests:</strong> Mini skill test (online and offline): 15 tests, Midterm test + Final test (offline): 2 tests</p>\n<p><strong>Bổ trợ:</strong> Bổ trợ: 1 buổi/tuần</p>\n<p><strong>Tài liệu:</strong> Mindset for IELTS 3, Complete IELTS band 6.5-7.5, Cambridge IELTS (10-17), TEST builder 2</p>\n<h4>D. Mô hình lớp học</h4>\n<p><strong>Mô hình:</strong> 1 giảng viên - (9-10) học viên</p>\n<ul>\n<li>Học viên sau khi lên lớp phải hoàn thành đầy đủ bài tập về nhà trước buổi học kỹ năng đó tiếp theo.</li>\n<li>Trong mỗi buổi học, học viên được yêu cầu ghi chép theo chỉ dẫn của giảng viên. Học viên phải tích cực tham gia các hoạt động nhóm trên lớp để đạt kết quả tốt nhất.</li>\n<li>Học viên viết lại hoặc ghi âm lại bài nói nếu được giáo viên yêu cầu.</li>\n<li>Trong quá trình làm bài tập ở nhà, tất cả những thắc mắc đều được giáo viên trực tiếp giải đáp bằng điện thoại, email hoặc Zalo group lớp. Các câu hỏi dài hoặc cần ví dụ minh hoạ cụ thể sẽ được giải đáp bằng email.</li>\n</ul>\n', NULL, 'advanced', '6.5', '7.0', 6000000.00, 20, '2026-08-22', '2029-08-22', 'active', '2026-08-19 15:14:55', '2026-08-21 23:14:29'),
-(11, 'IELTS MASTER', '<h4>Giới thiệu khóa học</h4>\n<p>Khóa học cung cấp cho các bạn học viên phương pháp, bí quyết làm bài ưu việt cho từng dạng bài thi cụ thể. Đồng thời, phát triển khả năng Anh ngữ vượt trội giúp học viên tự tin đi du học, tham gia giảng dạy hoặc phục vụ công việc.</p>\n<h4>A. Lợi ích khóa học</h4>\n<ul>\n<li>Ôn luyện kỹ chiến dịch làm từng dạng bài trong đề thi IELTS, tập trung chuyên sâu vào 2 kỹ năng Speaking & Writing.</li>\n<li>Chú trọng phân tích các lỗi hay mắc phải ở band 6.5-7.0 IELTS để có hướng cải thiện để đạt được 7.5+ IELTS.</li>\n<li>Tăng ít nhất 700 từ vựng và cấu trúc ngữ pháp học thuật để đạt band 7.5+ IELTS.</li>\n<li>Thực hành luyện tập cả 4 kỹ năng ngay trên lớp.</li>\n<li>Áp dụng chiến lược, chiến thuật để đạt band 7.5+.</li>\n<li>Học viên được hoàn thiện ngữ âm, được giáo viên bản ngữ hướng dẫn các cách diễn đạt với ngôn ngữ và thành ngữ phong phú, nâng cao và tự nhiên.</li>\n</ul>\n<h4>B. Giáo trình & Nội dung</h4>\n<p><strong>Giáo trình:</strong> Mindset for IELTS (Cambridge), Complete IELTS, Cambridge 10-17, McMillan Direct to IELTS,…</p>\n<p><strong>Thời lượng:</strong> 20 buổi (18 buổi học + 1 buổi midterm test + 1 buổi final test)</p>\n<ul>\n<li><strong>Từ vựng:</strong> Nâng cấp 300 từ vựng theo chủ đề.</li>\n<li><strong>Ngữ pháp:</strong> Bổ sung những điểm ngữ pháp nâng cao.</li>\n<li><strong>Phát âm:</strong> Nhấn mạnh vào những phần học viên hay mắc lỗi. Tham gia mock-test liên tục.</li>\n<li><strong>Kỹ năng:</strong> Toàn bộ các dạng câu hỏi trong bài thi Listening và Reading đều được luyện tập theo các chủ đề với độ dài và độ khó như bài thi thật. Học viên sẽ được thực hành 8 bài viết Task 1 và 8 bài viết Task 2 do giảng viên trực tiếp chấm điểm và nhận xét.</li>\n</ul>\n<h4>C. Bài tập và Bổ trợ</h4>\n<p><strong>Tests:</strong> Mini skill test (online and offline): 15 tests, Midterm test + Final test (offline): 2 tests</p>\n<p><strong>Bổ trợ:</strong> Bổ trợ: 1 buổi/tuần</p>\n<p><strong>Tài liệu:</strong> The official Cambridge Guide to IELTS, Road to IELTS</p>\n<h4>D. Mô hình lớp học</h4>\n<p><strong>Mô hình:</strong> 1 giảng viên - (5-6) học viên</p>\n<ul>\n<li>Học viên sau khi lên lớp phải hoàn thành đầy đủ bài tập về nhà trước buổi học kỹ năng đó tiếp theo.</li>\n<li>Trong mỗi buổi học, học viên được yêu cầu ghi chép theo chỉ dẫn của giảng viên. Học viên phải tích cực tham gia các hoạt động nhóm trên lớp để đạt kết quả tốt nhất.</li>\n</ul>\n', NULL, 'advanced', '7.0', '7.5', 7000000.00, 20, '2026-08-22', '2029-08-22', 'active', '2026-08-19 15:14:55', '2026-08-21 23:31:42');
+(11, 'IELTS MASTER', '<h4>Giới thiệu khóa học</h4>\n<p>Khóa học cung cấp cho các bạn học viên phương pháp, bí quyết làm bài ưu việt cho từng dạng bài thi cụ thể. Đồng thời, phát triển khả năng Anh ngữ vượt trội giúp học viên tự tin đi du học, tham gia giảng dạy hoặc phục vụ công việc.</p>\n<h4>A. Lợi ích khóa học</h4>\n<ul>\n<li>Ôn luyện kỹ chiến dịch làm từng dạng bài trong đề thi IELTS, tập trung chuyên sâu vào 2 kỹ năng Speaking & Writing.</li>\n<li>Chú trọng phân tích các lỗi hay mắc phải ở band 6.5-7.0 IELTS để có hướng cải thiện để đạt được 7.5+ IELTS.</li>\n<li>Tăng ít nhất 700 từ vựng và cấu trúc ngữ pháp học thuật để đạt band 7.5+ IELTS.</li>\n<li>Thực hành luyện tập cả 4 kỹ năng ngay trên lớp.</li>\n<li>Áp dụng chiến lược, chiến thuật để đạt band 7.5+.</li>\n<li>Học viên được hoàn thiện ngữ âm, được giáo viên bản ngữ hướng dẫn các cách diễn đạt với ngôn ngữ và thành ngữ phong phú, nâng cao và tự nhiên.</li>\n</ul>\n<h4>B. Giáo trình & Nội dung</h4>\n<p><strong>Giáo trình:</strong> Mindset for IELTS (Cambridge), Complete IELTS, Cambridge 10-17, McMillan Direct to IELTS,…</p>\n<p><strong>Thời lượng:</strong> 20 buổi (18 buổi học + 1 buổi midterm test + 1 buổi final test)</p>\n<ul>\n<li><strong>Từ vựng:</strong> Nâng cấp 300 từ vựng theo chủ đề.</li>\n<li><strong>Ngữ pháp:</strong> Bổ sung những điểm ngữ pháp nâng cao.</li>\n<li><strong>Phát âm:</strong> Nhấn mạnh vào những phần học viên hay mắc lỗi. Tham gia mock-test liên tục.</li>\n<li><strong>Kỹ năng:</strong> Toàn bộ các dạng câu hỏi trong bài thi Listening và Reading đều được luyện tập theo các chủ đề với độ dài và độ khó như bài thi thật. Học viên sẽ được thực hành 8 bài viết Task 1 và 8 bài viết Task 2 do giảng viên trực tiếp chấm điểm và nhận xét.</li>\n</ul>\n<h4>C. Bài tập và Bổ trợ</h4>\n<p><strong>Tests:</strong> Mini skill test (online and offline): 15 tests, Midterm test + Final test (offline): 2 tests</p>\n<p><strong>Bổ trợ:</strong> Bổ trợ: 1 buổi/tuần</p>\n<p><strong>Tài liệu:</strong> The official Cambridge Guide to IELTS, Road to IELTS</p>\n<h4>D. Mô hình lớp học</h4>\n<p><strong>Mô hình:</strong> 1 giảng viên - (5-6) học viên</p>\n<ul>\n<li>Học viên sau khi lên lớp phải hoàn thành đầy đủ bài tập về nhà trước buổi học kỹ năng đó tiếp theo.</li>\n<li>Trong mỗi buổi học, học viên được yêu cầu ghi chép theo chỉ dẫn của giảng viên. Học viên phải tích cực tham gia các hoạt động nhóm trên lớp để đạt kết quả tốt nhất.</li>\n</ul>\n', NULL, 'advanced', '7.0', '7.5', 7000000.00, 20, '2026-08-22', '2029-08-22', 'active', '2026-08-19 15:14:55', '2026-08-21 23:31:42'),
+(1000, 'Regression Course', NULL, NULL, 'beginner', NULL, NULL, 1000.00, NULL, NULL, NULL, 'active', '2026-09-01 14:51:29', NULL),
+(1001, 'Att Course', NULL, NULL, 'beginner', NULL, NULL, 1000.00, NULL, NULL, NULL, 'active', '2026-09-01 14:51:29', NULL),
+(1003, 'Conflict Course 6a968401de2ef', NULL, NULL, 'beginner', NULL, NULL, 3000000.00, NULL, NULL, NULL, 'active', '2026-09-01 14:51:29', NULL),
+(1004, 'Grade Course', NULL, NULL, 'beginner', NULL, NULL, 1000.00, NULL, NULL, NULL, 'active', '2026-09-01 14:51:29', NULL),
+(1005, 'Session Progress Course', NULL, NULL, 'beginner', NULL, NULL, 1000.00, NULL, NULL, NULL, 'active', '2026-09-01 14:51:29', NULL),
+(1006, 'Regression Course', NULL, NULL, 'beginner', NULL, NULL, 1000.00, NULL, NULL, NULL, 'active', '2026-09-01 14:55:20', NULL),
+(1009, 'Conflict Course 6a9684e905836', NULL, NULL, 'beginner', NULL, NULL, 3000000.00, NULL, NULL, NULL, 'active', '2026-09-01 14:55:21', NULL);
 
 -- --------------------------------------------------------
 
@@ -682,7 +960,7 @@ INSERT INTO `enrollments` (`id`, `student_id`, `course_id`, `class_id`, `enrolle
 (72, 55, 7, NULL, '2026-08-19 15:50:16', 'active'),
 (74, 56, 8, NULL, '2026-08-19 15:50:16', 'active'),
 (76, 57, 10, NULL, '2026-08-19 15:50:16', 'active'),
-(78, 59, 10, NULL, '2026-08-19 15:50:16', 'active'),
+(78, 59, 5, 12, '2026-08-19 15:50:16', 'active'),
 (214, 32, 4, 10, '2026-08-25 18:39:38', 'active'),
 (215, 45, 4, 10, '2026-08-25 18:39:38', 'active'),
 (216, 4, 4, 10, '2026-08-25 18:39:38', 'active'),
@@ -714,7 +992,11 @@ INSERT INTO `enrollments` (`id`, `student_id`, `course_id`, `class_id`, `enrolle
 (242, 42, 6, 14, '2026-08-25 18:39:38', 'active'),
 (243, 64, 6, 14, '2026-08-25 18:39:38', 'active'),
 (244, 50, 6, 15, '2026-08-25 18:39:38', 'active'),
-(245, 53, 6, 28, '2026-08-25 18:39:38', 'active');
+(245, 53, 6, 28, '2026-08-25 18:39:38', 'active'),
+(246, 3, 4, 10, '2026-09-01 13:35:00', 'active'),
+(247, 70, 1004, 1004, '2026-09-01 14:51:29', 'active'),
+(248, 71, 1004, 1004, '2026-09-01 14:51:29', 'active'),
+(249, 79, 1009, 1009, '2026-09-01 14:55:21', 'active');
 
 -- --------------------------------------------------------
 
@@ -760,23 +1042,17 @@ CREATE TABLE `lessons` (
 --
 
 INSERT INTO `lessons` (`id`, `course_id`, `class_id`, `title`, `content`, `video_url`, `order_num`, `lesson_date`, `class_session_id`, `status`, `is_public`, `created_at`, `updated_at`) VALUES
-(4, 5, 30, 'Bài 1-Hello', NULL, NULL, 1, '2026-09-22', 236, 'taught', 1, '2026-08-23 15:38:10', NULL),
-(5, 5, 29, 'Bài 1-Hello', NULL, NULL, 1, '2026-09-24', 210, 'upcoming', 1, '2026-08-23 15:38:10', NULL),
+(4, 5, 30, 'Bài 1-Hello', NULL, NULL, 14, '2026-09-22', 236, 'taught', 1, '2026-08-23 15:38:10', '2026-08-31 15:05:10'),
 (100, 4, 10, 'Lesson 1: Introduction to IELTS Listening', 'Overview of the Listening section and question types.', NULL, 1, '2026-08-01', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
 (101, 4, 10, 'Lesson 2: Sentence Completion & Table Completion', 'Strategies for matching and completing tables.', NULL, 2, '2026-08-08', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
 (102, 4, 10, 'Lesson 3: Map Labelling Techniques', 'Vocabulary for directions and maps in Section 2.', NULL, 3, '2026-08-15', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
-(103, 4, 10, 'Lesson 4: Multiple Choice Questions', 'Identifying distractors and key words.', NULL, 4, '2026-08-22', NULL, 'upcoming', 0, '2026-08-25 18:39:38', NULL),
-(104, 4, 10, 'Lesson 5: Listening Mock Practice', 'Full section mock test and review.', NULL, 5, '2026-08-29', NULL, 'upcoming', 0, '2026-08-25 18:39:38', NULL),
-(120, 5, 12, 'Lesson 1: Basic Grammar for IELTS', 'Nouns, verbs, tenses and common errors.', NULL, 1, '2026-08-01', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
-(121, 5, 12, 'Lesson 2: Sentence Structure & Variety', 'Simple, compound, complex sentences.', NULL, 2, '2026-08-08', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
-(122, 5, 12, 'Lesson 3: Building IELTS Vocabulary', 'Topic vocabulary: Education and Environment.', NULL, 3, '2026-08-15', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
-(123, 5, 12, 'Lesson 4: Pronunciation Essentials', 'Stress, intonation, and linking sounds.', NULL, 4, '2026-08-22', NULL, 'upcoming', 0, '2026-08-25 18:39:38', NULL),
-(124, 5, 12, 'Lesson 5: Introduction to Speaking Part 1', 'How to answer personal questions fluently.', NULL, 5, '2026-08-29', NULL, 'upcoming', 0, '2026-08-25 18:39:38', NULL),
 (140, 6, 14, 'Lesson 1: IELTS Writing Task 1 Overview', 'Introduction to academic charts and tables.', NULL, 1, '2026-08-01', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
 (141, 6, 14, 'Lesson 2: Writing Task 1 Line Graph & Bar Chart', 'Describing trends, increases, and decreases.', NULL, 2, '2026-08-08', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
 (142, 6, 14, 'Lesson 3: Writing Task 1 Pie Chart & Process Diagram', 'Comparing data and describing steps.', NULL, 3, '2026-08-15', NULL, 'taught', 0, '2026-08-25 18:39:38', NULL),
-(143, 6, 14, 'Lesson 4: Introduction to Writing Task 2', 'Essay structures and analyzing the prompt.', NULL, 4, '2026-08-22', NULL, 'upcoming', 0, '2026-08-25 18:39:38', NULL),
-(144, 6, 14, 'Lesson 5: Writing Task 2 Agree/Disagree Essays', 'Writing thesis statements and body paragraphs.', NULL, 5, '2026-08-29', NULL, 'upcoming', 0, '2026-08-25 18:39:38', NULL);
+(396, 5, 12, 'Lesson 2', NULL, NULL, 2, '2026-08-26', 39, 'taught', 1, '2026-08-31 15:36:50', NULL),
+(397, 5, 12, 'Lesson 1', NULL, NULL, 1, '2026-08-24', 38, 'taught', 1, '2026-08-31 15:39:59', NULL),
+(398, 5, 12, 'Lesson 3', NULL, NULL, 3, '2026-08-28', 40, 'taught', 1, '2026-09-01 14:04:14', NULL),
+(399, 1001, 1001, 'Att Lesson 1', NULL, NULL, 1, '2026-09-01', NULL, 'taught', 0, '2026-09-01 14:51:29', NULL);
 
 -- --------------------------------------------------------
 
@@ -793,6 +1069,14 @@ CREATE TABLE `materials` (
   `file_size` int(10) UNSIGNED DEFAULT NULL COMMENT 'bytes',
   `created_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `materials`
+--
+
+INSERT INTO `materials` (`id`, `class_id`, `title`, `file_path`, `file_type`, `file_size`, `created_at`) VALUES
+(3, 1002, 'Syllabus PDF', 'uploads/test.pdf', 'application/pdf', 102400, '2026-09-01 14:51:29'),
+(4, 1008, 'Syllabus PDF', 'uploads/test.pdf', 'application/pdf', 102400, '2026-09-01 14:55:20');
 
 -- --------------------------------------------------------
 
@@ -828,48 +1112,33 @@ INSERT INTO `news` (`id`, `title`, `slug`, `summary`, `content`, `thumbnail`, `c
 -- --------------------------------------------------------
 
 --
--- Table structure for table `quizzes`
+-- Table structure for table `payment_settings`
 --
 
-CREATE TABLE `quizzes` (
+CREATE TABLE `payment_settings` (
   `id` int(10) UNSIGNED NOT NULL,
-  `class_id` int(10) UNSIGNED NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `description` text DEFAULT NULL,
-  `quiz_type` varchar(30) NOT NULL DEFAULT 'standard' COMMENT 'standard, listening, reading, mixed',
-  `max_plays` int(11) NOT NULL DEFAULT 0 COMMENT '0 = không giới hạn',
-  `pass_score` decimal(4,1) NOT NULL DEFAULT 5.0 COMMENT 'Điểm đạt, thang 10',
-  `show_result` tinyint(1) NOT NULL DEFAULT 1 COMMENT '1 = cho xem kết quả, 0 = không',
-  `duration_minutes` int(11) NOT NULL DEFAULT 30 COMMENT 'Phút làm bài',
-  `max_attempts` tinyint(3) UNSIGNED NOT NULL DEFAULT 1 COMMENT '0 = không giới hạn',
-  `is_active` tinyint(1) NOT NULL DEFAULT 0,
-  `due_date` datetime DEFAULT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `bank_name` varchar(100) DEFAULT 'MB Bank (Ngân hàng Quân Đội)',
+  `bank_account_number` varchar(50) DEFAULT '0988888888',
+  `bank_account_holder` varchar(100) DEFAULT 'TRUNG TAM ANH NGU IELTS LOGIN',
+  `qr_image_url` varchar(500) DEFAULT NULL,
+  `note` text DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `quizzes`
+-- Dumping data for table `payment_settings`
 --
 
-INSERT INTO `quizzes` (`id`, `class_id`, `title`, `description`, `quiz_type`, `max_plays`, `pass_score`, `show_result`, `duration_minutes`, `max_attempts`, `is_active`, `due_date`, `created_at`, `updated_at`) VALUES
-(100, 10, 'Listening Section 1 Practice', 'Fill in the blanks with name, phone number, and address.', 'listening', 0, 5.0, 1, 30, 1, 1, '2026-09-10 23:59:00', '2026-08-25 18:39:38', NULL),
-(101, 10, 'Listening Section 2 Practice - Direction Matching', 'Match places on the map with their descriptions.', 'listening', 0, 5.0, 1, 30, 1, 1, '2026-09-15 23:59:00', '2026-08-25 18:39:38', NULL),
-(102, 10, 'IELTS Beginner General Vocabulary Quiz', 'Test your vocabulary on everyday topics.', 'mixed', 0, 5.0, 1, 30, 1, 1, '2026-09-20 23:59:00', '2026-08-25 18:39:38', NULL),
-(120, 12, 'Pre-IELTS Basic Subject-Verb Agreement', 'Multiple choice grammar quiz.', 'mixed', 0, 5.0, 1, 30, 1, 1, '2026-09-10 23:59:00', '2026-08-25 18:39:38', NULL),
-(121, 12, 'Pre-IELTS Reading Passage 1 Vocabulary', 'Vocabulary quiz based on environmental texts.', 'reading', 0, 5.0, 1, 30, 1, 1, '2026-09-15 23:59:00', '2026-08-25 18:39:38', NULL),
-(122, 12, 'Pre-IELTS Pronunciation & Intonation Quiz', 'Matching accent and phonetic patterns.', 'mixed', 0, 5.0, 1, 30, 1, 1, '2026-09-20 23:59:00', '2026-08-25 18:39:38', NULL),
-(140, 14, 'IELTS Freshman Academic Graph Identification', 'Identify patterns and trends in chart descriptions.', 'reading', 0, 5.0, 1, 30, 1, 1, '2026-09-10 23:59:00', '2026-08-25 18:39:38', NULL),
-(141, 14, 'Freshman Writing Task 1 Sentence Structures', 'Fill in verbs describing increase and decrease.', 'mixed', 0, 5.0, 1, 30, 1, 1, '2026-09-15 23:59:00', '2026-08-25 18:39:38', NULL),
-(142, 14, 'IELTS Freshman Reading Comprehension Task 1', 'Read text and match key headings.', 'reading', 0, 5.0, 1, 30, 1, 1, '2026-09-20 23:59:00', '2026-08-25 18:39:38', NULL);
+INSERT INTO `payment_settings` (`id`, `bank_name`, `bank_account_number`, `bank_account_holder`, `qr_image_url`, `note`, `updated_at`) VALUES
+(1, 'MB Bank (Ngân hàng Quân Đội)', '0988888888', 'TRUNG TAM ANH NGU IELTS LOGIN', NULL, 'Vui lòng ghi đúng cú pháp chuyển khoản để hệ thống tự động nhận diện và phê duyệt nhanh chóng.', '2026-09-01 13:27:53');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `quizzes_v2`
+-- Table structure for table `quizzes`
 --
 
-CREATE TABLE `quizzes_v2` (
+CREATE TABLE `quizzes` (
   `id` int(10) UNSIGNED NOT NULL,
   `title` varchar(255) NOT NULL,
   `description` text DEFAULT NULL,
@@ -892,21 +1161,23 @@ CREATE TABLE `quizzes_v2` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `quizzes_v2`
+-- Dumping data for table `quizzes`
 --
 
-INSERT INTO `quizzes_v2` (`id`, `title`, `description`, `category`, `skill_type`, `pdf_url`, `audio_url`, `max_attempts`, `show_result`, `pass_score`, `due_date`, `access_code`, `duration_minutes`, `audio_max_plays`, `writing_task_count`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES
+INSERT INTO `quizzes` (`id`, `title`, `description`, `category`, `skill_type`, `pdf_url`, `audio_url`, `max_attempts`, `show_result`, `pass_score`, `due_date`, `access_code`, `duration_minutes`, `audio_max_plays`, `writing_task_count`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES
 (1, 'IELTS Listening Practice Test 1 - Academic & General', 'Bộ đề chuẩn phục vụ kiểm tra và đánh giá năng lực học viên.', 'test', 'listening', 'uploads/quiz/pdf/quiz_pdf_6a9276fc0a37d6.71133522.pdf', 'uploads/quiz/audio/quiz_audio_6a927771a66879.26255708.mp3', 1, 1, 5.5, '2026-09-30 23:59:00', '12345', 40, 1, NULL, 1, 2, '2026-08-29 12:52:10', '2026-08-29 13:08:49'),
 (2, 'IELTS Academic Reading Practice Test 1 - Full Test', 'Bộ đề chuẩn phục vụ kiểm tra và đánh giá năng lực học viên.', 'test', 'reading', 'uploads/quiz/pdf/placeholder.pdf', NULL, 1, 1, 6.0, '2026-10-05 23:59:00', '12345', 60, 0, NULL, 1, 2, '2026-08-29 12:52:10', NULL),
-(3, 'IELTS Academic Writing Practice Test 1 - Tasks 1 & 2', 'Bộ đề chuẩn phục vụ kiểm tra và đánh giá năng lực học viên.', 'test', 'writing', 'uploads/quiz/pdf/placeholder.pdf', NULL, 1, 0, 5.0, '2026-10-10 23:59:00', '12345', 60, 0, 2, 1, 2, '2026-08-29 12:52:10', NULL);
+(3, 'IELTS Academic Writing Practice Test 1 - Tasks 1 & 2', 'Bộ đề chuẩn phục vụ kiểm tra và đánh giá năng lực học viên.', 'test', 'writing', 'uploads/quiz/pdf/placeholder.pdf', NULL, 1, 0, 5.0, '2026-10-10 23:59:00', '12345', 60, 0, 2, 1, 2, '2026-08-29 12:52:10', NULL),
+(4, 'Regression Quiz', NULL, 'exercise', 'reading', '', NULL, 1, 1, 5.0, NULL, NULL, 0, 0, NULL, 1, NULL, '2026-09-01 14:51:29', NULL),
+(6, 'Regression Quiz', NULL, 'exercise', 'reading', '', NULL, 1, 1, 5.0, NULL, NULL, 0, 0, NULL, 1, NULL, '2026-09-01 14:55:20', NULL);
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `quiz_answers_v2`
+-- Table structure for table `quiz_answers`
 --
 
-CREATE TABLE `quiz_answers_v2` (
+CREATE TABLE `quiz_answers` (
   `id` int(10) UNSIGNED NOT NULL,
   `section_id` int(10) UNSIGNED NOT NULL,
   `question_num` smallint(5) UNSIGNED NOT NULL,
@@ -914,10 +1185,10 @@ CREATE TABLE `quiz_answers_v2` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `quiz_answers_v2`
+-- Dumping data for table `quiz_answers`
 --
 
-INSERT INTO `quiz_answers_v2` (`id`, `section_id`, `question_num`, `answer_text`) VALUES
+INSERT INTO `quiz_answers` (`id`, `section_id`, `question_num`, `answer_text`) VALUES
 (41, 8, 1, 'TRUE'),
 (42, 8, 2, 'FALSE'),
 (43, 8, 3, 'NOT GIVEN'),
@@ -1011,49 +1282,16 @@ CREATE TABLE `quiz_attempts` (
   `student_id` int(10) UNSIGNED NOT NULL,
   `total_questions` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
   `correct_count` smallint(5) UNSIGNED DEFAULT NULL,
-  `score` decimal(4,1) DEFAULT NULL COMMENT 'Thang 10',
-  `started_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `submitted_at` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `quiz_attempts`
---
-
-INSERT INTO `quiz_attempts` (`id`, `quiz_id`, `student_id`, `total_questions`, `correct_count`, `score`, `started_at`, `submitted_at`) VALUES
-(100, 100, 4, 10, 8, 8.0, '2026-08-25 18:39:38', '2026-08-05 14:22:10'),
-(101, 100, 5, 10, 9, 9.0, '2026-08-25 18:39:38', '2026-08-05 14:30:15'),
-(102, 101, 4, 10, 7, 7.0, '2026-08-25 18:39:38', '2026-08-10 16:15:30'),
-(103, 101, 5, 10, 8, 8.0, '2026-08-25 18:39:38', '2026-08-10 16:20:00'),
-(120, 120, 24, 10, 9, 9.0, '2026-08-25 18:39:38', '2026-08-05 15:40:00'),
-(122, 120, 8, 10, 10, 10.0, '2026-08-25 18:39:38', '2026-08-06 09:12:00'),
-(123, 121, 24, 10, 8, 8.0, '2026-08-25 18:39:38', '2026-08-12 11:22:45'),
-(140, 140, 64, 10, 8, 8.0, '2026-08-25 18:39:38', '2026-08-05 20:00:15'),
-(142, 140, 7, 10, 9, 9.0, '2026-08-25 18:39:38', '2026-08-06 14:50:00'),
-(143, 121, 3, 0, 0, 0.0, '2026-08-25 20:51:11', '2026-08-25 20:51:11');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `quiz_attempts_v2`
---
-
-CREATE TABLE `quiz_attempts_v2` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `quiz_id` int(10) UNSIGNED NOT NULL,
-  `student_id` int(10) UNSIGNED NOT NULL,
-  `total_questions` smallint(5) UNSIGNED NOT NULL DEFAULT 0,
-  `correct_count` smallint(5) UNSIGNED DEFAULT NULL,
   `score` decimal(4,1) DEFAULT NULL,
   `started_at` datetime NOT NULL DEFAULT current_timestamp(),
   `submitted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `quiz_attempts_v2`
+-- Dumping data for table `quiz_attempts`
 --
 
-INSERT INTO `quiz_attempts_v2` (`id`, `quiz_id`, `student_id`, `total_questions`, `correct_count`, `score`, `started_at`, `submitted_at`) VALUES
+INSERT INTO `quiz_attempts` (`id`, `quiz_id`, `student_id`, `total_questions`, `correct_count`, `score`, `started_at`, `submitted_at`) VALUES
 (1, 2, 3, 40, 1, 0.3, '2026-08-29 12:54:10', '2026-08-29 12:54:10');
 
 -- --------------------------------------------------------
@@ -1065,19 +1303,6 @@ INSERT INTO `quiz_attempts_v2` (`id`, `quiz_id`, `student_id`, `total_questions`
 CREATE TABLE `quiz_attempt_answers` (
   `id` int(10) UNSIGNED NOT NULL,
   `attempt_id` int(10) UNSIGNED NOT NULL,
-  `question_id` int(10) UNSIGNED NOT NULL,
-  `selected_option_id` int(10) UNSIGNED DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `quiz_attempt_answers_v2`
---
-
-CREATE TABLE `quiz_attempt_answers_v2` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `attempt_id` int(10) UNSIGNED NOT NULL,
   `section_id` int(10) UNSIGNED NOT NULL,
   `question_num` smallint(5) UNSIGNED NOT NULL,
   `answer_text` varchar(500) DEFAULT NULL,
@@ -1085,10 +1310,10 @@ CREATE TABLE `quiz_attempt_answers_v2` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `quiz_attempt_answers_v2`
+-- Dumping data for table `quiz_attempt_answers`
 --
 
-INSERT INTO `quiz_attempt_answers_v2` (`id`, `attempt_id`, `section_id`, `question_num`, `answer_text`, `is_correct`) VALUES
+INSERT INTO `quiz_attempt_answers` (`id`, `attempt_id`, `section_id`, `question_num`, `answer_text`, `is_correct`) VALUES
 (1, 1, 8, 1, 'FALSE', 0),
 (2, 1, 8, 2, 'TRUE', 0),
 (3, 1, 8, 3, 'FALSE', 0),
@@ -1138,52 +1363,32 @@ INSERT INTO `quiz_attempt_answers_v2` (`id`, `attempt_id`, `section_id`, `questi
 
 CREATE TABLE `quiz_classes` (
   `quiz_id` int(10) UNSIGNED NOT NULL,
-  `class_id` int(10) UNSIGNED NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `quiz_classes_v2`
---
-
-CREATE TABLE `quiz_classes_v2` (
-  `quiz_id` int(10) UNSIGNED NOT NULL,
-  `class_id` int(10) UNSIGNED NOT NULL
+  `class_id` int(10) UNSIGNED NOT NULL,
+  `lesson_id` int(10) UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `quiz_classes_v2`
+-- Dumping data for table `quiz_classes`
 --
 
-INSERT INTO `quiz_classes_v2` (`quiz_id`, `class_id`) VALUES
-(1, 12),
-(2, 10),
-(2, 12),
-(3, 10),
-(3, 12);
+INSERT INTO `quiz_classes` (`quiz_id`, `class_id`, `lesson_id`) VALUES
+(1, 12, NULL),
+(1, 12, 396),
+(1, 12, 397),
+(2, 10, NULL),
+(2, 12, NULL),
+(3, 10, NULL),
+(3, 12, 397),
+(4, 1000, NULL),
+(6, 1006, NULL);
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `quiz_options`
+-- Table structure for table `quiz_parts`
 --
 
-CREATE TABLE `quiz_options` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `question_id` int(10) UNSIGNED NOT NULL,
-  `option_text` text NOT NULL,
-  `is_correct` tinyint(1) NOT NULL DEFAULT 0,
-  `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `quiz_parts_v2`
---
-
-CREATE TABLE `quiz_parts_v2` (
+CREATE TABLE `quiz_parts` (
   `id` int(10) UNSIGNED NOT NULL,
   `quiz_id` int(10) UNSIGNED NOT NULL,
   `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
@@ -1191,10 +1396,10 @@ CREATE TABLE `quiz_parts_v2` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `quiz_parts_v2`
+-- Dumping data for table `quiz_parts`
 --
 
-INSERT INTO `quiz_parts_v2` (`id`, `quiz_id`, `order_num`, `title`) VALUES
+INSERT INTO `quiz_parts` (`id`, `quiz_id`, `order_num`, `title`) VALUES
 (5, 2, 1, 'Passage 1 (Questions 1-13)'),
 (6, 2, 2, 'Passage 2 (Questions 14-26)'),
 (7, 2, 3, 'Passage 3 (Questions 27-40)'),
@@ -1206,45 +1411,10 @@ INSERT INTO `quiz_parts_v2` (`id`, `quiz_id`, `order_num`, `title`) VALUES
 -- --------------------------------------------------------
 
 --
--- Table structure for table `quiz_questions`
---
-
-CREATE TABLE `quiz_questions` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `quiz_id` int(10) UNSIGNED NOT NULL,
-  `section_id` int(10) UNSIGNED DEFAULT NULL,
-  `question_text` text NOT NULL,
-  `question_type` enum('mcq','writing') NOT NULL DEFAULT 'mcq',
-  `image_url` varchar(500) DEFAULT NULL,
-  `min_words` smallint(6) NOT NULL DEFAULT 0,
-  `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `quiz_sections`
 --
 
 CREATE TABLE `quiz_sections` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `quiz_id` int(10) UNSIGNED NOT NULL,
-  `order_num` smallint(5) UNSIGNED NOT NULL DEFAULT 1,
-  `title` varchar(255) DEFAULT NULL,
-  `instruction` text DEFAULT NULL,
-  `content_type` varchar(50) NOT NULL DEFAULT 'none',
-  `content_text` text DEFAULT NULL,
-  `audio_url` varchar(500) DEFAULT NULL,
-  `audio_max_plays` tinyint(3) UNSIGNED NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `quiz_sections_v2`
---
-
-CREATE TABLE `quiz_sections_v2` (
   `id` int(10) UNSIGNED NOT NULL,
   `part_id` int(10) UNSIGNED NOT NULL,
   `quiz_id` int(10) UNSIGNED NOT NULL,
@@ -1256,10 +1426,10 @@ CREATE TABLE `quiz_sections_v2` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Dumping data for table `quiz_sections_v2`
+-- Dumping data for table `quiz_sections`
 --
 
-INSERT INTO `quiz_sections_v2` (`id`, `part_id`, `quiz_id`, `order_num`, `title`, `question_type`, `question_count`, `option_count`) VALUES
+INSERT INTO `quiz_sections` (`id`, `part_id`, `quiz_id`, `order_num`, `title`, `question_type`, `question_count`, `option_count`) VALUES
 (8, 5, 2, 1, 'Questions 1-7: True/False/Not Given', 'true_false_ng', 7, 3),
 (9, 5, 2, 2, 'Questions 8-13: Table Completion (Fill in)', 'fill_in', 6, 4),
 (10, 6, 2, 1, 'Questions 14-20: Matching Headings (Matching)', 'matching', 7, 8),
@@ -1339,7 +1509,59 @@ INSERT INTO `support_requests` (`id`, `user_id`, `account_type`, `title`, `conte
 (100, 3, NULL, 'Đăng ký học IELTS BEGINNER', 'Mong muốn học lớp chính ca tối.', 'pending_approval', 'course_registration', NULL, NULL, NULL, 4, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-25 18:39:38'),
 (101, 4, NULL, 'Đăng ký học PRE-IELTS', 'Đăng ký thêm ca học buổi sáng.', 'pending_approval', 'course_registration', NULL, NULL, NULL, 5, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-25 18:39:38'),
 (102, 5, NULL, 'Đăng ký học IELTS FRESHMAN', 'Mong muốn học ca tối.', 'pending_approval', 'course_registration', NULL, NULL, NULL, 6, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-25 18:39:38'),
-(103, 2, 'teacher', 'Báo lỗi', 'khôn mở được', 'sent', 'error_report', NULL, NULL, NULL, NULL, NULL, '', 'khôn mở được', NULL, NULL, NULL, NULL, NULL, NULL, 'upport/create', 'Máy tính', '', '[]', '2026-08-25 20:09:20');
+(103, 2, 'teacher', 'Báo lỗi', 'khôn mở được', 'processing', 'error_report', NULL, NULL, NULL, NULL, NULL, '', 'khôn mở được', NULL, NULL, NULL, NULL, NULL, NULL, 'upport/create', 'Máy tính', '', '[]', '2026-08-25 20:09:20');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `tuition_invoices`
+--
+
+CREATE TABLE `tuition_invoices` (
+  `id` int(10) UNSIGNED NOT NULL,
+  `invoice_code` varchar(50) NOT NULL,
+  `student_id` int(10) UNSIGNED NOT NULL,
+  `course_id` int(10) UNSIGNED NOT NULL,
+  `class_id` int(10) UNSIGNED DEFAULT NULL,
+  `amount` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `transfer_content` varchar(255) NOT NULL,
+  `payment_proof` varchar(500) DEFAULT NULL,
+  `status` enum('unpaid','pending','paid','rejected') NOT NULL DEFAULT 'unpaid',
+  `note` text DEFAULT NULL,
+  `rejection_reason` text DEFAULT NULL,
+  `confirmed_at` datetime DEFAULT NULL,
+  `approved_by` int(10) UNSIGNED DEFAULT NULL,
+  `approved_at` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `tuition_invoices`
+--
+
+INSERT INTO `tuition_invoices` (`id`, `invoice_code`, `student_id`, `course_id`, `class_id`, `amount`, `transfer_content`, `payment_proof`, `status`, `note`, `rejection_reason`, `confirmed_at`, `approved_by`, `approved_at`, `created_at`) VALUES
+(1, 'INV-20260901-001', 32, 4, 10, 2000000.00, 'Dong Hoc Phi_32-IELTSBEGINNER-LpChinhKHOAHCBEGINNER', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(2, 'INV-20260901-002', 45, 4, 10, 2000000.00, 'Dong Hoc Phi_45-IELTSBEGINNER-LpChinhKHOAHCBEGINNER', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(3, 'INV-20260901-003', 4, 4, 10, 2000000.00, 'Dong Hoc Phi_4-IELTSBEGINNER-LpChinhKHOAHCBEGINNER', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(4, 'INV-20260901-004', 5, 4, 10, 2000000.00, 'Dong Hoc Phi_5-IELTSBEGINNER-LpChinhKHOAHCBEGINNER', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(5, 'INV-20260901-005', 40, 4, 11, 2000000.00, 'Dong Hoc Phi_40-IELTSBEGINNER-LpLuynThiKHOAHCBEGINNER', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(6, 'INV-20260901-006', 58, 4, 11, 2000000.00, 'Dong Hoc Phi_58-IELTSBEGINNER-LpLuynThiKHOAHCBEGINNER', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(7, 'INV-20260901-007', 60, 4, 11, 2000000.00, 'Dong Hoc Phi_60-IELTSBEGINNER-LpLuynThiKHOAHCBEGINNER', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(8, 'INV-20260901-008', 10, 4, 26, 2000000.00, 'Dong Hoc Phi_10-IELTSBEGINNER-LpBTrKHOAHCBEGINNER', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(9, 'INV-20260901-009', 61, 4, 26, 2000000.00, 'Dong Hoc Phi_61-IELTSBEGINNER-LpBTrKHOAHCBEGINNER', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(10, 'INV-20260901-010', 62, 4, 26, 2000000.00, 'Dong Hoc Phi_62-IELTSBEGINNER-LpBTrKHOAHCBEGINNER', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(11, 'INV-20260901-011', 3, 5, 12, 3000000.00, 'Dong Hoc Phi_3-PREIELTS-LpChinhKHOAHCPREIELTS', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(12, 'INV-20260901-012', 8, 5, 12, 3000000.00, 'Dong Hoc Phi_8-PREIELTS-LpChinhKHOAHCPREIELTS', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(13, 'INV-20260901-013', 11, 5, 12, 3000000.00, 'Dong Hoc Phi_11-PREIELTS-LpChinhKHOAHCPREIELTS', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(14, 'INV-20260901-014', 33, 5, 12, 3000000.00, 'Dong Hoc Phi_33-PREIELTS-LpChinhKHOAHCPREIELTS', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(15, 'INV-20260901-015', 38, 5, 12, 3000000.00, 'Dong Hoc Phi_38-PREIELTS-LpChinhKHOAHCPREIELTS', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(16, 'INV-20260901-016', 43, 5, 12, 3000000.00, 'Dong Hoc Phi_43-PREIELTS-LpChinhKHOAHCPREIELTS', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(17, 'INV-20260901-017', 49, 5, 12, 3000000.00, 'Dong Hoc Phi_49-PREIELTS-LpChinhKHOAHCPREIELTS', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(18, 'INV-20260901-018', 24, 5, 12, 3000000.00, 'Dong Hoc Phi_24-PREIELTS-LpChinhKHOAHCPREIELTS', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(19, 'INV-20260901-019', 30, 5, 13, 3000000.00, 'Dong Hoc Phi_30-PREIELTS-LpLuynThiKHOAHCPREIELTS', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(20, 'INV-20260901-020', 28, 5, 13, 3000000.00, 'Dong Hoc Phi_28-PREIELTS-LpLuynThiKHOAHCPREIELTS', NULL, 'paid', NULL, NULL, NULL, 1, '2026-08-25 18:39:38', '2026-08-25 18:39:38'),
+(21, 'INV-20260901-9876', 3, 5, 12, 6500000.00, 'Dong Hoc Phi_3-PREIELTS-LopChinhKHOAHOCPREIELTS', NULL, 'unpaid', 'Học phí khóa học PRE IELTS - Tháng 09/2026', NULL, NULL, NULL, NULL, '2026-09-01 13:31:01'),
+(22, 'INV-20260901-7673', 3, 1, 1, 4500000.00, 'Dong Hoc Phi_3-KhoaHoc-ChuaXepLop', NULL, 'unpaid', 'Test rà soát tự động', NULL, NULL, NULL, NULL, '2026-09-01 13:33:56');
 
 -- --------------------------------------------------------
 
@@ -1378,9 +1600,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`, `gender`, `birth_date`, `avatar`, `role`, `status`, `last_login_at`, `identity_card`, `parent_phone`, `entry_score`, `current_score`, `school_name`, `study_goal`, `experience_years`, `certificates`, `specialization`, `created_at`, `updated_at`) VALUES
-(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', 'Hồng Bàng, Hải Phòng', 'Nữ', '1994-08-20', 'https://ui-avatars.com/api/?name=Qu%E1%BA%A3n+Tr%E1%BB%8B+Vi%C3%AAn&background=random', 'admin', 'active', '2026-08-29 12:23:29', '031014294177', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-29 12:23:29'),
-(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', 'Cầu Giấy, Hà Nội', 'Nữ', '2004-05-27', 'https://ui-avatars.com/api/?name=Gi%E1%BA%A3ng+Vi%C3%AAn&background=random', 'teacher', 'active', '2026-08-29 13:05:26', '031045804297', NULL, NULL, NULL, NULL, NULL, 1, 'IELTS 7.5, TESOL', 'IELTS Reading', '2026-05-14 21:00:00', '2026-08-29 13:05:26'),
-(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', 'Lê Chân, Hải Phòng', 'Nữ', '2009-08-15', 'https://ui-avatars.com/api/?name=H%E1%BB%8Dc+Vi%C3%AAn&background=random', 'student', 'active', '2026-08-29 13:09:09', '031024183923', '0934640031', '5.5', '6.0', 'THPT Thái Phiên', 'TOEIC 800+', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-29 13:09:09'),
+(1, 'Quản Trị Viên', 'admin@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000001', 'Hồng Bàng, Hải Phòng', 'Nữ', '1994-08-20', 'https://ui-avatars.com/api/?name=Qu%E1%BA%A3n+Tr%E1%BB%8B+Vi%C3%AAn&background=random', 'admin', 'active', '2026-09-01 18:40:11', '031014294177', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-09-01 18:40:11'),
+(2, 'Giảng Viên', 'teacher@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000002', 'Cầu Giấy, Hà Nội', 'Nữ', '2004-05-27', 'https://ui-avatars.com/api/?name=Gi%E1%BA%A3ng+Vi%C3%AAn&background=random', 'teacher', 'active', '2026-09-01 18:39:53', '031045804297', NULL, NULL, NULL, NULL, NULL, 1, 'IELTS 7.5, TESOL', 'IELTS Reading', '2026-05-14 21:00:00', '2026-09-01 18:39:53'),
+(3, 'Học Viên', 'student@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000003', 'Lê Chân, Hải Phòng', 'Nữ', '2009-08-15', 'https://ui-avatars.com/api/?name=H%E1%BB%8Dc+Vi%C3%AAn&background=random', 'student', 'active', '2026-09-01 18:45:21', '031024183923', '0934640031', '5.5', '6.0', 'THPT Thái Phiên', 'TOEIC 800+', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-09-01 18:45:21'),
 (4, 'Student1', 'student1@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000004', 'Thanh Xuân, Hà Nội', 'Nữ', '1992-06-24', 'https://ui-avatars.com/api/?name=Student1&background=random', 'student', 'active', '2026-07-15 10:00:00', '031044966627', '0965972229', '4.5', '5.0', 'THPT Chuyên Trần Phú', 'Giao tiếp cơ bản phục vụ công việc', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 03:43:51'),
 (5, 'Student2', 'student2@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Quận 1, TP.HCM', 'Nam', '2003-05-09', 'https://ui-avatars.com/api/?name=Student2&background=random', 'student', 'active', '2026-07-15 10:00:00', '031011402708', '0964605352', '5.0', '5.5', 'THPT Thái Phiên', 'Đạt điểm cao kỳ thi THPT', NULL, NULL, NULL, '2026-05-14 21:00:00', '2026-08-23 03:43:51'),
 (6, 'Bùi Hoàng Nam', 'hoangnam.bui@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0934112345', 'Lê Chân, Hải Phòng', 'Nam', '2004-10-30', 'https://ui-avatars.com/api/?name=B%C3%B9i+Ho%C3%A0ng+Nam&background=random', 'student', 'active', NULL, '031063385254', '0988648348', '6.0', '6.5', 'THPT Thái Phiên', 'Đạt điểm cao kỳ thi THPT', NULL, NULL, NULL, '2026-08-19 15:14:55', '2026-08-23 03:43:51'),
@@ -1441,7 +1663,18 @@ INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`,
 (62, 'Hoang Lan Tuan', 'tuanlanhoang36759@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0936671507', 'Lê Chân, Hải Phòng', 'Nữ', '2010-08-15', 'https://ui-avatars.com/api/?name=Hoang+Lan+Tuan&background=random', 'student', 'active', NULL, '031063231040', '0965496023', '1.0', '1.0', 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
 (63, 'Vu Hong Cuong', 'cuonghongvu37918@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0988937734', 'Thủy Nguyên, Hải Phòng', 'Nữ', '2003-03-12', 'https://ui-avatars.com/api/?name=Vu+Hong+Cuong&background=random', 'student', 'active', NULL, '031075146646', '0968010668', '1.0', '1.0', 'THPT Thái Phiên', 'Giao tiếp nâng cao', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
 (64, 'Phan Van Uyen', 'uyenvanphan38460@gmail.com', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0923386701', 'Hồng Bàng, Hải Phòng', NULL, '2002-10-28', 'uploads/avatars/avatar_6a8a6cb028062_1787456688.jpg', 'student', 'active', NULL, '031067044015', '0966718106', '1.0', '1.0', 'Đại học Hàng Hải', 'Tiếng Anh cho người đi làm', NULL, NULL, NULL, '2026-08-19 15:50:16', '2026-08-23 16:49:36'),
-(65, 'Quan Ly Trung Tam', 'manager@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Hong Bang, Hai Phong', NULL, NULL, NULL, 'manager', 'active', '2026-08-27 20:58:48', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-22 00:00:00', '2026-08-27 20:58:48');
+(65, 'Quan Ly Trung Tam', 'manager@educentre.vn', '$2y$10$tqHuDYoPCGiKsZ.QVlPdZ.tBL3XDMECmtBQhpya0H26j4FCYpnV4S', '0900000005', 'Hong Bang, Hai Phong', NULL, NULL, NULL, 'manager', 'active', '2026-09-01 18:40:02', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-08-22 00:00:00', '2026-09-01 18:40:02'),
+(66, 'Reg Student', 'reg_6a968401c9d6b@test.com', '', NULL, NULL, NULL, NULL, NULL, 'student', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-01 14:51:29', NULL),
+(67, 'Att Student 1', 'att1_6a968401d2798@test.com', '', NULL, NULL, NULL, NULL, NULL, 'student', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-01 14:51:29', NULL),
+(68, 'Att Student 2', 'att2_6a968401d2c11@test.com', '', NULL, NULL, NULL, NULL, NULL, 'student', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-01 14:51:29', NULL),
+(69, 'Conflict Student', 'conflict_6a968401ddd69@test.com', '', NULL, NULL, NULL, NULL, NULL, 'student', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-01 14:51:29', NULL),
+(70, 'Student One', 's1_6a968401e2586@test.com', '', NULL, NULL, NULL, NULL, NULL, 'student', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-01 14:51:29', NULL),
+(71, 'Student Two', 's2_6a968401e29e7@test.com', '', NULL, NULL, NULL, NULL, NULL, 'student', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-01 14:51:29', NULL),
+(72, 'Support Student', 'sup_6a968401e9cec@test.com', '', NULL, NULL, NULL, NULL, NULL, 'student', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-01 14:51:29', NULL),
+(73, 'Manager User', 'mgr_6a968401ea210@test.com', '', NULL, NULL, NULL, NULL, NULL, 'manager', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-01 14:51:29', NULL),
+(74, 'Admin User', 'adm_6a968401ea5eb@test.com', '', NULL, NULL, NULL, NULL, NULL, 'admin', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-01 14:51:29', NULL),
+(76, 'Reg Student', 'reg_6a9684e8e0e47@test.com', '', NULL, NULL, NULL, NULL, NULL, 'student', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-01 14:55:20', NULL),
+(79, 'Conflict Student', 'conflict_6a9684e905300@test.com', '', NULL, NULL, NULL, NULL, NULL, 'student', 'active', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2026-09-01 14:55:21', NULL);
 
 -- --------------------------------------------------------
 
@@ -1450,24 +1683,6 @@ INSERT INTO `users` (`id`, `full_name`, `email`, `password`, `phone`, `address`,
 --
 
 CREATE TABLE `writing_submissions` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `attempt_id` int(10) UNSIGNED NOT NULL,
-  `question_id` int(10) UNSIGNED NOT NULL,
-  `answer_text` longtext NOT NULL,
-  `word_count` smallint(6) NOT NULL DEFAULT 0,
-  `score` decimal(4,2) DEFAULT NULL,
-  `feedback` text DEFAULT NULL,
-  `graded_at` datetime DEFAULT NULL,
-  `submitted_at` datetime NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `writing_submissions_v2`
---
-
-CREATE TABLE `writing_submissions_v2` (
   `id` int(10) UNSIGNED NOT NULL,
   `attempt_id` int(10) UNSIGNED NOT NULL,
   `task_num` tinyint(3) UNSIGNED NOT NULL DEFAULT 1,
@@ -1517,6 +1732,16 @@ ALTER TABLE `attendances`
   ADD UNIQUE KEY `uq_attendance` (`lesson_id`,`student_id`),
   ADD KEY `idx_class_lesson` (`class_id`,`lesson_id`),
   ADD KEY `idx_student` (`student_id`);
+
+--
+-- Indexes for table `audit_logs`
+--
+ALTER TABLE `audit_logs`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_audit_user` (`user_id`),
+  ADD KEY `idx_audit_action` (`action`),
+  ADD KEY `idx_audit_module` (`module`),
+  ADD KEY `idx_audit_created` (`created_at`);
 
 --
 -- Indexes for table `classes`
@@ -1595,16 +1820,15 @@ ALTER TABLE `news`
   ADD UNIQUE KEY `slug` (`slug`);
 
 --
+-- Indexes for table `payment_settings`
+--
+ALTER TABLE `payment_settings`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indexes for table `quizzes`
 --
 ALTER TABLE `quizzes`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_class` (`class_id`);
-
---
--- Indexes for table `quizzes_v2`
---
-ALTER TABLE `quizzes_v2`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_category` (`category`),
   ADD KEY `idx_skill_type` (`skill_type`),
@@ -1612,9 +1836,9 @@ ALTER TABLE `quizzes_v2`
   ADD KEY `idx_access_code` (`access_code`);
 
 --
--- Indexes for table `quiz_answers_v2`
+-- Indexes for table `quiz_answers`
 --
-ALTER TABLE `quiz_answers_v2`
+ALTER TABLE `quiz_answers`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uk_section_qnum` (`section_id`,`question_num`);
 
@@ -1622,14 +1846,6 @@ ALTER TABLE `quiz_answers_v2`
 -- Indexes for table `quiz_attempts`
 --
 ALTER TABLE `quiz_attempts`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_quiz_student` (`quiz_id`,`student_id`),
-  ADD KEY `quiz_attempts_ibfk_2` (`student_id`);
-
---
--- Indexes for table `quiz_attempts_v2`
---
-ALTER TABLE `quiz_attempts_v2`
   ADD PRIMARY KEY (`id`),
   ADD KEY `student_id` (`student_id`),
   ADD KEY `idx_quiz_student` (`quiz_id`,`student_id`),
@@ -1640,15 +1856,6 @@ ALTER TABLE `quiz_attempts_v2`
 --
 ALTER TABLE `quiz_attempt_answers`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uq_attempt_question` (`attempt_id`,`question_id`),
-  ADD KEY `question_id` (`question_id`),
-  ADD KEY `selected_option_id` (`selected_option_id`);
-
---
--- Indexes for table `quiz_attempt_answers_v2`
---
-ALTER TABLE `quiz_attempt_answers_v2`
-  ADD PRIMARY KEY (`id`),
   ADD KEY `section_id` (`section_id`),
   ADD KEY `idx_attempt_section` (`attempt_id`,`section_id`);
 
@@ -1656,49 +1863,20 @@ ALTER TABLE `quiz_attempt_answers_v2`
 -- Indexes for table `quiz_classes`
 --
 ALTER TABLE `quiz_classes`
-  ADD PRIMARY KEY (`quiz_id`,`class_id`),
+  ADD UNIQUE KEY `quiz_class_lesson` (`quiz_id`,`class_id`,`lesson_id`),
   ADD KEY `fk_quiz_classes_class` (`class_id`);
 
 --
--- Indexes for table `quiz_classes_v2`
+-- Indexes for table `quiz_parts`
 --
-ALTER TABLE `quiz_classes_v2`
-  ADD PRIMARY KEY (`quiz_id`,`class_id`),
-  ADD KEY `class_id` (`class_id`);
-
---
--- Indexes for table `quiz_options`
---
-ALTER TABLE `quiz_options`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_question` (`question_id`);
-
---
--- Indexes for table `quiz_parts_v2`
---
-ALTER TABLE `quiz_parts_v2`
+ALTER TABLE `quiz_parts`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_quiz_order` (`quiz_id`,`order_num`);
-
---
--- Indexes for table `quiz_questions`
---
-ALTER TABLE `quiz_questions`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_quiz` (`quiz_id`),
-  ADD KEY `idx_section` (`section_id`);
 
 --
 -- Indexes for table `quiz_sections`
 --
 ALTER TABLE `quiz_sections`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_quiz` (`quiz_id`);
-
---
--- Indexes for table `quiz_sections_v2`
---
-ALTER TABLE `quiz_sections_v2`
   ADD PRIMARY KEY (`id`),
   ADD KEY `quiz_id` (`quiz_id`),
   ADD KEY `idx_part_order` (`part_id`,`order_num`);
@@ -1725,6 +1903,15 @@ ALTER TABLE `support_requests`
   ADD KEY `support_requests_completed_by_fk` (`completed_by`);
 
 --
+-- Indexes for table `tuition_invoices`
+--
+ALTER TABLE `tuition_invoices`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `invoice_code` (`invoice_code`),
+  ADD KEY `idx_student` (`student_id`),
+  ADD KEY `idx_status` (`status`);
+
+--
 -- Indexes for table `users`
 --
 ALTER TABLE `users`
@@ -1737,14 +1924,6 @@ ALTER TABLE `users`
 -- Indexes for table `writing_submissions`
 --
 ALTER TABLE `writing_submissions`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `uq_writing_attempt_question` (`attempt_id`,`question_id`),
-  ADD KEY `question_id` (`question_id`);
-
---
--- Indexes for table `writing_submissions_v2`
---
-ALTER TABLE `writing_submissions_v2`
   ADD PRIMARY KEY (`id`),
   ADD KEY `idx_attempt_task` (`attempt_id`,`task_num`),
   ADD KEY `idx_graded` (`graded_at`);
@@ -1775,19 +1954,25 @@ ALTER TABLE `attendance`
 -- AUTO_INCREMENT for table `attendances`
 --
 ALTER TABLE `attendances`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=228;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=282;
+
+--
+-- AUTO_INCREMENT for table `audit_logs`
+--
+ALTER TABLE `audit_logs`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=240;
 
 --
 -- AUTO_INCREMENT for table `classes`
 --
 ALTER TABLE `classes`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1138;
 
 --
 -- AUTO_INCREMENT for table `class_sessions`
 --
 ALTER TABLE `class_sessions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=250;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=295;
 
 --
 -- AUTO_INCREMENT for table `contracts`
@@ -1799,19 +1984,19 @@ ALTER TABLE `contracts`
 -- AUTO_INCREMENT for table `courses`
 --
 ALTER TABLE `courses`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1138;
 
 --
 -- AUTO_INCREMENT for table `documents`
 --
 ALTER TABLE `documents`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=57;
 
 --
 -- AUTO_INCREMENT for table `enrollments`
 --
 ALTER TABLE `enrollments`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=246;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=306;
 
 --
 -- AUTO_INCREMENT for table `grades`
@@ -1823,90 +2008,60 @@ ALTER TABLE `grades`
 -- AUTO_INCREMENT for table `lessons`
 --
 ALTER TABLE `lessons`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=145;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=419;
 
 --
 -- AUTO_INCREMENT for table `materials`
 --
 ALTER TABLE `materials`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- AUTO_INCREMENT for table `news`
 --
 ALTER TABLE `news`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=58;
+
+--
+-- AUTO_INCREMENT for table `payment_settings`
+--
+ALTER TABLE `payment_settings`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `quizzes`
 --
 ALTER TABLE `quizzes`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=143;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=63;
 
 --
--- AUTO_INCREMENT for table `quizzes_v2`
+-- AUTO_INCREMENT for table `quiz_answers`
 --
-ALTER TABLE `quizzes_v2`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT for table `quiz_answers_v2`
---
-ALTER TABLE `quiz_answers_v2`
+ALTER TABLE `quiz_answers`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=201;
 
 --
 -- AUTO_INCREMENT for table `quiz_attempts`
 --
 ALTER TABLE `quiz_attempts`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=144;
-
---
--- AUTO_INCREMENT for table `quiz_attempts_v2`
---
-ALTER TABLE `quiz_attempts_v2`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=58;
 
 --
 -- AUTO_INCREMENT for table `quiz_attempt_answers`
 --
 ALTER TABLE `quiz_attempt_answers`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
---
--- AUTO_INCREMENT for table `quiz_attempt_answers_v2`
---
-ALTER TABLE `quiz_attempt_answers_v2`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
 
 --
--- AUTO_INCREMENT for table `quiz_options`
+-- AUTO_INCREMENT for table `quiz_parts`
 --
-ALTER TABLE `quiz_options`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT for table `quiz_parts_v2`
---
-ALTER TABLE `quiz_parts_v2`
+ALTER TABLE `quiz_parts`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
-
---
--- AUTO_INCREMENT for table `quiz_questions`
---
-ALTER TABLE `quiz_questions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `quiz_sections`
 --
 ALTER TABLE `quiz_sections`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
---
--- AUTO_INCREMENT for table `quiz_sections_v2`
---
-ALTER TABLE `quiz_sections_v2`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=36;
 
 --
@@ -1919,24 +2074,24 @@ ALTER TABLE `submissions`
 -- AUTO_INCREMENT for table `support_requests`
 --
 ALTER TABLE `support_requests`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=104;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=124;
+
+--
+-- AUTO_INCREMENT for table `tuition_invoices`
+--
+ALTER TABLE `tuition_invoices`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=66;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=266;
 
 --
 -- AUTO_INCREMENT for table `writing_submissions`
 --
 ALTER TABLE `writing_submissions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
---
--- AUTO_INCREMENT for table `writing_submissions_v2`
---
-ALTER TABLE `writing_submissions_v2`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
@@ -2014,16 +2169,10 @@ ALTER TABLE `materials`
   ADD CONSTRAINT `materials_ibfk_class` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE;
 
 --
--- Constraints for table `quizzes`
+-- Constraints for table `quiz_answers`
 --
-ALTER TABLE `quizzes`
-  ADD CONSTRAINT `quizzes_ibfk_1` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `quiz_answers_v2`
---
-ALTER TABLE `quiz_answers_v2`
-  ADD CONSTRAINT `quiz_answers_v2_ibfk_1` FOREIGN KEY (`section_id`) REFERENCES `quiz_sections_v2` (`id`) ON DELETE CASCADE;
+ALTER TABLE `quiz_answers`
+  ADD CONSTRAINT `quiz_answers_ibfk_1` FOREIGN KEY (`section_id`) REFERENCES `quiz_sections` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `quiz_attempts`
@@ -2033,26 +2182,11 @@ ALTER TABLE `quiz_attempts`
   ADD CONSTRAINT `quiz_attempts_ibfk_2` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 
 --
--- Constraints for table `quiz_attempts_v2`
---
-ALTER TABLE `quiz_attempts_v2`
-  ADD CONSTRAINT `quiz_attempts_v2_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes_v2` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `quiz_attempts_v2_ibfk_2` FOREIGN KEY (`student_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
-
---
 -- Constraints for table `quiz_attempt_answers`
 --
 ALTER TABLE `quiz_attempt_answers`
   ADD CONSTRAINT `quiz_attempt_answers_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `quiz_attempt_answers_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `quiz_attempt_answers_ibfk_3` FOREIGN KEY (`selected_option_id`) REFERENCES `quiz_options` (`id`) ON DELETE SET NULL;
-
---
--- Constraints for table `quiz_attempt_answers_v2`
---
-ALTER TABLE `quiz_attempt_answers_v2`
-  ADD CONSTRAINT `quiz_attempt_answers_v2_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts_v2` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `quiz_attempt_answers_v2_ibfk_2` FOREIGN KEY (`section_id`) REFERENCES `quiz_sections_v2` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `quiz_attempt_answers_ibfk_2` FOREIGN KEY (`section_id`) REFERENCES `quiz_sections` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `quiz_classes`
@@ -2062,43 +2196,17 @@ ALTER TABLE `quiz_classes`
   ADD CONSTRAINT `fk_quiz_classes_quiz` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`id`) ON DELETE CASCADE;
 
 --
--- Constraints for table `quiz_classes_v2`
+-- Constraints for table `quiz_parts`
 --
-ALTER TABLE `quiz_classes_v2`
-  ADD CONSTRAINT `quiz_classes_v2_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes_v2` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `quiz_classes_v2_ibfk_2` FOREIGN KEY (`class_id`) REFERENCES `classes` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `quiz_options`
---
-ALTER TABLE `quiz_options`
-  ADD CONSTRAINT `quiz_options_ibfk_1` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `quiz_parts_v2`
---
-ALTER TABLE `quiz_parts_v2`
-  ADD CONSTRAINT `quiz_parts_v2_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes_v2` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `quiz_questions`
---
-ALTER TABLE `quiz_questions`
-  ADD CONSTRAINT `quiz_questions_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `quiz_questions_ibfk_sec` FOREIGN KEY (`section_id`) REFERENCES `quiz_sections` (`id`) ON DELETE CASCADE;
+ALTER TABLE `quiz_parts`
+  ADD CONSTRAINT `quiz_parts_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `quiz_sections`
 --
 ALTER TABLE `quiz_sections`
-  ADD CONSTRAINT `quiz_sections_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `quiz_sections_v2`
---
-ALTER TABLE `quiz_sections_v2`
-  ADD CONSTRAINT `quiz_sections_v2_ibfk_1` FOREIGN KEY (`part_id`) REFERENCES `quiz_parts_v2` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `quiz_sections_v2_ibfk_2` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes_v2` (`id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `quiz_sections_ibfk_1` FOREIGN KEY (`part_id`) REFERENCES `quiz_parts` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `quiz_sections_ibfk_2` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `submissions`
@@ -2121,42 +2229,9 @@ ALTER TABLE `support_requests`
 -- Constraints for table `writing_submissions`
 --
 ALTER TABLE `writing_submissions`
-  ADD CONSTRAINT `writing_submissions_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `writing_submissions_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `writing_submissions_v2`
---
---
--- Table structure for table `audit_logs`
---
-
-CREATE TABLE IF NOT EXISTS `audit_logs` (
-  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `user_id` INT UNSIGNED NULL COMMENT 'ID người thực hiện',
-  `user_name` VARCHAR(100) NULL COMMENT 'Tên người thực hiện',
-  `user_role` VARCHAR(50) NULL COMMENT 'Vai trò (admin, manager, teacher, student, guest)',
-  `action` VARCHAR(100) NOT NULL COMMENT 'Mã hành động',
-  `module` VARCHAR(100) NOT NULL COMMENT 'Phân hệ',
-  `description` TEXT NOT NULL COMMENT 'Mô tả chi tiết hành động',
-  `target_type` VARCHAR(100) NULL COMMENT 'Loại đối tượng',
-  `target_id` VARCHAR(100) NULL COMMENT 'ID của đối tượng bị tác động',
-  `old_data` LONGTEXT NULL COMMENT 'JSON dữ liệu trước khi thay đổi',
-  `new_data` LONGTEXT NULL COMMENT 'JSON dữ liệu sau khi thay đổi',
-  `ip_address` VARCHAR(45) NULL COMMENT 'Địa chỉ IP',
-  `user_agent` TEXT NULL COMMENT 'User Agent',
-  `device` VARCHAR(100) NULL COMMENT 'Thiết bị',
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX `idx_user_id` (`user_id`),
-  INDEX `idx_action` (`action`),
-  INDEX `idx_module` (`module`),
-  INDEX `idx_user_role` (`user_role`),
-  INDEX `idx_created_at` (`created_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
+  ADD CONSTRAINT `writing_submissions_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-
