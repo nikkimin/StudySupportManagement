@@ -6,6 +6,7 @@ $quiz ??= [];
 $classes ??= [];
 $errors ??= [];
 $old = $_POST ?: $quiz;
+$selectedClassIds = $quiz['class_ids'] ?? [];
 ?>
 
 <style>
@@ -42,7 +43,13 @@ $old = $_POST ?: $quiz;
         color: var(--outline);
         z-index: 2;
         position: relative;
-        transition: all 0.3s;
+        transition: all 0.2s;
+        cursor: pointer;
+        user-select: none;
+    }
+    .wizard-step:hover {
+        border-color: var(--primary);
+        transform: scale(1.08);
     }
     .wizard-step.active {
         background-color: var(--primary);
@@ -61,6 +68,7 @@ $old = $_POST ?: $quiz;
         font-size: 0.75rem;
         font-weight: 600;
         color: var(--outline);
+        cursor: pointer;
     }
     .wizard-step.active .wizard-step-label {
         color: var(--primary);
@@ -289,11 +297,11 @@ $old = $_POST ?: $quiz;
 
 <!-- Wizard Progress -->
 <div class="wizard-steps">
-    <div class="wizard-step active" id="stepIndicator_1">
+    <div class="wizard-step active" id="stepIndicator_1" onclick="goToStep(1)" title="Bước 1: Thông tin chung">
         1
         <span class="wizard-step-label">Thông tin chung</span>
     </div>
-    <div class="wizard-step" id="stepIndicator_2">
+    <div class="wizard-step" id="stepIndicator_2" onclick="goToStep(2)" title="Bước 2: Nội dung đề bài">
         2
         <span class="wizard-step-label">Nội dung đề bài</span>
     </div>
@@ -315,41 +323,41 @@ $old = $_POST ?: $quiz;
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold mb-2">Loại bài tập <span class="text-danger">*</span></label>
                     <div class="option-card-group">
-                        <div class="option-card <?= $old['category'] === 'exercise' ? 'selected' : '' ?>" id="optCategory_exercise" onclick="selectCategory('exercise')">
+                        <div class="option-card <?= ($old['category'] ?? 'exercise') === 'exercise' ? 'selected' : '' ?>" id="optCategory_exercise" onclick="selectCategory('exercise')">
                             <span class="icon material-symbols-outlined text-success">menu_book</span>
                             <span class="title">Bài tập (Exercise)</span>
                             <span class="desc">Luyện tập, không giới hạn thời gian làm bài</span>
                         </div>
-                        <div class="option-card <?= $old['category'] === 'test' ? 'selected' : '' ?>" id="optCategory_test" onclick="selectCategory('test')">
+                        <div class="option-card <?= ($old['category'] ?? '') === 'test' ? 'selected' : '' ?>" id="optCategory_test" onclick="selectCategory('test')">
                             <span class="icon material-symbols-outlined text-danger">alarm_on</span>
                             <span class="title">Bài kiểm tra (Test)</span>
                             <span class="desc">Có tính thời gian, cần mã 5 số để mở đề</span>
                         </div>
                     </div>
-                    <input type="hidden" name="category" id="inputCategory" value="<?= e($old['category']) ?>">
+                    <input type="hidden" name="category" id="inputCategory" value="<?= e($old['category'] ?? 'exercise') ?>">
                 </div>
 
                 <!-- Skill Type -->
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold mb-2">Kỹ năng <span class="text-danger">*</span></label>
                     <div class="option-card-group">
-                        <div class="option-card <?= $old['skill_type'] === 'reading' ? 'selected' : '' ?>" id="optSkill_reading" onclick="selectSkill('reading')">
+                        <div class="option-card <?= ($old['skill_type'] ?? 'reading') === 'reading' ? 'selected' : '' ?>" id="optSkill_reading" onclick="selectSkill('reading')">
                             <span class="icon material-symbols-outlined text-primary">auto_stories</span>
                             <span class="title">Reading</span>
                             <span class="desc">Luyện đọc hiểu đề bài PDF</span>
                         </div>
-                        <div class="option-card <?= $old['skill_type'] === 'listening' ? 'selected' : '' ?>" id="optSkill_listening" onclick="selectSkill('listening')">
+                        <div class="option-card <?= ($old['skill_type'] ?? '') === 'listening' ? 'selected' : '' ?>" id="optSkill_listening" onclick="selectSkill('listening')">
                             <span class="icon material-symbols-outlined text-warning">headphones</span>
                             <span class="title">Listening</span>
                             <span class="desc">Nghe file âm thanh và trả lời</span>
                         </div>
-                        <div class="option-card <?= $old['skill_type'] === 'writing' ? 'selected' : '' ?>" id="optSkill_writing" onclick="selectSkill('writing')">
+                        <div class="option-card <?= ($old['skill_type'] ?? '') === 'writing' ? 'selected' : '' ?>" id="optSkill_writing" onclick="selectSkill('writing')">
                             <span class="icon material-symbols-outlined text-secondary">edit_note</span>
                             <span class="title">Writing</span>
                             <span class="desc">Viết bài luận tự luận</span>
                         </div>
                     </div>
-                    <input type="hidden" name="skill_type" id="inputSkillType" value="<?= e($old['skill_type']) ?>">
+                    <input type="hidden" name="skill_type" id="inputSkillType" value="<?= e($old['skill_type'] ?? 'reading') ?>">
                 </div>
 
                 <!-- Title -->
@@ -366,7 +374,7 @@ $old = $_POST ?: $quiz;
                             <span class="text-muted small">Bạn chưa phụ trách lớp nào.</span>
                         <?php else: ?>
                             <?php foreach ($classes as $c): 
-                                $isChecked = in_array($c['id'], $quiz['class_ids'] ?? []); ?>
+                                $isChecked = in_array($c['id'], $selectedClassIds); ?>
                                 <label class="class-pill <?= $isChecked ? 'checked' : '' ?>" id="classPill_<?= $c['id'] ?>">
                                     <input type="checkbox" name="class_ids[]" value="<?= $c['id'] ?>" class="d-none" onchange="toggleClassPill(this, <?= $c['id'] ?>)" <?= $isChecked ? 'checked' : '' ?>>
                                     <?= e($c['name']) ?>
@@ -413,7 +421,7 @@ $old = $_POST ?: $quiz;
         </div>
 
         <!-- Cấu hình bài kiểm tra & Nghe -->
-        <div class="card-custom mb-4 p-4 shadow-sm <?= $old['category'] === 'test' ? '' : 'd-none' ?>" id="testConfigCard">
+        <div class="card-custom mb-4 p-4 shadow-sm <?= ($old['category'] ?? '') === 'test' ? '' : 'd-none' ?>" id="testConfigCard">
             <h5 class="fw-bold mb-3 d-flex align-items-center gap-2 text-danger">
                 <span class="material-symbols-outlined">alarm</span> Cấu hình bài kiểm tra (Test)
             </h5>
@@ -435,7 +443,7 @@ $old = $_POST ?: $quiz;
             </div>
         </div>
 
-        <div class="card-custom mb-4 p-4 shadow-sm <?= $old['skill_type'] === 'listening' ? '' : 'd-none' ?>" id="listeningConfigCard">
+        <div class="card-custom mb-4 p-4 shadow-sm <?= ($old['skill_type'] ?? '') === 'listening' ? '' : 'd-none' ?>" id="listeningConfigCard">
             <h5 class="fw-bold mb-3 d-flex align-items-center gap-2 text-warning">
                 <span class="material-symbols-outlined">headphones</span> Cấu hình Listening
             </h5>
@@ -450,8 +458,8 @@ $old = $_POST ?: $quiz;
 
         <!-- Action Button -->
         <div class="d-flex justify-content-end mt-4">
-            <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold" onclick="goToStep(2)">
-                Tiếp tục (Nội dung) <span class="align-middle ms-1">arrow_forward</span>
+            <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" onclick="goToStep(2)">
+                Tiếp tục (Nội dung) <span class="material-symbols-outlined fs-5">arrow_forward</span>
             </button>
         </div>
     </div>
@@ -480,7 +488,7 @@ $old = $_POST ?: $quiz;
                 </div>
 
                 <!-- Audio File Upload (Listening Only) -->
-                <div id="audioUploadField" class="<?= $old['skill_type'] === 'listening' ? '' : 'd-none' ?>">
+                <div id="audioUploadField" class="<?= ($old['skill_type'] ?? '') === 'listening' ? '' : 'd-none' ?>">
                     <label class="form-label fw-bold small">File âm thanh Listening (Chọn để đổi audio mới)</label>
                     <input type="file" name="audio_file" id="audioFileInput" class="form-control form-control-custom" accept="audio/mpeg,audio/wav" onchange="previewAudioFile(this)">
                     <div id="audioPreviewBox" class="mt-2 <?= !empty($quiz['audio_url']) ? '' : 'd-none' ?>">
@@ -510,9 +518,14 @@ $old = $_POST ?: $quiz;
                         <h6 class="fw-bold m-0 d-flex align-items-center gap-2">
                             <span class="material-symbols-outlined text-primary">border_color</span> Bảng nhập đáp án
                         </h6>
-                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold d-flex align-items-center gap-1" onclick="addPart()">
-                            <span class="material-symbols-outlined fs-6">add</span> Thêm Part
-                        </button>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" class="btn btn-sm btn-success rounded-pill fw-bold d-flex align-items-center gap-1 shadow-sm px-3" onclick="openQuickImportModal()">
+                                <span class="material-symbols-outlined fs-6">bolt</span> Nhập đáp án nhanh
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold d-flex align-items-center gap-1" onclick="addPart()">
+                                <span class="material-symbols-outlined fs-6">add</span> Thêm Part
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Part cards container -->
@@ -555,10 +568,140 @@ $old = $_POST ?: $quiz;
     </div>
 </form>
 
+<!-- ========================================== -->
+<!-- QUICK IMPORT MODAL (WORD / LIST NUMBERING) -->
+<!-- ========================================== -->
+<div class="modal fade" id="quickImportModal" tabindex="-1" aria-labelledby="quickImportModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-bottom py-3 px-4" style="background: var(--surface-container-low);">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center bg-success text-white" style="width:36px;height:36px;">
+                        <span class="material-symbols-outlined fs-5">bolt</span>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="quickImportModalLabel">Nhập đáp án siêu tốc từ file Word / Danh sách Text</h5>
+                        <small class="text-muted">Copy danh sách đáp án từ Word dán vào hoặc tải file .docx để tự động tạo Part, Section & điền đáp án</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-4">
+                    <!-- CỘT TRÁI: Dán văn bản & Chọn file Word -->
+                    <div class="col-12 col-lg-6 d-flex flex-column gap-3">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <label class="form-label fw-bold mb-0 d-flex align-items-center gap-1">
+                                <span class="material-symbols-outlined text-primary fs-5">edit_note</span>
+                                1. Dán danh sách đáp án từ Word
+                            </label>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;" onclick="loadQuickImportSample('listening')">
+                                    Mẫu Listening (40c)
+                                </button>
+                                <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;" onclick="loadQuickImportSample('reading')">
+                                    Mẫu Reading (40c)
+                                </button>
+                                <button type="button" class="btn btn-xs btn-light text-danger rounded-pill px-2 py-1 fw-bold" style="font-size:0.75rem;" onclick="clearQuickImport()">
+                                    Xóa
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Drop zone / Word upload -->
+                        <div class="p-3 border rounded-3 text-center bg-light" id="wordDropZone" style="border-style: dashed !important; border-width: 2px !important; border-color: var(--primary) !important; cursor: pointer;" onclick="document.getElementById('wordFileInput').click()">
+                            <input type="file" id="wordFileInput" class="d-none" accept=".docx,.txt" onchange="handleWordFileInput(this)">
+                            <div class="d-flex align-items-center justify-content-center gap-2 text-primary">
+                                <span class="material-symbols-outlined fs-4">description</span>
+                                <span class="fw-bold small">Hoặc bấm vào đây để tải file Word (.docx) / Text (.txt)</span>
+                            </div>
+                            <small class="text-muted d-block mt-1" style="font-size:0.75rem;">Hệ thống sẽ tự trích xuất danh sách đáp án từ file Word của bạn</small>
+                        </div>
+
+                        <div class="position-relative flex-grow-1">
+                            <textarea id="quickImportRawText" class="form-control font-monospace shadow-none" rows="11" 
+                                      placeholder="Dán danh sách đáp án từ file Word vào đây...&#10;Ví dụ:&#10;1. international airport&#10;2. 0903123456&#10;3. 250 dollars&#10;4. A&#10;5. C&#10;6. TRUE&#10;7. FALSE&#10;8. NOT GIVEN&#10;...&#10;40. B"
+                                      style="font-size: 0.85rem; line-height: 1.6; resize: vertical; border-radius: 10px;"
+                                      oninput="triggerQuickImportParse()"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- CỘT PHẢI: Chia Part, Section & Xem trước -->
+                    <div class="col-12 col-lg-6 d-flex flex-column gap-3">
+                        <div>
+                            <label class="form-label fw-bold mb-2 d-flex align-items-center gap-1">
+                                <span class="material-symbols-outlined text-success fs-5">call_split</span>
+                                2. Chọn cách chia Part & Section
+                            </label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold quick-preset-btn active" id="btnPreset_listening" onclick="setSplitPreset('listening')">
+                                    🎧 4 Parts IELTS Listening (10-10-10-10)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold quick-preset-btn" id="btnPreset_reading" onclick="setSplitPreset('reading')">
+                                    📖 3 Passages IELTS Reading (13-13-14)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold quick-preset-btn" id="btnPreset_auto" onclick="setSplitPreset('auto')">
+                                    ⚡ Tự động theo dạng câu
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold quick-preset-btn" id="btnPreset_single" onclick="setSplitPreset('single')">
+                                    📦 1 Part duy nhất
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Bảng xem trước phân tích -->
+                        <div class="d-flex flex-column flex-grow-1 border rounded-3 p-3 bg-white shadow-2xs">
+                            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                                <span class="fw-bold small text-dark d-flex align-items-center gap-1">
+                                    <span class="material-symbols-outlined text-info fs-5">visibility</span>
+                                    3. Kết quả nhận diện:
+                                </span>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <span class="badge rounded-pill fw-bold bg-primary" id="badgeTotalParsed">0 câu</span>
+                                    <span class="badge rounded-pill fw-bold bg-secondary" id="badgeTotalParts">0 Parts</span>
+                                    <span class="badge rounded-pill fw-bold bg-info text-dark" id="badgeTotalSections">0 Sections</span>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive flex-grow-1" style="max-height: 280px; overflow-y: auto;">
+                                <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.78rem;">
+                                    <thead class="sticky-top bg-light">
+                                        <tr>
+                                            <th style="width: 50px;">Câu</th>
+                                            <th>Đáp án nhận</th>
+                                            <th>Dạng câu hỏi (Đổi nếu cần)</th>
+                                            <th>Phân bổ vào</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="quickImportPreviewBody">
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted py-4">Chưa có dữ liệu. Vui lòng dán danh sách đáp án ở cột bên trái.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top py-3 px-4 bg-light d-flex justify-content-between">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Hủy bỏ</button>
+                <button type="button" class="btn btn-success rounded-pill px-5 fw-bold d-flex align-items-center gap-1 shadow-sm" onclick="applyQuickImportToQuiz()">
+                    <span class="material-symbols-outlined fs-5">check_circle</span> Áp dụng vào đề thi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mammoth.js for reading docx in browser -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
 <script>
     let partCounter = 0;
     let sectionCounter = 0;
 
+    // Cấu hình question type options
     const questionTypes = {
         'mcq_single': 'Trắc nghiệm (1 đáp án)',
         'mcq_multiple': 'Trắc nghiệm (Nhiều đáp án)',
@@ -569,20 +712,6 @@ $old = $_POST ?: $quiz;
         'short_answer': 'Trả lời ngắn',
         'map_labeling': 'Điền sơ đồ / bản đồ'
     };
-
-    function toggleClassPill(checkbox, id) {
-        const pill = document.getElementById('classPill_' + id);
-        if (checkbox.checked) {
-            pill.classList.add('checked');
-        } else {
-            pill.classList.remove('checked');
-        }
-    }
-
-    function regenerateCode() {
-        const code = Math.floor(10000 + Math.random() * 90000).toString();
-        document.getElementById('accessCode').value = code;
-    }
 
     function selectCategory(cat) {
         document.getElementById('inputCategory').value = cat;
@@ -622,6 +751,20 @@ $old = $_POST ?: $quiz;
         }
     }
 
+    function toggleClassPill(checkbox, id) {
+        const pill = document.getElementById('classPill_' + id);
+        if (checkbox.checked) {
+            pill.classList.add('checked');
+        } else {
+            pill.classList.remove('checked');
+        }
+    }
+
+    function regenerateCode() {
+        const code = Math.floor(10000 + Math.random() * 90000).toString();
+        document.getElementById('accessCode').value = code;
+    }
+
     function goToStep(step) {
         if (step === 2) {
             // Validation step 1
@@ -636,12 +779,31 @@ $old = $_POST ?: $quiz;
                 alert('Vui lòng chọn ít nhất 1 lớp học để giao bài.');
                 return;
             }
+            if (document.getElementById('inputCategory').value === 'test') {
+                const duration = parseInt(document.getElementById('durationMinutes').value);
+                const code = document.getElementById('accessCode').value.trim();
+                if (isNaN(duration) || duration <= 0) {
+                    alert('Vui lòng nhập thời gian làm bài hợp lệ.');
+                    return;
+                }
+                if (code.length !== 5 || isNaN(parseInt(code))) {
+                    alert('Mã truy cập làm bài phải chứa đúng 5 chữ số.');
+                    return;
+                }
+            }
 
             document.getElementById('step_1').classList.add('d-none');
             document.getElementById('step_2').classList.remove('d-none');
             document.getElementById('stepIndicator_1').classList.remove('active');
             document.getElementById('stepIndicator_1').classList.add('completed');
             document.getElementById('stepIndicator_2').classList.add('active');
+
+            // Render sample Part if builder is empty
+            if (document.getElementById('inputSkillType').value !== 'writing' && document.getElementById('partsContainer').children.length === 0) {
+                const pId = addPart();
+                addSection(pId);
+            }
+            reindexAllQuestions();
         } else {
             document.getElementById('step_2').classList.add('d-none');
             document.getElementById('step_1').classList.remove('d-none');
@@ -716,6 +878,7 @@ $old = $_POST ?: $quiz;
             </button>
         `;
         partsContainer.appendChild(partDiv);
+        reindexAllQuestions();
         return partCounter;
     }
 
@@ -724,7 +887,7 @@ $old = $_POST ?: $quiz;
             const el = document.getElementById(`partCard_${partId}`);
             if (el) {
                 el.remove();
-                updateTotalQuestionCount();
+                reindexAllQuestions();
             }
         }
     }
@@ -764,7 +927,7 @@ $old = $_POST ?: $quiz;
                     <input type="number" name="parts[${partId}][sections][${sectionCounter}][question_count]" value="${qCount}" min="1" max="40" class="form-control form-control-sm" onchange="changeQuestionCount(${partId}, ${sectionCounter})" onkeyup="changeQuestionCount(${partId}, ${sectionCounter})">
                 </div>
             </div>
-            <div class="row g-2 mb-2 ${type === 'mcq_single' || type === 'mcq_multiple' ? '' : 'd-none'}" id="optionCountWrapper_${sectionCounter}">
+            <div class="row g-2 mb-2 ${(type === 'mcq_single' || type === 'mcq_multiple') ? '' : 'd-none'}" id="optionCountWrapper_${sectionCounter}">
                 <div class="col-12">
                     <label class="form-label fw-bold text-muted" style="font-size: 0.65rem;">Số lượng phương án lựa chọn (A-D, A-F...)</label>
                     <select name="parts[${partId}][sections][${sectionCounter}][option_count]" class="form-select form-select-sm" onchange="changeQuestionCount(${partId}, ${sectionCounter})">
@@ -780,8 +943,6 @@ $old = $_POST ?: $quiz;
             <div class="answers-grid" id="answersGrid_${sectionCounter}"></div>
         `;
         container.appendChild(secDiv);
-        
-        // Render answers
         renderSectionAnswers(partId, sectionCounter, type, qCount, optCount, savedAnswers);
         return sectionCounter;
     }
@@ -790,7 +951,7 @@ $old = $_POST ?: $quiz;
         const el = document.getElementById(`sectionBox_${secId}`);
         if (el) {
             el.remove();
-            updateTotalQuestionCount();
+            reindexAllQuestions();
         }
     }
 
@@ -802,18 +963,17 @@ $old = $_POST ?: $quiz;
             optCountWrapper.classList.add('d-none');
         }
         
+        // Cập nhật lại list đáp án
         const box = document.getElementById(`sectionBox_${secId}`);
         const partId = box.closest('.part-card').dataset.partId;
-        const count = parseInt(box.querySelector('input[type="number"]').value) || 0;
-        const optSelect = box.querySelector('select[name*="[option_count]"]');
-        const optCount = optSelect ? parseInt(optSelect.value) : 4;
-        renderSectionAnswers(partId, secId, type, count, optCount, null);
+        changeQuestionCount(partId, secId);
     }
 
     function changeQuestionCount(partId, secId) {
         const sectionBox = document.getElementById(`sectionBox_${secId}`);
         const countInput = sectionBox.querySelector('input[type="number"]');
         let count = parseInt(countInput.value) || 0;
+        
         if (count > 40) {
             count = 40;
             countInput.value = 40;
@@ -836,7 +996,7 @@ $old = $_POST ?: $quiz;
             
             let selectedList = [];
             if (savedAnswers && Array.isArray(savedAnswers)) {
-                selectedList = savedAnswers.map(ans => (ans.answer_text || '').trim()).filter(val => val !== '');
+                selectedList = savedAnswers.map(ans => (typeof ans === 'object' ? (ans.answer_text || '') : ans).trim()).filter(val => val !== '');
             }
             
             let checks = '';
@@ -863,7 +1023,7 @@ $old = $_POST ?: $quiz;
                 
                 let oldVal = '';
                 if (savedAnswers && savedAnswers[q - 1]) {
-                    oldVal = savedAnswers[q - 1].answer_text || '';
+                    oldVal = typeof savedAnswers[q - 1] === 'object' ? (savedAnswers[q - 1].answer_text || '') : savedAnswers[q - 1];
                 }
 
                 let inputHtml = '';
@@ -906,7 +1066,7 @@ $old = $_POST ?: $quiz;
             }
         }
 
-        updateTotalQuestionCount();
+        reindexAllQuestions();
     }
 
     function toggleTeacherMultiOpt(element, char, secId, count) {
@@ -944,23 +1104,539 @@ $old = $_POST ?: $quiz;
         }
     }
 
-    function updateTotalQuestionCount() {
+    function reindexAllQuestions() {
         if (document.getElementById('inputSkillType').value === 'writing') return;
 
-        let total = 0;
-        const countInputs = document.querySelectorAll('input[name*="[question_count]"]');
-        countInputs.forEach(input => {
-            total += parseInt(input.value) || 0;
+        let globalQ = 1;
+        const partCards = document.querySelectorAll('#partsContainer .part-card');
+
+        partCards.forEach((partCard) => {
+            const sectionBoxes = partCard.querySelectorAll('.section-box');
+            sectionBoxes.forEach((secBox) => {
+                const type = secBox.querySelector('select[name*="[question_type]"]')?.value || 'mcq_single';
+                const countInput = secBox.querySelector('input[name*="[question_count]"]');
+                const count = parseInt(countInput?.value) || 0;
+
+                if (type === 'mcq_multiple') {
+                    const multiLabel = secBox.querySelector('.answer-item label');
+                    if (multiLabel) {
+                        const startQ = globalQ;
+                        const endQ = globalQ + count - 1;
+                        const rangeText = (count > 1) ? `(Câu ${startQ} - ${endQ})` : `(Câu ${startQ})`;
+                        multiLabel.textContent = `Đáp án nhóm câu ${rangeText} - Chọn đúng ${count} đáp án:`;
+                    }
+                    globalQ += count;
+                } else {
+                    const answerItems = secBox.querySelectorAll('.answer-item');
+                    answerItems.forEach(item => {
+                        const label = item.querySelector('label');
+                        if (label) {
+                            label.textContent = `Câu hỏi ${globalQ}`;
+                        }
+                        globalQ++;
+                    });
+                }
+            });
         });
 
+        const total = globalQ - 1;
         const badge = document.getElementById('totalQuestionsCount');
-        badge.textContent = `${total} / 40 câu`;
-        
-        if (total > 40) {
-            badge.className = 'badge bg-danger rounded-pill fw-bold fs-6';
-        } else {
-            badge.className = 'badge bg-primary rounded-pill fw-bold fs-6';
+        if (badge) {
+            badge.textContent = `${total} / 40 câu`;
+            if (total > 40) {
+                badge.className = 'badge bg-danger rounded-pill fw-bold fs-6';
+            } else {
+                badge.className = 'badge bg-primary rounded-pill fw-bold fs-6';
+            }
         }
+    }
+
+    function updateTotalQuestionCount() {
+        reindexAllQuestions();
+    }
+
+    // ==========================================
+    // QUICK IMPORT ENGINE & LOGIC
+    // ==========================================
+    let currentQuickPreset = 'listening';
+    let quickImportParsedQuestions = [];
+    let quickImportStructuredParts = [];
+
+    function openQuickImportModal() {
+        const skill = document.getElementById('inputSkillType').value;
+        if (skill === 'reading') {
+            setSplitPreset('reading');
+        } else {
+            setSplitPreset('listening');
+        }
+        const modalEl = document.getElementById('quickImportModal');
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+    }
+
+    function handleWordFileInput(input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        if (file.name.endsWith('.docx')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const arrayBuffer = e.target.result;
+                if (window.mammoth) {
+                    mammoth.extractRawText({ arrayBuffer: arrayBuffer })
+                        .then(function(result) {
+                            document.getElementById('quickImportRawText').value = result.value;
+                            triggerQuickImportParse();
+                        })
+                        .catch(function(err) {
+                            alert('Không thể đọc file Word: ' + err.message);
+                        });
+                } else {
+                    alert('Đang tải thư viện xử lý Word, vui lòng thử lại sau vài giây hoặc dán nội dung trực tiếp.');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        } else if (file.name.endsWith('.txt')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('quickImportRawText').value = e.target.result;
+                triggerQuickImportParse();
+            };
+            reader.readAsText(file);
+        } else {
+            alert('Chỉ hỗ trợ file Word định dạng .docx hoặc file Text .txt.');
+        }
+    }
+
+    function setSplitPreset(preset) {
+        currentQuickPreset = preset;
+        document.querySelectorAll('.quick-preset-btn').forEach(btn => btn.classList.remove('active', 'btn-primary'));
+        const activeBtn = document.getElementById(`btnPreset_${preset}`);
+        if (activeBtn) {
+            activeBtn.classList.add('active');
+        }
+        triggerQuickImportParse();
+    }
+
+    function loadQuickImportSample(type) {
+        let sample = '';
+        if (type === 'listening') {
+            setSplitPreset('listening');
+            sample = `1. international airport
+2. 0903123456
+3. 250 dollars
+4. 15th October
+5. Central Park
+6. A
+7. C
+8. B
+9. D
+10. library
+
+11. B
+12. A
+13. C
+14. B
+15. A
+16. true
+17. false
+18. false
+19. true
+20. not given
+
+21. A, C
+22. B, D
+23. presentation
+24. chemistry
+25. project
+26. tutor
+27. computer lab
+28. 2000 words
+29. Friday
+30. reference
+
+31. global warming
+32. carbon dioxide
+33. solar energy
+34. wind turbine
+35. 45 percent
+36. green technology
+37. transportation
+38. government
+39. agriculture
+40. sustainable`;
+        } else {
+            setSplitPreset('reading');
+            sample = `1. TRUE
+2. FALSE
+3. NOT GIVEN
+4. TRUE
+5. FALSE
+6. YES
+7. NO
+8. NOT GIVEN
+9. YES
+10. NO
+11. A
+12. C
+13. D
+
+14. A
+15. B
+16. D
+17. C
+18. A
+19. B
+20. fossil fuel
+21. climate change
+22. ocean currents
+23. greenhouse effect
+24. biodiversity
+25. deforestation
+26. ecosystem
+
+27. A
+28. B
+29. C
+30. D
+31. renewable energy
+32. atmospheric
+33. temperature
+34. conservation
+35. TRUE
+36. FALSE
+37. NOT GIVEN
+38. A, C, E
+39. population
+40. future`;
+        }
+        document.getElementById('quickImportRawText').value = sample;
+        triggerQuickImportParse();
+    }
+
+    function clearQuickImport() {
+        document.getElementById('quickImportRawText').value = '';
+        triggerQuickImportParse();
+    }
+
+    function triggerQuickImportParse() {
+        const rawText = document.getElementById('quickImportRawText').value;
+        quickImportParsedQuestions = parseRawTextToQuestions(rawText);
+        quickImportStructuredParts = structureQuestionsByPreset(quickImportParsedQuestions, currentQuickPreset);
+        renderQuickImportPreview(quickImportStructuredParts, quickImportParsedQuestions.length);
+    }
+
+    function parseRawTextToQuestions(text) {
+        if (!text || !text.trim()) return [];
+
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
+        const questions = [];
+        let autoNum = 1;
+
+        for (let line of lines) {
+            const parsed = parseSingleAnswerLine(line, autoNum);
+            if (parsed) {
+                questions.push(parsed);
+                autoNum = parsed.num + 1;
+            }
+        }
+
+        questions.sort((a, b) => a.num - b.num);
+
+        const uniqueMap = new Map();
+        for (let q of questions) {
+            uniqueMap.set(q.num, q);
+        }
+
+        return Array.from(uniqueMap.values());
+    }
+
+    function parseSingleAnswerLine(line, fallbackNum) {
+        line = line.replace(/^[-\*\•\–\—]\s*/, '').trim();
+        if (!line) return null;
+
+        const numMatch = line.match(/^(?:câu|question|q)?\s*(\d+)[\.\:\-\)\s]\s*(.*)$/i);
+        let num = fallbackNum;
+        let ansText = line;
+
+        if (numMatch) {
+            num = parseInt(numMatch[1], 10);
+            ansText = numMatch[2].trim();
+        }
+
+        if (!ansText) {
+            ansText = '';
+        }
+
+        const clean = ansText.replace(/^[\.\:\-\)\s]+/, '').trim();
+        const upper = clean.toUpperCase();
+
+        let type = 'fill_in';
+        let stdAns = clean;
+
+        if (/^(TRUE|FALSE|NOT\s*GIVEN|T|F|NG)$/i.test(upper)) {
+            type = 'true_false_ng';
+            if (upper === 'T' || upper === 'TRUE') stdAns = 'TRUE';
+            else if (upper === 'F' || upper === 'FALSE') stdAns = 'FALSE';
+            else stdAns = 'NOT GIVEN';
+        } else if (/^(YES|NO|NOT\s*GIVEN|Y|N|NG)$/i.test(upper)) {
+            type = 'yes_no_ng';
+            if (upper === 'Y' || upper === 'YES') stdAns = 'YES';
+            else if (upper === 'N' || upper === 'NO') stdAns = 'NO';
+            else stdAns = 'NOT GIVEN';
+        } else if (/^[A-H]([\s,\/&]+[A-H])+$/i.test(upper) || /^[A-H]{2,3}$/i.test(upper)) {
+            type = 'mcq_multiple';
+            stdAns = upper.replace(/[^A-H]/gi, '').split('').join(', ');
+        } else if (/^[A-H]$/i.test(upper)) {
+            type = 'mcq_single';
+            stdAns = upper;
+        } else {
+            type = 'fill_in';
+            stdAns = clean;
+        }
+
+        return {
+            num: num,
+            rawAns: clean,
+            val: stdAns,
+            type: type,
+            overrideType: null
+        };
+    }
+
+    function structureQuestionsByPreset(questions, preset) {
+        if (!questions || questions.length === 0) return [];
+        const total = questions.length;
+        const parts = [];
+
+        if (preset === 'listening') {
+            const partRanges = [
+                { title: 'Part 1', start: 1, end: 10 },
+                { title: 'Part 2', start: 11, end: 20 },
+                { title: 'Part 3', start: 21, end: 30 },
+                { title: 'Part 4', start: 31, end: Math.max(40, total) }
+            ];
+            for (let pr of partRanges) {
+                const partQs = questions.filter(q => q.num >= pr.start && q.num <= pr.end);
+                if (partQs.length > 0) {
+                    parts.push({
+                        title: pr.title,
+                        sections: groupQuestionsIntoSections(partQs)
+                    });
+                }
+            }
+        } else if (preset === 'reading') {
+            const passageRanges = [
+                { title: 'Passage 1', start: 1, end: 13 },
+                { title: 'Passage 2', start: 14, end: 26 },
+                { title: 'Passage 3', start: 27, end: Math.max(40, total) }
+            ];
+            for (let pr of passageRanges) {
+                const partQs = questions.filter(q => q.num >= pr.start && q.num <= pr.end);
+                if (partQs.length > 0) {
+                    parts.push({
+                        title: pr.title,
+                        sections: groupQuestionsIntoSections(partQs)
+                    });
+                }
+            }
+        } else if (preset === 'single') {
+            parts.push({
+                title: 'Part 1',
+                sections: groupQuestionsIntoSections(questions)
+            });
+        } else {
+            // 'auto'
+            if (total <= 20) {
+                parts.push({
+                    title: 'Part 1',
+                    sections: groupQuestionsIntoSections(questions)
+                });
+            } else {
+                const half = Math.ceil(total / 2);
+                parts.push({
+                    title: 'Part 1',
+                    sections: groupQuestionsIntoSections(questions.slice(0, half))
+                });
+                parts.push({
+                    title: 'Part 2',
+                    sections: groupQuestionsIntoSections(questions.slice(half))
+                });
+            }
+        }
+
+        return parts;
+    }
+
+    function groupQuestionsIntoSections(questions) {
+        if (!questions || questions.length === 0) return [];
+        const sections = [];
+        let currentSec = null;
+
+        for (let q of questions) {
+            const qType = q.overrideType || q.type || 'mcq_single';
+            if (!currentSec || currentSec.type !== qType) {
+                if (currentSec) sections.push(finalizeSection(currentSec));
+                currentSec = {
+                    title: getDefaultSectionTitle(qType, sections.length + 1),
+                    type: qType,
+                    questions: [q]
+                };
+            } else {
+                currentSec.questions.push(q);
+            }
+        }
+        if (currentSec) sections.push(finalizeSection(currentSec));
+        return sections;
+    }
+
+    function getDefaultSectionTitle(type, orderNum) {
+        const names = {
+            'mcq_single': 'Trắc nghiệm',
+            'mcq_multiple': 'Chọn nhiều đáp án',
+            'fill_in': 'Điền vào chỗ trống',
+            'true_false_ng': 'True / False / Not Given',
+            'yes_no_ng': 'Yes / No / Not Given',
+            'matching': 'Nối cột',
+            'short_answer': 'Trả lời ngắn'
+        };
+        return names[type] ? `Section ${orderNum}: ${names[type]}` : `Section ${orderNum}`;
+    }
+
+    function finalizeSection(sec) {
+        let maxLetter = 'D';
+        if (sec.type === 'mcq_single' || sec.type === 'mcq_multiple') {
+            for (let q of sec.questions) {
+                const val = (q.val || '').toUpperCase();
+                for (let ch of val) {
+                    if (ch >= 'A' && ch <= 'H' && ch > maxLetter) {
+                        maxLetter = ch;
+                    }
+                }
+            }
+        }
+        const optMap = { 'D': 4, 'E': 5, 'F': 6, 'G': 7, 'H': 8 };
+        const optCount = optMap[maxLetter] || 4;
+
+        return {
+            title: sec.title,
+            type: sec.type,
+            count: sec.questions.length,
+            optCount: optCount,
+            questions: sec.questions,
+            answers: sec.questions.map(q => q.val)
+        };
+    }
+
+    function renderQuickImportPreview(structuredParts, totalQuestions) {
+        const tbody = document.getElementById('quickImportPreviewBody');
+        const badgeParsed = document.getElementById('badgeTotalParsed');
+        const badgeParts = document.getElementById('badgeTotalParts');
+        const badgeSecs = document.getElementById('badgeTotalSections');
+
+        badgeParsed.textContent = `${totalQuestions} câu`;
+        badgeParsed.className = (totalQuestions > 40) ? 'badge rounded-pill fw-bold bg-danger' : 'badge rounded-pill fw-bold bg-primary';
+
+        badgeParts.textContent = `${structuredParts.length} Parts`;
+        
+        let totalSecs = 0;
+        structuredParts.forEach(p => totalSecs += p.sections.length);
+        badgeSecs.textContent = `${totalSecs} Sections`;
+
+        if (!structuredParts || structuredParts.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">Chưa có dữ liệu. Vui lòng dán danh sách đáp án ở cột bên trái.</td></tr>`;
+            return;
+        }
+
+        let html = '';
+        structuredParts.forEach((p, pIdx) => {
+            p.sections.forEach((s, sIdx) => {
+                s.questions.forEach(q => {
+                    const curType = q.overrideType || q.type;
+                    let typeSelectHtml = `<select class="form-select form-select-sm py-0 px-2 fw-semibold" style="font-size:0.75rem;" onchange="changePreviewQuestionType(${q.num}, this.value)">`;
+                    for (const [tKey, tVal] of Object.entries(questionTypes)) {
+                        const isSel = (tKey === curType) ? 'selected' : '';
+                        typeSelectHtml += `<option value="${tKey}" ${isSel}>${tVal}</option>`;
+                    }
+                    typeSelectHtml += `</select>`;
+
+                    html += `
+                        <tr>
+                            <td class="fw-bold text-center text-muted">${q.num}</td>
+                            <td class="fw-bold text-primary font-monospace">${escapeHtml(q.val)}</td>
+                            <td>${typeSelectHtml}</td>
+                            <td>
+                                <span class="badge bg-light text-dark border extra-small">${escapeHtml(p.title)} &rsaquo; ${escapeHtml(s.title)}</span>
+                            </td>
+                        </tr>
+                    `;
+                });
+            });
+        });
+
+        tbody.innerHTML = html;
+    }
+
+    function changePreviewQuestionType(qNum, newType) {
+        const targetQ = quickImportParsedQuestions.find(q => q.num === qNum);
+        if (targetQ) {
+            targetQ.overrideType = newType;
+            quickImportStructuredParts = structureQuestionsByPreset(quickImportParsedQuestions, currentQuickPreset);
+            renderQuickImportPreview(quickImportStructuredParts, quickImportParsedQuestions.length);
+        }
+    }
+
+    function applyQuickImportToQuiz() {
+        if (!quickImportStructuredParts || quickImportStructuredParts.length === 0) {
+            alert('Chưa có câu hỏi nào để áp dụng. Vui lòng dán danh sách đáp án trước.');
+            return;
+        }
+
+        let totalQ = 0;
+        quickImportStructuredParts.forEach(p => {
+            p.sections.forEach(s => {
+                totalQ += s.count;
+            });
+        });
+
+        if (totalQ > 40) {
+            alert('Tổng số câu hỏi không được vượt quá 40 câu (hiện tại: ' + totalQ + ' câu). Vui lòng giảm bớt câu hỏi.');
+            return;
+        }
+
+        // Clear existing parts
+        const partsContainer = document.getElementById('partsContainer');
+        partsContainer.innerHTML = '';
+        partCounter = 0;
+        sectionCounter = 0;
+
+        // Build DOM
+        for (let p of quickImportStructuredParts) {
+            const partId = addPart(p.title);
+            for (let s of p.sections) {
+                const savedAnswers = s.answers.map(ans => ({ answer_text: ans }));
+                addSection(partId, s.title, s.type, s.count, s.optCount, savedAnswers);
+            }
+        }
+
+        reindexAllQuestions();
+
+        // Close modal
+        const modalEl = document.getElementById('quickImportModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+
+        alert(`Đã áp dụng thành công ${totalQ} câu hỏi vào đề thi!`);
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
     }
 
     // Load initial data from PHP if editing
@@ -979,6 +1655,7 @@ $old = $_POST ?: $quiz;
                         });
                     }
                 });
+                reindexAllQuestions();
             }
         }
     }
