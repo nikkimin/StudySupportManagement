@@ -37,8 +37,8 @@ class UserController extends Controller
         
         $role       = 'student';
         
-        $users      = $this->userModel->getFilteredUsers($keyword, $role, $status, $loginTime, $loginUnit, $sort, $page, self::PER_PAGE, $gender, '', $address, $birthDate);
-        $total      = $this->userModel->countFiltered($keyword, $role, $status, $loginTime, $loginUnit, $gender, '', $address, $birthDate);
+        $users      = $this->userModel->getFilteredUsers($keyword, $role, $status, $loginTime, $loginUnit, $sort, $page, self::PER_PAGE, $gender, $address, $birthDate);
+        $total      = $this->userModel->countFiltered($keyword, $role, $status, $loginTime, $loginUnit, $gender, $address, $birthDate);
 
         $this->view('admin/users/students', [
             'title'       => 'Danh sách học viên',

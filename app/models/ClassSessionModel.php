@@ -92,7 +92,13 @@ class ClassSessionModel extends Model
     public function getProgress(int $classId): array
     {
         $total = $this->db->queryOne("SELECT COUNT(*) as cnt FROM class_sessions WHERE class_id = ?", [$classId])['cnt'] ?? 0;
-        $taught = $this->db->queryOne("SELECT COUNT(*) as cnt FROM class_sessions WHERE class_id = ? AND CONCAT(session_date, ' ', end_time) < NOW()", [$classId])['cnt'] ?? 0;
+        $taught = $this->db->queryOne(
+            "SELECT COUNT(DISTINCT cs.id) as cnt 
+             FROM class_sessions cs 
+             LEFT JOIN lessons l ON (l.class_session_id = cs.id OR (l.class_id = cs.class_id AND l.lesson_date = cs.session_date))
+             WHERE cs.class_id = ? AND (cs.status = 'completed' OR l.status = 'taught' OR CONCAT(cs.session_date, ' ', cs.end_time) < NOW())",
+            [$classId]
+        )['cnt'] ?? 0;
         return ['total' => (int)$total, 'taught' => (int)$taught];
     }
 

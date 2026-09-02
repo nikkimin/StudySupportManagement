@@ -99,12 +99,13 @@ class LessonController extends Controller
         $teacherId = (int) $this->session->currentUser()['id'];
         $myClasses = $this->getAvailableClasses($teacherId);
         $this->view('teacher/lessons/create', [
-            'title'      => 'Tạo bài học mới',
-            'currentUser'=> $this->session->currentUser(),
-            'myClasses'  => $myClasses,
-            'courses'    => $this->getAvailableCourses($myClasses),
-            'old'        => $_SESSION['_old_input'] ?? [],
-            'errors'     => $_SESSION['_errors']    ?? [],
+            'title'          => 'Tạo bài học mới',
+            'currentUser'    => $this->session->currentUser(),
+            'myClasses'      => $myClasses,
+            'courses'        => $this->getAvailableCourses($myClasses),
+            'sessionsByClass'=> $this->getSessionsByClasses($myClasses),
+            'old'            => $_SESSION['_old_input'] ?? [],
+            'errors'         => $_SESSION['_errors']    ?? [],
         ], $this->getLayout());
         unset($_SESSION['_old_input'], $_SESSION['_errors']);
     }
@@ -303,18 +304,40 @@ class LessonController extends Controller
         }
 
         $this->view('teacher/lessons/edit', [
-            'title'        => 'Sửa bài học',
-            'currentUser'  => $this->session->currentUser(),
-            'lesson'       => $lesson,
-            
-            'myClasses'    => $this->getAvailableClasses($teacherId),
-            'courses'      => $this->getAvailableCourses($this->getAvailableClasses($teacherId)),
-            'classSessions'=> $sessions,
-            'currentIndex' => $currentIndex,
-            'old'          => $_SESSION['_old_input'] ?? $lesson,
-            'errors'       => $_SESSION['_errors']    ?? [],
+            'title'          => 'Sửa bài học',
+            'currentUser'    => $this->session->currentUser(),
+            'lesson'         => $lesson,
+            'myClasses'      => $this->getAvailableClasses($teacherId),
+            'courses'        => $this->getAvailableCourses($this->getAvailableClasses($teacherId)),
+            'sessionsByClass'=> $this->getSessionsByClasses($this->getAvailableClasses($teacherId)),
+            'classSessions'  => $sessions,
+            'currentIndex'   => $currentIndex,
+            'old'            => $_SESSION['_old_input'] ?? $lesson,
+            'errors'         => $_SESSION['_errors']    ?? [],
         ], $this->getLayout());
         unset($_SESSION['_old_input'], $_SESSION['_errors']);
+    }
+
+    private function getSessionsByClasses(array $classes): array
+    {
+        $classIdsList = array_values(array_filter(array_map('intval', array_column($classes, 'id')), fn($id) => $id > 0));
+        if (empty($classIdsList)) return [];
+
+        $db = \Database::getInstance();
+        $placeholders = implode(',', array_fill(0, count($classIdsList), '?'));
+        $allSessions = $db->query(
+            "SELECT id, class_id, session_date, start_time, end_time, status, topic
+             FROM class_sessions
+             WHERE class_id IN ($placeholders)
+             ORDER BY session_date ASC, start_time ASC",
+            $classIdsList
+        );
+
+        $sessionsByClass = [];
+        foreach ($allSessions as $s) {
+            $sessionsByClass[(int)$s['class_id']][] = $s;
+        }
+        return $sessionsByClass;
     }
 
     public function update(string $id): void

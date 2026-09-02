@@ -57,6 +57,42 @@ class GradeController extends Controller
             ];
         }
 
+        // Lấy thêm danh sách bài nộp tự luận (Assignment submissions)
+        $db = Database::getInstance();
+        $submissions = $db->query(
+            "SELECT s.id, s.score, s.feedback, s.submitted_at, s.graded_at, a.title, a.max_score, cl.name AS class_name
+             FROM submissions s
+             JOIN assignments a ON s.assignment_id = a.id
+             JOIN classes cl ON a.class_id = cl.id
+             WHERE s.student_id = ?
+             ORDER BY s.submitted_at DESC",
+            [$studentId]
+        );
+
+        foreach ($submissions as $sub) {
+            $isGraded = ($sub['score'] !== null);
+            $score = $isGraded ? (float)$sub['score'] : null;
+            $passScore = 5.0;
+            
+            if (!$isGraded) {
+                $status = 'pending';
+            } else {
+                $status = ($score >= $passScore) ? 'pass' : 'fail';
+            }
+
+            $grades[] = [
+                'id'         => 'sub_' . $sub['id'],
+                'title'      => $sub['title'] . ' (Tự luận)',
+                'class_name' => $sub['class_name'] ?? 'Lớp học',
+                'score'      => $score,
+                'pass_score' => $passScore,
+                'status'     => $status,
+                'date'       => $sub['submitted_at'],
+                'has_result' => $isGraded,
+                'feedback'   => $sub['feedback'] ?? '',
+            ];
+        }
+
         // ── Thống kê điểm ────────────────────────────────────────
         $submittedGrades = array_filter($grades, fn($g) => $g['status'] !== 'doing');
         $gradedGrades    = array_filter($submittedGrades, fn($g) => $g['status'] !== 'pending' && $g['score'] !== null);
@@ -72,7 +108,7 @@ class GradeController extends Controller
 
         $totalAtt   = (int) $attendanceStat['total'];
         $presentCnt = (int) $attendanceStat['present_count'];
-        $attendancePct = $totalAtt > 0 ? round($presentCnt / $totalAtt * 100) : 0;
+        $attendancePct = $totalAtt > 0 ? round($presentCnt / $totalAtt * 100) : 100;
 
         audit_log(
             'GRADE_VIEW',

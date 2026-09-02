@@ -76,10 +76,18 @@ class GradeModel extends Model
                 (SELECT AVG(qa.score) FROM quiz_attempts qa 
                  JOIN quiz_classes qc ON qa.quiz_id = qc.quiz_id 
                  WHERE qc.class_id = ? AND qa.student_id = u.id AND qa.score IS NOT NULL) AS avg_quiz_score,
-                (SELECT AVG(ws.score) FROM writing_submissions ws 
-                 JOIN quiz_attempts qa ON ws.attempt_id = qa.id 
-                 JOIN quiz_classes qc ON qa.quiz_id = qc.quiz_id 
-                 WHERE qc.class_id = ? AND qa.student_id = u.id AND ws.score IS NOT NULL) AS avg_assignment_score
+                (SELECT AVG(score_val) FROM (
+                    SELECT ws.score AS score_val, qa.student_id, qc.class_id
+                    FROM writing_submissions ws 
+                    JOIN quiz_attempts qa ON ws.attempt_id = qa.id 
+                    JOIN quiz_classes qc ON qa.quiz_id = qc.quiz_id 
+                    WHERE ws.score IS NOT NULL
+                    UNION ALL
+                    SELECT s.score AS score_val, s.student_id, a.class_id
+                    FROM submissions s
+                    JOIN assignments a ON s.assignment_id = a.id
+                    WHERE s.score IS NOT NULL
+                ) AS all_ass WHERE all_ass.class_id = ? AND all_ass.student_id = u.id) AS avg_assignment_score
              FROM enrollments e
              JOIN users u ON e.student_id = u.id
              WHERE e.class_id = ? AND e.status = 'active'",

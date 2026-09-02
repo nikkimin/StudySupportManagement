@@ -303,7 +303,7 @@ class AssessmentController extends Controller
 
         // Lịch sử làm bài tập tự luận (Assignment)
         $submissions = $db->query(
-            "SELECT a.title, s.grade, s.feedback, s.submitted_at
+            "SELECT a.title, s.score AS grade, s.score, s.feedback, s.submitted_at
              FROM submissions s
              JOIN assignments a ON s.assignment_id = a.id
              WHERE s.student_id = ? AND a.class_id = ?

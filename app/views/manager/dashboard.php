@@ -591,17 +591,17 @@ document.addEventListener('DOMContentLoaded', function () {
     // 2. Grade Distribution Chart
     const gradeCtx = document.getElementById('gradeDistChart');
     if (gradeCtx) {
-        const gradeStats = <?= json_encode($overview['grades'] ?? ['gioi' => 0, 'kha' => 0, 'trung_binh' => 0, 'yeu' => 0]) ?>;
+        const gradeStats = <?= json_encode($managerData['grade_distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' => 0, 'weak' => 0]) ?>;
         new Chart(gradeCtx, {
             type: 'doughnut',
             data: {
                 labels: ['Giỏi (8-10)', 'Khá (6.5-7.9)', 'Trung bình (5-6.4)', 'Yếu (<5)'],
                 datasets: [{
                     data: [
-                        gradeStats.gioi || 0,
-                        gradeStats.kha || 0,
-                        gradeStats.trung_binh || 0,
-                        gradeStats.yeu || 0
+                        gradeStats.excellent || 0,
+                        gradeStats.good || 0,
+                        gradeStats.average || 0,
+                        gradeStats.weak || 0
                     ],
                     backgroundColor: ['#10b981', '#16538E', '#f59e0b', '#ef4444'],
                     borderWidth: 0
