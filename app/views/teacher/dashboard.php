@@ -345,7 +345,7 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                                 </p>
                             </div>
                         </div>
-                        <a href="<?= url('teacher/assignments/' . ($a['id'] ?? 0) . '/submissions') ?>" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold flex-shrink-0" style="font-size:0.75rem;">
+                        <a href="<?= url('teacher/quizzes/pending-writing') ?>" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold flex-shrink-0" style="font-size:0.75rem;">
                             Chấm điểm
                         </a>
                     </div>

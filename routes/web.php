@@ -26,8 +26,6 @@ $router->get('courses/{id}', 'CourseController', 'show');
 // ==========================================
 $router->get('auth/login',        'AuthController', 'loginForm');
 $router->post('auth/login',       'AuthController', 'login');
-$router->get('auth/register',     'AuthController', 'registerForm');
-$router->post('auth/register',    'AuthController', 'register');
 $router->get('auth/logout',       'AuthController', 'logout');
 
 $router->post('auth/forgot-password-request', 'AuthController', 'forgotPasswordRequest');
@@ -207,13 +205,6 @@ $router->post('teacher/attendance/save',                 'Teacher\AttendanceCont
 $router->get('teacher/attendance/{classId}/report',      'Teacher\AttendanceController', 'report');
 $router->get('teacher/attendance/{classId}',             'Teacher\AttendanceController', 'index');
 
-// Bài tập
-$router->get('teacher/assignments',             'Teacher\AssignmentController', 'index');
-$router->get('teacher/assignments/create',      'Teacher\AssignmentController', 'create');
-$router->post('teacher/assignments/create',     'Teacher\AssignmentController', 'store');
-$router->get('teacher/assignments/{id}/submissions', 'Teacher\AssignmentController', 'submissions');
-$router->post('teacher/assignments/grade',      'Teacher\AssignmentController', 'grade');
-
 // Bảng điểm
 $router->get('teacher/grades',                  'Teacher\GradeController', 'overview');
 $router->get('teacher/grades/{classId}',        'Teacher\GradeController', 'index');
@@ -285,9 +276,9 @@ $router->get('student/assignments',             'Student\AssignmentController', 
 $router->get('student/assignments/{id}',        'Student\AssignmentController', 'show');
 $router->post('student/assignments/{id}/submit','Student\AssignmentController', 'submit');
 
-// Kết quả học tập
+// Kết quả học tập & Chuyên cần
 $router->get('student/grades',                  'Student\GradeController', 'index');
-$router->get('student/attendance',              'Student\AttendanceController', 'index');
+$router->get('student/attendance',              'Student\GradeController', 'index');
 
 // Bài kiểm tra (Quiz v2)
 $router->get('student/quizzes',                 'Student\QuizController', 'index');
@@ -295,13 +286,6 @@ $router->post('student/quizzes/verify-code',    'Student\QuizController', 'verif
 $router->get('student/quizzes/{id}',            'Student\QuizController', 'show');
 $router->post('student/quizzes/{id}/submit',    'Student\QuizController', 'submit');
 $router->get('student/quizzes/result/{id}',     'Student\QuizController', 'result');
-
-// Điểm danh & kết quả (học sinh xem)
-$router->get('student/attendance', 'Student\AttendanceController', 'index');
-$router->get('student/grades',     'Student\GradeController',      'index');
-
-// Lịch học
-$router->get('student/schedule',               'Student\ScheduleController', 'index');
 
 // Hồ sơ cá nhân
 $router->get('profile',                         'ProfileController', 'index');
