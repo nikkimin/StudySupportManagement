@@ -20,25 +20,7 @@ $fileIcons = [
 
 
 <?php
-// Tự động load danh sách ca học của các lớp để tính buổi dạy
-$db = \Database::getInstance();
-$classIdsList = array_column($myClasses, 'id');
-$allSessions = [];
-if (!empty($classIdsList)) {
-    $placeholders = implode(',', array_fill(0, count($classIdsList), '?'));
-    $allSessions = $db->query(
-        "SELECT id, class_id, session_date, start_time, end_time, status, topic
-         FROM class_sessions
-         WHERE class_id IN ($placeholders)
-         ORDER BY session_date ASC, start_time ASC",
-        $classIdsList
-    );
-}
-
-$sessionsByClass = [];
-foreach ($allSessions as $s) {
-    $sessionsByClass[(int)$s['class_id']][] = $s;
-}
+$sessionsByClass = $sessionsByClass ?? [];
 ?>
 
 <form action="<?= url($isEdit ? 'teacher/lessons/edit/'.$lesson['id'] : 'teacher/lessons/create') ?>"

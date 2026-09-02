@@ -201,6 +201,15 @@ class AttendanceController extends Controller
             'status'    => 'taught'
         ]);
 
+        // Đồng bộ trạng thái ca học (class_session) sang 'completed'
+        $targetSessionId = !empty($lesson['class_session_id']) ? (int)$lesson['class_session_id'] : $classSessionId;
+        if ($targetSessionId > 0) {
+            $db->execute(
+                "UPDATE class_sessions SET status = 'completed' WHERE id = ?",
+                [$targetSessionId]
+            );
+        }
+
         $present = count(array_filter($records, fn($r) => $r['status'] === 'present'));
         $absent  = count(array_filter($records, fn($r) => $r['status'] === 'absent'));
         $late    = count(array_filter($records, fn($r) => $r['status'] === 'late'));

@@ -59,6 +59,7 @@ class QuizController extends Controller
             'title'       => 'Quản lý bài kiểm tra',
             'currentUser' => $this->session->currentUser(),
             'quizzes'     => array_values($quizzes),
+            'classes'     => $this->getAvailableClasses($teacherId),
         ], $this->getLayout());
     }
 

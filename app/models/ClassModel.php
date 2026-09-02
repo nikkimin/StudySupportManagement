@@ -175,17 +175,17 @@ class ClassModel extends Model
 
     public function addStudent(int $classId, int $studentId, int $courseId): bool
     {
-        // Kiểm tra sĩ số
+        // Kiểm tra sĩ số (chỉ đếm học viên active)
         $class = $this->find($classId);
         if (!$class) return false;
 
-        $current = count($this->getStudents($classId));
+        $current = $this->countStudents($classId);
         if ($current >= (int) $class['max_students']) return false;
 
         $this->db->execute(
             "INSERT INTO `enrollments` (student_id, course_id, class_id, status, enrolled_at)
              VALUES (?, ?, ?, 'active', NOW())
-             ON DUPLICATE KEY UPDATE status = 'active', enrolled_at = NOW()",
+             ON DUPLICATE KEY UPDATE class_id = VALUES(class_id), status = 'active', enrolled_at = NOW()",
             [$studentId, $courseId, $classId]
         );
         return true;

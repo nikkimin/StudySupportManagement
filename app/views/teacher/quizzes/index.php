@@ -3,17 +3,7 @@
  * Teacher - Danh sách bài kiểm tra (Bảng dữ liệu v2)
  */
 $quizzes ??= [];
-
-// Thu thập danh sách lớp học cho bộ lọc
-$db = \Database::getInstance();
-$teacherId = (int)$currentUser['id'];
-$isAdmin = in_array($currentUser['role'] ?? '', ['admin', 'manager']);
-
-if ($isAdmin) {
-    $classes = $db->query("SELECT id, name FROM classes ORDER BY name ASC");
-} else {
-    $classes = $db->query("SELECT id, name FROM classes WHERE teacher_id = ? ORDER BY name ASC", [$teacherId]);
-}
+$classes ??= [];
 
 $classMap = [];
 foreach ($classes as $c) {

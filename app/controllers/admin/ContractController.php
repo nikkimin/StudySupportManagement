@@ -67,7 +67,7 @@ class ContractController extends Controller
         $errors = [];
         if (!$data['user_id']) $errors['user_id'] = 'Vui lòng chọn người dùng.';
         if (empty($data['note'])) {} // Note is optional, or we can make it required. User said "cột ghi chú". Let's not require it.
-        if (!in_array($data['type'], ['service', 'labor'])) {
+        if (!in_array($data['type'], ['application', 'service', 'labor'])) {
             $errors['type'] = 'Loại hợp đồng không hợp lệ.';
         }
 

@@ -33,7 +33,7 @@ class ClassController extends Controller
 
         $allClasses = $this->classModel->getFiltered($keyword, $filterStatus, $room, $schedule, $maxCapacity, $sort, (array)$teacherIds);
 
-        $stats = ['total' => 0, 'active' => 0, 'inactive' => 0, 'completed' => 0];
+        $stats = ['total' => 0, 'active' => 0, 'inactive' => 0, 'completed' => 0, 'pending' => 0];
         foreach ($this->classModel->countByStatus() as $row) {
             $stats[$row['status']] = (int) $row['total'];
         }
@@ -286,6 +286,7 @@ class ClassController extends Controller
             'title'       => 'Sửa lớp học',
             'currentUser' => $this->session->currentUser(),
             'class'       => $class,
+            'students'    => $this->classModel->getStudents((int) $id),
             'materials'   => $this->classModel->getMaterials((int) $id),
             'courses'     => $this->courseModel->getActive(),
             'teachers'    => $this->userModel->getTeachers(),
