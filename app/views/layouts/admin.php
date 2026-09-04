@@ -1457,6 +1457,7 @@ $roleLabel = match ($currentUser['role'] ?? '') {
         <?php if ($isManagerUser): ?>
         <!-- ═══ MANAGER NAVIGATION (Giám đốc / Quản lý) ═══ -->
         <?php
+        $isManagerApprovalActive = activeGroup('manager/change-requests') || activeGroup('manager/support') || activeGroup('admin/support');
         $isManagerReportsActive  = activeGroup('manager/reports') || activeGroup('admin/reports');
         $isManagerTrainingActive = activeGroup('manager/courses') || activeGroup('manager/classes') || activeGroup('manager/enrollments');
         $isManagerUsersActive    = activeGroup('manager/users');
@@ -1468,45 +1469,12 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                 <span class="nav-label">Tổng quan</span>
             </a>
 
-            <!-- 2. BÁO CÁO & GIÁM SÁT (Đẩy lên ưu tiên cho Manager) -->
-            <div class="sidebar-dropdown-wrapper position-relative">
-                <a href="javascript:void(0)" 
-                   class="sidebar-nav-link sidebar-dropdown-toggle <?= $isManagerReportsActive ? 'active-parent expanded-open' : '' ?>" 
-                   id="managerReportsDropdownToggle" 
-                   data-label="Báo cáo" 
-                   onclick="toggleSidebarDropdown(event, 'managerReportsDropdown')">
-                    <span class="material-symbols-outlined">insights</span>
-                    <span class="nav-label">Thống kê báo cáo</span>
-                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
-                </a>
-                <div class="sidebar-submenu <?= $isManagerReportsActive ? 'show' : '' ?>" id="managerReportsDropdown">
-                    <div class="floating-menu-title">Thống kê báo cáo</div>
-                    <a href="<?= url('manager/reports') ?>" class="sidebar-sub-link <?= (activeGroup('manager/reports') || activeGroup('admin/reports')) && !activeGroup('admin/reports/compliance') && !activeGroup('manager/reports/compliance') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">trending_up</span>
-                        <span>Chỉ số KPI</span>
-                    </a>
-                    <a href="<?= url('manager/reports/compliance') ?>" class="sidebar-sub-link <?= activeGroup('manager/reports/compliance') || activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">fact_check</span>
-                        <span>Tuân thủ giảng dạy</span>
-                    </a>
-                </div>
-            </div>
-            <a href="<?= url('manager/audit-logs') ?>" class="sidebar-nav-link <?= activeGroup('manager/audit-logs') ? 'active' : '' ?>" data-label="Nhật ký">
-                <span class="material-symbols-outlined">manage_history</span>
-                <span class="nav-label">Nhật ký hệ thống</span>
-            </a>
-            <a href="<?= url('assessments') ?>" class="sidebar-nav-link <?= activeGroup('assessments') ? 'active' : '' ?>" data-label="Phiếu đánh giá">
-                <span class="material-symbols-outlined">psychology</span>
-                <span class="nav-label">Phiếu đánh giá</span>
-            </a>
-
-            <!-- 3. YÊU CẦU PHÊ DUYỆT -->
+            <!-- 2. YÊU CẦU PHÊ DUYỆT -->
             <?php
             $pendingChangeCount = 0;
             if (class_exists('ChangeRequestModel')) {
                 try { $pendingChangeCount = (new ChangeRequestModel())->countPending(); } catch (\Throwable $e) {}
             }
-            $isManagerApprovalActive = activeGroup('manager/change-requests') || activeGroup('manager/support') || activeGroup('admin/support');
             ?>
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)"
@@ -1531,7 +1499,7 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                 </div>
             </div>
 
-            <!-- 4. ĐÀO TẠO -->
+            <!-- 3. GIÁM SÁT ĐÀO TẠO -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isManagerTrainingActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1559,7 +1527,7 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                 </div>
             </div>
 
-            <!-- 5. NHÂN SỰ & HỌC VIÊN -->
+            <!-- 4. HỒ SƠ NHÂN SỰ -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isManagerUsersActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1582,11 +1550,48 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                     </a>
                 </div>
             </div>
+
+            <!-- 5. PHIẾU ĐÁNH GIÁ -->
+            <a href="<?= url('assessments') ?>" class="sidebar-nav-link <?= activeGroup('assessments') ? 'active' : '' ?>" data-label="Phiếu đánh giá">
+                <span class="material-symbols-outlined">psychology</span>
+                <span class="nav-label">Phiếu đánh giá</span>
+            </a>
+
+            <!-- 6. THỐNG KÊ BÁO CÁO -->
+            <div class="sidebar-dropdown-wrapper position-relative">
+                <a href="javascript:void(0)" 
+                   class="sidebar-nav-link sidebar-dropdown-toggle <?= $isManagerReportsActive ? 'active-parent expanded-open' : '' ?>" 
+                   id="managerReportsDropdownToggle" 
+                   data-label="Báo cáo" 
+                   onclick="toggleSidebarDropdown(event, 'managerReportsDropdown')">
+                    <span class="material-symbols-outlined">insights</span>
+                    <span class="nav-label">Thống kê báo cáo</span>
+                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+                </a>
+                <div class="sidebar-submenu <?= $isManagerReportsActive ? 'show' : '' ?>" id="managerReportsDropdown">
+                    <div class="floating-menu-title">Thống kê báo cáo</div>
+                    <a href="<?= url('manager/reports') ?>" class="sidebar-sub-link <?= (activeGroup('manager/reports') || activeGroup('admin/reports')) && !activeGroup('admin/reports/compliance') && !activeGroup('manager/reports/compliance') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">trending_up</span>
+                        <span>Chỉ số KPI</span>
+                    </a>
+                    <a href="<?= url('manager/reports/compliance') ?>" class="sidebar-sub-link <?= activeGroup('manager/reports/compliance') || activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">fact_check</span>
+                        <span>Tuân thủ giảng dạy</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 7. NHẬT KÝ HỆ THỐNG -->
+            <a href="<?= url('manager/audit-logs') ?>" class="sidebar-nav-link <?= activeGroup('manager/audit-logs') ? 'active' : '' ?>" data-label="Nhật ký">
+                <span class="material-symbols-outlined">manage_history</span>
+                <span class="nav-label">Nhật ký hệ thống</span>
+            </a>
         </nav>
         <?php else: ?>
         <!-- ═══ ADMIN NAVIGATION (Quản trị viên Hệ thống) ═══ -->
         <?php
-        $isAdminTrainingActive = activeGroup('admin/classes') || activeGroup('teacher/quizzes') || activeGroup('teacher/lessons') || activeGroup('admin/quizzes') || activeGroup('admin/lessons') || activeGroup('admin/enrollments') || activeGroup('admin/enrollment') || activeGroup('admin/courses');
+        $isAdminApprovalActive = activeGroup('admin/change-requests') || activeGroup('admin/support');
+        $isAdminTrainingActive = activeGroup('admin/classes') || activeGroup('teacher/quizzes') || activeGroup('teacher/lessons') || activeGroup('admin/quizzes') || activeGroup('admin/lessons') || activeGroup('admin/enrollments') || activeGroup('admin/enrollment') || activeGroup('admin/courses') || activeGroup('assessments');
         $isAdminUsersActive    = activeGroup('admin/users');
         $isAdminContentActive  = activeGroup('admin/documents') || activeGroup('admin/news');
         $isAdminReportsActive  = activeGroup('admin/reports');
@@ -1598,13 +1603,31 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                 <span class="nav-label">Tổng quan</span>
             </a>
 
-            <!-- YÊU CẦU CHỜ DUYỆT (Maker-Checker) -->
-            <a href="<?= url('admin/change-requests') ?>" class="sidebar-nav-link <?= activeGroup('admin/change-requests') ? 'active' : '' ?>" data-label="Chờ duyệt">
-                <span class="material-symbols-outlined">pending_actions</span>
-                <span class="nav-label">Yêu cầu chờ duyệt</span>
-            </a>
+            <!-- 2. YÊU CẦU CHỜ DUYỆT -->
+            <div class="sidebar-dropdown-wrapper position-relative">
+                <a href="javascript:void(0)"
+                   class="sidebar-nav-link sidebar-dropdown-toggle <?= $isAdminApprovalActive ? 'active-parent expanded-open' : '' ?>"
+                   id="adminApprovalDropdownToggle"
+                   data-label="Chờ duyệt"
+                   onclick="toggleSidebarDropdown(event, 'adminApprovalDropdown')">
+                    <span class="material-symbols-outlined">pending_actions</span>
+                    <span class="nav-label">Yêu cầu chờ duyệt</span>
+                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+                </a>
+                <div class="sidebar-submenu <?= $isAdminApprovalActive ? 'show' : '' ?>" id="adminApprovalDropdown">
+                    <div class="floating-menu-title">Yêu cầu chờ duyệt</div>
+                    <a href="<?= url('admin/change-requests') ?>" class="sidebar-sub-link <?= activeGroup('admin/change-requests') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">approval_delegation</span>
+                        <span>Chờ duyệt thay đổi</span>
+                    </a>
+                    <a href="<?= url('admin/support') ?>" class="sidebar-sub-link <?= activeGroup('admin/support') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">support_agent</span>
+                        <span>Duyệt hỗ trợ</span>
+                    </a>
+                </div>
+            </div>
 
-            <!-- 2. ĐÀO TẠO (Học vụ) -->
+            <!-- 3. QUẢN LÝ ĐÀO TẠO -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isAdminTrainingActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1637,14 +1660,14 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                         <span class="material-symbols-outlined fs-6">assignment</span>
                         <span>Đề thi</span>
                     </a>
+                    <a href="<?= url('assessments') ?>" class="sidebar-sub-link <?= activeGroup('assessments') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">psychology</span>
+                        <span>Phiếu đánh giá</span>
+                    </a>
                 </div>
             </div>
-            <a href="<?= url('assessments') ?>" class="sidebar-nav-link <?= activeGroup('assessments') ? 'active' : '' ?>" data-label="Phiếu đánh giá">
-                <span class="material-symbols-outlined">psychology</span>
-                <span class="nav-label">Phiếu đánh giá</span>
-            </a>
 
-            <!-- 3. NGƯỜI DÙNG -->
+            <!-- 4. QUẢN LÝ NGƯỜI DÙNG -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isAdminUsersActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1668,7 +1691,7 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                 </div>
             </div>
 
-            <!-- 4. NỘI DUNG -->
+            <!-- 5. QUẢN LÝ NỘI DUNG -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isAdminContentActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1692,16 +1715,13 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                 </div>
             </div>
 
-            <!-- 5. VẬN HÀNH -->
+            <!-- 6. HỢP ĐỒNG -->
             <a href="<?= url('admin/contracts') ?>" class="sidebar-nav-link <?= activeGroup('admin/contracts') ? 'active' : '' ?>" data-label="Hợp đồng">
                 <span class="material-symbols-outlined">description</span>
                 <span class="nav-label">Hợp đồng</span>
             </a>
-            <a href="<?= url('admin/support') ?>" class="sidebar-nav-link <?= activeGroup('admin/support') ? 'active' : '' ?>" data-label="Hỗ trợ">
-                <span class="material-symbols-outlined">support_agent</span>
-                <span class="nav-label">Hỗ trợ</span>
-            </a>
-            <!-- 6. BÁO CÁO -->
+
+            <!-- 7. THỐNG KÊ BÁO CÁO -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isAdminReportsActive ? 'active-parent expanded-open' : '' ?>" 
@@ -1725,7 +1745,7 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                 </div>
             </div>
 
-            <!-- 7. HỆ THỐNG -->
+            <!-- 8. NHẬT KÝ HỆ THỐNG -->
             <a href="<?= url('admin/audit-logs') ?>" class="sidebar-nav-link <?= activeGroup('admin/audit-logs') ? 'active' : '' ?>" data-label="Nhật ký">
                 <span class="material-symbols-outlined">manage_history</span>
                 <span class="nav-label">Nhật ký hệ thống</span>
