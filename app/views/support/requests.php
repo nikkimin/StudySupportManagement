@@ -139,8 +139,7 @@ $typeOptions = [
     <!-- Header -->
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
         <div>
-            <h1 class="h3 fw-bold mb-1" style="color: var(--on-surface, #0d1c38);">Yêu cầu hỗ trợ</h1>
-            <p class="text-muted small mb-0">Theo dõi trạng thái và quản lý các yêu cầu của bạn</p>
+            <h1 class="h3 fw-bold mb-0" style="color: var(--on-surface, #0d1c38);">Yêu cầu hỗ trợ</h1>
         </div>
         <div class="d-flex gap-2 w-100 w-sm-auto justify-content-end">
             <a class="btn btn-primary d-inline-flex align-items-center gap-1 fw-semibold px-4 py-2 rounded-pill shadow-sm" href="<?= url('support/create') ?>">

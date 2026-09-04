@@ -1873,7 +1873,7 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                 if (topbarTitle && mainContent) {
                     const titles = mainContent.querySelectorAll('h2, h3');
                     for (const title of titles) {
-                        if (title.closest('.modal')) continue;
+                        if (title.closest('.modal, .card, .card-custom, .stat-card')) continue;
                         
                         let isMainTitle = false;
                         const inlineSize = title.style.fontSize;

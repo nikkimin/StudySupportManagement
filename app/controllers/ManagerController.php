@@ -53,7 +53,7 @@ class ManagerController extends Controller
         );
 
         $this->view('manager/dashboard', [
-            'title'       => 'Trung tâm Điều hành & Quản lý Học vụ',
+            'title'       => 'Tổng quan',
             'currentUser' => $currentUser,
             'overview'    => $this->reportModel->getOverviewStats($startDate, $endDate),
             'trend'       => $this->reportModel->getEnrollmentTrend(6),

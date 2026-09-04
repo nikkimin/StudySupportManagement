@@ -52,24 +52,34 @@ class ReportModel extends Model
         $totalEnrollments = (int)(($this->db->queryOne("SELECT COUNT(*) AS total FROM enrollments" . $enrollmentCond, $enrollmentParams) ?: [])['total'] ?? 0);
         $totalDocuments = (int)(($this->db->queryOne("SELECT COUNT(*) AS total FROM documents" . $docCond, $docParams) ?: [])['total'] ?? 0);
         $totalNews = (int)(($this->db->queryOne("SELECT COUNT(*) AS total FROM news" . $newsCond, $newsParams) ?: [])['total'] ?? 0);
+        $newStudentsThisMonth = (int)(($this->db->queryOne("SELECT COUNT(*) AS total FROM users WHERE role = 'student' AND created_at >= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')") ?: [])['total'] ?? 0);
+        $passRate = $this->getCenterWidePassRate($startDate, $endDate);
+        $attendanceRate = $this->getCenterWideAttendanceRate($startDate, $endDate);
 
         return [
-            'total_users'          => (int)($userCounts['total_users'] ?? 0),
-            'total_students'       => (int)($userCounts['total_students'] ?? 0),
-            'total_teachers'       => (int)($userCounts['total_teachers'] ?? 0),
-            'total_admins'         => (int)($userCounts['total_admins'] ?? 0),
-            'total_courses'        => $totalCourses,
-            'total_active_classes' => $totalActiveClasses,
-            'total_enrollments'    => $totalEnrollments,
-            'total_documents'      => $totalDocuments,
-            'total_news'           => $totalNews,
-            'pass_rate'            => $this->getCenterWidePassRate($startDate, $endDate),
-            'attendance_rate'      => $this->getCenterWideAttendanceRate($startDate, $endDate),
-            'capacity'             => $this->getClassCapacityUtilization(),
-            'recent_students'      => $this->getRecentStudents(5),
-            'active_classes'       => $this->getFeaturedActiveClasses(5),
-            'recent_news'          => $this->getRecentNews(5),
-            'recent_documents'     => $this->getRecentDocuments(5),
+            'total_users'             => (int)($userCounts['total_users'] ?? 0),
+            'total_students'          => (int)($userCounts['total_students'] ?? 0),
+            'total_teachers'          => (int)($userCounts['total_teachers'] ?? 0),
+            'total_admins'            => (int)($userCounts['total_admins'] ?? 0),
+            'total_courses'           => $totalCourses,
+            'total_active_classes'    => $totalActiveClasses,
+            'total_enrollments'       => $totalEnrollments,
+            'total_documents'         => $totalDocuments,
+            'total_news'              => $totalNews,
+            'new_students_this_month' => $newStudentsThisMonth,
+            'pass_rate'               => $passRate,
+            'attendance_rate'         => $attendanceRate,
+            'stats'                   => [
+                'total_students'          => (int)($userCounts['total_students'] ?? 0),
+                'new_students_this_month' => $newStudentsThisMonth,
+                'average_pass_rate'       => $passRate,
+                'average_attendance_rate' => $attendanceRate,
+            ],
+            'capacity'                => $this->getClassCapacityUtilization(),
+            'recent_students'         => $this->getRecentStudents(5),
+            'active_classes'          => $this->getFeaturedActiveClasses(5),
+            'recent_news'             => $this->getRecentNews(5),
+            'recent_documents'        => $this->getRecentDocuments(5),
         ];
     }
 
@@ -1169,7 +1179,9 @@ class ReportModel extends Model
             "SELECT u.id, u.full_name, u.email, u.avatar,
                     (SELECT COUNT(*) FROM classes cl WHERE cl.teacher_id = u.id AND cl.status = 'active') as active_classes_count,
                     (SELECT COUNT(*) FROM class_sessions cs JOIN classes cl ON cs.class_id = cl.id WHERE cl.teacher_id = u.id AND cs.session_date <= CURDATE()) as sessions_taught,
-                    (SELECT COUNT(*) FROM submissions s JOIN assignments a ON s.assignment_id = a.id WHERE a.teacher_id = u.id AND s.score IS NOT NULL) as assignments_graded
+                    (SELECT COUNT(*) FROM submissions s JOIN assignments a ON s.assignment_id = a.id WHERE a.teacher_id = u.id AND s.score IS NOT NULL) as assignments_graded,
+                    COALESCE((SELECT ROUND(AVG(s.score), 1) FROM submissions s JOIN assignments a ON s.assignment_id = a.id WHERE a.teacher_id = u.id AND s.score IS NOT NULL), 0.0) as avg_class_gpa,
+                    COALESCE((SELECT ROUND((SUM(att.status = 'present') / COUNT(*)) * 100) FROM attendances att JOIN classes cl ON att.class_id = cl.id WHERE cl.teacher_id = u.id), 0) as avg_attendance_rate
              FROM users u
              WHERE u.role = 'teacher' AND u.status = 'active'
              ORDER BY sessions_taught DESC, assignments_graded DESC
@@ -1180,6 +1192,7 @@ class ReportModel extends Model
         $pendingSupport = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM support_requests WHERE status IN ('pending_approval', 'sent')") ?: [])['total'] ?? 0);
         $pendingContracts = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM contracts WHERE status = 'draft'") ?: [])['total'] ?? 0);
         $pendingEnrollments = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM enrollments WHERE status = 'pending' OR (status = 'active' AND (class_id IS NULL OR class_id = 0))") ?: [])['total'] ?? 0);
+        $pendingChangeRequests = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM change_requests WHERE status = 'pending'") ?: [])['total'] ?? 0);
 
         // Recent Audit logs
         $recentLogs = $this->db->query("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 5");
@@ -1191,12 +1204,19 @@ class ReportModel extends Model
                 'content_gaps' => $contentGaps,
                 'total_alerts' => count($notRecorded) + count($lateRecorded) + count($contentGaps),
             ],
+            'alerts' => [
+                'unrecorded_sessions_count' => count($notRecorded),
+                'late_attendance_count'     => count($lateRecorded),
+                'missing_materials_count'   => count($contentGaps),
+            ],
             'grade_distribution' => $gradeDistribution,
             'at_risk_students' => $atRiskStudents,
             'top_teachers' => $topTeachers,
             'pending_support_count' => $pendingSupport,
+            'pending_support_requests_count' => $pendingSupport,
             'pending_contracts_count' => $pendingContracts,
             'pending_enrollments_count' => $pendingEnrollments,
+            'pending_change_requests_count' => $pendingChangeRequests,
             'capacity' => $this->getClassCapacityUtilization(),
             'recent_logs' => $recentLogs,
         ];
@@ -1244,7 +1264,11 @@ class ReportModel extends Model
             "SELECT 
                 COUNT(*) as total_reports,
                 COUNT(DISTINCT r.student_id) as total_assessed_students,
-                COUNT(DISTINCT r.class_id) as total_assessed_classes
+                COUNT(DISTINCT r.class_id) as total_assessed_classes,
+                COALESCE(AVG(NULLIF(CAST(r.listening_ielts AS DECIMAL(3,1)), 0)), 0) as avg_listening,
+                COALESCE(AVG(NULLIF(CAST(r.reading_ielts AS DECIMAL(3,1)), 0)), 0) as avg_reading,
+                COALESCE(AVG(NULLIF(CAST(r.speaking_ielts AS DECIMAL(3,1)), 0)), 0) as avg_speaking,
+                COALESCE(AVG(NULLIF(CAST(r.writing_ielts AS DECIMAL(3,1)), 0)), 0) as avg_writing
              FROM assessment_reports r" . $cond,
             $params
         ) ?: [];
@@ -1253,6 +1277,7 @@ class ReportModel extends Model
             "SELECT r.id, r.student_id, r.class_id, r.level, r.teacher_name, r.examiner_name,
                     r.listening_ielts, r.reading_ielts, r.speaking_ielts, r.writing_ielts,
                     r.listening_score, r.reading_score, r.speaking_score, r.writing_score,
+                    r.overall_band, r.overall_band as overall_ielts, r.rating_result,
                     r.created_at,
                     u.full_name as student_name, u.email as student_email, u.avatar as student_avatar,
                     c.name as class_name
@@ -1269,7 +1294,14 @@ class ReportModel extends Model
             'total_reports' => (int)($summary['total_reports'] ?? 0),
             'total_assessed_students' => (int)($summary['total_assessed_students'] ?? 0),
             'total_assessed_classes' => (int)($summary['total_assessed_classes'] ?? 0),
+            'stats' => [
+                'avg_listening' => round((float)($summary['avg_listening'] ?? 0), 1),
+                'avg_reading'   => round((float)($summary['avg_reading'] ?? 0), 1),
+                'avg_speaking'  => round((float)($summary['avg_speaking'] ?? 0), 1),
+                'avg_writing'   => round((float)($summary['avg_writing'] ?? 0), 1),
+            ],
             'recent_reports' => $recent,
+            'recent_mock_tests' => $recent,
         ];
     }
 }

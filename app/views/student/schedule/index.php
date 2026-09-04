@@ -260,7 +260,6 @@ foreach ($scheduleData as $dateStr => $events) {
                             <?= $monthNames[$month] ?>, <?= $year ?>
                         </h3>
                     </div>
-                    <p class="text-muted small mb-0 mt-1">Lịch các ca học trực tiếp và trực tuyến của bạn</p>
                 </div>
 
                 <!-- Navigation Controls -->

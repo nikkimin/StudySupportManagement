@@ -16,7 +16,6 @@
                 <span class="material-symbols-outlined text-primary fs-2">pending_actions</span>
                 Yêu cầu Thay đổi Chờ duyệt
             </h1>
-            <p class="text-muted small mb-0 mt-1">Theo dõi tiến độ và phản hồi từ Manager đối với các đề xuất Thêm mới, Cập nhật, Xóa</p>
         </div>
     </div>
 
