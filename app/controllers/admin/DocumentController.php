@@ -84,6 +84,11 @@ class DocumentController extends Controller
     public function store(): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/documents/create');
+            return;
+        }
         $data = $this->collectFormData();
         $errors = $this->validateDocument($data);
 
@@ -181,6 +186,11 @@ class DocumentController extends Controller
     public function update(string $id): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/documents/edit/' . $id);
+            return;
+        }
         $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
         if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {
@@ -263,6 +273,15 @@ class DocumentController extends Controller
     public function destroy(string $id): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            if ($this->isAjaxRequest()) {
+                $this->json(['success' => false, 'message' => 'Phiên làm việc hết hạn.'], 419);
+                return;
+            }
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/documents');
+            return;
+        }
         $currentUser = $this->session->currentUser();
         $document = $this->documentModel->find((int) $id);
         if (!$document || ($document['status'] === 'draft' && $document['created_by'] != $currentUser['id'])) {

@@ -47,7 +47,7 @@ class DocumentController extends Controller
         $isStudent = ($role === 'student');
 
         $documentModel = new DocumentModel();
-        $document = $documentModel->getBySlug($slug);
+        $document = $documentModel->getBySlug($slug, $isStaff);
 
         if (!$document) {
             $this->abort(404, 'Tài liệu không tồn tại');
@@ -92,7 +92,7 @@ class DocumentController extends Controller
         $isStudent = ($role === 'student');
 
         $documentModel = new DocumentModel();
-        $document = $documentModel->getBySlug($slug);
+        $document = $documentModel->getBySlug($slug, $isStaff);
 
         if (!$document) {
             $this->abort(404, 'Bộ đề không tồn tại');
@@ -167,7 +167,7 @@ class DocumentController extends Controller
         $isStudent = ($role === 'student');
 
         $documentModel = new DocumentModel();
-        $document = $documentModel->getBySlug($slug);
+        $document = $documentModel->getBySlug($slug, $isStaff);
 
         if (!$document) {
             $this->abort(404, 'Bộ đề không tồn tại');
@@ -227,17 +227,18 @@ class DocumentController extends Controller
             // READING & LISTENING: Tự động chấm điểm
             $rawAnswers = $_POST['answers'] ?? []; // answers[1] = 'A' OR answers[section][q]
             $answers = [];
-            $qIdx = 1;
-            foreach ($rawAnswers as $k => $v) {
-                if (is_array($v)) {
-                    foreach ($v as $subQ => $subVal) {
-                        $answers[$qIdx] = $subVal;
-                        $qIdx++;
+            $flattenAnswers = function($items) use (&$flattenAnswers, &$answers) {
+                if (is_array($items)) {
+                    foreach ($items as $k => $v) {
+                        if (is_array($v)) {
+                            $flattenAnswers($v);
+                        } else {
+                            $answers[$k] = is_string($v) ? trim($v) : $v;
+                        }
                     }
-                } else {
-                    $answers[$k] = $v;
                 }
-            }
+            };
+            $flattenAnswers($rawAnswers);
 
             $gradeResult = $documentModel->gradePractice((int)$document['id'], $answers);
 
@@ -265,8 +266,10 @@ class DocumentController extends Controller
      */
     public function practiceResult($slug, $attemptId)
     {
+        $role = $this->session->get('user_role') ?? '';
+        $isStaff = in_array($role, ['admin', 'teacher', 'manager']);
         $documentModel = new DocumentModel();
-        $document = $documentModel->getBySlug($slug);
+        $document = $documentModel->getBySlug($slug, $isStaff);
         if (!$document) {
             $this->abort(404, 'Tài liệu không tồn tại');
         }

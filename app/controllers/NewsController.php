@@ -47,7 +47,7 @@ class NewsController extends Controller
         $isStudent = ($role === 'student');
 
         $newsModel = new NewsModel();
-        $article = $newsModel->getBySlug($slug);
+        $article = $newsModel->getBySlug($slug, $isStaff);
 
         if (!$article) {
             $this->abort(404, 'Tin tức không tồn tại');

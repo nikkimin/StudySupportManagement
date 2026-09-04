@@ -111,4 +111,12 @@ abstract class Controller
     {
         return $_SERVER['REQUEST_METHOD'] === 'POST';
     }
+
+    protected function verifyCsrf(?string $token = null): bool
+    {
+        if ($token === null) {
+            $token = $_POST[CSRF_TOKEN_NAME] ?? $_POST['_csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+        }
+        return $this->session->verifyCsrf((string)$token);
+    }
 }

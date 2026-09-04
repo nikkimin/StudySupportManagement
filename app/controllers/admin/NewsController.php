@@ -72,6 +72,11 @@ class NewsController extends Controller
     public function store(): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/news/create');
+            return;
+        }
         $data = $this->collectFormData();
         $errors = $this->validateNews($data);
 
@@ -151,6 +156,11 @@ class NewsController extends Controller
     public function update(string $id): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/news/edit/' . $id);
+            return;
+        }
         $article = $this->newsModel->find((int) $id);
         if (!$article) {
             $this->session->flash('error', 'Không tìm thấy bài viết.');
@@ -219,6 +229,15 @@ class NewsController extends Controller
     public function destroy(string $id): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            if ($this->isAjaxRequest()) {
+                $this->json(['success' => false, 'message' => 'Phiên làm việc hết hạn.'], 419);
+                return;
+            }
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/news');
+            return;
+        }
         $article = $this->newsModel->find((int) $id);
         if (!$article) {
             // Kiểm tra xem có phải AJAX request không

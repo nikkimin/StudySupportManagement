@@ -52,6 +52,11 @@ class ContractController extends Controller
     public function store(): void
     {
         $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/contracts/create');
+            return;
+        }
         $content = $_POST['content'] ?? [];
         $contentJson = is_array($content) ? json_encode($content, JSON_UNESCAPED_UNICODE) : trim((string)$content);
 
@@ -142,6 +147,11 @@ class ContractController extends Controller
     public function update(string $id): void
     {
         $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/contracts/edit/' . $id);
+            return;
+        }
         $contract = $this->contractModel->find((int)$id);
         if (!$contract) {
             $this->session->flash('error', 'Không tìm thấy hợp đồng.');
@@ -215,6 +225,11 @@ class ContractController extends Controller
     public function destroy(string $id): void
     {
         $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/contracts');
+            return;
+        }
         $contract = $this->contractModel->find((int)$id);
         if (!$contract) {
             $this->session->flash('error', 'Không tìm thấy hợp đồng.');

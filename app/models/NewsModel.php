@@ -33,6 +33,10 @@ class NewsModel extends Model
             $sql .= " AND `access_type` = 'public'";
         }
 
+        if (!$isStaff) {
+            $sql .= " AND (`is_internal` = 0 OR `is_internal` IS NULL)";
+        }
+
         if ($keyword !== '') {
             $sql .= " AND (`title` LIKE ? OR `summary` LIKE ?)";
             $params[] = "%{$keyword}%";
@@ -166,7 +170,11 @@ class NewsModel extends Model
     /** Lấy một bài viết theo slug (published only) */
     public function getBySlug(string $slug, bool $canViewInternal = false): ?array
     {
-        $sql = "SELECT * FROM `{$this->table}` WHERE `slug` = ? AND `status` = 'published' LIMIT 1";
+        $sql = "SELECT * FROM `{$this->table}` WHERE `slug` = ? AND `status` = 'published'";
+        if (!$canViewInternal) {
+            $sql .= " AND (`is_internal` = 0 OR `is_internal` IS NULL)";
+        }
+        $sql .= " LIMIT 1";
         $result = $this->db->query($sql, [$slug]);
         return $result ? $result[0] : null;
     }

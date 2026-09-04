@@ -1058,7 +1058,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     </div>
     <?php
     $isTrainingActive = activeGroup('teacher/classes') || activeGroup('teacher/schedule') || activeGroup('teacher/attendance');
-    $isLibraryActive  = activeGroup('teacher/lessons') || activeGroup('teacher/quizzes') || activeGroup('tai-lieu') || activeGroup('tin-tuc');
+    $isLibraryActive  = activeGroup('teacher/lessons') || activeGroup('teacher/quizzes') || activeGroup('teacher/documents') || activeGroup('tai-lieu') || activeGroup('tin-tuc');
     $isReportsActive  = activeGroup('teacher/reports') || activeGroup('teacher/grades') || activeGroup('assessments');
     ?>
     <nav class="d-flex flex-column flex-grow-1 overflow-auto mt-2">
@@ -1117,7 +1117,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <span class="material-symbols-outlined fs-6">assignment</span>
                     <span>Bài tập</span>
                 </a>
-                <a href="<?= url('tai-lieu') ?>" class="sidebar-sub-link <?= activeGroup('tai-lieu') ? 'active' : '' ?>">
+                <a href="<?= url('tai-lieu') ?>" class="sidebar-sub-link <?= (activeGroup('teacher/documents') || activeGroup('tai-lieu')) ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">folder_managed</span>
                     <span>Tài liệu</span>
                 </a>
@@ -1193,7 +1193,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
                     <span class="material-symbols-outlined fs-6">psychology</span>
                     <span>Thêm phiếu đánh giá</span>
                 </a>
-                <a href="<?= url('support/form') ?>" class="sidebar-sub-link">
+                <a href="<?= url('support/create') ?>" class="sidebar-sub-link">
                     <span class="material-symbols-outlined fs-6">support_agent</span>
                     <span>Gửi hỗ trợ</span>
                 </a>

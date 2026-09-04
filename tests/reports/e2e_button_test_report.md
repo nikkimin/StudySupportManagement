@@ -1,22 +1,28 @@
 # 📊 Báo Cáo Kiểm Thử Tự Động Đa Phân Quyền & Quét Lỗi Nút Bấm
 
-- **Thời gian thực hiện**: `2026-09-01 14:49:30`
+- **Thời gian thực hiện**: `2026-09-04 08:11:44`
 - **Mục tiêu**: `http://localhost/EnglishDoAn`
-- **Tổng thời gian chạy**: `18.1 giây`
-- **Tổng trang đã quét**: `353` trang
-- **Tổng nút bấm đã kiểm thử**: `6355` nút
-- **Tổng liên kết đã quét**: `10400` liên kết
-- **Tổng lỗi phát hiện**: `✅ 0 lỗi (100% PASS)`
+- **Tổng thời gian chạy**: `1.84 giây`
+- **Tổng trang đã quét**: `45` trang
+- **Tổng nút bấm đã kiểm thử**: `412` nút
+- **Tổng liên kết đã quét**: `710` liên kết
+- **Tổng lỗi phát hiện**: `⚠️ 4 lỗi`
 
 ## 📋 Bảng Tổng Hợp Theo Phân Quyền
 
 | Vai trò | Trạng thái Đăng nhập | Số trang | Nút bấm | Liên kết | Số lỗi | Cảnh báo | Thời gian |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **GUEST** | ✅ Thành công | 33 | 324 | 569 | ✅ 0 | 0 | 1022 ms |
-| **STUDENT** | ✅ Thành công | 80 | 818 | 2071 | ✅ 0 | ⚠️ 1 | 3950 ms |
-| **TEACHER** | ✅ Thành công | 80 | 3244 | 2535 | ✅ 0 | ⚠️ 2 | 5166 ms |
-| **MANAGER** | ✅ Thành công | 80 | 794 | 1876 | ✅ 0 | ⚠️ 48 | 4079 ms |
-| **ADMIN** | ✅ Thành công | 80 | 1175 | 3349 | ✅ 0 | 0 | 3881 ms |
+| **GUEST** | ✅ Thành công | 45 | 412 | 710 | ❌ **4** | 0 | 1834 ms |
 
-> [!TIP]
-> **Tuyệt vời!** Tất cả các trang và nút bấm của các phân quyền đều hoạt động trơn tru không có lỗi HTTP 500, lỗi cú pháp PHP, hay lỗi Modal target nào.
+## ❌ Danh Sách Chi Tiết Lỗi Phát Hiện
+
+### Phân quyền: `GUEST`
+1. **[HTTP_404_NOT_FOUND]** tại `http://localhost/EnglishDoAn/news/qa-news-internal-6a9a5f79547cf`
+   - **Thông báo**: `Không tìm thấy trang (HTTP 404) tại http://localhost/EnglishDoAn/news/qa-news-internal-6a9a5f79547cf`
+2. **[HTTP_404_NOT_FOUND]** tại `http://localhost/EnglishDoAn/tai-lieu/qa-doc-internal-6a9a5f7952eec`
+   - **Thông báo**: `Không tìm thấy trang (HTTP 404) tại http://localhost/EnglishDoAn/tai-lieu/qa-doc-internal-6a9a5f7952eec`
+3. **[HTTP_404_NOT_FOUND]** tại `http://localhost/EnglishDoAn/tai-lieu/qa-doc-internal-6a9a5db73403f`
+   - **Thông báo**: `Không tìm thấy trang (HTTP 404) tại http://localhost/EnglishDoAn/tai-lieu/qa-doc-internal-6a9a5db73403f`
+4. **[HTTP_404_NOT_FOUND]** tại `http://localhost/EnglishDoAn/news/qa-news-internal-6a9a5db734da7`
+   - **Thông báo**: `Không tìm thấy trang (HTTP 404) tại http://localhost/EnglishDoAn/news/qa-news-internal-6a9a5db734da7`
+

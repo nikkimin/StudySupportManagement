@@ -100,11 +100,14 @@ class ClassController extends Controller
 
     // ── Thêm học viên vào lớp ────────────────────────────────────
 
-    // ── Thêm học viên vào lớp ────────────────────────────────────
-
     public function addStudent(string $id): void
     {
         $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/classes/' . $id);
+            return;
+        }
         $class      = $this->findOr404((int) $id);
         $studentIds = $_POST['student_ids'] ?? [];
 
@@ -297,6 +300,11 @@ class ClassController extends Controller
     public function store(): void
     {
         $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/classes/create');
+            return;
+        }
         $data   = $this->collectFormData();
         $errors = $this->validateClass($data);
 
@@ -388,6 +396,11 @@ class ClassController extends Controller
     public function update(string $id): void
     {
         $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/classes/edit/' . $id);
+            return;
+        }
         $class  = $this->findOr404((int) $id);
         $data   = $this->collectFormData();
         $errors = $this->validateClass($data);
@@ -472,6 +485,11 @@ class ClassController extends Controller
     public function destroy(string $id): void
     {
         $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/classes');
+            return;
+        }
         $class        = $this->findOr404((int) $id);
         $studentCount = $this->classModel->countStudents((int) $id);
 
