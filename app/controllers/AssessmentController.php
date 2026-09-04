@@ -112,6 +112,11 @@ class AssessmentController extends Controller
             return;
         }
 
+        if (!$this->verifyCsrf()) {
+            $this->json(['success' => false, 'message' => 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ (CSRF).'], 403);
+            return;
+        }
+
         $studentId = (int)($_POST['student_id'] ?? 0);
         $classId = (int)($_POST['class_id'] ?? 0);
 
@@ -186,6 +191,11 @@ class AssessmentController extends Controller
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['success' => false, 'message' => 'Phương thức không hợp lệ.'], 405);
+            return;
+        }
+
+        if (!$this->verifyCsrf()) {
+            $this->json(['success' => false, 'message' => 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ (CSRF).'], 403);
             return;
         }
 
@@ -275,6 +285,11 @@ class AssessmentController extends Controller
 
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['success' => false, 'message' => 'Phương thức không hợp lệ.'], 405);
+            return;
+        }
+
+        if (!$this->verifyCsrf()) {
+            $this->json(['success' => false, 'message' => 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ (CSRF).'], 403);
             return;
         }
 

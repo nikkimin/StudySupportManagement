@@ -77,17 +77,18 @@ class LessonAndSessionTest extends TestCase
         $this->assertEquals('not_yet_date', $res['reason']);
         $this->assertStringContainsString('Chưa tới ngày học', $res['message']);
 
-        // 3. Today, but start_time is in the future (+2 hours)
-        $today = date('Y-m-d');
-        $futureTime = date('H:i:s', time() + 7200);
-        $res = ClassSessionModel::canTakeAttendance($today, $futureTime);
+        // 3. Today, but start_time is in the future
+        $fixedNow = strtotime('2026-05-15 14:00:00');
+        $today = '2026-05-15';
+        $futureTime = '16:00:00';
+        $res = ClassSessionModel::canTakeAttendance($today, $futureTime, $fixedNow);
         $this->assertFalse($res['allowed']);
         $this->assertEquals('not_yet_time', $res['reason']);
         $this->assertStringContainsString('Chưa tới giờ dạy', $res['message']);
 
-        // 4. Today, and start_time is in the past (-2 hours)
-        $pastTime = date('H:i:s', time() - 7200);
-        $res = ClassSessionModel::canTakeAttendance($today, $pastTime);
+        // 4. Today, and start_time is in the past
+        $pastTime = '10:00:00';
+        $res = ClassSessionModel::canTakeAttendance($today, $pastTime, $fixedNow);
         $this->assertTrue($res['allowed']);
         $this->assertEquals('', $res['reason']);
 

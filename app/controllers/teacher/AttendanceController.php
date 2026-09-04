@@ -330,7 +330,8 @@ class AttendanceController extends Controller
     private function findClassOr404(int $classId, int $teacherId): array
     {
         $class = $this->classModel->find($classId);
-        if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+        $role = $this->session->get('user_role');
+        if (!$class || ($role !== ROLE_ADMIN && (int) $class['teacher_id'] !== $teacherId)) {
             $this->session->flash('error', 'Lớp học không tồn tại hoặc bạn không có quyền truy cập.');
             $this->redirect('teacher/dashboard');
             exit;

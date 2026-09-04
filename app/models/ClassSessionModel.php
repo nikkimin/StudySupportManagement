@@ -53,7 +53,7 @@ class ClassSessionModel extends Model
      * - Đúng ngày học nhưng chưa tới giờ bắt đầu dạy => Không cho điểm danh.
      * - Đã đến đúng giờ bắt đầu dạy (hoặc các buổi trong quá khứ) => Cho phép điểm danh.
      */
-    public static function canTakeAttendance(?string $sessionDate, ?string $startTime): array
+    public static function canTakeAttendance(?string $sessionDate, ?string $startTime, ?int $now = null): array
     {
         if (empty($sessionDate)) {
             return [
@@ -65,7 +65,7 @@ class ClassSessionModel extends Model
             ];
         }
 
-        $now = time();
+        $now = $now ?? time();
         $todayStr = date('Y-m-d', $now);
         $timeStr = !empty($startTime) ? $startTime : '00:00:00';
         $sessionStartTs = strtotime($sessionDate . ' ' . $timeStr);

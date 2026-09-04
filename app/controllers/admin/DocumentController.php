@@ -352,6 +352,17 @@ class DocumentController extends Controller
         if ($file['error'] !== UPLOAD_ERR_OK) return null;
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         
+        $allowedExtensions = [
+            'images' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
+            'files'  => ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'rar', 'txt'],
+            'audio'  => ['mp3', 'wav', 'ogg', 'm4a', 'aac'],
+            'editor' => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'doc', 'docx']
+        ];
+        $validExts = $allowedExtensions[$subFolder] ?? ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'mp3'];
+        if (!in_array($ext, $validExts, true)) {
+            return null;
+        }
+
         $uploadDir = PUBLIC_PATH . "/uploads/documents/{$subFolder}/";
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0755, true);

@@ -71,6 +71,8 @@ $router->post('admin/contracts/create',       'Admin\ContractController', 'store
 $router->get('admin/contracts/edit/{id}',     'Admin\ContractController', 'edit');
 $router->post('admin/contracts/edit/{id}',    'Admin\ContractController', 'update');
 $router->get('admin/contracts/destroy/{id}',  'Admin\ContractController', 'destroy');
+$router->post('admin/contracts/destroy/{id}', 'Admin\ContractController', 'destroy');
+$router->post('admin/contracts/delete/{id}',  'Admin\ContractController', 'destroy');
 $router->get('admin/contracts/show/{id}',    'Admin\ContractController', 'show');
 
 // Quản lý khóa học

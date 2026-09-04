@@ -181,10 +181,13 @@ if (class_exists('ChangeRequestModel')) {
                                         </a>
                                     </li>
                                     <li>
-                                        <a href="<?= url('admin/contracts/destroy/'.$c['id']) ?>" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" onclick="return confirm('Bạn có chắc muốn xóa hợp đồng này?')">
-                                            <span class="material-symbols-outlined fs-6">delete</span>
-                                            <span style="font-size: 0.85rem;">Xóa</span>
-                                        </a>
+                                        <form action="<?= url('admin/contracts/delete/'.$c['id']) ?>" method="POST" class="d-inline w-100" onsubmit="return confirm('Bạn có chắc muốn xóa hợp đồng này?')">
+                                            <?= csrfField() ?>
+                                            <button type="submit" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger border-0 bg-transparent w-100 text-start">
+                                                <span class="material-symbols-outlined fs-6">delete</span>
+                                                <span style="font-size: 0.85rem;">Xóa</span>
+                                            </button>
+                                        </form>
                                     </li>
                                     <?php endif; ?>
                                 </ul>
