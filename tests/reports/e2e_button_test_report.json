@@ -1,7 +1,7 @@
 {
-    "timestamp": "2026-09-04T18:14:27+02:00",
+    "timestamp": "2026-09-04T18:30:37+02:00",
     "base_url": "http://localhost/EnglishDoAn",
-    "total_duration": 18986.81,
+    "total_duration": 23412.65,
     "grand_totals": {
         "pages": 357,
         "buttons": 6248,
@@ -25,7 +25,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/",
                     "status_code": 200,
-                    "duration_ms": 30.07,
+                    "duration_ms": 24.99,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 12,
@@ -34,7 +34,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/home",
                     "status_code": 200,
-                    "duration_ms": 27.64,
+                    "duration_ms": 44.17,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 12,
@@ -43,7 +43,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/gioi-thieu",
                     "status_code": 200,
-                    "duration_ms": 17.93,
+                    "duration_ms": 24.33,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -52,7 +52,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/giao-vien",
                     "status_code": 200,
-                    "duration_ms": 63.07,
+                    "duration_ms": 24.23,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -61,7 +61,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/lo-trinh",
                     "status_code": 200,
-                    "duration_ms": 38.05,
+                    "duration_ms": 18.58,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -70,7 +70,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses",
                     "status_code": 200,
-                    "duration_ms": 19.17,
+                    "duration_ms": 37.94,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -79,7 +79,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tin-tuc",
                     "status_code": 200,
-                    "duration_ms": 41.05,
+                    "duration_ms": 43.96,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -88,7 +88,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu",
                     "status_code": 200,
-                    "duration_ms": 68.02,
+                    "duration_ms": 62.96,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 12,
@@ -97,7 +97,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/auth/login",
                     "status_code": 200,
-                    "duration_ms": 23.11,
+                    "duration_ms": 35.55,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 15,
@@ -106,7 +106,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/course-registration",
                     "status_code": 200,
-                    "duration_ms": 22.46,
+                    "duration_ms": 24.61,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -115,7 +115,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/4",
                     "status_code": 200,
-                    "duration_ms": 54.43,
+                    "duration_ms": 24.51,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -124,7 +124,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/5",
                     "status_code": 200,
-                    "duration_ms": 39.09,
+                    "duration_ms": 44.79,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -133,7 +133,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/6",
                     "status_code": 200,
-                    "duration_ms": 100.92,
+                    "duration_ms": 34.52,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -142,7 +142,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/7",
                     "status_code": 200,
-                    "duration_ms": 34.99,
+                    "duration_ms": 139.61,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -151,7 +151,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/8",
                     "status_code": 200,
-                    "duration_ms": 17.05,
+                    "duration_ms": 37.27,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -160,7 +160,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/9",
                     "status_code": 200,
-                    "duration_ms": 16.01,
+                    "duration_ms": 45.45,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -169,7 +169,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/10",
                     "status_code": 200,
-                    "duration_ms": 35.28,
+                    "duration_ms": 48.01,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -178,7 +178,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/11",
                     "status_code": 200,
-                    "duration_ms": 26.69,
+                    "duration_ms": 36.68,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -187,7 +187,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/news/thong-bao-tu-dong",
                     "status_code": 200,
-                    "duration_ms": 19.45,
+                    "duration_ms": 37.31,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -196,7 +196,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/news/su-kien-hoi-thao",
                     "status_code": 200,
-                    "duration_ms": 33.45,
+                    "duration_ms": 65.37,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -205,7 +205,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/news/khai-giang-khoa-moi",
                     "status_code": 200,
-                    "duration_ms": 15.72,
+                    "duration_ms": 39.39,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -214,7 +214,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/ielts-listening-practice-test-1-academic-general",
                     "status_code": 200,
-                    "duration_ms": 21.66,
+                    "duration_ms": 45.66,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -223,7 +223,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/ielts-reading-practice-test-1-academic",
                     "status_code": 200,
-                    "duration_ms": 21.06,
+                    "duration_ms": 27.42,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -232,7 +232,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/noi-quy-lop-hoc",
                     "status_code": 200,
-                    "duration_ms": 36.29,
+                    "duration_ms": 57.68,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -241,7 +241,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/tai-lieu-ielts",
                     "status_code": 200,
-                    "duration_ms": 31.3,
+                    "duration_ms": 51.37,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -250,7 +250,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/course-registration?course_id=4",
                     "status_code": 200,
-                    "duration_ms": 26.56,
+                    "duration_ms": 43.38,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -259,7 +259,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/course-registration?course_id=5",
                     "status_code": 200,
-                    "duration_ms": 19.64,
+                    "duration_ms": 54.33,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -268,7 +268,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/course-registration?course_id=6",
                     "status_code": 200,
-                    "duration_ms": 23.67,
+                    "duration_ms": 56.9,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -277,7 +277,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/course-registration?course_id=7",
                     "status_code": 200,
-                    "duration_ms": 22.34,
+                    "duration_ms": 23.76,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -286,7 +286,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/course-registration?course_id=8",
                     "status_code": 200,
-                    "duration_ms": 23.66,
+                    "duration_ms": 63.4,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -295,7 +295,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/course-registration?course_id=9",
                     "status_code": 200,
-                    "duration_ms": 34.04,
+                    "duration_ms": 41.82,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -304,7 +304,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/course-registration?course_id=10",
                     "status_code": 200,
-                    "duration_ms": 21.61,
+                    "duration_ms": 42.1,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -313,7 +313,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/course-registration?course_id=11",
                     "status_code": 200,
-                    "duration_ms": 18.58,
+                    "duration_ms": 18.32,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -322,7 +322,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/ielts-listening-practice-test-1-academic-general/lam-bai",
                     "status_code": 200,
-                    "duration_ms": 31.64,
+                    "duration_ms": 63.17,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 14,
@@ -331,7 +331,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/ielts-reading-practice-test-1-academic/lam-bai",
                     "status_code": 200,
-                    "duration_ms": 27.66,
+                    "duration_ms": 42.1,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 19,
@@ -340,7 +340,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/video-luyen-nghe",
                     "status_code": 200,
-                    "duration_ms": 20.94,
+                    "duration_ms": 60.22,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -349,7 +349,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/tro-choi-tieng-anh",
                     "status_code": 200,
-                    "duration_ms": 21.11,
+                    "duration_ms": 45.69,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -3742,7 +3742,7 @@
                     "onclick": ""
                 }
             ],
-            "duration_ms": 1355.56
+            "duration_ms": 1826.56
         },
         "student": {
             "role": "student",
@@ -3759,7 +3759,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/dashboard",
                     "status_code": 200,
-                    "duration_ms": 57.32,
+                    "duration_ms": 79.08,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -3768,7 +3768,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/reports",
                     "status_code": 200,
-                    "duration_ms": 34.24,
+                    "duration_ms": 72.45,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -3777,7 +3777,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/reports/learning-path",
                     "status_code": 200,
-                    "duration_ms": 69.87,
+                    "duration_ms": 18.3,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -3786,7 +3786,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/schedule",
                     "status_code": 200,
-                    "duration_ms": 39.39,
+                    "duration_ms": 62.06,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -3795,7 +3795,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/courses",
                     "status_code": 200,
-                    "duration_ms": 39.89,
+                    "duration_ms": 53.39,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -3804,7 +3804,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/assignments",
                     "status_code": 200,
-                    "duration_ms": 14.12,
+                    "duration_ms": 17.12,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 13,
@@ -3813,7 +3813,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/grades",
                     "status_code": 200,
-                    "duration_ms": 48.46,
+                    "duration_ms": 52.95,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -3822,7 +3822,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/attendance",
                     "status_code": 200,
-                    "duration_ms": 67.14,
+                    "duration_ms": 39.23,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -3831,7 +3831,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/quizzes",
                     "status_code": 200,
-                    "duration_ms": 33.79,
+                    "duration_ms": 34.02,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 12,
@@ -3840,7 +3840,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/requests",
                     "status_code": 200,
-                    "duration_ms": 34.58,
+                    "duration_ms": 64.03,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 15,
@@ -3849,7 +3849,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/create",
                     "status_code": 200,
-                    "duration_ms": 25.07,
+                    "duration_ms": 26.76,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -3858,7 +3858,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/course-registration",
                     "status_code": 200,
-                    "duration_ms": 31.2,
+                    "duration_ms": 22.66,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -3867,7 +3867,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/class-transfer",
                     "status_code": 200,
-                    "duration_ms": 20.97,
+                    "duration_ms": 40.92,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -3876,7 +3876,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/profile",
                     "status_code": 200,
-                    "duration_ms": 37.99,
+                    "duration_ms": 37.72,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 17,
@@ -3885,7 +3885,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu",
                     "status_code": 200,
-                    "duration_ms": 17.03,
+                    "duration_ms": 39.31,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -3894,7 +3894,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tin-tuc",
                     "status_code": 200,
-                    "duration_ms": 37.89,
+                    "duration_ms": 33.72,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -3903,7 +3903,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/reports/analytics",
                     "status_code": 200,
-                    "duration_ms": 51.81,
+                    "duration_ms": 59.06,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -3912,7 +3912,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/assessments",
                     "status_code": 200,
-                    "duration_ms": 59.91,
+                    "duration_ms": 60.31,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -3921,7 +3921,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/#actionCenter",
                     "status_code": 200,
-                    "duration_ms": 79.82,
+                    "duration_ms": 101.26,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -3930,7 +3930,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/grades#paneAttendance",
                     "status_code": 200,
-                    "duration_ms": 43.73,
+                    "duration_ms": 40.51,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -3939,7 +3939,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/grades#paneGrades",
                     "status_code": 200,
-                    "duration_ms": 58.7,
+                    "duration_ms": 42.75,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -3948,7 +3948,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/quizzes?skill_type=listening",
                     "status_code": 200,
-                    "duration_ms": 81.82,
+                    "duration_ms": 31.31,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 12,
@@ -3957,7 +3957,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/quizzes?skill_type=reading",
                     "status_code": 200,
-                    "duration_ms": 71.11,
+                    "duration_ms": 24.56,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 12,
@@ -3966,7 +3966,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/quizzes?skill_type=writing",
                     "status_code": 200,
-                    "duration_ms": 28.28,
+                    "duration_ms": 20.88,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 12,
@@ -3975,7 +3975,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/reports/analytics#scoreEvolutionSection",
                     "status_code": 200,
-                    "duration_ms": 33.45,
+                    "duration_ms": 48.59,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -3984,7 +3984,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/",
                     "status_code": 200,
-                    "duration_ms": 61.75,
+                    "duration_ms": 155.07,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -3993,7 +3993,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses",
                     "status_code": 200,
-                    "duration_ms": 13.31,
+                    "duration_ms": 18.48,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4002,7 +4002,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/lo-trinh",
                     "status_code": 200,
-                    "duration_ms": 80.66,
+                    "duration_ms": 135.46,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4011,7 +4011,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/gioi-thieu",
                     "status_code": 200,
-                    "duration_ms": 65,
+                    "duration_ms": 119.73,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4020,7 +4020,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/giao-vien",
                     "status_code": 200,
-                    "duration_ms": 105.76,
+                    "duration_ms": 98.48,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4029,7 +4029,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/assessments/show/1",
                     "status_code": 200,
-                    "duration_ms": 40.57,
+                    "duration_ms": 21.13,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -4038,7 +4038,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/assessments/show/2",
                     "status_code": 200,
-                    "duration_ms": 38.04,
+                    "duration_ms": 20.99,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -4047,7 +4047,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/schedule?month=8&year=2026",
                     "status_code": 200,
-                    "duration_ms": 58.32,
+                    "duration_ms": 34.09,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -4056,7 +4056,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/schedule?month=10&year=2026",
                     "status_code": 200,
-                    "duration_ms": 69.35,
+                    "duration_ms": 27.61,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -4065,7 +4065,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/' + classUrl + '",
                     "status_code": 400,
-                    "duration_ms": 22.49,
+                    "duration_ms": 2.64,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 0,
@@ -4074,7 +4074,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/courses/10",
                     "status_code": 200,
-                    "duration_ms": 35.94,
+                    "duration_ms": 86.26,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -4083,7 +4083,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/courses/12",
                     "status_code": 200,
-                    "duration_ms": 40.42,
+                    "duration_ms": 31.87,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -4092,7 +4092,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/assignments?tab=pending",
                     "status_code": 200,
-                    "duration_ms": 36.87,
+                    "duration_ms": 35.45,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 13,
@@ -4101,7 +4101,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/assignments?tab=submitted",
                     "status_code": 200,
-                    "duration_ms": 32.93,
+                    "duration_ms": 17.81,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -4110,7 +4110,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/assignments?tab=graded",
                     "status_code": 200,
-                    "duration_ms": 46.97,
+                    "duration_ms": 16.96,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -4119,7 +4119,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/quizzes/result/106",
                     "status_code": 200,
-                    "duration_ms": 20.02,
+                    "duration_ms": 68.42,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4128,7 +4128,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/quizzes/result/1",
                     "status_code": 200,
-                    "duration_ms": 21.9,
+                    "duration_ms": 84.07,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4137,7 +4137,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/quizzes/result/74",
                     "status_code": 200,
-                    "duration_ms": 28.44,
+                    "duration_ms": 35.95,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4146,7 +4146,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/quizzes/result/58",
                     "status_code": 200,
-                    "duration_ms": 118.72,
+                    "duration_ms": 40.86,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4155,7 +4155,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/quizzes/result/sub_38",
                     "status_code": 200,
-                    "duration_ms": 61.03,
+                    "duration_ms": 61.62,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 13,
@@ -4164,7 +4164,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/quizzes/result/sub_26",
                     "status_code": 200,
-                    "duration_ms": 67.73,
+                    "duration_ms": 78.74,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 13,
@@ -4173,7 +4173,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/quizzes/result/sub_12",
                     "status_code": 200,
-                    "duration_ms": 54.07,
+                    "duration_ms": 43.24,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 13,
@@ -4182,7 +4182,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/quizzes/result/sub_10",
                     "status_code": 200,
-                    "duration_ms": 51.02,
+                    "duration_ms": 57.57,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 13,
@@ -4191,7 +4191,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/show?id=100",
                     "status_code": 200,
-                    "duration_ms": 35.82,
+                    "duration_ms": 50.62,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -4200,7 +4200,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/edit?id=100",
                     "status_code": 200,
-                    "duration_ms": 24.91,
+                    "duration_ms": 73.21,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -4209,7 +4209,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/show?id=124",
                     "status_code": 200,
-                    "duration_ms": 41.61,
+                    "duration_ms": 53.14,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4218,7 +4218,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/show?id=9",
                     "status_code": 200,
-                    "duration_ms": 23.1,
+                    "duration_ms": 35.95,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -4227,7 +4227,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/edit?id=9",
                     "status_code": 200,
-                    "duration_ms": 21.11,
+                    "duration_ms": 39,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -4236,7 +4236,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/show?id=8",
                     "status_code": 200,
-                    "duration_ms": 42.44,
+                    "duration_ms": 68.37,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -4245,7 +4245,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/edit?id=8",
                     "status_code": 200,
-                    "duration_ms": 52.6,
+                    "duration_ms": 44.68,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -4254,7 +4254,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/show?id=2",
                     "status_code": 200,
-                    "duration_ms": 30.36,
+                    "duration_ms": 40.82,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4263,7 +4263,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/show?id=1",
                     "status_code": 200,
-                    "duration_ms": 20.56,
+                    "duration_ms": 73.95,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -4272,7 +4272,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/edit?id=1",
                     "status_code": 200,
-                    "duration_ms": 20.87,
+                    "duration_ms": 34.38,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -4281,7 +4281,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/ielts-academic-reading-practice-test-1-full-test",
                     "status_code": 200,
-                    "duration_ms": 45.38,
+                    "duration_ms": 23.64,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4290,7 +4290,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/ielts-academic-reading-practice-test-1-full-test/lam-bai",
                     "status_code": 200,
-                    "duration_ms": 23.66,
+                    "duration_ms": 49.46,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -4299,7 +4299,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/ielts-listening-practice-test-1-academic-general",
                     "status_code": 200,
-                    "duration_ms": 18.89,
+                    "duration_ms": 39.97,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4308,7 +4308,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/ielts-listening-practice-test-1-academic-general/lam-bai",
                     "status_code": 200,
-                    "duration_ms": 26.06,
+                    "duration_ms": 135.8,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -4317,7 +4317,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/ielts-reading-practice-test-1-academic",
                     "status_code": 200,
-                    "duration_ms": 33.54,
+                    "duration_ms": 49.64,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4326,7 +4326,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/ielts-reading-practice-test-1-academic/lam-bai",
                     "status_code": 200,
-                    "duration_ms": 18.02,
+                    "duration_ms": 44.93,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -4335,7 +4335,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/noi-quy-lop-hoc",
                     "status_code": 200,
-                    "duration_ms": 39.34,
+                    "duration_ms": 28.7,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4344,7 +4344,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/tai-lieu-ielts",
                     "status_code": 200,
-                    "duration_ms": 19.3,
+                    "duration_ms": 20.38,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4353,7 +4353,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/video-luyen-nghe",
                     "status_code": 200,
-                    "duration_ms": 20.42,
+                    "duration_ms": 27.03,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4362,7 +4362,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu/tro-choi-tieng-anh",
                     "status_code": 200,
-                    "duration_ms": 53.97,
+                    "duration_ms": 66.26,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4371,7 +4371,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/news/thong-bao-tu-dong",
                     "status_code": 200,
-                    "duration_ms": 93.04,
+                    "duration_ms": 65.11,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4380,7 +4380,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/news/su-kien-hoi-thao",
                     "status_code": 200,
-                    "duration_ms": 19.65,
+                    "duration_ms": 22.81,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4389,7 +4389,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/news/khai-giang-khoa-moi",
                     "status_code": 200,
-                    "duration_ms": 19.38,
+                    "duration_ms": 23.53,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4398,7 +4398,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/4",
                     "status_code": 200,
-                    "duration_ms": 19.73,
+                    "duration_ms": 19.77,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4407,7 +4407,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/10",
                     "status_code": 200,
-                    "duration_ms": 15.9,
+                    "duration_ms": 17.41,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4416,7 +4416,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/6",
                     "status_code": 200,
-                    "duration_ms": 21.14,
+                    "duration_ms": 12.3,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4425,7 +4425,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/8",
                     "status_code": 200,
-                    "duration_ms": 21.93,
+                    "duration_ms": 16.23,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4434,7 +4434,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/11",
                     "status_code": 200,
-                    "duration_ms": 22.18,
+                    "duration_ms": 61.86,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4443,7 +4443,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/9",
                     "status_code": 200,
-                    "duration_ms": 16.91,
+                    "duration_ms": 47.37,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4452,7 +4452,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/7",
                     "status_code": 200,
-                    "duration_ms": 32.82,
+                    "duration_ms": 22.1,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4461,7 +4461,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses/5",
                     "status_code": 200,
-                    "duration_ms": 15.35,
+                    "duration_ms": 16.81,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -4470,7 +4470,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/student/schedule?month=7&year=2026",
                     "status_code": 200,
-                    "duration_ms": 32.69,
+                    "duration_ms": 63.84,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -10554,7 +10554,7 @@
                     "onclick": ""
                 }
             ],
-            "duration_ms": 4199.99
+            "duration_ms": 4969.81
         },
         "teacher": {
             "role": "teacher",
@@ -10571,7 +10571,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/dashboard",
                     "status_code": 200,
-                    "duration_ms": 52.37,
+                    "duration_ms": 51.14,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -10580,7 +10580,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/classes",
                     "status_code": 200,
-                    "duration_ms": 34.44,
+                    "duration_ms": 78.7,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -10589,7 +10589,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/schedule",
                     "status_code": 200,
-                    "duration_ms": 58.22,
+                    "duration_ms": 66.18,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -10598,7 +10598,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons",
                     "status_code": 200,
-                    "duration_ms": 37.53,
+                    "duration_ms": 56.8,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 28,
@@ -10607,7 +10607,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/create",
                     "status_code": 200,
-                    "duration_ms": 29.76,
+                    "duration_ms": 29.99,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -10616,7 +10616,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/attendance",
                     "status_code": 200,
-                    "duration_ms": 23.32,
+                    "duration_ms": 28.11,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -10625,7 +10625,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/grades",
                     "status_code": 200,
-                    "duration_ms": 29.28,
+                    "duration_ms": 38.96,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -10634,7 +10634,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/reports/grades",
                     "status_code": 200,
-                    "duration_ms": 47.66,
+                    "duration_ms": 60.33,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -10643,7 +10643,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/reports/attendance",
                     "status_code": 200,
-                    "duration_ms": 27.27,
+                    "duration_ms": 48.75,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -10652,7 +10652,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu",
                     "status_code": 200,
-                    "duration_ms": 122.42,
+                    "duration_ms": 60.14,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -10661,7 +10661,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/quizzes",
                     "status_code": 200,
-                    "duration_ms": 64.09,
+                    "duration_ms": 83.95,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 28,
@@ -10670,7 +10670,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/quizzes/create",
                     "status_code": 200,
-                    "duration_ms": 58.63,
+                    "duration_ms": 57.31,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 26,
@@ -10679,7 +10679,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/quizzes/pending-writing",
                     "status_code": 200,
-                    "duration_ms": 48.59,
+                    "duration_ms": 50.7,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -10688,7 +10688,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/profile",
                     "status_code": 200,
-                    "duration_ms": 43.77,
+                    "duration_ms": 68.88,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 17,
@@ -10697,7 +10697,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tin-tuc",
                     "status_code": 200,
-                    "duration_ms": 22.35,
+                    "duration_ms": 22.76,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -10706,7 +10706,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/assessments",
                     "status_code": 200,
-                    "duration_ms": 21.86,
+                    "duration_ms": 40.34,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -10715,7 +10715,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/requests",
                     "status_code": 200,
-                    "duration_ms": 18.63,
+                    "duration_ms": 21.9,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -10724,7 +10724,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/assessments/create",
                     "status_code": 200,
-                    "duration_ms": 35.66,
+                    "duration_ms": 19.69,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 18,
@@ -10733,7 +10733,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/support/create",
                     "status_code": 200,
-                    "duration_ms": 33,
+                    "duration_ms": 20.31,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -10742,7 +10742,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/reports/attendance?class_id=12&highlight=38#att-student-38",
                     "status_code": 200,
-                    "duration_ms": 63.82,
+                    "duration_ms": 26.7,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -10751,7 +10751,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/reports/attendance?class_id=12&highlight=3#att-student-3",
                     "status_code": 200,
-                    "duration_ms": 55.01,
+                    "duration_ms": 28.44,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -10760,7 +10760,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/reports/attendance?class_id=12&highlight=24#att-student-24",
                     "status_code": 200,
-                    "duration_ms": 48.09,
+                    "duration_ms": 45.26,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -10769,7 +10769,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/reports/attendance?class_id=12&highlight=11#att-student-11",
                     "status_code": 200,
-                    "duration_ms": 37.34,
+                    "duration_ms": 25.72,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -10778,7 +10778,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/reports/attendance?class_id=12&highlight=43#att-student-43",
                     "status_code": 200,
-                    "duration_ms": 63.94,
+                    "duration_ms": 24.21,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -10787,7 +10787,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/reports/attendance?class_id=29&highlight=63#att-student-63",
                     "status_code": 200,
-                    "duration_ms": 45.44,
+                    "duration_ms": 50.16,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -10796,7 +10796,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/attendance/27?lesson_id=154",
                     "status_code": 200,
-                    "duration_ms": 72.09,
+                    "duration_ms": 75.54,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 206,
@@ -10805,7 +10805,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/classes/27",
                     "status_code": 200,
-                    "duration_ms": 39.79,
+                    "duration_ms": 57.35,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 206,
@@ -10814,7 +10814,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/attendance/30?lesson_id=228",
                     "status_code": 200,
-                    "duration_ms": 88.4,
+                    "duration_ms": 132.33,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 206,
@@ -10823,7 +10823,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/classes/30",
                     "status_code": 200,
-                    "duration_ms": 84.46,
+                    "duration_ms": 73.63,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 206,
@@ -10832,7 +10832,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/attendance/12?lesson_id=43",
                     "status_code": 200,
-                    "duration_ms": 148.15,
+                    "duration_ms": 59.55,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 210,
@@ -10841,7 +10841,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/classes/12",
                     "status_code": 200,
-                    "duration_ms": 58.83,
+                    "duration_ms": 99.4,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 210,
@@ -10850,7 +10850,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/quizzes/grade-writing/11",
                     "status_code": 200,
-                    "duration_ms": 16.87,
+                    "duration_ms": 43.23,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 84,
@@ -10859,7 +10859,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/attendance/27",
                     "status_code": 200,
-                    "duration_ms": 57.86,
+                    "duration_ms": 68.28,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 206,
@@ -10868,7 +10868,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/grades/27",
                     "status_code": 200,
-                    "duration_ms": 19.68,
+                    "duration_ms": 66.48,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -10877,7 +10877,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/attendance/12",
                     "status_code": 200,
-                    "duration_ms": 56.37,
+                    "duration_ms": 158.03,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 210,
@@ -10886,7 +10886,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/grades/12",
                     "status_code": 200,
-                    "duration_ms": 33.14,
+                    "duration_ms": 38.14,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -10895,7 +10895,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/attendance/30",
                     "status_code": 200,
-                    "duration_ms": 67.92,
+                    "duration_ms": 88.97,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 206,
@@ -10904,7 +10904,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/grades/30",
                     "status_code": 200,
-                    "duration_ms": 40.79,
+                    "duration_ms": 31.12,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -10913,7 +10913,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/classes/29",
                     "status_code": 200,
-                    "duration_ms": 78.86,
+                    "duration_ms": 83.9,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 206,
@@ -10922,7 +10922,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/attendance/29",
                     "status_code": 200,
-                    "duration_ms": 57.38,
+                    "duration_ms": 72.4,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 206,
@@ -10931,7 +10931,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/grades/29",
                     "status_code": 200,
-                    "duration_ms": 49.57,
+                    "duration_ms": 29.19,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -10940,7 +10940,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/",
                     "status_code": 200,
-                    "duration_ms": 73.59,
+                    "duration_ms": 118.17,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -10949,7 +10949,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses",
                     "status_code": 200,
-                    "duration_ms": 37.98,
+                    "duration_ms": 59.87,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -10958,7 +10958,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/lo-trinh",
                     "status_code": 200,
-                    "duration_ms": 75.19,
+                    "duration_ms": 74.93,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -10967,7 +10967,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/gioi-thieu",
                     "status_code": 200,
-                    "duration_ms": 73.86,
+                    "duration_ms": 90.67,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -10976,7 +10976,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/giao-vien",
                     "status_code": 200,
-                    "duration_ms": 53.85,
+                    "duration_ms": 95.97,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 8,
@@ -10985,7 +10985,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/schedule?month=8&year=2026",
                     "status_code": 200,
-                    "duration_ms": 53.1,
+                    "duration_ms": 72.62,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -10994,7 +10994,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/schedule?month=10&year=2026",
                     "status_code": 200,
-                    "duration_ms": 64.65,
+                    "duration_ms": 74.1,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -11003,7 +11003,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/' + attendanceUrl + '",
                     "status_code": 400,
-                    "duration_ms": 60.96,
+                    "duration_ms": 29.72,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 0,
@@ -11012,7 +11012,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/4",
                     "status_code": 200,
-                    "duration_ms": 68.7,
+                    "duration_ms": 69.07,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11021,7 +11021,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/4",
                     "status_code": 200,
-                    "duration_ms": 27.31,
+                    "duration_ms": 68.69,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11030,7 +11030,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/465",
                     "status_code": 200,
-                    "duration_ms": 24.05,
+                    "duration_ms": 35.11,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11039,7 +11039,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/465",
                     "status_code": 200,
-                    "duration_ms": 105.23,
+                    "duration_ms": 38.55,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11048,7 +11048,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/453",
                     "status_code": 200,
-                    "duration_ms": 112.25,
+                    "duration_ms": 34.64,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11057,7 +11057,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/453",
                     "status_code": 200,
-                    "duration_ms": 25.66,
+                    "duration_ms": 21.38,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11066,7 +11066,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/454",
                     "status_code": 200,
-                    "duration_ms": 26.64,
+                    "duration_ms": 53.33,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11075,7 +11075,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/454",
                     "status_code": 200,
-                    "duration_ms": 30.15,
+                    "duration_ms": 44.57,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11084,7 +11084,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/448",
                     "status_code": 200,
-                    "duration_ms": 23.7,
+                    "duration_ms": 64.59,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11093,7 +11093,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/448",
                     "status_code": 200,
-                    "duration_ms": 39.9,
+                    "duration_ms": 55.27,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11102,7 +11102,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/446",
                     "status_code": 200,
-                    "duration_ms": 34.64,
+                    "duration_ms": 65.67,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11111,7 +11111,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/446",
                     "status_code": 200,
-                    "duration_ms": 30.56,
+                    "duration_ms": 42.25,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11120,7 +11120,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/443",
                     "status_code": 200,
-                    "duration_ms": 49.9,
+                    "duration_ms": 21.67,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11129,7 +11129,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/443",
                     "status_code": 200,
-                    "duration_ms": 31.58,
+                    "duration_ms": 28.34,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11138,7 +11138,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/398",
                     "status_code": 200,
-                    "duration_ms": 28.7,
+                    "duration_ms": 22.57,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11147,7 +11147,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/398",
                     "status_code": 200,
-                    "duration_ms": 34.5,
+                    "duration_ms": 56.54,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11156,7 +11156,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/436",
                     "status_code": 200,
-                    "duration_ms": 22.17,
+                    "duration_ms": 71.27,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11165,7 +11165,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/436",
                     "status_code": 200,
-                    "duration_ms": 26.9,
+                    "duration_ms": 49.72,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11174,7 +11174,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/437",
                     "status_code": 200,
-                    "duration_ms": 26.45,
+                    "duration_ms": 41.67,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11183,7 +11183,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/437",
                     "status_code": 200,
-                    "duration_ms": 43.59,
+                    "duration_ms": 39.86,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11192,7 +11192,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/430",
                     "status_code": 200,
-                    "duration_ms": 52.54,
+                    "duration_ms": 28.44,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11201,7 +11201,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/430",
                     "status_code": 200,
-                    "duration_ms": 84.93,
+                    "duration_ms": 47.13,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11210,7 +11210,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/396",
                     "status_code": 200,
-                    "duration_ms": 46.26,
+                    "duration_ms": 23.02,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11219,7 +11219,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/396",
                     "status_code": 200,
-                    "duration_ms": 28.04,
+                    "duration_ms": 38.02,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11228,7 +11228,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/426",
                     "status_code": 200,
-                    "duration_ms": 33.48,
+                    "duration_ms": 44.59,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11237,7 +11237,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/426",
                     "status_code": 200,
-                    "duration_ms": 30.82,
+                    "duration_ms": 28.43,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11246,7 +11246,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/428",
                     "status_code": 200,
-                    "duration_ms": 25.18,
+                    "duration_ms": 43.73,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11255,7 +11255,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/428",
                     "status_code": 200,
-                    "duration_ms": 28.64,
+                    "duration_ms": 54.39,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11264,7 +11264,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/420",
                     "status_code": 200,
-                    "duration_ms": 22.46,
+                    "duration_ms": 51.54,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -11273,7 +11273,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/edit/420",
                     "status_code": 200,
-                    "duration_ms": 27.29,
+                    "duration_ms": 29.74,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 9,
@@ -11282,7 +11282,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/421",
                     "status_code": 200,
-                    "duration_ms": 23.05,
+                    "duration_ms": 36.28,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -38255,7 +38255,7 @@
                     "onclick": ""
                 }
             ],
-            "duration_ms": 5363.72
+            "duration_ms": 6458.01
         },
         "manager": {
             "role": "manager",
@@ -38272,7 +38272,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/dashboard",
                     "status_code": 200,
-                    "duration_ms": 49.9,
+                    "duration_ms": 92.96,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38281,7 +38281,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/reports",
                     "status_code": 200,
-                    "duration_ms": 77.29,
+                    "duration_ms": 91.55,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 14,
@@ -38290,7 +38290,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/reports/compliance",
                     "status_code": 200,
-                    "duration_ms": 31.18,
+                    "duration_ms": 45.41,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -38299,7 +38299,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/reports/revenue",
                     "status_code": 200,
-                    "duration_ms": 66.44,
+                    "duration_ms": 100.94,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 14,
@@ -38308,7 +38308,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/reports/students",
                     "status_code": 200,
-                    "duration_ms": 66.49,
+                    "duration_ms": 81.17,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 14,
@@ -38317,7 +38317,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/support",
                     "status_code": 200,
-                    "duration_ms": 28.6,
+                    "duration_ms": 60.69,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 56,
@@ -38326,7 +38326,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/contracts",
                     "status_code": 200,
-                    "duration_ms": 25.92,
+                    "duration_ms": 38.06,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 21,
@@ -38335,7 +38335,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/courses",
                     "status_code": 200,
-                    "duration_ms": 57.81,
+                    "duration_ms": 42.25,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 23,
@@ -38344,7 +38344,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/classes",
                     "status_code": 200,
-                    "duration_ms": 29.51,
+                    "duration_ms": 68.82,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 21,
@@ -38353,7 +38353,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/enrollments",
                     "status_code": 200,
-                    "duration_ms": 45.98,
+                    "duration_ms": 46.93,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 43,
@@ -38362,7 +38362,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/users/students",
                     "status_code": 200,
-                    "duration_ms": 135.9,
+                    "duration_ms": 58.55,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 31,
@@ -38371,7 +38371,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/users/staff",
                     "status_code": 200,
-                    "duration_ms": 23.96,
+                    "duration_ms": 60.09,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 30,
@@ -38380,7 +38380,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/audit-logs",
                     "status_code": 200,
-                    "duration_ms": 30.5,
+                    "duration_ms": 49.77,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 28,
@@ -38389,7 +38389,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/profile",
                     "status_code": 200,
-                    "duration_ms": 59.83,
+                    "duration_ms": 65.84,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 14,
@@ -38398,7 +38398,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/change-requests",
                     "status_code": 200,
-                    "duration_ms": 38.14,
+                    "duration_ms": 64.97,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 5,
@@ -38407,7 +38407,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/assessments",
                     "status_code": 200,
-                    "duration_ms": 24.97,
+                    "duration_ms": 46.35,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -38416,7 +38416,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/",
                     "status_code": 200,
-                    "duration_ms": 65.19,
+                    "duration_ms": 67.36,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38425,7 +38425,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses",
                     "status_code": 200,
-                    "duration_ms": 34.89,
+                    "duration_ms": 15.24,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 1,
@@ -38434,7 +38434,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/lo-trinh",
                     "status_code": 200,
-                    "duration_ms": 64.03,
+                    "duration_ms": 100.3,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38443,7 +38443,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/gioi-thieu",
                     "status_code": 200,
-                    "duration_ms": 50.44,
+                    "duration_ms": 82.4,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38452,7 +38452,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/giao-vien",
                     "status_code": 200,
-                    "duration_ms": 53.54,
+                    "duration_ms": 78.72,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38461,7 +38461,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tin-tuc",
                     "status_code": 200,
-                    "duration_ms": 17.91,
+                    "duration_ms": 46.55,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 2,
@@ -38470,7 +38470,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu",
                     "status_code": 200,
-                    "duration_ms": 20.36,
+                    "duration_ms": 48.87,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 4,
@@ -38479,7 +38479,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/students",
                     "status_code": 200,
-                    "duration_ms": 26.57,
+                    "duration_ms": 61.9,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 31,
@@ -38488,7 +38488,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/enrollments",
                     "status_code": 200,
-                    "duration_ms": 31.59,
+                    "duration_ms": 40.56,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 43,
@@ -38497,7 +38497,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/#academicResultsSection",
                     "status_code": 200,
-                    "duration_ms": 53.81,
+                    "duration_ms": 75.54,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38506,7 +38506,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/reports/compliance#absenceStatsSection",
                     "status_code": 200,
-                    "duration_ms": 30.79,
+                    "duration_ms": 31.5,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -38515,7 +38515,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/classes",
                     "status_code": 200,
-                    "duration_ms": 26.78,
+                    "duration_ms": 55.94,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 21,
@@ -38524,7 +38524,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/documents",
                     "status_code": 200,
-                    "duration_ms": 28.57,
+                    "duration_ms": 66.25,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 19,
@@ -38533,7 +38533,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/561",
                     "status_code": 200,
-                    "duration_ms": 23.17,
+                    "duration_ms": 42.17,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38542,7 +38542,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/560",
                     "status_code": 200,
-                    "duration_ms": 29.13,
+                    "duration_ms": 23.54,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38551,7 +38551,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/63",
                     "status_code": 200,
-                    "duration_ms": 24.02,
+                    "duration_ms": 25.86,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38560,7 +38560,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/62",
                     "status_code": 200,
-                    "duration_ms": 38.96,
+                    "duration_ms": 21.14,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38569,7 +38569,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/61",
                     "status_code": 200,
-                    "duration_ms": 22.45,
+                    "duration_ms": 20.46,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38578,7 +38578,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/60",
                     "status_code": 200,
-                    "duration_ms": 31.45,
+                    "duration_ms": 39.37,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38587,7 +38587,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/58",
                     "status_code": 200,
-                    "duration_ms": 121.14,
+                    "duration_ms": 28.37,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38596,7 +38596,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/57",
                     "status_code": 200,
-                    "duration_ms": 36.57,
+                    "duration_ms": 47.83,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38605,7 +38605,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/56",
                     "status_code": 200,
-                    "duration_ms": 83.81,
+                    "duration_ms": 62.61,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38614,7 +38614,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/55",
                     "status_code": 200,
-                    "duration_ms": 71.39,
+                    "duration_ms": 58.23,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38623,7 +38623,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/54",
                     "status_code": 200,
-                    "duration_ms": 37.11,
+                    "duration_ms": 43.62,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38632,7 +38632,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/53",
                     "status_code": 200,
-                    "duration_ms": 20.88,
+                    "duration_ms": 28.26,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38641,7 +38641,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/52",
                     "status_code": 200,
-                    "duration_ms": 21.9,
+                    "duration_ms": 28.59,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38650,7 +38650,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/51",
                     "status_code": 200,
-                    "duration_ms": 24.09,
+                    "duration_ms": 42.17,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38659,7 +38659,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/50",
                     "status_code": 200,
-                    "duration_ms": 21.91,
+                    "duration_ms": 30.35,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38668,7 +38668,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/48",
                     "status_code": 200,
-                    "duration_ms": 24.4,
+                    "duration_ms": 22.54,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38677,7 +38677,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/47",
                     "status_code": 200,
-                    "duration_ms": 22,
+                    "duration_ms": 36.15,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38686,7 +38686,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/46",
                     "status_code": 200,
-                    "duration_ms": 31.74,
+                    "duration_ms": 64.79,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38695,7 +38695,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/45",
                     "status_code": 200,
-                    "duration_ms": 24,
+                    "duration_ms": 62.37,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38704,7 +38704,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/44",
                     "status_code": 200,
-                    "duration_ms": 23.41,
+                    "duration_ms": 40.62,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38713,7 +38713,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/43",
                     "status_code": 200,
-                    "duration_ms": 22.39,
+                    "duration_ms": 38.47,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38722,7 +38722,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/41",
                     "status_code": 200,
-                    "duration_ms": 22.29,
+                    "duration_ms": 35.14,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38731,7 +38731,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/40",
                     "status_code": 200,
-                    "duration_ms": 28.05,
+                    "duration_ms": 31.56,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38740,7 +38740,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/39",
                     "status_code": 200,
-                    "duration_ms": 45.08,
+                    "duration_ms": 22.47,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38749,7 +38749,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/38",
                     "status_code": 200,
-                    "duration_ms": 158.48,
+                    "duration_ms": 19.25,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38758,7 +38758,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/37",
                     "status_code": 200,
-                    "duration_ms": 24.28,
+                    "duration_ms": 58.41,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38767,7 +38767,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/36",
                     "status_code": 200,
-                    "duration_ms": 22.99,
+                    "duration_ms": 64.42,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38776,7 +38776,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/35",
                     "status_code": 200,
-                    "duration_ms": 22.25,
+                    "duration_ms": 48.6,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38785,7 +38785,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/31",
                     "status_code": 200,
-                    "duration_ms": 24.98,
+                    "duration_ms": 35.05,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38794,7 +38794,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/30",
                     "status_code": 200,
-                    "duration_ms": 26.82,
+                    "duration_ms": 39,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38803,7 +38803,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/29",
                     "status_code": 200,
-                    "duration_ms": 22.31,
+                    "duration_ms": 22.7,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38812,7 +38812,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/28",
                     "status_code": 200,
-                    "duration_ms": 22.37,
+                    "duration_ms": 23.01,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38821,7 +38821,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/24",
                     "status_code": 200,
-                    "duration_ms": 22.36,
+                    "duration_ms": 34.77,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38830,7 +38830,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/11",
                     "status_code": 200,
-                    "duration_ms": 23.47,
+                    "duration_ms": 34.5,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38839,7 +38839,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/10",
                     "status_code": 200,
-                    "duration_ms": 23.44,
+                    "duration_ms": 28.07,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -38848,7 +38848,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/support?tab=all&q=&role=&request_type=&status=&sort=desc",
                     "status_code": 200,
-                    "duration_ms": 25.15,
+                    "duration_ms": 46.78,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 56,
@@ -38857,7 +38857,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/support?tab=pending&q=&role=&request_type=&status=&sort=desc",
                     "status_code": 200,
-                    "duration_ms": 34.62,
+                    "duration_ms": 63.82,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 42,
@@ -38866,7 +38866,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/support?tab=completed&q=&role=&request_type=&status=&sort=desc",
                     "status_code": 200,
-                    "duration_ms": 39.05,
+                    "duration_ms": 77.96,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 28,
@@ -38875,7 +38875,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/manager/change-requests?entity_type=contract&status=pending",
                     "status_code": 200,
-                    "duration_ms": 34.08,
+                    "duration_ms": 52.56,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 5,
@@ -38884,7 +38884,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts/show/62",
                     "status_code": 200,
-                    "duration_ms": 18.74,
+                    "duration_ms": 24,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 1,
@@ -38893,7 +38893,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts/show/61",
                     "status_code": 200,
-                    "duration_ms": 18.42,
+                    "duration_ms": 23.23,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 1,
@@ -38902,7 +38902,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts/show/60",
                     "status_code": 200,
-                    "duration_ms": 20.11,
+                    "duration_ms": 25.44,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 1,
@@ -38911,7 +38911,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts/show/59",
                     "status_code": 200,
-                    "duration_ms": 19.68,
+                    "duration_ms": 21.78,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 1,
@@ -38920,7 +38920,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts/show/58",
                     "status_code": 200,
-                    "duration_ms": 19.81,
+                    "duration_ms": 19.13,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 1,
@@ -38929,7 +38929,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts/show/57",
                     "status_code": 200,
-                    "duration_ms": 19.15,
+                    "duration_ms": 23.37,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 1,
@@ -38938,7 +38938,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts/show/56",
                     "status_code": 200,
-                    "duration_ms": 19.14,
+                    "duration_ms": 25.3,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 1,
@@ -38947,7 +38947,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts/show/55",
                     "status_code": 200,
-                    "duration_ms": 38.72,
+                    "duration_ms": 20.7,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 1,
@@ -38956,7 +38956,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts/show/54",
                     "status_code": 200,
-                    "duration_ms": 18.64,
+                    "duration_ms": 19.28,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 1,
@@ -38965,7 +38965,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts/show/53",
                     "status_code": 200,
-                    "duration_ms": 18.21,
+                    "duration_ms": 42.18,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 1,
@@ -38974,7 +38974,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts/show/52",
                     "status_code": 200,
-                    "duration_ms": 19.11,
+                    "duration_ms": 36.45,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 1,
@@ -38983,7 +38983,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts/show/51",
                     "status_code": 200,
-                    "duration_ms": 19.18,
+                    "duration_ms": 14.64,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 1,
@@ -41599,7 +41599,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(951)"
+                    "onclick": "viewLogDetail(1174)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41608,7 +41608,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(950)"
+                    "onclick": "viewLogDetail(1173)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41617,7 +41617,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(949)"
+                    "onclick": "viewLogDetail(1172)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41626,7 +41626,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(948)"
+                    "onclick": "viewLogDetail(1171)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41635,7 +41635,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(947)"
+                    "onclick": "viewLogDetail(1170)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41644,7 +41644,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(946)"
+                    "onclick": "viewLogDetail(1169)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41653,7 +41653,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(945)"
+                    "onclick": "viewLogDetail(1168)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41662,7 +41662,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(944)"
+                    "onclick": "viewLogDetail(1167)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41671,7 +41671,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(943)"
+                    "onclick": "viewLogDetail(1166)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41680,7 +41680,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(942)"
+                    "onclick": "viewLogDetail(1165)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41689,7 +41689,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(941)"
+                    "onclick": "viewLogDetail(1164)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41698,7 +41698,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(940)"
+                    "onclick": "viewLogDetail(1163)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41707,7 +41707,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(939)"
+                    "onclick": "viewLogDetail(1162)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41716,7 +41716,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(938)"
+                    "onclick": "viewLogDetail(1161)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41725,7 +41725,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(937)"
+                    "onclick": "viewLogDetail(1160)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41734,7 +41734,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(936)"
+                    "onclick": "viewLogDetail(1159)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41743,7 +41743,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(935)"
+                    "onclick": "viewLogDetail(1158)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41752,7 +41752,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(934)"
+                    "onclick": "viewLogDetail(1157)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41761,7 +41761,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(933)"
+                    "onclick": "viewLogDetail(1156)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -41770,7 +41770,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(932)"
+                    "onclick": "viewLogDetail(1155)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/manager/audit-logs",
@@ -46696,7 +46696,7 @@
                     "onclick": "window.print()"
                 }
             ],
-            "duration_ms": 3842.8
+            "duration_ms": 4769.99
         },
         "admin": {
             "role": "admin",
@@ -46713,7 +46713,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/dashboard",
                     "status_code": 200,
-                    "duration_ms": 69.96,
+                    "duration_ms": 46.39,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -46722,7 +46722,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users",
                     "status_code": 200,
-                    "duration_ms": 71.3,
+                    "duration_ms": 96.3,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 62,
@@ -46731,7 +46731,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/students",
                     "status_code": 200,
-                    "duration_ms": 40.63,
+                    "duration_ms": 61.22,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 62,
@@ -46740,7 +46740,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/staff",
                     "status_code": 200,
-                    "duration_ms": 28.93,
+                    "duration_ms": 41.71,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 55,
@@ -46749,7 +46749,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/create",
                     "status_code": 200,
-                    "duration_ms": 23.63,
+                    "duration_ms": 61.76,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -46758,7 +46758,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts",
                     "status_code": 200,
-                    "duration_ms": 23.77,
+                    "duration_ms": 56.69,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 36,
@@ -46767,7 +46767,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/contracts/create",
                     "status_code": 200,
-                    "duration_ms": 21.88,
+                    "duration_ms": 38.15,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 5,
@@ -46776,7 +46776,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/courses",
                     "status_code": 200,
-                    "duration_ms": 24.76,
+                    "duration_ms": 31.73,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 31,
@@ -46785,7 +46785,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/courses/create",
                     "status_code": 200,
-                    "duration_ms": 20.95,
+                    "duration_ms": 18.62,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 5,
@@ -46794,7 +46794,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/classes",
                     "status_code": 200,
-                    "duration_ms": 26.78,
+                    "duration_ms": 22.99,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 21,
@@ -46803,7 +46803,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/classes/create",
                     "status_code": 200,
-                    "duration_ms": 34.37,
+                    "duration_ms": 19.97,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 15,
@@ -46812,7 +46812,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/enrollments",
                     "status_code": 200,
-                    "duration_ms": 35.22,
+                    "duration_ms": 23,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 73,
@@ -46821,7 +46821,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/news",
                     "status_code": 200,
-                    "duration_ms": 19.86,
+                    "duration_ms": 31.35,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 16,
@@ -46830,7 +46830,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/news/create",
                     "status_code": 200,
-                    "duration_ms": 20.78,
+                    "duration_ms": 32.9,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -46839,7 +46839,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/documents",
                     "status_code": 200,
-                    "duration_ms": 23.3,
+                    "duration_ms": 44.46,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 27,
@@ -46848,7 +46848,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/documents/create",
                     "status_code": 200,
-                    "duration_ms": 25.44,
+                    "duration_ms": 54.56,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 12,
@@ -46857,7 +46857,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/reports",
                     "status_code": 200,
-                    "duration_ms": 70.37,
+                    "duration_ms": 102.4,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 14,
@@ -46866,7 +46866,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/reports/compliance",
                     "status_code": 200,
-                    "duration_ms": 43.84,
+                    "duration_ms": 56.56,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -46875,7 +46875,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/reports/revenue",
                     "status_code": 200,
-                    "duration_ms": 308.94,
+                    "duration_ms": 124.84,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 14,
@@ -46884,7 +46884,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/reports/students",
                     "status_code": 200,
-                    "duration_ms": 65.43,
+                    "duration_ms": 111.48,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 14,
@@ -46893,7 +46893,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/audit-logs",
                     "status_code": 200,
-                    "duration_ms": 27.03,
+                    "duration_ms": 65.53,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 28,
@@ -46902,7 +46902,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/lessons",
                     "status_code": 200,
-                    "duration_ms": 26.6,
+                    "duration_ms": 37.46,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 51,
@@ -46911,7 +46911,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/lessons/create",
                     "status_code": 200,
-                    "duration_ms": 23.54,
+                    "duration_ms": 63.48,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -46920,7 +46920,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/quizzes",
                     "status_code": 200,
-                    "duration_ms": 52.59,
+                    "duration_ms": 60.65,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 25,
@@ -46929,7 +46929,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/quizzes/create",
                     "status_code": 200,
-                    "duration_ms": 21.84,
+                    "duration_ms": 54.3,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 23,
@@ -46938,7 +46938,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/quizzes/pending-writing",
                     "status_code": 200,
-                    "duration_ms": 34.51,
+                    "duration_ms": 72.13,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 4,
@@ -46947,7 +46947,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/support",
                     "status_code": 200,
-                    "duration_ms": 36.89,
+                    "duration_ms": 65.05,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 61,
@@ -46956,7 +46956,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/profile",
                     "status_code": 200,
-                    "duration_ms": 46.22,
+                    "duration_ms": 49.78,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 14,
@@ -46965,7 +46965,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/change-requests",
                     "status_code": 200,
-                    "duration_ms": 24.74,
+                    "duration_ms": 31.05,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 5,
@@ -46974,7 +46974,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/assessments",
                     "status_code": 200,
-                    "duration_ms": 26.12,
+                    "duration_ms": 35.86,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 10,
@@ -46983,7 +46983,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/lessons/create",
                     "status_code": 200,
-                    "duration_ms": 25.97,
+                    "duration_ms": 24.01,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -46992,7 +46992,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/teacher/quizzes/create",
                     "status_code": 200,
-                    "duration_ms": 24.87,
+                    "duration_ms": 60.5,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 23,
@@ -47001,7 +47001,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/assessments/create",
                     "status_code": 200,
-                    "duration_ms": 35.48,
+                    "duration_ms": 41.71,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 15,
@@ -47010,7 +47010,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/reports/compliance#tabLate",
                     "status_code": 200,
-                    "duration_ms": 32.92,
+                    "duration_ms": 30.94,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -47019,7 +47019,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/reports/compliance#attendanceComplianceSection",
                     "status_code": 200,
-                    "duration_ms": 25.68,
+                    "duration_ms": 25.24,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -47028,7 +47028,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/reports#academicResultsSection",
                     "status_code": 200,
-                    "duration_ms": 84.6,
+                    "duration_ms": 88.22,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 14,
@@ -47037,7 +47037,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/reports/compliance#absenceStatsSection",
                     "status_code": 200,
-                    "duration_ms": 26.78,
+                    "duration_ms": 52.66,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 11,
@@ -47046,7 +47046,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/",
                     "status_code": 200,
-                    "duration_ms": 50.24,
+                    "duration_ms": 84.43,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47055,7 +47055,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/courses",
                     "status_code": 200,
-                    "duration_ms": 18.77,
+                    "duration_ms": 34.64,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 4,
@@ -47064,7 +47064,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/lo-trinh",
                     "status_code": 200,
-                    "duration_ms": 133.61,
+                    "duration_ms": 88.23,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47073,7 +47073,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/gioi-thieu",
                     "status_code": 200,
-                    "duration_ms": 58.13,
+                    "duration_ms": 102.24,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47082,7 +47082,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/giao-vien",
                     "status_code": 200,
-                    "duration_ms": 61.93,
+                    "duration_ms": 114.49,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47091,7 +47091,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tin-tuc",
                     "status_code": 200,
-                    "duration_ms": 23.14,
+                    "duration_ms": 29.58,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 5,
@@ -47100,7 +47100,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/tai-lieu",
                     "status_code": 200,
-                    "duration_ms": 21.68,
+                    "duration_ms": 30.23,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47109,7 +47109,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/561?view=1",
                     "status_code": 200,
-                    "duration_ms": 22.53,
+                    "duration_ms": 37.81,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47118,7 +47118,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/561",
                     "status_code": 200,
-                    "duration_ms": 20.08,
+                    "duration_ms": 39.97,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47127,7 +47127,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/560?view=1",
                     "status_code": 200,
-                    "duration_ms": 40.62,
+                    "duration_ms": 23.13,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47136,7 +47136,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/560",
                     "status_code": 200,
-                    "duration_ms": 19.13,
+                    "duration_ms": 37.94,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47145,7 +47145,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/64?view=1",
                     "status_code": 200,
-                    "duration_ms": 22.55,
+                    "duration_ms": 62.64,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47154,7 +47154,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/64",
                     "status_code": 200,
-                    "duration_ms": 21.33,
+                    "duration_ms": 55.94,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47163,7 +47163,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/63?view=1",
                     "status_code": 200,
-                    "duration_ms": 20.01,
+                    "duration_ms": 23.13,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47172,7 +47172,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/63",
                     "status_code": 200,
-                    "duration_ms": 19.28,
+                    "duration_ms": 51.72,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47181,7 +47181,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/62?view=1",
                     "status_code": 200,
-                    "duration_ms": 18.57,
+                    "duration_ms": 49.3,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47190,7 +47190,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/62",
                     "status_code": 200,
-                    "duration_ms": 31.45,
+                    "duration_ms": 41.83,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47199,7 +47199,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/61?view=1",
                     "status_code": 200,
-                    "duration_ms": 21.66,
+                    "duration_ms": 23.49,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47208,7 +47208,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/61",
                     "status_code": 200,
-                    "duration_ms": 42.36,
+                    "duration_ms": 20.67,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47217,7 +47217,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/60?view=1",
                     "status_code": 200,
-                    "duration_ms": 20.5,
+                    "duration_ms": 18.76,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47226,7 +47226,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/60",
                     "status_code": 200,
-                    "duration_ms": 23.73,
+                    "duration_ms": 52.74,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47235,7 +47235,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/59?view=1",
                     "status_code": 200,
-                    "duration_ms": 26.68,
+                    "duration_ms": 44.13,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47244,7 +47244,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/59",
                     "status_code": 200,
-                    "duration_ms": 41.27,
+                    "duration_ms": 61.16,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47253,7 +47253,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/58?view=1",
                     "status_code": 200,
-                    "duration_ms": 128.63,
+                    "duration_ms": 42.04,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47262,7 +47262,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/58",
                     "status_code": 200,
-                    "duration_ms": 41.31,
+                    "duration_ms": 61.44,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47271,7 +47271,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/57?view=1",
                     "status_code": 200,
-                    "duration_ms": 18.8,
+                    "duration_ms": 23.99,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47280,7 +47280,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/57",
                     "status_code": 200,
-                    "duration_ms": 20.62,
+                    "duration_ms": 50.37,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47289,7 +47289,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/56?view=1",
                     "status_code": 200,
-                    "duration_ms": 19.94,
+                    "duration_ms": 40.41,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47298,7 +47298,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/56",
                     "status_code": 200,
-                    "duration_ms": 19.26,
+                    "duration_ms": 45.53,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47307,7 +47307,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/55?view=1",
                     "status_code": 200,
-                    "duration_ms": 36.96,
+                    "duration_ms": 23.55,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47316,7 +47316,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/55",
                     "status_code": 200,
-                    "duration_ms": 37.58,
+                    "duration_ms": 36.37,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47325,7 +47325,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/54?view=1",
                     "status_code": 200,
-                    "duration_ms": 42.11,
+                    "duration_ms": 22.94,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47334,7 +47334,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/54",
                     "status_code": 200,
-                    "duration_ms": 20.44,
+                    "duration_ms": 60.21,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47343,7 +47343,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/53?view=1",
                     "status_code": 200,
-                    "duration_ms": 21.14,
+                    "duration_ms": 23.5,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47352,7 +47352,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/53",
                     "status_code": 200,
-                    "duration_ms": 20.55,
+                    "duration_ms": 46.89,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47361,7 +47361,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/52?view=1",
                     "status_code": 200,
-                    "duration_ms": 23.06,
+                    "duration_ms": 34.16,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -47370,7 +47370,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/52",
                     "status_code": 200,
-                    "duration_ms": 33.03,
+                    "duration_ms": 33.2,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 7,
@@ -47379,7 +47379,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/students?url=admin%2Fusers%2Fstudents&page=0",
                     "status_code": 200,
-                    "duration_ms": 22.46,
+                    "duration_ms": 23.71,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 62,
@@ -47388,7 +47388,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/students?url=admin%2Fusers%2Fstudents&page=1",
                     "status_code": 200,
-                    "duration_ms": 21.52,
+                    "duration_ms": 62.28,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 62,
@@ -47397,7 +47397,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/students?url=admin%2Fusers%2Fstudents&page=2",
                     "status_code": 200,
-                    "duration_ms": 22.26,
+                    "duration_ms": 26.47,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 62,
@@ -47406,7 +47406,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/students?url=admin%2Fusers%2Fstudents&page=3",
                     "status_code": 200,
-                    "duration_ms": 21.81,
+                    "duration_ms": 42.39,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 62,
@@ -47415,7 +47415,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/students?url=admin%2Fusers%2Fstudents&page=4",
                     "status_code": 200,
-                    "duration_ms": 62.55,
+                    "duration_ms": 63.3,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 41,
@@ -47424,7 +47424,7 @@
                 {
                     "url": "http://localhost/EnglishDoAn/admin/users/edit/65?view=1",
                     "status_code": 200,
-                    "duration_ms": 24.53,
+                    "duration_ms": 55.58,
                     "errors": [],
                     "warnings": [],
                     "buttons_count": 6,
@@ -51957,7 +51957,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(966)"
+                    "onclick": "viewLogDetail(1189)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -51966,7 +51966,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(965)"
+                    "onclick": "viewLogDetail(1188)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -51975,7 +51975,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(964)"
+                    "onclick": "viewLogDetail(1187)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -51984,7 +51984,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(963)"
+                    "onclick": "viewLogDetail(1186)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -51993,7 +51993,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(962)"
+                    "onclick": "viewLogDetail(1185)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52002,7 +52002,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(961)"
+                    "onclick": "viewLogDetail(1184)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52011,7 +52011,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(960)"
+                    "onclick": "viewLogDetail(1183)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52020,7 +52020,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(959)"
+                    "onclick": "viewLogDetail(1182)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52029,7 +52029,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(958)"
+                    "onclick": "viewLogDetail(1181)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52038,7 +52038,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(957)"
+                    "onclick": "viewLogDetail(1180)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52047,7 +52047,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(956)"
+                    "onclick": "viewLogDetail(1179)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52056,7 +52056,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(955)"
+                    "onclick": "viewLogDetail(1178)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52065,7 +52065,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(954)"
+                    "onclick": "viewLogDetail(1177)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52074,7 +52074,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(953)"
+                    "onclick": "viewLogDetail(1176)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52083,7 +52083,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(952)"
+                    "onclick": "viewLogDetail(1175)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52092,7 +52092,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(951)"
+                    "onclick": "viewLogDetail(1174)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52101,7 +52101,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(950)"
+                    "onclick": "viewLogDetail(1173)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52110,7 +52110,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(949)"
+                    "onclick": "viewLogDetail(1172)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52119,7 +52119,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(948)"
+                    "onclick": "viewLogDetail(1171)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -52128,7 +52128,7 @@
                     "class": "btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm",
                     "data_bs_toggle": "",
                     "data_bs_target": "",
-                    "onclick": "viewLogDetail(947)"
+                    "onclick": "viewLogDetail(1170)"
                 },
                 {
                     "page_url": "http://localhost/EnglishDoAn/admin/audit-logs",
@@ -59538,7 +59538,7 @@
                     "onclick": "togglePw('password_confirm','eye2')"
                 }
             ],
-            "duration_ms": 4217.17
+            "duration_ms": 5378.32
         }
     }
 }

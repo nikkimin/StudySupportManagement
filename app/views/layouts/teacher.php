@@ -620,6 +620,17 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             border-color: var(--outline-variant);
             color: var(--on-surface-variant);
         }
+        /* Filter dropdown buttons (btn.bg-white) used across listing pages */
+        [data-theme="dark"] .btn.bg-white,
+        [data-theme="dark"] button.bg-white {
+            background-color: var(--surface-container) !important;
+            color: var(--on-surface) !important;
+            border-color: var(--outline-variant) !important;
+        }
+        [data-theme="dark"] .btn.bg-white:hover,
+        [data-theme="dark"] button.bg-white:hover {
+            background-color: var(--surface-container-high) !important;
+        }
 
         /* ── Buttons ── */
         [data-theme="dark"] .bg-primary-custom { background-color: var(--primary) !important; color: var(--on-primary) !important; }
