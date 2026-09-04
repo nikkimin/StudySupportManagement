@@ -1,9 +1,6 @@
 <!-- Header -->
 <div class="mb-4">
     <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Tạo Phiếu Đánh Giá Mới</h2>
-    <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.9rem;">
-        Tạo thông báo kết quả đánh giá giữa khóa cho học viên
-    </p>
 </div>
 
 <form id="createAssessmentForm" action="<?= url('assessments/create') ?>" method="POST">

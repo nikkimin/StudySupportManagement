@@ -14,9 +14,6 @@ $errors = $errors ?? [];
         <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:2rem;letter-spacing:-0.5px;">
             Thêm người dùng mới
         </h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.95rem;">
-            Tạo tài khoản mới trong hệ thống nội bộ.
-        </p>
     </div>
 </div>
 

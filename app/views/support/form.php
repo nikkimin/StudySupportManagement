@@ -75,8 +75,7 @@ $currentType = $request['request_type'] ?? '';
 
 <div class="container py-5" style="max-width:960px;">
     <div class="mb-4">
-        <h1 class="h3 fw-bold mb-1" style="color: var(--on-surface, #0d1c38);"><?= $isEdit ? 'Chỉnh sửa yêu cầu hỗ trợ' : 'Tạo yêu cầu hỗ trợ' ?></h1>
-        <p class="text-muted small">Vui lòng điền đầy đủ thông tin để trung tâm hỗ trợ bạn tốt nhất.</p>
+        <h1 class="h3 fw-bold mb-0" style="color: var(--on-surface, #0d1c38);"><?= $isEdit ? 'Chỉnh sửa yêu cầu hỗ trợ' : 'Tạo yêu cầu hỗ trợ' ?></h1>
     </div>
     
     <form method="post" action="<?= $isEdit ? url('support/edit') : url('support/create') ?>" enctype="multipart/form-data" class="form-container-card p-4">

@@ -35,7 +35,13 @@ $capacity = $overview['capacity'] ?? $managerData['capacity'] ?? ['total_active_
 $pendingEnrollments = (int)($managerData['pending_enrollments_count'] ?? 0);
 $pendingSupport = (int)($managerData['pending_support_count'] ?? 0);
 $pendingContracts = (int)($managerData['pending_contracts_count'] ?? 0);
-$totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + $pendingContracts + $pendingEnrollments;
+$pendingChangeRequests = (int)($managerData['pending_change_requests_count'] ?? 0);
+if ($pendingChangeRequests === 0 && class_exists('ChangeRequestModel')) {
+    try {
+        $pendingChangeRequests = (new ChangeRequestModel())->countPending();
+    } catch (\Throwable $e) {}
+}
+$totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + $pendingContracts + $pendingEnrollments + $pendingChangeRequests;
 ?>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -63,14 +69,13 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
      ═══════════════════════════════════════════════════════════════════ -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-2 border-bottom" style="border-color: var(--outline-variant) !important;">
     <div>
-        <div class="d-flex align-items-center gap-2 mb-1">
+        <div class="d-flex align-items-center gap-2">
             <h1 class="h3 fw-extrabold mb-0 text-on-surface">Bảng Điều Khiển Quản Trị Hệ Thống</h1>
             <span class="badge rounded-pill px-3 py-1 fw-bold bg-primary text-white" style="font-size: 0.78rem;">
                 <span class="material-symbols-outlined align-middle fs-6 me-1">admin_panel_settings</span>
                 Administrator
             </span>
         </div>
-        <p class="text-outline small mb-0">Quản trị toàn diện tài khoản, đào tạo, dữ liệu học tập, nội dung và bảo mật hệ thống.</p>
     </div>
 
     <!-- Quick Switcher Tabs & Print -->
@@ -155,6 +160,12 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
                     <span class="badge bg-danger rounded-pill px-2 py-1 small"><?= $totalActionItems ?> mục cần xử lý</span>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                    <?php if ($pendingChangeRequests > 0): ?>
+                        <a href="<?= url('admin/change-requests') ?>" class="badge bg-warning text-dark rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm clickable-interactive">
+                            <span class="material-symbols-outlined fs-6">pending_actions</span>
+                            <?= $pendingChangeRequests ?> yêu cầu thay đổi chờ duyệt
+                        </a>
+                    <?php endif; ?>
                     <?php if (count($compliance['not_recorded'] ?? []) > 0): ?>
                         <a href="<?= url('admin/reports/compliance#tabNotRecorded') ?>" class="badge bg-danger text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm clickable-interactive">
                             <span class="material-symbols-outlined fs-6">event_busy</span>

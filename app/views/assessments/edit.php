@@ -1,9 +1,6 @@
 <!-- Header -->
 <div class="mb-4">
     <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Chỉnh Sửa Phiếu Đánh Giá</h2>
-    <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.9rem;">
-        Chỉnh sửa thông báo kết quả đánh giá giữa khóa của học viên
-    </p>
 </div>
 
 <form id="editAssessmentForm" action="<?= url('assessments/edit/' . $report['id']) ?>" method="POST">

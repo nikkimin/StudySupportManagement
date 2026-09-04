@@ -147,9 +147,6 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                 </div>
                 <div>
                     <h1 class="h3 fw-bold mb-0">Nhật ký hệ thống</h1>
-                    <p class="text-muted small mb-0 mt-1">
-                        Theo dõi toàn bộ lịch sử hoạt động, thao tác nghiệp vụ và thay đổi dữ liệu của người dùng trong hệ thống
-                    </p>
                 </div>
             </div>
         </div>

@@ -8,13 +8,10 @@ $pending = $pending ?? [];
 
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
     <div>
-        <h2 class="fw-bolder mb-1" style="font-size:1.6rem;letter-spacing:-.5px;">
+        <h2 class="fw-bolder mb-0" style="font-size:1.6rem;letter-spacing:-.5px;">
             <span class="material-symbols-outlined align-middle me-2 text-primary">rate_review</span>
             Bài viết chờ chấm
         </h2>
-        <p class="text-muted mb-0" style="font-size:.88rem;">
-            Danh sách bài viết (Writing) học sinh đã nộp, chưa được chấm điểm.
-        </p>
     </div>
     <?php if (!empty($pending)): ?>
     <span class="badge rounded-pill px-3 py-2 fw-bold bg-danger-container text-danger" style="font-size:.85rem;">

@@ -2,9 +2,6 @@
 <div class="d-flex align-items-center justify-content-between mb-4">
     <div>
         <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Phiếu Đánh Giá Kết Quả</h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.9rem;">
-            Quản lý và xem kết quả đánh giá giữa khóa của học viên
-        </p>
     </div>
     <?php if ($role === 'admin' || $role === 'teacher'): ?>
     <a href="<?= url('assessments/create') ?>"

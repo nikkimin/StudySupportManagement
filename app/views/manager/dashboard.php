@@ -14,27 +14,34 @@
 $stats       = $overview['stats'] ?? [];
 $assessStats = $assessments['stats'] ?? [];
 $capacity    = $overview['capacity'] ?? ($managerData['capacity'] ?? ['total_max_capacity' => 0, 'total_active_enrolled' => 0, 'utilization_rate' => 0]);
-$recentMock  = $assessments['recent_mock_tests'] ?? [];
+$recentMock  = $assessments['recent_mock_tests'] ?? ($assessments['recent_reports'] ?? []);
 $topTeachers = $managerData['top_teachers'] ?? [];
 $atRisk      = $managerData['at_risk_students'] ?? [];
+$compliance  = $managerData['compliance'] ?? [];
 $alerts      = $managerData['alerts'] ?? [];
 $preset      = $filters['date_preset'] ?? '';
 
 // KPI Calculations
-$totalStudents   = (int) ($stats['total_students'] ?? 0);
-$newStudents     = (int) ($stats['new_students_this_month'] ?? 0);
-$passRate        = (float) ($stats['average_pass_rate'] ?? 0);
-$attendanceRate  = (float) ($stats['average_attendance_rate'] ?? 0);
+$totalStudents   = (int) ($overview['total_students'] ?? ($stats['total_students'] ?? 0));
+$newStudents     = (int) ($overview['new_students_this_month'] ?? ($stats['new_students_this_month'] ?? 0));
+$passRate        = (float) ($overview['pass_rate'] ?? ($stats['average_pass_rate'] ?? 0));
+$attendanceRate  = (float) ($overview['attendance_rate'] ?? ($stats['average_attendance_rate'] ?? 0));
 $utilizationRate = (float) ($capacity['utilization_rate'] ?? 0);
 
 // Action center counts
-$unrecordedCount = (int) ($alerts['unrecorded_sessions_count'] ?? 0);
-$lateCount       = (int) ($alerts['late_attendance_count'] ?? 0);
-$materialCount   = (int) ($alerts['missing_materials_count'] ?? 0);
-$supportCount    = (int) ($managerData['pending_support_requests_count'] ?? 0);
+$unrecordedCount = (int) ($alerts['unrecorded_sessions_count'] ?? count($compliance['not_recorded'] ?? []));
+$lateCount       = (int) ($alerts['late_attendance_count'] ?? count($compliance['late_recorded'] ?? []));
+$materialCount   = (int) ($alerts['missing_materials_count'] ?? count($compliance['content_gaps'] ?? []));
+$supportCount    = (int) ($managerData['pending_support_count'] ?? ($managerData['pending_support_requests_count'] ?? 0));
 $contractsCount  = (int) ($managerData['pending_contracts_count'] ?? 0);
 $enrollmentsCount= (int) ($managerData['pending_enrollments_count'] ?? 0);
-$totalActionItems= $unrecordedCount + $lateCount + $materialCount + $supportCount + $contractsCount + $enrollmentsCount;
+$changeRequestsCount = (int) ($managerData['pending_change_requests_count'] ?? 0);
+if ($changeRequestsCount === 0 && class_exists('ChangeRequestModel')) {
+    try {
+        $changeRequestsCount = (new ChangeRequestModel())->countPending();
+    } catch (\Throwable $e) {}
+}
+$totalActionItems= $unrecordedCount + $lateCount + $materialCount + $supportCount + $contractsCount + $enrollmentsCount + $changeRequestsCount;
 ?>
 
 <style>
@@ -72,14 +79,13 @@ $totalActionItems= $unrecordedCount + $lateCount + $materialCount + $supportCoun
 <!-- ═══ HEADER BAR: Title, Date Filter & Quick Export ═══ -->
 <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3 mb-4">
     <div>
-        <div class="d-flex align-items-center gap-2 mb-1">
+        <div class="d-flex align-items-center gap-2">
             <h1 class="fs-3 fw-bolder mb-0 text-dark">Trung tâm Điều hành & Quản lý Học vụ</h1>
             <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-1 rounded-pill fw-bold" style="font-size: 0.75rem;">
                 <span class="material-symbols-outlined align-middle me-1" style="font-size: 0.9rem;">shield_person</span>
                 Giám đốc / Manager
             </span>
         </div>
-        <p class="text-outline small mb-0">Giám sát tổng quan chỉ số học thuật, chất lượng đào tạo, tuân thủ giảng dạy và xử lý phê duyệt thời gian thực.</p>
     </div>
 
     <div class="d-flex flex-wrap align-items-center gap-2 no-print">
@@ -141,6 +147,19 @@ $totalActionItems= $unrecordedCount + $lateCount + $materialCount + $supportCoun
 
         <?php if ($totalActionItems > 0): ?>
         <div class="row g-2 mt-3 pt-3 border-top" style="border-color: rgba(0,0,0,0.06) !important;">
+            <!-- Yêu cầu phê duyệt thay đổi dữ liệu -->
+            <?php if ($changeRequestsCount > 0): ?>
+            <div class="col-12 col-sm-6 col-lg-4">
+                <a href="<?= url('manager/change-requests') ?>" class="d-flex align-items-center justify-content-between p-2 px-3 rounded-3 text-decoration-none border border-warning-subtle bg-warning-subtle bg-opacity-25 hover-shadow transition-all">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined text-warning-emphasis fs-5">pending_actions</span>
+                        <span class="small fw-bold text-warning-emphasis">Phê duyệt thay đổi chờ xử lý</span>
+                    </div>
+                    <span class="badge bg-warning text-dark rounded-pill fw-bolder"><?= $changeRequestsCount ?></span>
+                </a>
+            </div>
+            <?php endif; ?>
+
             <!-- Ca học chưa điểm danh -->
             <?php if ($unrecordedCount > 0): ?>
             <div class="col-12 col-sm-6 col-lg-4">
@@ -422,7 +441,7 @@ $totalActionItems= $unrecordedCount + $lateCount + $materialCount + $supportCoun
                         <td class="px-2 py-2 text-center fw-semibold text-warning-emphasis"><?= $mock['speaking_ielts'] ?? $mock['speaking_score'] ?? '—' ?></td>
                         <td class="px-2 py-2 text-center fw-semibold text-danger"><?= $mock['writing_ielts'] ?? $mock['writing_score'] ?? '—' ?></td>
                         <td class="px-2 py-2 text-center">
-                            <span class="badge bg-primary rounded-pill px-2 py-1 fw-bold"><?= $mock['overall_ielts'] ? number_format((float)$mock['overall_ielts'], 1) : '—' ?></span>
+                            <span class="badge bg-primary rounded-pill px-2 py-1 fw-bold"><?= !empty($mock['overall_band']) ? e($mock['overall_band']) : (!empty($mock['overall_ielts']) ? number_format((float)$mock['overall_ielts'], 1) : '—') ?></span>
                         </td>
                         <td class="px-3 py-2 text-end text-outline small"><?= date('d/m/Y', strtotime($mock['created_at'])) ?></td>
                     </tr>
@@ -551,9 +570,16 @@ document.addEventListener('DOMContentLoaded', function () {
     // 1. Enrollment Trend Chart
     const trendCtx = document.getElementById('enrollmentTrendChart');
     if (trendCtx) {
-        const trendData = <?= json_encode($trend ?? []) ?>;
-        const labels = trendData.map(item => item.month || '');
-        const data = trendData.map(item => item.count || 0);
+        const trend = <?= json_encode($trend ?? ['labels' => [], 'values' => []]) ?>;
+        let labels = [];
+        let data = [];
+        if (Array.isArray(trend)) {
+            labels = trend.map(item => item.month || item.label || '');
+            data = trend.map(item => item.count || item.total || item.value || 0);
+        } else if (trend && typeof trend === 'object') {
+            labels = trend.labels || [];
+            data = trend.values || [];
+        }
 
         new Chart(trendCtx, {
             type: 'line',

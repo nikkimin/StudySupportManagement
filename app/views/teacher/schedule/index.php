@@ -249,8 +249,7 @@ foreach ($scheduleData as $dateStr => $events) {
 <!-- Page Header -->
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
     <div>
-        <h2 class="fw-bolder mb-1" style="font-size:2rem;letter-spacing:-0.5px;color:var(--primary);">Lịch dạy của tôi</h2>
-        <p class="text-muted small mb-0">Theo dõi lịch trình các lớp giảng dạy và điểm danh học viên</p>
+        <h2 class="fw-bolder mb-0" style="font-size:2rem;letter-spacing:-0.5px;color:var(--primary);">Lịch dạy của tôi</h2>
     </div>
 </div>
 
@@ -268,7 +267,6 @@ foreach ($scheduleData as $dateStr => $events) {
                             <?= $monthNames[$month] ?>, <?= $year ?>
                         </h3>
                     </div>
-                    <p class="text-muted small mb-0 mt-1">Lịch phân công giảng dạy trong tháng</p>
                 </div>
 
                 <!-- Navigation Controls -->

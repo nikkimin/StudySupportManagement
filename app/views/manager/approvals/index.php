@@ -16,7 +16,6 @@
                 <span class="material-symbols-outlined text-primary fs-2">approval_delegation</span>
                 Phê duyệt Thay đổi Dữ liệu
             </h1>
-            <p class="text-muted small mb-0 mt-1">Giám sát, so sánh và phê duyệt các đề xuất Thêm mới, Cập nhật, Xóa từ Admin</p>
         </div>
     </div>
 
