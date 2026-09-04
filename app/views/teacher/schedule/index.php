@@ -244,6 +244,36 @@ foreach ($scheduleData as $dateStr => $events) {
     background: #f1f5f9;
     color: #0f172a;
 }
+
+[data-theme="dark"] .schedule-container {
+    background: var(--surface-container-low) !important;
+    border-color: var(--outline-variant) !important;
+}
+[data-theme="dark"] .cal-header-cell {
+    background: var(--surface-container) !important;
+    color: var(--outline) !important;
+    border-color: var(--outline-variant) !important;
+}
+[data-theme="dark"] .cal-cell {
+    background: var(--surface-container-lowest) !important;
+    border-color: var(--outline-variant) !important;
+}
+[data-theme="dark"] .cal-cell.has-events {
+    background: var(--surface-container) !important;
+}
+[data-theme="dark"] .cal-cell.has-events:hover {
+    border-color: var(--primary) !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.3) !important;
+}
+[data-theme="dark"] .nav-month-btn {
+    background: var(--surface-container) !important;
+    border-color: var(--outline-variant) !important;
+    color: var(--on-surface) !important;
+}
+[data-theme="dark"] .modal-session-card {
+    background: var(--surface-container-low) !important;
+    border-color: var(--outline-variant) !important;
+}
 </style>
 
 <!-- Page Header -->
@@ -475,14 +505,14 @@ foreach ($scheduleData as $dateStr => $events) {
             </div>
 
             <!-- Modal Body -->
-            <div class="modal-body p-4" style="background: #fafbfd;">
+            <div class="modal-body p-4" style="background: var(--surface);">
                 <div id="modal-session-list" class="d-flex flex-column gap-3">
                     <!-- Session cards injected via JS -->
                 </div>
             </div>
 
             <!-- Modal Footer -->
-            <div class="modal-footer border-top px-4 py-2" style="background: #ffffff;">
+            <div class="modal-footer border-top px-4 py-2" style="background: var(--surface-container-low); border-color: var(--outline-variant) !important;">
                 <button type="button" class="btn btn-light rounded-pill fw-bold px-4 border" data-bs-dismiss="modal" style="font-size: 0.85rem;">
                     Đóng
                 </button>
@@ -538,15 +568,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 const roomStr = escapeHtml(session.room || 'Chưa xếp phòng');
                 const topicStr = escapeHtml(session.topic || 'Chưa cập nhật nội dung bài học');
                 const attendanceUrl = `<?= url('teacher/attendance/') ?>${Number(session.class_id) || 0}?lesson_id=${Number(session.id) || 0}`;
+                const attendanceBtn = session.can_take_attendance !== false ?
+                    ('<a href="' + attendanceUrl + '" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold" style="font-size: 0.78rem;"><i class="fa-solid fa-user-check me-1"></i> Điểm danh ca này</a>') :
+                    ('<div class="d-flex align-items-center gap-2"><button type="button" class="btn btn-sm btn-light border text-muted rounded-pill px-3 fw-bold" disabled title="' + escapeHtml(session.attendance_message || 'Chưa tới giờ điểm danh') + '" style="font-size: 0.78rem; cursor: not-allowed;"><i class="fa-solid fa-lock me-1"></i> Chưa đến giờ điểm danh</button><a href="' + attendanceUrl + '" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold" style="font-size: 0.78rem;"><i class="fa-solid fa-eye me-1"></i> Xem buổi học</a></div>');
 
                 return `
-                <div class="card border rounded-3 overflow-hidden shadow-sm" style="background: #ffffff; border-color: #e2e8f0 !important;">
+                <div class="card border rounded-3 overflow-hidden shadow-sm modal-session-card" style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important;">
                     <div class="card-body p-3 p-md-4">
                         <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
                             <div>
                                 <div class="d-flex align-items-center gap-2 mb-1">
-                                    <h6 class="fw-bolder mb-0 text-dark" style="font-size: 1.05rem;">${courseName}</h6>
-                                    <span class="badge rounded-pill" style="background: #f1f5f9; color: #475569; font-size: 0.72rem; border: 1px solid #e2e8f0;">
+                                    <h6 class="fw-bolder mb-0" style="font-size: 1.05rem; color: var(--on-surface);">${courseName}</h6>
+                                    <span class="badge rounded-pill" style="background: var(--surface-container); color: var(--on-surface-variant); font-size: 0.72rem; border: 1px solid var(--outline-variant);">
                                         Buổi ${sessionNum}
                                     </span>
                                 </div>
@@ -557,7 +590,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             </span>
                         </div>
 
-                        <div class="row g-2 pt-2 border-top" style="font-size: 0.82rem;">
+                        <div class="row g-2 pt-2 border-top" style="font-size: 0.82rem; border-color: var(--outline-variant) !important;">
                             <div class="col-sm-6 d-flex align-items-center gap-2 text-secondary">
                                 <i class="fa-regular fa-clock text-primary" style="width: 16px;"></i>
                                 <span><strong>Thời gian:</strong> ${timeStr}</span>
@@ -572,25 +605,8 @@ document.addEventListener('DOMContentLoaded', function () {
                             </div>
                         </div>
 
-                        <div class="d-flex justify-content-end mt-3 pt-2 border-top">
-                            ${session.can_take_attendance !== false ? `
-                                <a href="${attendanceUrl}" class="btn btn-sm text-white rounded-pill px-3 fw-bold" 
-                                   style="background-color: var(--primary) !important; font-size: 0.78rem;">
-                                    <i class="fa-solid fa-user-check me-1"></i> Điểm danh ca này
-                                </a>
-                            ` : `
-                                <div class="d-flex align-items-center gap-2">
-                                    <button type="button" class="btn btn-sm btn-light border text-muted rounded-pill px-3 fw-bold" disabled 
-                                            title="${escapeHtml(session.attendance_message || 'Chưa tới giờ điểm danh')}" 
-                                            style="font-size: 0.78rem; cursor: not-allowed;">
-                                        <i class="fa-solid fa-lock me-1"></i> Chưa đến giờ điểm danh
-                                    </button>
-                                    <a href="${attendanceUrl}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold" 
-                                       style="font-size: 0.78rem;">
-                                        <i class="fa-solid fa-eye me-1"></i> Xem buổi học
-                                    </a>
-                                </div>
-                            `}
+                        <div class="d-flex justify-content-end mt-3 pt-2 border-top" style="border-color: var(--outline-variant) !important;">
+                            ${attendanceBtn}
                         </div>
                     </div>
                 </div>

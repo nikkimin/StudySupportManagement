@@ -182,16 +182,16 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
             $attendanceLink = url('teacher/reports/attendance?class_id=' . $studentClassId . '&highlight=' . $studentId . '#att-student-' . $studentId);
         ?>
         <div class="col-12 col-md-6 col-xl-4">
-            <div class="p-2.5 px-3 rounded-3 bg-white border border-danger-subtle d-flex align-items-center justify-content-between shadow-xs clickable-interactive"
-                 style="cursor: pointer;"
+            <div class="p-2 px-3 rounded-3 border border-danger-subtle d-flex align-items-center justify-content-between shadow-xs clickable-interactive"
+                 style="background: var(--surface-container-lowest); cursor: pointer;"
                  onclick="window.location.href='<?= $attendanceLink ?>'"
                  title="Xem báo cáo chuyên cần của <?= e($st['full_name']) ?>">
-                <div class="d-flex align-items-center gap-2.5 overflow-hidden">
+                <div class="d-flex align-items-center gap-2 overflow-hidden">
                     <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 bg-danger-subtle text-danger fw-bold" style="width:34px;height:34px;font-size:0.85rem;">
                         <?= mb_substr($st['full_name'], 0, 1) ?>
                     </div>
                     <div class="overflow-hidden">
-                        <p class="mb-0 fw-bold text-dark text-truncate small"><?= e($st['full_name']) ?></p>
+                        <p class="mb-0 fw-bold text-on-surface text-truncate small"><?= e($st['full_name']) ?></p>
                         <p class="mb-0 text-outline extra-small text-truncate" style="font-size:0.75rem;">
                             <?= e($st['class_name']) ?> · <span class="text-danger fw-semibold"><?= e($st['risk_label']) ?></span>
                         </p>
@@ -333,8 +333,8 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                         <i class="fa-solid fa-pen-nib me-1 text-warning"></i> Bài thi Writing IELTS (<?= count($pendingWriting) ?>)
                     </p>
                     <?php foreach (array_slice($pendingWriting, 0, 3) as $w): ?>
-                    <div class="d-flex align-items-center justify-content-between gap-3 p-2.5 px-3 rounded-3 mb-2 border clickable-row" style="background:var(--surface-container-lowest); border-color: var(--outline-variant) !important; cursor: pointer;" onclick="window.location.href='<?= url('teacher/quizzes/grade-writing/' . ($w['submission_id'] ?? 0)) ?>'">
-                        <div class="d-flex align-items-center gap-2.5 overflow-hidden">
+                    <div class="d-flex align-items-center justify-content-between gap-3 p-2 px-3 rounded-3 mb-2 border clickable-row" style="background:var(--surface-container-lowest); border-color: var(--outline-variant) !important; cursor: pointer;" onclick="window.location.href='<?= url('teacher/quizzes/grade-writing/' . ($w['submission_id'] ?? 0)) ?>'">
+                        <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:34px;height:34px;background:#FFF3E0;color:#E65100;">
                                 <span class="material-symbols-outlined" style="font-size:1.1rem;">edit_note</span>
                             </div>
@@ -358,8 +358,8 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                         <i class="fa-solid fa-file-lines me-1 text-primary"></i> Bài tập về nhà (<?= count($pendingAssignments) ?> bài)
                     </p>
                     <?php foreach (array_slice($pendingAssignments, 0, 3) as $a): ?>
-                    <div class="d-flex align-items-center justify-content-between gap-3 p-2.5 px-3 rounded-3 mb-2 border clickable-row" style="background:var(--surface-container-lowest); border-color: var(--outline-variant) !important; cursor: pointer;" onclick="window.location.href='<?= url('teacher/quizzes/pending-writing') ?>'">
-                        <div class="d-flex align-items-center gap-2.5 overflow-hidden">
+                    <div class="d-flex align-items-center justify-content-between gap-3 p-2 px-3 rounded-3 mb-2 border clickable-row" style="background:var(--surface-container-lowest); border-color: var(--outline-variant) !important; cursor: pointer;" onclick="window.location.href='<?= url('teacher/quizzes/pending-writing') ?>'">
+                        <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:34px;height:34px;background:#FFEBEE;color:#C62828;">
                                 <span class="material-symbols-outlined" style="font-size:1.1rem;">assignment_late</span>
                             </div>
@@ -609,5 +609,31 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    window.addEventListener('siteThemeChanged', function() {
+        const freshStyles = getComputedStyle(document.body);
+        const newOutline = freshStyles.getPropertyValue('--outline').trim() || '#888888';
+        const newOnSurface = freshStyles.getPropertyValue('--on-surface').trim() || '#0d1c38';
+        const newGrid = freshStyles.getPropertyValue('--outline-variant').trim() || 'rgba(0,0,0,0.06)';
+        const newSurfaceLowest = freshStyles.getPropertyValue('--surface-container-lowest').trim() || '#ffffff';
+
+        const chart1 = Chart.getChart(attCanvas);
+        if (chart1) {
+            if (chart1.data.datasets?.[0]) {
+                chart1.data.datasets[0].borderColor = newSurfaceLowest;
+            }
+            if (chart1.options.plugins?.legend?.labels) {
+                chart1.options.plugins.legend.labels.color = newOnSurface;
+            }
+            chart1.update();
+        }
+        const chart2 = Chart.getChart(compCanvas);
+        if (chart2) {
+            if (chart2.options.scales?.y?.ticks) chart2.options.scales.y.ticks.color = newOutline;
+            if (chart2.options.scales?.y?.grid) chart2.options.scales.y.grid.color = newGrid;
+            if (chart2.options.scales?.x?.ticks) chart2.options.scales.x.ticks.color = newOutline;
+            chart2.update();
+        }
+    });
 });
 </script>

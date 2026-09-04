@@ -206,7 +206,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
                     <span class="material-symbols-outlined text-primary fs-4">school</span>
                 </div>
                 <div>
-                    <h3 class="mb-0 fw-bolder text-dark" style="line-height: 1.1; font-size: 1.6rem;"><?= count($enrolledClasses) ?></h3>
+                    <h3 class="mb-0 fw-bolder text-on-surface" style="line-height: 1.1; font-size: 1.6rem;"><?= count($enrolledClasses) ?></h3>
                     <p class="mb-0 text-outline small fw-semibold">Lớp đang theo học</p>
                 </div>
             </div>
@@ -223,7 +223,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
                 </div>
                 <div>
                     <div class="d-flex align-items-center gap-2">
-                        <h3 class="mb-0 fw-bolder text-dark" style="line-height: 1.1; font-size: 1.6rem;"><?= $pendingQuizzes ?></h3>
+                        <h3 class="mb-0 fw-bolder text-on-surface" style="line-height: 1.1; font-size: 1.6rem;"><?= $pendingQuizzes ?></h3>
                         <?php if ($pendingQuizzes > 0): ?>
                             <span class="badge bg-danger rounded-pill px-2 py-1 small" style="font-size: 0.65rem;">Cần nộp</span>
                         <?php endif; ?>
@@ -261,7 +261,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
                     <span class="material-symbols-outlined fs-4" style="color: #F49819;">military_tech</span>
                 </div>
                 <div>
-                    <h3 class="mb-0 fw-bolder text-dark" style="line-height: 1.1; font-size: 1.6rem;"><?= $gpa ?></h3>
+                    <h3 class="mb-0 fw-bolder text-on-surface" style="line-height: 1.1; font-size: 1.6rem;"><?= $gpa ?></h3>
                     <p class="mb-0 text-outline small fw-semibold">Điểm TB tích lũy</p>
                 </div>
             </div>
@@ -316,10 +316,10 @@ $recentFeedbacks = $recentFeedbacks ?? [];
                             <span class="badge <?= $task['badge_class'] ?> fw-bold" style="font-size: 0.7rem;">
                                 <?= e($task['type_label']) ?>
                             </span>
-                            <span class="fw-bold text-dark fs-6"><?= e($task['title']) ?></span>
+                            <span class="fw-bold text-on-surface fs-6"><?= e($task['title']) ?></span>
                         </div>
                         <p class="text-outline small mb-0">
-                            Lớp: <strong class="text-dark"><?= e($task['class_name']) ?></strong> · <?= e($task['sub_info']) ?>
+                            Lớp: <strong class="text-on-surface"><?= e($task['class_name']) ?></strong> · <?= e($task['sub_info']) ?>
                         </p>
                     </div>
                 </div>
@@ -448,8 +448,8 @@ $recentFeedbacks = $recentFeedbacks ?? [];
                             <span style="font-size: 0.68rem; opacity: 0.85;"><?= e($event['date_label'] ?? 'Lịch') ?></span>
                             <span style="font-size: 0.85rem; font-weight: 800;"><?= explode(' - ', $event['time'])[0] ?? '' ?></span>
                         </div>
-                        <div class="flex-grow-1">
-                            <h6 class="mb-1 fw-bold text-dark" style="font-size: 0.9rem;"><?= e($event['title']) ?></h6>
+                        <div class="flex-grow-1 overflow-hidden" style="min-width: 0;">
+                            <h6 class="mb-1 fw-bold text-on-surface text-truncate" style="font-size: 0.9rem;"><?= e($event['title']) ?></h6>
                             <p class="mb-0 text-outline small">
                                 <span class="material-symbols-outlined align-middle fs-6">schedule</span> <?= e($event['time']) ?>
                                 <?php if (!empty($event['room'])): ?>
@@ -489,14 +489,14 @@ $recentFeedbacks = $recentFeedbacks ?? [];
                         <div class="d-flex align-items-center justify-content-between mb-2">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="material-symbols-outlined text-primary fs-5">account_circle</span>
-                                <span class="fw-bold text-dark small"><?= e($fb['teacher_name'] ?? 'Giáo viên') ?></span>
+                                <span class="fw-bold text-on-surface small"><?= e($fb['teacher_name'] ?? 'Giáo viên') ?></span>
                                 <span class="text-outline small">· <?= e($fb['class_name'] ?? '') ?></span>
                             </div>
                             <span class="badge bg-success rounded-pill px-2 py-1 fw-bold" style="font-size: 0.75rem;">
                                 <?= e($fb['score']) ?>/<?= e($fb['max_score'] ?? 10) ?> đ
                             </span>
                         </div>
-                        <h6 class="fw-bold text-dark small mb-1"><?= e($fb['title']) ?></h6>
+                        <h6 class="fw-bold text-on-surface small mb-1"><?= e($fb['title']) ?></h6>
                         <p class="text-outline small mb-0 fst-italic">
                             "<?= e(mb_strimwidth($fb['feedback'], 0, 160, '...')) ?>"
                         </p>
@@ -606,6 +606,24 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 }
             }
+        }
+    });
+
+    window.addEventListener('siteThemeChanged', function() {
+        const freshStyles = getComputedStyle(document.body);
+        const newOutline = freshStyles.getPropertyValue('--outline').trim() || '#888888';
+        const newOnSurface = freshStyles.getPropertyValue('--on-surface').trim() || '#0d1c38';
+        const newGrid = freshStyles.getPropertyValue('--outline-variant').trim() || 'rgba(0,0,0,0.06)';
+
+        const chart = Chart.getChart(canvas);
+        if (chart) {
+            if (chart.options.plugins?.legend?.labels) {
+                chart.options.plugins.legend.labels.color = newOnSurface;
+            }
+            if (chart.options.scales?.y?.ticks) chart.options.scales.y.ticks.color = newOutline;
+            if (chart.options.scales?.y?.grid) chart.options.scales.y.grid.color = newGrid;
+            if (chart.options.scales?.x?.ticks) chart.options.scales.x.ticks.color = newOutline;
+            chart.update();
         }
     });
 });

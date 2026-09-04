@@ -885,14 +885,32 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         }
 
         /* ── Buttons ── */
-        .bg-primary-custom { background-color: #DCEEFE !important; color: #0d1c38 !important; }
-        .btn-primary { background-color: #DCEEFE !important; border-color: #DCEEFE !important; color: #0d1c38 !important; }
-        .btn-primary:hover { background-color: #B8D8F8 !important; border-color: #B8D8F8 !important; color: #0d1c38 !important; }
-        .badge.bg-primary { background-color: #DCEEFE !important; color: #0d1c38 !important; }
+        .bg-primary-custom { background-color: var(--primary) !important; color: #ffffff !important; }
+        .btn-primary { background-color: var(--primary) !important; border-color: var(--primary) !important; color: #ffffff !important; }
+        .btn-primary:hover { background-color: #1a497a !important; border-color: #1a497a !important; color: #ffffff !important; }
+        .badge.bg-primary { background-color: var(--primary) !important; color: #ffffff !important; }
+        .btn-primary-tonal, .btn-light-primary { background-color: #DCEEFE !important; border-color: #DCEEFE !important; color: #0d1c38 !important; }
+        .btn-primary-tonal:hover, .btn-light-primary:hover { background-color: #B8D8F8 !important; border-color: #B8D8F8 !important; color: #0d1c38 !important; }
 
-        [data-theme="dark"] .bg-primary-custom { background-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
-        [data-theme="dark"] .btn-primary { background-color: var(--primary-container) !important; border-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
-        [data-theme="dark"] .btn-primary:hover { background-color: #0F3B66 !important; border-color: #0F3B66 !important; color: var(--on-primary-container) !important; }
+        [data-theme="dark"] .bg-primary-custom { background-color: var(--primary) !important; color: var(--on-primary) !important; }
+        [data-theme="dark"] .btn-primary,
+        [data-theme="dark"] .btn-primary.text-white {
+            background-color: var(--primary) !important;
+            border-color: var(--primary) !important;
+            color: var(--on-primary) !important;
+        }
+        [data-theme="dark"] .btn-primary:hover,
+        [data-theme="dark"] .btn-primary.text-white:hover {
+            background-color: #0F3B66 !important;
+            border-color: #0F3B66 !important;
+            color: var(--on-primary) !important;
+        }
+        [data-theme="dark"] .btn-primary-tonal,
+        [data-theme="dark"] .btn-light-primary {
+            background-color: var(--primary-container) !important;
+            border-color: var(--primary-container) !important;
+            color: var(--on-primary-container) !important;
+        }
         [data-theme="dark"] .btn-outline-primary { color: var(--primary) !important; border-color: var(--primary) !important; }
         [data-theme="dark"] .btn-outline-primary:hover { background: var(--primary-container) !important; color: var(--on-primary-container) !important; }
         [data-theme="dark"] .btn-outline-secondary { color: var(--outline) !important; border-color: var(--outline-variant) !important; }
@@ -900,7 +918,11 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         /* Forest gradient button stays as-is — dark enough already */
 
         /* ── Badges ── */
-        [data-theme="dark"] .badge.bg-primary { background-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
+        [data-theme="dark"] .badge.bg-primary,
+        [data-theme="dark"] .badge.bg-primary.text-white {
+            background-color: var(--primary) !important;
+            color: var(--on-primary) !important;
+        }
         [data-theme="dark"] .badge.bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
         [data-theme="dark"] .badge.bg-warning { background-color: #3a2e00 !important; color: #F49819 !important; }
         [data-theme="dark"] .badge.bg-danger  { background-color: #4a0000 !important; color: #FF8A80 !important; }
@@ -1489,8 +1511,12 @@ body.modal-open .sidebar-collapse-btn {
 
         <!-- Topbar -->
         <header class="student-topbar" style="justify-content: space-between;">
-<!-- Toggle Button & Breadcrumbs -->
-            <div class="d-flex align-items-center gap-3">
+            <!-- Toggle Button & Breadcrumbs -->
+            <div class="d-flex align-items-center gap-2 gap-sm-3">
+                <!-- Mobile Hamburger Menu Button -->
+                <button type="button" class="topbar-toggle-btn d-lg-none flex-shrink-0" onclick="toggleStudentMobileSidebar()" title="Mở danh mục menu" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
+                    <span class="material-symbols-outlined fs-4">menu</span>
+                </button>
                 <!-- Back Button -->
                 <button type="button" class="topbar-toggle-btn flex-shrink-0" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
                     <span class="material-symbols-outlined fs-4" id="backIcon">arrow_back</span>
@@ -1605,6 +1631,12 @@ body.modal-open .sidebar-collapse-btn {
             }
         });
 
+        window.toggleStudentMobileSidebar = function() {
+            sidebar.classList.toggle('sidebar-open');
+            overlay.classList.toggle('show');
+            if (toggleIcon) toggleIcon.textContent = sidebar.classList.contains('sidebar-open') ? 'chevron_left' : 'chevron_right';
+        };
+
         if (overlay) overlay.addEventListener('click', () => {
             sidebar.classList.remove('sidebar-open');
             overlay.classList.remove('show');
@@ -1683,6 +1715,7 @@ body.modal-open .sidebar-collapse-btn {
             function applyTheme(theme) {
                 html.setAttribute('data-theme', theme);
                 icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
+                window.dispatchEvent(new CustomEvent('siteThemeChanged', { detail: { theme } }));
             }
         })();
         // Helper JS cho dropdown bộ lọc nhiều lựa chọn (multiselect filter dropdown)

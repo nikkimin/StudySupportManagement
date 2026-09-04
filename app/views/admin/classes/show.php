@@ -141,7 +141,7 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
 
             <!-- Header bảng -->
             <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center"
-                 style="background:rgba(242,245,227,0.4);border-color:rgba(195,201,176,0.3)!important;">
+                 style="background:var(--surface-container);border-color:var(--outline-variant)!important;">
                 <div>
                     <h6 class="fw-bolder mb-0" style="font-size:1rem;">
                         <span class="material-symbols-outlined align-middle fs-5 me-1" style="color:var(--primary);">group</span>
@@ -154,8 +154,8 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
                     <?php if ($studentCount < $maxStudents): ?>
                     <!-- Nút thêm học viên -->
                     <button type="button"
-                            class="btn px-3 py-2 fw-bold rounded-pill d-flex align-items-center gap-2"
-                            style="background:var(--primary);color:white;border:none;font-size:0.85rem;"
+                            class="btn btn-primary px-3 py-2 fw-bold rounded-pill d-flex align-items-center gap-2"
+                            style="font-size:0.85rem;"
                             data-bs-toggle="modal" data-bs-target="#addStudentModal">
                         <span class="material-symbols-outlined" style="font-size:1rem;">person_add</span>
                         Thêm học viên
@@ -171,7 +171,7 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
             <!-- Bảng học viên -->
             <div class="table-responsive">
                 <table class="table mb-0 align-middle">
-                    <thead style="background:rgba(242,245,227,0.5);">
+                    <thead style="background:var(--surface-container);">
                         <tr>
                             <th class="px-4 py-3 text-outline text-uppercase fw-bolder" style="font-size:0.7rem;letter-spacing:1px;border-color:rgba(195,201,176,0.3);">Học viên</th>
                             <th class="px-4 py-3 text-outline text-uppercase fw-bolder" style="font-size:0.7rem;letter-spacing:1px;border-color:rgba(195,201,176,0.3);">Liên hệ</th>

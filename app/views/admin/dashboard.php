@@ -431,15 +431,15 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
      6. TIER 3: EXECUTIVE OPERATIONAL PULSE (Bento 3 Panels)
      ═══════════════════════════════════════════════════════════════════ -->
 <div class="row g-4 mb-4">
-    <!-- Panel 1: Lớp học đang mở & Tỷ lệ lấp đầy (4 cols) -->
-    <div class="col-12 col-lg-4">
+    <!-- Panel 1: Lớp học đang mở & Tỷ lệ lấp đầy (4 cols on xl, responsive on smaller screens) -->
+    <div class="col-12 col-md-6 col-xl-4">
         <div class="card-custom h-100 overflow-hidden border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
             <div class="p-4 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--outline-variant) !important;">
-                <div>
-                    <h2 class="fs-5 fw-bolder mb-1 text-on-surface">Lớp học Hoạt động</h2>
-                    <p class="text-outline mb-0 small">Sĩ số & Phòng học.</p>
+                <div class="overflow-hidden me-2">
+                    <h2 class="fs-5 fw-bolder mb-1 text-on-surface text-truncate">Lớp học Hoạt động</h2>
+                    <p class="text-outline mb-0 small text-truncate">Sĩ số & Phòng học.</p>
                 </div>
-                <a href="<?= url('admin/classes') ?>" class="text-decoration-none fw-bold text-primary-custom small">Tất cả →</a>
+                <a href="<?= url('admin/classes') ?>" class="text-decoration-none fw-bold text-primary-custom small text-nowrap flex-shrink-0">Tất cả →</a>
             </div>
             <div class="p-3">
                 <?php if (!empty($activeClasses)): ?>
@@ -450,15 +450,15 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
                             $pct = $max > 0 ? round(($cnt / $max) * 100) : 0;
                         ?>
                             <div class="p-3 rounded-3 hover-row" style="background: var(--surface-container-low); cursor: pointer;" onclick="window.location.href='<?= url('admin/classes/' . $class['id']) ?>'">
-                                <div class="d-flex justify-content-between align-items-start mb-1">
-                                    <span class="fw-bold text-on-surface text-truncate" style="max-width: 170px;"><?= e($class['name']) ?></span>
-                                    <span class="badge <?= $pct >= 85 ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary' ?> rounded-pill">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold text-on-surface text-truncate flex-grow-1 me-2" title="<?= e($class['name']) ?>"><?= e($class['name']) ?></span>
+                                    <span class="badge <?= $pct >= 85 ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary' ?> rounded-pill text-nowrap flex-shrink-0">
                                         <?= $cnt ?>/<?= $max ?> HV (<?= $pct ?>%)
                                     </span>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center text-outline small mb-2">
-                                    <span class="text-truncate" style="max-width: 160px;"><?= e($class['course_name'] ?? 'Chưa gán khóa') ?></span>
-                                    <span>GV: <?= e($class['teacher_name'] ?? 'Chưa có') ?></span>
+                                    <span class="text-truncate flex-grow-1 me-2" title="<?= e($class['course_name'] ?? 'Chưa gán khóa') ?>"><?= e($class['course_name'] ?? 'Chưa gán khóa') ?></span>
+                                    <span class="text-nowrap flex-shrink-0">GV: <?= e($class['teacher_name'] ?? 'Chưa có') ?></span>
                                 </div>
                                 <div class="progress" style="height: 5px; background: var(--surface-container-high); border-radius: 3px;">
                                     <div class="progress-bar" style="width: <?= min(100, $pct) ?>%; background: var(--primary); border-radius: 3px;"></div>
@@ -473,15 +473,15 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
         </div>
     </div>
 
-    <!-- Panel 2: Học viên Cần lưu ý / Nguy cơ bỏ học (4 cols) -->
-    <div class="col-12 col-lg-4">
+    <!-- Panel 2: Học viên Cần lưu ý / Nguy cơ bỏ học (4 cols on xl, responsive on smaller screens) -->
+    <div class="col-12 col-md-6 col-xl-4">
         <div class="card-custom h-100 overflow-hidden border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
             <div class="p-4 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--outline-variant) !important;">
-                <div>
-                    <h2 class="fs-5 fw-bolder mb-1 text-on-surface">Cảnh báo Học viên</h2>
-                    <p class="text-outline mb-0 small">Học viên chuyên cần thấp hoặc điểm yếu.</p>
+                <div class="overflow-hidden me-2">
+                    <h2 class="fs-5 fw-bolder mb-1 text-on-surface text-truncate">Cảnh báo Học viên</h2>
+                    <p class="text-outline mb-0 small text-truncate">Học viên chuyên cần thấp hoặc điểm yếu.</p>
                 </div>
-                <a href="<?= url('admin/reports') ?>" class="text-decoration-none fw-bold text-primary-custom small">Báo cáo →</a>
+                <a href="<?= url('admin/reports') ?>" class="text-decoration-none fw-bold text-primary-custom small text-nowrap flex-shrink-0">Báo cáo →</a>
             </div>
             <div class="p-3">
                 <?php if (!empty($atRiskStudents)): ?>
@@ -491,12 +491,12 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
                                  style="background: var(--surface-container-low); cursor: pointer;" 
                                  onclick="window.location.href='<?= url('admin/users/edit/' . $st['id']) ?>'">
                                 <?= renderAvatar($st['avatar'] ?? null, $st['full_name'], 38, '.75rem', '', 'student') ?>
-                                <div class="flex-grow-1 min-w-0">
-                                    <p class="fw-bold mb-0 text-truncate text-on-surface"><?= e($st['full_name']) ?></p>
-                                    <p class="text-outline mb-0 small text-truncate"><?= e($st['email']) ?></p>
+                                <div class="flex-grow-1 overflow-hidden" style="min-width: 0;">
+                                    <p class="fw-bold mb-0 text-truncate text-on-surface" title="<?= e($st['full_name']) ?>"><?= e($st['full_name']) ?></p>
+                                    <p class="text-outline mb-0 small text-truncate" title="<?= e($st['email']) ?>"><?= e($st['email']) ?></p>
                                 </div>
-                                <div class="text-end">
-                                    <span class="badge bg-danger-subtle text-danger fw-bold rounded-pill mb-1 d-block">
+                                <div class="text-end flex-shrink-0 text-nowrap ms-2">
+                                    <span class="badge bg-danger-subtle text-danger fw-bold rounded-pill mb-1 d-inline-block">
                                         <?= (int)$st['attendance_rate'] ?>% CC
                                     </span>
                                     <small class="text-outline d-block" style="font-size: .72rem;">GPA: <?= number_format((float)$st['gpa'], 1) ?></small>
@@ -514,15 +514,15 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
         </div>
     </div>
 
-    <!-- Panel 3: Hiệu suất & Xếp hạng Giảng viên (4 cols) -->
-    <div class="col-12 col-lg-4">
+    <!-- Panel 3: Hiệu suất & Xếp hạng Giảng viên (4 cols on xl, responsive on smaller screens) -->
+    <div class="col-12 col-md-12 col-xl-4">
         <div class="card-custom h-100 overflow-hidden border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
             <div class="p-4 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--outline-variant) !important;">
-                <div>
-                    <h2 class="fs-5 fw-bolder mb-1 text-on-surface">Đội ngũ Giảng viên</h2>
-                    <p class="text-outline mb-0 small">Hiệu suất giảng dạy & chấm điểm.</p>
+                <div class="overflow-hidden me-2">
+                    <h2 class="fs-5 fw-bolder mb-1 text-on-surface text-truncate">Đội ngũ Giảng viên</h2>
+                    <p class="text-outline mb-0 small text-truncate">Hiệu suất giảng dạy & chấm điểm.</p>
                 </div>
-                <a href="<?= url('admin/users/staff') ?>" class="text-decoration-none fw-bold text-primary-custom small">Nhân sự →</a>
+                <a href="<?= url('admin/users/staff') ?>" class="text-decoration-none fw-bold text-primary-custom small text-nowrap flex-shrink-0">Nhân sự →</a>
             </div>
             <div class="p-3">
                 <?php if (!empty($topTeachers)): ?>
@@ -532,12 +532,12 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
                                  style="background: var(--surface-container-low); cursor: pointer;"
                                  onclick="window.location.href='<?= url('admin/users/edit/' . $tc['id']) ?>'">
                                 <?= renderAvatar($tc['avatar'] ?? null, $tc['full_name'], 38, '.75rem', '', 'teacher') ?>
-                                <div class="flex-grow-1 min-w-0">
-                                    <p class="fw-bold mb-0 text-truncate text-on-surface"><?= e($tc['full_name']) ?></p>
-                                    <span class="text-outline small"><?= (int)$tc['active_classes_count'] ?> lớp phụ trách</span>
+                                <div class="flex-grow-1 overflow-hidden" style="min-width: 0;">
+                                    <p class="fw-bold mb-0 text-truncate text-on-surface" title="<?= e($tc['full_name']) ?>"><?= e($tc['full_name']) ?></p>
+                                    <span class="text-outline small text-truncate d-block"><?= (int)$tc['active_classes_count'] ?> lớp phụ trách</span>
                                 </div>
-                                <div class="text-end">
-                                    <span class="badge bg-primary-subtle text-primary rounded-pill mb-1 d-block fw-bold">
+                                <div class="text-end flex-shrink-0 text-nowrap ms-2">
+                                    <span class="badge bg-primary-subtle text-primary rounded-pill mb-1 d-inline-block fw-bold">
                                         <?= (int)$tc['sessions_taught'] ?> ca dạy
                                     </span>
                                     <small class="text-outline d-block" style="font-size: .72rem;"><?= (int)$tc['assignments_graded'] ?> bài đã chấm</small>
@@ -760,7 +760,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (gradeCanvas && typeof Chart !== 'undefined') {
         const gradeDistData = <?= json_encode($gradeDist, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 
-        new Chart(gradeCanvas, {
+        let gradeChartInstance = new Chart(gradeCanvas, {
             type: 'doughnut',
             data: {
                 labels: ['Xuất sắc', 'Khá', 'Trung bình', 'Cần hỗ trợ'],
@@ -793,5 +793,32 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    window.addEventListener('siteThemeChanged', function() {
+        const freshStyles = getComputedStyle(document.body);
+        const newOutline = freshStyles.getPropertyValue('--outline').trim() || '#888888';
+        const newGrid = freshStyles.getPropertyValue('--outline-variant').trim() || 'rgba(0,0,0,0.06)';
+        const newSurfaceLowest = freshStyles.getPropertyValue('--surface-container-lowest').trim() || '#ffffff';
+        const newPrimary = freshStyles.getPropertyValue('--primary').trim() || '#16538e';
+
+        const chart1 = Chart.getChart(enrollmentCanvas);
+        if (chart1) {
+            if (chart1.options.scales?.y?.ticks) chart1.options.scales.y.ticks.color = newOutline;
+            if (chart1.options.scales?.y?.grid) chart1.options.scales.y.grid.color = newGrid;
+            if (chart1.options.scales?.x?.ticks) chart1.options.scales.x.ticks.color = newOutline;
+            if (chart1.data.datasets?.[0]) {
+                chart1.data.datasets[0].backgroundColor = newPrimary + 'D9';
+                chart1.data.datasets[0].borderColor = newPrimary;
+            }
+            chart1.update();
+        }
+        const chart2 = Chart.getChart(gradeCanvas);
+        if (chart2) {
+            if (chart2.data.datasets?.[0]) {
+                chart2.data.datasets[0].borderColor = newSurfaceLowest;
+            }
+            chart2.update();
+        }
+    });
 });
 </script>
