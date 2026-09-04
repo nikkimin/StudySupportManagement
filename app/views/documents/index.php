@@ -221,49 +221,77 @@
             <?php
                 // Normalize currentCategory to array
                 $selectedCategories = is_array($currentCategory) ? $currentCategory : ($currentCategory && $currentCategory !== 'all' ? [$currentCategory] : []);
+                $curRole = Session::get('user_role') ?? '';
+                $isStaff = in_array($curRole, ['admin', 'teacher', 'manager']);
+                $isStudent = ($curRole === 'student');
+                $curAccess = $_GET['access_type'] ?? 'all';
             ?>
             <!-- Search bar -->
             <div class="doc-search-bar p-3 mb-4">
-                <form action="<?= url('tai-lieu') ?>" method="GET" class="d-flex gap-2">
-                    <div class="input-group">
-                        <span class="input-group-text border-0 bg-transparent ps-3"><i class="fas fa-magnifying-glass text-muted"></i></span>
-                        <input type="text" name="keyword" class="form-control border-0 bg-transparent" placeholder="Tìm kiếm tài liệu học tập..." value="<?= htmlspecialchars($_GET['keyword'] ?? '') ?>">
+                <form action="<?= url('tai-lieu') ?>" method="GET" class="row g-2 align-items-center">
+                    <div class="col-md-5">
+                        <div class="input-group">
+                            <span class="input-group-text border-0 bg-transparent ps-3"><i class="fas fa-magnifying-glass text-muted"></i></span>
+                            <input type="text" name="keyword" class="form-control border-0 bg-transparent" placeholder="Tìm kiếm tài liệu & bộ đề tự luyện..." value="<?= htmlspecialchars($_GET['keyword'] ?? '') ?>">
+                        </div>
                     </div>
 
-                    <?php if (Session::get('user_role') === 'teacher' || Session::get('user_role') === 'admin'): ?>
-                    <div class="d-flex align-items-center me-2">
-                        <div class="form-check m-0">
-                            <input class="form-check-input cursor-pointer" type="checkbox" name="is_internal" value="1" id="cat-noi-bo-outer" <?= !empty($_GET['is_internal']) ? 'checked' : '' ?>>
-                            <label class="form-check-label cursor-pointer text-nowrap fw-bold" style="color:var(--text-color);" for="cat-noi-bo-outer">Tài liệu nội bộ</label>
-                        </div>
+                    <?php if ($isStaff || $isStudent): ?>
+                    <div class="col-md-3">
+                        <select name="access_type" class="form-select border-0 bg-light rounded-pill px-3">
+                            <option value="all" <?= $curAccess === 'all' ? 'selected' : '' ?>>Tất cả quyền truy cập</option>
+                            <option value="public" <?= $curAccess === 'public' ? 'selected' : '' ?>>Công khai</option>
+                            <option value="student" <?= $curAccess === 'student' ? 'selected' : '' ?>>Dành cho Học viên</option>
+                            <?php if ($isStaff): ?>
+                            <option value="internal" <?= $curAccess === 'internal' ? 'selected' : '' ?>>Tài liệu Nội bộ</option>
+                            <?php endif; ?>
+                        </select>
                     </div>
                     <?php endif; ?>
                     
                     <!-- Lọc Dropdown -->
-                    <div class="dropdown">
-                        <button class="btn btn-filter dropdown-toggle px-4 d-flex align-items-center h-100" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
-                            Lọc
-                        </button>
-                        <div class="dropdown-menu dropdown-menu-end p-3 shadow border-0" aria-labelledby="filterDropdown" style="min-width: 250px; border-radius: 12px;">
-                            <h6 class="dropdown-header px-0 fw-bold text-uppercase small text-muted mb-2">Danh mục tài liệu</h6>
-                            
-                            <div class="form-check mb-2">
-                                <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="tai-lieu" id="cat-tai-lieu" <?= in_array('tai-lieu', $selectedCategories) ? 'checked' : '' ?>>
-                                <label class="form-check-label cursor-pointer w-100" for="cat-tai-lieu">Tài Liệu</label>
-                            </div>
-                            <div class="form-check mb-2">
-                                <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="video" id="cat-video" <?= in_array('video', $selectedCategories) ? 'checked' : '' ?>>
-                                <label class="form-check-label cursor-pointer w-100" for="cat-video">Video</label>
-                            </div>
-                            <div class="form-check mb-2">
-                                <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="game" id="cat-game" <?= in_array('game', $selectedCategories) ? 'checked' : '' ?>>
-                                <label class="form-check-label cursor-pointer w-100" for="cat-game">Game</label>
-                            </div>
+                    <div class="col-auto ms-auto d-flex gap-2">
+                        <div class="dropdown">
+                            <button class="btn btn-filter dropdown-toggle px-4 d-flex align-items-center h-100 rounded-pill" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                                <i class="fas fa-filter me-2"></i>Danh mục
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end p-3 shadow border-0" aria-labelledby="filterDropdown" style="min-width: 280px; border-radius: 12px;">
+                                <h6 class="dropdown-header px-0 fw-bold text-uppercase small text-muted mb-2">Danh mục chính</h6>
+                                
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="tai-lieu" id="cat-tai-lieu" <?= in_array('tai-lieu', $selectedCategories) ? 'checked' : '' ?>>
+                                    <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-tai-lieu">Tài liệu</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="bieu-mau" id="cat-bieu-mau" <?= in_array('bieu-mau', $selectedCategories) ? 'checked' : '' ?>>
+                                    <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-bieu-mau">Biểu mẫu</label>
+                                </div>
 
-                            
-                            <hr class="dropdown-divider my-3 opacity-25">
-                            <button type="submit" class="btn btn-filter w-100 py-2">Áp dụng</button>
+                                <hr class="dropdown-divider my-2 opacity-25">
+                                <h6 class="dropdown-header px-0 fw-bold text-uppercase small text-primary mb-2">Bộ đề tự luyện mô phỏng</h6>
+                                
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="bo-de-r" id="cat-bo-de-r" <?= in_array('bo-de-r', $selectedCategories) ? 'checked' : '' ?>>
+                                    <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-bo-de-r">Reading (R)</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="bo-de-l" id="cat-bo-de-l" <?= in_array('bo-de-l', $selectedCategories) ? 'checked' : '' ?>>
+                                    <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-bo-de-l">Listening (L)</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="bo-de-w" id="cat-bo-de-w" <?= in_array('bo-de-w', $selectedCategories) ? 'checked' : '' ?>>
+                                    <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-bo-de-w">Writing (W)</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="bo-de-s" id="cat-bo-de-s" <?= in_array('bo-de-s', $selectedCategories) ? 'checked' : '' ?>>
+                                    <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-bo-de-s">Speaking (S)</label>
+                                </div>
+                                
+                                <hr class="dropdown-divider my-3 opacity-25">
+                                <button type="submit" class="btn btn-filter w-100 py-2 rounded-pill">Áp dụng bộ lọc</button>
+                            </div>
                         </div>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">Lọc</button>
                     </div>
                 </form>
             </div>
@@ -281,41 +309,69 @@
                                     } elseif (!preg_match('~^(https?://|data:)~i', $thumb)) {
                                         $thumb = get_image($thumb);
                                     }
+                                    $cat = $doc['category'] ?? 'tai-lieu';
+                                    $isPracticeExam = in_array($cat, ['bo-de-r', 'bo-de-l', 'bo-de-w']);
+                                    $aType = $doc['access_type'] ?? ($doc['is_internal'] ? 'internal' : 'public');
                                 ?>
                                 <img src="<?= $thumb ?>" class="doc-thumb" alt="<?= htmlspecialchars($doc['title']) ?>">
                                 
                                 <div class="d-flex flex-column flex-grow-1 position-relative" style="min-height: 110px;">
                                     
                                     <div class="d-flex justify-content-between align-items-start mb-1" style="padding-right: 5px;">
-                                        <h5 class="fw-bold mb-0" style="max-width: 78%; font-size: 17px; line-height: 1.4;">
+                                        <h5 class="fw-bold mb-0" style="max-width: 72%; font-size: 17px; line-height: 1.4;">
                                             <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="doc-title-link">
                                                 <?= htmlspecialchars($doc['title']) ?>
                                             </a>
                                         </h5>
-                                        <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="btn-enter-learning">
-                                            Xem chi tiết <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
-                                        </a>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <?php if ($isPracticeExam): ?>
+                                                <a href="<?= url('tai-lieu/' . $doc['slug'] . '/lam-bai') ?>" class="btn btn-success fw-bold text-nowrap rounded-pill px-3 py-1 shadow-sm" style="font-size: 13px;">
+                                                    <i class="fas fa-play-circle me-1"></i> Làm bài ngay
+                                                </a>
+                                            <?php endif; ?>
+                                            <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="btn-enter-learning">
+                                                Chi tiết <i class="fas fa-chevron-right" style="font-size: 10px;"></i>
+                                            </a>
+                                        </div>
                                     </div>
                                     
-                                    <div class="mb-2">
+                                    <div class="mb-2 d-flex align-items-center flex-wrap gap-2">
                                         <?php
                                             $categoryConfig = [
-                                                'tai-lieu' => ['class' => 'tai-lieu', 'label' => 'Tài Liệu'],
-                                                'video'    => ['class' => 'video',    'label' => 'Video'],
-                                                'game'     => ['class' => 'success',  'label' => 'Game'],
-                                                'listening-video' => ['class' => 'info', 'label' => 'Listening video'],
-                                                'noi-bo'   => ['class' => 'secondary', 'label' => 'Nội bộ']
+                                                'tai-lieu' => ['class' => 'primary', 'label' => 'Tài Liệu'],
+                                                'bieu-mau' => ['class' => 'info',    'label' => 'Biểu Mẫu'],
+                                                'bo-de-r'  => ['class' => 'primary', 'label' => 'Reading (R)'],
+                                                'bo-de-l'  => ['class' => 'info',    'label' => 'Listening (L)'],
+                                                'bo-de-w'  => ['class' => 'warning text-dark', 'label' => 'Writing (W)'],
+                                                'bo-de-s'  => ['class' => 'success', 'label' => 'Speaking (S)'],
+                                                'video'    => ['class' => 'secondary', 'label' => 'Video'],
+                                                'game'     => ['class' => 'secondary', 'label' => 'Game'],
                                             ];
-                                            $currentConfig = $categoryConfig[$doc['category']] ?? $categoryConfig['tai-lieu'];
+                                            $currentConfig = $categoryConfig[$cat] ?? $categoryConfig['tai-lieu'];
                                         ?>
-                                        <span class="badge badge-<?= $currentConfig['class'] ?> px-2 py-1 small rounded" style="font-size: 11px; font-weight: 600;">
+                                        <span class="badge bg-<?= $currentConfig['class'] ?> px-2 py-1 rounded" style="font-size: 11px; font-weight: 600;">
                                             <?= $currentConfig['label'] ?>
                                         </span>
-                                        <span class="text-muted ms-2 small" style="font-size: 12px;">
-                                            <i class="far fa-clock"></i> Ngày đăng: <?= date('H:i . d/m/Y', strtotime($doc['created_at'])) ?>
+
+                                        <?php if ($aType === 'public'): ?>
+                                            <span class="badge bg-success bg-opacity-75 px-2 py-1 rounded" style="font-size: 11px;"><i class="fas fa-globe me-1"></i>Công khai</span>
+                                        <?php elseif ($aType === 'student'): ?>
+                                            <span class="badge bg-primary bg-opacity-75 px-2 py-1 rounded" style="font-size: 11px;"><i class="fas fa-user-graduate me-1"></i>Học viên</span>
+                                        <?php elseif ($aType === 'internal'): ?>
+                                            <span class="badge bg-warning text-dark bg-opacity-75 px-2 py-1 rounded" style="font-size: 11px;"><i class="fas fa-lock me-1"></i>Nội bộ</span>
+                                        <?php endif; ?>
+
+                                        <?php if ($doc['duration_minutes'] > 0): ?>
+                                            <span class="badge bg-light text-secondary border px-2 py-1 rounded" style="font-size: 11px;">
+                                                <i class="far fa-clock me-1"></i><?= $doc['duration_minutes'] ?> phút
+                                            </span>
+                                        <?php endif; ?>
+
+                                        <span class="text-muted small ms-1" style="font-size: 12px;">
+                                            <i class="far fa-calendar-alt"></i> <?= date('d/m/Y', strtotime($doc['created_at'])) ?>
                                         </span>
-                                        <span class="text-muted ms-2 small" style="font-size: 12px;">
-                                            <i class="fas fa-user-edit"></i> Tạo bởi: <span class="fw-bold"><?= empty($doc['created_by']) ? 'Hệ thống' : 'Admin' ?></span>
+                                        <span class="text-muted small ms-1" style="font-size: 12px;">
+                                            <i class="fas fa-user-edit"></i> <?= empty($doc['created_by']) ? 'Hệ thống' : 'Admin' ?>
                                         </span>
                                     </div>
                                     

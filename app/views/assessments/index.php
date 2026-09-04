@@ -61,7 +61,7 @@
                 <?php foreach ($reports as $r): 
                     $isPass = ($r['rating_result'] ?? 'Pass') === 'Pass';
                 ?>
-                <tr style="border-bottom:1px solid var(--outline-variant);">
+                <tr id="assessment-row-<?= $r['id'] ?>" class="clickable-row" style="border-bottom:1px solid var(--outline-variant); cursor: pointer;" onclick="window.location.href='<?= url('assessments/show/' . $r['id']) ?>'">
                     <td class="px-4 py-3">
                         <div class="fw-bold" style="font-size:0.875rem;"><?= e($r['student_name']) ?></div>
                         <div class="text-outline" style="font-size:0.75rem;"><?= e($r['student_email']) ?></div>
@@ -81,7 +81,7 @@
                     <td class="px-3 py-3 text-center text-outline fw-medium" style="font-size:0.82rem;">
                         <?= !empty($r['report_date']) ? date('d/m/Y', strtotime($r['report_date'])) : '—' ?>
                     </td>
-                    <td class="px-4 py-3 text-end">
+                    <td class="px-4 py-3 text-end" onclick="event.stopPropagation();">
                         <div class="d-flex gap-2 justify-content-end">
                             <a href="<?= url('assessments/show/' . $r['id']) ?>" 
                                class="btn btn-sm rounded-pill fw-bold px-3 py-1"

@@ -96,17 +96,19 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
         </a>
     </div>
     <div class="col-6 col-md-4 col-xl">
-        <div class="card-custom h-100 p-3 position-relative border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
-            <div class="d-flex align-items-center gap-3">
-                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#E8F5E9;">
-                    <span class="material-symbols-outlined" style="color:#2E7D32;font-size:1.4rem;">groups</span>
-                </div>
-                <div>
-                    <p class="mb-0 fw-bolder text-dark" style="font-size:1.5rem;line-height:1.2;"><?= $totalStudents ?></p>
-                    <p class="mb-0 text-outline small">Học viên quản lý</p>
+        <a href="<?= url('teacher/reports/grades') ?>" class="text-decoration-none">
+            <div class="card-custom h-100 p-3 position-relative border-0 shadow-sm rounded-4 clickable-interactive" style="background: var(--surface-container-lowest); transition: transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#E8F5E9;">
+                        <span class="material-symbols-outlined" style="color:#2E7D32;font-size:1.4rem;">groups</span>
+                    </div>
+                    <div>
+                        <p class="mb-0 fw-bolder text-dark" style="font-size:1.5rem;line-height:1.2;"><?= $totalStudents ?></p>
+                        <p class="mb-0 text-outline small">Học viên quản lý</p>
+                    </div>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
     <div class="col-6 col-md-4 col-xl">
         <a href="<?= url('teacher/quizzes/pending-writing') ?>" class="text-decoration-none">
@@ -127,36 +129,40 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
         </a>
     </div>
     <div class="col-6 col-md-6 col-xl">
-        <div class="card-custom h-100 p-3 position-relative border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
-            <div class="d-flex align-items-center gap-3">
-                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#F3E5F5;">
-                    <span class="material-symbols-outlined" style="color:#6A1B9A;font-size:1.4rem;">calendar_month</span>
-                </div>
-                <div>
-                    <p class="mb-0 fw-bolder text-dark" style="font-size:1.5rem;line-height:1.2;"><?= (int)$performance['sessions_taught'] ?></p>
-                    <p class="mb-0 text-outline small">Buổi đã dạy (lọc)</p>
+        <a href="<?= url('teacher/reports/attendance') ?>" class="text-decoration-none">
+            <div class="card-custom h-100 p-3 position-relative border-0 shadow-sm rounded-4 clickable-interactive" style="background: var(--surface-container-lowest); transition: transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#F3E5F5;">
+                        <span class="material-symbols-outlined" style="color:#6A1B9A;font-size:1.4rem;">calendar_month</span>
+                    </div>
+                    <div>
+                        <p class="mb-0 fw-bolder text-dark" style="font-size:1.5rem;line-height:1.2;"><?= (int)$performance['sessions_taught'] ?></p>
+                        <p class="mb-0 text-outline small">Buổi đã dạy (lọc)</p>
+                    </div>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
     <div class="col-6 col-md-6 col-xl">
-        <div class="card-custom h-100 p-3 position-relative border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
-            <div class="d-flex align-items-center gap-3">
-                <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#E3F2FD;">
-                    <span class="material-symbols-outlined" style="color:#0288D1;font-size:1.4rem;">fact_check</span>
-                </div>
-                <div>
-                    <p class="mb-0 fw-bolder text-dark" style="font-size:1.5rem;line-height:1.2;"><?= (int)$performance['assignments_graded'] ?></p>
-                    <p class="mb-0 text-outline small">Bài đã chấm (lọc)</p>
+        <a href="<?= url('teacher/reports/grades') ?>" class="text-decoration-none">
+            <div class="card-custom h-100 p-3 position-relative border-0 shadow-sm rounded-4 clickable-interactive" style="background: var(--surface-container-lowest); transition: transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#E3F2FD;">
+                        <span class="material-symbols-outlined" style="color:#0288D1;font-size:1.4rem;">fact_check</span>
+                    </div>
+                    <div>
+                        <p class="mb-0 fw-bolder text-dark" style="font-size:1.5rem;line-height:1.2;"><?= (int)$performance['assignments_graded'] ?></p>
+                        <p class="mb-0 text-outline small">Bài đã chấm (lọc)</p>
+                    </div>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
 </div>
 
 <!-- KHỐI CẢNH BÁO SỚM HỌC VIÊN CẦN QUAN TÂM (AT-RISK ALERTS) -->
 <?php if (!empty($atRiskStudents)): ?>
-<div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" style="background: linear-gradient(135deg, rgba(254, 242, 242, 0.95), rgba(255, 255, 255, 0.95)); border-left: 4px solid #DC2626 !important;">
+<div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" id="atRiskSection" style="background: linear-gradient(135deg, rgba(254, 242, 242, 0.95), rgba(255, 255, 255, 0.95)); border-left: 4px solid #DC2626 !important;">
     <div class="d-flex align-items-center justify-content-between mb-3">
         <div class="d-flex align-items-center gap-2">
             <span class="material-symbols-outlined text-danger fs-4">warning</span>
@@ -170,9 +176,16 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
         </a>
     </div>
     <div class="row g-2">
-        <?php foreach ($atRiskStudents as $st): ?>
+        <?php foreach ($atRiskStudents as $st): 
+            $studentClassId = $st['class_id'] ?? 0;
+            $studentId = $st['id'] ?? ($st['student_id'] ?? 0);
+            $gradeLink = url('teacher/grades/' . $studentClassId . '?highlight=' . $studentId . '#student-row-' . $studentId);
+        ?>
         <div class="col-12 col-md-6 col-xl-4">
-            <div class="p-2.5 px-3 rounded-3 bg-white border border-danger-subtle d-flex align-items-center justify-content-between shadow-xs">
+            <div class="p-2.5 px-3 rounded-3 bg-white border border-danger-subtle d-flex align-items-center justify-content-between shadow-xs clickable-interactive"
+                 style="cursor: pointer;"
+                 onclick="window.location.href='<?= $gradeLink ?>'"
+                 title="Xem sổ điểm và chi tiết học viên">
                 <div class="d-flex align-items-center gap-2.5 overflow-hidden">
                     <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 bg-danger-subtle text-danger fw-bold" style="width:34px;height:34px;font-size:0.85rem;">
                         <?= mb_substr($st['full_name'], 0, 1) ?>
@@ -184,7 +197,7 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                         </p>
                     </div>
                 </div>
-                <a href="<?= url('teacher/grades/' . $st['class_id']) ?>" class="btn btn-light btn-sm rounded-circle p-1 ms-2 flex-shrink-0 text-secondary" title="Xem sổ điểm">
+                <a href="<?= $gradeLink ?>" class="btn btn-light btn-sm rounded-circle p-1 ms-2 flex-shrink-0 text-secondary" title="Xem sổ điểm">
                     <span class="material-symbols-outlined" style="font-size:1.1rem;">arrow_forward</span>
                 </a>
             </div>
@@ -198,35 +211,37 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
 <div class="row g-4 mb-4">
     <!-- Biểu đồ chuyên cần -->
     <div class="col-12 col-md-6">
-        <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
-                    <span class="material-symbols-outlined text-primary-custom">pie_chart</span>
-                    Tỷ lệ chuyên cần học viên
-                </h5>
-                <span class="badge bg-success-subtle text-success rounded-pill fw-bold px-3 py-1">
-                    Đạt <?= $avgAttRate ?>%
-                </span>
+        <a href="<?= url('teacher/reports/attendance') ?>" class="text-decoration-none text-body d-block h-100">
+            <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100 clickable-interactive" style="background: var(--surface-container-lowest);">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2 text-dark">
+                        <span class="material-symbols-outlined text-primary-custom">pie_chart</span>
+                        Tỷ lệ chuyên cần học viên
+                    </h5>
+                    <span class="badge bg-success-subtle text-success rounded-pill fw-bold px-3 py-1">
+                        Đạt <?= $avgAttRate ?>%
+                    </span>
+                </div>
+                <div style="height: 220px; position: relative;" class="d-flex align-items-center justify-content-center">
+                    <canvas id="attendancePieChart" style="max-height: 100%;"></canvas>
+                </div>
             </div>
-            <div style="height: 220px; position: relative;" class="d-flex align-items-center justify-content-center">
-                <canvas id="attendancePieChart" style="max-height: 100%;"></canvas>
-            </div>
-        </div>
+        </a>
     </div>
 
     <!-- Tỷ lệ hoàn thành bài tập của các lớp -->
     <div class="col-12 col-md-6">
         <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
             <div class="d-flex align-items-center justify-content-between mb-3">
-                <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
+                <a href="<?= url('teacher/reports/grades') ?>" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
                     <span class="material-symbols-outlined text-primary-custom">bar_chart</span>
-                    Tỷ lệ nộp bài của các lớp (%)
-                </h5>
+                    <h5 class="fw-bolder mb-0">Tỷ lệ nộp bài của các lớp (%)</h5>
+                </a>
                 <a href="<?= url('teacher/reports/grades') ?>" class="text-primary-custom text-decoration-none small fw-bold">
                     Chi tiết &rarr;
                 </a>
             </div>
-            <div style="height: 220px;">
+            <div style="height: 220px; cursor: pointer;" onclick="window.location.href='<?= url('teacher/reports/grades') ?>'">
                 <canvas id="completionBarChart"></canvas>
             </div>
         </div>
@@ -308,7 +323,7 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                         <i class="fa-solid fa-pen-nib me-1 text-warning"></i> Bài thi Writing IELTS (<?= count($pendingWriting) ?>)
                     </p>
                     <?php foreach (array_slice($pendingWriting, 0, 3) as $w): ?>
-                    <div class="d-flex align-items-center justify-content-between gap-3 p-2.5 px-3 rounded-3 mb-2 border" style="background:var(--surface-container-lowest); border-color: var(--outline-variant) !important;">
+                    <div class="d-flex align-items-center justify-content-between gap-3 p-2.5 px-3 rounded-3 mb-2 border clickable-row" style="background:var(--surface-container-lowest); border-color: var(--outline-variant) !important; cursor: pointer;" onclick="window.location.href='<?= url('teacher/quizzes/grade-writing/' . ($w['submission_id'] ?? 0)) ?>'">
                         <div class="d-flex align-items-center gap-2.5 overflow-hidden">
                             <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:34px;height:34px;background:#FFF3E0;color:#E65100;">
                                 <span class="material-symbols-outlined" style="font-size:1.1rem;">edit_note</span>
@@ -320,7 +335,7 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                                 </p>
                             </div>
                         </div>
-                        <a href="<?= url('teacher/quizzes/grade-writing/' . ($w['submission_id'] ?? 0)) ?>" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3 flex-shrink-0" style="font-size:0.75rem;">
+                        <a href="<?= url('teacher/quizzes/grade-writing/' . ($w['submission_id'] ?? 0)) ?>" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3 flex-shrink-0" style="font-size:0.75rem;" onclick="event.stopPropagation();">
                             Chấm bài
                         </a>
                     </div>
@@ -333,7 +348,7 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                         <i class="fa-solid fa-file-lines me-1 text-primary"></i> Bài tập về nhà (<?= count($pendingAssignments) ?> bài)
                     </p>
                     <?php foreach (array_slice($pendingAssignments, 0, 3) as $a): ?>
-                    <div class="d-flex align-items-center justify-content-between gap-3 p-2.5 px-3 rounded-3 mb-2 border" style="background:var(--surface-container-lowest); border-color: var(--outline-variant) !important;">
+                    <div class="d-flex align-items-center justify-content-between gap-3 p-2.5 px-3 rounded-3 mb-2 border clickable-row" style="background:var(--surface-container-lowest); border-color: var(--outline-variant) !important; cursor: pointer;" onclick="window.location.href='<?= url('teacher/quizzes/pending-writing') ?>'">
                         <div class="d-flex align-items-center gap-2.5 overflow-hidden">
                             <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:34px;height:34px;background:#FFEBEE;color:#C62828;">
                                 <span class="material-symbols-outlined" style="font-size:1.1rem;">assignment_late</span>
@@ -345,7 +360,7 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                                 </p>
                             </div>
                         </div>
-                        <a href="<?= url('teacher/quizzes/pending-writing') ?>" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold flex-shrink-0" style="font-size:0.75rem;">
+                        <a href="<?= url('teacher/quizzes/pending-writing') ?>" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold flex-shrink-0" style="font-size:0.75rem;" onclick="event.stopPropagation();">
                             Chấm điểm
                         </a>
                     </div>
@@ -396,9 +411,11 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                                 Sĩ số: <?= (int)($cls['student_count'] ?? 0) ?>/<?= (int)($cls['max_students'] ?? 20) ?>
                             </span>
                         </div>
-                        <h6 class="fw-bold text-dark mb-1 text-truncate" title="<?= e($cls['name']) ?>">
-                            <?= e($cls['name']) ?>
-                        </h6>
+                        <a href="<?= url('teacher/classes/' . $cls['id']) ?>" class="text-decoration-none text-dark">
+                            <h6 class="fw-bold mb-1 text-truncate hover-elevate" title="<?= e($cls['name']) ?>">
+                                <?= e($cls['name']) ?>
+                            </h6>
+                        </a>
                         <p class="text-outline extra-small mb-3" style="font-size:0.78rem;">
                             <i class="fa-regular fa-clock me-1"></i><?= e($cls['schedule'] ?? 'Chưa xếp lịch') ?>
                         </p>
@@ -533,6 +550,22 @@ document.addEventListener('DOMContentLoaded', function() {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                onClick: (evt, elements) => {
+                    if (elements && elements.length > 0) {
+                        const index = elements[0].index;
+                        const classId = compData[index] ? compData[index].class_id : '';
+                        if (classId) {
+                            window.location.href = `<?= url('teacher/reports/grades') ?>?class_id=${classId}`;
+                        } else {
+                            window.location.href = `<?= url('teacher/reports/grades') ?>`;
+                        }
+                    }
+                },
+                onHover: (event, chartElement) => {
+                    if (event && event.native && event.native.target) {
+                        event.native.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
+                    }
+                },
                 scales: {
                     y: {
                         beginAtZero: true,

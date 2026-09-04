@@ -203,16 +203,16 @@ $assessmentReports = $assessmentReports ?? [];
         <div class="d-flex flex-column gap-3">
             <?php 
             $skillIcons = [
-                'Listening' => ['icon' => 'headphones', 'color' => '#1565C0', 'bg' => '#E3F2FD', 'source' => 'Bài tập & Quiz Nghe'],
-                'Reading'   => ['icon' => 'menu_book',   'color' => '#2E7D32', 'bg' => '#E8F5E9', 'source' => 'Bài tập & Test Đọc'],
-                'Writing'   => ['icon' => 'edit_note',   'color' => '#E65100', 'bg' => '#FFF3E0', 'source' => 'Bài viết & Tự luận'],
-                'Speaking'  => ['icon' => 'record_voice_over', 'color' => '#7B1FA2', 'bg' => '#F3E5F5', 'source' => 'Phiếu đánh giá định kỳ GV'],
+                'Listening' => ['icon' => 'headphones', 'color' => '#1565C0', 'bg' => '#E3F2FD', 'source' => 'Bài tập & Quiz Nghe', 'link' => url('student/quizzes?skill_type=listening')],
+                'Reading'   => ['icon' => 'menu_book',   'color' => '#2E7D32', 'bg' => '#E8F5E9', 'source' => 'Bài tập & Test Đọc', 'link' => url('student/quizzes?skill_type=reading')],
+                'Writing'   => ['icon' => 'edit_note',   'color' => '#E65100', 'bg' => '#FFF3E0', 'source' => 'Bài viết & Tự luận', 'link' => url('student/quizzes?skill_type=writing')],
+                'Speaking'  => ['icon' => 'record_voice_over', 'color' => '#7B1FA2', 'bg' => '#F3E5F5', 'source' => 'Phiếu đánh giá định kỳ GV', 'link' => '#assessmentReportsSection'],
             ];
             foreach ($skills as $key => $s): 
-                $cfg = $skillIcons[$key] ?? ['icon' => 'star', 'color' => '#1565C0', 'bg' => '#E3F2FD', 'source' => ''];
+                $cfg = $skillIcons[$key] ?? ['icon' => 'star', 'color' => '#1565C0', 'bg' => '#E3F2FD', 'source' => '', 'link' => '#'];
                 $isTargetAchieved = $s['band'] >= $s['target'];
             ?>
-            <div class="skill-mini-card">
+            <div class="skill-mini-card hover-elevate cursor-pointer" style="cursor: pointer;" onclick="if('<?= $cfg['link'] ?>'.startsWith('#')) { document.querySelector('<?= $cfg['link'] ?>')?.scrollIntoView({ behavior: 'smooth' }); } else { window.location.href='<?= $cfg['link'] ?>'; }">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                     <div class="d-flex align-items-center gap-3">
                         <div class="score-badge-circle flex-shrink-0" style="background: <?= $cfg['bg'] ?>; color: <?= $cfg['color'] ?>;">
@@ -258,7 +258,7 @@ $assessmentReports = $assessmentReports ?? [];
 <div class="row g-4 mb-4">
     <!-- Cột 1: Lịch sử điểm số 4 kỹ năng theo thời gian -->
     <div class="col-12 col-xl-7">
-        <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
+        <div id="scoreEvolutionSection" class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
                     <span class="material-symbols-outlined text-primary-custom">timeline</span>
@@ -277,7 +277,7 @@ $assessmentReports = $assessmentReports ?? [];
 
     <!-- Cột 2: Báo cáo Chuyên cần & Ý thức học tập -->
     <div class="col-12 col-xl-5">
-        <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100 d-flex flex-column justify-content-between" style="background: var(--surface-container-lowest);">
+        <div id="attendanceSection" class="card-custom p-4 border-0 shadow-sm rounded-4 h-100 d-flex flex-column justify-content-between" style="background: var(--surface-container-lowest);">
             <div>
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
@@ -331,7 +331,7 @@ $assessmentReports = $assessmentReports ?? [];
             </div>
 
             <div class="pt-3 border-top mt-3">
-                <a href="<?= url('student/attendance') ?>" class="btn btn-sm btn-light w-100 rounded-pill fw-bold text-primary py-2 d-flex align-items-center justify-content-center gap-1">
+                <a href="<?= url('student/grades') ?>#paneAttendance" class="btn btn-sm btn-light w-100 rounded-pill fw-bold text-primary py-2 d-flex align-items-center justify-content-center gap-1">
                     <span>Xem lịch sử điểm danh chi tiết</span>
                     <span class="material-symbols-outlined fs-6">arrow_forward</span>
                 </a>
@@ -343,7 +343,7 @@ $assessmentReports = $assessmentReports ?? [];
 <!-- ══════════════════════════════════════════
      4. PHIẾU ĐÁNH GIÁ ĐỊNH KỲ (ASSESSMENTS)
 ══════════════════════════════════════════ -->
-<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
+<div id="assessmentReportsSection" class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
     <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
         <div>
             <h5 class="fw-bolder mb-1 d-flex align-items-center gap-2">
@@ -372,7 +372,7 @@ $assessmentReports = $assessmentReports ?? [];
                 </thead>
                 <tbody>
                     <?php foreach ($assessmentReports as $report): ?>
-                    <tr>
+                    <tr id="assessment-report-<?= $report['id'] ?>" class="clickable-row" style="cursor: pointer;" onclick="window.location.href='<?= url('assessments/show/' . $report['id']) ?>'">
                         <td class="fw-bold text-dark">
                             <?= e($report['title'] ?? 'Phiếu đánh giá định kỳ') ?>
                         </td>
@@ -406,7 +406,7 @@ $assessmentReports = $assessmentReports ?? [];
                             <?= !empty($report['created_at']) ? date('d/m/Y', strtotime($report['created_at'])) : '—' ?>
                         </td>
                         <td class="text-end">
-                            <a href="<?= url('assessments/show/' . $report['id']) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small">
+                            <a href="<?= url('assessments/show/' . $report['id']) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small" onclick="event.stopPropagation();">
                                 Xem chi tiết
                             </a>
                         </td>

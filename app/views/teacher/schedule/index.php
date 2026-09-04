@@ -227,9 +227,59 @@ if (empty($upcomingThisMonth)) {
                         ?>
                         <?php $eventJson = e(json_encode($events, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT)); ?>
                         <td class="border-0 p-1">
-                            <div class="cal-cell<?= !empty($events) ? ' has-events' : '' ?>" style="<?= $cellStyle ?> min-height: 110px; border-radius: 8px; padding: 8px;"
+                            <div class="cal-cell<?= !empty($events) ? ' has-events' : '' ?> d-flex flex-column" style="<?= $cellStyle ?> min-height: 115px; border-radius: 8px; padding: 6px;"
                                  <?= !empty($events) ? 'role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#sessionDetailModal" data-date="' . e(sprintf('%04d-%02d-%02d', $year, $month, $d)) . '" data-events="' . $eventJson . '"' : '' ?>>
-                                <span class="cal-day-num" style="color: <?= $numColor ?>; font-weight: bold;"><?= $d ?></span>
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="cal-day-num" style="color: <?= $numColor ?>; font-weight: 800; font-size: 0.85rem;"><?= $d ?></span>
+                                    <?php if (!empty($events)): ?>
+                                        <span class="badge rounded-pill" style="font-size: 0.6rem; padding: 2px 6px; background: rgba(0,0,0,0.06); color: <?= $numColor ?>;">
+                                            <?= count($events) ?> ca
+                                        </span>
+                                    <?php endif; ?>
+                                </div>
+
+                                <?php if (!empty($events)): ?>
+                                    <div class="d-flex flex-column gap-1 overflow-hidden" style="flex-grow: 1;">
+                                        <?php 
+                                        $shownCount = 0;
+                                        $maxVisible = 2;
+                                        foreach ($events as $ev): 
+                                            $shownCount++;
+                                            if ($shownCount > $maxVisible) break;
+                                            
+                                            $evSt = $ev['status'] ?? 'upcoming';
+                                            if ($evSt === 'completed') {
+                                                $badgeBg = '#E8F5E9';
+                                                $badgeClr = '#1B5E20';
+                                                $badgeBorder = '#C8E6C9';
+                                            } elseif ($evSt === 'cancelled') {
+                                                $badgeBg = '#FFEBEE';
+                                                $badgeClr = '#B71C1C';
+                                                $badgeBorder = '#FFCDD2';
+                                            } else {
+                                                $badgeBg = '#FFF8E1';
+                                                $badgeClr = '#B26A00';
+                                                $badgeBorder = '#FFE082';
+                                            }
+                                            $shiftLabel = $ev['shift_label'] ?? (!empty($ev['shift_name']) ? ($ev['shift_name'] . ': ' . $ev['time']) : ('Ca: ' . $ev['time']));
+                                        ?>
+                                            <div class="p-1 rounded text-start" style="background: <?= $badgeBg ?>; color: <?= $badgeClr ?>; border: 1px solid <?= $badgeBorder ?>; font-size: 0.68rem; line-height: 1.25;">
+                                                <div class="fw-bold text-truncate" title="Buổi <?= $ev['session_num'] ?? 1 ?> - <?= e($ev['room']) ?>">
+                                                    Buổi <?= $ev['session_num'] ?? 1 ?> - <?= e($ev['room']) ?><?= $evSt === 'cancelled' ? ' (Hủy)' : '' ?>
+                                                </div>
+                                                <div class="text-truncate opacity-75" style="font-size: 0.62rem;" title="<?= e($shiftLabel) ?>">
+                                                    <?= e($shiftLabel) ?>
+                                                </div>
+                                            </div>
+                                        <?php endforeach; ?>
+
+                                        <?php if (count($events) > $maxVisible): ?>
+                                            <div class="text-center small text-muted font-monospace" style="font-size: 0.6rem;">
+                                                +<?= count($events) - $maxVisible ?> ca nữa...
+                                            </div>
+                                        <?php endif; ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </td>
                     <?php endfor; ?>
@@ -353,8 +403,8 @@ document.addEventListener('DOMContentLoaded', function () {
             modal.querySelector('#modal-status-badge').textContent = statusLabels[first.status] || 'Sắp tới';
             modal.querySelector('#modal-session-list').innerHTML = sessions.map(session => `
                 <a href="<?= url('teacher/attendance/') ?>${Number(session.class_id) || 0}?lesson_id=${Number(session.id) || 0}" class="text-decoration-none p-3 rounded-3" style="background:var(--surface-container-low);border:1px solid var(--outline-variant);color:var(--on-surface);">
-                    <div class="d-flex justify-content-between gap-2"><strong>${escapeHtml(session.course_name)} - ${escapeHtml(session.class_name)}</strong><span class="badge rounded-pill" style="background:var(--primary-container);color:var(--on-primary-container);">${statusLabels[session.status] || 'Sắp tới'}</span></div>
-                    <div class="small text-muted mt-2">${escapeHtml((session.start_time || '').slice(0, 5))} - ${escapeHtml((session.end_time || '').slice(0, 5))} | ${escapeHtml(session.room)}</div>
+                    <div class="d-flex justify-content-between gap-2"><strong>${escapeHtml(session.course_name)} - ${escapeHtml(session.class_name)} (Buổi ${session.session_num || 1})</strong><span class="badge rounded-pill" style="background:var(--primary-container);color:var(--on-primary-container);">${statusLabels[session.status] || 'Sắp tới'}</span></div>
+                    <div class="small text-muted mt-2">${escapeHtml(session.shift_label || ((session.start_time || '').slice(0, 5) + ' - ' + (session.end_time || '').slice(0, 5)))} | ${escapeHtml(session.room)}</div>
                 </a>`).join('');
             
             // Set badge color depending on status

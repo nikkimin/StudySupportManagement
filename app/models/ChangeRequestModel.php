@@ -1,0 +1,654 @@
+<?php
+
+class ChangeRequestModel extends Model
+{
+    protected string $table = 'change_requests';
+
+    public const STATUS_PENDING  = 'pending';
+    public const STATUS_APPROVED = 'approved';
+    public const STATUS_REJECTED = 'rejected';
+
+    public const ENTITY_CONTRACT   = 'contract';
+    public const ENTITY_COURSE     = 'course';
+    public const ENTITY_CLASS      = 'class';
+    public const ENTITY_ENROLLMENT = 'enrollment';
+
+    public const ACTION_CREATE         = 'create';
+    public const ACTION_UPDATE         = 'update';
+    public const ACTION_DELETE         = 'delete';
+    public const ACTION_ADD_STUDENT    = 'add_student';
+    public const ACTION_REMOVE_STUDENT = 'remove_student';
+
+    /**
+     * Tạo một yêu cầu thay đổi mới
+     */
+    public function createRequest(
+        string $entityType,
+        string $actionType,
+        ?int $targetId,
+        string $title,
+        ?array $beforeData,
+        ?array $afterData,
+        ?array $extraData,
+        int $adminId,
+        string $adminName,
+        ?string $description = null
+    ): int {
+        $data = [
+            'entity_type'       => $entityType,
+            'action_type'       => $actionType,
+            'target_id'         => $targetId,
+            'title'             => $title,
+            'description'       => $description,
+            'before_data'       => $beforeData !== null ? json_encode($beforeData, JSON_UNESCAPED_UNICODE) : null,
+            'after_data'        => $afterData !== null ? json_encode($afterData, JSON_UNESCAPED_UNICODE) : null,
+            'extra_data'        => $extraData !== null ? json_encode($extraData, JSON_UNESCAPED_UNICODE) : null,
+            'status'            => self::STATUS_PENDING,
+            'requested_by'      => $adminId,
+            'requested_by_name' => $adminName,
+            'created_at'        => date('Y-m-d H:i:s'),
+        ];
+
+        return (int) $this->create($data);
+    }
+
+    /**
+     * Đếm số lượng yêu cầu đang chờ duyệt
+     */
+    public function countPending(?string $entityType = null): int
+    {
+        $sql = "SELECT COUNT(*) as total FROM `{$this->table}` WHERE `status` = 'pending'";
+        $params = [];
+        if ($entityType) {
+            $sql .= " AND `entity_type` = ?";
+            $params[] = $entityType;
+        }
+        $row = $this->db->queryOne($sql, $params);
+        return (int) ($row['total'] ?? 0);
+    }
+
+    /**
+     * Lấy danh sách yêu cầu có bộ lọc và phân trang
+     */
+    public function getFilteredRequests(array $filters = [], int $page = 1, int $perPage = 15): array
+    {
+        $sql = "SELECT * FROM `{$this->table}` WHERE 1=1";
+        $params = [];
+
+        if (!empty($filters['status'])) {
+            $sql .= " AND `status` = ?";
+            $params[] = $filters['status'];
+        }
+
+        if (!empty($filters['entity_type'])) {
+            $sql .= " AND `entity_type` = ?";
+            $params[] = $filters['entity_type'];
+        }
+
+        if (!empty($filters['action_type'])) {
+            $sql .= " AND `action_type` = ?";
+            $params[] = $filters['action_type'];
+        }
+
+        if (!empty($filters['requested_by'])) {
+            $sql .= " AND `requested_by` = ?";
+            $params[] = (int) $filters['requested_by'];
+        }
+
+        if (!empty($filters['keyword'])) {
+            $kw = '%' . trim($filters['keyword']) . '%';
+            $sql .= " AND (`title` LIKE ? OR `requested_by_name` LIKE ? OR `review_note` LIKE ?)";
+            $params[] = $kw;
+            $params[] = $kw;
+            $params[] = $kw;
+        }
+
+        $sql .= " ORDER BY `id` DESC LIMIT ? OFFSET ?";
+        $params[] = $perPage;
+        $params[] = ($page - 1) * $perPage;
+
+        $rows = $this->db->query($sql, $params);
+        foreach ($rows as &$r) {
+            $r['before_data_array'] = !empty($r['before_data']) ? json_decode($r['before_data'], true) : null;
+            $r['after_data_array']  = !empty($r['after_data']) ? json_decode($r['after_data'], true) : null;
+            $r['extra_data_array']  = !empty($r['extra_data']) ? json_decode($r['extra_data'], true) : null;
+        }
+        unset($r);
+
+        return $rows;
+    }
+
+    /**
+     * Đếm tổng số bản ghi khớp bộ lọc
+     */
+    public function countFilteredRequests(array $filters = []): int
+    {
+        $sql = "SELECT COUNT(*) as total FROM `{$this->table}` WHERE 1=1";
+        $params = [];
+
+        if (!empty($filters['status'])) {
+            $sql .= " AND `status` = ?";
+            $params[] = $filters['status'];
+        }
+
+        if (!empty($filters['entity_type'])) {
+            $sql .= " AND `entity_type` = ?";
+            $params[] = $filters['entity_type'];
+        }
+
+        if (!empty($filters['action_type'])) {
+            $sql .= " AND `action_type` = ?";
+            $params[] = $filters['action_type'];
+        }
+
+        if (!empty($filters['requested_by'])) {
+            $sql .= " AND `requested_by` = ?";
+            $params[] = (int) $filters['requested_by'];
+        }
+
+        if (!empty($filters['keyword'])) {
+            $kw = '%' . trim($filters['keyword']) . '%';
+            $sql .= " AND (`title` LIKE ? OR `requested_by_name` LIKE ? OR `review_note` LIKE ?)";
+            $params[] = $kw;
+            $params[] = $kw;
+            $params[] = $kw;
+        }
+
+        $row = $this->db->queryOne($sql, $params);
+        return (int) ($row['total'] ?? 0);
+    }
+
+    /**
+     * Lấy thống kê số lượng theo trạng thái
+     */
+    public function getStats(?int $requestedBy = null): array
+    {
+        $sql = "SELECT `status`, COUNT(*) as total FROM `{$this->table}`";
+        $params = [];
+        if ($requestedBy) {
+            $sql .= " WHERE `requested_by` = ?";
+            $params[] = $requestedBy;
+        }
+        $sql .= " GROUP BY `status`";
+        $rows = $this->db->query($sql, $params);
+
+        $stats = [
+            'total'    => 0,
+            'pending'  => 0,
+            'approved' => 0,
+            'rejected' => 0
+        ];
+        foreach ($rows as $r) {
+            $s = $r['status'];
+            $cnt = (int) $r['total'];
+            $stats[$s] = $cnt;
+            $stats['total'] += $cnt;
+        }
+        return $stats;
+    }
+
+    /**
+     * Lấy chi tiết một yêu cầu
+     */
+    public function getDetail(int $id): ?array
+    {
+        $row = $this->find($id);
+        if (!$row) return null;
+
+        $row['before_data_array'] = !empty($row['before_data']) ? json_decode($row['before_data'], true) : null;
+        $row['after_data_array']  = !empty($row['after_data']) ? json_decode($row['after_data'], true) : null;
+        $row['extra_data_array']  = !empty($row['extra_data']) ? json_decode($row['extra_data'], true) : null;
+
+        return $row;
+    }
+
+    /**
+     * Kiểm tra một bản ghi cụ thể có yêu cầu pending nào không
+     */
+    public function hasPendingForTarget(string $entityType, int $targetId): bool
+    {
+        $sql = "SELECT COUNT(*) as total FROM `{$this->table}` 
+                WHERE `entity_type` = ? AND `target_id` = ? AND `status` = 'pending'";
+        $row = $this->db->queryOne($sql, [$entityType, $targetId]);
+        return (int) ($row['total'] ?? 0) > 0;
+    }
+
+    /**
+     * Manager Phê duyệt và Thực thi Yêu cầu (Database Transaction)
+     */
+    public function executeApprovedAction(int $id, int $managerId, string $managerName, ?string $note = null): array
+    {
+        $request = $this->getDetail($id);
+        if (!$request) {
+            return ['success' => false, 'message' => 'Yêu cầu không tồn tại.'];
+        }
+
+        if ($request['status'] !== self::STATUS_PENDING) {
+            return ['success' => false, 'message' => 'Yêu cầu này không ở trạng thái chờ duyệt (Trạng thái hiện tại: ' . $request['status'] . ').'];
+        }
+
+        $entityType = $request['entity_type'];
+        $actionType = $request['action_type'];
+        $targetId   = !empty($request['target_id']) ? (int) $request['target_id'] : null;
+        $afterData  = $request['after_data_array'] ?? [];
+        $beforeData = $request['before_data_array'] ?? [];
+        $extraData  = $request['extra_data_array'] ?? [];
+
+        $pdo = $this->db->getConnection();
+
+        try {
+            $pdo->beginTransaction();
+
+            $executedTargetId = $targetId;
+
+            switch ($entityType) {
+                case self::ENTITY_COURSE:
+                    $courseModel = new CourseModel();
+                    if ($actionType === self::ACTION_CREATE) {
+                        $executedTargetId = (int) $courseModel->create($afterData);
+                        audit_log(
+                            'COURSE_CREATE',
+                            'Course',
+                            "Manager [{$managerName}] phê duyệt tạo khóa học mới: {$afterData['name']} (Đề xuất bởi Admin: {$request['requested_by_name']})",
+                            'Course',
+                            (string)$executedTargetId,
+                            null,
+                            $afterData
+                        );
+                    } elseif ($actionType === self::ACTION_UPDATE) {
+                        $courseModel->update($targetId, $afterData);
+                        audit_log(
+                            'COURSE_UPDATE',
+                            'Course',
+                            "Manager [{$managerName}] phê duyệt cập nhật khóa học #{$targetId} - {$afterData['name']} (Đề xuất bởi Admin: {$request['requested_by_name']})",
+                            'Course',
+                            (string)$targetId,
+                            $beforeData,
+                            $afterData
+                        );
+                    } elseif ($actionType === self::ACTION_DELETE) {
+                        $studentCount = $courseModel->countStudents($targetId);
+                        if ($studentCount > 0) {
+                            throw new RuntimeException("Không thể xóa khóa học vì hiện có {$studentCount} học viên đang theo học.");
+                        }
+                        $courseModel->delete($targetId);
+                        audit_log(
+                            'COURSE_DELETE',
+                            'Course',
+                            "Manager [{$managerName}] phê duyệt xóa khóa học #{$targetId} (Đề xuất bởi Admin: {$request['requested_by_name']})",
+                            'Course',
+                            (string)$targetId,
+                            $beforeData,
+                            null
+                        );
+                    }
+                    break;
+
+                case self::ENTITY_CLASS:
+                    $classModel = new ClassModel();
+                    if ($actionType === self::ACTION_CREATE) {
+                        $executedTargetId = (int) $classModel->create($afterData);
+                        $classModel->generateSessions($executedTargetId);
+                        audit_log(
+                            'CLASS_CREATE',
+                            'Class',
+                            "Manager [{$managerName}] phê duyệt tạo lớp học mới: {$afterData['name']} (Đề xuất bởi Admin: {$request['requested_by_name']})",
+                            'Class',
+                            (string)$executedTargetId,
+                            null,
+                            $afterData
+                        );
+                    } elseif ($actionType === self::ACTION_UPDATE) {
+                        $classModel->update($targetId, $afterData);
+                        $classModel->generateSessions($targetId);
+                        audit_log(
+                            'CLASS_UPDATE',
+                            'Class',
+                            "Manager [{$managerName}] phê duyệt cập nhật lớp học #{$targetId} - {$afterData['name']} (Đề xuất bởi Admin: {$request['requested_by_name']})",
+                            'Class',
+                            (string)$targetId,
+                            $beforeData,
+                            $afterData
+                        );
+                    } elseif ($actionType === self::ACTION_DELETE) {
+                        $studentCount = $classModel->countStudents($targetId);
+                        if ($studentCount > 0) {
+                            throw new RuntimeException("Không thể xóa lớp học vì hiện có {$studentCount} học viên trong lớp.");
+                        }
+                        $materials = $classModel->getMaterials($targetId);
+                        foreach ($materials as $mat) {
+                            $fullPath = BASE_PATH . '/public/' . $mat['file_path'];
+                            if (file_exists($fullPath)) @unlink($fullPath);
+                        }
+                        $classModel->delete($targetId);
+                        audit_log(
+                            'CLASS_DELETE',
+                            'Class',
+                            "Manager [{$managerName}] phê duyệt xóa lớp học #{$targetId} (Đề xuất bởi Admin: {$request['requested_by_name']})",
+                            'Class',
+                            (string)$targetId,
+                            $beforeData,
+                            null
+                        );
+                    } elseif ($actionType === self::ACTION_ADD_STUDENT) {
+                        $studentIds = $afterData['student_ids'] ?? [];
+                        $class = $classModel->find($targetId);
+                        if (!$class) throw new RuntimeException("Lớp học không tồn tại.");
+                        $enrollmentModel = new EnrollmentModel();
+                        $current = $classModel->countStudents($targetId);
+                        $maxLeft = (int)($class['max_students'] ?? 30) - $current;
+                        if ($maxLeft <= 0) {
+                            throw new RuntimeException("Lớp học đã đạt sĩ số tối đa.");
+                        }
+
+                        $added = 0;
+                        foreach ($studentIds as $sid) {
+                            $sid = (int) $sid;
+                            if (!$sid || $classModel->isStudentEnrolled($targetId, $sid) || $added >= $maxLeft) continue;
+                            if ($enrollmentModel->validateEnrollment($sid, (int)$class['course_id'], $targetId)) continue;
+                            if ($classModel->addStudent($targetId, $sid, (int)$class['course_id'])) {
+                                $added++;
+                            }
+                        }
+                        audit_log(
+                            'CLASS_ADD_STUDENT',
+                            'Class',
+                            "Manager [{$managerName}] phê duyệt thêm {$added} học viên vào lớp #{$targetId} - {$class['name']}",
+                            'Class',
+                            (string)$targetId,
+                            null,
+                            $afterData
+                        );
+                    } elseif ($actionType === self::ACTION_REMOVE_STUDENT) {
+                        $enrollmentId = (int)($afterData['enrollment_id'] ?? $targetId);
+                        $classModel->removeStudent($enrollmentId);
+                        audit_log(
+                            'CLASS_REMOVE_STUDENT',
+                            'Class',
+                            "Manager [{$managerName}] phê duyệt xóa học viên khỏi lớp (Mã ghi danh #{$enrollmentId})",
+                            'Class',
+                            (string)$targetId,
+                            $beforeData,
+                            null
+                        );
+                    }
+                    break;
+
+                case self::ENTITY_CONTRACT:
+                    $contractModel = new ContractModel();
+                    if ($actionType === self::ACTION_CREATE) {
+                        $executedTargetId = (int) $contractModel->create($afterData);
+                        audit_log(
+                            'CONTRACT_CREATE',
+                            'Contract',
+                            "Manager [{$managerName}] phê duyệt tạo hợp đồng mới cho User #{$afterData['user_id']} (Đề xuất bởi Admin: {$request['requested_by_name']})",
+                            'Contract',
+                            (string)$executedTargetId,
+                            null,
+                            $afterData
+                        );
+                    } elseif ($actionType === self::ACTION_UPDATE) {
+                        $contractModel->update($targetId, $afterData);
+                        audit_log(
+                            'CONTRACT_UPDATE',
+                            'Contract',
+                            "Manager [{$managerName}] phê duyệt cập nhật hợp đồng #{$targetId} (Đề xuất bởi Admin: {$request['requested_by_name']})",
+                            'Contract',
+                            (string)$targetId,
+                            $beforeData,
+                            $afterData
+                        );
+                    } elseif ($actionType === self::ACTION_DELETE) {
+                        $contractModel->delete($targetId);
+                        audit_log(
+                            'CONTRACT_DELETE',
+                            'Contract',
+                            "Manager [{$managerName}] phê duyệt xóa hợp đồng #{$targetId} (Đề xuất bởi Admin: {$request['requested_by_name']})",
+                            'Contract',
+                            (string)$targetId,
+                            $beforeData,
+                            null
+                        );
+                    }
+                    break;
+
+                case self::ENTITY_ENROLLMENT:
+                    $enrollmentModel = new EnrollmentModel();
+                    if ($actionType === self::ACTION_UPDATE) {
+                        $enrollmentModel->update($targetId, $afterData);
+                        audit_log(
+                            'ENROLLMENT_UPDATE',
+                            'Enrollment',
+                            "Manager [{$managerName}] phê duyệt cập nhật ghi danh #{$targetId} (Đề xuất bởi Admin: {$request['requested_by_name']})",
+                            'Enrollment',
+                            (string)$targetId,
+                            $beforeData,
+                            $afterData
+                        );
+                    } elseif ($actionType === self::ACTION_DELETE) {
+                        $enrollmentModel->delete($targetId);
+                        audit_log(
+                            'ENROLLMENT_DELETE',
+                            'Enrollment',
+                            "Manager [{$managerName}] phê duyệt hủy/xóa ghi danh #{$targetId} (Đề xuất bởi Admin: {$request['requested_by_name']})",
+                            'Enrollment',
+                            (string)$targetId,
+                            $beforeData,
+                            null
+                        );
+                    }
+                    break;
+
+                default:
+                    throw new RuntimeException("Phân hệ '{$entityType}' không được hỗ trợ phê duyệt.");
+            }
+
+            // Cập nhật trạng thái yêu cầu
+            $updateData = [
+                'status'            => self::STATUS_APPROVED,
+                'target_id'         => $executedTargetId,
+                'reviewed_by'       => $managerId,
+                'reviewed_by_name'  => $managerName,
+                'reviewed_at'       => date('Y-m-d H:i:s'),
+                'review_note'       => $note,
+            ];
+            $this->update($id, $updateData);
+
+            $pdo->commit();
+
+            return ['success' => true, 'message' => 'Phê duyệt và áp dụng thay đổi thành công!'];
+
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            return ['success' => false, 'message' => 'Lỗi khi thực thi: ' . $e->getMessage()];
+        }
+    }
+
+    /**
+     * Manager Từ chối Yêu cầu
+     */
+    public function rejectRequest(int $id, int $managerId, string $managerName, string $reason): array
+    {
+        $request = $this->getDetail($id);
+        if (!$request) {
+            return ['success' => false, 'message' => 'Yêu cầu không tồn tại.'];
+        }
+
+        if ($request['status'] !== self::STATUS_PENDING) {
+            return ['success' => false, 'message' => 'Yêu cầu này không ở trạng thái chờ duyệt.'];
+        }
+
+        $reason = trim($reason);
+        if ($reason === '') {
+            return ['success' => false, 'message' => 'Vui lòng nhập lý do từ chối yêu cầu.'];
+        }
+
+        $updateData = [
+            'status'            => self::STATUS_REJECTED,
+            'reviewed_by'       => $managerId,
+            'reviewed_by_name'  => $managerName,
+            'reviewed_at'       => date('Y-m-d H:i:s'),
+            'review_note'       => $reason,
+        ];
+
+        $this->update($id, $updateData);
+
+        audit_log(
+            'APPROVAL_REJECT',
+            'Manager',
+            "Manager [{$managerName}] từ chối yêu cầu #{$id} [{$request['title']}] từ Admin: {$request['requested_by_name']}. Lý do: {$reason}",
+            'ChangeRequest',
+            (string)$id,
+            ['status' => 'pending'],
+            ['status' => 'rejected', 'review_note' => $reason]
+        );
+
+        return ['success' => true, 'message' => 'Đã từ chối yêu cầu thay đổi thành công.'];
+    }
+
+    /**
+     * Từ điển nhãn tiếng Việt & icon cho các trường dữ liệu của từng phân hệ
+     */
+    public static function getFieldLabels(string $entityType): array
+    {
+        $common = [
+            'id'          => ['label' => 'Mã bản ghi (ID)', 'icon' => 'tag'],
+            'created_at'  => ['label' => 'Thời gian tạo', 'icon' => 'calendar_today'],
+            'updated_at'  => ['label' => 'Cập nhật lần cuối', 'icon' => 'update'],
+            'status'      => ['label' => 'Trạng thái', 'icon' => 'toggle_on'],
+        ];
+
+        switch ($entityType) {
+            case self::ENTITY_COURSE:
+                return array_merge($common, [
+                    'name'         => ['label' => 'Tên khóa học', 'icon' => 'school'],
+                    'description'  => ['label' => 'Mô tả khóa học', 'icon' => 'description'],
+                    'price'        => ['label' => 'Học phí', 'icon' => 'payments'],
+                    'duration'     => ['label' => 'Thời lượng / Số buổi', 'icon' => 'schedule'],
+                    'entry_score'  => ['label' => 'Điểm đầu vào yêu cầu', 'icon' => 'flag'],
+                    'target_score' => ['label' => 'Mục tiêu đầu ra', 'icon' => 'sports_score'],
+                ]);
+
+            case self::ENTITY_CLASS:
+                return array_merge($common, [
+                    'name'         => ['label' => 'Tên lớp học', 'icon' => 'local_library'],
+                    'course_id'    => ['label' => 'Khóa học', 'icon' => 'auto_stories'],
+                    'course_name'  => ['label' => 'Tên khóa học', 'icon' => 'auto_stories'],
+                    'teacher_id'   => ['label' => 'Giảng viên phụ trách', 'icon' => 'person'],
+                    'teacher_name' => ['label' => 'Tên giảng viên', 'icon' => 'person'],
+                    'room'         => ['label' => 'Phòng học', 'icon' => 'meeting_room'],
+                    'schedule'     => ['label' => 'Lịch học trong tuần', 'icon' => 'calendar_month'],
+                    'max_students' => ['label' => 'Sĩ số tối đa', 'icon' => 'groups'],
+                    'student_ids'  => ['label' => 'Danh sách học viên', 'icon' => 'people'],
+                ]);
+
+            case self::ENTITY_CONTRACT:
+                return array_merge($common, [
+                    'user_id'      => ['label' => 'Khách hàng / Học viên', 'icon' => 'person'],
+                    'user_name'    => ['label' => 'Họ tên khách hàng', 'icon' => 'person'],
+                    'type'         => ['label' => 'Loại hợp đồng', 'icon' => 'category'],
+                    'note'         => ['label' => 'Ghi chú hợp đồng', 'icon' => 'notes'],
+                    'content'      => ['label' => 'Nội dung & Điều khoản', 'icon' => 'article'],
+                ]);
+
+            case self::ENTITY_ENROLLMENT:
+                return array_merge($common, [
+                    'student_id'   => ['label' => 'Học viên', 'icon' => 'person'],
+                    'student_name' => ['label' => 'Họ tên học viên', 'icon' => 'person'],
+                    'course_id'    => ['label' => 'Khóa học', 'icon' => 'auto_stories'],
+                    'course_name'  => ['label' => 'Tên khóa học', 'icon' => 'auto_stories'],
+                    'class_id'     => ['label' => 'Lớp học xếp vào', 'icon' => 'local_library'],
+                    'class_name'   => ['label' => 'Tên lớp học', 'icon' => 'local_library'],
+                    'enrolled_at'  => ['label' => 'Ngày ghi danh', 'icon' => 'event'],
+                ]);
+
+            default:
+                return $common;
+        }
+    }
+
+    /**
+     * Định dạng giá trị hiển thị thân thiện trên Diff View
+     */
+    public static function formatDisplayValue(string $field, mixed $value, string $entityType, ?array $extra = null): string
+    {
+        if ($value === null || $value === '') {
+            return '<span class="text-muted fst-italic">(Chưa thiết lập / Trống)</span>';
+        }
+
+        // Định dạng tiền tệ
+        if ($field === 'price') {
+            return '<strong class="text-success">' . formatCurrency((float)$value) . '</strong>';
+        }
+
+        // Định dạng trạng thái
+        if ($field === 'status') {
+            $statusMap = [
+                'active'    => '<span class="badge bg-success">Đang hoạt động</span>',
+                'inactive'  => '<span class="badge bg-secondary">Ngừng hoạt động</span>',
+                'draft'     => '<span class="badge bg-warning text-dark">Bản nháp</span>',
+                'completed' => '<span class="badge bg-info text-dark">Đã hoàn thành</span>',
+                'pending'   => '<span class="badge bg-warning text-dark">Chờ xếp lớp / Chờ xử lý</span>',
+            ];
+            return $statusMap[$value] ?? '<span class="badge bg-light text-dark">' . htmlspecialchars((string)$value) . '</span>';
+        }
+
+        // Loại hợp đồng
+        if ($field === 'type' && $entityType === self::ENTITY_CONTRACT) {
+            $typeMap = [
+                'application' => '<span class="badge bg-primary">Đơn đăng ký học</span>',
+                'service'     => '<span class="badge bg-success">Hợp đồng dịch vụ đào tạo</span>',
+                'labor'       => '<span class="badge bg-info text-dark">Hợp đồng nhân sự / Giảng dạy</span>',
+            ];
+            return $typeMap[$value] ?? htmlspecialchars((string)$value);
+        }
+
+        // ID giảng viên / user / học viên
+        if (in_array($field, ['user_id', 'student_id', 'teacher_id'])) {
+            $nameKey = str_replace('_id', '_name', $field);
+            $name = $extra[$nameKey] ?? null;
+            if ($name) {
+                return '<strong>' . htmlspecialchars($name) . '</strong> <span class="text-muted">(ID: #' . (int)$value . ')</span>';
+            }
+            return 'ID: #' . (int)$value;
+        }
+
+        // ID khóa học / lớp học
+        if (in_array($field, ['course_id', 'class_id'])) {
+            $nameKey = str_replace('_id', '_name', $field);
+            $name = $extra[$nameKey] ?? null;
+            if ($name) {
+                return '<strong>' . htmlspecialchars($name) . '</strong> <span class="text-muted">(#' . (int)$value . ')</span>';
+            }
+            return 'ID: #' . (int)$value;
+        }
+
+        // Nội dung hợp đồng JSON
+        if ($field === 'content') {
+            $decoded = is_string($value) ? json_decode($value, true) : (is_array($value) ? $value : null);
+            if (is_array($decoded)) {
+                $html = '<div class="table-responsive"><table class="table table-sm table-bordered bg-light mb-0 font-monospace small">';
+                foreach ($decoded as $k => $v) {
+                    $valStr = is_array($v) ? json_encode($v, JSON_UNESCAPED_UNICODE) : (string)$v;
+                    $html .= '<tr><td class="text-muted fw-bold" style="width:30%">' . htmlspecialchars((string)$k) . '</td><td>' . htmlspecialchars($valStr) . '</td></tr>';
+                }
+                $html .= '</table></div>';
+                return $html;
+            }
+        }
+
+        // Danh sách học viên (mảng)
+        if ($field === 'student_ids' && is_array($value)) {
+            $studentNames = $extra['student_names'] ?? [];
+            if (!empty($studentNames)) {
+                $items = array_map(fn($n) => '<span class="badge bg-light text-dark border me-1 mb-1">' . htmlspecialchars($n) . '</span>', $studentNames);
+                return implode(' ', $items);
+            }
+            return count($value) . ' học viên (IDs: ' . implode(', ', $value) . ')';
+        }
+
+        return htmlspecialchars((string)$value);
+    }
+}

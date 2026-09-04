@@ -7,15 +7,30 @@ class NewsModel extends Model
     protected string $table = 'news';
 
     /** Lấy danh sách tin tức kèm tìm kiếm và lọc chuyên đề (published only) */
-    public function getFilteredNews(string $keyword = '', array|string $category = 'all', bool $isInternalOnly = false, bool $canViewInternal = false): array
+    /** Lấy danh sách tin tức kèm tìm kiếm và lọc chuyên đề, loại (published only) */
+    public function getFilteredNews(string $keyword = '', array|string $category = 'all', string $accessType = 'all', string $userRole = ''): array
     {
         $sql = "SELECT * FROM `{$this->table}` WHERE `status` = 'published'";
         $params = [];
 
-        if (!$canViewInternal) {
-            $sql .= " AND `is_internal` = 0";
-        } elseif ($isInternalOnly) {
-            $sql .= " AND `is_internal` = 1";
+        $isStaff = in_array($userRole, ['admin', 'teacher', 'manager']);
+        $isStudent = ($userRole === 'student');
+
+        if ($isStaff) {
+            if ($accessType !== 'all' && in_array($accessType, ['public', 'student', 'internal'])) {
+                $sql .= " AND `access_type` = ?";
+                $params[] = $accessType;
+            }
+        } elseif ($isStudent) {
+            if ($accessType === 'public' || $accessType === 'student') {
+                $sql .= " AND `access_type` = ?";
+                $params[] = $accessType;
+            } else {
+                $sql .= " AND `access_type` IN ('public', 'student')";
+            }
+        } else {
+            // Khách vãng lai chỉ xem bài công khai
+            $sql .= " AND `access_type` = 'public'";
         }
 
         if ($keyword !== '') {
@@ -50,7 +65,8 @@ class NewsModel extends Model
         string $date = '',
         int $updatedTime = 0,
         string $updatedUnit = '',
-        int $isInternal = 0
+        int $isInternal = 0,
+        array|string $accessType = ''
     ): array {
         $sql = "SELECT n.*, u.full_name as creator_name 
                 FROM `{$this->table}` n
@@ -58,8 +74,17 @@ class NewsModel extends Model
                 WHERE 1=1";
         $params = [];
 
-        if ($isInternal === 1) {
-            $sql .= " AND n.`is_internal` = 1";
+        if (!empty($accessType) && $accessType !== 'all') {
+            if (is_array($accessType)) {
+                $placeholders = implode(',', array_fill(0, count($accessType), '?'));
+                $sql .= " AND n.`access_type` IN ($placeholders)";
+                foreach ($accessType as $at) $params[] = $at;
+            } else {
+                $sql .= " AND n.`access_type` = ?";
+                $params[] = $accessType;
+            }
+        } elseif ($isInternal === 1) {
+            $sql .= " AND n.`access_type` = 'internal'";
         }
 
         if ($keyword !== '') {
@@ -141,13 +166,7 @@ class NewsModel extends Model
     /** Lấy một bài viết theo slug (published only) */
     public function getBySlug(string $slug, bool $canViewInternal = false): ?array
     {
-        $sql = "SELECT * FROM `{$this->table}` WHERE `slug` = ? AND `status` = 'published'";
-        
-        if (!$canViewInternal) {
-            $sql .= " AND `is_internal` = 0";
-        }
-        $sql .= " LIMIT 1";
-
+        $sql = "SELECT * FROM `{$this->table}` WHERE `slug` = ? AND `status` = 'published' LIMIT 1";
         $result = $this->db->query($sql, [$slug]);
         return $result ? $result[0] : null;
     }

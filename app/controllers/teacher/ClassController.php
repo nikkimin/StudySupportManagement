@@ -51,6 +51,7 @@ class ClassController extends Controller
         }
 
         $classSessionModel = new ClassSessionModel();
+        $classSessionModel->syncOverdueSessions((int) $id);
         $progress = $classSessionModel->getProgress((int) $id);
         $class['total_sessions'] = $progress['total'];
         $class['taught_sessions'] = $progress['taught'];
@@ -67,8 +68,12 @@ class ClassController extends Controller
         $db = \Database::getInstance();
         $lessons = $db->query(
             "SELECT cs.id, cs.session_date, cs.start_time, cs.end_time, cs.status AS session_status,
-                    l.id AS lesson_id, l.title AS lesson_title, l.content AS lesson_content, 
-                    l.video_url AS lesson_video, l.status AS lesson_status
+                    l.id AS lesson_id, l.title AS lesson_title, l.title AS title, l.content AS lesson_content, 
+                    l.video_url AS lesson_video, l.status AS lesson_status,
+                    (SELECT COUNT(*) FROM class_sessions cs2 
+                     WHERE cs2.class_id = cs.class_id 
+                       AND (cs2.session_date < cs.session_date OR (cs2.session_date = cs.session_date AND cs2.id <= cs.id))
+                    ) AS order_num
              FROM class_sessions cs
              LEFT JOIN lessons l ON cs.id = l.class_session_id
              WHERE cs.class_id = ?
@@ -205,5 +210,29 @@ class ClassController extends Controller
         } else {
             $this->redirect('teacher/classes/' . $id);
         }
+    }
+
+    // POST teacher/classes/{id}/sessions/{sessionId}/status
+    public function updateSessionStatus(string $id, string $sessionId): void
+    {
+        $teacherId = (int) $this->session->currentUser()['id'];
+        $class     = $this->classModel->getDetail((int) $id);
+
+        if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'message' => 'Bạn không có quyền thực hiện trên lớp học này.']);
+            exit;
+        }
+
+        $newStatus = trim($_POST['status'] ?? 'upcoming');
+        $lessonTitle = isset($_POST['lesson_title']) ? trim($_POST['lesson_title']) : null;
+        $lessonContent = isset($_POST['lesson_content']) ? trim($_POST['lesson_content']) : null;
+
+        $classSessionModel = new ClassSessionModel();
+        $result = $classSessionModel->updateSessionStatus((int)$sessionId, $newStatus, $lessonTitle, $lessonContent);
+
+        header('Content-Type: application/json');
+        echo json_encode($result);
+        exit;
     }
 }

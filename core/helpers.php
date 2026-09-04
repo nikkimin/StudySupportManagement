@@ -64,6 +64,32 @@ function formatDateTime(?string $datetime): string
     return date('H:i - d/m/Y', strtotime($datetime));
 }
 
+function timeAgo(?string $datetime): string
+{
+    if (empty($datetime)) return '';
+    $timestamp = strtotime($datetime);
+    $diff = time() - $timestamp;
+
+    if ($diff < 60) {
+        return 'Vừa xong';
+    }
+    if ($diff < 3600) {
+        return floor($diff / 60) . ' phút trước';
+    }
+    if ($diff < 86400) {
+        return floor($diff / 3600) . ' giờ trước';
+    }
+    if ($diff < 2592000) {
+        return floor($diff / 86400) . ' ngày trước';
+    }
+    return date('d/m/Y', $timestamp);
+}
+
+function csrf_field(): string
+{
+    $token = $_SESSION[CSRF_TOKEN_NAME] ?? '';
+    return '<input type="hidden" name="' . CSRF_TOKEN_NAME . '" value="' . htmlspecialchars((string)$token, ENT_QUOTES, 'UTF-8') . '">';
+}
 
 function formatCurrency(int|float $amount): string
 {

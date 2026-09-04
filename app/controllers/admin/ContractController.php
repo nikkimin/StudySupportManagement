@@ -36,7 +36,7 @@ class ContractController extends Controller
 
     public function create(): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $users = $this->userModel->all('full_name', 'ASC');
         
         $this->view('admin/contracts/create', [
@@ -51,7 +51,7 @@ class ContractController extends Controller
 
     public function store(): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $content = $_POST['content'] ?? [];
         $contentJson = is_array($content) ? json_encode($content, JSON_UNESCAPED_UNICODE) : trim((string)$content);
 
@@ -66,7 +66,6 @@ class ContractController extends Controller
 
         $errors = [];
         if (!$data['user_id']) $errors['user_id'] = 'Vui lòng chọn người dùng.';
-        if (empty($data['note'])) {} // Note is optional, or we can make it required. User said "cột ghi chú". Let's not require it.
         if (!in_array($data['type'], ['application', 'service', 'labor'])) {
             $errors['type'] = 'Loại hợp đồng không hợp lệ.';
         }
@@ -78,13 +77,35 @@ class ContractController extends Controller
             return;
         }
 
+        $currentUser = $this->session->currentUser();
+        $targetUser = $this->userModel->find((int)$data['user_id']);
+        $userName = $targetUser['full_name'] ?? ("User #" . $data['user_id']);
+
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $changeModel = new ChangeRequestModel();
+            $title = "Thêm hợp đồng mới cho {$userName} (Loại: {$data['type']})";
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_CONTRACT,
+                ChangeRequestModel::ACTION_CREATE,
+                null,
+                $title,
+                null,
+                $data,
+                ['user_name' => $userName],
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu tạo hợp đồng mới đã được gửi và đang chờ Manager phê duyệt.');
+            $this->redirect('admin/contracts');
+            return;
+        }
+
         $newId = $this->contractModel->create($data);
 
-        $targetUser = $this->userModel->find((int)$data['user_id']);
         audit_log(
             'CONTRACT_CREATE',
             'Contract',
-            "Tạo hợp đồng mới cho: " . ($targetUser['full_name'] ?? "User #{$data['user_id']}") . " - Loại: {$data['type']}",
+            "Tạo hợp đồng mới cho: " . $userName . " - Loại: {$data['type']}",
             'Contract',
             (string)$newId,
             null,
@@ -97,7 +118,7 @@ class ContractController extends Controller
 
     public function edit(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $contract = $this->contractModel->find((int)$id);
         if (!$contract) {
             $this->session->flash('error', 'Không tìm thấy hợp đồng.');
@@ -120,7 +141,7 @@ class ContractController extends Controller
 
     public function update(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $contract = $this->contractModel->find((int)$id);
         if (!$contract) {
             $this->session->flash('error', 'Không tìm thấy hợp đồng.');
@@ -150,15 +171,37 @@ class ContractController extends Controller
             return;
         }
 
+        $currentUser = $this->session->currentUser();
+        $targetUser = $this->userModel->find((int)$data['user_id']);
+        $userName = $targetUser['full_name'] ?? ("User #" . $data['user_id']);
+
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $changeModel = new ChangeRequestModel();
+            $title = "Cập nhật hợp đồng #{$id} của {$userName}";
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_CONTRACT,
+                ChangeRequestModel::ACTION_UPDATE,
+                (int)$id,
+                $title,
+                $contract,
+                $data,
+                ['user_name' => $userName],
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu cập nhật hợp đồng đã được gửi và đang chờ Manager phê duyệt.');
+            $this->redirect('admin/contracts');
+            return;
+        }
+
         $diff = AuditLogger::diff($contract, $data);
 
         $this->contractModel->update((int)$id, $data);
 
-        $targetUser = $this->userModel->find((int)$data['user_id']);
         audit_log(
             'CONTRACT_UPDATE',
             'Contract',
-            "Cập nhật hợp đồng #" . $id . " của: " . ($targetUser['full_name'] ?? "User #{$data['user_id']}") . " (Trạng thái: {$data['status']})",
+            "Cập nhật hợp đồng #" . $id . " của: " . $userName . " (Trạng thái: {$data['status']})",
             'Contract',
             (string)$id,
             $diff['old'],
@@ -171,8 +214,36 @@ class ContractController extends Controller
 
     public function destroy(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $contract = $this->contractModel->find((int)$id);
+        if (!$contract) {
+            $this->session->flash('error', 'Không tìm thấy hợp đồng.');
+            $this->redirect('admin/contracts');
+            return;
+        }
+
+        $currentUser = $this->session->currentUser();
+        $targetUser = $this->userModel->find((int)$contract['user_id']);
+        $userName = $targetUser['full_name'] ?? ("User #" . $contract['user_id']);
+
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $changeModel = new ChangeRequestModel();
+            $title = "Xóa hợp đồng #{$id} của {$userName}";
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_CONTRACT,
+                ChangeRequestModel::ACTION_DELETE,
+                (int)$id,
+                $title,
+                $contract,
+                null,
+                ['user_name' => $userName],
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu xóa hợp đồng đã được gửi và đang chờ Manager phê duyệt.');
+            $this->redirect('admin/contracts');
+            return;
+        }
 
         audit_log(
             'CONTRACT_DELETE',

@@ -19,33 +19,49 @@ class DocumentController extends Controller
     {
         $documentModel = new DocumentModel();
         
-        $keyword = $_GET['keyword'] ?? '';
+        $keyword = trim($_GET['keyword'] ?? '');
         $category = $_GET['category'] ?? 'all';
+        $accessType = $_GET['access_type'] ?? 'all';
+        $role = $this->session->get('user_role') ?? '';
 
-        $role = $this->session->get('user_role');
-        $canViewInternal = in_array($role, ['admin', 'teacher', 'manager']);
-        $isInternalOnly = !empty($_GET['is_internal']);
+        if (!empty($_GET['is_internal'])) {
+            $accessType = 'internal';
+        }
 
-        $documentList = $documentModel->getFilteredDocuments($keyword, $category, $isInternalOnly, $canViewInternal);
+        $documentList = $documentModel->getFilteredDocuments($keyword, $category, $accessType, $role);
 
         return $this->view('documents/index', [
             'documentList' => $documentList,
-            'title' => 'Tài Liệu Học Tập - EduCenter',
+            'title' => 'Tài Liệu & Bộ Đề Tự Luyện - EduCenter',
             'currentCategory' => $category,
+            'currentAccessType' => $accessType,
+            'userRole' => $role,
             'isDocumentPage' => true 
         ], $this->getDashboardLayout());
     }
 
     public function detail($slug)
     {
-        $role = $this->session->get('user_role');
-        $canViewInternal = in_array($role, ['admin', 'teacher', 'manager']);
+        $role = $this->session->get('user_role') ?? '';
+        $isStaff = in_array($role, ['admin', 'teacher', 'manager']);
+        $isStudent = ($role === 'student');
 
         $documentModel = new DocumentModel();
-        $document = $documentModel->getBySlug($slug, $canViewInternal);
+        $document = $documentModel->getBySlug($slug);
 
         if (!$document) {
             $this->abort(404, 'Tài liệu không tồn tại');
+        }
+
+        $accessType = $document['access_type'] ?? ($document['is_internal'] ? 'internal' : 'public');
+        if ($accessType === 'internal' && !$isStaff) {
+            $this->abort(403, 'Tài liệu này chỉ dành riêng cho nội bộ trung tâm.');
+        }
+
+        if ($accessType === 'student' && !$isStudent && !$isStaff) {
+            $this->session->flash('error', 'Tài liệu này chỉ dành cho Học viên. Vui lòng đăng nhập để xem chi tiết.');
+            $this->redirect('auth/login');
+            return;
         }
 
         audit_log(
@@ -55,13 +71,221 @@ class DocumentController extends Controller
             'Document',
             (string)$document['id'],
             null,
-            ['slug' => $slug, 'is_internal' => $document['is_internal']]
+            ['slug' => $slug, 'access_type' => $accessType]
         );
 
         return $this->view('documents/detail', [
             'document' => $document,
             'title' => htmlspecialchars($document['title']) . ' - EduCenter',
+            'userRole' => $role,
             'isDocumentPage' => true
+        ], $this->getDashboardLayout());
+    }
+
+    /**
+     * Mở giao diện làm bài tự luyện mô phỏng (R, L, W)
+     */
+    public function practice($slug)
+    {
+        $role = $this->session->get('user_role') ?? '';
+        $isStaff = in_array($role, ['admin', 'teacher', 'manager']);
+        $isStudent = ($role === 'student');
+
+        $documentModel = new DocumentModel();
+        $document = $documentModel->getBySlug($slug);
+
+        if (!$document) {
+            $this->abort(404, 'Bộ đề không tồn tại');
+        }
+
+        $accessType = $document['access_type'] ?? ($document['is_internal'] ? 'internal' : 'public');
+        if ($accessType === 'internal' && !$isStaff) {
+            $this->abort(403, 'Bộ đề này chỉ dành riêng cho nội bộ trung tâm.');
+        }
+
+        if ($accessType === 'student' && !$isStudent && !$isStaff) {
+            $this->session->flash('error', 'Bộ đề tự luyện này chỉ dành cho Học viên. Vui lòng đăng nhập để làm bài.');
+            $this->redirect('auth/login');
+            return;
+        }
+
+        // Kiểm tra xem có phải danh mục tự luyện R, L, W không
+        $practiceCategories = ['bo-de-r', 'bo-de-l', 'bo-de-w'];
+        if (!in_array($document['category'], $practiceCategories)) {
+            $this->redirect('tai-lieu/' . $slug);
+            return;
+        }
+
+        // Nếu liên kết với Quiz, tự động fallback các thông tin còn thiếu từ Quiz
+        $linkedQuiz = null;
+        if (!empty($document['quiz_id'])) {
+            require_once __DIR__ . '/../models/QuizModel.php';
+            $quizModel = new QuizModel();
+            $linkedQuiz = $quizModel->getFullQuiz((int)$document['quiz_id']);
+            if ($linkedQuiz) {
+                if (empty($document['file_path']) && !empty($linkedQuiz['pdf_url'])) {
+                    $document['file_path'] = $linkedQuiz['pdf_url'];
+                }
+                if (empty($document['audio_url']) && !empty($linkedQuiz['audio_url'])) {
+                    $document['audio_url'] = $linkedQuiz['audio_url'];
+                }
+                if (empty($document['duration_minutes']) && !empty($linkedQuiz['duration_minutes'])) {
+                    $document['duration_minutes'] = $linkedQuiz['duration_minutes'];
+                }
+                if (empty($document['total_questions'])) {
+                    $document['total_questions'] = $quizModel->getQuestionCount((int)$document['quiz_id']);
+                }
+            }
+        }
+
+        $parsedAnswers = $documentModel->parseAnswerKeys($document['answer_keys'] ?? '');
+        $totalQuestions = (int)($document['total_questions'] ?? 0);
+        if ($totalQuestions <= 0) {
+            $totalQuestions = count($parsedAnswers);
+        }
+        if ($totalQuestions <= 0) {
+            $totalQuestions = 40; // Default IELTS count
+        }
+
+        return $this->view('documents/practice', [
+            'document'       => $document,
+            'linkedQuiz'     => $linkedQuiz,
+            'totalQuestions' => $totalQuestions,
+            'currentUser'    => $this->session->currentUser(),
+            'title'          => 'Làm bài tự luyện: ' . htmlspecialchars($document['title']),
+            'isFullWidth'    => true,
+        ], 'auth'); // Focus layout without sidebars
+    }
+
+    /**
+     * Nộp bài tự luyện mô phỏng
+     */
+    public function submitPractice($slug)
+    {
+        $role = $this->session->get('user_role') ?? '';
+        $isStaff = in_array($role, ['admin', 'teacher', 'manager']);
+        $isStudent = ($role === 'student');
+
+        $documentModel = new DocumentModel();
+        $document = $documentModel->getBySlug($slug);
+
+        if (!$document) {
+            $this->abort(404, 'Bộ đề không tồn tại');
+        }
+
+        $accessType = $document['access_type'] ?? ($document['is_internal'] ? 'internal' : 'public');
+        if ($accessType === 'internal' && !$isStaff) {
+            $this->abort(403, 'Không có quyền truy cập');
+        }
+        if ($accessType === 'student' && !$isStudent && !$isStaff) {
+            $this->session->flash('error', 'Vui lòng đăng nhập học viên.');
+            $this->redirect('auth/login');
+            return;
+        }
+
+        $currentUser = $this->session->currentUser();
+        $userId = $currentUser['id'] ?? null;
+        $guestName = trim($_POST['guest_name'] ?? '');
+        $guestPhone = trim($_POST['guest_phone'] ?? '');
+        $guestEmail = trim($_POST['guest_email'] ?? '');
+
+        $category = $document['category'];
+        $attemptId = null;
+
+        if ($category === 'bo-de-w') {
+            // WRITING: Không chấm điểm, lưu bài viết và hiển thị gợi ý & bài mẫu
+            $writingContent = trim($_POST['writing_content'] ?? '');
+            if (empty($writingContent) && !empty($_POST['writing'])) {
+                if (is_array($_POST['writing'])) {
+                    $parts = [];
+                    foreach ($_POST['writing'] as $t => $w) {
+                        if (trim($w) !== '') {
+                            $parts[] = "=== TASK {$t} ===\n" . trim($w);
+                        }
+                    }
+                    $writingContent = implode("\n\n", $parts);
+                } else {
+                    $writingContent = trim($_POST['writing']);
+                }
+            }
+            
+            $attemptId = $documentModel->savePracticeAttempt([
+                'document_id'    => (int)$document['id'],
+                'user_id'        => $userId ? (int)$userId : null,
+                'guest_name'     => $guestName ?: null,
+                'guest_phone'    => $guestPhone ?: null,
+                'guest_email'    => $guestEmail ?: null,
+                'score'          => null,
+                'correct_count'  => 0,
+                'total_questions'=> 0,
+                'answers_json'   => null,
+                'writing_content'=> $writingContent,
+            ]);
+
+            $this->session->flash('success', 'Nộp bài viết thành công! Bạn có thể xem gợi ý và bài viết mẫu bên dưới.');
+        } else {
+            // READING & LISTENING: Tự động chấm điểm
+            $rawAnswers = $_POST['answers'] ?? []; // answers[1] = 'A' OR answers[section][q]
+            $answers = [];
+            $qIdx = 1;
+            foreach ($rawAnswers as $k => $v) {
+                if (is_array($v)) {
+                    foreach ($v as $subQ => $subVal) {
+                        $answers[$qIdx] = $subVal;
+                        $qIdx++;
+                    }
+                } else {
+                    $answers[$k] = $v;
+                }
+            }
+
+            $gradeResult = $documentModel->gradePractice((int)$document['id'], $answers);
+
+            $attemptId = $documentModel->savePracticeAttempt([
+                'document_id'    => (int)$document['id'],
+                'user_id'        => $userId ? (int)$userId : null,
+                'guest_name'     => $guestName ?: null,
+                'guest_phone'    => $guestPhone ?: null,
+                'guest_email'    => $guestEmail ?: null,
+                'score'          => $gradeResult['score'],
+                'correct_count'  => $gradeResult['correct'],
+                'total_questions'=> $gradeResult['total'],
+                'answers_json'   => json_encode($gradeResult['details'], JSON_UNESCAPED_UNICODE),
+                'writing_content'=> null,
+            ]);
+
+            $this->session->flash('success', "Nộp bài thành công! Bạn đạt {$gradeResult['score']}/10 ({$gradeResult['correct']}/{$gradeResult['total']} câu đúng).");
+        }
+
+        $this->redirect('tai-lieu/' . $slug . '/ket-qua/' . $attemptId);
+    }
+
+    /**
+     * Xem kết quả bài làm tự luyện
+     */
+    public function practiceResult($slug, $attemptId)
+    {
+        $documentModel = new DocumentModel();
+        $document = $documentModel->getBySlug($slug);
+        if (!$document) {
+            $this->abort(404, 'Tài liệu không tồn tại');
+        }
+
+        $attempt = $documentModel->getPracticeAttempt((int)$attemptId);
+        if (!$attempt || (int)$attempt['document_id'] !== (int)$document['id']) {
+            $this->abort(404, 'Kết quả không tồn tại');
+        }
+
+        $details = [];
+        if (!empty($attempt['answers_json'])) {
+            $details = json_decode($attempt['answers_json'], true) ?: [];
+        }
+
+        return $this->view('documents/practice_result', [
+            'document' => $document,
+            'attempt'  => $attempt,
+            'details'  => $details,
+            'title'    => 'Kết quả tự luyện: ' . htmlspecialchars($document['title']),
         ], $this->getDashboardLayout());
     }
 }

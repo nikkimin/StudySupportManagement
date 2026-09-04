@@ -154,14 +154,14 @@
     <!-- Thanh tìm kiếm -->
     <div class="search-section p-4 mb-5">
         <form action="<?= url('tin-tuc') ?>" method="GET" class="row g-3 align-items-end">
-            <div class="col-md-5">
+            <div class="col-md-4">
                 <label class="form-label fw-semibold">Tìm kiếm</label>
                 <div class="input-group">
                     <span class="input-group-text border-0"><i class="fas fa-magnifying-glass"></i></span>
                     <input type="text" name="keyword" class="form-control border-0" placeholder="Nhập từ khóa..." value="<?= htmlspecialchars($_GET['keyword'] ?? '') ?>">
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label class="form-label fw-semibold">Chuyên đề</label>
                 <select name="category" class="form-select">
                     <option value="all" <?= ($_GET['category'] ?? '') === 'all' ? 'selected' : '' ?>>Tất cả</option>
@@ -171,16 +171,27 @@
                     <option value="Khác" <?= ($_GET['category'] ?? '') === 'Khác' ? 'selected' : '' ?>>Khác</option>
                 </select>
             </div>
-            <?php if (Session::get('user_role') === 'teacher' || Session::get('user_role') === 'admin'): ?>
+            <?php 
+                $curRole = Session::get('user_role') ?? '';
+                $isStaff = in_array($curRole, ['admin', 'teacher', 'manager']);
+                $isStudent = ($curRole === 'student');
+                $curAccess = $_GET['access_type'] ?? 'all';
+            ?>
+            <?php if ($isStaff || $isStudent): ?>
             <div class="col-md-3">
-                <div class="form-check m-0 mb-2">
-                    <input class="form-check-input cursor-pointer" type="checkbox" name="is_internal" value="1" id="cat-noi-bo" <?= !empty($_GET['is_internal']) ? 'checked' : '' ?>>
-                    <label class="form-check-label cursor-pointer fw-bold" for="cat-noi-bo">Tin tức nội bộ</label>
-                </div>
+                <label class="form-label fw-semibold">Loại tin tức</label>
+                <select name="access_type" class="form-select">
+                    <option value="all" <?= $curAccess === 'all' ? 'selected' : '' ?>>Tất cả loại</option>
+                    <option value="public" <?= $curAccess === 'public' ? 'selected' : '' ?>>Công khai</option>
+                    <option value="student" <?= $curAccess === 'student' ? 'selected' : '' ?>>Học viên</option>
+                    <?php if ($isStaff): ?>
+                    <option value="internal" <?= $curAccess === 'internal' ? 'selected' : '' ?>>Nội bộ</option>
+                    <?php endif; ?>
+                </select>
             </div>
             <?php endif; ?>
             <div class="col-md-auto ms-auto">
-                <button type="submit" class="btn btn-search-apply w-100">Áp dụng</button>
+                <button type="submit" class="btn btn-search-apply w-100 px-4">Áp dụng</button>
             </div>
         </form>
     </div>
@@ -189,7 +200,7 @@
     <div class="row g-4">
     <?php foreach ($newsList as $news): ?>
     <div class="col-md-4">
-        <div class="card h-100 news-card border-0 d-flex flex-column">
+        <div class="card h-100 news-card border-0 d-flex flex-column position-relative">
             <?php 
                 $thumb = !empty($news['thumbnail']) ? trim($news['thumbnail']) : '';
                 if ($thumb === '' || strtolower($thumb) === 'null') {
@@ -201,8 +212,20 @@
                 } else {
                     $thumb = get_image('uploads/news/' . ltrim($thumb, '/'));
                 }
+                $aType = $news['access_type'] ?? ($news['is_internal'] ? 'internal' : 'public');
             ?>
-            <img src="<?= $thumb ?>" class="card-img-top" alt="<?= htmlspecialchars($news['title']) ?>">
+            <div class="position-relative">
+                <img src="<?= $thumb ?>" class="card-img-top" alt="<?= htmlspecialchars($news['title']) ?>">
+                <div class="position-absolute top-0 end-0 m-2">
+                    <?php if ($aType === 'public'): ?>
+                        <span class="badge bg-success bg-opacity-90 shadow-sm px-2 py-1"><i class="fas fa-globe me-1"></i>Công khai</span>
+                    <?php elseif ($aType === 'student'): ?>
+                        <span class="badge bg-primary bg-opacity-90 shadow-sm px-2 py-1"><i class="fas fa-user-graduate me-1"></i>Học viên</span>
+                    <?php elseif ($aType === 'internal'): ?>
+                        <span class="badge bg-warning text-dark bg-opacity-90 shadow-sm px-2 py-1"><i class="fas fa-lock me-1"></i>Nội bộ</span>
+                    <?php endif; ?>
+                </div>
+            </div>
             
             <div class="card-body d-flex flex-column p-4">
                 <h5 class="card-title fw-bold mb-2"><?= htmlspecialchars($news['title']) ?></h5>

@@ -3,16 +3,151 @@ class ClassSessionModel extends Model
 {
     protected string $table = 'class_sessions';
 
+    public static function hasValidLesson(?string $title, ?string $content): bool
+    {
+        $title = trim((string)$title);
+        $content = trim((string)$content);
+        if ($title === '') {
+            return false;
+        }
+        // Placeholder like 'Lesson 1', 'Lesson 2' with empty content is not a real lesson
+        if (preg_match('/^Lesson\s+\d+$/i', $title) && $content === '') {
+            return false;
+        }
+        return true;
+    }
+
+    public static function getShiftInfo(?string $startTime, ?string $endTime): array
+    {
+        $startH = 0;
+        if ($startTime) {
+            $parts = explode(':', $startTime);
+            $startH = (int)$parts[0];
+        }
+        if ($startH < 12) {
+            $shiftName = 'Ca sáng';
+        } elseif ($startH < 17) {
+            $shiftName = 'Ca chiều';
+        } else {
+            $shiftName = 'Ca tối';
+        }
+
+        $timeStr = '';
+        if ($startTime && $endTime) {
+            $timeStr = substr($startTime, 0, 5) . ' - ' . substr($endTime, 0, 5);
+        } elseif ($startTime) {
+            $timeStr = substr($startTime, 0, 5);
+        }
+
+        return [
+            'shift_name'  => $shiftName,
+            'shift_time'  => $timeStr,
+            'full_label'  => $shiftName . ($timeStr ? ': ' . $timeStr : '')
+        ];
+    }
+
+    public function syncOverdueSessions(?int $classId = null): void
+    {
+        $whereClass = $classId !== null ? " AND cs.class_id = " . (int)$classId : "";
+        $sessions = $this->db->query(
+            "SELECT cs.id, cs.session_date, cs.end_time, cs.status AS session_status,
+                    l.id AS lesson_id, l.title AS lesson_title, l.content AS lesson_content, l.status AS lesson_status
+             FROM class_sessions cs
+             LEFT JOIN lessons l ON cs.id = l.class_session_id
+             WHERE CONCAT(cs.session_date, ' ', COALESCE(cs.end_time, '23:59:59')) < NOW()
+               AND (cs.status != 'cancelled' OR (l.id IS NOT NULL AND l.status != 'cancelled'))
+               {$whereClass}"
+        );
+
+        foreach ($sessions as $s) {
+            $hasLesson = self::hasValidLesson($s['lesson_title'], $s['lesson_content']);
+            if (!$hasLesson) {
+                // Buổi học quá hạn mà không có bài học -> Đặt trạng thái là đã hủy
+                $this->db->execute("UPDATE class_sessions SET status = 'cancelled' WHERE id = ?", [(int)$s['id']]);
+                if (!empty($s['lesson_id'])) {
+                    $this->db->execute("UPDATE lessons SET status = 'cancelled' WHERE id = ?", [(int)$s['lesson_id']]);
+                }
+            }
+        }
+    }
+
+    public function updateSessionStatus(int $sessionId, string $status, ?string $lessonTitle = null, ?string $lessonContent = null): array
+    {
+        $session = $this->db->queryOne("SELECT * FROM class_sessions WHERE id = ?", [$sessionId]);
+        if (!$session) {
+            return ['success' => false, 'message' => 'Buổi học không tồn tại.'];
+        }
+
+        $lesson = $this->db->queryOne("SELECT * FROM lessons WHERE class_session_id = ? LIMIT 1", [$sessionId]);
+
+        $effectiveTitle = $lessonTitle !== null ? trim($lessonTitle) : ($lesson['title'] ?? '');
+        $effectiveContent = $lessonContent !== null ? trim($lessonContent) : ($lesson['content'] ?? '');
+        $hasLesson = self::hasValidLesson($effectiveTitle, $effectiveContent);
+
+        $warningMessage = null;
+
+        if ($status === 'taught' || $status === 'completed') {
+            if (!$hasLesson) {
+                $status = 'upcoming';
+                $warningMessage = 'Không thể đặt trạng thái "Đã dạy" do buổi học chưa có nội dung bài học. Đã chuyển về "Sắp dạy".';
+            } else {
+                $status = 'taught';
+            }
+        } elseif ($status !== 'cancelled') {
+            $status = 'upcoming';
+        }
+
+        // Cập nhật class_sessions
+        $this->db->execute("UPDATE class_sessions SET status = ? WHERE id = ?", [$status, $sessionId]);
+
+        // Cập nhật lessons nếu có
+        if ($lesson) {
+            $this->db->execute("UPDATE lessons SET status = ? WHERE id = ?", [$status, (int)$lesson['id']]);
+        }
+
+        $labels = [
+            'upcoming'  => 'Sắp dạy',
+            'taught'    => 'Đã dạy',
+            'completed' => 'Đã dạy',
+            'cancelled' => 'Đã hủy'
+        ];
+
+        $styles = [
+            'upcoming'  => ['bg' => '#E3F2FD', 'color' => '#1565C0'],
+            'taught'    => ['bg' => '#E8F5E9', 'color' => '#2E7D32'],
+            'completed' => ['bg' => '#E8F5E9', 'color' => '#2E7D32'],
+            'cancelled' => ['bg' => '#FFEBEE', 'color' => '#C62828'],
+        ];
+
+        return [
+            'success'     => true,
+            'status'      => $status,
+            'label'       => $labels[$status] ?? $status,
+            'badge_bg'    => $styles[$status]['bg'] ?? '#f5f5f5',
+            'badge_color' => $styles[$status]['color'] ?? '#333333',
+            'warning'     => $warningMessage,
+            'message'     => $warningMessage ?: 'Cập nhật trạng thái buổi học thành công.'
+        ];
+    }
+
     public function getByStudent(int $studentId): array
     {
+        $this->syncOverdueSessions();
         return $this->db->query(
-            "SELECT cs.*, cl.name AS class_name, cl.room, cl.schedule AS class_schedule,
-                    c.name AS course_name, c.entry_score, c.target_score, u.full_name AS teacher_name
+            "SELECT cs.*, cl.name AS class_name, COALESCE(cs.room, cl.room) AS room, cl.schedule AS class_schedule,
+                    c.name AS course_name, c.entry_score, c.target_score, u.full_name AS teacher_name,
+                    l.id AS lesson_id, l.title AS lesson_title, l.content AS lesson_content,
+                    l.status AS lesson_status,
+                    (SELECT COUNT(*) FROM class_sessions cs2 
+                     WHERE cs2.class_id = cs.class_id 
+                       AND (cs2.session_date < cs.session_date OR (cs2.session_date = cs.session_date AND cs2.id <= cs.id))
+                    ) AS session_num
              FROM class_sessions cs
              JOIN classes cl ON cs.class_id = cl.id
              JOIN courses c  ON cl.course_id = c.id
              JOIN enrollments e ON e.class_id = cl.id AND e.student_id = ?
              LEFT JOIN users u ON cl.teacher_id = u.id
+             LEFT JOIN lessons l ON l.class_session_id = cs.id
              WHERE e.status = 'active'
              ORDER BY cs.session_date ASC, cs.start_time ASC",
             [$studentId]
@@ -73,16 +208,21 @@ class ClassSessionModel extends Model
 
     public function getByTeacher(int $teacherId): array
     {
+        $this->syncOverdueSessions();
         return $this->db->query(
             "SELECT cs.*, cl.name AS class_name, 
                     COALESCE(cs.room, cl.room) AS room, cl.schedule AS class_schedule,
-                          c.name AS course_name, c.entry_score, c.target_score,
-                          (SELECT l.status FROM lessons l
-                        WHERE l.class_session_id = cs.id
-                        ORDER BY l.id DESC LIMIT 1) AS lesson_status
+                    c.name AS course_name, c.entry_score, c.target_score,
+                    l.id AS lesson_id, l.title AS lesson_title, l.content AS lesson_content,
+                    l.status AS lesson_status,
+                    (SELECT COUNT(*) FROM class_sessions cs2 
+                     WHERE cs2.class_id = cs.class_id 
+                       AND (cs2.session_date < cs.session_date OR (cs2.session_date = cs.session_date AND cs2.id <= cs.id))
+                    ) AS session_num
              FROM class_sessions cs
              JOIN classes cl ON cs.class_id = cl.id
              JOIN courses c  ON cl.course_id = c.id
+             LEFT JOIN lessons l ON l.class_session_id = cs.id
              WHERE cl.teacher_id = ?
              ORDER BY cs.session_date ASC, cs.start_time ASC",
             [$teacherId]
@@ -96,7 +236,7 @@ class ClassSessionModel extends Model
             "SELECT COUNT(DISTINCT cs.id) as cnt 
              FROM class_sessions cs 
              LEFT JOIN lessons l ON (l.class_session_id = cs.id OR (l.class_id = cs.class_id AND l.lesson_date = cs.session_date))
-             WHERE cs.class_id = ? AND (cs.status = 'completed' OR l.status = 'taught' OR CONCAT(cs.session_date, ' ', cs.end_time) < NOW())",
+             WHERE cs.class_id = ? AND (cs.status = 'completed' OR cs.status = 'taught' OR l.status = 'taught' OR CONCAT(cs.session_date, ' ', cs.end_time) < NOW())",
             [$classId]
         )['cnt'] ?? 0;
         return ['total' => (int)$total, 'taught' => (int)$taught];
@@ -110,7 +250,7 @@ class ClassSessionModel extends Model
              LEFT JOIN lessons l ON cs.id = l.class_session_id 
              WHERE cs.class_id = ? 
                AND cs.session_date <= CURDATE() 
-               AND l.id IS NULL 
+               AND (l.id IS NULL OR TRIM(COALESCE(l.title, '')) = '')
              ORDER BY cs.session_date ASC 
              LIMIT 1",
             [$classId]

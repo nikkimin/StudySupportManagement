@@ -62,7 +62,7 @@ class CourseController extends Controller
 
     public function create(): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $this->view('admin/courses/create', [
             'title'       => 'Thêm khóa học',
             'currentUser' => $this->session->currentUser(),
@@ -74,7 +74,7 @@ class CourseController extends Controller
 
     public function store(): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $data   = $this->collectFormData();
         $errors = $this->validateCourse($data);
 
@@ -86,7 +86,8 @@ class CourseController extends Controller
             return;
         }
 
-        $newId = $this->courseModel->create([
+        $currentUser = $this->session->currentUser();
+        $payload = [
             'name'        => $data['name'],
             'description' => $data['description'] ?: null,
             'entry_score' => $data['entry_score'] ?: null,
@@ -95,7 +96,28 @@ class CourseController extends Controller
             'duration'    => $data['duration'] ?: null,
             'status'      => $data['status'],
             'created_at'  => date('Y-m-d H:i:s'),
-        ]);
+        ];
+
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $changeModel = new ChangeRequestModel();
+            $title = "Thêm khóa học mới: " . $data['name'];
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_COURSE,
+                ChangeRequestModel::ACTION_CREATE,
+                null,
+                $title,
+                null,
+                $payload,
+                null,
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu thêm mới khóa học đã được gửi và đang chờ Manager phê duyệt.');
+            $this->redirect('admin/courses');
+            return;
+        }
+
+        $newId = $this->courseModel->create($payload);
 
         audit_log(
             'COURSE_CREATE',
@@ -119,7 +141,7 @@ class CourseController extends Controller
         $isViewMode = $isManager || ($_GET['view'] ?? '') === '1';
 
         if (!$isViewMode) {
-            $this->requireRole(ROLE_ADMIN);
+            $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         }
 
         $course = $this->findOr404((int) $id);
@@ -137,7 +159,7 @@ class CourseController extends Controller
 
     public function update(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $course = $this->findOr404((int) $id);
         $data   = $this->collectFormData();
         $errors = $this->validateCourse($data);
@@ -161,6 +183,26 @@ class CourseController extends Controller
             'updated_at'  => date('Y-m-d H:i:s'),
         ];
 
+        $currentUser = $this->session->currentUser();
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $changeModel = new ChangeRequestModel();
+            $title = "Cập nhật khóa học #" . $id . ": " . $data['name'];
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_COURSE,
+                ChangeRequestModel::ACTION_UPDATE,
+                (int)$id,
+                $title,
+                $course,
+                $updateData,
+                null,
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu cập nhật khóa học đã được gửi và đang chờ Manager phê duyệt.');
+            $this->redirect('admin/courses');
+            return;
+        }
+
         $diff = AuditLogger::diff($course, $updateData);
 
         $this->courseModel->update((int) $id, $updateData);
@@ -182,7 +224,7 @@ class CourseController extends Controller
 
     public function destroy(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $course = $this->findOr404((int) $id);
 
         $studentCount = $this->courseModel->countStudents((int) $id);
@@ -190,6 +232,26 @@ class CourseController extends Controller
             $this->session->flash('error',
                 'Không thể xóa khóa học "' . e($course['name']) . '" vì đang có ' . $studentCount . ' học viên đăng ký.'
             );
+            $this->redirect('admin/courses');
+            return;
+        }
+
+        $currentUser = $this->session->currentUser();
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $changeModel = new ChangeRequestModel();
+            $title = "Xóa khóa học #" . $id . ": " . $course['name'];
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_COURSE,
+                ChangeRequestModel::ACTION_DELETE,
+                (int)$id,
+                $title,
+                $course,
+                null,
+                null,
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu xóa khóa học đã được gửi và đang chờ Manager phê duyệt.');
             $this->redirect('admin/courses');
             return;
         }

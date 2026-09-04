@@ -1463,7 +1463,7 @@ $roleLabel = match ($currentUser['role'] ?? '') {
         ?>
         <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
             <!-- 1. TỔNG QUAN -->
-            <a href="<?= url('manager/dashboard') ?>" class="sidebar-nav-link <?= (activeGroup('manager/dashboard') || activeGroup('manager')) && !activeGroup('manager/reports') && !activeGroup('manager/support') && !activeGroup('manager/contracts') && !activeGroup('manager/classes') && !activeGroup('manager/courses') && !activeGroup('manager/enrollments') && !activeGroup('manager/users') && !activeGroup('manager/audit-logs') && !activeGroup('assessments') ? 'active' : '' ?>" data-label="Tổng quan">
+            <a href="<?= url('manager/dashboard') ?>" class="sidebar-nav-link <?= (activeGroup('manager/dashboard') || activeGroup('manager')) && !activeGroup('manager/reports') && !activeGroup('manager/support') && !activeGroup('manager/contracts') && !activeGroup('manager/classes') && !activeGroup('manager/courses') && !activeGroup('manager/enrollments') && !activeGroup('manager/users') && !activeGroup('manager/audit-logs') && !activeGroup('assessments') && !activeGroup('manager/change-requests') ? 'active' : '' ?>" data-label="Tổng quan">
                 <span class="material-symbols-outlined">dashboard</span>
                 <span class="nav-label">Tổng quan</span>
             </a>
@@ -1500,15 +1500,36 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                 <span class="nav-label">Phiếu đánh giá</span>
             </a>
 
-            <!-- 3. PHÊ DUYỆT & VẬN HÀNH -->
-            <a href="<?= url('manager/contracts') ?>" class="sidebar-nav-link <?= activeGroup('manager/contracts') || activeGroup('admin/contracts') ? 'active' : '' ?>" data-label="Hợp đồng">
-                <span class="material-symbols-outlined">description</span>
-                <span class="nav-label">Hợp đồng</span>
-            </a>
-            <a href="<?= url('manager/support') ?>" class="sidebar-nav-link <?= activeGroup('manager/support') || activeGroup('admin/support') ? 'active' : '' ?>" data-label="Duyệt đơn">
-                <span class="material-symbols-outlined">support_agent</span>
-                <span class="nav-label">Duyệt đơn</span>
-            </a>
+            <!-- 3. YÊU CẦU PHÊ DUYỆT -->
+            <?php
+            $pendingChangeCount = 0;
+            if (class_exists('ChangeRequestModel')) {
+                try { $pendingChangeCount = (new ChangeRequestModel())->countPending(); } catch (\Throwable $e) {}
+            }
+            $isManagerApprovalActive = activeGroup('manager/change-requests') || activeGroup('manager/support') || activeGroup('admin/support');
+            ?>
+            <div class="sidebar-dropdown-wrapper position-relative">
+                <a href="javascript:void(0)"
+                   class="sidebar-nav-link sidebar-dropdown-toggle <?= $isManagerApprovalActive ? 'active-parent expanded-open' : '' ?>"
+                   id="managerApprovalDropdownToggle"
+                   data-label="Yêu cầu phê duyệt"
+                   onclick="toggleSidebarDropdown(event, 'managerApprovalDropdown')">
+                    <span class="material-symbols-outlined">approval_delegation</span>
+                    <span class="nav-label">Yêu cầu phê duyệt</span>
+                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
+                </a>
+                <div class="sidebar-submenu <?= $isManagerApprovalActive ? 'show' : '' ?>" id="managerApprovalDropdown">
+                    <div class="floating-menu-title">Yêu cầu phê duyệt</div>
+                    <a href="<?= url('manager/change-requests') ?>" class="sidebar-sub-link <?= activeGroup('manager/change-requests') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">approval_delegation</span>
+                        <span>Phê duyệt thay đổi</span>
+                    </a>
+                    <a href="<?= url('manager/support') ?>" class="sidebar-sub-link <?= (activeGroup('manager/support') || activeGroup('admin/support')) ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">support_agent</span>
+                        <span>Duyệt đơn</span>
+                    </a>
+                </div>
+            </div>
 
             <!-- 4. ĐÀO TẠO -->
             <div class="sidebar-dropdown-wrapper position-relative">
@@ -1572,9 +1593,15 @@ $roleLabel = match ($currentUser['role'] ?? '') {
         ?>
         <nav class="d-flex flex-column flex-grow-1 overflow-y-auto overflow-x-hidden mt-2">
             <!-- 1. TỔNG QUAN -->
-            <a href="<?= url('admin/dashboard') ?>" class="sidebar-nav-link <?= (activeGroup('admin/dashboard') || activeGroup('admin')) && !activeGroup('admin/reports') && !activeGroup('admin/support') && !activeGroup('admin/contracts') && !activeGroup('admin/classes') && !activeGroup('admin/courses') && !activeGroup('admin/enrollments') && !activeGroup('admin/enrollment') && !activeGroup('admin/users') && !activeGroup('admin/documents') && !activeGroup('admin/news') && !activeGroup('admin/quizzes') && !activeGroup('admin/lessons') && !activeGroup('admin/audit-logs') && !activeGroup('assessments') ? 'active' : '' ?>" data-label="Tổng quan">
+            <a href="<?= url('admin/dashboard') ?>" class="sidebar-nav-link <?= (activeGroup('admin/dashboard') || activeGroup('admin')) && !activeGroup('admin/reports') && !activeGroup('admin/support') && !activeGroup('admin/contracts') && !activeGroup('admin/classes') && !activeGroup('admin/courses') && !activeGroup('admin/enrollments') && !activeGroup('admin/enrollment') && !activeGroup('admin/users') && !activeGroup('admin/documents') && !activeGroup('admin/news') && !activeGroup('admin/quizzes') && !activeGroup('admin/lessons') && !activeGroup('admin/audit-logs') && !activeGroup('assessments') && !activeGroup('admin/change-requests') ? 'active' : '' ?>" data-label="Tổng quan">
                 <span class="material-symbols-outlined">dashboard</span>
                 <span class="nav-label">Tổng quan</span>
+            </a>
+
+            <!-- YÊU CẦU CHỜ DUYỆT (Maker-Checker) -->
+            <a href="<?= url('admin/change-requests') ?>" class="sidebar-nav-link <?= activeGroup('admin/change-requests') ? 'active' : '' ?>" data-label="Chờ duyệt">
+                <span class="material-symbols-outlined">pending_actions</span>
+                <span class="nav-label">Yêu cầu chờ duyệt</span>
             </a>
 
             <!-- 2. ĐÀO TẠO (Học vụ) -->
@@ -1638,10 +1665,6 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                         <span class="material-symbols-outlined fs-6">badge</span>
                         <span>Nhân sự</span>
                     </a>
-                    <a href="<?= url('admin/users/create') ?>" class="sidebar-sub-link <?= activeGroup('admin/users/create') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">person_add</span>
-                        <span>Thêm người dùng</span>
-                    </a>
                 </div>
             </div>
 
@@ -1678,7 +1701,6 @@ $roleLabel = match ($currentUser['role'] ?? '') {
                 <span class="material-symbols-outlined">support_agent</span>
                 <span class="nav-label">Hỗ trợ</span>
             </a>
-
             <!-- 6. BÁO CÁO -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
@@ -2152,5 +2174,6 @@ $roleLabel = match ($currentUser['role'] ?? '') {
         };
     })();
     </script>
+    <?php require_once __DIR__ . '/../partials/deep_linking_helper.php'; ?>
 </body>
 </html>

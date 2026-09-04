@@ -100,9 +100,11 @@ class ClassController extends Controller
 
     // ── Thêm học viên vào lớp ────────────────────────────────────
 
+    // ── Thêm học viên vào lớp ────────────────────────────────────
+
     public function addStudent(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $class      = $this->findOr404((int) $id);
         $studentIds = $_POST['student_ids'] ?? [];
 
@@ -123,6 +125,44 @@ class ClassController extends Controller
 
         if ($maxLeft <= 0) {
             $this->session->flash('error', "Lớp đã đủ sĩ số ({$class['max_students']} học viên).");
+            $this->redirect('admin/classes/' . $id);
+            return;
+        }
+
+        $currentUser = $this->session->currentUser();
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $validStudentIds = [];
+            $studentNames = [];
+            foreach ($studentIds as $sid) {
+                $sid = (int)$sid;
+                if (!$sid || $this->classModel->isStudentEnrolled((int)$id, $sid)) continue;
+                $stu = $this->userModel->find($sid);
+                if ($stu) {
+                    $validStudentIds[] = $sid;
+                    $studentNames[] = $stu['full_name'] ?? ("#{$sid}");
+                }
+            }
+
+            if (empty($validStudentIds)) {
+                $this->session->flash('error', 'Không có học viên hợp lệ để thêm (có thể đã trong lớp).');
+                $this->redirect('admin/classes/' . $id);
+                return;
+            }
+
+            $changeModel = new ChangeRequestModel();
+            $title = "Thêm " . count($validStudentIds) . " học viên vào lớp " . $class['name'];
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_CLASS,
+                ChangeRequestModel::ACTION_ADD_STUDENT,
+                (int)$id,
+                $title,
+                null,
+                ['student_ids' => $validStudentIds],
+                ['class_name' => $class['name'], 'student_names' => $studentNames],
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu thêm học viên vào lớp đã được gửi và đang chờ Manager phê duyệt.');
             $this->redirect('admin/classes/' . $id);
             return;
         }
@@ -193,12 +233,32 @@ class ClassController extends Controller
 
     public function removeStudent(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
-        $class = $this->findOr404((int) $id); // Kiểm tra lớp tồn tại
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        $class = $this->findOr404((int) $id);
 
         $enrollmentId = (int) ($_POST['enrollment_id'] ?? 0);
         if (!$enrollmentId) {
             $this->session->flash('error', 'Dữ liệu không hợp lệ.');
+            $this->redirect('admin/classes/' . $id);
+            return;
+        }
+
+        $currentUser = $this->session->currentUser();
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $changeModel = new ChangeRequestModel();
+            $title = "Xóa học viên khỏi lớp {$class['name']} (Mã ghi danh #{$enrollmentId})";
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_CLASS,
+                ChangeRequestModel::ACTION_REMOVE_STUDENT,
+                (int)$id,
+                $title,
+                ['class_name' => $class['name'], 'enrollment_id' => $enrollmentId],
+                ['enrollment_id' => $enrollmentId],
+                ['class_name' => $class['name']],
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu xóa học viên khỏi lớp đã được gửi và đang chờ Manager phê duyệt.');
             $this->redirect('admin/classes/' . $id);
             return;
         }
@@ -222,7 +282,7 @@ class ClassController extends Controller
 
     public function create(): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $this->view('admin/classes/create', [
             'title'       => 'Thêm lớp học',
             'currentUser' => $this->session->currentUser(),
@@ -236,7 +296,7 @@ class ClassController extends Controller
 
     public function store(): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $data   = $this->collectFormData();
         $errors = $this->validateClass($data);
 
@@ -248,7 +308,8 @@ class ClassController extends Controller
             return;
         }
 
-        $newId = $this->classModel->create([
+        $currentUser = $this->session->currentUser();
+        $payload = [
             'name'        => $data['name'],
             'course_id'   => $data['course_id'],
             'teacher_id'  => $data['teacher_id'] ?: null,
@@ -257,7 +318,35 @@ class ClassController extends Controller
             'max_students'=> $data['max_students'],
             'status'      => $data['status'],
             'created_at'  => date('Y-m-d H:i:s'),
-        ]);
+        ];
+
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $course = $this->courseModel->find($data['course_id']);
+            $teacher = $data['teacher_id'] ? $this->userModel->find($data['teacher_id']) : null;
+            $extra = [
+                'course_name'  => $course['name'] ?? null,
+                'teacher_name' => $teacher['full_name'] ?? null,
+            ];
+
+            $changeModel = new ChangeRequestModel();
+            $title = "Thêm lớp học mới: " . $data['name'];
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_CLASS,
+                ChangeRequestModel::ACTION_CREATE,
+                null,
+                $title,
+                null,
+                $payload,
+                $extra,
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu thêm lớp học mới đã được gửi và đang chờ Manager phê duyệt.');
+            $this->redirect('admin/classes');
+            return;
+        }
+
+        $newId = $this->classModel->create($payload);
         $this->classModel->generateSessions((int) $newId);
         $this->handleFileUploads((int) $newId);
 
@@ -279,7 +368,7 @@ class ClassController extends Controller
 
     public function edit(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $class = $this->findOr404((int) $id);
 
         $this->view('admin/classes/edit', [
@@ -298,7 +387,7 @@ class ClassController extends Controller
 
     public function update(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $class  = $this->findOr404((int) $id);
         $data   = $this->collectFormData();
         $errors = $this->validateClass($data);
@@ -320,6 +409,33 @@ class ClassController extends Controller
             'max_students' => $data['max_students'],
             'status'       => $data['status'],
         ];
+
+        $currentUser = $this->session->currentUser();
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $course = $this->courseModel->find($updateData['course_id']);
+            $teacher = $updateData['teacher_id'] ? $this->userModel->find($updateData['teacher_id']) : null;
+            $extra = [
+                'course_name'  => $course['name'] ?? null,
+                'teacher_name' => $teacher['full_name'] ?? null,
+            ];
+
+            $changeModel = new ChangeRequestModel();
+            $title = "Cập nhật lớp học #" . $id . ": " . $data['name'];
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_CLASS,
+                ChangeRequestModel::ACTION_UPDATE,
+                (int)$id,
+                $title,
+                $class,
+                $updateData,
+                $extra,
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu cập nhật lớp học đã được gửi và đang chờ Manager phê duyệt.');
+            $this->redirect('admin/classes');
+            return;
+        }
 
         $diff = AuditLogger::diff($class, $updateData);
 
@@ -355,15 +471,9 @@ class ClassController extends Controller
 
     public function destroy(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $class        = $this->findOr404((int) $id);
         $studentCount = $this->classModel->countStudents((int) $id);
-
-        $materials = $this->classModel->getMaterials((int) $id);
-        foreach ($materials as $mat) {
-            $fullPath = BASE_PATH . '/public/' . $mat['file_path'];
-            if (file_exists($fullPath)) @unlink($fullPath);
-        }
 
         if ($studentCount > 0) {
             $this->session->flash('error',
@@ -371,6 +481,32 @@ class ClassController extends Controller
             );
             $this->redirect('admin/classes');
             return;
+        }
+
+        $currentUser = $this->session->currentUser();
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $changeModel = new ChangeRequestModel();
+            $title = "Xóa lớp học #" . $id . ": " . $class['name'];
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_CLASS,
+                ChangeRequestModel::ACTION_DELETE,
+                (int)$id,
+                $title,
+                $class,
+                null,
+                null,
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu xóa lớp học đã được gửi và đang chờ Manager phê duyệt.');
+            $this->redirect('admin/classes');
+            return;
+        }
+
+        $materials = $this->classModel->getMaterials((int) $id);
+        foreach ($materials as $mat) {
+            $fullPath = BASE_PATH . '/public/' . $mat['file_path'];
+            if (file_exists($fullPath)) @unlink($fullPath);
         }
 
         audit_log(

@@ -456,6 +456,59 @@ $selectedClassIds = $quiz['class_ids'] ?? [];
             </div>
         </div>
 
+        <!-- Cấu hình Liên kết Kho tài liệu (Bộ đề tự luyện mô phỏng) -->
+        <div class="card-custom mb-4 p-4 shadow-sm" style="border: 1.5px dashed var(--primary); background: rgba(26,52,100,0.02);">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary fs-3">library_books</span>
+                    <div>
+                        <h5 class="fw-bold mb-0 text-primary">Xuất bản vào Kho tài liệu (Bộ đề tự luyện mô phỏng)</h5>
+                        <small class="text-muted">Đồng thời đồng bộ sang một đề thi mô phỏng trong Kho tài liệu để học viên hoặc khách tự do làm bài luyện tập.</small>
+                    </div>
+                </div>
+                <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" name="publish_to_document" id="publishToDocSwitch" value="1" <?= (!empty($linkedDoc) || !empty($old['publish_to_document'])) ? 'checked' : '' ?> style="width: 2.4rem; height: 1.2rem; cursor: pointer;" onchange="document.getElementById('docPublishOptions').classList.toggle('d-none', !this.checked)">
+                    <label class="form-check-label fw-bold small ms-2" for="publishToDocSwitch" style="cursor: pointer;">Kích hoạt</label>
+                </div>
+            </div>
+
+            <div id="docPublishOptions" class="<?= (!empty($linkedDoc) || !empty($old['publish_to_document'])) ? '' : 'd-none' ?>">
+                <div class="row g-3 pt-3 border-top">
+                    <div class="col-12 col-md-4">
+                        <label class="form-label fw-bold small">Đối tượng truy cập (Access Type)</label>
+                        <select name="document_access_type" class="form-select form-control-custom">
+                            <option value="public" <?= (($old['document_access_type'] ?? ($linkedDoc['access_type'] ?? '')) === 'public') ? 'selected' : '' ?>>🌐 Công khai (Tất cả mọi người)</option>
+                            <option value="student" <?= (($old['document_access_type'] ?? ($linkedDoc['access_type'] ?? '')) === 'student') ? 'selected' : '' ?>>🎓 Học viên (Yêu cầu đăng nhập)</option>
+                            <option value="internal" <?= (($old['document_access_type'] ?? ($linkedDoc['access_type'] ?? '')) === 'internal') ? 'selected' : '' ?>>🔒 Nội bộ (Giáo viên / Admin)</option>
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label class="form-label fw-bold small">Thời gian tự luyện (Phút)</label>
+                        <input type="number" name="document_duration_minutes" class="form-control form-control-custom" value="<?= e($old['document_duration_minutes'] ?? ($linkedDoc['duration_minutes'] ?? ($old['duration_minutes'] ?? 60))) ?>" min="5" max="180">
+                        <small class="text-muted">Mặc định 60 phút cho Reading/Writing, 40 phút cho Listening.</small>
+                    </div>
+                    <div class="col-12 col-md-4 d-flex align-items-center">
+                        <?php if (!empty($linkedDoc)): ?>
+                            <div class="p-2 rounded bg-success-subtle text-success border border-success-subtle w-100 small">
+                                <i class="fas fa-check-circle me-1"></i> Đang liên kết: 
+                                <a href="<?= url('tai-lieu/' . $linkedDoc['slug']) ?>" target="_blank" class="fw-bold text-success text-decoration-underline"><?= e($linkedDoc['title']) ?></a>
+                            </div>
+                        <?php else: ?>
+                            <div class="text-muted small">
+                                <i class="fas fa-magic text-primary me-1"></i> Hệ thống tự động liên kết file PDF, Audio và toàn bộ đáp án sang Kho tài liệu.
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    <!-- Gợi ý writing nếu chọn Writing -->
+                    <div class="col-12 <?= ($old['skill_type'] ?? 'reading') === 'writing' ? '' : 'd-none' ?>" id="docWritingGuideGroup">
+                        <label class="form-label fw-bold small">Gợi ý dàn ý & Bài viết mẫu Band 8.0+ (Cho Writing tự luyện)</label>
+                        <textarea name="document_writing_guide" rows="4" class="form-control form-control-custom" placeholder="Nhập gợi ý, tiêu chí chấm và bài viết mẫu hoàn chỉnh để người học đối chiếu sau khi nộp bài..."><?= e($old['document_writing_guide'] ?? ($linkedDoc['writing_guide'] ?? '')) ?></textarea>
+                        <small class="text-success"><i class="fas fa-info-circle me-1"></i>Bài tự luyện Writing không chấm điểm, người học sẽ được xem ngay gợi ý này sau khi nộp.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Action Button -->
         <div class="d-flex justify-content-end mt-4">
             <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" onclick="goToStep(2)">
@@ -748,6 +801,11 @@ $selectedClassIds = $quiz['class_ids'] ?? [];
         } else {
             document.getElementById('answersBuilderSection').classList.remove('d-none');
             document.getElementById('writingBuilderSection').classList.add('d-none');
+        }
+
+        const docWritingGuide = document.getElementById('docWritingGuideGroup');
+        if (docWritingGuide) {
+            docWritingGuide.classList.toggle('d-none', skill !== 'writing');
         }
     }
 

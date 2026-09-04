@@ -220,26 +220,79 @@
         <div class="doc-detail-content">
             <h2 class="doc-detail-title"><?php echo htmlspecialchars($document['title']); ?></h2>
             
-            <div class="doc-detail-meta">
+            <div class="doc-detail-meta d-flex align-items-center flex-wrap gap-2">
                 <span><i class="far fa-calendar me-1"></i><?php echo date('d/m/Y', strtotime($document['created_at'])); ?></span>
                 <span class="ms-3">
                     <i class="far fa-folder me-1"></i>
                     <?php 
-                        $catClean = strtolower(str_replace(' ', '-', $document['category']));
+                        $catClean = strtolower(str_replace(' ', '-', $document['category'] ?? 'tai-lieu'));
                         $catLabels = [
-                            'tai-lieu' => 'Tài Liệu',
-                            'video' => 'Video',
-                            'game' => 'Game',
+                            'tai-lieu'  => 'Tài Liệu',
+                            'bieu-mau'  => 'Biểu Mẫu',
+                            'bo-de-r'   => 'Reading (R)',
+                            'bo-de-l'   => 'Listening (L)',
+                            'bo-de-w'   => 'Writing (W)',
+                            'bo-de-s'   => 'Speaking (S)',
+                            'video'     => 'Video',
+                            'game'      => 'Game',
                             'listening-video' => 'Listening video'
                         ];
                         echo htmlspecialchars($catLabels[$catClean] ?? $document['category'] ?? 'Không xác định'); 
                     ?>
                 </span>
+                
+                <!-- Loại truy cập -->
+                <?php 
+                    $acc = $document['access_type'] ?? (!empty($document['is_internal']) ? 'internal' : 'public');
+                ?>
+                <span class="ms-3">
+                    <?php if ($acc === 'internal'): ?>
+                        <span class="badge bg-secondary px-2 py-1"><i class="fas fa-lock me-1"></i>Nội bộ</span>
+                    <?php elseif ($acc === 'student'): ?>
+                        <span class="badge bg-info text-dark px-2 py-1"><i class="fas fa-graduation-cap me-1"></i>Học viên</span>
+                    <?php else: ?>
+                        <span class="badge bg-success px-2 py-1"><i class="fas fa-globe me-1"></i>Công khai</span>
+                    <?php endif; ?>
+                </span>
+
                 <span class="ms-3"><i class="fas fa-user-edit me-1"></i>Tạo bởi: <strong><?php echo empty($document['created_by']) ? 'Hệ thống' : 'Admin'; ?></strong></span>
                 <span class="badge ms-3" style="background-color: #1A3464; color: #ffffff; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem;">
                     <?php echo $document['status'] === 'published' ? 'Chính thức' : 'Nháp'; ?>
                 </span>
             </div>
+
+            <?php 
+                $isPracticeSimulation = in_array($catClean, ['bo-de-r', 'bo-de-l', 'bo-de-w']);
+                if ($isPracticeSimulation): 
+            ?>
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 text-white" style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <div class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold mb-2">
+                                <i class="fas fa-fire me-1"></i> BỘ ĐỀ TỰ LUYỆN MÔ PHỎNG TRỰC TUYẾN
+                            </div>
+                            <h4 class="fw-bold mb-1 text-white"><?php echo htmlspecialchars($document['title']); ?></h4>
+                            <p class="mb-0 text-light small" style="opacity: 0.9;">
+                                <?php if ($catClean === 'bo-de-r'): ?>
+                                    📖 Tự luyện kỹ năng Đọc (Reading) với giao diện thi mô phỏng, bấm giờ và tự động chấm điểm.
+                                <?php elseif ($catClean === 'bo-de-l'): ?>
+                                    🎧 Tự luyện kỹ năng Nghe (Listening) kết hợp Audio chuẩn, đồng hồ đếm ngược và chấm điểm ngay.
+                                <?php else: ?>
+                                    ✍️ Tự luyện Viết (Writing) với khung soạn thảo đếm từ và đối chiếu dàn ý gợi ý, bài mẫu Band 8.0+.
+                                <?php endif; ?>
+                                <?php if (!empty($document['duration_minutes'])): ?>
+                                    &nbsp;•&nbsp; <strong>Thời gian: <?php echo (int)$document['duration_minutes']; ?> phút</strong>
+                                <?php endif; ?>
+                            </p>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <a href="<?php echo url('tai-lieu/' . $document['slug'] . '/lam-bai'); ?>" class="btn btn-warning btn-lg rounded-pill px-4 py-2 fw-bold text-dark shadow d-inline-flex align-items-center gap-2">
+                                <i class="fas fa-play"></i> BẮT ĐẦU LÀM BÀI NGAY
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
             
             <?php if (!empty(trim($document['file_path'] ?? ''))): ?>
                 <?php 

@@ -103,7 +103,7 @@ $offset        = $circumference - ($avgScore / 10) * $circumference;
                     </thead>
                     <tbody>
                     <?php foreach ($grades as $g): ?>
-                    <tr>
+                    <tr id="grade-row-<?= $g['id'] ?>" class="clickable-row" style="cursor: pointer;" <?= $g['has_result'] ? 'onclick="window.location.href=\'' . url('student/quizzes/result/' . $g['id']) . '\'"' : '' ?>>
                         <td>
                             <p class="fw-bolder mb-0" style="font-size:.9rem;"><?= e($g['title']) ?></p>
                         </td>
@@ -163,7 +163,8 @@ $offset        = $circumference - ($avgScore / 10) * $circumference;
                             <?php if ($g['has_result']): ?>
                             <a href="<?= url('student/quizzes/result/' . $g['id']) ?>"
                                class="btn btn-sm rounded-pill px-3 fw-bold"
-                               style="background:rgba(26,52,100,.08);color:var(--primary);font-size:.75rem;">
+                               style="background:rgba(26,52,100,.08);color:var(--primary);font-size:.75rem;"
+                               onclick="event.stopPropagation();">
                                 Xem
                             </a>
                             <?php endif; ?>
@@ -238,8 +239,9 @@ $offset        = $circumference - ($avgScore / 10) * $circumference;
     <div class="col-12 col-lg-4 d-flex flex-column gap-3">
 
         <!-- Chuyên cần card -->
-        <div class="rounded-4 p-4 position-relative overflow-hidden text-white"
-             style="background:linear-gradient(135deg,#16538E,#1698DC);">
+        <div class="rounded-4 p-4 position-relative overflow-hidden text-white hover-elevate cursor-pointer"
+             style="background:linear-gradient(135deg,#16538E,#1698DC); cursor: pointer;"
+             onclick="switchTab('attendance'); document.getElementById('paneAttendance')?.scrollIntoView({ behavior: 'smooth' });">
             <div class="position-absolute rounded-circle"
                  style="width:120px;height:120px;background:rgba(255,255,255,.15);top:-30px;right:-30px;"></div>
             <h5 class="fw-bolder mb-3 position-relative" style="font-size:1rem;">Chuyên cần</h5>
@@ -269,14 +271,14 @@ $offset        = $circumference - ($avgScore / 10) * $circumference;
         <!-- Stats mini -->
         <div class="row g-3">
             <div class="col-6">
-                <div class="stat-mini">
+                <div class="stat-mini hover-elevate cursor-pointer" style="cursor: pointer;" onclick="switchTab('grades'); document.getElementById('paneGrades')?.scrollIntoView({ behavior: 'smooth' });">
                     <span class="material-symbols-outlined d-block mb-1" style="font-size:1.8rem;color:var(--primary);">check_circle</span>
                     <h3 class="fw-bolder mb-0" style="font-size:1.8rem;color:var(--primary);"><?= $passCount ?>/<?= $totalGrades ?></h3>
                     <p class="mb-0 fw-medium" style="font-size:.75rem;color:var(--outline);">Bài đạt</p>
                 </div>
             </div>
             <div class="col-6">
-                <div class="stat-mini">
+                <div class="stat-mini hover-elevate cursor-pointer" style="cursor: pointer;" onclick="switchTab('grades'); document.getElementById('paneGrades')?.scrollIntoView({ behavior: 'smooth' });">
                     <span class="material-symbols-outlined d-block mb-1" style="font-size:1.8rem;color:var(--tertiary);">star</span>
                     <h3 class="fw-bolder mb-0" style="font-size:1.8rem;color:var(--tertiary);"><?= $avgScore ?></h3>
                     <p class="mb-0 fw-medium" style="font-size:.75rem;color:var(--outline);">Điểm TB / 10</p>
@@ -291,9 +293,21 @@ $offset        = $circumference - ($avgScore / 10) * $circumference;
 
 <script>
 function switchTab(tab) {
-    document.getElementById('tabGrades').classList.toggle('active', tab === 'grades');
-    document.getElementById('tabAttendance').classList.toggle('active', tab === 'attendance');
-    document.getElementById('paneGrades').classList.toggle('active', tab === 'grades');
-    document.getElementById('paneAttendance').classList.toggle('active', tab === 'attendance');
+    document.getElementById('tabGrades')?.classList.toggle('active', tab === 'grades');
+    document.getElementById('tabAttendance')?.classList.toggle('active', tab === 'attendance');
+    document.getElementById('paneGrades')?.classList.toggle('active', tab === 'grades');
+    document.getElementById('paneAttendance')?.classList.toggle('active', tab === 'attendance');
 }
+
+function handleHashTab() {
+    const hash = window.location.hash;
+    if (hash === '#paneAttendance' || hash === '#tabAttendance') {
+        switchTab('attendance');
+    } else if (hash === '#paneGrades' || hash === '#tabGrades') {
+        switchTab('grades');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', handleHashTab);
+window.addEventListener('hashchange', handleHashTab);
 </script>

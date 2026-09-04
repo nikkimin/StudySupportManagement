@@ -340,7 +340,7 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                             <?php 
                             $modInfo = $moduleLabels[$log['module']] ?? ['label' => $log['module'], 'icon' => 'folder']; 
                             ?>
-                            <tr>
+                            <tr id="log-<?= $log['id'] ?>" class="clickable-row">
                                 <!-- Thời gian -->
                                 <td class="ps-4">
                                     <div class="small fw-bold text-body"><?= date('H:i:s', strtotime($log['created_at'])) ?></div>
