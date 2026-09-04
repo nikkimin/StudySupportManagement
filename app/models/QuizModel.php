@@ -486,8 +486,8 @@ class QuizModel extends Model
 
             case 'mcq_multiple':
                 // So sánh set: "A,C,E" vs "C,A,E"
-                $studentSet = array_map('trim', explode(',', strtoupper($student)));
-                $correctSet = array_map('trim', explode(',', strtoupper($correct)));
+                $studentSet = array_values(array_filter(array_map('trim', explode(',', strtoupper($student))), fn($x) => $x !== ''));
+                $correctSet = array_values(array_filter(array_map('trim', explode(',', strtoupper($correct))), fn($x) => $x !== ''));
                 sort($studentSet);
                 sort($correctSet);
                 return $studentSet === $correctSet;

@@ -1,6 +1,6 @@
 <?php
 /**
- * Teacher\DocumentController — Quản lý kho tài liệu dành cho Giảng viên
+ * Teacher\DocumentController — Giảng viên xem kho tài liệu (không có quyền tạo/sửa/xóa)
  */
 class DocumentController extends Controller
 {
@@ -12,37 +12,45 @@ class DocumentController extends Controller
 
     public function index(): void
     {
-        $qs = !empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '';
-        $this->redirect('tai-lieu' . $qs);
+        $this->redirect('tai-lieu');
     }
 
     public function create(): void
     {
+        $this->session->flash('error', 'Giảng viên chỉ có quyền xem tài liệu.');
         $this->redirect('tai-lieu');
     }
 
     public function store(): void
     {
+        $this->session->flash('error', 'Giảng viên chỉ có quyền xem tài liệu.');
         $this->redirect('tai-lieu');
     }
 
     public function edit(string|int $id = 0): void
     {
+        $this->session->flash('error', 'Giảng viên chỉ có quyền xem tài liệu.');
         $this->redirect('tai-lieu');
     }
 
     public function update(string|int $id = 0): void
     {
+        $this->session->flash('error', 'Giảng viên chỉ có quyền xem tài liệu.');
         $this->redirect('tai-lieu');
     }
 
     public function destroy(string|int $id = 0): void
     {
+        if ($this->isAjaxRequest()) {
+            $this->json(['success' => false, 'message' => 'Giảng viên chỉ có quyền xem tài liệu.'], 403);
+            return;
+        }
+        $this->session->flash('error', 'Giảng viên chỉ có quyền xem tài liệu.');
         $this->redirect('tai-lieu');
     }
 
     public function uploadImage(): void
     {
-        $this->redirect('tai-lieu');
+        $this->json(['success' => false, 'message' => 'Giảng viên chỉ có quyền xem tài liệu.'], 403);
     }
 }

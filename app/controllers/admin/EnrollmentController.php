@@ -92,6 +92,10 @@ class EnrollmentController extends Controller
 
     public function update(string $id): void {
         $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->sendResponse(false, 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            return;
+        }
         $id = (int) $id;
         $enrollment = $this->enrollmentModel->find($id);
         if (!$enrollment) {
@@ -225,6 +229,17 @@ class EnrollmentController extends Controller
 
     public function delete(string $id): void {
         $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            if ($this->isAjaxRequest()) {
+                header('Content-Type: application/json');
+                http_response_code(419);
+                echo json_encode(['success' => false, 'message' => 'Phiên làm việc hết hạn.']);
+                exit;
+            }
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/enrollments');
+            return;
+        }
         $enrollment = $this->enrollmentModel->find((int) $id);
         if (!$enrollment) {
             if ($this->isAjaxRequest()) {

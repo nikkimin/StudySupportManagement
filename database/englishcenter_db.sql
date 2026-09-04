@@ -2455,6 +2455,7 @@ INSERT INTO `quiz_attempt_answers` (`id`, `attempt_id`, `section_id`, `question_
 --
 
 CREATE TABLE `quiz_classes` (
+  `id` int(10) UNSIGNED NOT NULL,
   `quiz_id` int(10) UNSIGNED NOT NULL,
   `class_id` int(10) UNSIGNED NOT NULL,
   `lesson_id` int(10) UNSIGNED DEFAULT NULL
@@ -2944,6 +2945,7 @@ ALTER TABLE `quiz_attempt_answers`
 -- Indexes for table `quiz_classes`
 --
 ALTER TABLE `quiz_classes`
+  ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `quiz_class_lesson` (`quiz_id`,`class_id`,`lesson_id`),
   ADD KEY `fk_quiz_classes_class` (`class_id`);
 
@@ -3111,6 +3113,12 @@ ALTER TABLE `quiz_attempts`
 --
 ALTER TABLE `quiz_attempt_answers`
   MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=681;
+
+--
+-- AUTO_INCREMENT for table `quiz_classes`
+--
+ALTER TABLE `quiz_classes`
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT for table `quiz_parts`

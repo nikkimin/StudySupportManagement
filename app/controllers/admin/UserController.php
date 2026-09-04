@@ -106,6 +106,11 @@ class UserController extends Controller
     public function quickAddStudent(): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/users/students');
+            return;
+        }
         $users = $this->rawPost('users');
         if (!is_array($users) || empty($users)) {
             $this->session->flash('error', 'Dữ liệu không hợp lệ.');
@@ -166,6 +171,11 @@ class UserController extends Controller
     public function quickAddStaff(): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/users/staff');
+            return;
+        }
         $users = $this->rawPost('users');
         if (!is_array($users) || empty($users)) {
             $this->session->flash('error', 'Dữ liệu không hợp lệ.');
@@ -241,9 +251,11 @@ class UserController extends Controller
     public function store(): void
     {
         $this->requireRole(ROLE_ADMIN);
-        ini_set('display_errors', 1);
-        error_reporting(E_ALL);
-        set_exception_handler(fn($e) => die('<pre style="color:red">'.$e->getMessage().'<br>'.$e->getFile().':'.$e->getLine().'</pre>'));
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/users/create');
+            return;
+        }
         $data     = $this->collectFormData();
         $password = $this->rawPost('password');
         $confirm  = $this->rawPost('password_confirm');
@@ -334,6 +346,11 @@ class UserController extends Controller
     public function update(string $id): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/users/edit/' . $id);
+            return;
+        }
         $user        = $this->findUserOr404((int) $id);
         $data        = $this->collectFormData();
         $newPassword = $this->rawPost('password');
@@ -423,6 +440,11 @@ class UserController extends Controller
     public function toggleStatus(string $id): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/users');
+            return;
+        }
         $user = $this->findUserOr404((int) $id);
 
         if ((int) $id === (int) $this->session->currentUser()['id']) {
@@ -460,6 +482,11 @@ class UserController extends Controller
     public function destroy(string $id): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/users');
+            return;
+        }
         $user    = $this->findUserOr404((int) $id);
         $current = $this->session->currentUser();
 

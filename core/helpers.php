@@ -225,17 +225,27 @@ function logError(string $message, string $level = 'ERROR'): void
 
 function uploadImage(array $file, string $folder = 'uploads'): string|false
 {
-    if ($file['error'] !== UPLOAD_ERR_OK) return false;
-    if ($file['size'] > MAX_FILE_SIZE) return false;
-    if (!in_array($file['type'], ALLOWED_IMAGE_TYPES)) return false;
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) return false;
+    if (($file['size'] ?? 0) > MAX_FILE_SIZE) return false;
 
-    $ext      = pathinfo($file['name'], PATHINFO_EXTENSION);
-    $filename = uniqid('img_', true) . '.' . strtolower($ext);
+    $tmpFile = $file['tmp_name'] ?? '';
+    if (!is_uploaded_file($tmpFile)) return false;
+
+    // Kiểm tra MIME-type thực tế của file bằng finfo
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime  = $finfo->file($tmpFile);
+    if (!in_array($mime, ALLOWED_IMAGE_TYPES, true)) return false;
+
+    $ext = strtolower(pathinfo($file['name'] ?? '', PATHINFO_EXTENSION));
+    $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    if (!in_array($ext, $allowedExtensions, true)) return false;
+
+    $filename = uniqid('img_', true) . '.' . $ext;
     $dir      = BASE_PATH . "/public/uploads/{$folder}";
     if (!is_dir($dir)) mkdir($dir, 0755, true);
 
     $dest = "{$dir}/{$filename}";
-    return move_uploaded_file($file['tmp_name'], $dest) ? "uploads/{$folder}/{$filename}" : false;
+    return move_uploaded_file($tmpFile, $dest) ? "uploads/{$folder}/{$filename}" : false;
 }
 
 /**

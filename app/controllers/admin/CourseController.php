@@ -75,6 +75,11 @@ class CourseController extends Controller
     public function store(): void
     {
         $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/courses/create');
+            return;
+        }
         $data   = $this->collectFormData();
         $errors = $this->validateCourse($data);
 
@@ -160,6 +165,11 @@ class CourseController extends Controller
     public function update(string $id): void
     {
         $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/courses/edit/' . $id);
+            return;
+        }
         $course = $this->findOr404((int) $id);
         $data   = $this->collectFormData();
         $errors = $this->validateCourse($data);
@@ -225,6 +235,11 @@ class CourseController extends Controller
     public function destroy(string $id): void
     {
         $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/courses');
+            return;
+        }
         $course = $this->findOr404((int) $id);
 
         $studentCount = $this->courseModel->countStudents((int) $id);

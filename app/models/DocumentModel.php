@@ -231,7 +231,11 @@ class DocumentModel extends Model
         $sql = "SELECT d.*, u.full_name as author_name 
                 FROM `{$this->table}` d 
                 LEFT JOIN `users` u ON d.created_by = u.id 
-                WHERE d.`slug` = ? AND d.`status` = 'published' LIMIT 1";
+                WHERE d.`slug` = ? AND d.`status` = 'published'";
+        if (!$canViewInternal) {
+            $sql .= " AND (d.`is_internal` = 0 OR d.`is_internal` IS NULL)";
+        }
+        $sql .= " LIMIT 1";
         
         $result = $this->db->query($sql, [$slug]);
         return $result ? $result[0] : null;
