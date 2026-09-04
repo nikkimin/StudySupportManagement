@@ -40,6 +40,8 @@ class EnrollmentController extends Controller
             $toDate   = date('Y-12-31');
         }
 
+        $this->enrollmentModel->syncMissingStudentEnrollments();
+
         $enrollments = $this->enrollmentModel->getFilteredEnrollments(
             $keyword,
             $status,
@@ -105,77 +107,79 @@ class EnrollmentController extends Controller
 
         $courseId = (int) ($_POST['course_id'] ?? 0);
         $classId  = (int) ($_POST['class_id'] ?? 0);
-
-        if ($courseId <= 0) {
-            $this->sendResponse(false, 'Vui lòng chọn khóa học.');
-            return;
-        }
-
-        $courseModel = new CourseModel();
-        $course = $courseModel->find($courseId);
-        if (!$course) {
-            $this->sendResponse(false, 'Khóa học không tồn tại.');
-            return;
-        }
-
         $studentId = (int) $enrollment['student_id'];
 
-        // Kiểm tra trùng khóa học: mỗi học viên chỉ được đăng ký 1 khóa học duy nhất
-        if ($this->enrollmentModel->checkCourseConflict($studentId, $courseId, $id)) {
-            $this->sendResponse(false, 'Lỗi: Học viên đã đăng ký khóa học này rồi! Mỗi học viên chỉ được đăng ký một khóa học duy nhất.');
-            return;
-        }
-
-        $classModel = new ClassModel();
-        if ($classId > 0) {
-            $class = $classModel->find($classId);
-            if (!$class || (int)$class['course_id'] !== $courseId) {
-                $this->sendResponse(false, 'Lớp học không hợp lệ hoặc không thuộc khóa học đã chọn.');
+        $course = null;
+        if ($courseId <= 0) {
+            $newData = [
+                'course_id' => null,
+                'class_id'  => null,
+            ];
+        } else {
+            $courseModel = new CourseModel();
+            $course = $courseModel->find($courseId);
+            if (!$course) {
+                $this->sendResponse(false, 'Khóa học không tồn tại.');
                 return;
             }
 
-            // Kiểm tra trùng lớp học
-            if ($this->enrollmentModel->checkClassConflict($studentId, $classId, $id)) {
-                $this->sendResponse(false, 'Lỗi: Học viên đã được đăng ký/đang học lớp này ở một đăng ký khác!');
+            // Kiểm tra trùng khóa học: mỗi học viên chỉ được đăng ký 1 khóa học duy nhất
+            if ($this->enrollmentModel->checkCourseConflict($studentId, $courseId, $id)) {
+                $this->sendResponse(false, 'Lỗi: Học viên đã đăng ký khóa học này rồi! Mỗi học viên chỉ được đăng ký một khóa học duy nhất.');
                 return;
             }
 
-            // Kiểm tra sĩ số lớp học (nếu chuyển sang lớp mới)
-            if ($classId !== (int)($enrollment['class_id'] ?? 0)) {
-                $currentCount = $classModel->countStudents($classId);
-                if ($currentCount >= (int)($class['max_students'] ?? 30)) {
-                    $this->sendResponse(false, 'Lỗi: Lớp học đã đạt sĩ số tối đa (' . ($class['max_students'] ?? 30) . ' học viên)!');
+            $classModel = new ClassModel();
+            if ($classId > 0) {
+                $class = $classModel->find($classId);
+                if (!$class || (int)$class['course_id'] !== $courseId) {
+                    $this->sendResponse(false, 'Lớp học không hợp lệ hoặc không thuộc khóa học đã chọn.');
+                    return;
+                }
+
+                // Kiểm tra trùng lớp học
+                if ($this->enrollmentModel->checkClassConflict($studentId, $classId, $id)) {
+                    $this->sendResponse(false, 'Lỗi: Học viên đã được đăng ký/đang học lớp này ở một đăng ký khác!');
+                    return;
+                }
+
+                // Kiểm tra sĩ số lớp học (nếu chuyển sang lớp mới)
+                if ($classId !== (int)($enrollment['class_id'] ?? 0)) {
+                    $currentCount = $classModel->countStudents($classId);
+                    if ($currentCount >= (int)($class['max_students'] ?? 30)) {
+                        $this->sendResponse(false, 'Lỗi: Lớp học đã đạt sĩ số tối đa (' . ($class['max_students'] ?? 30) . ' học viên)!');
+                        return;
+                    }
+                }
+
+                $validationError = $this->enrollmentModel->validateEnrollment($studentId, $courseId, $classId, $id);
+                if ($validationError) {
+                    $this->sendResponse(false, $validationError);
                     return;
                 }
             }
 
-            $validationError = $this->enrollmentModel->validateEnrollment($studentId, $courseId, $classId, $id);
-            if ($validationError) {
-                $this->sendResponse(false, $validationError);
-                return;
-            }
+            $newData = [
+                'course_id' => $courseId,
+                'class_id'  => ($classId > 0) ? $classId : null
+            ];
         }
-
-        $newData = [
-            'course_id' => $courseId,
-            'class_id'  => ($classId > 0) ? $classId : null
-        ];
 
         $currentUser = $this->session->currentUser();
         if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
             $userModel = new UserModel();
             $student = $userModel->find($studentId);
             $studentName = $student['full_name'] ?? ("Học viên #" . $studentId);
-            $oldCourse = (new CourseModel())->find((int)$enrollment['course_id']);
+            $oldCourse = !empty($enrollment['course_id']) ? (new CourseModel())->find((int)$enrollment['course_id']) : null;
             $oldClass = !empty($enrollment['class_id']) ? (new ClassModel())->find((int)$enrollment['class_id']) : null;
-            $newClass = $classId > 0 ? (new ClassModel())->find($classId) : null;
+            $newClass = ($courseId > 0 && $classId > 0) ? (new ClassModel())->find($classId) : null;
 
             $extra = [
                 'student_name'    => $studentName,
-                'course_name'     => $course['name'] ?? null,
-                'class_name'      => $newClass['name'] ?? null,
-                'old_course_name' => $oldCourse['name'] ?? null,
-                'old_class_name'  => $oldClass['name'] ?? null,
+                'course_name'     => $course['name'] ?? 'Chưa xếp khóa học',
+                'class_name'      => $newClass['name'] ?? 'Chưa xếp lớp',
+                'old_course_name' => $oldCourse['name'] ?? 'Chưa xếp khóa học',
+                'old_class_name'  => $oldClass['name'] ?? 'Chưa xếp lớp',
             ];
 
             $changeModel = new ChangeRequestModel();

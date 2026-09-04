@@ -419,6 +419,11 @@ class UserController extends Controller
 
         $this->userModel->update((int) $id, $updateData);
 
+        if (($data['role'] ?? '') === ROLE_STUDENT || ($data['role'] ?? '') === 'student') {
+            require_once __DIR__ . '/../../models/EnrollmentModel.php';
+            (new EnrollmentModel())->ensureDefaultEnrollment((int)$id);
+        }
+
         audit_log(
             'USER_UPDATE',
             'User',

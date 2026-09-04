@@ -179,13 +179,13 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
         <?php foreach ($atRiskStudents as $st): 
             $studentClassId = $st['class_id'] ?? 0;
             $studentId = $st['id'] ?? ($st['student_id'] ?? 0);
-            $gradeLink = url('teacher/grades/' . $studentClassId . '?highlight=' . $studentId . '#student-row-' . $studentId);
+            $attendanceLink = url('teacher/reports/attendance?class_id=' . $studentClassId . '&highlight=' . $studentId . '#att-student-' . $studentId);
         ?>
         <div class="col-12 col-md-6 col-xl-4">
             <div class="p-2.5 px-3 rounded-3 bg-white border border-danger-subtle d-flex align-items-center justify-content-between shadow-xs clickable-interactive"
                  style="cursor: pointer;"
-                 onclick="window.location.href='<?= $gradeLink ?>'"
-                 title="Xem sổ điểm và chi tiết học viên">
+                 onclick="window.location.href='<?= $attendanceLink ?>'"
+                 title="Xem báo cáo chuyên cần của <?= e($st['full_name']) ?>">
                 <div class="d-flex align-items-center gap-2.5 overflow-hidden">
                     <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 bg-danger-subtle text-danger fw-bold" style="width:34px;height:34px;font-size:0.85rem;">
                         <?= mb_substr($st['full_name'], 0, 1) ?>
@@ -197,7 +197,7 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                         </p>
                     </div>
                 </div>
-                <a href="<?= $gradeLink ?>" class="btn btn-light btn-sm rounded-circle p-1 ms-2 flex-shrink-0 text-secondary" title="Xem sổ điểm">
+                <a href="<?= $attendanceLink ?>" class="btn btn-light btn-sm rounded-circle p-1 ms-2 flex-shrink-0 text-secondary" title="Xem báo cáo chuyên cần">
                     <span class="material-symbols-outlined" style="font-size:1.1rem;">arrow_forward</span>
                 </a>
             </div>
@@ -279,11 +279,21 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                         </div>
                     </div>
                     <div class="d-flex align-items-center gap-2 ms-auto ms-sm-0">
-                        <?php if (!empty($lesson['class_id'])): ?>
-                            <a href="<?= url('teacher/attendance/' . $lesson['class_id']) ?>" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold d-flex align-items-center gap-1">
-                                <span class="material-symbols-outlined" style="font-size:1rem;">co_present</span>
-                                Điểm danh
-                            </a>
+                        <?php if (!empty($lesson['class_id'])): 
+                            $attCheckToday = ClassSessionModel::canTakeAttendance(date('Y-m-d'), $lesson['start_time'] ?? null);
+                            $canAttendToday = $attCheckToday['allowed'];
+                        ?>
+                            <?php if ($canAttendToday): ?>
+                                <a href="<?= url('teacher/attendance/' . $lesson['class_id'] . (!empty($lesson['session_id']) ? '?lesson_id=' . $lesson['session_id'] : '')) ?>" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold d-flex align-items-center gap-1">
+                                    <span class="material-symbols-outlined" style="font-size:1rem;">co_present</span>
+                                    Điểm danh
+                                </a>
+                            <?php else: ?>
+                                <button type="button" class="btn btn-sm btn-light border text-muted rounded-pill px-3 fw-bold d-flex align-items-center gap-1" disabled title="<?= e($attCheckToday['message']) ?>" style="cursor: not-allowed; font-size: 0.8rem;">
+                                    <span class="material-symbols-outlined" style="font-size:1rem;">lock_clock</span>
+                                    Chưa tới giờ
+                                </button>
+                            <?php endif; ?>
                             <a href="<?= url('teacher/classes/' . $lesson['class_id']) ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold" title="Xem lớp">
                                 <span class="material-symbols-outlined" style="font-size:1rem;">visibility</span>
                             </a>

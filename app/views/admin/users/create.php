@@ -18,6 +18,7 @@ $errors = $errors ?? [];
 </div>
 
 <form action="<?= url('admin/users/create') ?>" method="POST" id="userForm" enctype="multipart/form-data" novalidate>
+<?= csrfField() ?>
 
 <div class="row g-4">
 

@@ -248,6 +248,7 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
                                     <form action="<?= url('admin/classes/' . $class['id'] . '/students/remove') ?>"
                                           method="POST" class="d-inline form-remove-student"
                                           data-name="<?= e($s['full_name']) ?>">
+                                        <?= csrfField() ?>
                                         <input type="hidden" name="enrollment_id" value="<?= $s['enrollment_id'] ?>">
                                         <button type="submit"
                                                 class="btn btn-link text-danger p-2 rounded-circle text-decoration-none"
@@ -289,6 +290,7 @@ $pctFull      = $maxStudents > 0 ? min(100, round($studentCount / $maxStudents *
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form action="<?= url('admin/classes/' . $class['id'] . '/students/add') ?>" method="POST" id="addStudentForm">
+                <?= csrfField() ?>
                 <div class="modal-body px-4 py-3">
                     <?php if (!empty($availableStudents)): ?>
 

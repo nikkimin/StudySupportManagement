@@ -370,7 +370,6 @@ $filterStatus   = $filters['status'] ?? '';
                         <th style="width: 30%">Tiêu đề</th>
                         <th>Loại bài</th>
                         <th>Kỹ năng</th>
-                        <th>Lớp học</th>
                         <th>Mã làm bài</th>
                         <th>Số câu/Tasks</th>
                         <th>Hạn nộp</th>
@@ -417,9 +416,6 @@ $filterStatus   = $filters['status'] ?? '';
                             <?php endif; ?>
                         </td>
                         <td>
-                            <span class="text-secondary small fw-medium"><?= e($quiz['class_names'] ?: 'Không có lớp') ?></span>
-                        </td>
-                        <td>
                             <?php if ($isTest && !empty($quiz['access_code'])): ?>
                                 <div class="access-code-badge">
                                     <span><?= e($quiz['access_code']) ?></span>
@@ -454,6 +450,7 @@ $filterStatus   = $filters['status'] ?? '';
                                 </span>
                             <?php else: ?>
                             <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/toggle/{$quiz['id']}") ?>" id="toggleForm_<?= $quiz['id'] ?>">
+                                <?= csrfField() ?>
                                 <label class="status-switch">
                                     <input type="checkbox" <?= $quiz['is_active'] ? 'checked' : '' ?> onchange="document.getElementById('toggleForm_<?= $quiz['id'] ?>').submit()">
                                     <span class="slider"></span>
@@ -491,6 +488,7 @@ $filterStatus   = $filters['status'] ?? '';
                                     </li>
                                     <li>
                                         <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/publish-to-document/{$quiz['id']}") ?>" class="m-0">
+                                            <?= csrfField() ?>
                                             <button type="submit" class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2 text-info border-0 bg-transparent w-100 text-start">
                                                 <span class="material-symbols-outlined">sync</span> Đồng bộ lại Kho tài liệu
                                             </button>
@@ -513,6 +511,7 @@ $filterStatus   = $filters['status'] ?? '';
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
                                         <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/delete/{$quiz['id']}") ?>" class="form-delete-quiz" data-title="<?= e($quiz['title']) ?>">
+                                            <?= csrfField() ?>
                                             <button type="submit" class="dropdown-item rounded-3 text-danger d-flex align-items-center gap-2 py-2 w-100 text-start border-0 bg-transparent">
                                                 <span class="material-symbols-outlined">delete</span> Xóa bài
                                             </button>
@@ -614,6 +613,7 @@ function openPublishModal(quizId, title, skillType, duration) {
 <div class="modal fade" id="publishToDocModal" tabindex="-1" aria-labelledby="publishToDocModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form method="POST" id="formPublishToDoc" class="modal-content rounded-4 border-0 shadow-lg">
+            <?= csrfField() ?>
             <div class="modal-header border-bottom py-3 px-4" style="background: var(--surface-container-low);">
                 <div class="d-flex align-items-center gap-2">
                     <span class="material-symbols-outlined text-primary fs-4">library_add</span>

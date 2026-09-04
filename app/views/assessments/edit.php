@@ -1,7 +1,34 @@
 <!-- Header -->
-<div class="mb-4">
-    <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Chỉnh Sửa Phiếu Đánh Giá</h2>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Chỉnh Sửa Phiếu Đánh Giá</h2>
+        <p class="text-muted small mb-0 mt-1">Học viên: <strong><?= e($report['student_name']) ?></strong> | Lớp: <strong><?= e($report['class_name']) ?></strong></p>
+    </div>
+    <a href="<?= url('assessments/show/' . $report['id']) ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1">
+        <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại xem chi tiết
+    </a>
 </div>
+
+<?php if (!empty($pendingRequest)): ?>
+<div class="alert alert-warning border-0 shadow-sm rounded-3 d-flex align-items-center gap-3 p-3 mb-4">
+    <span class="material-symbols-outlined fs-2 text-warning">pending_actions</span>
+    <div>
+        <h6 class="alert-heading mb-1 fw-bold">Phiếu đánh giá này hiện đang có yêu cầu thay đổi chờ Manager phê duyệt</h6>
+        <div class="small">
+            Yêu cầu: <strong>#CR-<?= $pendingRequest['id'] ?> - <?= htmlspecialchars($pendingRequest['title']) ?></strong>
+            (Đề xuất bởi: <?= htmlspecialchars($pendingRequest['requested_by_name'] ?? 'Admin') ?> vào <?= date('H:i d/m/Y', strtotime($pendingRequest['created_at'])) ?>).
+            Vui lòng chờ Quản lý xử lý xong trước khi gửi thay đổi mới.
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+<?php if ($role !== 'manager'): ?>
+<div class="alert alert-info border-0 shadow-sm rounded-3 d-flex align-items-center gap-2 p-3 mb-4">
+    <span class="material-symbols-outlined fs-4 text-primary">info</span>
+    <span class="small">Lưu ý: Bạn đang thực hiện chỉnh sửa với vai trò <strong><?= ($role === 'teacher') ? 'Giáo viên' : 'Quản trị viên (Admin)' ?></strong>. Sau khi bấm Lưu, thông tin sẽ được gửi tới <strong>Quản lý (Manager)</strong> phê duyệt trước khi cập nhật chính thức.</span>
+</div>
+<?php endif; ?>
 
 <form id="editAssessmentForm" action="<?= url('assessments/edit/' . $report['id']) ?>" method="POST">
     <input type="hidden" name="<?= CSRF_TOKEN_NAME ?>" value="<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>">

@@ -35,6 +35,39 @@
     position: relative;
 }
 
+/* Table row cell pulse effect for clear blinking (nháy) */
+tr.highlight-pulse-active td,
+.highlight-pulse-active > td {
+    animation: highlightPulseRowCells 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+@keyframes highlightPulseRowCells {
+    0% {
+        background-color: rgba(245, 158, 11, 0.45) !important;
+        box-shadow: inset 0 2px 0 #f59e0b, inset 0 -2px 0 #f59e0b;
+    }
+    20% {
+        background-color: rgba(245, 158, 11, 0.08) !important;
+        box-shadow: none;
+    }
+    40% {
+        background-color: rgba(245, 158, 11, 0.45) !important;
+        box-shadow: inset 0 2px 0 #f59e0b, inset 0 -2px 0 #f59e0b;
+    }
+    60% {
+        background-color: rgba(245, 158, 11, 0.1) !important;
+        box-shadow: none;
+    }
+    80% {
+        background-color: rgba(245, 158, 11, 0.35) !important;
+        box-shadow: inset 0 2px 0 #f59e0b, inset 0 -2px 0 #f59e0b;
+    }
+    100% {
+        background-color: inherit;
+        box-shadow: none;
+    }
+}
+
 /* Row & Card Interactive Affordance */
 .clickable-interactive {
     cursor: pointer !important;
@@ -67,7 +100,7 @@
         if (hash) return hash;
 
         const urlParams = new URLSearchParams(window.location.search);
-        const highlight = urlParams.get('highlight') || urlParams.get('target');
+        const highlight = urlParams.get('highlight') || urlParams.get('target') || urlParams.get('student_id');
         if (highlight) return highlight.trim();
 
         return null;
@@ -108,7 +141,12 @@
     function scrollToAndHighlight(targetId) {
         if (!targetId) return;
 
-        const targetEl = document.getElementById(targetId) || document.querySelector(`[data-highlight-id="${targetId}"]`);
+        const cleanId = String(targetId).replace('#', '').replace('att-student-', '').replace('student-row-', '');
+        const targetEl = document.getElementById(targetId)
+            || document.getElementById('att-student-' + cleanId)
+            || document.getElementById('student-row-' + cleanId)
+            || document.querySelector(`[data-highlight-id="${targetId}"]`)
+            || document.querySelector(`[data-highlight-id="${cleanId}"]`);
         if (!targetEl) return;
 
         checkAndSwitchTabForElement(targetEl);

@@ -24,6 +24,7 @@ $entityLabels = [
     'class'      => ['label' => 'Lớp học', 'badge' => 'bg-primary-subtle text-primary border border-primary-subtle', 'icon' => 'local_library'],
     'contract'   => ['label' => 'Hợp đồng', 'badge' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle', 'icon' => 'description'],
     'enrollment' => ['label' => 'Ghi danh', 'badge' => 'bg-purple-subtle text-purple border border-purple-subtle', 'icon' => 'how_to_reg'],
+    'assessment' => ['label' => 'Phiếu đánh giá', 'badge' => 'bg-info-subtle text-primary border border-info-subtle', 'icon' => 'assignment_turned_in'],
 ];
 $eInfo = $entityLabels[$entity] ?? ['label' => $entity, 'badge' => 'bg-light text-dark', 'icon' => 'folder'];
 
@@ -110,7 +111,7 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
                     <div class="text-muted small d-flex flex-wrap gap-3">
                         <span>
                             <span class="material-symbols-outlined fs-6 align-middle text-primary">person</span>
-                            Admin đề xuất: <strong><?= htmlspecialchars($request['requested_by_name'] ?? 'Admin') ?></strong> (ID: #<?= $request['requested_by'] ?>)
+                            Người đề xuất: <strong><?= htmlspecialchars($request['requested_by_name'] ?? 'Hệ thống') ?></strong> (ID: #<?= $request['requested_by'] ?>)
                         </span>
                         <span>
                             <span class="material-symbols-outlined fs-6 align-middle text-primary">schedule</span>
@@ -125,7 +126,7 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
                     </div>
                     <?php if (!empty($request['description'])): ?>
                         <div class="alert alert-light border mt-3 mb-0 py-2 px-3 small">
-                            <strong>Ghi chú từ Admin:</strong> <?= htmlspecialchars($request['description']) ?>
+                            <strong>Ghi chú đề xuất:</strong> <?= htmlspecialchars($request['description']) ?>
                         </div>
                     <?php endif; ?>
                 </div>

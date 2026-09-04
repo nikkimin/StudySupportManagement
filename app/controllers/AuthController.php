@@ -39,7 +39,7 @@ class AuthController extends Controller
     public function login(): void
     {
         // 1. Kiểm tra CSRF
-        if (!$this->session->verifyCsrf($this->rawPost(CSRF_TOKEN_NAME))) {
+        if (!$this->verifyCsrf()) {
             $this->session->flash('error', 'Phiên làm việc hết hạn. Vui lòng thử lại.');
             $this->redirect('auth/login');
         }
@@ -177,8 +177,7 @@ class AuthController extends Controller
             }
 
             // 1. Kiểm tra CSRF
-            $token = $this->rawPost(CSRF_TOKEN_NAME) ?: $this->rawPost('csrf_token');
-            if (!$this->session->verifyCsrf($token)) {
+            if (!$this->verifyCsrf()) {
                 $this->json(['success' => false, 'message' => 'Phiên làm việc hết hạn. Vui lòng tải lại trang.']);
                 return;
             }

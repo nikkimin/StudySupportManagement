@@ -372,7 +372,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <a href="<?= url('student/reports/learning-path') ?>" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
                         <span class="material-symbols-outlined text-primary-custom">route</span>
-                        <h5 class="fw-bolder mb-0">Tiến độ giáo trình</h5>
+                        <h5 class="fw-bolder mb-0">Tiến độ học tập</h5>
                     </a>
                     <a href="<?= url('student/reports/learning-path') ?>" class="text-decoration-none fw-bold text-primary-custom small">
                         Xem chi tiết

@@ -79,6 +79,9 @@ class Session
     public static function verifyCsrf(string $token): bool
     {
         $stored = $_SESSION[CSRF_TOKEN_NAME] ?? '';
+        if ($stored === '' || $token === '') {
+            return false;
+        }
         return hash_equals($stored, $token);
     }
 

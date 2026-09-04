@@ -58,6 +58,7 @@ $isTest    = ($quiz['category'] ?? '') === 'test';
                 <span class="material-symbols-outlined fs-5">edit</span> Sửa
             </a>
             <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/toggle/{$quiz['id']}") ?>" class="m-0">
+                <?= csrfField() ?>
                 <button class="btn btn-outline-dark rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="font-size:.82rem;" type="submit">
                     <span class="material-symbols-outlined fs-5"><?= $quiz['is_active'] ? 'visibility_off' : 'visibility' ?></span>
                     <?= $quiz['is_active'] ? 'Tạm ẩn' : 'Kích hoạt' ?>

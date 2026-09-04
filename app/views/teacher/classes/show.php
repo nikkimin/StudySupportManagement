@@ -225,7 +225,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                     <?php if (!empty($sessionDate)): ?>
                                         <div class="text-outline small d-flex align-items-center gap-1" style="font-size: 0.72rem; margin-top: 2px;">
                                             <span class="material-symbols-outlined" style="font-size: 0.8rem;">calendar_today</span>
-                                            <?= date('d/m/Y', strtotime($sessionDate)) ?>
+                                            <?= date('d/m/Y', strtotime($sessionDate)) ?><?= !empty($l['start_time']) ? ' · ' . substr($l['start_time'], 0, 5) : '' ?>
                                         </div>
                                     <?php endif; ?>
                                 </div>
@@ -251,7 +251,11 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                         $displayTitle = !empty($l['lesson_title']) ? $l['lesson_title'] : (!empty($l['title']) ? $l['title'] : '');
                         $hasRealLesson = ClassSessionModel::hasValidLesson($displayTitle, $l['lesson_content'] ?? '');
                         $sessionDate = !empty($l['session_date']) ? $l['session_date'] : ($l['lesson_date'] ?? '');
+                        $startTime   = $l['start_time'] ?? '';
+                        $endTime     = $l['end_time'] ?? '';
                         $orderNum = $l['order_num'] ?? ($i + 1);
+                        $attCheck = ClassSessionModel::canTakeAttendance($sessionDate, $startTime);
+                        $canTakeAttendance = $attCheck['allowed'];
                     ?>
                         <div class="lesson-pane p-4" id="lesson-pane-<?= $l['id'] ?>" style="display: none; height: 100%; overflow-y: auto;">
                             <!-- Header bài học -->
@@ -261,12 +265,18 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
                                         <span class="text-outline small">
                                             <?= !empty($sessionDate) ? date('d/m/Y', strtotime($sessionDate)) : 'Chưa xếp ngày' ?>
+                                            <?= !empty($startTime) ? ' (' . substr($startTime, 0, 5) . (!empty($endTime) ? ' - ' . substr($endTime, 0, 5) : '') . ')' : '' ?>
                                         </span>
                                         <span class="text-outline small">·</span>
                                         <span class="text-outline small">Trạng thái:</span>
                                         <span class="badge rounded-pill fw-bold" id="pane-badge-<?= $l['id'] ?>" style="background:<?= $lsBg ?>;color:<?= $lsClr ?>;font-size:0.65rem;padding:3px 8px;">
                                             <?= $statusLabel[$lst] ?? $lst ?>
                                         </span>
+                                        <?php if (!$canTakeAttendance): ?>
+                                            <span class="badge rounded-pill fw-bold" style="background:#FFF3E0;color:#E65100;font-size:0.65rem;padding:3px 8px;border:1px solid #FFE0B2;">
+                                                <i class="fa-solid fa-lock me-1"></i>Chưa đến giờ điểm danh
+                                            </span>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -274,10 +284,11 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                         <label for="select-status-<?= $l['id'] ?>" class="small fw-bold text-muted mb-0" style="font-size:0.75rem;">Cài đặt:</label>
                                         <select class="form-select form-select-sm border-0 bg-transparent fw-bold text-primary session-status-dropdown" 
                                                 id="select-status-<?= $l['id'] ?>" 
+                                                data-can-attend="<?= $canTakeAttendance ? '1' : '0' ?>"
                                                 style="font-size:0.75rem; width:auto; cursor:pointer; box-shadow:none; padding-left: 4px;" 
                                                 onchange="onSessionStatusDropdownChange(<?= (int)$class['id'] ?>, <?= (int)$l['id'] ?>, this.value)">
                                             <option value="upcoming" <?= $lst === 'upcoming' ? 'selected' : '' ?>>Sắp dạy</option>
-                                            <option value="taught" <?= $lst === 'taught' ? 'selected' : '' ?>>Đã dạy</option>
+                                            <option value="taught" <?= $lst === 'taught' ? 'selected' : '' ?> <?= (!$canTakeAttendance && $lst !== 'taught') ? 'disabled' : '' ?>>Đã dạy<?= (!$canTakeAttendance && $lst !== 'taught') ? ' (Chưa tới giờ)' : '' ?></option>
                                             <option value="cancelled" <?= $lst === 'cancelled' ? 'selected' : '' ?>>Đã hủy</option>
                                         </select>
                                         <span id="spinner-status-<?= $l['id'] ?>" class="spinner-border spinner-border-sm text-primary d-none" role="status" style="width: 12px; height: 12px;"></span>
@@ -296,6 +307,9 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                             onclick="showSubTab(<?= $l['id'] ?>, 'attendance', this)"
                                             style="font-size:0.8rem; border: 1.5px solid var(--outline-variant); border-bottom: none; color: var(--on-surface-variant);">
                                         Điểm danh
+                                        <?php if (!$canTakeAttendance): ?>
+                                            <span class="material-symbols-outlined align-middle ms-1" style="font-size:0.85rem;color:#E65100;">lock</span>
+                                        <?php endif; ?>
                                     </button>
                                 </li>
                                 <li class="nav-item">
@@ -316,6 +330,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
 
                             <!-- Form lưu điểm danh + bài giảng -->
                             <form action="<?= url('teacher/attendance/save') ?>" method="POST" id="form-attendance-<?= $l['id'] ?>" class="m-0">
+                                <?= csrfField() ?>
                                 <input type="hidden" name="class_id" value="<?= $class['id'] ?>">
                                 <input type="hidden" name="lesson_id" value="<?= $l['lesson_id'] ?? 0 ?>">
                                 <input type="hidden" name="class_session_id" value="<?= $l['id'] ?>">
@@ -324,11 +339,30 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
 
                                 <!-- PANE 1: Điểm danh -->
                                 <div id="subtab-attendance-<?= $l['id'] ?>" class="subtab-content-<?= $l['id'] ?>">
+                                    <?php if (!$canTakeAttendance): ?>
+                                        <div class="alert border-0 rounded-3 p-3 mb-3 d-flex align-items-center gap-3" style="background: #FFF8E1; color: #8C5800; border: 1px solid #FFE082 !important;">
+                                            <span class="material-symbols-outlined fs-2 text-warning flex-shrink-0">lock_clock</span>
+                                            <div>
+                                                <div class="fw-bold mb-1" style="font-size: 0.88rem;">Chưa đến giờ điểm danh buổi học</div>
+                                                <div class="small" style="font-size: 0.8rem; line-height: 1.4;">
+                                                    <?= e($attCheck['message']) ?>
+                                                    <br><span class="text-muted">Hệ thống chỉ cho phép ghi nhận và lưu kết quả điểm danh khi đến đúng thời gian buổi học diễn ra.</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
+
                                     <div class="d-flex justify-content-between align-items-center mb-3">
                                         <span class="small text-outline">Danh sách điểm danh học viên</span>
                                         <div class="d-flex gap-2">
-                                            <button type="button" onclick="markAllInPane(<?= $l['id'] ?>, 'present')" class="btn btn-sm fw-bold rounded-pill" style="background:#E8F5E9;color:#2E7D32;font-size:0.7rem;border:none;padding:4px 10px;">✓ Có mặt hết</button>
-                                            <button type="button" onclick="markAllInPane(<?= $l['id'] ?>, 'absent')" class="btn btn-sm fw-bold rounded-pill" style="background:#FFEBEE;color:#C62828;font-size:0.7rem;border:none;padding:4px 10px;">✗ Vắng hết</button>
+                                            <?php if ($canTakeAttendance): ?>
+                                                <button type="button" onclick="markAllInPane(<?= $l['id'] ?>, 'present')" class="btn btn-sm fw-bold rounded-pill" style="background:#E8F5E9;color:#2E7D32;font-size:0.7rem;border:none;padding:4px 10px;">✓ Có mặt hết</button>
+                                                <button type="button" onclick="markAllInPane(<?= $l['id'] ?>, 'absent')" class="btn btn-sm fw-bold rounded-pill" style="background:#FFEBEE;color:#C62828;font-size:0.7rem;border:none;padding:4px 10px;">✗ Vắng hết</button>
+                                            <?php else: ?>
+                                                <span class="badge rounded-pill bg-light text-muted border px-2 py-1" style="font-size:0.7rem;">
+                                                    <i class="fa-solid fa-lock me-1"></i> Khóa điểm danh nhanh
+                                                </span>
+                                            <?php endif; ?>
                                         </div>
                                     </div>
 
@@ -364,9 +398,10 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                                                         $btnColor = $isActiveStatus ? $statusColors[$val] : 'var(--outline)';
                                                                     ?>
                                                                         <label class="status-btn-<?= $l['id'] ?>-<?= $s['id'] ?> d-flex align-items-center justify-content-center fw-bold rounded-pill px-2 py-1"
-                                                                               style="font-size:0.65rem; cursor:pointer; min-width: 52px; border: 1.5px solid <?= $btnBorder ?>; background: <?= $btnBg ?>; color: <?= $btnColor ?>; transition: all 0.15s; margin-bottom: 0;">
+                                                                               style="font-size:0.65rem; <?= $canTakeAttendance ? 'cursor:pointer;' : 'cursor:not-allowed; opacity:0.65;' ?> min-width: 52px; border: 1.5px solid <?= $btnBorder ?>; background: <?= $btnBg ?>; color: <?= $btnColor ?>; transition: all 0.15s; margin-bottom: 0;">
                                                                             <input type="radio" name="status[<?= $s['id'] ?>]" value="<?= $val ?>"
                                                                                    <?= $isActiveStatus ? 'checked' : '' ?>
+                                                                                   <?= !$canTakeAttendance ? 'disabled' : '' ?>
                                                                                    class="d-none status-radio-<?= $l['id'] ?>"
                                                                                    data-color="<?= $statusColors[$val] ?>"
                                                                                    data-bg="<?= $statusBgs[$val] ?>"
@@ -378,7 +413,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                                                 </div>
                                                             </td>
                                                             <td class="py-2">
-                                                                <select name="note[<?= $s['id'] ?>]" class="form-select form-select-sm" style="font-size: 0.75rem; padding: 2px 6px;">
+                                                                <select name="note[<?= $s['id'] ?>]" class="form-select form-select-sm" <?= !$canTakeAttendance ? 'disabled style="font-size: 0.75rem; padding: 2px 6px; cursor:not-allowed;"' : 'style="font-size: 0.75rem; padding: 2px 6px;"' ?>>
                                                                     <option value="" <?= empty($existing['note']) ? 'selected' : '' ?>>-- Ghi chú --</option>
                                                                     <?php
                                                                     $fixedNotes = ['Có phép', 'Không phép', 'Phụ đạo'];
@@ -395,7 +430,8 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                                             <td class="py-2 text-center">
                                                                 <input type="checkbox" name="is_completed[<?= $s['id'] ?>]" value="1"
                                                                        <?= !empty($existing['is_completed']) ? 'checked' : '' ?>
-                                                                       class="form-check-input" style="width:16px;height:16px;accent-color:var(--primary);">
+                                                                       <?= !$canTakeAttendance ? 'disabled style="width:16px;height:16px;cursor:not-allowed;"' : 'style="width:16px;height:16px;accent-color:var(--primary);"' ?>
+                                                                       class="form-check-input">
                                                             </td>
                                                         </tr>
                                                     <?php endforeach; ?>
@@ -434,10 +470,23 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                 <!-- Thanh nút Lưu (Dành cho tab Điểm danh và Bài học) -->
                                 <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center" id="save-bar-<?= $l['id'] ?>" style="border-color: var(--outline-variant)!important;">
                                     <span class="small text-outline" id="counts-summary-<?= $l['id'] ?>">0 có mặt / 0 vắng / 0 muộn</span>
-                                    <button type="submit" class="btn text-white fw-bold px-4 py-2" style="background:var(--primary); font-size: 0.8rem; border-radius: 50px; box-shadow: 0 4px 12px rgba(26,52,100,0.2);">
-                                        <span class="material-symbols-outlined fs-6 align-middle me-1">save</span>
-                                        Lưu điểm danh & bài học
-                                    </button>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <?php if ($canTakeAttendance): ?>
+                                            <button type="submit" class="btn text-white fw-bold px-4 py-2" style="background:var(--primary); font-size: 0.8rem; border-radius: 50px; box-shadow: 0 4px 12px rgba(26,52,100,0.2);">
+                                                <span class="material-symbols-outlined fs-6 align-middle me-1">save</span>
+                                                Lưu điểm danh & bài học
+                                            </button>
+                                        <?php else: ?>
+                                            <button type="button" id="btn-save-att-<?= $l['id'] ?>" class="btn btn-secondary fw-bold px-4 py-2" disabled style="font-size: 0.8rem; border-radius: 50px; cursor: not-allowed;">
+                                                <span class="material-symbols-outlined fs-6 align-middle me-1">lock</span>
+                                                Chưa tới giờ điểm danh
+                                            </button>
+                                            <button type="submit" id="btn-save-les-<?= $l['id'] ?>" class="btn text-white fw-bold px-4 py-2 d-none" style="background:var(--primary); font-size: 0.8rem; border-radius: 50px; box-shadow: 0 4px 12px rgba(26,52,100,0.2);">
+                                                <span class="material-symbols-outlined fs-6 align-middle me-1">save</span>
+                                                Lưu bài học
+                                            </button>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
                             </form>
 
@@ -654,6 +703,14 @@ function selectSession(lessonId) {
 
 function onSessionStatusDropdownChange(classId, sessionId, newStatus) {
     const pane = document.getElementById('lesson-pane-' + sessionId);
+    const selectEl = document.getElementById('select-status-' + sessionId);
+
+    if (newStatus === 'taught' && selectEl && selectEl.dataset.canAttend === '0') {
+        alert('Chưa tới ngày học hoặc chưa đến giờ dạy buổi học này. Hệ thống chỉ cho phép chuyển sang trạng thái "Đã dạy" khi đến đúng giờ học.');
+        selectEl.value = 'upcoming';
+        return;
+    }
+
     const titleInput = pane ? pane.querySelector('input[name="lesson_title"]') : null;
     const contentInput = pane ? pane.querySelector('textarea[name="lesson_content"]') : null;
     const lessonTitle = titleInput ? titleInput.value.trim() : '';
@@ -664,7 +721,6 @@ function onSessionStatusDropdownChange(classId, sessionId, newStatus) {
 
     if (newStatus === 'taught' && !hasLesson) {
         alert('Không thể đặt trạng thái "Đã dạy" do buổi học chưa có nội dung bài học. Đã chuyển về "Sắp dạy". Vui lòng cập nhật tiêu đề và tóm tắt nội dung bài học trước khi lưu.');
-        const selectEl = document.getElementById('select-status-' + sessionId);
         if (selectEl) {
             selectEl.value = 'upcoming';
         }
@@ -723,7 +779,6 @@ function onSessionStatusDropdownChange(classId, sessionId, newStatus) {
             }
 
             // Đồng bộ lại dropdown nếu server có điều chỉnh (ví dụ ép về upcoming)
-            const selectEl = document.getElementById('select-status-' + sessionId);
             if (selectEl && selectEl.value !== data.status) {
                 selectEl.value = data.status;
             }
@@ -733,6 +788,9 @@ function onSessionStatusDropdownChange(classId, sessionId, newStatus) {
             }
         } else {
             alert(data.message || 'Lỗi khi cập nhật trạng thái.');
+            if (selectEl && data.status) {
+                selectEl.value = data.status;
+            }
         }
     })
     .catch(err => {
@@ -769,6 +827,19 @@ function showSubTab(lessonId, tabName, btn) {
     const saveBar = document.getElementById('save-bar-' + lessonId);
     if (saveBar) {
         saveBar.style.display = (tabName === 'quizzes') ? 'none' : 'flex';
+    }
+
+    // Điều khiển nút lưu cho ca học chưa tới giờ điểm danh
+    const btnSaveAtt = document.getElementById('btn-save-att-' + lessonId);
+    const btnSaveLes = document.getElementById('btn-save-les-' + lessonId);
+    if (btnSaveAtt && btnSaveLes) {
+        if (tabName === 'attendance') {
+            btnSaveAtt.classList.remove('d-none');
+            btnSaveLes.classList.add('d-none');
+        } else if (tabName === 'lesson') {
+            btnSaveAtt.classList.add('d-none');
+            btnSaveLes.classList.remove('d-none');
+        }
     }
 }
 

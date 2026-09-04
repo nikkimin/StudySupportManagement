@@ -377,6 +377,7 @@ if (!empty($linkedQuiz['parts'])) {
 
     <!-- Main Workspace Form -->
     <form id="practiceExamForm" method="POST" action="<?= url('tai-lieu/' . $document['slug'] . '/nop-bai') ?>" class="take-container m-0">
+        <?= csrfField() ?>
         
         <!-- Cột Trái: Đề bài PDF & Audio -->
         <div class="take-left shadow-sm">

@@ -36,12 +36,16 @@ class AssessmentController extends Controller
             $reports = $this->assessmentModel->getFiltered($keyword);
         }
 
+        $changeModel = new ChangeRequestModel();
+        $pendingMap = $changeModel->getPendingMap(ChangeRequestModel::ENTITY_ASSESSMENT);
+
         $this->view('assessments/index', [
             'title' => 'Phiếu đánh giá kết quả',
             'reports' => $reports,
             'role' => $role,
             'currentUser' => $this->session->currentUser(),
-            'keyword' => $keyword
+            'keyword' => $keyword,
+            'pendingMap' => $pendingMap
         ], $this->getRoleLayout());
     }
 
@@ -61,11 +65,15 @@ class AssessmentController extends Controller
             return;
         }
 
+        $changeModel = new ChangeRequestModel();
+        $pendingRequest = $changeModel->getPendingForTarget(ChangeRequestModel::ENTITY_ASSESSMENT, (int)$id);
+
         $this->view('assessments/show', [
-            'title' => 'Thông báo kết quả đánh giá giữa khóa',
+            'title' => 'Phiếu đánh giá học tập',
             'report' => $report,
             'role' => $role,
             'currentUser' => $this->session->currentUser(),
+            'pendingRequest' => $pendingRequest ?: null,
         ], $this->getRoleLayout());
     }
 
@@ -137,7 +145,7 @@ class AssessmentController extends Controller
     public function edit(string $id): void
     {
         $role = $this->session->get('user_role');
-        if ($role !== ROLE_ADMIN && $role !== ROLE_TEACHER) {
+        if ($role !== ROLE_ADMIN && $role !== ROLE_TEACHER && $role !== ROLE_MANAGER) {
             $this->session->flash('error', 'Bạn không có quyền thực hiện chức năng này.');
             $this->redirect('assessments');
             return;
@@ -151,15 +159,12 @@ class AssessmentController extends Controller
         }
 
         $userId = (int)$this->session->get('user_id');
-        if ($role === ROLE_TEACHER && (int)$report['created_by'] !== $userId) {
-            $this->session->flash('error', 'Bạn chỉ có quyền sửa phiếu đánh giá do bạn tạo.');
-            $this->redirect('assessments');
-            return;
-        }
-
         $students = ($role === ROLE_TEACHER) 
             ? $this->getAvailableStudentsForTeacher($userId) 
             : $this->getAllActiveStudents();
+
+        $changeModel = new ChangeRequestModel();
+        $pendingRequest = $changeModel->getPendingForTarget(ChangeRequestModel::ENTITY_ASSESSMENT, (int)$id);
 
         $this->view('assessments/edit', [
             'title' => 'Chỉnh sửa phiếu đánh giá',
@@ -167,13 +172,14 @@ class AssessmentController extends Controller
             'students' => $students,
             'role' => $role,
             'currentUser' => $this->session->currentUser(),
+            'pendingRequest' => $pendingRequest ?: null,
         ], $this->getRoleLayout());
     }
 
     public function update(string $id): void
     {
         $role = $this->session->get('user_role');
-        if ($role !== ROLE_ADMIN && $role !== ROLE_TEACHER) {
+        if ($role !== ROLE_ADMIN && $role !== ROLE_TEACHER && $role !== ROLE_MANAGER) {
             $this->json(['success' => false, 'message' => 'Bạn không có quyền thực hiện.'], 403);
             return;
         }
@@ -183,19 +189,63 @@ class AssessmentController extends Controller
             return;
         }
 
-        $report = $this->assessmentModel->find((int)$id);
+        $report = $this->assessmentModel->getDetail((int)$id);
         if (!$report) {
             $this->json(['success' => false, 'message' => 'Không tìm thấy phiếu đánh giá.'], 404);
             return;
         }
 
-        $userId = (int)$this->session->get('user_id');
-        if ($role === ROLE_TEACHER && (int)$report['created_by'] !== $userId) {
-            $this->json(['success' => false, 'message' => 'Bạn chỉ có quyền sửa phiếu đánh giá do bạn tạo.'], 403);
+        $changeModel = new ChangeRequestModel();
+        if ($changeModel->hasPendingForTarget(ChangeRequestModel::ENTITY_ASSESSMENT, (int)$id)) {
+            $this->json([
+                'success' => false, 
+                'message' => 'Phiếu đánh giá này hiện đang có một yêu cầu thay đổi chờ Manager phê duyệt. Vui lòng đợi quản lý xử lý trước khi gửi yêu cầu mới.'
+            ], 400);
             return;
         }
 
         $data = $this->extractFormData();
+        $currentUser = $this->session->currentUser();
+
+        // Nếu người thực hiện là Admin hoặc Teacher -> tạo Change Request gửi Manager duyệt
+        if ($role === ROLE_ADMIN || $role === ROLE_TEACHER) {
+            $roleName = ($role === ROLE_TEACHER) ? 'Giáo viên' : 'Admin';
+            $studentName = $report['student_name'] ?? ('Học viên #' . $report['student_id']);
+            $className = $report['class_name'] ?? ('Lớp #' . $report['class_id']);
+            $title = "Cập nhật phiếu đánh giá #{$id}: {$studentName} ({$className})";
+
+            $reqId = $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_ASSESSMENT,
+                ChangeRequestModel::ACTION_UPDATE,
+                (int)$id,
+                $title,
+                $report,
+                $data,
+                [
+                    'student_name' => $studentName,
+                    'class_name'   => $className,
+                    'role'         => $role,
+                    'sender_title' => $roleName,
+                ],
+                (int)$currentUser['id'],
+                $currentUser['full_name'] . " ({$roleName})",
+                "Đề xuất chỉnh sửa phiếu đánh giá học viên {$studentName} từ {$roleName} {$currentUser['full_name']}"
+            );
+
+            if ($reqId) {
+                $this->json([
+                    'success' => true, 
+                    'message' => 'Yêu cầu cập nhật phiếu đánh giá đã được gửi và đang chờ Manager phê duyệt.',
+                    'pending' => true,
+                    'request_id' => $reqId
+                ]);
+            } else {
+                $this->json(['success' => false, 'message' => 'Không thể gửi yêu cầu thay đổi.'], 500);
+            }
+            return;
+        }
+
+        // Nếu là Manager -> Áp dụng cập nhật trực tiếp
         $diff = AuditLogger::diff($report, $data);
         $ok = $this->assessmentModel->update((int)$id, $data);
 
@@ -203,7 +253,7 @@ class AssessmentController extends Controller
             audit_log(
                 'ASSESSMENT_UPDATE',
                 'Assessment',
-                "Cập nhật phiếu đánh giá #{$id} (Học viên ID: {$report['student_id']})",
+                "Manager cập nhật trực tiếp phiếu đánh giá #{$id} (Học viên ID: {$report['student_id']})",
                 'AssessmentReport',
                 (string)$id,
                 $diff['old'],
@@ -218,8 +268,8 @@ class AssessmentController extends Controller
     public function destroy(string $id): void
     {
         $role = $this->session->get('user_role');
-        if ($role !== ROLE_ADMIN && $role !== ROLE_TEACHER) {
-            $this->json(['success' => false, 'message' => 'Bạn không có quyền thực hiện.'], 403);
+        if ($role !== ROLE_ADMIN && $role !== ROLE_MANAGER) {
+            $this->json(['success' => false, 'message' => 'Chỉ Quản trị viên (Admin) hoặc Quản lý (Manager) mới có quyền yêu cầu xóa phiếu đánh giá.'], 403);
             return;
         }
 
@@ -228,22 +278,65 @@ class AssessmentController extends Controller
             return;
         }
 
-        $report = $this->assessmentModel->find((int)$id);
+        $report = $this->assessmentModel->getDetail((int)$id);
         if (!$report) {
             $this->json(['success' => false, 'message' => 'Không tìm thấy phiếu đánh giá.'], 404);
             return;
         }
 
-        $userId = (int)$this->session->get('user_id');
-        if ($role === ROLE_TEACHER && (int)$report['created_by'] !== $userId) {
-            $this->json(['success' => false, 'message' => 'Bạn chỉ có quyền xóa phiếu đánh giá do bạn tạo.'], 403);
+        $changeModel = new ChangeRequestModel();
+        if ($changeModel->hasPendingForTarget(ChangeRequestModel::ENTITY_ASSESSMENT, (int)$id)) {
+            $this->json([
+                'success' => false, 
+                'message' => 'Phiếu đánh giá này đang có một yêu cầu thay đổi chờ Manager phê duyệt.'
+            ], 400);
             return;
         }
 
+        $currentUser = $this->session->currentUser();
+
+        // Nếu là Admin -> Tạo Change Request xóa gửi Manager duyệt
+        if ($role === ROLE_ADMIN) {
+            $studentName = $report['student_name'] ?? ('Học viên #' . $report['student_id']);
+            $className = $report['class_name'] ?? ('Lớp #' . $report['class_id']);
+            $title = "Xóa phiếu đánh giá #{$id}: {$studentName} ({$className})";
+
+            $reqId = $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_ASSESSMENT,
+                ChangeRequestModel::ACTION_DELETE,
+                (int)$id,
+                $title,
+                $report,
+                null,
+                [
+                    'student_name' => $studentName,
+                    'class_name'   => $className,
+                    'role'         => $role,
+                    'sender_title' => 'Admin',
+                ],
+                (int)$currentUser['id'],
+                $currentUser['full_name'] . " (Admin)",
+                "Đề xuất xóa phiếu đánh giá học viên {$studentName} ({$className}) từ Admin {$currentUser['full_name']}"
+            );
+
+            if ($reqId) {
+                $this->json([
+                    'success' => true, 
+                    'message' => 'Yêu cầu xóa phiếu đánh giá đã được gửi và đang chờ Manager phê duyệt.',
+                    'pending' => true,
+                    'request_id' => $reqId
+                ]);
+            } else {
+                $this->json(['success' => false, 'message' => 'Không thể gửi yêu cầu xóa.'], 500);
+            }
+            return;
+        }
+
+        // Nếu là Manager -> Xóa trực tiếp
         audit_log(
             'ASSESSMENT_DELETE',
             'Assessment',
-            "Xóa phiếu đánh giá #{$id} (Học viên ID: {$report['student_id']})",
+            "Manager xóa trực tiếp phiếu đánh giá #{$id} (Học viên ID: {$report['student_id']})",
             'AssessmentReport',
             (string)$id,
             $report,

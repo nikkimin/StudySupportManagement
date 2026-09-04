@@ -10,6 +10,11 @@ abstract class Model
         $this->db = Database::getInstance();
     }
 
+    public function getDb(): Database
+    {
+        return $this->db;
+    }
+
     public function all(string $orderBy = 'id', string $dir = 'ASC'): array
     {
         $cleanOrder = preg_replace('/[^a-zA-Z0-9_]/', '', $orderBy) ?: 'id';

@@ -81,6 +81,9 @@ if (class_exists('ChangeRequestModel')) {
                                     <?php 
                                     $selectedCourses = (array)($course_ids ?? []);
                                     $selectedCourseNames = [];
+                                    if (in_array('empty', $selectedCourses)) {
+                                        $selectedCourseNames[] = 'Chưa xếp khóa học';
+                                    }
                                     foreach (($courses ?? []) as $c) {
                                         if (in_array((string)$c['id'], $selectedCourses)) {
                                             $selectedCourseNames[] = $c['name'];
@@ -99,6 +102,11 @@ if (class_exists('ChangeRequestModel')) {
                             </button>
                             <div class="dropdown-menu p-3 shadow-lg rounded-4 border-0 w-100" style="max-height: 260px; overflow-y: auto; z-index: 1050; background: var(--surface-container-lowest);" onclick="event.stopPropagation();">
                                 <div class="d-flex flex-column gap-2">
+                                    <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
+                                        <input type="checkbox" name="course_ids[]" value="empty" <?= in_array('empty', (array)($course_ids ?? [])) ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span class="fw-bold text-warning">Chưa xếp khóa học</span>
+                                    </label>
+                                    <hr class="my-1">
                                     <?php foreach (($courses ?? []) as $c):
                                         $isChecked = in_array((string)$c['id'], (array)($course_ids ?? [])); ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
@@ -286,10 +294,10 @@ if (class_exists('ChangeRequestModel')) {
                             <div class="text-outline" style="font-size:0.8rem;"><?= e($en['student_email'] ?? '') ?></div>
                         </td>
                         <td class="px-4 py-3 fw-medium text-primary-custom" style="font-size:0.9rem;">
-                            <?= e($en['course_name'] ?? 'N/A') ?>
+                            <?= !empty($en['course_id']) ? e($en['course_name'] ?? 'N/A') : '<span class="text-warning">Chưa xếp khóa học</span>' ?>
                         </td>
                         <td class="px-4 py-3 text-outline" style="font-size:0.9rem;">
-                            <?= $en['class_id'] ? e($en['class_name']) : '<span class="text-warning">Chưa xếp lớp</span>' ?>
+                            <?= !empty($en['class_id']) ? e($en['class_name'] ?? 'N/A') : '<span class="text-warning">Chưa xếp lớp</span>' ?>
                         </td>
                         <td class="px-4 py-3">
                             <?php if ($en['status'] === 'active'): ?>
@@ -313,14 +321,14 @@ if (class_exists('ChangeRequestModel')) {
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" style="min-width: 150px;">
                                     <li>
-                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= $en['id'] ?>, <?= (int)$en['student_id'] ?>, '<?= e(addslashes($en['student_name'] ?? '')) ?>', '<?= e(addslashes($en['student_email'] ?? '')) ?>', <?= (int)$en['course_id'] ?>, <?= (int)($en['class_id'] ?? 0) ?>, true)">
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= $en['id'] ?>, <?= (int)$en['student_id'] ?>, '<?= e(addslashes($en['student_name'] ?? '')) ?>', '<?= e(addslashes($en['student_email'] ?? '')) ?>', <?= (int)($en['course_id'] ?? 0) ?>, <?= (int)($en['class_id'] ?? 0) ?>, true)">
                                             <span class="material-symbols-outlined fs-6 text-info">visibility</span>
                                             <span style="font-size: 0.85rem;">Xem</span>
                                         </button>
                                     </li>
                                     <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                                     <li>
-                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= $en['id'] ?>, <?= (int)$en['student_id'] ?>, '<?= e(addslashes($en['student_name'] ?? '')) ?>', '<?= e(addslashes($en['student_email'] ?? '')) ?>', <?= (int)$en['course_id'] ?>, <?= (int)($en['class_id'] ?? 0) ?>)">
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= $en['id'] ?>, <?= (int)$en['student_id'] ?>, '<?= e(addslashes($en['student_name'] ?? '')) ?>', '<?= e(addslashes($en['student_email'] ?? '')) ?>', <?= (int)($en['course_id'] ?? 0) ?>, <?= (int)($en['class_id'] ?? 0) ?>)">
                                             <span class="material-symbols-outlined fs-6 text-warning">edit</span>
                                             <span style="font-size: 0.85rem;">Sửa</span>
                                         </button>
@@ -394,13 +402,17 @@ if (class_exists('ChangeRequestModel')) {
 <script>
 function deleteEnrollment(id) {
     if (confirm('Bạn chắc chắn muốn xóa đăng ký này?')) {
+        const params = new URLSearchParams();
+        params.append('<?= CSRF_TOKEN_NAME ?>', '<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>');
+
         fetch('<?= url("admin/enrollments/delete") ?>/' + id, {
             method: 'POST',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
-                'Content-Type': 'application/x-www-form-urlencoded'
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRF-TOKEN': '<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>'
             },
-            body: ''
+            body: params.toString()
         })
         .then(response => response.json())
         .then(data => {
@@ -427,7 +439,7 @@ function openEditEnrollmentModal(id, studentId, studentName, studentEmail, cours
     document.getElementById('edit_enrollment_id').value = id;
     document.getElementById('edit_student_name_display').textContent = studentName;
     document.getElementById('edit_student_email_display').textContent = studentEmail;
-    document.getElementById('edit_course_id').value = courseId;
+    document.getElementById('edit_course_id').value = courseId || 0;
     currentSelectedClassId = classId || 0;
 
     const alertEl = document.getElementById('editEnrollmentAlert');
@@ -437,7 +449,7 @@ function openEditEnrollmentModal(id, studentId, studentName, studentEmail, cours
     onEditCourseChange();
     
     document.getElementById('edit_course_id').disabled = isReadonly;
-    document.getElementById('edit_class_id').disabled = isReadonly;
+    document.getElementById('edit_class_id').disabled = isReadonly || (!courseId || courseId == 0);
     document.getElementById('btnSaveEnrollment').style.display = isReadonly ? 'none' : 'block';
     document.getElementById('editEnrollmentModalLabel').innerHTML = isReadonly ? '<span class="material-symbols-outlined align-middle me-2">visibility</span>Xem thông tin đăng ký' : '<span class="material-symbols-outlined align-middle me-2">edit_document</span>Sửa thông tin đăng ký';
 
@@ -455,6 +467,9 @@ function onEditCourseChange() {
     classSelect.innerHTML = '<option value="0">-- Chưa xếp lớp --</option>';
 
     if (selectedCourseId > 0) {
+        if (!courseSelect.disabled) {
+            classSelect.disabled = false;
+        }
         const filteredClasses = allClassesData.filter(cls => parseInt(cls.course_id, 10) === selectedCourseId);
         filteredClasses.forEach(cls => {
             const opt = document.createElement('option');
@@ -467,6 +482,9 @@ function onEditCourseChange() {
             }
             classSelect.appendChild(opt);
         });
+    } else {
+        classSelect.disabled = true;
+        currentSelectedClassId = 0;
     }
 }
 
@@ -488,12 +506,14 @@ function submitEditEnrollment(e) {
     const params = new URLSearchParams();
     params.append('course_id', courseId);
     params.append('class_id', classId);
+    params.append('<?= CSRF_TOKEN_NAME ?>', '<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>');
 
     fetch('<?= url("admin/enrollments/update") ?>/' + id, {
         method: 'POST',
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
-            'Content-Type': 'application/x-www-form-urlencoded'
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRF-TOKEN': '<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>'
         },
         body: params.toString()
     })
@@ -530,6 +550,7 @@ function submitEditEnrollment(e) {
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="editEnrollmentForm" onsubmit="submitEditEnrollment(event)">
+                <?= csrfField() ?>
                 <div class="modal-body p-4">
                     <div id="editEnrollmentAlert" class="alert alert-danger d-none mb-3" role="alert"></div>
 
@@ -547,10 +568,10 @@ function submitEditEnrollment(e) {
                     <!-- Chọn Khóa học -->
                     <div class="mb-3">
                         <label for="edit_course_id" class="form-label fw-bold text-on-surface" style="font-size:0.9rem;">
-                            Khóa học <span class="text-danger">*</span>
+                            Khóa học
                         </label>
-                        <select class="form-select rounded-3 border-outline-variant" id="edit_course_id" name="course_id" required onchange="onEditCourseChange()">
-                            <option value="">-- Chọn Khóa Học --</option>
+                        <select class="form-select rounded-3 border-outline-variant" id="edit_course_id" name="course_id" onchange="onEditCourseChange()">
+                            <option value="0">-- Chưa xếp khóa học --</option>
                             <?php foreach (($courses ?? []) as $c): ?>
                                 <option value="<?= $c['id'] ?>"><?= e($c['name']) ?></option>
                             <?php endforeach; ?>

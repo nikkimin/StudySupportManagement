@@ -28,6 +28,7 @@ $isViewMode = $isViewMode ?? false;
 <?php endif; ?>
 
 <form action="<?= url('admin/news/update/' . $article['id']) ?>" method="POST" id="newsForm" enctype="multipart/form-data" novalidate>
+    <?= csrfField() ?>
     
     <!-- Switcher -->
     <div class="d-flex justify-content-center mb-4">

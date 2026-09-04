@@ -46,6 +46,65 @@ class ClassSessionModel extends Model
         ];
     }
 
+    /**
+     * Kiểm tra xem ca học đã đến giờ dạy để điểm danh hay chưa.
+     * Quy tắc:
+     * - Chưa tới ngày học => Không cho điểm danh.
+     * - Đúng ngày học nhưng chưa tới giờ bắt đầu dạy => Không cho điểm danh.
+     * - Đã đến đúng giờ bắt đầu dạy (hoặc các buổi trong quá khứ) => Cho phép điểm danh.
+     */
+    public static function canTakeAttendance(?string $sessionDate, ?string $startTime): array
+    {
+        if (empty($sessionDate)) {
+            return [
+                'allowed'      => false,
+                'reason'       => 'no_date',
+                'session_date' => null,
+                'start_time'   => null,
+                'message'      => 'Buổi học chưa có ngày học được xếp lịch.'
+            ];
+        }
+
+        $now = time();
+        $todayStr = date('Y-m-d', $now);
+        $timeStr = !empty($startTime) ? $startTime : '00:00:00';
+        $sessionStartTs = strtotime($sessionDate . ' ' . $timeStr);
+
+        // Chưa tới ngày học
+        if ($sessionDate > $todayStr) {
+            $formattedDate = date('d/m/Y', strtotime($sessionDate));
+            $formattedTime = !empty($startTime) ? date('H:i', strtotime($startTime)) : '';
+            $timeText = $formattedTime ? " lúc {$formattedTime}" : '';
+            return [
+                'allowed'      => false,
+                'reason'       => 'not_yet_date',
+                'session_date' => $sessionDate,
+                'start_time'   => $startTime,
+                'message'      => "Chưa tới ngày học (buổi học diễn ra vào {$formattedDate}{$timeText}). Chưa thể điểm danh buổi này."
+            ];
+        }
+
+        // Đúng ngày hôm nay nhưng chưa tới giờ bắt đầu dạy
+        if ($sessionDate === $todayStr && $now < $sessionStartTs) {
+            $formattedTime = !empty($startTime) ? date('H:i', strtotime($startTime)) : '00:00';
+            return [
+                'allowed'      => false,
+                'reason'       => 'not_yet_time',
+                'session_date' => $sessionDate,
+                'start_time'   => $startTime,
+                'message'      => "Chưa tới giờ dạy buổi học (bắt đầu lúc {$formattedTime} hôm nay). Chỉ cho phép điểm danh khi đến đúng giờ dạy."
+            ];
+        }
+
+        return [
+            'allowed'      => true,
+            'reason'       => '',
+            'session_date' => $sessionDate,
+            'start_time'   => $startTime,
+            'message'      => ''
+        ];
+    }
+
     public function syncOverdueSessions(?int $classId = null): void
     {
         $whereClass = $classId !== null ? " AND cs.class_id = " . (int)$classId : "";
@@ -87,6 +146,15 @@ class ClassSessionModel extends Model
         $warningMessage = null;
 
         if ($status === 'taught' || $status === 'completed') {
+            $attCheck = self::canTakeAttendance($session['session_date'] ?? null, $session['start_time'] ?? null);
+            if (!$attCheck['allowed']) {
+                return [
+                    'success' => false,
+                    'status'  => $session['status'] ?? 'upcoming',
+                    'message' => 'Không thể chuyển sang trạng thái "Đã dạy" do chưa tới giờ học của buổi này (' . $attCheck['message'] . ').'
+                ];
+            }
+
             if (!$hasLesson) {
                 $status = 'upcoming';
                 $warningMessage = 'Không thể đặt trạng thái "Đã dạy" do buổi học chưa có nội dung bài học. Đã chuyển về "Sắp dạy".';

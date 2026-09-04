@@ -19,6 +19,7 @@ $formAction = $isEdit
 
 
 <form action="<?= $formAction ?>" method="POST" id="courseForm" novalidate>
+<?= csrfField() ?>
 
     <div class="row g-4">
 

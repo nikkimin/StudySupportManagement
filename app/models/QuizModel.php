@@ -253,20 +253,44 @@ class QuizModel extends Model
             return null;
         }
 
-        $finfo = new \finfo(FILEINFO_MIME_TYPE);
-        $mime  = $finfo->file($tmp);
+        $finfo    = new \finfo(FILEINFO_MIME_TYPE);
+        $mime     = strtolower((string)$finfo->file($tmp));
+        $origName = $_FILES[$inputName]['name'] ?? '';
+        $fileExt  = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
 
         if ($type === 'pdf') {
-            if ($mime !== 'application/pdf') return null;
+            $allowedPdfMimes = [
+                'application/pdf',
+                'application/x-pdf',
+                'application/acrobat',
+                'applications/vnd.pdf',
+                'text/pdf',
+                'application/octet-stream',
+            ];
+            if (!in_array($mime, $allowedPdfMimes, true) || $fileExt !== 'pdf') {
+                return null;
+            }
             $maxSize = 20 * 1024 * 1024; // 20MB
             $subDir  = 'pdf';
             $ext     = 'pdf';
         } elseif ($type === 'audio') {
-            $allowed = ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/wave'];
-            if (!in_array($mime, $allowed, true)) return null;
+            $allowedAudioMimes = [
+                'audio/mpeg',
+                'audio/mp3',
+                'audio/mpg',
+                'audio/x-mpeg',
+                'audio/wav',
+                'audio/x-wav',
+                'audio/wave',
+                'audio/x-pn-wav',
+                'application/octet-stream',
+            ];
+            if (!in_array($mime, $allowedAudioMimes, true) || !in_array($fileExt, ['mp3', 'wav'], true)) {
+                return null;
+            }
             $maxSize = 50 * 1024 * 1024; // 50MB
             $subDir  = 'audio';
-            $ext     = ($mime === 'audio/wav' || $mime === 'audio/x-wav' || $mime === 'audio/wave') ? 'wav' : 'mp3';
+            $ext     = ($fileExt === 'wav' || str_contains($mime, 'wav')) ? 'wav' : 'mp3';
         } else {
             return null;
         }

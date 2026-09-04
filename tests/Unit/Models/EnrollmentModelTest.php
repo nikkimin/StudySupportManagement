@@ -78,4 +78,51 @@ class EnrollmentModelTest extends TestCase
         $courseModel->delete($courseId2);
         $userModel->delete($studentId);
     }
+
+    public function testDefaultEnrollmentForStudentAndFiltering(): void
+    {
+        $userModel = new UserModel();
+        $email = 'auto_en_' . uniqid() . '@test.com';
+
+        // 1. Creating a student should automatically create an unassigned enrollment
+        $studentId = (int)$userModel->create([
+            'full_name'  => 'Auto Enrolled Student',
+            'email'      => $email,
+            'role'       => 'student',
+            'status'     => 'active',
+            'created_at' => date('Y-m-d H:i:s')
+        ]);
+
+        $this->assertGreaterThan(0, $studentId);
+
+        $db = Database::getInstance();
+        $en = $db->queryOne("SELECT * FROM enrollments WHERE student_id = ? LIMIT 1", [$studentId]);
+        $this->assertNotEmpty($en);
+        $this->assertNull($en['course_id']);
+        $this->assertNull($en['class_id']);
+        $this->assertEquals('active', $en['status']);
+
+        // 2. ensureDefaultEnrollment returns the existing enrollment id without duplicating
+        $sameEnId = $this->enrollmentModel->ensureDefaultEnrollment($studentId);
+        $this->assertEquals((int)$en['id'], $sameEnId);
+        $totalForStudent = $db->queryOne("SELECT COUNT(*) as c FROM enrollments WHERE student_id = ?", [$studentId]);
+        $this->assertEquals(1, (int)$totalForStudent['c']);
+
+        // 3. Filter by 'empty' course_ids should return this enrollment
+        $filtered = $this->enrollmentModel->getFilteredEnrollments(
+            keyword: 'Auto Enrolled Student',
+            courseIds: ['empty']
+        );
+        $this->assertNotEmpty($filtered);
+        $this->assertNull($filtered[0]['course_id']);
+        $this->assertNull($filtered[0]['class_id']);
+
+        // 4. checkCourseConflict returns false for unassigned student
+        $this->assertFalse($this->enrollmentModel->checkCourseConflict($studentId, 9999));
+
+        // Clean up
+        $userModel->delete($studentId); // CASCADE deletes enrollment
+        $checkDeleted = $db->queryOne("SELECT id FROM enrollments WHERE student_id = ?", [$studentId]);
+        $this->assertFalse($checkDeleted);
+    }
 }
