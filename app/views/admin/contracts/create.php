@@ -28,6 +28,7 @@ $oldContent = isset($old['content']) ? (is_array($old['content']) ? $old['conten
   </div>
 
   <form action="<?= url('admin/contracts/create') ?>" method="POST">
+    <?= csrfField() ?>
     <div class="row g-4">
       <!-- LEFT: Main form -->
       <div class="col-lg-8">

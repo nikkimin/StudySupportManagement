@@ -12,6 +12,21 @@
     <?php endif; ?>
 </div>
 
+<?php
+$pendingCount = count($pendingMap ?? []);
+?>
+<?php if ($pendingCount > 0 && ($role === 'admin' || $role === 'manager')): ?>
+<div class="alert alert-warning border-0 shadow-sm rounded-4 d-flex align-items-center justify-content-between p-3 mb-4">
+    <div class="d-flex align-items-center gap-2">
+        <span class="material-symbols-outlined fs-4 text-warning">pending_actions</span>
+        <span>Có <strong><?= $pendingCount ?></strong> yêu cầu thay đổi Phiếu đánh giá đang chờ Manager phê duyệt.</span>
+    </div>
+    <a href="<?= url(($role === 'manager') ? 'manager/change-requests?entity_type=assessment&status=pending' : 'admin/change-requests?entity_type=assessment&status=pending') ?>" class="btn btn-sm btn-warning fw-semibold rounded-pill px-3">
+        Xem yêu cầu
+    </a>
+</div>
+<?php endif; ?>
+
 <!-- Bộ lọc tìm kiếm -->
 <div class="card-custom p-3 mb-4">
     <form action="<?= url('assessments') ?>" method="GET" class="row g-3 align-items-center">
@@ -57,10 +72,18 @@
             <tbody>
                 <?php foreach ($reports as $r): 
                     $isPass = ($r['rating_result'] ?? 'Pass') === 'Pass';
+                    $pending = $pendingMap[$r['id']] ?? null;
                 ?>
                 <tr id="assessment-row-<?= $r['id'] ?>" class="clickable-row" style="border-bottom:1px solid var(--outline-variant); cursor: pointer;" onclick="window.location.href='<?= url('assessments/show/' . $r['id']) ?>'">
                     <td class="px-4 py-3">
-                        <div class="fw-bold" style="font-size:0.875rem;"><?= e($r['student_name']) ?></div>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="fw-bold" style="font-size:0.875rem;"><?= e($r['student_name']) ?></div>
+                            <?php if ($pending): ?>
+                            <span class="badge rounded-pill <?= $pending['action_type'] === 'delete' ? 'bg-danger' : 'bg-warning text-dark' ?> fw-semibold" style="font-size:0.65rem;" title="Đang chờ Manager phê duyệt: <?= e($pending['action_type'] === 'delete' ? 'Xóa bỏ' : 'Cập nhật') ?>">
+                                <?= $pending['action_type'] === 'delete' ? 'Chờ duyệt xóa' : 'Chờ duyệt sửa' ?>
+                            </span>
+                            <?php endif; ?>
+                        </div>
                         <div class="text-outline" style="font-size:0.75rem;"><?= e($r['student_email']) ?></div>
                     </td>
                     <td class="px-3 py-3 fw-medium" style="font-size:0.85rem;color:var(--on-surface);">
@@ -81,16 +104,18 @@
                     <td class="px-4 py-3 text-end" onclick="event.stopPropagation();">
                         <div class="d-flex gap-2 justify-content-end">
                             <a href="<?= url('assessments/show/' . $r['id']) ?>" 
-                               class="btn btn-sm rounded-pill fw-bold px-3 py-1"
-                               style="background:var(--primary-container);color:var(--on-primary-container);border:none;font-size:0.75rem;">
-                                Xem chi tiết
+                                class="btn btn-sm rounded-pill fw-bold px-3 py-1"
+                                style="background:var(--primary-container);color:var(--on-primary-container);border:none;font-size:0.75rem;">
+                                Xem
                             </a>
-                            <?php if (($role === 'admin' || $role === 'teacher') && ($role === 'admin' || (int)$r['created_by'] === (int)$currentUser['id'])): ?>
+                            <?php if ($role === 'admin' || $role === 'teacher' || $role === 'manager'): ?>
                             <a href="<?= url('assessments/edit/' . $r['id']) ?>" 
-                               class="btn btn-sm rounded-pill fw-bold px-3 py-1"
-                               style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:0.75rem;">
+                                class="btn btn-sm rounded-pill fw-bold px-3 py-1"
+                                style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:0.75rem;">
                                 Sửa
                             </a>
+                            <?php endif; ?>
+                            <?php if ($role === 'admin' || $role === 'manager'): ?>
                             <button type="button" onclick="confirmDelete(<?= $r['id'] ?>)" 
                                     class="btn btn-sm rounded-pill fw-bold text-white px-3 py-1"
                                     style="background:#C62828;border:none;font-size:0.75rem;">
@@ -115,7 +140,12 @@
 
 <script>
 function confirmDelete(id) {
-    if (confirm('Bạn có chắc chắn muốn xóa phiếu đánh giá kết quả này không? Thao tác này không thể hoàn tác.')) {
+    const isManager = <?= json_encode($role === 'manager') ?>;
+    const msg = isManager 
+        ? 'Bạn có chắc chắn muốn xóa phiếu đánh giá này không? Thao tác này sẽ xóa trực tiếp khỏi hệ thống.' 
+        : 'Bạn có chắc chắn muốn yêu cầu xóa phiếu đánh giá này không? Yêu cầu sẽ được gửi tới Manager phê duyệt trước khi thực thi.';
+        
+    if (confirm(msg)) {
         const formData = new FormData();
         formData.append('<?= CSRF_TOKEN_NAME ?>', '<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>');
         

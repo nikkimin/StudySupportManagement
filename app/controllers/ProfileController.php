@@ -278,8 +278,14 @@ class ProfileController extends Controller
             return ['error' => 'Chỉ chấp nhận ảnh JPG, PNG, GIF, WEBP.', 'path' => null];
         }
 
-        $ext      = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $filename = 'avatar_' . $userId . '_' . time() . '.' . strtolower($ext);
+        $extMap = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/gif'  => 'gif',
+            'image/webp' => 'webp',
+        ];
+        $ext = $extMap[$mime] ?? 'jpg';
+        $filename = 'avatar_' . $userId . '_' . time() . '.' . $ext;
         $destPath = $uploadDir . $filename;
 
         if (!move_uploaded_file($file['tmp_name'], $destPath)) {

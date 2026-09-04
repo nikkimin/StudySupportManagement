@@ -28,6 +28,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
 <?php endif; ?>
 
 <form action="<?= url('admin/documents/update/' . $document['id']) ?>" method="POST" id="docForm" enctype="multipart/form-data" novalidate>
+    <?= csrfField() ?>
     
     <!-- Switcher -->
     <div class="d-flex justify-content-center mb-4">

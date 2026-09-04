@@ -87,6 +87,9 @@ function timeAgo(?string $datetime): string
 
 function csrf_field(): string
 {
+    if (empty($_SESSION[CSRF_TOKEN_NAME])) {
+        Session::generateCsrf();
+    }
     $token = $_SESSION[CSRF_TOKEN_NAME] ?? '';
     return '<input type="hidden" name="' . CSRF_TOKEN_NAME . '" value="' . htmlspecialchars((string)$token, ENT_QUOTES, 'UTF-8') . '">';
 }
@@ -207,8 +210,7 @@ function embedUrl(?string $url): ?string
 
 function csrfField(): string
 {
-    $token = $_SESSION[CSRF_TOKEN_NAME] ?? '';
-    return "<input type=\"hidden\" name=\"" . CSRF_TOKEN_NAME . "\" value=\"{$token}\">";
+    return csrf_field();
 }
 
 function logError(string $message, string $level = 'ERROR'): void

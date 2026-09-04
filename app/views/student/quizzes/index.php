@@ -400,6 +400,7 @@ foreach ($quizzes as $q) {
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form method="POST" action="<?= url('student/quizzes/verify-code') ?>">
+                <?= csrfField() ?>
                 <div class="modal-body py-4 text-center">
                     <p class="small text-secondary mb-3" id="modalQuizTitle">Tên bài kiểm tra</p>
                     

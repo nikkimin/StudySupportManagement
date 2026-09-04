@@ -297,6 +297,7 @@ if (class_exists('ChangeRequestModel')) {
                                     <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/courses/edit/' . $c['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">edit</span> Sửa</a></li>
                                     <li>
                                         <form action="<?= url('admin/courses/delete/' . $c['id']) ?>" method="POST" class="d-inline form-delete-course w-100" data-name="<?= e($c['name']) ?>" data-count="<?= $c['student_count'] ?? 0 ?>">
+                                            <?= csrfField() ?>
                                             <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger w-100 text-start border-0 bg-transparent"><span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span> Xóa</button>
                                         </form>
                                     </li>

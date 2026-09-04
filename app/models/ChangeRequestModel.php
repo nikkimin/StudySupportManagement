@@ -12,6 +12,7 @@ class ChangeRequestModel extends Model
     public const ENTITY_COURSE     = 'course';
     public const ENTITY_CLASS      = 'class';
     public const ENTITY_ENROLLMENT = 'enrollment';
+    public const ENTITY_ASSESSMENT = 'assessment';
 
     public const ACTION_CREATE         = 'create';
     public const ACTION_UPDATE         = 'update';
@@ -211,6 +212,35 @@ class ChangeRequestModel extends Model
                 WHERE `entity_type` = ? AND `target_id` = ? AND `status` = 'pending'";
         $row = $this->db->queryOne($sql, [$entityType, $targetId]);
         return (int) ($row['total'] ?? 0) > 0;
+    }
+
+    /**
+     * Lấy yêu cầu pending của một target cụ thể
+     */
+    public function getPendingForTarget(string $entityType, int $targetId): ?array
+    {
+        $sql = "SELECT * FROM `{$this->table}` 
+                WHERE `entity_type` = ? AND `target_id` = ? AND `status` = 'pending' 
+                ORDER BY `id` DESC LIMIT 1";
+        $row = $this->db->queryOne($sql, [$entityType, $targetId]);
+        return $row ?: null;
+    }
+
+    /**
+     * Lấy danh sách map [target_id => request] các yêu cầu pending theo entity_type
+     */
+    public function getPendingMap(string $entityType): array
+    {
+        $sql = "SELECT id, target_id, action_type, requested_by_name FROM `{$this->table}` 
+                WHERE `entity_type` = ? AND `status` = 'pending'";
+        $rows = $this->db->query($sql, [$entityType]);
+        $map = [];
+        foreach ($rows as $r) {
+            if (!empty($r['target_id'])) {
+                $map[(int)$r['target_id']] = $r;
+            }
+        }
+        return $map;
     }
 
     /**
@@ -439,6 +469,33 @@ class ChangeRequestModel extends Model
                     }
                     break;
 
+                case self::ENTITY_ASSESSMENT:
+                    $assessmentModel = new AssessmentReportModel();
+                    if ($actionType === self::ACTION_UPDATE) {
+                        $assessmentModel->update($targetId, $afterData);
+                        audit_log(
+                            'ASSESSMENT_UPDATE',
+                            'Assessment',
+                            "Manager [{$managerName}] phê duyệt cập nhật phiếu đánh giá #{$targetId} (Đề xuất bởi: {$request['requested_by_name']})",
+                            'AssessmentReport',
+                            (string)$targetId,
+                            $beforeData,
+                            $afterData
+                        );
+                    } elseif ($actionType === self::ACTION_DELETE) {
+                        $assessmentModel->delete($targetId);
+                        audit_log(
+                            'ASSESSMENT_DELETE',
+                            'Assessment',
+                            "Manager [{$managerName}] phê duyệt xóa phiếu đánh giá #{$targetId} (Đề xuất bởi: {$request['requested_by_name']})",
+                            'AssessmentReport',
+                            (string)$targetId,
+                            $beforeData,
+                            null
+                        );
+                    }
+                    break;
+
                 default:
                     throw new RuntimeException("Phân hệ '{$entityType}' không được hỗ trợ phê duyệt.");
             }
@@ -564,6 +621,54 @@ class ChangeRequestModel extends Model
                     'enrolled_at'  => ['label' => 'Ngày ghi danh', 'icon' => 'event'],
                 ]);
 
+            case self::ENTITY_ASSESSMENT:
+                return array_merge($common, [
+                    'student_id'            => ['label' => 'Học viên', 'icon' => 'person'],
+                    'student_name'          => ['label' => 'Tên học viên', 'icon' => 'person'],
+                    'class_id'              => ['label' => 'Lớp học', 'icon' => 'local_library'],
+                    'class_name'            => ['label' => 'Tên lớp học', 'icon' => 'local_library'],
+                    'level'                 => ['label' => 'Trình độ', 'icon' => 'trending_up'],
+                    'teacher_name'          => ['label' => 'Giáo viên chủ nhiệm', 'icon' => 'school'],
+                    'examiner_name'         => ['label' => 'Giám khảo chấm thi', 'icon' => 'assignment_ind'],
+                    'overall_band'          => ['label' => 'Band điểm Overall', 'icon' => 'military_tech'],
+                    'rating_result'         => ['label' => 'Kết quả xếp loại', 'icon' => 'verified'],
+                    'report_date'           => ['label' => 'Ngày đánh giá', 'icon' => 'calendar_month'],
+                    'listening_score'       => ['label' => 'Điểm Nghe (Listening)', 'icon' => 'hearing'],
+                    'listening_ielts'       => ['label' => 'Band Nghe IELTS', 'icon' => 'hearing'],
+                    'listening_comment'     => ['label' => 'Nhận xét Nghe', 'icon' => 'comment'],
+                    'listening_link'        => ['label' => 'Link bài Nghe', 'icon' => 'link'],
+                    'listening_strength'    => ['label' => 'Điểm mạnh Nghe', 'icon' => 'thumb_up'],
+                    'listening_weakness'    => ['label' => 'Điểm yếu Nghe', 'icon' => 'thumb_down'],
+                    'listening_improve'     => ['label' => 'Cải thiện Nghe', 'icon' => 'trending_up'],
+                    'reading_score'         => ['label' => 'Điểm Đọc (Reading)', 'icon' => 'menu_book'],
+                    'reading_ielts'         => ['label' => 'Band Đọc IELTS', 'icon' => 'menu_book'],
+                    'reading_comment'       => ['label' => 'Nhận xét Đọc', 'icon' => 'comment'],
+                    'reading_link'          => ['label' => 'Link bài Đọc', 'icon' => 'link'],
+                    'reading_strength'      => ['label' => 'Điểm mạnh Đọc', 'icon' => 'thumb_up'],
+                    'reading_weakness'      => ['label' => 'Điểm yếu Đọc', 'icon' => 'thumb_down'],
+                    'reading_improve'       => ['label' => 'Cải thiện Đọc', 'icon' => 'trending_up'],
+                    'writing_score'         => ['label' => 'Điểm Viết (Writing)', 'icon' => 'edit'],
+                    'writing_ielts'         => ['label' => 'Band Viết IELTS', 'icon' => 'edit'],
+                    'writing_comment'       => ['label' => 'Nhận xét Viết', 'icon' => 'comment'],
+                    'writing_link'          => ['label' => 'Link bài Viết', 'icon' => 'link'],
+                    'writing_strength'      => ['label' => 'Điểm mạnh Viết', 'icon' => 'thumb_up'],
+                    'writing_weakness'      => ['label' => 'Điểm yếu Viết', 'icon' => 'thumb_down'],
+                    'writing_improve'       => ['label' => 'Cải thiện Viết', 'icon' => 'trending_up'],
+                    'speaking_score'        => ['label' => 'Điểm Nói (Speaking)', 'icon' => 'record_voice_over'],
+                    'speaking_ielts'        => ['label' => 'Band Nói IELTS', 'icon' => 'record_voice_over'],
+                    'speaking_comment'      => ['label' => 'Nhận xét Nói', 'icon' => 'comment'],
+                    'speaking_link'         => ['label' => 'Link bài Nói', 'icon' => 'link'],
+                    'speaking_strength'     => ['label' => 'Điểm mạnh Nói', 'icon' => 'thumb_up'],
+                    'speaking_weakness'     => ['label' => 'Điểm yếu Nói', 'icon' => 'thumb_down'],
+                    'speaking_improve'      => ['label' => 'Cải thiện Nói', 'icon' => 'trending_up'],
+                    'overall_strength'      => ['label' => 'Tổng quan điểm mạnh', 'icon' => 'stars'],
+                    'overall_weakness'      => ['label' => 'Tổng quan điểm yếu', 'icon' => 'warning'],
+                    'overall_improve'       => ['label' => 'Tổng quan hướng cải thiện', 'icon' => 'lightbulb'],
+                    'speaking_details'      => ['label' => 'Tiêu chí chi tiết Speaking', 'icon' => 'rule'],
+                    'writing_task1_details' => ['label' => 'Tiêu chí Task 1 Writing', 'icon' => 'rule'],
+                    'writing_task2_details' => ['label' => 'Tiêu chí Task 2 Writing', 'icon' => 'rule'],
+                ]);
+
             default:
                 return $common;
         }
@@ -603,6 +708,31 @@ class ChangeRequestModel extends Model
                 'labor'       => '<span class="badge bg-info text-dark">Hợp đồng nhân sự / Giảng dạy</span>',
             ];
             return $typeMap[$value] ?? htmlspecialchars((string)$value);
+        }
+
+        // Kết quả đánh giá
+        if ($field === 'rating_result' && $entityType === self::ENTITY_ASSESSMENT) {
+            $isPass = (strtoupper((string)$value) === 'PASS');
+            return '<span class="badge ' . ($isPass ? 'bg-success' : 'bg-danger') . '">' . ($isPass ? 'ĐẠT (Pass)' : 'CHƯA ĐẠT (Fail)') . '</span>';
+        }
+
+        // Overall Band
+        if ($field === 'overall_band' && $entityType === self::ENTITY_ASSESSMENT) {
+            return '<strong class="text-primary fs-6">' . htmlspecialchars((string)$value) . '</strong>';
+        }
+
+        // JSON tiêu chí chấm điểm
+        if (in_array($field, ['speaking_details', 'writing_task1_details', 'writing_task2_details']) && $entityType === self::ENTITY_ASSESSMENT) {
+            $decoded = is_string($value) ? json_decode($value, true) : (is_array($value) ? $value : null);
+            if (is_array($decoded)) {
+                $html = '<div class="table-responsive"><table class="table table-sm table-bordered bg-light mb-0 font-monospace small">';
+                foreach ($decoded as $k => $v) {
+                    $valStr = is_array($v) ? json_encode($v, JSON_UNESCAPED_UNICODE) : (string)$v;
+                    $html .= '<tr><td class="text-muted fw-bold" style="width:35%">' . htmlspecialchars((string)$k) . '</td><td>' . htmlspecialchars($valStr) . '</td></tr>';
+                }
+                $html .= '</table></div>';
+                return $html;
+            }
         }
 
         // ID giảng viên / user / học viên

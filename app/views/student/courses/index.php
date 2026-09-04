@@ -438,12 +438,6 @@ $quizzes ??= [];
                     </span>
                 </div>
 
-                <?php if (!empty($course['description'])): ?>
-                <p class="fw-medium mb-3" style="font-size:.85rem;color:var(--on-surface-variant);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
-                    <?= e($course['description']) ?>
-                </p>
-                <?php endif; ?>
-
                 <ul class="list-unstyled mb-0 mt-auto d-flex flex-column gap-2" style="font-size:.84rem;">
                     <li class="d-flex align-items-center gap-2" style="color:var(--on-surface-variant);">
                         <span class="material-symbols-outlined flex-shrink-0" style="font-size:1rem;color:var(--primary);">person</span>

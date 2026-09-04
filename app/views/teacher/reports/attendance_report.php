@@ -113,7 +113,7 @@ $atRiskCount = $atRiskCount ?? 0;
                     $attPct = (int)($s['attendance_pct'] ?? 100);
                     $isAtRisk = ($attPct < 80);
                 ?>
-                    <tr id="att-student-<?= $studentId ?>" class="clickable-row" data-at-risk="<?= $isAtRisk ? '1' : '0' ?>" style="cursor: pointer; <?= $isAtRisk ? 'background-color: rgba(254, 242, 242, 0.5);' : '' ?>" onclick="window.location.href='<?= url('teacher/attendance/' . $classId . '?student_id=' . $studentId) ?>#att-student-<?= $studentId ?>'">
+                    <tr id="att-student-<?= $studentId ?>" class="clickable-row" data-at-risk="<?= $isAtRisk ? '1' : '0' ?>" data-highlight-id="<?= $studentId ?>" style="cursor: pointer; <?= $isAtRisk ? 'background-color: rgba(254, 242, 242, 0.5);' : '' ?>" onclick="window.location.href='<?= url('teacher/attendance/' . $classId . '?student_id=' . $studentId) ?>#att-student-<?= $studentId ?>'">
                         <td class="px-4 py-3">
                             <div class="d-flex align-items-center gap-2">
                                 <?= renderAvatar($s['avatar'] ?? null, $s['full_name'], 30, '0.65rem', '', 'student') ?>
@@ -244,11 +244,12 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         // Switch to correct page if targeting a specific student
-        const hash = window.location.hash;
+        const hash = window.location.hash || '';
         const params = new URLSearchParams(window.location.search);
-        const highlightId = params.get('highlight') || params.get('student_id') || (hash.startsWith('#att-student-') ? hash.replace('#att-student-', '') : null);
-        if (highlightId) {
-            const targetIdx = visibleRows.findIndex(r => r.id === 'att-student-' + highlightId);
+        const rawTarget = params.get('highlight') || params.get('student_id') || hash;
+        const cleanId = rawTarget ? rawTarget.replace('#', '').replace('att-student-', '').trim() : '';
+        if (cleanId) {
+            const targetIdx = visibleRows.findIndex(r => r.id === 'att-student-' + cleanId || r.getAttribute('data-highlight-id') === cleanId);
             if (targetIdx !== -1) {
                 currentPage = Math.floor(targetIdx / rowsPerPage) + 1;
             }
@@ -302,6 +303,18 @@ document.addEventListener('DOMContentLoaded', function () {
         searchInput.oninput = () => { currentPage = 1; updateTable(); };
     }
     updateTable();
+
+    // Trigger scroll and flash highlight if target student specified
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetStudent = urlParams.get('highlight') || urlParams.get('student_id') || window.location.hash;
+    if (targetStudent) {
+        const cleanStudentId = targetStudent.replace('#', '').replace('att-student-', '').trim();
+        if (cleanStudentId && typeof window.scrollToAndHighlight === 'function') {
+            setTimeout(() => {
+                window.scrollToAndHighlight('att-student-' + cleanStudentId);
+            }, 200);
+        }
+    }
 
     window.sortTable = function(colIndex) {
         if (!table) return;

@@ -1098,7 +1098,7 @@ INSERT INTO `audit_logs` (`id`, `user_id`, `user_name`, `user_role`, `action`, `
 
 CREATE TABLE `change_requests` (
   `id` int(10) UNSIGNED NOT NULL,
-  `entity_type` enum('contract','course','class','enrollment') NOT NULL COMMENT 'Phan he doi tuong',
+  `entity_type` enum('contract','course','class','enrollment','assessment') NOT NULL COMMENT 'Phan he doi tuong',
   `action_type` enum('create','update','delete','add_student','remove_student') NOT NULL COMMENT 'Loai hanh dong',
   `target_id` int(10) UNSIGNED DEFAULT NULL COMMENT 'ID cua ban ghi muc tieu (NULL neu create)',
   `title` varchar(255) NOT NULL COMMENT 'Tieu de mo ta hanh dong',
@@ -1639,7 +1639,7 @@ INSERT INTO `document_practice_attempts` (`id`, `document_id`, `user_id`, `guest
 CREATE TABLE `enrollments` (
   `id` int(10) UNSIGNED NOT NULL,
   `student_id` int(10) UNSIGNED NOT NULL,
-  `course_id` int(10) UNSIGNED NOT NULL,
+  `course_id` int(10) UNSIGNED DEFAULT NULL,
   `class_id` int(10) UNSIGNED DEFAULT NULL,
   `enrolled_at` datetime NOT NULL DEFAULT current_timestamp(),
   `status` enum('active','pending','cancelled') NOT NULL DEFAULT 'pending'

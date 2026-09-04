@@ -279,6 +279,12 @@ class DocumentController extends Controller
             $this->abort(404, 'Kết quả không tồn tại');
         }
 
+        $currentUser = $this->session->currentUser();
+        $currentUserId = $currentUser['id'] ?? null;
+        if ($role === 'student' && !empty($attempt['user_id']) && (int)$attempt['user_id'] !== (int)$currentUserId) {
+            $this->abort(403, 'Bạn không có quyền xem kết quả làm bài của học viên khác.');
+        }
+
         $details = [];
         if (!empty($attempt['answers_json'])) {
             $details = json_decode($attempt['answers_json'], true) ?: [];

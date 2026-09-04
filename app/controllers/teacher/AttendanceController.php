@@ -108,6 +108,19 @@ class AttendanceController extends Controller
         $class  = $this->findClassOr404($classId, $teacherId);
         $db = \Database::getInstance();
 
+        // Tìm thông tin ngày và giờ ca học để kiểm tra điều kiện điểm danh
+        $sessionDate = null;
+        $startTime   = null;
+        if ($classSessionId > 0) {
+            $sessRow = $db->queryOne("SELECT session_date, start_time FROM class_sessions WHERE id = ? AND class_id = ?", [$classSessionId, $classId]);
+            if ($sessRow) {
+                $sessionDate = $sessRow['session_date'];
+                $startTime   = $sessRow['start_time'];
+            }
+        }
+
+        $attCheck = ClassSessionModel::canTakeAttendance($sessionDate, $startTime);
+
         // Tự động tạo bài học (lazy-create) nếu chưa tồn tại
         if ($lessonId === 0 && $classSessionId > 0) {
             $existing = $db->queryOne(
@@ -125,17 +138,19 @@ class AttendanceController extends Controller
                     )['cnt'];
                     
                     $lessonTitle = trim($_POST['lesson_title'] ?? '');
+                    $initialStatus = $attCheck['allowed'] ? 'taught' : 'upcoming';
                     
                     $db->execute(
                         "INSERT INTO lessons (course_id, class_id, title, order_num, lesson_date, class_session_id, status, is_public, created_at)
-                         VALUES (?, ?, ?, ?, ?, ?, 'taught', 1, NOW())",
+                         VALUES (?, ?, ?, ?, ?, ?, ?, 1, NOW())",
                         [
                             (int)$class['course_id'],
                             $classId,
                             $lessonTitle ?: ("Lesson " . $orderNum),
                             $orderNum,
                             $session['session_date'],
-                            $classSessionId
+                            $classSessionId,
+                            $initialStatus
                         ]
                     );
                     $lessonId = (int)$db->lastInsertId();
@@ -151,6 +166,15 @@ class AttendanceController extends Controller
             return;
         }
 
+        // Bổ sung lấy ngày học từ lesson nếu session chưa có
+        if (!$sessionDate) {
+            $sessionDate = !empty($lesson['lesson_date']) ? $lesson['lesson_date'] : null;
+            $attCheck = ClassSessionModel::canTakeAttendance($sessionDate, $startTime);
+        }
+
+        $redirectTo = $_POST['redirect_to'] ?? '';
+        $redirectUrl = $redirectTo ?: ('teacher/classes/' . $classId . '?tab=lessons&lesson_id=' . ($classSessionId ?: $lessonId));
+
         // Nhận và kiểm tra hợp lệ thông tin bài học từ form
         $lessonTitle   = trim($_POST['lesson_title'] ?? '');
         $lessonContent = trim($_POST['lesson_content'] ?? '');
@@ -158,20 +182,42 @@ class AttendanceController extends Controller
 
         if (empty($lessonTitle)) {
             $this->session->flash('error', 'Tiêu đề bài học không được để trống.');
-            $redirectTo = $_POST['redirect_to'] ?? '';
-            if ($redirectTo) {
-                $this->redirect($redirectTo);
-            } else {
-                $this->redirect('teacher/attendance/' . $classId . '?lesson_id=' . $lessonId);
-            }
+            $this->redirect($redirectUrl);
             return;
         }
 
         $statuses = $_POST['status']   ?? [];
         $notes    = $_POST['note']     ?? [];
         $completedInputs = $_POST['is_completed'] ?? [];
-        $records  = [];
 
+        // RÀNG BUỘC THỜI GIAN: Chưa tới ngày học hoặc chưa tới giờ dạy thì chưa cho phép điểm danh
+        if (!$attCheck['allowed']) {
+            if (!empty($statuses)) {
+                // Giáo viên cố gắng gửi kết quả điểm danh cho buổi học chưa tới giờ
+                $this->session->flash('error', $attCheck['message']);
+                $this->redirect($redirectUrl);
+                return;
+            }
+
+            // Nếu không gửi điểm danh mà chỉ lưu nội dung bài học trước: Cho phép lưu với trạng thái upcoming
+            $this->lessonModel->update($lessonId, [
+                'title'     => $lessonTitle,
+                'content'   => $lessonContent ?: null,
+                'video_url' => $lessonVideoUrl ?: null,
+                'status'    => 'upcoming'
+            ]);
+
+            $targetSessionId = !empty($lesson['class_session_id']) ? (int)$lesson['class_session_id'] : $classSessionId;
+            if ($targetSessionId > 0) {
+                $db->execute("UPDATE class_sessions SET status = 'upcoming' WHERE id = ? AND status != 'cancelled'", [$targetSessionId]);
+            }
+
+            $this->session->flash('info', "Đã lưu nội dung bài học. Lưu ý: " . $attCheck['message']);
+            $this->redirect($redirectUrl);
+            return;
+        }
+
+        $records = [];
         foreach ($statuses as $studentId => $status) {
             $records[] = [
                 'student_id'   => (int) $studentId,
@@ -183,7 +229,7 @@ class AttendanceController extends Controller
 
         if (empty($records)) {
             $this->session->flash('error', 'Không có dữ liệu điểm danh.');
-            $this->redirect('teacher/attendance/' . $classId . '?lesson_id=' . $lessonId);
+            $this->redirect($redirectUrl);
             return;
         }
 
@@ -284,7 +330,8 @@ class AttendanceController extends Controller
     private function findClassOr404(int $classId, int $teacherId): array
     {
         $class = $this->classModel->find($classId);
-        if (!$class || (int) $class['teacher_id'] !== $teacherId) {
+        $role = $this->session->get('user_role');
+        if (!$class || ($role !== ROLE_ADMIN && (int) $class['teacher_id'] !== $teacherId)) {
             $this->session->flash('error', 'Lớp học không tồn tại hoặc bạn không có quyền truy cập.');
             $this->redirect('teacher/dashboard');
             exit;

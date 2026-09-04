@@ -114,7 +114,11 @@ $assessmentReports = $assessmentReports ?? [];
                 <?php if (!empty($courseInfo['name'])): ?>
                     · Khóa: <span class="text-white"><?= e($courseInfo['name']) ?></span>
                 <?php endif; ?>
-                · <span class="badge bg-warning-subtle text-dark border border-warning-subtle small fw-bold">Speaking lấy từ Phiếu đánh giá định kỳ</span>
+                <?php if (!empty($skillsData['has_assessment'])): ?>
+                    · <span class="badge bg-warning-subtle text-dark border border-warning-subtle small fw-bold">Điểm 4 kỹ năng lấy từ Phiếu đánh giá mới nhất (<?= !empty($skillsData['latest_assessment']['report_date']) ? date('d/m/Y', strtotime($skillsData['latest_assessment']['report_date'])) : date('d/m/Y', strtotime($skillsData['latest_assessment']['created_at'])) ?>)</span>
+                <?php else: ?>
+                    · <span class="badge bg-info-subtle text-dark border border-info-subtle small fw-bold">Điểm 4 kỹ năng tổng hợp từ bài tập & bài kiểm tra</span>
+                <?php endif; ?>
             </p>
         </div>
 
@@ -211,8 +215,11 @@ $assessmentReports = $assessmentReports ?? [];
             foreach ($skills as $key => $s): 
                 $cfg = $skillIcons[$key] ?? ['icon' => 'star', 'color' => '#1565C0', 'bg' => '#E3F2FD', 'source' => '', 'link' => '#'];
                 $isTargetAchieved = $s['band'] >= $s['target'];
+                $sourceLabel = $s['source'] ?? $cfg['source'];
+                $isAssessment = str_contains($sourceLabel, 'đánh giá');
+                $cardLink = $isAssessment ? '#assessmentReportsSection' : ($cfg['link'] ?? '#');
             ?>
-            <div class="skill-mini-card hover-elevate cursor-pointer" style="cursor: pointer;" onclick="if('<?= $cfg['link'] ?>'.startsWith('#')) { document.querySelector('<?= $cfg['link'] ?>')?.scrollIntoView({ behavior: 'smooth' }); } else { window.location.href='<?= $cfg['link'] ?>'; }">
+            <div class="skill-mini-card hover-elevate cursor-pointer" style="cursor: pointer;" onclick="if('<?= $cardLink ?>'.startsWith('#')) { document.querySelector('<?= $cardLink ?>')?.scrollIntoView({ behavior: 'smooth' }); } else { window.location.href='<?= $cardLink ?>'; }">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                     <div class="d-flex align-items-center gap-3">
                         <div class="score-badge-circle flex-shrink-0" style="background: <?= $cfg['bg'] ?>; color: <?= $cfg['color'] ?>;">
@@ -222,16 +229,16 @@ $assessmentReports = $assessmentReports ?? [];
                             <div class="d-flex align-items-center gap-2">
                                 <h6 class="fw-bold text-dark mb-0 fs-6"><?= e($s['name']) ?></h6>
                                 <span class="badge bg-body-secondary text-outline small px-2 py-0" style="font-size: 0.65rem;">
-                                    <?= e($cfg['source']) ?>
+                                    <?= e($sourceLabel) ?>
                                 </span>
                             </div>
-                            <span class="small text-outline">Đã thực hiện: <?= (int)$s['test_count'] ?> bài / lần đánh giá</span>
+                            <span class="small text-outline">Đã thực hiện: <?= (int)$s['test_count'] ?> <?= $isAssessment ? 'phiếu đánh giá' : 'bài / lần đánh giá' ?></span>
                         </div>
                     </div>
 
                     <div class="d-flex align-items-center gap-3">
                         <div class="text-end">
-                            <span class="small text-outline d-block">Band ước tính</span>
+                            <span class="small text-outline d-block"><?= $isAssessment ? 'Band đánh giá' : 'Band ước tính' ?></span>
                             <span class="fw-bolder fs-5 <?= $isTargetAchieved ? 'text-success' : 'text-primary' ?>">
                                 <?= number_format((float)$s['band'], 1) ?>
                             </span>

@@ -459,13 +459,17 @@
 <script>
 function deleteDocument(id) {
     if (confirm('Bạn chắc chắn muốn xóa tài liệu này?')) {
+        const params = new URLSearchParams();
+        params.append('<?= CSRF_TOKEN_NAME ?>', '<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>');
+
         fetch('<?= url("admin/documents/delete") ?>/' + id, {
             method: 'POST',
             headers: {
                 'X-Requested-With': 'XMLHttpRequest',
-                'Content-Type': 'application/x-www-form-urlencoded'
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRF-TOKEN': '<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>'
             },
-            body: ''
+            body: params.toString()
         })
         .then(response => response.json())
         .then(data => {

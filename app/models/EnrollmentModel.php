@@ -65,7 +65,7 @@ class EnrollmentModel extends Model
         $sql = "SELECT e.*, c.name as course_name, cl.name as class_name, u.full_name as student_name, u.email as student_email
                 FROM enrollments e
                 JOIN users u ON e.student_id = u.id
-                JOIN courses c ON e.course_id = c.id
+                LEFT JOIN courses c ON e.course_id = c.id
                 LEFT JOIN classes cl ON e.class_id = cl.id
                 WHERE 1=1";
         $params = [];
@@ -121,15 +121,27 @@ class EnrollmentModel extends Model
         }
 
         if (is_array($courseIds) && !empty($courseIds)) {
-            $validCourseIds = array_map('intval', array_filter($courseIds, 'is_numeric'));
+            $hasEmpty = in_array('empty', $courseIds) || in_array('0', $courseIds) || in_array('unassigned', $courseIds);
+            $validCourseIds = array_map('intval', array_filter($courseIds, fn($v) => is_numeric($v) && (int)$v > 0));
+            $courseConds = [];
             if (!empty($validCourseIds)) {
                 $placeholders = implode(',', array_fill(0, count($validCourseIds), '?'));
-                $sql .= " AND e.course_id IN ($placeholders)";
+                $courseConds[] = "e.course_id IN ($placeholders)";
                 foreach ($validCourseIds as $cid) $params[] = $cid;
             }
-        } elseif (is_string($courseIds) && $courseIds !== '' && is_numeric($courseIds)) {
-            $sql .= " AND e.course_id = ?";
-            $params[] = (int) $courseIds;
+            if ($hasEmpty) {
+                $courseConds[] = "e.course_id IS NULL OR e.course_id = 0";
+            }
+            if (!empty($courseConds)) {
+                $sql .= " AND (" . implode(" OR ", $courseConds) . ")";
+            }
+        } elseif (is_string($courseIds) && $courseIds !== '') {
+            if ($courseIds === 'empty' || $courseIds === '0' || $courseIds === 'unassigned') {
+                $sql .= " AND (e.course_id IS NULL OR e.course_id = 0)";
+            } elseif (is_numeric($courseIds)) {
+                $sql .= " AND e.course_id = ?";
+                $params[] = (int) $courseIds;
+            }
         }
 
         if (is_array($classIds) && !empty($classIds)) {
@@ -166,7 +178,7 @@ class EnrollmentModel extends Model
         // Mỗi học viên chỉ được phép tham gia tối đa 1 khóa học tại một thời điểm
         $row = $this->db->queryOne(
             "SELECT id FROM enrollments
-             WHERE student_id = ? AND course_id != ? AND id != ? AND status = 'active'
+             WHERE student_id = ? AND course_id IS NOT NULL AND course_id != ? AND id != ? AND status = 'active'
              LIMIT 1",
             [$studentId, $courseId, $excludeEnrollmentId]
         );
@@ -294,4 +306,42 @@ class EnrollmentModel extends Model
         );
     }
 
+    public function ensureDefaultEnrollment(int $studentId): ?int
+    {
+        $existing = $this->db->queryOne(
+            "SELECT id FROM enrollments WHERE student_id = ? LIMIT 1",
+            [$studentId]
+        );
+        if ($existing) {
+            return (int)$existing['id'];
+        }
+        return (int)$this->create([
+            'student_id'  => $studentId,
+            'course_id'   => null,
+            'class_id'    => null,
+            'status'      => 'active',
+            'enrolled_at' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    public function syncMissingStudentEnrollments(): int
+    {
+        $missingStudents = $this->db->query(
+            "SELECT u.id FROM users u
+             LEFT JOIN enrollments e ON u.id = e.student_id
+             WHERE u.role = 'student' AND e.id IS NULL"
+        );
+        $count = 0;
+        foreach ($missingStudents as $s) {
+            $this->create([
+                'student_id'  => (int)$s['id'],
+                'course_id'   => null,
+                'class_id'    => null,
+                'status'      => 'active',
+                'enrolled_at' => date('Y-m-d H:i:s'),
+            ]);
+            $count++;
+        }
+        return $count;
+    }
 }

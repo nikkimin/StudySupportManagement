@@ -14,6 +14,7 @@ $oldContent = isset($old['content']) ? (is_array($old['content']) ? $old['conten
 
 <div class="card p-4">
     <form action="<?= url('admin/contracts/edit/' . $contract['id']) ?>" method="POST">
+        <?= csrfField() ?>
         <div class="row g-3">
             <div class="col-md-6">
                 <label class="form-label fw-bold">Người dùng <span class="text-danger">*</span></label>

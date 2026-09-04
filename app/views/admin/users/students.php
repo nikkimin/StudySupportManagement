@@ -359,6 +359,7 @@
                                     <?php if ((int)$u['id'] !== (int)($currentUser['id'] ?? 0)): ?>
                                     <li>
                                         <form action="<?= url('admin/users/toggle-status/' . $u['id']) ?>" method="POST" class="d-inline w-100">
+                                            <?= csrfField() ?>
                                             <button type="submit" class="dropdown-item d-flex align-items-center gap-2 w-100 text-start border-0 bg-transparent">
                                                 <span class="material-symbols-outlined" style="font-size:1.1rem;"><?= ($u['status'] ?? 'active') === 'active' ? 'block' : 'check_circle' ?></span>
                                                 <?= ($u['status'] ?? 'active') === 'active' ? 'Vô hiệu hóa' : 'Kích hoạt' ?>
@@ -367,6 +368,7 @@
                                     </li>
                                     <li>
                                         <form action="<?= url('admin/users/delete/' . $u['id']) ?>" method="POST" class="d-inline form-delete-user w-100" data-role="<?= $u['role'] ?>" data-name="<?= e($u['full_name']) ?>">
+                                            <?= csrfField() ?>
                                             <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger w-100 text-start border-0 bg-transparent"><span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span> Xóa</button>
                                         </form>
                                     </li>
@@ -444,6 +446,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form action="<?= url('admin/users/students/quick-add') ?>" method="POST" id="quickAddStudentForm">
+          <?= csrfField() ?>
           <div class="modal-body p-4">
               <div id="quickAddStudentRows">
                   <div class="row g-2 mb-3 align-items-end quick-add-row">

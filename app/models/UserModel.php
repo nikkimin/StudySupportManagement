@@ -242,7 +242,13 @@ class UserModel extends Model
         ]);
     }
 
-
-
-
+    public function create(array $data): string
+    {
+        $userId = parent::create($data);
+        if (($data['role'] ?? '') === ROLE_STUDENT || ($data['role'] ?? '') === 'student') {
+            require_once __DIR__ . '/EnrollmentModel.php';
+            (new EnrollmentModel())->ensureDefaultEnrollment((int)$userId);
+        }
+        return $userId;
+    }
 }

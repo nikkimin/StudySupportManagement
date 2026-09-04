@@ -13,6 +13,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <?php require_once BASE_PATH . '/app/views/partials/csrf_protection.php'; ?>
     <title><?= e($title ?? APP_NAME) ?></title>
 
     <!-- Bootstrap 5 -->
@@ -1314,7 +1315,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 1300;
+    z-index: 1045;
     cursor: pointer;
     box-shadow: 0 2px 10px rgba(0,0,0,0.35);
     transition: left 0.3s cubic-bezier(.4,0,.2,1), background-color 0.2s ease, transform 0.2s ease;
@@ -1332,6 +1333,12 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 [data-theme="dark"] .sidebar-collapse-btn {
     background-color: #F49819;
     border-color: rgba(255, 255, 255, 0.2);
+}
+body.modal-open .sidebar-collapse-btn {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
 }
 @media (max-width: 991.98px) {
     .sidebar-collapse-btn { display: none !important; }

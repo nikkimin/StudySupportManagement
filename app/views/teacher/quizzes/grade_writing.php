@@ -113,6 +113,7 @@ $pdfUrl = $sub['pdf_url'] ?? '';
             </h6>
 
             <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/grade-writing') ?>" id="gradingForm">
+                <?= csrfField() ?>
                 <input type="hidden" name="submission_id" value="<?= (int)$sub['id'] ?>">
 
                 <!-- 1. Task Achievement / Response -->

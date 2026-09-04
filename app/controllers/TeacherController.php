@@ -92,7 +92,7 @@ class TeacherController extends Controller
 
         // 3. Tỷ lệ hoàn thành bài tập của các lớp
         $completionStats = $db->query(
-            "SELECT c.name AS class_name, 
+            "SELECT c.id AS class_id, c.name AS class_name, 
                     COUNT(s.id) AS submitted_count,
                     (SELECT COUNT(*) FROM enrollments e WHERE e.class_id = c.id AND e.status = 'active') * (SELECT COUNT(*) FROM assignments a WHERE a.class_id = c.id) AS total_expected
              FROM classes c

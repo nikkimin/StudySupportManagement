@@ -573,10 +573,24 @@ document.addEventListener('DOMContentLoaded', function () {
                         </div>
 
                         <div class="d-flex justify-content-end mt-3 pt-2 border-top">
-                            <a href="${attendanceUrl}" class="btn btn-sm text-white rounded-pill px-3 fw-bold" 
-                               style="background-color: var(--primary) !important; font-size: 0.78rem;">
-                                <i class="fa-solid fa-user-check me-1"></i> Điểm danh ca này
-                            </a>
+                            ${session.can_take_attendance !== false ? `
+                                <a href="${attendanceUrl}" class="btn btn-sm text-white rounded-pill px-3 fw-bold" 
+                                   style="background-color: var(--primary) !important; font-size: 0.78rem;">
+                                    <i class="fa-solid fa-user-check me-1"></i> Điểm danh ca này
+                                </a>
+                            ` : `
+                                <div class="d-flex align-items-center gap-2">
+                                    <button type="button" class="btn btn-sm btn-light border text-muted rounded-pill px-3 fw-bold" disabled 
+                                            title="${escapeHtml(session.attendance_message || 'Chưa tới giờ điểm danh')}" 
+                                            style="font-size: 0.78rem; cursor: not-allowed;">
+                                        <i class="fa-solid fa-lock me-1"></i> Chưa đến giờ điểm danh
+                                    </button>
+                                    <a href="${attendanceUrl}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold" 
+                                       style="font-size: 0.78rem;">
+                                        <i class="fa-solid fa-eye me-1"></i> Xem buổi học
+                                    </a>
+                                </div>
+                            `}
                         </div>
                     </div>
                 </div>

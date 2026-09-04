@@ -121,6 +121,7 @@
                         <option value="class" <?= ($filters['entity_type'] ?? '') === 'class' ? 'selected' : '' ?>>Lớp học</option>
                         <option value="contract" <?= ($filters['entity_type'] ?? '') === 'contract' ? 'selected' : '' ?>>Hợp đồng</option>
                         <option value="enrollment" <?= ($filters['entity_type'] ?? '') === 'enrollment' ? 'selected' : '' ?>>Đăng ký ghi danh</option>
+                        <option value="assessment" <?= ($filters['entity_type'] ?? '') === 'assessment' ? 'selected' : '' ?>>Phiếu đánh giá</option>
                     </select>
                 </div>
 

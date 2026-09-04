@@ -27,6 +27,7 @@ $oldStatus = $old['status'] ?? 'draft';
 <?php endif; ?>
 
 <form action="<?= url('admin/news/store') ?>" method="POST" id="newsForm" enctype="multipart/form-data" novalidate>
+    <?= csrfField() ?>
     
     <!-- Switcher -->
     <div class="d-flex justify-content-center mb-4">

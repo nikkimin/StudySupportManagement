@@ -5,6 +5,23 @@
 $classes ??= [];
 $errors ??= [];
 $old ??= [];
+
+$oldCategory        = $old['category'] ?? 'exercise';
+$oldSkill           = $old['skill_type'] ?? 'reading';
+$oldTitle           = $old['title'] ?? '';
+$oldClassIds        = array_map('intval', (array) ($old['class_ids'] ?? []));
+$oldDescription     = $old['description'] ?? '';
+$oldMaxAttempts     = $old['max_attempts'] ?? '1';
+$oldPassScore       = $old['pass_score'] ?? '5.0';
+$oldDueDate         = $old['due_date'] ?? '';
+$oldShowResult      = isset($old['show_result']) ? (bool)$old['show_result'] : true;
+$oldDuration        = $old['duration_minutes'] ?? '45';
+$oldAccessCode      = $old['access_code'] ?? '';
+$oldAudioMaxPlays   = $old['audio_max_plays'] ?? '0';
+$oldPublishToDoc    = !empty($old['publish_to_document']);
+$oldDocAccessType   = $old['document_access_type'] ?? 'public';
+$oldDocDuration     = $old['document_duration_minutes'] ?? '60';
+$oldDocWritingGuide = $old['document_writing_guide'] ?? '';
 ?>
 
 <style>
@@ -305,7 +322,8 @@ $old ??= [];
     </div>
 </div>
 
-<form id="quizForm" method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/create') ?>" enctype="multipart/form-data">
+<form id="quizForm" method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/create') ?>" enctype="multipart/form-data" novalidate>
+    <?= csrfField() ?>
     
     <!-- ========================================== -->
     <!-- STEP 1: GENERAL INFO                       -->
@@ -321,47 +339,47 @@ $old ??= [];
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold mb-2">Loại bài tập <span class="text-danger">*</span></label>
                     <div class="option-card-group">
-                        <div class="option-card selected" id="optCategory_exercise" onclick="selectCategory('exercise')">
+                        <div class="option-card <?= $oldCategory === 'exercise' ? 'selected' : '' ?>" id="optCategory_exercise" onclick="selectCategory('exercise')">
                             <span class="icon material-symbols-outlined text-success">menu_book</span>
                             <span class="title">Bài tập (Exercise)</span>
                             <span class="desc">Luyện tập, không giới hạn thời gian làm bài</span>
                         </div>
-                        <div class="option-card" id="optCategory_test" onclick="selectCategory('test')">
+                        <div class="option-card <?= $oldCategory === 'test' ? 'selected' : '' ?>" id="optCategory_test" onclick="selectCategory('test')">
                             <span class="icon material-symbols-outlined text-danger">alarm_on</span>
                             <span class="title">Bài kiểm tra (Test)</span>
                             <span class="desc">Có tính thời gian, cần mã 5 số để mở đề</span>
                         </div>
                     </div>
-                    <input type="hidden" name="category" id="inputCategory" value="exercise">
+                    <input type="hidden" name="category" id="inputCategory" value="<?= e($oldCategory) ?>">
                 </div>
 
                 <!-- Skill Type -->
                 <div class="col-12 col-md-6">
                     <label class="form-label fw-bold mb-2">Kỹ năng <span class="text-danger">*</span></label>
                     <div class="option-card-group">
-                        <div class="option-card selected" id="optSkill_reading" onclick="selectSkill('reading')">
+                        <div class="option-card <?= $oldSkill === 'reading' ? 'selected' : '' ?>" id="optSkill_reading" onclick="selectSkill('reading')">
                             <span class="icon material-symbols-outlined text-primary">auto_stories</span>
                             <span class="title">Reading</span>
                             <span class="desc">Luyện đọc hiểu đề bài PDF</span>
                         </div>
-                        <div class="option-card" id="optSkill_listening" onclick="selectSkill('listening')">
+                        <div class="option-card <?= $oldSkill === 'listening' ? 'selected' : '' ?>" id="optSkill_listening" onclick="selectSkill('listening')">
                             <span class="icon material-symbols-outlined text-warning">headphones</span>
                             <span class="title">Listening</span>
                             <span class="desc">Nghe file âm thanh và trả lời</span>
                         </div>
-                        <div class="option-card" id="optSkill_writing" onclick="selectSkill('writing')">
+                        <div class="option-card <?= $oldSkill === 'writing' ? 'selected' : '' ?>" id="optSkill_writing" onclick="selectSkill('writing')">
                             <span class="icon material-symbols-outlined text-secondary">edit_note</span>
                             <span class="title">Writing</span>
                             <span class="desc">Viết bài luận tự luận</span>
                         </div>
                     </div>
-                    <input type="hidden" name="skill_type" id="inputSkillType" value="reading">
+                    <input type="hidden" name="skill_type" id="inputSkillType" value="<?= e($oldSkill) ?>">
                 </div>
 
                 <!-- Title -->
                 <div class="col-12">
                     <label class="form-label fw-bold">Tiêu đề bài làm <span class="text-danger">*</span></label>
-                    <input type="text" name="title" id="quizTitle" class="form-control form-control-custom" placeholder="Ví dụ: IELTS Mock Test Reading Passage 1 - A2 Level" required>
+                    <input type="text" name="title" id="quizTitle" class="form-control form-control-custom" placeholder="Ví dụ: IELTS Mock Test Reading Passage 1 - A2 Level" value="<?= e($oldTitle) ?>" required>
                 </div>
 
                 <!-- Classes -->
@@ -372,8 +390,9 @@ $old ??= [];
                             <span class="text-muted small">Bạn chưa phụ trách lớp nào.</span>
                         <?php else: ?>
                             <?php foreach ($classes as $c): ?>
-                                <label class="class-pill" id="classPill_<?= $c['id'] ?>">
-                                    <input type="checkbox" name="class_ids[]" value="<?= $c['id'] ?>" class="d-none" onchange="toggleClassPill(this, <?= $c['id'] ?>)">
+                                <?php $isClassChecked = in_array((int)$c['id'], $oldClassIds, true); ?>
+                                <label class="class-pill <?= $isClassChecked ? 'checked' : '' ?>" id="classPill_<?= $c['id'] ?>">
+                                    <input type="checkbox" name="class_ids[]" value="<?= $c['id'] ?>" class="d-none" <?= $isClassChecked ? 'checked' : '' ?> onchange="toggleClassPill(this, <?= $c['id'] ?>)">
                                     <?= e($c['name']) ?>
                                 </label>
                             <?php endforeach; ?>
@@ -384,32 +403,32 @@ $old ??= [];
                 <!-- Description -->
                 <div class="col-12">
                     <label class="form-label fw-bold">Hướng dẫn làm bài (Tùy chọn)</label>
-                    <textarea name="description" class="form-control form-control-custom" rows="2" placeholder="Nhập ghi chú hoặc hướng dẫn cho học sinh..."></textarea>
+                    <textarea name="description" class="form-control form-control-custom" rows="2" placeholder="Nhập ghi chú hoặc hướng dẫn cho học sinh..."><?= e($oldDescription) ?></textarea>
                 </div>
 
                 <!-- Max Attempts -->
                 <div class="col-6 col-md-3">
                     <label class="form-label fw-bold">Lượt làm bài tối đa</label>
-                    <input type="number" name="max_attempts" class="form-control form-control-custom" value="1" min="0" placeholder="0 = Không giới hạn">
+                    <input type="number" name="max_attempts" class="form-control form-control-custom" value="<?= e($oldMaxAttempts) ?>" min="0" placeholder="0 = Không giới hạn">
                     <small class="text-muted" style="font-size:0.75rem;">Nhập 0 nếu cho làm lại tự do.</small>
                 </div>
 
                 <!-- Pass Score -->
                 <div class="col-6 col-md-3">
                     <label class="form-label fw-bold">Điểm đạt (Thang 10)</label>
-                    <input type="number" step="0.5" name="pass_score" class="form-control form-control-custom" value="5.0" min="0" max="10">
+                    <input type="number" step="0.5" name="pass_score" class="form-control form-control-custom" value="<?= e($oldPassScore) ?>" min="0" max="10">
                 </div>
 
                 <!-- Due date -->
                 <div class="col-6 col-md-3">
                     <label class="form-label fw-bold">Hạn chót nộp bài</label>
-                    <input type="datetime-local" name="due_date" class="form-control form-control-custom">
+                    <input type="datetime-local" name="due_date" class="form-control form-control-custom" value="<?= e($oldDueDate) ?>">
                 </div>
 
                 <!-- Show Result Switch -->
                 <div class="col-6 col-md-3 d-flex flex-column justify-content-end pb-1">
                     <div class="form-check form-switch mb-2">
-                        <input class="form-check-input" type="checkbox" name="show_result" id="showResultSwitch" value="1" checked style="width: 2.2rem; height: 1.1rem; cursor: pointer;">
+                        <input class="form-check-input" type="checkbox" name="show_result" id="showResultSwitch" value="1" <?= $oldShowResult ? 'checked' : '' ?> style="width: 2.2rem; height: 1.1rem; cursor: pointer;">
                         <label class="form-check-label fw-bold small ms-2" for="showResultSwitch" style="cursor: pointer;">Cho học sinh xem đáp án ngay</label>
                     </div>
                     <small class="text-muted" style="font-size:0.72rem; line-height: 1.2;">Cho xem chi tiết đáp án đúng/sai sau khi nộp bài.</small>
@@ -418,19 +437,19 @@ $old ??= [];
         </div>
 
         <!-- Cấu hình bài kiểm tra & Nghe -->
-        <div class="card-custom mb-4 p-4 shadow-sm d-none" id="testConfigCard">
+        <div class="card-custom mb-4 p-4 shadow-sm <?= $oldCategory === 'test' ? '' : 'd-none' ?>" id="testConfigCard">
             <h5 class="fw-bold mb-3 d-flex align-items-center gap-2 text-danger">
                 <span class="material-symbols-outlined">alarm</span> Cấu hình bài kiểm tra (Test)
             </h5>
             <div class="row g-3">
                 <div class="col-12 col-md-4">
                     <label class="form-label fw-bold">Thời gian làm bài (Phút) <span class="text-danger">*</span></label>
-                    <input type="number" name="duration_minutes" id="durationMinutes" class="form-control form-control-custom" value="45" min="5" max="180">
+                    <input type="number" name="duration_minutes" id="durationMinutes" class="form-control form-control-custom" value="<?= e($oldDuration) ?>" min="5" max="180">
                 </div>
                 <div class="col-12 col-md-8">
                     <label class="form-label fw-bold">Mã truy cập làm bài (5 số) <span class="text-danger">*</span></label>
                     <div class="input-group">
-                        <input type="text" name="access_code" id="accessCode" class="form-control form-control-custom" maxlength="5" style="font-family: monospace; letter-spacing: 2px; font-weight: 800; font-size: 1.1rem;">
+                        <input type="text" name="access_code" id="accessCode" class="form-control form-control-custom" maxlength="5" value="<?= e($oldAccessCode) ?>" style="font-family: monospace; letter-spacing: 2px; font-weight: 800; font-size: 1.1rem;">
                         <button type="button" class="btn btn-outline-secondary d-flex align-items-center" onclick="regenerateCode()">
                             <span class="material-symbols-outlined">sync</span> Tạo mã ngẫu nhiên
                         </button>
@@ -440,14 +459,14 @@ $old ??= [];
             </div>
         </div>
 
-        <div class="card-custom mb-4 p-4 shadow-sm d-none" id="listeningConfigCard">
+        <div class="card-custom mb-4 p-4 shadow-sm <?= $oldSkill === 'listening' ? '' : 'd-none' ?>" id="listeningConfigCard">
             <h5 class="fw-bold mb-3 d-flex align-items-center gap-2 text-warning">
                 <span class="material-symbols-outlined">headphones</span> Cấu hình Listening
             </h5>
             <div class="row g-3">
                 <div class="col-12 col-md-4">
                     <label class="form-label fw-bold">Giới hạn số lần nghe audio</label>
-                    <input type="number" name="audio_max_plays" class="form-control form-control-custom" value="0" min="0">
+                    <input type="number" name="audio_max_plays" class="form-control form-control-custom" value="<?= e($oldAudioMaxPlays) ?>" min="0">
                     <small class="text-muted">Nhập 0 nếu không giới hạn lượt nghe.</small>
                 </div>
             </div>
@@ -607,17 +626,9 @@ $old ??= [];
 <!-- ========================================== -->
 <div class="modal fade" id="quickImportModal" tabindex="-1" aria-labelledby="quickImportModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
-        <div class="modal-content rounded-4 border-0 shadow-lg">
-            <div class="modal-header border-bottom py-3 px-4" style="background: var(--surface-container-low);">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center bg-success text-white" style="width:36px;height:36px;">
-                        <span class="material-symbols-outlined fs-5">bolt</span>
-                    </div>
-                    <div>
-                        <h5 class="modal-title fw-bold mb-0" id="quickImportModalLabel">Nhập đáp án siêu tốc từ file Word / Danh sách Text</h5>
-                        <small class="text-muted">Copy danh sách đáp án từ Word dán vào hoặc tải file .docx để tự động tạo Part, Section & điền đáp án</small>
-                    </div>
-                </div>
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom py-3 px-4">
+                <h5 class="modal-title fw-bold mb-0" id="quickImportModalLabel">Nhập đáp án nhanh</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
@@ -625,37 +636,31 @@ $old ??= [];
                     <!-- CỘT TRÁI: Dán văn bản & Chọn file Word -->
                     <div class="col-12 col-lg-6 d-flex flex-column gap-3">
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <label class="form-label fw-bold mb-0 d-flex align-items-center gap-1">
-                                <span class="material-symbols-outlined text-primary fs-5">edit_note</span>
-                                1. Dán danh sách đáp án từ Word
-                            </label>
+                            <label class="form-label fw-bold mb-0">Danh sách đáp án</label>
                             <div class="d-flex gap-1">
-                                <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;" onclick="loadQuickImportSample('listening')">
-                                    Mẫu Listening (40c)
+                                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2.5 py-1" style="font-size:0.75rem;" onclick="loadQuickImportSample('listening')">
+                                    Mẫu Listening (40)
                                 </button>
-                                <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-1 fw-bold" style="font-size:0.75rem;" onclick="loadQuickImportSample('reading')">
-                                    Mẫu Reading (40c)
+                                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2.5 py-1" style="font-size:0.75rem;" onclick="loadQuickImportSample('reading')">
+                                    Mẫu Reading (40)
                                 </button>
-                                <button type="button" class="btn btn-xs btn-light text-danger rounded-pill px-2 py-1 fw-bold" style="font-size:0.75rem;" onclick="clearQuickImport()">
+                                <button type="button" class="btn btn-xs btn-light text-danger rounded-pill px-2 py-1" style="font-size:0.75rem;" onclick="clearQuickImport()">
                                     Xóa
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Drop zone / Word upload -->
-                        <div class="p-3 border rounded-3 text-center bg-light" id="wordDropZone" style="border-style: dashed !important; border-width: 2px !important; border-color: var(--primary) !important; cursor: pointer;" onclick="document.getElementById('wordFileInput').click()">
+                        <!-- Upload file -->
+                        <div class="p-2 px-3 border rounded-3 bg-light d-flex align-items-center justify-content-between" id="wordDropZone" style="border-style: dashed !important; cursor: pointer;" onclick="document.getElementById('wordFileInput').click()">
                             <input type="file" id="wordFileInput" class="d-none" accept=".docx,.txt" onchange="handleWordFileInput(this)">
-                            <div class="d-flex align-items-center justify-content-center gap-2 text-primary">
-                                <span class="material-symbols-outlined fs-4">description</span>
-                                <span class="fw-bold small">Hoặc bấm vào đây để tải file Word (.docx) / Text (.txt)</span>
-                            </div>
-                            <small class="text-muted d-block mt-1" style="font-size:0.75rem;">Hệ thống sẽ tự trích xuất danh sách đáp án từ file Word của bạn</small>
+                            <span class="small text-secondary">Tải tệp Word (.docx) hoặc Text (.txt)</span>
+                            <span class="btn btn-xs btn-outline-primary rounded-pill px-2.5 py-0.5 fw-semibold" style="font-size: 0.75rem;">Chọn tệp</span>
                         </div>
 
                         <div class="position-relative flex-grow-1">
-                            <textarea id="quickImportRawText" class="form-control font-monospace shadow-none" rows="11" 
-                                      placeholder="Dán danh sách đáp án từ file Word vào đây...&#10;Ví dụ:&#10;1. international airport&#10;2. 0903123456&#10;3. 250 dollars&#10;4. A&#10;5. C&#10;6. TRUE&#10;7. FALSE&#10;8. NOT GIVEN&#10;...&#10;40. B"
-                                      style="font-size: 0.85rem; line-height: 1.6; resize: vertical; border-radius: 10px;"
+                            <textarea id="quickImportRawText" class="form-control font-monospace shadow-none" rows="13" 
+                                      placeholder="1. A&#10;2. B&#10;3. TRUE&#10;4. NOT GIVEN&#10;..."
+                                      style="font-size: 0.85rem; line-height: 1.6; resize: vertical; border-radius: 8px;"
                                       oninput="triggerQuickImportParse()"></textarea>
                         </div>
                     </div>
@@ -663,22 +668,19 @@ $old ??= [];
                     <!-- CỘT PHẢI: Chia Part, Section & Xem trước -->
                     <div class="col-12 col-lg-6 d-flex flex-column gap-3">
                         <div>
-                            <label class="form-label fw-bold mb-2 d-flex align-items-center gap-1">
-                                <span class="material-symbols-outlined text-success fs-5">call_split</span>
-                                2. Chọn cách chia Part & Section
-                            </label>
+                            <label class="form-label fw-bold mb-2 d-block">Phân chia Part & Section</label>
                             <div class="d-flex flex-wrap gap-2">
-                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold quick-preset-btn active" id="btnPreset_listening" onclick="setSplitPreset('listening')">
-                                    🎧 4 Parts IELTS Listening (10-10-10-10)
+                                <button type="button" class="btn btn-sm btn-primary rounded-pill quick-preset-btn active" id="btnPreset_listening" onclick="setSplitPreset('listening')">
+                                    IELTS Listening (4 Parts)
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold quick-preset-btn" id="btnPreset_reading" onclick="setSplitPreset('reading')">
-                                    📖 3 Passages IELTS Reading (13-13-14)
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill quick-preset-btn" id="btnPreset_reading" onclick="setSplitPreset('reading')">
+                                    IELTS Reading (3 Passages)
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold quick-preset-btn" id="btnPreset_auto" onclick="setSplitPreset('auto')">
-                                    ⚡ Tự động theo dạng câu
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill quick-preset-btn" id="btnPreset_auto" onclick="setSplitPreset('auto')">
+                                    Tự động theo dạng câu
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold quick-preset-btn" id="btnPreset_single" onclick="setSplitPreset('single')">
-                                    📦 1 Part duy nhất
+                                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill quick-preset-btn" id="btnPreset_single" onclick="setSplitPreset('single')">
+                                    1 Part duy nhất
                                 </button>
                             </div>
                         </div>
@@ -686,30 +688,27 @@ $old ??= [];
                         <!-- Bảng xem trước phân tích -->
                         <div class="d-flex flex-column flex-grow-1 border rounded-3 p-3 bg-white shadow-2xs">
                             <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-                                <span class="fw-bold small text-dark d-flex align-items-center gap-1">
-                                    <span class="material-symbols-outlined text-info fs-5">visibility</span>
-                                    3. Kết quả nhận diện:
-                                </span>
+                                <span class="fw-bold small text-dark">Kết quả nhận diện</span>
                                 <div class="d-flex gap-2 align-items-center">
-                                    <span class="badge rounded-pill fw-bold bg-primary" id="badgeTotalParsed">0 câu</span>
-                                    <span class="badge rounded-pill fw-bold bg-secondary" id="badgeTotalParts">0 Parts</span>
-                                    <span class="badge rounded-pill fw-bold bg-info text-dark" id="badgeTotalSections">0 Sections</span>
+                                    <span class="badge rounded-pill fw-medium bg-primary-subtle text-primary border border-primary-subtle" id="badgeTotalParsed">0 câu</span>
+                                    <span class="badge rounded-pill fw-medium bg-secondary-subtle text-secondary border border-secondary-subtle" id="badgeTotalParts">0 Part</span>
+                                    <span class="badge rounded-pill fw-medium bg-secondary-subtle text-secondary border border-secondary-subtle" id="badgeTotalSections">0 Section</span>
                                 </div>
                             </div>
 
-                            <div class="table-responsive flex-grow-1" style="max-height: 280px; overflow-y: auto;">
+                            <div class="table-responsive flex-grow-1" style="max-height: 290px; overflow-y: auto;">
                                 <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.78rem;">
                                     <thead class="sticky-top bg-light">
                                         <tr>
-                                            <th style="width: 50px;">Câu</th>
-                                            <th>Đáp án nhận</th>
-                                            <th>Dạng câu hỏi (Đổi nếu cần)</th>
-                                            <th>Phân bổ vào</th>
+                                            <th style="width: 50px;" class="text-center">Câu</th>
+                                            <th>Đáp án</th>
+                                            <th>Dạng câu hỏi</th>
+                                            <th>Phân bổ</th>
                                         </tr>
                                     </thead>
                                     <tbody id="quickImportPreviewBody">
                                         <tr>
-                                            <td colspan="4" class="text-center text-muted py-4">Chưa có dữ liệu. Vui lòng dán danh sách đáp án ở cột bên trái.</td>
+                                            <td colspan="4" class="text-center text-muted py-4">Chưa có dữ liệu</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -719,9 +718,9 @@ $old ??= [];
                 </div>
             </div>
             <div class="modal-footer border-top py-3 px-4 bg-light d-flex justify-content-between">
-                <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Hủy bỏ</button>
-                <button type="button" class="btn btn-success rounded-pill px-5 fw-bold d-flex align-items-center gap-1 shadow-sm" onclick="applyQuickImportToQuiz()">
-                    <span class="material-symbols-outlined fs-5">check_circle</span> Áp dụng vào đề thi
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Hủy bỏ</button>
+                <button type="button" class="btn btn-success rounded-pill px-4 fw-semibold shadow-sm" onclick="applyQuickImportToQuiz()">
+                    Áp dụng vào đề thi
                 </button>
             </div>
         </div>
@@ -781,10 +780,16 @@ $old ??= [];
         if (skill === 'writing') {
             document.getElementById('answersBuilderSection').classList.add('d-none');
             document.getElementById('writingBuilderSection').classList.remove('d-none');
+            document.querySelectorAll('#answersBuilderSection input, #answersBuilderSection select, #answersBuilderSection textarea').forEach(el => {
+                el.disabled = true;
+            });
             renderWritingTasks();
         } else {
             document.getElementById('answersBuilderSection').classList.remove('d-none');
             document.getElementById('writingBuilderSection').classList.add('d-none');
+            document.querySelectorAll('#answersBuilderSection input, #answersBuilderSection select, #answersBuilderSection textarea').forEach(el => {
+                el.disabled = false;
+            });
         }
 
         const docWritingGuide = document.getElementById('docWritingGuideGroup');
@@ -868,7 +873,7 @@ $old ??= [];
     function previewPdfFile(input) {
         const file = input.files[0];
         const previewBox = document.getElementById('pdfPreviewBox');
-        if (file && file.type === 'application/pdf') {
+        if (file && (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))) {
             const fileURL = URL.createObjectURL(file);
             previewBox.innerHTML = `<embed src="${fileURL}" type="application/pdf">`;
         } else {
@@ -1084,37 +1089,38 @@ $old ??= [];
                 if (savedAnswers && savedAnswers[q - 1]) {
                     oldVal = typeof savedAnswers[q - 1] === 'object' ? (savedAnswers[q - 1].answer_text || '') : savedAnswers[q - 1];
                 }
+                const oldValUpper = String(oldVal || '').trim().toUpperCase();
 
                 let inputHtml = '';
                 if (type === 'mcq_single') {
-                    inputHtml += `<select name="parts[${partId}][sections][${secId}][answers][${q}]" required>`;
-                    inputHtml += `<option value="">-- Chọn --</option>`;
+                    inputHtml += `<select name="parts[${partId}][sections][${secId}][answers][${q}]" class="form-select form-select-sm">`;
+                    inputHtml += `<option value="">-- Chọn đáp án --</option>`;
                     for (let i = 0; i < optCount; i++) {
                         const char = String.fromCharCode(65 + i);
-                        const sel = (char === oldVal) ? 'selected' : '';
+                        const sel = (char === oldValUpper) ? 'selected' : '';
                         inputHtml += `<option value="${char}" ${sel}>${char}</option>`;
                     }
                     inputHtml += `</select>`;
                 } else if (type === 'true_false_ng') {
                     inputHtml += `
-                        <select name="parts[${partId}][sections][${secId}][answers][${q}]" required>
-                            <option value="">-- Chọn --</option>
-                            <option value="TRUE" ${oldVal === 'TRUE' ? 'selected' : ''}>True</option>
-                            <option value="FALSE" ${oldVal === 'FALSE' ? 'selected' : ''}>False</option>
-                            <option value="NOT GIVEN" ${oldVal === 'NOT GIVEN' ? 'selected' : ''}>Not Given</option>
+                        <select name="parts[${partId}][sections][${secId}][answers][${q}]" class="form-select form-select-sm">
+                            <option value="">-- Chọn đáp án --</option>
+                            <option value="TRUE" ${oldValUpper === 'TRUE' ? 'selected' : ''}>True</option>
+                            <option value="FALSE" ${oldValUpper === 'FALSE' ? 'selected' : ''}>False</option>
+                            <option value="NOT GIVEN" ${oldValUpper === 'NOT GIVEN' ? 'selected' : ''}>Not Given</option>
                         </select>
                     `;
                 } else if (type === 'yes_no_ng') {
                     inputHtml += `
-                        <select name="parts[${partId}][sections][${secId}][answers][${q}]" required>
-                            <option value="">-- Chọn --</option>
-                            <option value="YES" ${oldVal === 'YES' ? 'selected' : ''}>Yes</option>
-                            <option value="NO" ${oldVal === 'NO' ? 'selected' : ''}>No</option>
-                            <option value="NOT GIVEN" ${oldVal === 'NOT GIVEN' ? 'selected' : ''}>Not Given</option>
+                        <select name="parts[${partId}][sections][${secId}][answers][${q}]" class="form-select form-select-sm">
+                            <option value="">-- Chọn đáp án --</option>
+                            <option value="YES" ${oldValUpper === 'YES' ? 'selected' : ''}>Yes</option>
+                            <option value="NO" ${oldValUpper === 'NO' ? 'selected' : ''}>No</option>
+                            <option value="NOT GIVEN" ${oldValUpper === 'NOT GIVEN' ? 'selected' : ''}>Not Given</option>
                         </select>
                     `;
                 } else {
-                    inputHtml += `<input type="text" name="parts[${partId}][sections][${secId}][answers][${q}]" placeholder="Nhập đáp án..." value="${oldVal.replace(/"/g, '&quot;')}" required>`;
+                    inputHtml += `<input type="text" name="parts[${partId}][sections][${secId}][answers][${q}]" class="form-control form-control-sm" placeholder="Nhập đáp án..." value="${escapeHtml(oldVal)}">`;
                 }
 
                 div.innerHTML = `
@@ -1269,9 +1275,15 @@ $old ??= [];
 
     function setSplitPreset(preset) {
         currentQuickPreset = preset;
-        document.querySelectorAll('.quick-preset-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.quick-preset-btn').forEach(btn => {
+            btn.classList.remove('active', 'btn-primary');
+            btn.classList.add('btn-outline-primary');
+        });
         const activeBtn = document.getElementById('btnPreset_' + preset);
-        if (activeBtn) activeBtn.classList.add('active');
+        if (activeBtn) {
+            activeBtn.classList.add('active', 'btn-primary');
+            activeBtn.classList.remove('btn-outline-primary');
+        }
         triggerQuickImportParse();
     }
 
@@ -1528,16 +1540,18 @@ $old ??= [];
         const badgeSecs = document.getElementById('badgeTotalSections');
 
         badgeParsed.textContent = `${totalQuestions} câu`;
-        badgeParsed.className = (totalQuestions > 40) ? 'badge rounded-pill fw-bold bg-danger' : 'badge rounded-pill fw-bold bg-primary';
+        badgeParsed.className = (totalQuestions > 40) 
+            ? 'badge rounded-pill fw-bold bg-danger text-white' 
+            : 'badge rounded-pill fw-medium bg-primary-subtle text-primary border border-primary-subtle';
 
-        badgeParts.textContent = `${structuredParts.length} Parts`;
+        badgeParts.textContent = `${structuredParts.length} Part`;
         
         let totalSecs = 0;
         structuredParts.forEach(p => totalSecs += p.sections.length);
-        badgeSecs.textContent = `${totalSecs} Sections`;
+        badgeSecs.textContent = `${totalSecs} Section`;
 
         if (!structuredParts || structuredParts.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">Chưa có dữ liệu. Vui lòng dán danh sách đáp án ở cột bên trái.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">Chưa có dữ liệu</td></tr>`;
             return;
         }
 
@@ -1559,7 +1573,7 @@ $old ??= [];
                             <td class="fw-bold text-primary font-monospace">${escapeHtml(q.val)}</td>
                             <td>${typeSelectHtml}</td>
                             <td>
-                                <span class="badge bg-light text-dark border extra-small">${escapeHtml(p.title)} &rsaquo; ${escapeHtml(s.title)}</span>
+                                <span class="badge bg-light text-secondary border extra-small">${escapeHtml(p.title)} &rsaquo; ${escapeHtml(s.title)}</span>
                             </td>
                         </tr>
                     `;
@@ -1634,35 +1648,102 @@ $old ??= [];
 
     // Submit form validation
     document.getElementById('quizForm').addEventListener('submit', function(e) {
+        // 1. Tiêu đề
+        const titleInput = document.getElementById('quizTitle');
+        const title = (titleInput?.value || '').trim();
+        if (!title) {
+            e.preventDefault();
+            alert('Vui lòng nhập tiêu đề bài làm.');
+            goToStep(1);
+            titleInput?.focus();
+            return;
+        }
+
+        // 2. Lớp học
+        const checkedClasses = document.querySelectorAll('input[name="class_ids[]"]:checked').length;
+        if (checkedClasses === 0) {
+            e.preventDefault();
+            alert('Vui lòng chọn ít nhất 1 lớp học để giao bài.');
+            goToStep(1);
+            return;
+        }
+
+        // 3. Test config
+        if (document.getElementById('inputCategory').value === 'test') {
+            const duration = parseInt(document.getElementById('durationMinutes')?.value);
+            const code = (document.getElementById('accessCode')?.value || '').trim();
+            if (isNaN(duration) || duration <= 0) {
+                e.preventDefault();
+                alert('Vui lòng nhập thời gian làm bài hợp lệ (lớn hơn 0 phút).');
+                goToStep(1);
+                document.getElementById('durationMinutes')?.focus();
+                return;
+            }
+            if (code.length !== 5 || isNaN(parseInt(code))) {
+                e.preventDefault();
+                alert('Mã truy cập bài kiểm tra phải chứa đúng 5 chữ số.');
+                goToStep(1);
+                document.getElementById('accessCode')?.focus();
+                return;
+            }
+        }
+
+        // 4. File PDF đề bài
+        const pdfInput = document.getElementById('pdfFileInput');
+        if (!pdfInput || !pdfInput.files || pdfInput.files.length === 0) {
+            e.preventDefault();
+            alert('Vui lòng chọn file PDF đề bài trước khi lưu.');
+            goToStep(2);
+            pdfInput?.focus();
+            return;
+        }
+
         const skill = document.getElementById('inputSkillType').value;
+
+        // 5. File Audio nếu là bài Listening
+        if (skill === 'listening') {
+            const audioInput = document.getElementById('audioFileInput');
+            if (!audioInput || !audioInput.files || audioInput.files.length === 0) {
+                e.preventDefault();
+                alert('Bài kiểm tra kỹ năng Listening cần tải lên file âm thanh (Audio MP3/WAV).');
+                goToStep(2);
+                audioInput?.focus();
+                return;
+            }
+        }
+
+        // 6. Số lượng câu hỏi (Reading / Listening)
         if (skill !== 'writing') {
             let total = 0;
-            const countInputs = document.querySelectorAll('input[name*="[question_count]"]');
+            const countInputs = document.querySelectorAll('#answersBuilderSection input[name*="[question_count]"]');
             countInputs.forEach(input => {
                 total += parseInt(input.value) || 0;
             });
             if (total === 0) {
                 e.preventDefault();
-                alert('Vui lòng thêm ít nhất 1 câu hỏi.');
+                alert('Vui lòng thêm ít nhất 1 câu hỏi cho đề thi.');
+                goToStep(2);
                 return;
             }
             if (total > 40) {
                 e.preventDefault();
-                alert('Tổng số câu hỏi không được vượt quá 40 câu. Vui lòng giảm số câu ở các section.');
+                alert('Tổng số câu hỏi không được vượt quá 40 câu (hiện tại: ' + total + ' câu). Vui lòng giảm bớt câu hỏi.');
+                goToStep(2);
                 return;
             }
 
             // Verify MCQ Multiple values
             let mcqMultipleValid = true;
-            document.querySelectorAll('.section-box').forEach(box => {
-                const type = box.querySelector('select[name*="[question_type]"]').value;
+            document.querySelectorAll('#answersBuilderSection .section-box').forEach(box => {
+                const type = box.querySelector('select[name*="[question_type]"]')?.value;
                 if (type === 'mcq_multiple') {
-                    const count = parseInt(box.querySelector('input[type="number"]').value) || 0;
+                    const count = parseInt(box.querySelector('input[type="number"]')?.value) || 0;
                     const secId = box.dataset.sectionId;
                     const selectedCount = box.querySelectorAll(`#mcqMulti_${secId} .mcq-multi-opt.selected`).length;
                     if (selectedCount !== count) {
                         mcqMultipleValid = false;
-                        alert(`Vui lòng chọn đúng ${count} đáp án cho nhóm câu hỏi nhiều đáp án của ${box.querySelector('input[name*="[title]"]').value}.`);
+                        const secTitle = box.querySelector('input[name*="[title]"]')?.value || 'Nhóm câu hỏi';
+                        alert(`Vui lòng chọn đúng ${count} đáp án cho nhóm câu hỏi: "${secTitle}" (hiện tại đang chọn ${selectedCount}).`);
                     }
                 }
             });
@@ -1673,7 +1754,35 @@ $old ??= [];
         }
     });
 
-    // Khởi động
-    selectCategory('exercise');
-    selectSkill('reading');
+    // Khởi động với giá trị cũ hoặc mặc định
+    selectCategory('<?= e($oldCategory) ?>');
+    selectSkill('<?= e($oldSkill) ?>');
+
+    // Khôi phục Parts & Sections cũ nếu có
+    const oldPartsData = <?= !empty($old['parts']) ? json_encode($old['parts'], JSON_UNESCAPED_UNICODE) : 'null' ?>;
+    if (oldPartsData && Object.keys(oldPartsData).length > 0 && document.getElementById('inputSkillType').value !== 'writing') {
+        const partsCont = document.getElementById('partsContainer');
+        if (partsCont) {
+            partsCont.innerHTML = '';
+            partCounter = 0;
+            sectionCounter = 0;
+            for (const [pKey, pVal] of Object.entries(oldPartsData)) {
+                const pId = addPart(pVal.title || null);
+                if (pVal.sections) {
+                    for (const [sKey, sVal] of Object.entries(pVal.sections)) {
+                        const qCount = parseInt(sVal.question_count) || 5;
+                        const optCount = parseInt(sVal.option_count) || 4;
+                        const savedAnswers = [];
+                        if (sVal.answers) {
+                            for (let q = 1; q <= qCount; q++) {
+                                savedAnswers.push({ answer_text: sVal.answers[q] || sVal.answers[q - 1] || '' });
+                            }
+                        }
+                        addSection(pId, sVal.title || null, sVal.question_type || 'mcq_single', qCount, optCount, savedAnswers);
+                    }
+                }
+            }
+            reindexAllQuestions();
+        }
+    }
 </script>

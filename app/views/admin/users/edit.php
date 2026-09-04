@@ -24,6 +24,7 @@ $requiresAdminConfirmation = ($user['role'] ?? '') === 'admin' || ($old['role'] 
 </div>
 
 <form action="<?= url('admin/users/edit/' . ($user['id'] ?? '')) ?>" method="POST" id="userForm" enctype="multipart/form-data" novalidate>
+<?= csrfField() ?>
 
 <fieldset class="border-0 p-0 m-0" <?= $isViewMode ? 'disabled' : '' ?>>
 

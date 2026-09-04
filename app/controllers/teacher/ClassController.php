@@ -43,8 +43,9 @@ class ClassController extends Controller
         $teacherId = (int) $this->session->currentUser()['id'];//lấy id của giáo viên
         $class     = $this->classModel->getDetail((int) $id);//lấy thông tin chi tiết của lớp học theo id
 
-        // Kiểm tra lớp thuộc giáo viên này
-        if (!$class || (int) $class['teacher_id'] !== $teacherId) {//nếu lớp không tồn tại hoặc lớp không thuộc về giáo viên hiện tại thì hiển thị lỗi và chuyển hướng về danh sách lớp
+        $role = $this->session->get('user_role');
+        // Kiểm tra lớp thuộc giáo viên này (hoặc người truy cập là Admin)
+        if (!$class || ($role !== ROLE_ADMIN && (int) $class['teacher_id'] !== $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền xem lớp học này.');
             $this->redirect('teacher/classes');
             return;
