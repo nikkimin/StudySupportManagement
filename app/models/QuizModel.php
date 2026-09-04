@@ -17,10 +17,12 @@ class QuizModel extends Model
     {
         return $this->db->query(
             "SELECT q.*,
-                    GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names
+                    GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names,
+                    d.id AS document_id, d.slug AS document_slug, d.access_type AS document_access_type
              FROM quizzes q
              JOIN quiz_classes qc ON qc.quiz_id = q.id
              JOIN classes c ON c.id = qc.class_id
+             LEFT JOIN documents d ON d.quiz_id = q.id
              WHERE c.teacher_id = ?
              GROUP BY q.id
              ORDER BY q.created_at DESC",
@@ -33,10 +35,12 @@ class QuizModel extends Model
     {
         return $this->db->query(
             "SELECT q.*,
-                    GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names
+                    GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names,
+                    d.id AS document_id, d.slug AS document_slug, d.access_type AS document_access_type
              FROM quizzes q
              LEFT JOIN quiz_classes qc ON qc.quiz_id = q.id
              LEFT JOIN classes c ON c.id = qc.class_id
+             LEFT JOIN documents d ON d.quiz_id = q.id
              GROUP BY q.id
              ORDER BY q.created_at DESC"
         );

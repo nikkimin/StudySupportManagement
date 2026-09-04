@@ -1996,5 +1996,6 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         };
     })();
     </script>
+    <?php require_once __DIR__ . '/../partials/deep_linking_helper.php'; ?>
 </body>
 </html>

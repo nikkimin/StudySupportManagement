@@ -170,6 +170,15 @@
                 <span class="badge ms-3" style="background-color: #1A3464; color: #ffffff; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem;">
                     <?php echo $article['status'] === 'published' ? 'Chính thức' : 'Nháp'; ?>
                 </span>
+                <?php 
+                    $aType = $article['access_type'] ?? ($article['is_internal'] ? 'internal' : 'public');
+                    if ($aType === 'public'): ?>
+                    <span class="badge bg-success ms-2 px-2 py-1"><i class="fas fa-globe me-1"></i>Công khai</span>
+                <?php elseif ($aType === 'student'): ?>
+                    <span class="badge bg-primary ms-2 px-2 py-1"><i class="fas fa-user-graduate me-1"></i>Học viên</span>
+                <?php elseif ($aType === 'internal'): ?>
+                    <span class="badge bg-warning text-dark ms-2 px-2 py-1"><i class="fas fa-lock me-1"></i>Nội bộ</span>
+                <?php endif; ?>
             </div>
             
             <div class="news-detail-body">

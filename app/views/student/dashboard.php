@@ -145,7 +145,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
 
         <div class="col-12 col-xl-5">
             <?php if ($nextSession): ?>
-            <div class="p-3 p-md-4 rounded-4 next-session-badge">
+            <div class="p-3 p-md-4 rounded-4 next-session-badge hover-elevate cursor-pointer" style="cursor: pointer;" onclick="window.location.href='<?= url('student/schedule') ?>'">
                 <div class="d-flex align-items-center justify-content-between mb-2">
                     <span class="badge bg-warning text-dark fw-bold px-2 py-1 rounded-pill" style="font-size: 0.72rem;">
                         <span class="material-symbols-outlined align-middle fs-6 me-1">schedule</span> BUỔI HỌC KẾ TIẾP
@@ -173,13 +173,13 @@ $recentFeedbacks = $recentFeedbacks ?? [];
                             <span class="text-white-50 small">· GV: <?= e($nextSession['teacher_name']) ?></span>
                         <?php endif; ?>
                     </div>
-                    <a href="<?= url('student/schedule') ?>" class="btn btn-sm btn-light fw-bold rounded-pill px-3 py-1 shadow-sm text-primary">
+                    <a href="<?= url('student/schedule') ?>" class="btn btn-sm btn-light fw-bold rounded-pill px-3 py-1 shadow-sm text-primary" onclick="event.stopPropagation();">
                         Xem lịch
                     </a>
                 </div>
             </div>
             <?php else: ?>
-            <div class="p-3 p-md-4 rounded-4 next-session-badge d-flex align-items-center gap-3">
+            <div class="p-3 p-md-4 rounded-4 next-session-badge d-flex align-items-center gap-3 hover-elevate cursor-pointer" style="cursor: pointer;" onclick="window.location.href='<?= url('student/schedule') ?>'">
                 <div class="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-10" style="width: 48px; height: 48px;">
                     <span class="material-symbols-outlined text-warning fs-3">event_available</span>
                 </div>
@@ -215,7 +215,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
 
     <!-- Card 2: Bài tập cần làm (Nghe, Đọc, Viết) -->
     <div class="col-6 col-lg-3">
-        <a href="#actionCenter" class="text-decoration-none">
+        <a href="#actionCenter" class="text-decoration-none" onclick="document.getElementById('actionCenter')?.scrollIntoView({ behavior: 'smooth' });">
             <div class="bento-stat-card h-100 d-flex align-items-center gap-3 position-relative">
                 <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                      style="width: 48px; height: 48px; background: #FFF3E0;">
@@ -236,7 +236,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
 
     <!-- Card 3: Chuyên cần -->
     <div class="col-6 col-lg-3">
-        <a href="<?= url('student/attendance') ?>" class="text-decoration-none">
+        <a href="<?= url('student/grades') ?>#paneAttendance" class="text-decoration-none">
             <div class="bento-stat-card h-100 d-flex align-items-center gap-3">
                 <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                      style="width: 48px; height: 48px; background: #E8F5E9;">
@@ -254,7 +254,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
 
     <!-- Card 4: Điểm TB (GPA) -->
     <div class="col-6 col-lg-3">
-        <a href="<?= url('student/grades') ?>" class="text-decoration-none">
+        <a href="<?= url('student/grades') ?>#paneGrades" class="text-decoration-none">
             <div class="bento-stat-card h-100 d-flex align-items-center gap-3">
                 <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                      style="width: 48px; height: 48px; background: #FEF9E7;">
@@ -303,7 +303,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
     <?php if (!empty($pendingTasks)): ?>
         <div class="d-flex flex-column gap-3">
             <?php foreach (array_slice($pendingTasks, 0, 6) as $task): ?>
-            <div class="task-item-card d-flex align-items-center justify-content-between flex-wrap gap-3 <?= $task['urgency'] === 'urgent' ? 'pulse-urgent' : '' ?>">
+            <div class="task-item-card d-flex align-items-center justify-content-between flex-wrap gap-3 clickable-row <?= $task['urgency'] === 'urgent' ? 'pulse-urgent' : '' ?>" style="cursor: pointer;" onclick="window.location.href='<?= e($task['url']) ?>'">
                 <div class="d-flex align-items-center gap-3">
                     <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                          style="width: 44px; height: 44px; background: <?= $task['icon_bg'] ?>;">
@@ -344,7 +344,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
                     <?php endif; ?>
 
                     <!-- Action Button -->
-                    <a href="<?= e($task['url']) ?>" class="btn btn-sm btn-primary rounded-pill px-3 py-2 fw-bold d-flex align-items-center gap-1">
+                    <a href="<?= e($task['url']) ?>" class="btn btn-sm btn-primary rounded-pill px-3 py-2 fw-bold d-flex align-items-center gap-1" onclick="event.stopPropagation();">
                         <span>Làm bài</span>
                         <span class="material-symbols-outlined fs-6">arrow_forward</span>
                     </a>
@@ -370,10 +370,10 @@ $recentFeedbacks = $recentFeedbacks ?? [];
         <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100 d-flex flex-column justify-content-between" style="background: var(--surface-container-lowest);">
             <div>
                 <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
+                    <a href="<?= url('student/reports/learning-path') ?>" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
                         <span class="material-symbols-outlined text-primary-custom">route</span>
-                        Tiến độ giáo trình
-                    </h5>
+                        <h5 class="fw-bolder mb-0">Tiến độ giáo trình</h5>
+                    </a>
                     <a href="<?= url('student/reports/learning-path') ?>" class="text-decoration-none fw-bold text-primary-custom small">
                         Xem chi tiết
                     </a>
@@ -407,16 +407,16 @@ $recentFeedbacks = $recentFeedbacks ?? [];
     <div class="col-12 col-xl-8">
         <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
             <div class="d-flex align-items-center justify-content-between mb-3">
-                <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
+                <a href="<?= url('student/reports/analytics') ?>#scoreEvolutionSection" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
                     <span class="material-symbols-outlined text-primary-custom">monitoring</span>
-                    Lịch sử điểm số 3 Kỹ năng (Nghe - Đọc - Viết)
-                </h5>
-                <a href="<?= url('student/reports/analytics') ?>" class="badge rounded-pill fw-bold px-3 py-2 text-decoration-none" style="background: var(--surface-container-high); color: var(--on-surface-variant); font-size: 0.75rem;">
+                    <h5 class="fw-bolder mb-0">Lịch sử điểm số 3 Kỹ năng (Nghe - Đọc - Viết)</h5>
+                </a>
+                <a href="<?= url('student/reports/analytics') ?>#scoreEvolutionSection" class="badge rounded-pill fw-bold px-3 py-2 text-decoration-none" style="background: var(--surface-container-high); color: var(--on-surface-variant); font-size: 0.75rem;">
                     Báo cáo năng lực chi tiết
                 </a>
             </div>
             <p class="text-outline small mb-3">Theo dõi sự tiến bộ của 3 kỹ năng Nghe, Đọc, Viết qua các bài kiểm tra và bài tập theo thời gian.</p>
-            <div style="height: 200px;">
+            <div style="height: 200px; cursor: pointer;" onclick="window.location.href='<?= url('student/reports/analytics') ?>#scoreEvolutionSection'">
                 <canvas id="studentGradeHistoryChart"></canvas>
             </div>
         </div>
@@ -431,10 +431,10 @@ $recentFeedbacks = $recentFeedbacks ?? [];
     <div class="col-12 col-lg-6">
         <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
             <div class="d-flex align-items-center justify-content-between mb-4">
-                <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
+                <a href="<?= url('student/schedule') ?>" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
                     <span class="material-symbols-outlined text-primary-custom">today</span>
-                    Lịch học sắp tới (7 ngày)
-                </h5>
+                    <h5 class="fw-bolder mb-0">Lịch học sắp tới (7 ngày)</h5>
+                </a>
                 <a href="<?= url('student/schedule') ?>" class="badge rounded-pill fw-bold px-3 py-2 text-decoration-none" style="background: var(--surface-container-high); color: var(--on-surface-variant); font-size: 0.75rem;">
                     Xem lịch biểu
                 </a>
@@ -443,7 +443,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
             <?php if (!empty($upcomingEvents)): ?>
                 <div class="d-flex flex-column gap-3">
                     <?php foreach (array_slice($upcomingEvents, 0, 4) as $event): ?>
-                    <div class="d-flex align-items-center gap-3 p-3 rounded-3 border" style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important;">
+                    <div class="d-flex align-items-center gap-3 p-3 rounded-3 border clickable-row hover-elevate" style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important; cursor: pointer;" onclick="window.location.href='<?= url('student/schedule') ?>'">
                         <div class="schedule-time-box flex-shrink-0">
                             <span style="font-size: 0.68rem; opacity: 0.85;"><?= e($event['date_label'] ?? 'Lịch') ?></span>
                             <span style="font-size: 0.85rem; font-weight: 800;"><?= explode(' - ', $event['time'])[0] ?? '' ?></span>
@@ -473,11 +473,11 @@ $recentFeedbacks = $recentFeedbacks ?? [];
     <div class="col-12 col-lg-6">
         <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
             <div class="d-flex align-items-center justify-content-between mb-4">
-                <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
+                <a href="<?= url('student/grades') ?>#paneGrades" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
                     <span class="material-symbols-outlined text-primary-custom">reviews</span>
-                    Phản hồi mới nhất từ Giáo viên
-                </h5>
-                <a href="<?= url('student/grades') ?>" class="badge rounded-pill fw-bold px-3 py-2 text-decoration-none" style="background: var(--surface-container-high); color: var(--on-surface-variant); font-size: 0.75rem;">
+                    <h5 class="fw-bolder mb-0">Phản hồi mới nhất từ Giáo viên</h5>
+                </a>
+                <a href="<?= url('student/grades') ?>#paneGrades" class="badge rounded-pill fw-bold px-3 py-2 text-decoration-none" style="background: var(--surface-container-high); color: var(--on-surface-variant); font-size: 0.75rem;">
                     Tất cả nhận xét
                 </a>
             </div>
@@ -485,7 +485,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
             <?php if (!empty($recentFeedbacks)): ?>
                 <div class="d-flex flex-column gap-3">
                     <?php foreach ($recentFeedbacks as $fb): ?>
-                    <div class="feedback-bubble">
+                    <div class="feedback-bubble clickable-row hover-elevate" style="cursor: pointer;" onclick="window.location.href='<?= url('student/grades') ?>#paneGrades'">
                         <div class="d-flex align-items-center justify-content-between mb-2">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="material-symbols-outlined text-primary fs-5">account_circle</span>

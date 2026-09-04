@@ -64,8 +64,16 @@
                                     style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
                                 <span class="text-truncate filter-dropdown-text" data-default="Tất cả danh mục">
                                     <?php 
-                                    $selected = (array)($category ?? []);
-                                    $labels = ['tai-lieu' => 'Tài Liệu', 'video' => 'Video', 'game' => 'Game'];
+                                    $labels = [
+                                        'tai-lieu' => 'Tài Liệu',
+                                        'bieu-mau' => 'Biểu Mẫu',
+                                        'bo-de-r'  => 'Đề Reading',
+                                        'bo-de-l'  => 'Đề Listening',
+                                        'bo-de-w'  => 'Đề Writing',
+                                        'bo-de-s'  => 'Đề Speaking',
+                                        'video'    => 'Video',
+                                        'game'     => 'Game'
+                                    ];
                                     $selectedNames = [];
                                     foreach ($selected as $s) {
                                         if (isset($labels[$s])) $selectedNames[] = $labels[$s];
@@ -142,12 +150,14 @@
                     </div>
 
                     <div class="col-12 col-md-4">
-                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Tài liệu Nội bộ</h6>
-                        <label class="d-flex align-items-center gap-2 m-0 px-3 py-2 border rounded-3 bg-white shadow-sm" style="cursor:pointer;font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
-                            <?php $isNoiBoChecked = in_array('noi-bo', (array)($category ?? [])); ?>
-                            <input type="checkbox" name="category[]" value="noi-bo" <?= $isNoiBoChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
-                            <span>Hiển thị tài liệu nội bộ</span>
-                        </label>
+                        <h6 class="fw-bold mb-2" style="font-size:0.85rem;color:var(--outline);">Loại tài liệu</h6>
+                        <select name="access_type" class="form-select rounded-3 shadow-sm" style="font-size:0.85rem; min-height:38px;">
+                            <?php $currAcc = $_GET['access_type'] ?? (!empty($_GET['is_internal']) ? 'internal' : 'all'); ?>
+                            <option value="all" <?= $currAcc === 'all' ? 'selected' : '' ?>>Tất cả loại tài liệu</option>
+                            <option value="public" <?= $currAcc === 'public' ? 'selected' : '' ?>>Công khai</option>
+                            <option value="student" <?= $currAcc === 'student' ? 'selected' : '' ?>>Học viên</option>
+                            <option value="internal" <?= $currAcc === 'internal' ? 'selected' : '' ?>>Nội bộ</option>
+                        </select>
                     </div>
                 </div>
                 
@@ -181,8 +191,13 @@
                     <?php 
                     $catLabels = [
                         'tai-lieu' => 'Tài Liệu',
-                        'video' => 'Video',
-                        'game' => 'Game'
+                        'bieu-mau' => 'Biểu Mẫu',
+                        'bo-de-r'  => 'Đề Reading',
+                        'bo-de-l'  => 'Đề Listening',
+                        'bo-de-w'  => 'Đề Writing',
+                        'bo-de-s'  => 'Đề Speaking',
+                        'video'    => 'Video',
+                        'game'     => 'Game'
                     ];
                     foreach ($documents as $doc): 
                     ?>
@@ -194,14 +209,18 @@
                             <?= e($doc['title']) ?>
                         </td>
                         <td class="px-4 py-3 fw-medium" style="font-size:0.9rem;">
-                            <?php if ($doc['is_internal']): ?>
+                            <?php 
+                            $acc = $doc['access_type'] ?? (!empty($doc['is_internal']) ? 'internal' : 'public');
+                            if ($acc === 'internal'): ?>
                                 <span class="badge bg-secondary">Nội bộ</span>
+                            <?php elseif ($acc === 'student'): ?>
+                                <span class="badge bg-info text-dark">Học viên</span>
                             <?php else: ?>
                                 <span class="badge bg-success">Công khai</span>
                             <?php endif; ?>
                         </td>
                         <td class="px-4 py-3 fw-medium text-outline" style="font-size:0.9rem;">
-                            <?= e($catLabels[$doc['category']] ?? 'Không xác định') ?>
+                            <?= e($catLabels[$doc['category']] ?? $doc['category'] ?? 'Không xác định') ?>
                         </td>
                         <td class="px-4 py-3">
                             <?php if ($doc['status'] === 'published'): ?>

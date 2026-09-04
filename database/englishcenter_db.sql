@@ -1303,9 +1303,16 @@ CREATE TABLE `documents` (
   `summary` text DEFAULT NULL COMMENT 'Mô tả ngắn hiển thị ở trang danh sách',
   `content` longtext DEFAULT NULL COMMENT 'Nội dung chi tiết bài viết',
   `thumbnail` varchar(255) DEFAULT NULL COMMENT 'Ảnh đại diện',
-  `category` enum('tai-lieu','video','game','listening-video') NOT NULL DEFAULT 'tai-lieu',
+  `category` varchar(50) NOT NULL DEFAULT 'tai-lieu',
   `file_path` varchar(255) DEFAULT NULL,
+  `duration_minutes` int(11) NOT NULL DEFAULT 0,
+  `audio_url` varchar(500) DEFAULT NULL,
+  `total_questions` int(11) NOT NULL DEFAULT 0,
+  `answer_keys` longtext DEFAULT NULL,
+  `writing_guide` longtext DEFAULT NULL,
+  `quiz_id` int(10) UNSIGNED DEFAULT NULL,
   `status` enum('published','draft') DEFAULT 'published',
+  `access_type` enum('public','student','internal') NOT NULL DEFAULT 'public',
   `created_by` int(10) UNSIGNED DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp(),
@@ -1322,6 +1329,30 @@ INSERT INTO `documents` (`id`, `title`, `slug`, `summary`, `content`, `thumbnail
 (2, 'Video Luyện Nghe', 'video-luyen-nghe', 'Video luyện nghe tiếng Anh', 'Nội dung chi tiết', 'uploads/images/doc2.jpg', 'video', NULL, 'published', NULL, '2026-05-15 10:00:00', NULL, 0, NULL),
 (3, 'Trò Chơi Tiếng Anh', 'tro-choi-tieng-anh', 'Game học từ vựng', 'Nội dung chi tiết', 'uploads/images/doc3.jpg', 'game', NULL, 'published', NULL, '2026-05-15 10:00:00', NULL, 0, NULL),
 (14, 'Nội quy lớp học', 'noi-quy-lop-hoc', 'Nội quy', '<p><img alt=\"image\" src=\"http://localhost/EnglishDoAn/uploads/documents/editor/doc_editor_6a85666e0108d.jpg\" style=\"max-width:100%; height:auto; display:block; margin:10px 0;\" /></p>', '', 'tai-lieu', '', 'published', NULL, '2026-08-19 15:17:06', NULL, 0, NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `document_practice_attempts`
+--
+
+CREATE TABLE `document_practice_attempts` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `document_id` int(10) UNSIGNED NOT NULL,
+  `user_id` int(10) UNSIGNED DEFAULT NULL,
+  `guest_name` varchar(100) DEFAULT NULL,
+  `guest_phone` varchar(20) DEFAULT NULL,
+  `guest_email` varchar(100) DEFAULT NULL,
+  `score` decimal(4,1) DEFAULT NULL,
+  `correct_count` int(11) DEFAULT 0,
+  `total_questions` int(11) DEFAULT 0,
+  `answers_json` longtext DEFAULT NULL,
+  `writing_content` longtext DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_doc` (`document_id`),
+  KEY `idx_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -1518,6 +1549,7 @@ CREATE TABLE `news` (
   `thumbnail` varchar(255) DEFAULT NULL,
   `category` varchar(100) DEFAULT 'Tin tức',
   `status` enum('published','draft') DEFAULT 'published',
+  `access_type` enum('public','student','internal') NOT NULL DEFAULT 'public',
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp(),
   `is_internal` tinyint(1) DEFAULT 0,
@@ -3245,6 +3277,35 @@ ALTER TABLE `support_requests`
 --
 ALTER TABLE `writing_submissions`
   ADD CONSTRAINT `writing_submissions_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`id`) ON DELETE CASCADE;
+
+--
+-- Table structure for table `change_requests`
+--
+CREATE TABLE IF NOT EXISTS `change_requests` (
+  `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `entity_type` enum('contract','course','class','enrollment') NOT NULL COMMENT 'Phan he doi tuong',
+  `action_type` enum('create','update','delete','add_student','remove_student') NOT NULL COMMENT 'Loai hanh dong',
+  `target_id` int(10) UNSIGNED DEFAULT NULL COMMENT 'ID cua ban ghi muc tieu (NULL neu create)',
+  `title` varchar(255) NOT NULL COMMENT 'Tieu de mo ta hanh dong',
+  `description` text DEFAULT NULL COMMENT 'Ghi chu them cua Admin de xuat',
+  `before_data` longtext DEFAULT NULL COMMENT 'JSON snapshot du lieu truoc thay doi',
+  `after_data` longtext DEFAULT NULL COMMENT 'JSON du lieu de xuat sau thay doi',
+  `extra_data` longtext DEFAULT NULL COMMENT 'JSON metadata phu tro',
+  `status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending' COMMENT 'Trang thai phe duyet',
+  `requested_by` int(10) UNSIGNED NOT NULL COMMENT 'ID cua Admin de xuat',
+  `requested_by_name` varchar(100) DEFAULT NULL COMMENT 'Ten hien thi Admin de xuat',
+  `reviewed_by` int(10) UNSIGNED DEFAULT NULL COMMENT 'ID cua Manager duyet/tu choi',
+  `reviewed_by_name` varchar(100) DEFAULT NULL COMMENT 'Ten hien thi Manager',
+  `reviewed_at` datetime DEFAULT NULL COMMENT 'Thoi gian xu ly duyet/tu choi',
+  `review_note` text DEFAULT NULL COMMENT 'Ly do tu choi hoac ghi chu cua Manager',
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime DEFAULT NULL ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_status` (`status`),
+  KEY `idx_entity` (`entity_type`,`target_id`),
+  KEY `idx_requested_by` (`requested_by`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

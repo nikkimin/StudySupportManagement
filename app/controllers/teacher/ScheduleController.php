@@ -52,6 +52,14 @@ class ScheduleController extends Controller
             
             $room = $session['room'] ?? '';
             $isOnline = preg_match('/(zoom|meet|teams|online)/i', $room);
+            $shiftInfo = ClassSessionModel::getShiftInfo($session['start_time'] ?? '', $session['end_time'] ?? '');
+            $sessionNum = (int)($session['session_num'] ?? 1);
+            $rawStatus = $session['lesson_status'] === 'taught'
+                ? 'completed'
+                : ($session['lesson_status'] ?: $session['status']);
+            if ($rawStatus === 'taught') {
+                $rawStatus = 'completed';
+            }
             
             $scheduleData[$date][] = [
                 'id'             => $session['id'],
@@ -63,9 +71,11 @@ class ScheduleController extends Controller
                 'time'           => substr($session['start_time'], 0, 5) . ' - ' . substr($session['end_time'], 0, 5),
                 'room'           => $room ?: 'Chưa xếp phòng',
                 'teacher'        => 'Lớp của bạn',
-                'status'         => $session['lesson_status'] === 'taught'
-                    ? 'completed'
-                    : ($session['lesson_status'] ?: $session['status']),
+                'status'         => $rawStatus,
+                'session_num'    => $sessionNum,
+                'shift_name'     => $shiftInfo['shift_name'],
+                'shift_time'     => $shiftInfo['shift_time'],
+                'shift_label'    => $shiftInfo['full_label'],
                 'start_time'     => $session['start_time'],
                 'topic'          => $session['topic'] ?: 'Chưa có bài học',
                 'isOnline'       => $isOnline

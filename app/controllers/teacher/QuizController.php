@@ -255,6 +255,18 @@ class QuizController extends Controller
             ? ($_POST['writing_task_count'] ?? 1) . ' task(s)'
             : "{$totalQuestions} câu hỏi";
 
+        // Đồng bộ sang Kho tài liệu (Bộ đề tự luyện mô phỏng) nếu được chọn
+        if (!empty($_POST['publish_to_document'])) {
+            require_once __DIR__ . '/../../models/DocumentModel.php';
+            $docModel = new DocumentModel();
+            $docModel->syncFromQuiz((int) $quizId, [
+                'access_type'      => $_POST['document_access_type'] ?? 'public',
+                'duration_minutes' => (int) ($_POST['document_duration_minutes'] ?? ($_POST['duration_minutes'] ?? 60)),
+                'writing_guide'    => trim($_POST['document_writing_guide'] ?? ''),
+                'created_by'       => $teacherId,
+            ]);
+        }
+
         audit_log(
             'QUIZ_CREATE',
             'Quiz',
@@ -330,11 +342,16 @@ class QuizController extends Controller
 
         $classes = $this->getAvailableClasses($teacherId);
 
+        require_once __DIR__ . '/../../models/DocumentModel.php';
+        $docModel = new DocumentModel();
+        $linkedDoc = $docModel->findBy('quiz_id', (int)$id);
+
         $this->view('teacher/quizzes/edit', [
             'title'       => 'Sửa: ' . $quiz['title'],
             'currentUser' => $this->session->currentUser(),
             'quiz'        => $quiz,
             'classes'     => $classes,
+            'linkedDoc'   => $linkedDoc ?: null,
         ], $this->getLayout());
     }
 
@@ -468,6 +485,19 @@ class QuizController extends Controller
 
         // Cập nhật giao lớp
         $this->quizModel->assignToClasses((int) $id, $classIds);
+
+        // Đồng bộ sang Kho tài liệu (nếu chọn xuất bản hoặc đã được liên kết từ trước)
+        require_once __DIR__ . '/../../models/DocumentModel.php';
+        $docModel = new DocumentModel();
+        $linkedDoc = $docModel->findBy('quiz_id', (int)$id);
+        if (!empty($_POST['publish_to_document']) || $linkedDoc) {
+            $docModel->syncFromQuiz((int)$id, [
+                'access_type'      => $_POST['document_access_type'] ?? ($linkedDoc['access_type'] ?? 'public'),
+                'duration_minutes' => (int) ($_POST['document_duration_minutes'] ?? ($_POST['duration_minutes'] ?? 60)),
+                'writing_guide'    => trim($_POST['document_writing_guide'] ?? ($linkedDoc['writing_guide'] ?? '')),
+                'created_by'       => $teacherId,
+            ]);
+        }
 
         audit_log(
             'QUIZ_UPDATE',
@@ -707,6 +737,107 @@ class QuizController extends Controller
 
     // ═══════════════════════════════════════════════════════════
     // HELPERS
+    // ═══════════════════════════════════════════════════════════
+    // SYNC / EXPORT TO DOCUMENTS (Kho tài liệu)
+    // ═══════════════════════════════════════════════════════════
+
+    /** Trả về thông tin đầy đủ của Quiz dưới dạng JSON để nạp nhanh vào kho tài liệu */
+    public function apiInfo(string $id): void
+    {
+        header('Content-Type: application/json');
+        $quiz = $this->quizModel->getFullQuiz((int)$id);
+        if (!$quiz) {
+            echo json_encode(['success' => false, 'message' => 'Không tìm thấy bài kiểm tra']);
+            return;
+        }
+
+        $skill = $quiz['skill_type'] ?? 'reading';
+        $docCategory = match($skill) {
+            'listening' => 'bo-de-l',
+            'writing'   => 'bo-de-w',
+            default     => 'bo-de-r',
+        };
+
+        $answerLines = [];
+        $qNum = 1;
+        if (!empty($quiz['parts'])) {
+            foreach ($quiz['parts'] as $part) {
+                foreach ($part['sections'] as $sec) {
+                    foreach ($sec['answers'] as $ans) {
+                        $val = trim($ans['answer_text'] ?? '');
+                        $answerLines[] = "{$qNum}. {$val}";
+                        $qNum++;
+                    }
+                }
+            }
+        }
+        $answerKeysText = implode("\n", $answerLines);
+
+        echo json_encode([
+            'success' => true,
+            'quiz' => [
+                'id'                 => (int)$quiz['id'],
+                'title'              => $quiz['title'],
+                'description'        => $quiz['description'] ?? '',
+                'category'           => $quiz['category'],
+                'skill_type'         => $quiz['skill_type'],
+                'doc_category'       => $docCategory,
+                'pdf_url'            => $quiz['pdf_url'],
+                'audio_url'          => $quiz['audio_url'],
+                'duration_minutes'   => (int)($quiz['duration_minutes'] ?: 60),
+                'total_questions'    => (int)($quiz['total_questions'] ?: count($answerLines)),
+                'answer_keys_text'   => $answerKeysText,
+                'writing_task_count' => (int)($quiz['writing_task_count'] ?? 0),
+            ]
+        ]);
+    }
+
+    /** Xuất bản 1-click hoặc cập nhật quiz sang kho tài liệu */
+    public function publishToDocument(string $id): void
+    {
+        $quizId = (int)$id;
+        $quiz = $this->quizModel->find($quizId);
+        if (!$quiz) {
+            $this->session->flash('error', 'Không tìm thấy bài kiểm tra.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            return;
+        }
+
+        require_once __DIR__ . '/../../models/DocumentModel.php';
+        $docModel = new DocumentModel();
+
+        $accessType = $_POST['access_type'] ?? 'public';
+        $duration = (int)($_POST['duration_minutes'] ?? ($quiz['duration_minutes'] ?: 60));
+        $writingGuide = trim($_POST['writing_guide'] ?? '');
+        $currentUser = $this->session->currentUser();
+
+        $result = $docModel->syncFromQuiz($quizId, [
+            'access_type'      => $accessType,
+            'duration_minutes' => $duration,
+            'writing_guide'    => $writingGuide,
+            'created_by'       => $currentUser['id'] ?? null,
+        ]);
+
+        audit_log(
+            'QUIZ_PUBLISH_TO_DOCUMENT',
+            'Quiz',
+            "Xuất bản đề thi \"{$quiz['title']}\" sang Kho tài liệu (Slug: {$result['slug']})",
+            'Document',
+            (string)$result['id'],
+            null,
+            ['quiz_id' => $quizId, 'document_id' => $result['id'], 'slug' => $result['slug'], 'action' => $result['action']]
+        );
+
+        if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true, 'slug' => $result['slug'], 'message' => 'Đã xuất bản thành công vào Kho tài liệu!']);
+            return;
+        }
+
+        $this->session->flash('success', 'Đã xuất bản bài kiểm tra sang Kho tài liệu (Đề tự luyện mô phỏng) thành công!');
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+    }
+
     // ═══════════════════════════════════════════════════════════
 
     private function isAdmin(): bool

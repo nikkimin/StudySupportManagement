@@ -193,20 +193,36 @@ class AttendanceController extends Controller
 
         $this->attendanceModel->saveAll($classId, $lessonId, $records);
 
-        // Cập nhật thông tin bài học và trạng thái buổi học → "Đã dạy"
+        // Xác định trạng thái theo yêu cầu và kiểm tra tính hợp lệ của bài học
+        $requestedStatus = trim($_POST['session_status'] ?? 'taught');
+        $hasValidLesson  = ClassSessionModel::hasValidLesson($lessonTitle, $lessonContent);
+        if ($requestedStatus === 'taught' || $requestedStatus === 'completed') {
+            if (!$hasValidLesson) {
+                $finalStatus = 'upcoming';
+                $this->session->flash('warning', 'Không thể đặt trạng thái "Đã dạy" do chưa có nội dung bài học. Đã chuyển về "Sắp dạy".');
+            } else {
+                $finalStatus = 'taught';
+            }
+        } elseif ($requestedStatus === 'cancelled') {
+            $finalStatus = 'cancelled';
+        } else {
+            $finalStatus = 'upcoming';
+        }
+
+        // Cập nhật thông tin bài học và trạng thái buổi học
         $this->lessonModel->update($lessonId, [
             'title'     => $lessonTitle,
             'content'   => $lessonContent ?: null,
             'video_url' => $lessonVideoUrl ?: null,
-            'status'    => 'taught'
+            'status'    => $finalStatus
         ]);
 
-        // Đồng bộ trạng thái ca học (class_session) sang 'completed'
+        // Đồng bộ trạng thái ca học (class_session)
         $targetSessionId = !empty($lesson['class_session_id']) ? (int)$lesson['class_session_id'] : $classSessionId;
         if ($targetSessionId > 0) {
             $db->execute(
-                "UPDATE class_sessions SET status = 'completed' WHERE id = ?",
-                [$targetSessionId]
+                "UPDATE class_sessions SET status = ? WHERE id = ?",
+                [$finalStatus, $targetSessionId]
             );
         }
 

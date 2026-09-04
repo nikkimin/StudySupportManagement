@@ -7,6 +7,26 @@
     </div>
 <?php endif; ?>
 
+<?php
+$pendingEnrollmentCount = 0;
+if (class_exists('ChangeRequestModel')) {
+    try {
+        $pendingEnrollmentCount = (new ChangeRequestModel())->countPending('enrollment');
+    } catch (\Throwable $e) {}
+}
+?>
+<?php if ($pendingEnrollmentCount > 0): ?>
+<div class="alert alert-warning border-0 shadow-sm rounded-4 d-flex align-items-center justify-content-between p-3 mb-4">
+    <div class="d-flex align-items-center gap-2">
+        <span class="material-symbols-outlined fs-4 text-warning">pending_actions</span>
+        <span>Có <strong><?= $pendingEnrollmentCount ?></strong> yêu cầu thay đổi Đăng ký ghi danh đang chờ Manager phê duyệt.</span>
+    </div>
+    <a href="<?= url((($currentUser['role'] ?? '') === ROLE_MANAGER) ? 'manager/change-requests?entity_type=enrollment&status=pending' : 'admin/change-requests?entity_type=enrollment&status=pending') ?>" class="btn btn-sm btn-warning fw-semibold rounded-pill px-3">
+        Xem yêu cầu
+    </a>
+</div>
+<?php endif; ?>
+
 <div class="card-custom p-0 overflow-hidden border-0">
     <!-- Filter -->
     <form method="GET" action="<?= url('admin/enrollments') ?>" class="px-4 py-3 border-bottom m-0" style="background-color: var(--surface-container-low);">

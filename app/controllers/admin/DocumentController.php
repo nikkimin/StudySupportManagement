@@ -24,11 +24,12 @@ class DocumentController extends Controller
         $updatedUnit  = trim($_GET['updated_unit'] ?? 'DAY');
         $page         = max(1, (int) ($_GET['page'] ?? 1));
         $isInternal   = isset($_GET['is_internal']) ? 1 : 0;
+        $accessType   = $_GET['access_type'] ?? '';
 
         $currentUser = $this->session->currentUser();
-        // getFilteredDocumentsForManagement signature: $keyword, $status, $category, $date, $creatorIds, $creatorRoles, $updatedTime, $updatedUnit, $currentUserId, $isInternal
+        // getFilteredDocumentsForManagement signature: $keyword, $status, $category, $date, $creatorIds, $creatorRoles, $updatedTime, $updatedUnit, $currentUserId, $isInternal, $accessType
         $documents = $this->documentModel->getFilteredDocumentsForManagement(
-            $keyword, $status, $category, $date, $creatorIds, $creatorRoles, $updatedTime, $updatedUnit, $currentUser['id'], $isInternal
+            $keyword, $status, $category, $date, $creatorIds, $creatorRoles, $updatedTime, $updatedUnit, $currentUser['id'], $isInternal, $accessType
         );
         $total = count($documents);
 
@@ -58,15 +59,22 @@ class DocumentController extends Controller
             'total'        => $total,
             'totalPages'   => (int) ceil($total / $perPage),
             'isInternal'   => $isInternal,
+            'accessType'   => $accessType,
         ], 'admin');
     }
 
     public function create(): void
     {
         $this->requireRole(ROLE_ADMIN);
+
+        require_once __DIR__ . '/../../models/QuizModel.php';
+        $quizModel = new QuizModel();
+        $quizzes = $quizModel->all('title', 'ASC');
+
         $this->view('admin/documents/create', [
             'title'       => 'Thêm Tài Liệu',
             'currentUser' => $this->session->currentUser(),
+            'quizzes'     => $quizzes,
             'old'         => $_SESSION['_old_input'] ?? [],
             'errors'      => $_SESSION['_errors'] ?? [],
         ], 'admin');
@@ -97,28 +105,42 @@ class DocumentController extends Controller
             }
         }
 
+        if (!empty($_FILES['audio_file']['name'])) {
+            $uploadedAudio = $this->handleFileUpload($_FILES['audio_file'], 'audio', 'doc_audio_');
+            if ($uploadedAudio) {
+                $data['audio_url'] = $uploadedAudio;
+            }
+        }
+
         $slug = $this->generateSlug($data['title']);
         
         $currentUser = $this->session->currentUser();
         $newId = $this->documentModel->create([
-            'title'      => $data['title'],
-            'slug'       => $slug,
-            'summary'    => $data['summary'],
-            'content'    => $data['content'],
-            'thumbnail'  => $data['thumbnail'],
-            'category'   => $data['category'],
-            'is_internal'=> $data['is_internal'],
-            'file_path'  => $data['file_path'],
-            'status'     => $data['status'],
-            'created_by' => ($data['creator_type'] ?? 'system') === 'admin' ? $currentUser['id'] : null,
-            'created_at' => date('Y-m-d H:i:s'),
-            'updated_at' => date('Y-m-d H:i:s'),
+            'title'            => $data['title'],
+            'slug'             => $slug,
+            'summary'          => $data['summary'],
+            'content'          => $data['content'],
+            'thumbnail'        => $data['thumbnail'],
+            'category'         => $data['category'],
+            'access_type'      => $data['access_type'],
+            'is_internal'      => $data['is_internal'],
+            'file_path'        => $data['file_path'],
+            'duration_minutes' => $data['duration_minutes'],
+            'audio_url'        => $data['audio_url'],
+            'total_questions'  => $data['total_questions'],
+            'answer_keys'      => $data['answer_keys'],
+            'writing_guide'    => $data['writing_guide'],
+            'quiz_id'          => $data['quiz_id'],
+            'status'           => $data['status'],
+            'created_by'       => ($data['creator_type'] ?? 'system') === 'admin' ? $currentUser['id'] : null,
+            'created_at'       => date('Y-m-d H:i:s'),
+            'updated_at'       => date('Y-m-d H:i:s'),
         ]);
 
         audit_log(
             'DOCUMENT_CREATE',
             'Document',
-            "Tải lên/Tạo tài liệu mới: {$data['title']} (Nội bộ: " . ($data['is_internal'] ? 'Có' : 'Không') . ")",
+            "Tải lên/Tạo tài liệu mới: {$data['title']} (Loại: {$data['access_type']}, Danh mục: {$data['category']})",
             'Document',
             (string)$newId,
             null,
@@ -140,10 +162,15 @@ class DocumentController extends Controller
             return;
         }
 
+        require_once __DIR__ . '/../../models/QuizModel.php';
+        $quizModel = new QuizModel();
+        $quizzes = $quizModel->all('title', 'ASC');
+
         $this->view('admin/documents/edit', [
             'title'       => $isViewMode ? 'Xem Tài Liệu' : 'Sửa Tài Liệu',
-            'currentUser' => $this->session->currentUser(),
+            'currentUser' => $currentUser,
             'document'    => $document,
+            'quizzes'     => $quizzes,
             'old'         => $_SESSION['_old_input'] ?? $document,
             'errors'      => $_SESSION['_errors'] ?? [],
             'isViewMode'  => $isViewMode,
@@ -183,20 +210,36 @@ class DocumentController extends Controller
             }
         }
 
+        if (!empty($_FILES['audio_file']['name'])) {
+            $uploadedAudio = $this->handleFileUpload($_FILES['audio_file'], 'audio', 'doc_audio_');
+            if ($uploadedAudio) {
+                $data['audio_url'] = $uploadedAudio;
+            }
+        }
+
         $updateData = [
-            'title'      => $data['title'],
-            'summary'    => $data['summary'],
-            'content'    => $data['content'],
-            'category'   => $data['category'],
-            'is_internal'=> $data['is_internal'],
-            'file_path'  => $data['file_path'],
-            'status'     => $data['status'],
-            'created_by' => ($data['creator_type'] ?? 'system') === 'admin' ? $currentUser['id'] : null,
-            'updated_at' => date('Y-m-d H:i:s'),
+            'title'            => $data['title'],
+            'summary'          => $data['summary'],
+            'content'          => $data['content'],
+            'category'         => $data['category'],
+            'access_type'      => $data['access_type'],
+            'is_internal'      => $data['is_internal'],
+            'file_path'        => $data['file_path'],
+            'duration_minutes' => $data['duration_minutes'],
+            'total_questions'  => $data['total_questions'],
+            'answer_keys'      => $data['answer_keys'],
+            'writing_guide'    => $data['writing_guide'],
+            'quiz_id'          => $data['quiz_id'],
+            'status'           => $data['status'],
+            'created_by'       => ($data['creator_type'] ?? 'system') === 'admin' ? $currentUser['id'] : null,
+            'updated_at'       => date('Y-m-d H:i:s'),
         ];
 
         if (!empty($data['thumbnail'])) {
             $updateData['thumbnail'] = $data['thumbnail'];
+        }
+        if (!empty($data['audio_url'])) {
+            $updateData['audio_url'] = $data['audio_url'];
         }
 
         $diff = AuditLogger::diff($document, $updateData);
@@ -259,16 +302,29 @@ class DocumentController extends Controller
 
     private function collectFormData(): array
     {
+        $accessType = $this->input('access_type', 'public');
+        if (!in_array($accessType, ['public', 'student', 'internal'])) {
+            $accessType = !empty($_POST['is_internal']) ? 'internal' : 'public';
+        }
+        $isInternal = ($accessType === 'internal') ? 1 : 0;
+
         return [
-            'title'     => trim($this->input('title', '')),
-            'summary'   => trim($this->input('summary', '')),
-            'content'    => trim($_POST['content'] ?? ''),
-            'thumbnail'  => trim($this->input('thumbnail', '')),
-            'file_path'  => trim($this->input('file_path', '')),
-            'category'   => $this->input('category', 'tai-lieu'),
-            'is_internal'=> isset($_POST['is_internal']) ? 1 : 0,
-            'status'     => $this->input('status', 'draft'),
-            'creator_type' => $this->input('creator_type', 'system'),
+            'title'            => trim($this->input('title', '')),
+            'summary'          => trim($this->input('summary', '')),
+            'content'          => trim($_POST['content'] ?? ''),
+            'thumbnail'        => trim($this->input('thumbnail', '')),
+            'file_path'        => trim($this->input('file_path', '')),
+            'category'         => $this->input('category', 'tai-lieu'),
+            'access_type'      => $accessType,
+            'is_internal'      => $isInternal,
+            'duration_minutes' => (int)$this->input('duration_minutes', 0),
+            'total_questions'  => (int)$this->input('total_questions', 0),
+            'audio_url'        => trim($this->input('audio_url', '')),
+            'answer_keys'      => trim($_POST['answer_keys'] ?? ''),
+            'writing_guide'    => trim($_POST['writing_guide'] ?? ''),
+            'quiz_id'          => !empty($_POST['quiz_id']) ? (int)$_POST['quiz_id'] : null,
+            'status'           => $this->input('status', 'draft'),
+            'creator_type'     => $this->input('creator_type', 'system'),
         ];
     }
 
@@ -293,8 +349,12 @@ class DocumentController extends Controller
     {
         $errors = [];
         if (mb_strlen($data['title']) < 3) $errors['title'] = 'Tiêu đề phải từ 3 ký tự trở lên.';
-        if (!in_array($data['category'], ['tai-lieu', 'video', 'game'])) {
+        $validCategories = ['tai-lieu', 'bieu-mau', 'bo-de-r', 'bo-de-l', 'bo-de-w', 'bo-de-s', 'video', 'game'];
+        if (!in_array($data['category'], $validCategories)) {
             $errors['category'] = 'Danh mục lựa chọn không chính xác.';
+        }
+        if (!in_array($data['access_type'], ['public', 'student', 'internal'])) {
+            $errors['access_type'] = 'Loại tài liệu không chính xác.';
         }
         return $errors;
     }
