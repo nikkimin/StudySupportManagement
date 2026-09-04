@@ -760,7 +760,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (gradeCanvas && typeof Chart !== 'undefined') {
         const gradeDistData = <?= json_encode($gradeDist, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 
-        new Chart(gradeCanvas, {
+        let gradeChartInstance = new Chart(gradeCanvas, {
             type: 'doughnut',
             data: {
                 labels: ['Xuất sắc', 'Khá', 'Trung bình', 'Cần hỗ trợ'],
@@ -793,5 +793,32 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    window.addEventListener('siteThemeChanged', function() {
+        const freshStyles = getComputedStyle(document.body);
+        const newOutline = freshStyles.getPropertyValue('--outline').trim() || '#888888';
+        const newGrid = freshStyles.getPropertyValue('--outline-variant').trim() || 'rgba(0,0,0,0.06)';
+        const newSurfaceLowest = freshStyles.getPropertyValue('--surface-container-lowest').trim() || '#ffffff';
+        const newPrimary = freshStyles.getPropertyValue('--primary').trim() || '#16538e';
+
+        const chart1 = Chart.getChart(enrollmentCanvas);
+        if (chart1) {
+            if (chart1.options.scales?.y?.ticks) chart1.options.scales.y.ticks.color = newOutline;
+            if (chart1.options.scales?.y?.grid) chart1.options.scales.y.grid.color = newGrid;
+            if (chart1.options.scales?.x?.ticks) chart1.options.scales.x.ticks.color = newOutline;
+            if (chart1.data.datasets?.[0]) {
+                chart1.data.datasets[0].backgroundColor = newPrimary + 'D9';
+                chart1.data.datasets[0].borderColor = newPrimary;
+            }
+            chart1.update();
+        }
+        const chart2 = Chart.getChart(gradeCanvas);
+        if (chart2) {
+            if (chart2.data.datasets?.[0]) {
+                chart2.data.datasets[0].borderColor = newSurfaceLowest;
+            }
+            chart2.update();
+        }
+    });
 });
 </script>

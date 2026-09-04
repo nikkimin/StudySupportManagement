@@ -47,10 +47,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .text-primary-custom { color:var(--primary)!important; }
         .text-outline { color:var(--outline)!important; }
         .text-on-surface-variant { color:var(--on-surface-variant)!important; }
-        .bg-primary-custom { background-color:#DCEEFE!important; color:#0d1c38!important; }
-        .btn-primary { background-color: #DCEEFE !important; border-color: #DCEEFE !important; color: #0d1c38 !important; }
-        .btn-primary:hover { background-color: #B8D8F8 !important; border-color: #B8D8F8 !important; color: #0d1c38 !important; }
-        .badge.bg-primary { background-color: #DCEEFE !important; color: #0d1c38 !important; }
+        /* Buttons */
+        .bg-primary-custom { background-color: var(--primary) !important; color: #ffffff !important; }
+        .btn-primary { background-color: var(--primary) !important; border-color: var(--primary) !important; color: #ffffff !important; }
+        .btn-primary:hover { background-color: #1E6EBC !important; border-color: #1E6EBC !important; color: #ffffff !important; }
+        .badge.bg-primary { background-color: var(--primary) !important; color: #ffffff !important; }
+        .btn-primary-tonal, .btn-light-primary { background-color: #DCEEFE !important; border-color: #DCEEFE !important; color: #0d1c38 !important; }
+        .btn-primary-tonal:hover, .btn-light-primary:hover { background-color: #B8D8F8 !important; border-color: #B8D8F8 !important; color: #0d1c38 !important; }
 
         /* Card */
         .card-custom { background-color:var(--surface-container-lowest); border:1px solid rgba(195,201,176,0.2); border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.02); padding:24px; }
@@ -619,16 +622,35 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         }
 
         /* ── Buttons ── */
-        [data-theme="dark"] .btn-primary { background-color: var(--primary-container) !important; border-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
-        [data-theme="dark"] .btn-primary:hover { filter: brightness(1.15); }
+        [data-theme="dark"] .bg-primary-custom { background-color: var(--primary) !important; color: var(--on-primary) !important; }
+        [data-theme="dark"] .btn-primary,
+        [data-theme="dark"] .btn-primary.text-white {
+            background-color: var(--primary) !important;
+            border-color: var(--primary) !important;
+            color: var(--on-primary) !important;
+        }
+        [data-theme="dark"] .btn-primary:hover,
+        [data-theme="dark"] .btn-primary.text-white:hover {
+            filter: brightness(1.15);
+            color: var(--on-primary) !important;
+        }
+        [data-theme="dark"] .btn-primary-tonal,
+        [data-theme="dark"] .btn-light-primary {
+            background-color: var(--primary-container) !important;
+            border-color: var(--primary-container) !important;
+            color: var(--on-primary-container) !important;
+        }
         [data-theme="dark"] .btn-outline-primary { color: var(--primary) !important; border-color: var(--primary) !important; }
         [data-theme="dark"] .btn-outline-primary:hover { background: var(--primary-container) !important; color: var(--on-primary-container) !important; }
         [data-theme="dark"] .btn-outline-secondary { color: var(--outline) !important; border-color: var(--outline-variant) !important; }
         [data-theme="dark"] .btn-outline-secondary:hover { background: var(--surface-container-high) !important; color: var(--on-surface) !important; }
-        [data-theme="dark"] .bg-primary-custom { background-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
 
         /* ── Badges ── */
-        [data-theme="dark"] .badge.bg-primary { background-color: var(--primary-container) !important; color: var(--on-primary-container) !important; }
+        [data-theme="dark"] .badge.bg-primary,
+        [data-theme="dark"] .badge.bg-primary.text-white {
+            background-color: var(--primary) !important;
+            color: var(--on-primary) !important;
+        }
         [data-theme="dark"] .badge.bg-success { background-color: var(--secondary) !important; color: var(--on-secondary) !important; }
         [data-theme="dark"] .badge.bg-warning { background-color: #3a2e00 !important; color: #F49819 !important; }
         [data-theme="dark"] .badge.bg-danger  { background-color: #4a0000 !important; color: #FF8A80 !important; }
@@ -1221,7 +1243,11 @@ body.modal-open .sidebar-collapse-btn {
 <!-- Main -->
 <div class="main-wrapper <?= $mainClass ?>" id="teacherMainWrapper">
     <header class="topbar">
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2 gap-sm-3">
+            <!-- Mobile Hamburger Menu Button -->
+            <button type="button" class="sidebar-toggle-btn d-lg-none" onclick="toggleTeacherSidebar()" title="Mở danh mục menu" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
+                <span class="material-symbols-outlined fs-4">menu</span>
+            </button>
             <!-- Back Button -->
             <button type="button" class="sidebar-toggle-btn" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
                 <span class="material-symbols-outlined fs-4" id="backIcon">arrow_back</span>
@@ -1391,6 +1417,7 @@ document.addEventListener('click', function(e) {
     function applyTheme(theme) {
         html.setAttribute('data-theme', theme);
         icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
+        window.dispatchEvent(new CustomEvent('siteThemeChanged', { detail: { theme } }));
     }
 })();
 

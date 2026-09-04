@@ -609,5 +609,31 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
+
+    window.addEventListener('siteThemeChanged', function() {
+        const freshStyles = getComputedStyle(document.body);
+        const newOutline = freshStyles.getPropertyValue('--outline').trim() || '#888888';
+        const newOnSurface = freshStyles.getPropertyValue('--on-surface').trim() || '#0d1c38';
+        const newGrid = freshStyles.getPropertyValue('--outline-variant').trim() || 'rgba(0,0,0,0.06)';
+        const newSurfaceLowest = freshStyles.getPropertyValue('--surface-container-lowest').trim() || '#ffffff';
+
+        const chart1 = Chart.getChart(attCanvas);
+        if (chart1) {
+            if (chart1.data.datasets?.[0]) {
+                chart1.data.datasets[0].borderColor = newSurfaceLowest;
+            }
+            if (chart1.options.plugins?.legend?.labels) {
+                chart1.options.plugins.legend.labels.color = newOnSurface;
+            }
+            chart1.update();
+        }
+        const chart2 = Chart.getChart(compCanvas);
+        if (chart2) {
+            if (chart2.options.scales?.y?.ticks) chart2.options.scales.y.ticks.color = newOutline;
+            if (chart2.options.scales?.y?.grid) chart2.options.scales.y.grid.color = newGrid;
+            if (chart2.options.scales?.x?.ticks) chart2.options.scales.x.ticks.color = newOutline;
+            chart2.update();
+        }
+    });
 });
 </script>

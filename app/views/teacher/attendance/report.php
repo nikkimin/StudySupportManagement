@@ -72,7 +72,7 @@ $avgPct = $totalStudents > 0
 
 <!-- Bảng chuyên cần từng học sinh -->
 <div class="card-custom mb-4 p-0 overflow-hidden">
-    <div class="px-4 py-3 border-bottom" style="background:rgba(242,245,227,.4);">
+    <div class="px-4 py-3 border-bottom" style="background:var(--surface-container);border-color:var(--outline-variant)!important;">
         <h6 class="fw-bolder mb-0 d-flex align-items-center gap-2">
             <span class="material-symbols-outlined text-primary-custom" style="font-size:1.1rem;">bar_chart</span>
             Tổng hợp chuyên cần từng học viên
@@ -80,7 +80,7 @@ $avgPct = $totalStudents > 0
     </div>
     <div class="table-responsive">
         <table class="table mb-0 align-middle">
-            <thead style="background:rgba(242,245,227,.5);">
+            <thead style="background:var(--surface-container);">
                 <tr>
                     <th class="px-4 py-3 text-outline text-uppercase fw-bolder" style="font-size:.7rem;letter-spacing:1px;">#</th>
                     <th class="px-4 py-3 text-outline text-uppercase fw-bolder" style="font-size:.7rem;letter-spacing:1px;">Học viên</th>

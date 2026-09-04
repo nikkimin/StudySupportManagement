@@ -608,6 +608,24 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
     });
+
+    window.addEventListener('siteThemeChanged', function() {
+        const freshStyles = getComputedStyle(document.body);
+        const newOutline = freshStyles.getPropertyValue('--outline').trim() || '#888888';
+        const newOnSurface = freshStyles.getPropertyValue('--on-surface').trim() || '#0d1c38';
+        const newGrid = freshStyles.getPropertyValue('--outline-variant').trim() || 'rgba(0,0,0,0.06)';
+
+        const chart = Chart.getChart(canvas);
+        if (chart) {
+            if (chart.options.plugins?.legend?.labels) {
+                chart.options.plugins.legend.labels.color = newOnSurface;
+            }
+            if (chart.options.scales?.y?.ticks) chart.options.scales.y.ticks.color = newOutline;
+            if (chart.options.scales?.y?.grid) chart.options.scales.y.grid.color = newGrid;
+            if (chart.options.scales?.x?.ticks) chart.options.scales.x.ticks.color = newOutline;
+            chart.update();
+        }
+    });
 });
 </script>
 

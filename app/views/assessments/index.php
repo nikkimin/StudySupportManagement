@@ -59,7 +59,7 @@ $pendingCount = count($pendingMap ?? []);
     <?php if (!empty($reports)): ?>
     <div class="table-responsive">
         <table class="table mb-0 align-middle">
-            <thead style="background:rgba(242,245,227,0.5);">
+            <thead class="bg-surface-container" style="background: var(--surface-container);">
                 <tr>
                     <th class="px-4 py-3 text-outline text-uppercase fw-bolder" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);">Học viên</th>
                     <th class="px-3 py-3 text-outline text-uppercase fw-bolder" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);">Lớp học</th>

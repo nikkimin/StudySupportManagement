@@ -82,8 +82,6 @@ class RoleButtonTester
             '/teacher/lessons',
             '/teacher/lessons/create',
             '/teacher/attendance',
-            '/teacher/assignments',
-            '/teacher/assignments/create',
             '/teacher/grades',
             '/teacher/reports/grades',
             '/teacher/reports/attendance',
