@@ -160,7 +160,92 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
     </div>
 </div>
 
-<!-- KHỐI CẢNH BÁO SỚM HỌC VIÊN CẦN QUAN TÂM (AT-RISK ALERTS) -->
+<!-- ═══════════════════════════════════════════════════════════════════
+     TIER 1.5: KHO BÀI TẬP & ĐỀ THI (Bento Grid & Skill Distribution)
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h2 class="fs-5 fw-bolder mb-1 text-on-surface d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary fs-4">assignment</span>
+                Kho Bài tập & Đề thi (Quiz & Exercise Bento)
+            </h2>
+            <p class="text-outline mb-0 small">Tổng quan tài nguyên đề kiểm tra, trạng thái phát hành và phân bổ kỹ năng ngôn ngữ do bạn phụ trách.</p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="<?= url('teacher/quizzes/create') ?>" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold small d-inline-flex align-items-center gap-1 shadow-sm">
+                <span class="material-symbols-outlined fs-6">add</span>
+                <span>Tạo bài mới</span>
+            </a>
+            <a href="<?= url('teacher/quizzes') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small d-inline-flex align-items-center gap-1">
+                <span>Quản lý kho bài</span>
+                <span class="material-symbols-outlined fs-6">arrow_forward</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 4 Bento Cards -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+            <a href="<?= url('teacher/quizzes') ?>" class="text-decoration-none">
+                <div class="p-3 rounded-3 border-start border-4 border-primary h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Tổng đề thi & Bài tập</span>
+                    <div class="h4 mb-0 fw-extrabold text-on-surface mt-1"><?= number_format($quizStats['total'] ?? 0) ?></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="<?= url('teacher/quizzes?status=active') ?>" class="text-decoration-none">
+                <div class="p-3 rounded-3 border-start border-4 border-success h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Đang mở luyện tập</span>
+                    <div class="h4 mb-0 fw-extrabold text-success mt-1"><?= number_format($quizStats['active'] ?? 0) ?></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="<?= url('teacher/quizzes?status=inactive') ?>" class="text-decoration-none">
+                <div class="p-3 rounded-3 border-start border-4 border-secondary h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Tạm ẩn / Bản nháp</span>
+                    <div class="h4 mb-0 fw-extrabold text-secondary mt-1"><?= number_format($quizStats['hidden'] ?? 0) ?></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="<?= url('teacher/quizzes') ?>" class="text-decoration-none">
+                <div class="p-3 rounded-3 border-start border-4 border-info h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Tổng câu hỏi biên soạn</span>
+                    <div class="h4 mb-0 fw-extrabold text-info-emphasis mt-1"><?= number_format($quizStats['questions'] ?? 0) ?></div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Skill Breakdown Distribution -->
+    <?php 
+        $tListening = (int)($quizStats['skills']['listening'] ?? 0);
+        $tReading = (int)($quizStats['skills']['reading'] ?? 0);
+        $tWriting = (int)($quizStats['skills']['writing'] ?? 0);
+        $tTotalSkill = $tListening + $tReading + $tWriting;
+        $tListPct = $tTotalSkill > 0 ? round(($tListening / $tTotalSkill) * 100) : 0;
+        $tReadPct = $tTotalSkill > 0 ? round(($tReading / $tTotalSkill) * 100) : 0;
+        $tWritPct = $tTotalSkill > 0 ? (100 - $tListPct - $tReadPct) : 0;
+    ?>
+    <div class="p-3 rounded-3" style="background: var(--surface-container-low);">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <span class="small fw-bold text-outline">Phân bổ kỹ năng trong đề bài:</span>
+            <div class="d-flex align-items-center gap-3 small">
+                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-primary rounded-circle p-1"></span> Nghe: <strong><?= $tListening ?></strong> (<?= $tListPct ?>%)</span>
+                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-success rounded-circle p-1"></span> Đọc: <strong><?= $tReading ?></strong> (<?= $tReadPct ?>%)</span>
+                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-warning rounded-circle p-1"></span> Viết: <strong><?= $tWriting ?></strong> (<?= $tWritPct ?>%)</span>
+            </div>
+        </div>
+        <div class="progress" style="height: 7px; border-radius: 6px;">
+            <div class="progress-bar bg-primary" role="progressbar" style="width: <?= $tListPct ?>%" title="Listening: <?= $tListPct ?>%"></div>
+            <div class="progress-bar bg-success" role="progressbar" style="width: <?= $tReadPct ?>%" title="Reading: <?= $tReadPct ?>%"></div>
+            <div class="progress-bar bg-warning" role="progressbar" style="width: <?= $tWritPct ?>%" title="Writing: <?= $tWritPct ?>%"></div>
+        </div>
+    </div>
+</div>
 <?php if (!empty($atRiskStudents)): ?>
 <div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" id="atRiskSection" style="background: linear-gradient(135deg, rgba(254, 242, 242, 0.95), rgba(255, 255, 255, 0.95)); border-left: 4px solid #DC2626 !important;">
     <div class="d-flex align-items-center justify-content-between mb-3">

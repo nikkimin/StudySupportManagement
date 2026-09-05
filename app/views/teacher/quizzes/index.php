@@ -225,45 +225,6 @@ $filterStatus   = $filters['status'] ?? '';
     <?php endif; ?>
 </div>
 
-<!-- ===== Stats Bar ===== -->
-<div class="stats-bar">
-    <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(22,83,142,0.1);color:#16538E;">
-            <span class="material-symbols-outlined">quiz</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $totalQuizzes ?></div>
-            <div class="stat-label">Tổng bài</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(46,125,50,0.1);color:#2E7D32;">
-            <span class="material-symbols-outlined">visibility</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $activeCount ?></div>
-            <div class="stat-label">Đang mở</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(198,40,40,0.1);color:#C62828;">
-            <span class="material-symbols-outlined">visibility_off</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $hiddenCount ?></div>
-            <div class="stat-label">Tạm ẩn</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(244,152,25,0.1);color:#D9800A;">
-            <span class="material-symbols-outlined">format_list_numbered</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $totalQuestions ?></div>
-            <div class="stat-label">Số câu hỏi</div>
-        </div>
-    </div>
-</div>
 
 <!-- ===== Filters ===== -->
 <form method="GET" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>" class="card card-body border-0 shadow-sm rounded-4 mb-4" style="background:var(--surface-container-lowest);">

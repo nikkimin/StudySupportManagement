@@ -51,12 +51,42 @@ class AdminController extends Controller
             ['preset' => $preset, 'start_date' => $startDate, 'end_date' => $endDate]
         );
 
+        $approvalStats = ['total' => 0, 'pending' => 0, 'approved' => 0, 'rejected' => 0];
+        if (class_exists('ChangeRequestModel')) {
+            try {
+                $approvalStats = (new ChangeRequestModel())->getStats();
+            } catch (\Throwable $e) {}
+        }
+
+        $quizStats = ['total' => 0, 'active' => 0, 'hidden' => 0, 'questions' => 0];
+        if (class_exists('QuizModel')) {
+            try {
+                $quizModel = new QuizModel();
+                $allQuizzes = $quizModel->getAllWithDetails();
+                $totalQ = count($allQuizzes);
+                $activeQ = count(array_filter($allQuizzes, fn($q) => !empty($q['is_active'])));
+                $quizStats = [
+                    'total'     => $totalQ,
+                    'active'    => $activeQ,
+                    'hidden'    => $totalQ - $activeQ,
+                    'questions' => (int)array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0), $allQuizzes)),
+                    'skills'    => [
+                        'listening' => count(array_filter($allQuizzes, fn($q) => ($q['skill_type'] ?? '') === 'listening')),
+                        'reading'   => count(array_filter($allQuizzes, fn($q) => ($q['skill_type'] ?? '') === 'reading')),
+                        'writing'   => count(array_filter($allQuizzes, fn($q) => ($q['skill_type'] ?? '') === 'writing')),
+                    ]
+                ];
+            } catch (\Throwable $e) {}
+        }
+
         $this->view('admin/dashboard', [
-            'title'       => 'Bảng Điều Khiển Quản Trị Hệ Thống',
-            'currentUser' => $currentUser,
-            'overview'    => $this->reportModel->getOverviewStats($startDate, $endDate),
-            'trend'       => $this->reportModel->getEnrollmentTrend(6),
-            'managerData' => $this->reportModel->getManagerDashboardData($startDate, $endDate),
+            'title'         => 'Bảng Điều Khiển Quản Trị Hệ Thống',
+            'currentUser'   => $currentUser,
+            'overview'      => $this->reportModel->getOverviewStats($startDate, $endDate),
+            'trend'         => $this->reportModel->getEnrollmentTrend(6),
+            'managerData'   => $this->reportModel->getManagerDashboardData($startDate, $endDate),
+            'approvalStats' => $approvalStats,
+            'quizStats'     => $quizStats,
             'filters'     => [
                 'date_preset' => $preset,
                 'start_date'  => $_GET['start_date'] ?? '',
