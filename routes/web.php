@@ -93,6 +93,9 @@ $router->post('admin/classes/delete/{id}',                'Admin\\ClassControlle
 $router->get('admin/classes/{id}',                        'Admin\\ClassController', 'show');       // THÊM MỚI
 $router->post('admin/classes/{id}/students/add',          'Admin\\ClassController', 'addStudent'); // THÊM MỚI
 $router->post('admin/classes/{id}/students/remove',       'Admin\\ClassController', 'removeStudent'); // THÊM MỚI
+$router->post('admin/classes/{id}/sessions/{sessionId}/cancel',  'Admin\\ClassController', 'cancelSession');
+$router->post('admin/classes/{id}/sessions/{sessionId}/restore', 'Admin\\ClassController', 'restoreSession');
+$router->post('admin/classes/{id}/sessions/add',                 'Admin\\ClassController', 'addSession');
 
 // Quản lý học viên – lớp học
 $router->get('admin/enrollments',               'Admin\EnrollmentController', 'index');
@@ -142,6 +145,10 @@ $router->get('admin/audit-logs/export',     'Admin\AuditLogController', 'export'
 // Phê duyệt thay đổi dữ liệu (Maker-Checker)
 $router->get('admin/change-requests',                'Admin\ApprovalController', 'index');
 $router->get('admin/change-requests/show/{id}',      'Admin\ApprovalController', 'show');
+
+// Gửi nhắc nhở khẩn cấp cho GV (Admin -> Teacher Action Center)
+$router->post('admin/reminders/send',                 'Admin\ReminderController', 'send');
+
 
 // ==========================================
 // MANAGER - Giám đốc Điều hành & Học vụ
@@ -230,6 +237,11 @@ $router->post('teacher/grades/save',            'Teacher\GradeController', 'save
 // Báo cáo chuyên sâu
 $router->get('teacher/reports/grades',            'TeacherController', 'gradesAnalytics');
 $router->get('teacher/reports/attendance',        'TeacherController', 'attendanceReport');
+
+// Nhắc nhở khẩn cấp từ Admin
+$router->post('teacher/notifications/read-all',   'TeacherController', 'markAllNotificationsRead');
+$router->post('teacher/notifications/{id}/read',  'TeacherController', 'markNotificationRead');
+
 
 // Quản lý kho tài liệu
 $router->get('teacher/documents',             'Teacher\DocumentController', 'index');

@@ -20,11 +20,10 @@ $atRiskCount = $atRiskCount ?? 0;
 <div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
     <div class="row align-items-center g-3">
         <div class="col-sm-6">
-            <h5 class="fw-bolder mb-1 d-flex align-items-center gap-2">
+            <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
                 <span class="material-symbols-outlined text-primary-custom">calendar_month</span>
                 Báo cáo chuyên cần & Ma trận điểm danh
             </h5>
-            <p class="text-outline mb-0 small">Theo dõi chi tiết mức độ chuyên cần từng buổi học của học viên theo lớp.</p>
         </div>
         <div class="col-sm-6">
             <form method="GET" action="" class="d-flex justify-content-sm-end gap-2">

@@ -3,24 +3,6 @@
 // View: admin/approvals/index.php
 ?>
 <div class="container-fluid px-4 py-4">
-    <!-- Breadcrumb & Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-        <div>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb mb-1">
-                    <li class="breadcrumb-item"><a href="<?= url('admin/dashboard') ?>" class="text-decoration-none">Quản trị</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Yêu cầu chờ duyệt</li>
-                </ol>
-            </nav>
-            <h1 class="h3 mb-0 fw-bold text-gray-800 d-flex align-items-center gap-2">
-                <span class="material-symbols-outlined text-primary fs-2">pending_actions</span>
-                Yêu cầu Thay đổi Chờ duyệt
-            </h1>
-        </div>
-    </div>
-
-
-
     <!-- Filter & Search Bar -->
     <div class="card border-0 shadow-sm rounded-3 mb-4">
         <div class="card-body p-3">

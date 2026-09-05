@@ -9,10 +9,10 @@ $lessons = $pathData['lessons'] ?? [];
 <div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
     <h5 class="fw-bolder mb-1 d-flex align-items-center gap-2">
         <span class="material-symbols-outlined text-primary-custom">route</span>
-        Bản đồ học tập (Learning Path)
+        Bản đồ học tập
     </h5>
     <p class="text-outline mb-0 small">
-        Lộ trình học tập của bạn tại lớp: <strong class="text-dark"><?= e($className) ?></strong> (Khóa học: <?= e($courseName) ?>)
+        Lộ trình học tập của bạn tại lớp: <strong class="text-dark"><?= e($className) ?></strong> · Khóa học: <?= e($courseName) ?>
     </p>
 </div>
 

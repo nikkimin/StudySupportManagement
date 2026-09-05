@@ -74,12 +74,12 @@ $skill   = $quiz['skill_type'] ?? '';
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
         <div>
             <span class="text-secondary small fw-semibold"><?= e($className) ?> &bull; <?= e($attempt['quiz_title']) ?></span>
-            <h3 class="fw-bolder mb-0 mt-1" style="font-size:1.4rem;">
+            <div class="fw-bold fs-5 text-dark mt-1 d-flex align-items-center">
                 <span class="material-symbols-outlined fs-4 align-middle me-1" style="color:<?= $passed ? '#2E7D32' : '#C62828' ?>;">
                     <?= $passed ? 'check_circle' : 'cancel' ?>
                 </span>
-                Bài làm của: <?= e($studentName) ?>
-            </h3>
+                Học viên: <?= e($studentName) ?>
+            </div>
         </div>
         <div class="d-flex align-items-center gap-2">
             <span class="badge rounded-pill px-3 py-2 fs-6 fw-bolder" style="background:<?= $passed ? 'rgba(46,125,50,0.1)' : 'rgba(198,40,40,0.1)' ?>;color:<?= $passed ? '#2E7D32' : '#C62828' ?>;">

@@ -3,12 +3,8 @@ $statusColors = ['active' => 'badge bg-success', 'inactive' => 'badge bg-seconda
 $enrolled     = count($students ?? []);
 ?>
 
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-1" style="font-size: 2.5rem; letter-spacing: -1px;">Sửa Lớp học</h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;"><?= e($class['name']) ?> — <?= e($class['course_name'] ?? '') ?></p>
-    </div>
-    
+<div class="mb-4">
+    <p class="text-on-surface-variant fw-medium mb-0" style="font-size: 1.1rem;"><?= e($class['name']) ?> — <?= e($class['course_name'] ?? '') ?></p>
 </div>
 
 <form method="POST" action="<?= url("admin/classes/edit/{$class['id']}") ?>" enctype="multipart/form-data">

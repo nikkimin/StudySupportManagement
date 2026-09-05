@@ -12,12 +12,10 @@ $class = $class ?? [];
 $students = $students ?? [];
 ?>
 
-<!-- Header -->
 <div class="mb-4">
-    <h2 class="fw-bolder mb-1" style="font-size:1.8rem;letter-spacing:-.5px;">
-        <span class="material-symbols-outlined fs-3 text-primary-custom align-middle me-2">analytics</span>
-        Chi tiết điểm: <?= e($class['name']) ?>
-    </h2>
+    <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill" style="font-size: .85rem;">
+        Lớp <?= e($class['name']) ?>
+    </span>
 </div>
 
 <!-- Stats -->
@@ -67,8 +65,9 @@ $students = $students ?? [];
                 <tr>
                     <th class="px-4 py-3 text-center">Xếp hạng</th>
                     <th class="px-3 py-3">Học viên</th>
-                    <th class="px-3 py-3 text-center">Điểm Quiz (TB)</th>
-                    <th class="px-3 py-3 text-center">Điểm Tự luận (TB)</th>
+                    <th class="px-3 py-3 text-center">Nghe (L)</th>
+                    <th class="px-3 py-3 text-center">Đọc (R)</th>
+                    <th class="px-3 py-3 text-center">Viết (W)</th>
                     <th class="px-3 py-3 text-center">Điểm Tổng hợp</th>
                     <th class="px-4 py-3 text-center">Tình trạng</th>
                 </tr>
@@ -117,15 +116,22 @@ $students = $students ?? [];
                         </div>
                     </td>
                     <td class="px-3 py-3 text-center align-middle">
-                        <?php if ($st['avg_quiz_score'] !== null): ?>
-                            <span class="fw-medium" style="font-size:0.9rem;"><?= number_format($st['avg_quiz_score'], 1) ?></span>
+                        <?php if ($st['avg_listening'] !== null): ?>
+                            <span class="fw-semibold" style="font-size:0.9rem;"><?= number_format($st['avg_listening'], 1) ?></span>
                         <?php else: ?>
                             <span class="text-outline" style="font-size:0.85rem;">—</span>
                         <?php endif; ?>
                     </td>
                     <td class="px-3 py-3 text-center align-middle">
-                        <?php if ($st['avg_assignment_score'] !== null): ?>
-                            <span class="fw-medium" style="font-size:0.9rem;"><?= number_format($st['avg_assignment_score'], 1) ?></span>
+                        <?php if ($st['avg_reading'] !== null): ?>
+                            <span class="fw-semibold" style="font-size:0.9rem;"><?= number_format($st['avg_reading'], 1) ?></span>
+                        <?php else: ?>
+                            <span class="text-outline" style="font-size:0.85rem;">—</span>
+                        <?php endif; ?>
+                    </td>
+                    <td class="px-3 py-3 text-center align-middle">
+                        <?php if ($st['avg_writing'] !== null): ?>
+                            <span class="fw-semibold" style="font-size:0.9rem;"><?= number_format($st['avg_writing'], 1) ?></span>
                         <?php else: ?>
                             <span class="text-outline" style="font-size:0.85rem;">—</span>
                         <?php endif; ?>

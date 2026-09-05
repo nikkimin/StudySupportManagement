@@ -25,6 +25,12 @@ class Router
         $method = $_SERVER['REQUEST_METHOD'];
         $url    = trim(filter_var($_GET['url'] ?? '', FILTER_SANITIZE_URL), '/');
 
+        // Phục vụ trực tiếp tài nguyên uploads (pdf, tài liệu, media)
+        if (preg_match('#^uploads(/.*)?$#i', $url)) {
+            (new UploadsController())->serve();
+            return;
+        }
+
         foreach ($this->routes as [$routeMethod, $path, $controllerName, $action]) {
             if ($routeMethod !== $method) continue;
 

@@ -109,13 +109,6 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
     }
 </style>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="mb-0 fw-bold d-flex align-items-center gap-2">
-        <span class="material-symbols-outlined text-primary fs-3">headset_mic</span>
-        Quản lý yêu cầu hỗ trợ
-    </h4>
-</div>
-
 <div class="card-custom p-0 overflow-hidden border-0 shadow-sm filter-card mb-4">
     <div class="px-4 py-3 border-bottom m-0 bg-light-subtle">
         <form class="row g-3 align-items-center" method="get" id="filterForm">

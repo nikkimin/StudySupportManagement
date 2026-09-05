@@ -122,25 +122,187 @@ class TeacherController extends Controller
             ]
         ];
 
+        // Giám sát tuân thủ & cảnh báo khẩn cấp dành cho giáo viên (5 nhóm)
+        require_once __DIR__ . '/../models/AttendanceModel.php';
+        require_once __DIR__ . '/../models/GradeModel.php';
+        $attModel = new AttendanceModel();
+        $gradeModel = new GradeModel();
+
+        $highAbsentStudents = [];
+        $lowGradeStudents = [];
+
+        foreach ($classes as $c) {
+            $cId = (int)$c['id'];
+            $cName = $c['name'];
+            
+            // 1. Học sinh vắng nhiều (Vắng >= 2 buổi hoặc Chuyên cần < 80%)
+            $attSummary = $attModel->getSummaryByClass($cId);
+            foreach ($attSummary as $st) {
+                $attPct = (int)($st['attendance_pct'] ?? 100);
+                $absentCount = (int)($st['absent_count'] ?? 0);
+                if ($attPct < 80 || $absentCount >= 2) {
+                    $highAbsentStudents[] = [
+                        'student_id'   => (int)$st['student_id'],
+                        'full_name'    => $st['full_name'],
+                        'avatar'       => $st['avatar'] ?? null,
+                        'email'        => $st['email'] ?? '',
+                        'class_id'     => $cId,
+                        'class_name'   => $cName,
+                        'att_pct'      => $attPct,
+                        'absent_count' => $absentCount,
+                        'reason'       => "Vắng {$absentCount} buổi ({$attPct}% chuyên cần)",
+                        'link'         => url("teacher/reports/attendance?class_id={$cId}&highlight={$st['student_id']}#att-student-{$st['student_id']}"),
+                    ];
+                }
+            }
+            
+            // 2. Điểm kém (< 5.0)
+            $gradeSummary = $gradeModel->getClassGradesSummary($cId);
+            foreach ($gradeSummary as $st) {
+                $score = $st['avg_total_score'];
+                if ($score !== null && (float)$score < 5.0) {
+                    $lowGradeStudents[] = [
+                        'student_id'   => (int)$st['student_id'],
+                        'full_name'    => $st['full_name'],
+                        'avatar'       => $st['avatar'] ?? null,
+                        'class_id'     => $cId,
+                        'class_name'   => $cName,
+                        'score'        => round((float)$score, 1),
+                        'reason'       => "Điểm TB: " . round((float)$score, 1) . "/10",
+                        'link'         => url("teacher/grades/{$cId}"),
+                    ];
+                }
+            }
+        }
+
+        // 1. Bài học chưa thêm (Các buổi học thuộc các lớp do teacher giảng dạy mà chưa thêm bài học, không tính các buổi đã hủy)
+        $missingLessonSessions = $db->query(
+            "SELECT cs.id as session_id, cs.session_date, cs.start_time, cs.end_time,
+                    cl.id as class_id, cl.name as class_name, l.id as lesson_id, l.title as lesson_title
+             FROM class_sessions cs
+             JOIN classes cl ON cs.class_id = cl.id
+             LEFT JOIN lessons l ON cs.id = l.class_session_id
+             WHERE cl.teacher_id = ?
+               AND cs.status != 'cancelled'
+               AND (l.id IS NULL OR TRIM(COALESCE(l.title, '')) = '' OR TRIM(COALESCE(l.content, '')) = '')
+             ORDER BY cs.session_date ASC, cs.start_time ASC",
+            [$teacherId]
+        );
+
+        // 2. Chưa điểm danh (Các buổi học teacher chưa điểm danh. Tính từ giờ bắt đầu của ca học theo lịch)
+        $unrecordedSessions = $db->query(
+            "SELECT cs.id as session_id, cs.session_date, cs.start_time, cs.end_time,
+                    cl.id as class_id, cl.name as class_name, l.id as lesson_id, l.title as lesson_title,
+                    COUNT(a.id) as att_count
+             FROM class_sessions cs
+             JOIN classes cl ON cs.class_id = cl.id
+             LEFT JOIN lessons l ON cs.id = l.class_session_id
+             LEFT JOIN attendances a ON (a.lesson_id = l.id)
+             WHERE cl.teacher_id = ?
+               AND cs.status != 'cancelled'
+               AND CONCAT(cs.session_date, ' ', cs.start_time) <= NOW()
+             GROUP BY cs.id
+             HAVING att_count = 0
+             ORDER BY cs.session_date ASC, cs.start_time ASC",
+            [$teacherId]
+        );
+
+        // 3. Bài viết / Bài tập chờ chấm quá 7 ngày
+        $overdueWriting = $db->query(
+            "SELECT ws.id AS submission_id, ws.submitted_at,
+                    u.full_name AS student_name, q.title AS quiz_title, c.name AS class_name,
+                    DATEDIFF(NOW(), ws.submitted_at) AS days_waiting
+             FROM writing_submissions ws
+             JOIN quiz_attempts a ON ws.attempt_id = a.id
+             JOIN users u ON a.student_id = u.id
+             JOIN quizzes q ON a.quiz_id = q.id
+             JOIN quiz_classes qc ON qc.quiz_id = q.id
+             JOIN classes c ON c.id = qc.class_id
+             WHERE c.teacher_id = ? 
+               AND ws.graded_at IS NULL
+               AND ws.submitted_at <= DATE_SUB(NOW(), INTERVAL 7 DAY)
+             GROUP BY ws.id
+             ORDER BY ws.submitted_at ASC",
+            [$teacherId]
+        );
+
+        $overdueAssignments = $db->query(
+            "SELECT s.id AS submission_id, s.submitted_at,
+                    u.full_name AS student_name, a.title AS assignment_title, cl.name AS class_name,
+                    DATEDIFF(NOW(), s.submitted_at) AS days_waiting
+             FROM submissions s
+             JOIN assignments a ON s.assignment_id = a.id
+             JOIN classes cl ON cl.id = a.class_id
+             JOIN users u ON s.student_id = u.id
+             WHERE a.teacher_id = ?
+               AND s.score IS NULL
+               AND s.submitted_at <= DATE_SUB(NOW(), INTERVAL 7 DAY)
+             ORDER BY s.submitted_at ASC",
+            [$teacherId]
+        );
+
+        $overdueGradingSubmissions = [];
+        foreach ($overdueWriting as $ow) {
+            $overdueGradingSubmissions[] = [
+                'type'         => 'writing',
+                'id'           => $ow['submission_id'],
+                'student_name' => $ow['student_name'],
+                'title'        => $ow['quiz_title'],
+                'class_name'   => $ow['class_name'],
+                'days_waiting' => (int)$ow['days_waiting'],
+                'submitted_at' => $ow['submitted_at'],
+                'link'         => url('teacher/quizzes/grade-writing/' . $ow['submission_id']),
+            ];
+        }
+        foreach ($overdueAssignments as $oa) {
+            $overdueGradingSubmissions[] = [
+                'type'         => 'assignment',
+                'id'           => $oa['submission_id'],
+                'student_name' => $oa['student_name'],
+                'title'        => $oa['assignment_title'],
+                'class_name'   => $oa['class_name'],
+                'days_waiting' => (int)$oa['days_waiting'],
+                'submitted_at' => $oa['submitted_at'],
+                'link'         => url('teacher/quizzes/pending-writing'),
+            ];
+        }
+
+        $notificationModel = new NotificationModel();
+        $unreadReminders   = $notificationModel->getUnreadByTeacher($teacherId);
+
+        $attentionStudentsCount = count($lowGradeStudents) + count($highAbsentStudents);
+        $totalAlertsCount = count($missingLessonSessions) + count($unrecordedSessions) + $attentionStudentsCount + count($unreadReminders);
+
         $this->view('teacher/dashboard', [
-            'title'                 => 'Dashboard | Giáo viên',
-            'currentUser'           => $this->session->currentUser(),
-            'classes'               => $classes,
-            'pendingWriting'        => $pendingWriting,
-            'pendingAssignments'    => $pendingAssignments,
-            'pendingWritingCount'   => $pendingWritingCount,
-            'pendingAssignmentCount'=> $pendingAssignmentSubmissionsCount,
-            'totalLessons'          => $this->lessonModel->countByTeacher($teacherId),
-            'openAssignments'       => $this->assignmentModel->countOpen($teacherId),
-            'pendingGrading'        => $totalPendingCount,
-            'todayLessons'          => $this->sessionModel->getTodayByTeacher($teacherId),
-            'studentsPerClass'      => $studentsPerClass,
-            'attendanceStats'       => $attendanceStats,
-            'completionStats'       => $completionStats,
-            'performance'           => $perf,
-            'atRiskStudents'        => $atRiskStudents,
-            'quizStats'             => $quizStats,
-            'filters'               => [
+            'title'                     => 'Dashboard | Giáo viên',
+            'currentUser'               => $this->session->currentUser(),
+            'unreadReminders'           => $unreadReminders,
+
+            'classes'                   => $classes,
+            'pendingWriting'            => $pendingWriting,
+            'pendingAssignments'        => $pendingAssignments,
+            'pendingWritingCount'       => $pendingWritingCount,
+            'pendingAssignmentCount'    => $pendingAssignmentSubmissionsCount,
+            'totalLessons'              => $this->lessonModel->countByTeacher($teacherId),
+            'openAssignments'           => $this->assignmentModel->countOpen($teacherId),
+            'pendingGrading'            => $totalPendingCount,
+            'todayLessons'              => $this->sessionModel->getTodayByTeacher($teacherId),
+            'studentsPerClass'          => $studentsPerClass,
+            'attendanceStats'           => $attendanceStats,
+            'completionStats'           => $completionStats,
+            'performance'               => $perf,
+            'atRiskStudents'            => $atRiskStudents,
+            'highAbsentStudents'        => $highAbsentStudents,
+            'lowGradeStudents'          => $lowGradeStudents,
+            'attentionStudentsCount'    => $attentionStudentsCount,
+            'unrecordedSessions'        => $unrecordedSessions,
+            'lateAttendanceSessions'    => $unrecordedSessions, // backward-compat alias
+            'missingLessonSessions'     => $missingLessonSessions,
+            'overdueGradingSubmissions' => $overdueGradingSubmissions,
+            'totalAlertsCount'          => $totalAlertsCount,
+            'totalActionItems'          => $totalAlertsCount,
+            'quizStats'                 => $quizStats,
+            'filters'                   => [
                 'date_preset' => $preset,
                 'start_date' => $_GET['start_date'] ?? '',
                 'end_date' => $_GET['end_date'] ?? '',
@@ -234,4 +396,28 @@ class TeacherController extends Controller
             'atRiskCount'   => $atRiskCount,
         ], 'teacher');
     }
-}
+
+    /**
+     * Đánh dấu 1 nhắc nhở khẩn cấp là đã đọc
+     */
+    public function markNotificationRead(string $id): void
+    {
+        $this->requireRole(ROLE_TEACHER);
+        $teacherId = (int) $this->session->currentUser()['id'];
+        $notificationModel = new NotificationModel();
+        $ok = $notificationModel->markAsRead((int) $id, $teacherId);
+        $this->json(['success' => $ok]);
+    }
+
+    /**
+     * Đánh dấu tất cả nhắc nhở khẩn cấp là đã đọc
+     */
+    public function markAllNotificationsRead(): void
+    {
+        $this->requireRole(ROLE_TEACHER);
+        $teacherId = (int) $this->session->currentUser()['id'];
+        $notificationModel = new NotificationModel();
+        $ok = $notificationModel->markAllAsRead($teacherId);
+        $this->json(['success' => $ok]);
+    }
+}

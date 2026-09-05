@@ -105,29 +105,80 @@ class ClassSessionModel extends Model
         ];
     }
 
+    /**
+     * Tự động xác định trạng thái hiển thị của buổi học dựa trên lịch học:
+     * - 'cancelled': Buổi học đã bị Admin hủy
+     * - 'taught': Buổi học đã đến giờ bắt đầu hoặc đã có điểm danh
+     * - 'upcoming': Buổi học chưa đến giờ
+     */
+    public static function determineStatus(array|object $session): string
+    {
+        $arr = (array)$session;
+        $dbStatus = $arr['status'] ?? ($arr['session_status'] ?? 'upcoming');
+        if ($dbStatus === 'cancelled') {
+            return 'cancelled';
+        }
+
+        $sessionDate = $arr['session_date'] ?? '';
+        $startTime = $arr['start_time'] ?? '00:00:00';
+        if (!empty($sessionDate)) {
+            $sessionStart = strtotime($sessionDate . ' ' . $startTime);
+            if ($sessionStart <= time()) {
+                return 'taught';
+            }
+        }
+
+        return 'upcoming';
+    }
+
     public function syncOverdueSessions(?int $classId = null): void
     {
         $whereClass = $classId !== null ? " AND cs.class_id = " . (int)$classId : "";
-        $sessions = $this->db->query(
-            "SELECT cs.id, cs.session_date, cs.end_time, cs.status AS session_status,
-                    l.id AS lesson_id, l.title AS lesson_title, l.content AS lesson_content, l.status AS lesson_status
-             FROM class_sessions cs
-             LEFT JOIN lessons l ON cs.id = l.class_session_id
-             WHERE CONCAT(cs.session_date, ' ', COALESCE(cs.end_time, '23:59:59')) < NOW()
-               AND (cs.status != 'cancelled' OR (l.id IS NOT NULL AND l.status != 'cancelled'))
+        // Tự động đồng bộ các ca học đã đến giờ bắt đầu sang 'taught' nếu đang là 'upcoming'
+        $this->db->execute(
+            "UPDATE class_sessions cs
+             SET cs.status = 'taught'
+             WHERE CONCAT(cs.session_date, ' ', COALESCE(cs.start_time, '00:00:00')) <= NOW()
+               AND cs.status = 'upcoming'
                {$whereClass}"
         );
+    }
 
-        foreach ($sessions as $s) {
-            $hasLesson = self::hasValidLesson($s['lesson_title'], $s['lesson_content']);
-            if (!$hasLesson) {
-                // Buổi học quá hạn mà không có bài học -> Đặt trạng thái là đã hủy
-                $this->db->execute("UPDATE class_sessions SET status = 'cancelled' WHERE id = ?", [(int)$s['id']]);
-                if (!empty($s['lesson_id'])) {
-                    $this->db->execute("UPDATE lessons SET status = 'cancelled' WHERE id = ?", [(int)$s['lesson_id']]);
-                }
-            }
+    /**
+     * Chỉ Admin mới có quyền hủy buổi học
+     */
+    public function cancelSessionByAdmin(int $sessionId, string $reason, int $adminId = 0): array
+    {
+        $session = $this->db->queryOne("SELECT * FROM class_sessions WHERE id = ?", [$sessionId]);
+        if (!$session) {
+            return ['success' => false, 'message' => 'Buổi học không tồn tại.'];
         }
+
+        $note = trim($reason);
+        $this->db->execute(
+            "UPDATE class_sessions SET status = 'cancelled', note = ? WHERE id = ?",
+            [$note, $sessionId]
+        );
+        $this->db->execute("UPDATE lessons SET status = 'cancelled' WHERE class_session_id = ?", [$sessionId]);
+
+        return ['success' => true, 'message' => 'Đã hủy buổi học thành công.'];
+    }
+
+    /**
+     * Khôi phục buổi học đã bị hủy (Chỉ Admin)
+     */
+    public function restoreSessionByAdmin(int $sessionId, int $adminId = 0): array
+    {
+        $session = $this->db->queryOne("SELECT * FROM class_sessions WHERE id = ?", [$sessionId]);
+        if (!$session) {
+            return ['success' => false, 'message' => 'Buổi học không tồn tại.'];
+        }
+
+        $autoStatus = self::determineStatus(['session_date' => $session['session_date'], 'start_time' => $session['start_time'], 'status' => 'upcoming']);
+        $this->db->execute("UPDATE class_sessions SET status = ? WHERE id = ?", [$autoStatus, $sessionId]);
+        $this->db->execute("UPDATE lessons SET status = ? WHERE class_session_id = ?", [$autoStatus, $sessionId]);
+
+        return ['success' => true, 'status' => $autoStatus, 'message' => 'Đã khôi phục buổi học thành công.'];
     }
 
     public function updateSessionStatus(int $sessionId, string $status, ?string $lessonTitle = null, ?string $lessonContent = null): array
@@ -137,38 +188,21 @@ class ClassSessionModel extends Model
             return ['success' => false, 'message' => 'Buổi học không tồn tại.'];
         }
 
-        $lesson = $this->db->queryOne("SELECT * FROM lessons WHERE class_session_id = ? LIMIT 1", [$sessionId]);
-
-        $effectiveTitle = $lessonTitle !== null ? trim($lessonTitle) : ($lesson['title'] ?? '');
-        $effectiveContent = $lessonContent !== null ? trim($lessonContent) : ($lesson['content'] ?? '');
-        $hasLesson = self::hasValidLesson($effectiveTitle, $effectiveContent);
-
-        $warningMessage = null;
-
-        if ($status === 'taught' || $status === 'completed') {
-            $attCheck = self::canTakeAttendance($session['session_date'] ?? null, $session['start_time'] ?? null);
-            if (!$attCheck['allowed']) {
-                return [
-                    'success' => false,
-                    'status'  => $session['status'] ?? 'upcoming',
-                    'message' => 'Không thể chuyển sang trạng thái "Đã dạy" do chưa tới giờ học của buổi này (' . $attCheck['message'] . ').'
-                ];
-            }
-
-            if (!$hasLesson) {
-                $status = 'upcoming';
-                $warningMessage = 'Không thể đặt trạng thái "Đã dạy" do buổi học chưa có nội dung bài học. Đã chuyển về "Sắp dạy".';
-            } else {
-                $status = 'taught';
-            }
-        } elseif ($status !== 'cancelled') {
-            $status = 'upcoming';
+        // Giáo viên không được phép hủy buổi học
+        if ($status === 'cancelled') {
+            return [
+                'success' => false,
+                'message' => 'Giáo viên không được phép hủy buổi học. Vui lòng liên hệ Quản trị viên (Admin) để hủy ca học!'
+            ];
         }
+
+        // Hệ thống tự xác định trạng thái dựa trên lịch học
+        $status = self::determineStatus(['session_date' => $session['session_date'], 'start_time' => $session['start_time'], 'status' => $session['status']]);
 
         // Cập nhật class_sessions
         $this->db->execute("UPDATE class_sessions SET status = ? WHERE id = ?", [$status, $sessionId]);
 
-        // Cập nhật lessons nếu có
+        $lesson = $this->db->queryOne("SELECT * FROM lessons WHERE class_session_id = ? LIMIT 1", [$sessionId]);
         if ($lesson) {
             $this->db->execute("UPDATE lessons SET status = ? WHERE id = ?", [$status, (int)$lesson['id']]);
         }
@@ -193,8 +227,7 @@ class ClassSessionModel extends Model
             'label'       => $labels[$status] ?? $status,
             'badge_bg'    => $styles[$status]['bg'] ?? '#f5f5f5',
             'badge_color' => $styles[$status]['color'] ?? '#333333',
-            'warning'     => $warningMessage,
-            'message'     => $warningMessage ?: 'Cập nhật trạng thái buổi học thành công.'
+            'message'     => 'Trạng thái buổi học được hệ thống tự động xác định dựa trên lịch học.'
         ];
     }
 

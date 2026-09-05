@@ -1,12 +1,5 @@
-<!-- Header -->
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Chỉnh Sửa Phiếu Đánh Giá</h2>
-        <p class="text-muted small mb-0 mt-1">Học viên: <strong><?= e($report['student_name']) ?></strong> | Lớp: <strong><?= e($report['class_name']) ?></strong></p>
-    </div>
-    <a href="<?= url('assessments/show/' . $report['id']) ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1">
-        <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại xem chi tiết
-    </a>
+<div class="mb-4">
+    <p class="text-muted small mb-0">Học viên: <strong><?= e($report['student_name']) ?></strong> · Lớp: <strong><?= e($report['class_name']) ?></strong></p>
 </div>
 
 <?php if (!empty($pendingRequest)): ?>
@@ -16,7 +9,7 @@
         <h6 class="alert-heading mb-1 fw-bold">Phiếu đánh giá này hiện đang có yêu cầu thay đổi chờ Manager phê duyệt</h6>
         <div class="small">
             Yêu cầu: <strong>#CR-<?= $pendingRequest['id'] ?> - <?= htmlspecialchars($pendingRequest['title']) ?></strong>
-            (Đề xuất bởi: <?= htmlspecialchars($pendingRequest['requested_by_name'] ?? 'Admin') ?> vào <?= date('H:i d/m/Y', strtotime($pendingRequest['created_at'])) ?>).
+            · Người đề xuất: <strong><?= htmlspecialchars($pendingRequest['requested_by_name'] ?? 'Admin') ?></strong> lúc <?= date('H:i d/m/Y', strtotime($pendingRequest['created_at'])) ?>.
             Vui lòng chờ Quản lý xử lý xong trước khi gửi thay đổi mới.
         </div>
     </div>
@@ -117,13 +110,13 @@
                 <!-- TAB 2: NGHE & ĐỌC -->
                 <div class="tab-pane fade" id="listening-reading-pane" role="tabpanel" aria-labelledby="listening-reading-tab">
                     <div class="card-custom p-4 mb-4">
-                        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">Kỹ năng Nghe & Đọc (Listening & Reading)</h5>
+                        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">Kỹ năng Nghe & Đọc</h5>
                         
                         <!-- Listening -->
                         <div class="skill-section mb-4 p-3 rounded border" style="background:var(--surface-container-low);">
                             <h6 class="fw-bold text-primary mb-3 d-flex align-items-center gap-1">
                                 <span class="material-symbols-outlined align-middle fs-5">hearing</span>
-                                Nghe (Listening)
+                                Nghe
                             </h6>
                             <div class="row g-3 mb-2">
                                 <div class="col-6 col-md-4">
@@ -154,7 +147,7 @@
                         <div class="skill-section mb-2 p-3 rounded border" style="background:var(--surface-container-low);">
                             <h6 class="fw-bold text-primary mb-3 d-flex align-items-center gap-1">
                                 <span class="material-symbols-outlined align-middle fs-5">menu_book</span>
-                                Đọc (Reading)
+                                Đọc
                             </h6>
                             <div class="row g-3 mb-2">
                                 <div class="col-6 col-md-4">
@@ -191,7 +184,7 @@
                 <!-- TAB 3: VIẾT & NÓI -->
                 <div class="tab-pane fade" id="writing-speaking-pane" role="tabpanel" aria-labelledby="writing-speaking-tab">
                     <div class="card-custom p-4 mb-4">
-                        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">Kỹ năng Viết & Nói (Writing & Speaking)</h5>
+                        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">Kỹ năng Viết & Nói</h5>
                         
                         <?php
                         $sp_details = json_decode($report['speaking_details'] ?? '{}', true);
@@ -203,7 +196,7 @@
                         <div class="skill-section mb-4 p-3 rounded border" style="background:var(--surface-container-low);">
                             <h6 class="fw-bold text-primary mb-3 d-flex align-items-center gap-1">
                                 <span class="material-symbols-outlined align-middle fs-5">edit_note</span>
-                                Viết (Writing)
+                                Viết
                             </h6>
                             <div class="row g-3 mb-3">
                                 <div class="col-6 col-md-4">
@@ -280,7 +273,7 @@
                         <div class="skill-section mb-2 p-3 rounded border" style="background:var(--surface-container-low);">
                             <h6 class="fw-bold text-primary mb-3 d-flex align-items-center gap-1">
                                 <span class="material-symbols-outlined align-middle fs-5">record_voice_over</span>
-                                Nói (Speaking)
+                                Nói
                             </h6>
                             <div class="row g-3 mb-3">
                                 <div class="col-6 col-md-4">

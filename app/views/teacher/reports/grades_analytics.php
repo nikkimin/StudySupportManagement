@@ -30,11 +30,10 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
 <div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
     <div class="row align-items-center g-3">
         <div class="col-sm-6">
-            <h5 class="fw-bolder mb-1 d-flex align-items-center gap-2">
+            <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
                 <span class="material-symbols-outlined text-primary-custom">military_tech</span>
                 Báo cáo phổ điểm & Phân tích 4 kỹ năng IELTS
             </h5>
-            <p class="text-outline mb-0 small">Theo dõi phổ điểm, năng lực từng kỹ năng và bảng điểm chi tiết của lớp học.</p>
         </div>
         <div class="col-sm-6">
             <form method="GET" action="" class="d-flex justify-content-sm-end gap-2">
@@ -119,7 +118,7 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
                 </div>
                 <div class="mb-2">
                     <div class="d-flex justify-content-between small mb-1">
-                        <span class="text-outline">Lexical Resource (Từ vựng)</span>
+                        <span class="text-outline">Lexical Resource</span>
                         <strong class="text-dark"><?= number_format((float)($rubrics['lexical'] ?? 5.5), 1) ?>/9.0</strong>
                     </div>
                     <div class="progress" style="height: 5px;">
@@ -128,7 +127,7 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
                 </div>
                 <div class="mb-2">
                     <div class="d-flex justify-content-between small mb-1">
-                        <span class="text-outline">Grammar & Accuracy (Ngữ pháp)</span>
+                        <span class="text-outline">Grammar & Accuracy</span>
                         <strong class="text-dark"><?= number_format((float)($rubrics['grammar'] ?? 5.5), 1) ?>/9.0</strong>
                     </div>
                     <div class="progress" style="height: 5px;">

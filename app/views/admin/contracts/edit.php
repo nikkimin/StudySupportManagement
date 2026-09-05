@@ -7,10 +7,6 @@ $contract = $contract ?? [];
 // Helper để lấy content cũ
 $oldContent = isset($old['content']) ? (is_array($old['content']) ? $old['content'] : json_decode($old['content'], true)) : [];
 ?>
-<div class="d-flex align-items-center gap-3 mb-4">
-    
-    <h2 class="fw-bolder mb-0">Chỉnh sửa Hợp đồng / Đơn</h2>
-</div>
 
 <div class="card p-4">
     <form action="<?= url('admin/contracts/edit/' . $contract['id']) ?>" method="POST">

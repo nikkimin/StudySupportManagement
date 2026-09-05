@@ -16,11 +16,6 @@ $joinDate  = !empty($user['created_at']) ? date('d/m/Y', strtotime($user['create
 $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user['last_login_at'])) : 'Chưa ghi nhận';
 ?>
 
-<!-- Header -->
-<div class="mb-4">
-    <h2 class="fw-black mb-1" style="font-size:2rem;letter-spacing:-0.03em;color:var(--primary);">Hồ sơ cá nhân</h2>
-    <p class="mb-0 fw-medium" style="color:var(--on-surface-variant);">Xem và cập nhật thông tin tài khoản của bạn.</p>
-</div>
 
 <!-- ===== Card profile ngang (full width) ===== -->
 <div class="card-custom border-0 mb-4">

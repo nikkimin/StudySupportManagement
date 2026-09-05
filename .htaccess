@@ -1,5 +1,10 @@
 Options -Indexes
 RewriteEngine On
 
-# Chuyển hướng tất cả request về public/
+# Nếu file thực sự tồn tại trong public/, chuyển trực tiếp tới public/
+RewriteCond %{DOCUMENT_ROOT}/public/$1 -f [OR]
+RewriteCond %{DOCUMENT_ROOT}/public/$1 -d
+RewriteRule ^(.*)$ public/$1 [L]
+
+# Chuyển hướng tất cả request khác về public/
 RewriteRule ^(?!public/)(.*)$ public/$1 [L,NC]

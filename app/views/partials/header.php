@@ -50,13 +50,22 @@ $isGuestPublicNav = !Session::isLoggedIn();
 
                 <?php else: ?>
                 <!-- Đã đăng nhập nhưng đang xem trang public (courses/tin-tuc/tai-lieu) -->
+                <?php
+                $curUserRole = Session::get('user')['role'] ?? 'student';
+                $dashRoute = match($curUserRole) {
+                    'admin'   => 'admin/dashboard',
+                    'manager' => 'manager/dashboard',
+                    'teacher' => 'teacher/dashboard',
+                    default   => 'student/dashboard',
+                };
+                ?>
                 <div class="d-flex align-items-center gap-3 ms-auto">
                     <button id="themeToggleBtn" class="btn theme-toggle-btn" aria-label="Chuyển đổi chế độ sáng/tối" title="Chuyển đổi chế độ sáng/tối">
                         <span class="theme-icon-sun"><i class="fas fa-sun"></i></span>
                         <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
                     </button>
-                    <a href="<?= url() ?>" class="btn btn-header-login px-4 py-2">
-                        &lt;--- Quay lại
+                    <a href="<?= url($dashRoute) ?>" class="btn btn-header-login px-4 py-2">
+                        <i class="fas fa-table-columns me-2"></i> Bàn làm việc
                     </a>
                 </div>
                 <?php endif; ?>

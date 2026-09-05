@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Student Assignments View
  * Bootstrap 5 + Custom CSS
@@ -120,17 +120,6 @@ function timeLeft(string $deadline): string {
 .score-bar-fill.mid { background: var(--tertiary-container); }
 </style>
 
-<!-- ═══ Page Header ═══ -->
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5">
-    <div>
-        <h2 class="fw-bolder mb-1" style="font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-1px;color:var(--primary);">
-            Bài tập
-        </h2>
-        <p class="fw-medium mb-0" style="color:var(--on-surface-variant);font-size:1rem;">
-            Quản lý và theo dõi tất cả bài tập từ các lớp học của bạn.
-        </p>
-    </div>
-</div>
 
 <!-- ═══ Stat Mini Cards ═══ -->
 <div class="row g-3 mb-4">

@@ -6,7 +6,7 @@ $quiz ??= [];
 $classes ??= [];
 $errors ??= [];
 $old = $_POST ?: $quiz;
-$selectedClassIds = $quiz['class_ids'] ?? [];
+$selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['class_ids'] ?? [])));
 ?>
 
 <style>
@@ -121,25 +121,16 @@ $selectedClassIds = $quiz['class_ids'] ?? [];
         opacity: 0.8;
     }
 
-    /* Class pill checkbox */
-    .class-pill {
-        border: 1.5px solid var(--outline-variant);
-        background: white;
-        padding: 6px 16px;
-        border-radius: 50px;
-        font-size: 0.82rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.15s;
+    /* Dropdown Tickbox for Classes */
+    .quiz-class-option-item {
+        transition: background-color 0.15s ease;
     }
-    .class-pill:hover {
-        border-color: var(--primary);
-        color: var(--primary);
+    .quiz-class-option-item:hover {
+        background-color: var(--surface-container-high) !important;
     }
-    .class-pill.checked {
-        background: var(--primary-container);
-        border-color: var(--primary);
-        color: var(--on-primary-container);
+    .quiz-class-check-dropdown:checked + label {
+        color: var(--primary) !important;
+        font-weight: 700 !important;
     }
 
     /* Split layout */
@@ -282,10 +273,6 @@ $selectedClassIds = $quiz['class_ids'] ?? [];
     .remove-btn:hover { background: rgba(186,26,26,0.1); }
 </style>
 
-<div class="mb-4">
-    <h2 class="fw-bolder m-0" style="font-size:1.6rem;letter-spacing:-.5px;">Chỉnh sửa bài làm</h2>
-</div>
-
 <?php if (!empty($errors)): ?>
 <div class="alert alert-danger rounded-3 mb-4 shadow-sm">
     <h6 class="fw-bold mb-2">Đã xảy ra lỗi:</h6>
@@ -367,22 +354,62 @@ $selectedClassIds = $quiz['class_ids'] ?? [];
                     <input type="text" name="title" id="quizTitle" class="form-control form-control-custom" placeholder="Ví dụ: IELTS Mock Test Reading Passage 1 - A2 Level" value="<?= e($old['title'] ?? '') ?>" required>
                 </div>
 
-                <!-- Classes -->
+                <!-- Classes (Dropdown Tickbox) -->
                 <div class="col-12">
                     <label class="form-label fw-bold mb-2">Giao cho các lớp <span class="text-danger">*</span></label>
-                    <div class="d-flex flex-wrap gap-2 p-3 rounded-3" style="background:var(--surface-container-low); border: 1.5px solid var(--outline-variant);">
-                        <?php if (empty($classes)): ?>
-                            <span class="text-muted small">Bạn chưa phụ trách lớp nào.</span>
-                        <?php else: ?>
-                            <?php foreach ($classes as $c): 
-                                $isChecked = in_array($c['id'], $selectedClassIds); ?>
-                                <label class="class-pill <?= $isChecked ? 'checked' : '' ?>" id="classPill_<?= $c['id'] ?>">
-                                    <input type="checkbox" name="class_ids[]" value="<?= $c['id'] ?>" class="d-none" onchange="toggleClassPill(this, <?= $c['id'] ?>)" <?= $isChecked ? 'checked' : '' ?>>
-                                    <?= e($c['name']) ?>
-                                </label>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
+                    <div class="dropdown" id="quizClassDropdownWrapper">
+                        <button class="btn form-control form-control-custom text-start d-flex justify-content-between align-items-center shadow-sm"
+                                type="button" id="quizClassDropdownBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+                                style="border-radius: 8px; border-color: var(--outline-variant); font-size: 0.88rem; padding: 10px 16px; min-height: 44px; background: white;">
+                            <span id="selectedClassesText" class="text-truncate" style="max-width: 90%; line-height: 1.4;">Chọn lớp học...</span>
+                            <span class="material-symbols-outlined fs-5" style="color: var(--outline);">arrow_drop_down</span>
+                        </button>
+                        <div class="dropdown-menu p-3 shadow-lg rounded-3 w-100" aria-labelledby="quizClassDropdownBtn"
+                             style="max-height: 320px; overflow-y: auto; border: 1px solid var(--outline-variant); z-index: 1050; background: var(--surface-container-lowest);">
+                            
+                            <!-- Search & Action Bar -->
+                            <div class="d-flex flex-column gap-2 mb-2 pb-2 border-bottom" style="border-color: var(--outline-variant) !important;">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-transparent border-end-0 text-muted">
+                                        <span class="material-symbols-outlined fs-6">search</span>
+                                    </span>
+                                    <input type="text" id="quizClassSearchInput" class="form-control border-start-0" placeholder="Tìm kiếm lớp..." style="font-size: 0.85rem;">
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center px-1">
+                                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-bold text-primary" style="font-size: 0.78rem;" onclick="toggleAllQuizClasses(true)">
+                                        Chọn tất cả
+                                    </button>
+                                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-muted" style="font-size: 0.78rem;" onclick="toggleAllQuizClasses(false)">
+                                        Bỏ chọn tất cả
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Checkbox List -->
+                            <div id="quizClassCheckboxList" class="d-flex flex-column gap-1">
+                                <?php if (empty($classes)): ?>
+                                    <span class="text-muted small py-2 px-1">Bạn chưa phụ trách lớp nào.</span>
+                                <?php else: ?>
+                                    <?php foreach ($classes as $c): ?>
+                                        <?php $isClassChecked = in_array((int)$c['id'], $selectedClassIds, true); ?>
+                                        <div class="form-check py-1 px-2 rounded quiz-class-option-item d-flex align-items-center gap-2" data-name="<?= e(mb_strtolower($c['name'])) ?>" style="cursor: pointer;">
+                                            <input type="checkbox" name="class_ids[]" value="<?= $c['id'] ?>"
+                                                   class="form-check-input quiz-class-check-dropdown mt-0" id="quiz-cls-check-<?= $c['id'] ?>"
+                                                   <?= $isClassChecked ? 'checked' : '' ?>
+                                                   style="width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer;"
+                                                   onchange="updateQuizClassDropdownText()">
+                                            <label class="form-check-label fw-semibold cursor-pointer w-100 ps-1" for="quiz-cls-check-<?= $c['id'] ?>" style="font-size: 0.85rem; color: var(--on-surface); cursor: pointer;">
+                                                <?= e($c['name']) ?>
+                                            </label>
+                                        </div>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </div>
+                        </div>
                     </div>
+                    <?php if (isset($errors['class_ids'])): ?>
+                        <div class="text-danger small mt-1"><?= e($errors['class_ids']) ?></div>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Description -->
@@ -424,7 +451,7 @@ $selectedClassIds = $quiz['class_ids'] ?? [];
         <!-- Cấu hình bài kiểm tra & Nghe -->
         <div class="card-custom mb-4 p-4 shadow-sm <?= ($old['category'] ?? '') === 'test' ? '' : 'd-none' ?>" id="testConfigCard">
             <h5 class="fw-bold mb-3 d-flex align-items-center gap-2 text-danger">
-                <span class="material-symbols-outlined">alarm</span> Cấu hình bài kiểm tra (Test)
+                <span class="material-symbols-outlined">alarm</span> Cấu hình bài kiểm tra
             </h5>
             <div class="row g-3">
                 <div class="col-12 col-md-4">
@@ -796,13 +823,44 @@ $selectedClassIds = $quiz['class_ids'] ?? [];
         }
     }
 
-    function toggleClassPill(checkbox, id) {
-        const pill = document.getElementById('classPill_' + id);
-        if (checkbox.checked) {
-            pill.classList.add('checked');
+    function updateQuizClassDropdownText() {
+        const checked = document.querySelectorAll('.quiz-class-check-dropdown:checked');
+        const label = document.getElementById('selectedClassesText');
+        if (!label) return;
+
+        if (checked.length === 0) {
+            label.textContent = 'Chọn lớp học...';
+            label.style.color = 'var(--outline)';
+            label.style.fontWeight = 'normal';
         } else {
-            pill.classList.remove('checked');
+            const names = Array.from(checked).map(c => c.closest('.quiz-class-option-item').querySelector('label').textContent.trim());
+            label.style.color = 'var(--on-surface)';
+            label.style.fontWeight = '600';
+            if (checked.length === 1) {
+                label.textContent = names[0];
+            } else {
+                label.textContent = `Đã chọn (${checked.length} lớp): ` + names.join(', ');
+            }
         }
+
+        document.querySelectorAll('.quiz-class-option-item').forEach(item => {
+            const cb = item.querySelector('.quiz-class-check-dropdown');
+            if (cb && cb.checked) {
+                item.style.backgroundColor = 'rgba(26,52,100,0.06)';
+            } else {
+                item.style.backgroundColor = 'transparent';
+            }
+        });
+    }
+
+    function toggleAllQuizClasses(select) {
+        document.querySelectorAll('.quiz-class-option-item').forEach(item => {
+            if (item.style.display !== 'none') {
+                const cb = item.querySelector('.quiz-class-check-dropdown');
+                if (cb) cb.checked = select;
+            }
+        });
+        updateQuizClassDropdownText();
     }
 
     function regenerateCode() {
@@ -1813,6 +1871,23 @@ $selectedClassIds = $quiz['class_ids'] ?? [];
             document.getElementById('listeningConfigCard').classList.remove('d-none');
             document.getElementById('audioUploadField').classList.remove('d-none');
         }
+
+        // Khởi tạo trạng thái dropdown chọn lớp
+        const quizSearchInput = document.getElementById('quizClassSearchInput');
+        if (quizSearchInput) {
+            quizSearchInput.addEventListener('input', function() {
+                const term = this.value.trim().toLowerCase();
+                document.querySelectorAll('.quiz-class-option-item').forEach(item => {
+                    const name = item.dataset.name || '';
+                    if (!term || name.includes(term)) {
+                        item.style.setProperty('display', 'flex', 'important');
+                    } else {
+                        item.style.setProperty('display', 'none', 'important');
+                    }
+                });
+            });
+        }
+        updateQuizClassDropdownText();
 
         loadInitialData();
     });

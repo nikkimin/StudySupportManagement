@@ -1567,20 +1567,22 @@ body.modal-open .sidebar-collapse-btn {
                 const topbarTitle = document.getElementById('topbarPageTitle');
                 const mainContent = document.querySelector('.student-content');
                 if (topbarTitle && mainContent) {
-                    const titles = mainContent.querySelectorAll('h2, h3');
+                    const titles = mainContent.querySelectorAll('h1, h2, h3, h4');
                     for (const title of titles) {
-                        if (title.closest('.modal')) continue;
+                        if (title.closest('.modal, .card, .card-custom, .stat-card, .table-responsive, [class*="contract-paper"], .certificate-box, [class*="paper"]')) continue;
                         
-                        // Check if it's a main page title by font-size or classes
                         let isMainTitle = false;
                         const inlineSize = title.style.fontSize;
-                        if (inlineSize && inlineSize.includes('rem') && parseFloat(inlineSize) >= 1.5) {
+                        const topText = topbarTitle.textContent.trim().toLowerCase();
+                        const thisText = title.textContent.trim().toLowerCase();
+
+                        if (title.tagName === 'H1' || (topText && (thisText === topText || thisText.startsWith(topText) || topText.startsWith(thisText)))) {
+                            isMainTitle = true;
+                        } else if (inlineSize && inlineSize.includes('rem') && parseFloat(inlineSize) >= 1.5) {
                             isMainTitle = true;
                         } else if (title.classList.contains('fs-1') || title.classList.contains('fs-2') || title.classList.contains('fs-3') || title.classList.contains('fs-4') || inlineSize.includes('20px')) {
-                            // Some titles don't have inline style but have fs-* classes or inline px
                             isMainTitle = true;
-                        } else if (title.classList.contains('fw-bolder') || title.classList.contains('fw-black')) {
-                            // Final fallback: check computed style just in case
+                        } else if (title.classList.contains('fw-bolder') || title.classList.contains('fw-black') || title.classList.contains('fw-bold')) {
                             const computed = parseFloat(window.getComputedStyle(title).fontSize);
                             if (computed >= 22) isMainTitle = true;
                         }
@@ -1588,13 +1590,17 @@ body.modal-open .sidebar-collapse-btn {
                         if (isMainTitle) {
                             topbarTitle.innerHTML = title.innerHTML;
                             topbarTitle.style.setProperty('display', 'flex', 'important');
-                            // Normalize icon sizes in topbar
                             const icons = topbarTitle.querySelectorAll('.material-symbols-outlined, i');
                             icons.forEach(icon => {
                                 icon.className = icon.className.replace(/fs-\d/g, '').trim();
                                 icon.style.fontSize = '1.4rem';
                             });
                             title.style.display = 'none';
+                            // If parent div has no other visible content, hide it too
+                            const parent = title.parentElement;
+                            if (parent && parent !== mainContent && parent.children.length === 1) {
+                                parent.style.display = 'none';
+                            }
                             break;
                         }
                     }

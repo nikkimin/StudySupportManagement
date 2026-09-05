@@ -37,21 +37,6 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
 ?>
 
 <div class="container-fluid px-4 py-4">
-    <!-- Breadcrumb & Nav -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item"><a href="<?= url('admin/dashboard') ?>" class="text-decoration-none">Quản trị</a></li>
-                <li class="breadcrumb-item"><a href="<?= url('admin/change-requests') ?>" class="text-decoration-none">Yêu cầu chờ duyệt</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Chi tiết #CR-<?= $request['id'] ?></li>
-            </ol>
-        </nav>
-        <a href="<?= url('admin/change-requests') ?>" class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1">
-            <span class="material-symbols-outlined fs-6">arrow_back</span>
-            <span>Quay lại danh sách</span>
-        </a>
-    </div>
-
     <!-- Manager Feedback Alert -->
     <?php if ($request['status'] === 'approved'): ?>
         <div class="alert alert-success d-flex align-items-center gap-3 shadow-sm border-0 rounded-3 mb-4">

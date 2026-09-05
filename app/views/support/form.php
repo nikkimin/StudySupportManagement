@@ -73,11 +73,7 @@ $currentType = $request['request_type'] ?? '';
     }
 </style>
 
-<div class="container py-5" style="max-width:960px;">
-    <div class="mb-4">
-        <h1 class="h3 fw-bold mb-0" style="color: var(--on-surface, #0d1c38);"><?= $isEdit ? 'Chỉnh sửa yêu cầu hỗ trợ' : 'Tạo yêu cầu hỗ trợ' ?></h1>
-    </div>
-    
+<div class="container py-4" style="max-width:960px;">
     <form method="post" action="<?= $isEdit ? url('support/edit') : url('support/create') ?>" enctype="multipart/form-data" class="form-container-card p-4">
         <?= csrfField() ?>
         

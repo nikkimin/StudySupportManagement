@@ -136,17 +136,12 @@ $typeOptions = [
 </style>
 
 <div class="container-fluid p-4">
-    <!-- Header -->
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mb-4">
-        <div>
-            <h1 class="h3 fw-bold mb-0" style="color: var(--on-surface, #0d1c38);">Yêu cầu hỗ trợ</h1>
-        </div>
-        <div class="d-flex gap-2 w-100 w-sm-auto justify-content-end">
-            <a class="btn btn-primary d-inline-flex align-items-center gap-1 fw-semibold px-4 py-2 rounded-pill shadow-sm" href="<?= url('support/create') ?>">
-                <span class="material-symbols-outlined fs-5">add_circle</span>
-                Tạo yêu cầu
-            </a>
-        </div>
+    <!-- Header Actions -->
+    <div class="d-flex justify-content-end align-items-center gap-2 mb-4">
+        <a class="btn btn-primary d-inline-flex align-items-center gap-1 fw-semibold px-4 py-2 rounded-pill shadow-sm" href="<?= url('support/create') ?>">
+            <span class="material-symbols-outlined fs-5">add_circle</span>
+            Tạo yêu cầu
+        </a>
     </div>
 
     <!-- Filter Tab & Advanced Controls -->

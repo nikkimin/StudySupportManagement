@@ -432,7 +432,7 @@ if (!empty($linkedQuiz['parts'])) {
                 <div class="card p-3 mb-3 border rounded-3 bg-light shadow-sm" style="border-left: 4px solid var(--primary) !important;">
                     <div class="d-flex align-items-center justify-content-between mb-2">
                         <h6 class="fw-bold text-primary mb-0 d-flex align-items-center gap-2" style="font-size: 0.88rem;">
-                            <span class="material-symbols-outlined fs-5">badge</span> Thông tin người làm bài (Để lưu kết quả & tra cứu)
+                            <span class="material-symbols-outlined fs-5">badge</span> Thông tin người làm bài
                         </h6>
                         <span class="badge bg-warning text-dark px-2 py-1 rounded-pill" style="font-size: 0.7rem;">Khách tự luyện</span>
                     </div>
