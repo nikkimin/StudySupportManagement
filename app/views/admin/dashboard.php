@@ -338,6 +338,147 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════════
+     TIER 1.5: MAKER-CHECKER & ACADEMIC REPOSITORY BENTO PULSE
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="row g-4 mb-4">
+    <!-- Panel 1: Yêu cầu Phê duyệt Maker-Checker (7 cols on xl) -->
+    <div class="col-12 col-xl-7">
+        <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                    <h2 class="fs-5 fw-bolder mb-1 text-on-surface d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined text-primary fs-4">pending_actions</span>
+                        Yêu cầu Phê duyệt Thay đổi (Maker-Checker)
+                    </h2>
+                    <p class="text-outline mb-0 small">Giám sát các đề xuất thay đổi dữ liệu nhân sự, lớp học, khóa học và hợp đồng.</p>
+                </div>
+                <a href="<?= url('admin/change-requests') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small">
+                    Xem danh sách →
+                </a>
+            </div>
+
+            <!-- Bento 4 Mini Cards -->
+            <div class="row g-2 mb-3">
+                <div class="col-6 col-md-3">
+                    <a href="<?= url('admin/change-requests') ?>" class="text-decoration-none">
+                        <div class="p-3 rounded-3 border-start border-4 border-primary h-100 hover-elevate" style="background: var(--surface-container-low);">
+                            <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Tổng yêu cầu</span>
+                            <div class="h4 mb-0 fw-extrabold text-on-surface mt-1"><?= number_format($approvalStats['total'] ?? 0) ?></div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a href="<?= url('admin/change-requests?status=pending') ?>" class="text-decoration-none">
+                        <div class="p-3 rounded-3 border-start border-4 border-warning h-100 hover-elevate" style="background: var(--surface-container-low);">
+                            <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Chờ duyệt</span>
+                            <div class="h4 mb-0 fw-extrabold text-warning mt-1"><?= number_format($approvalStats['pending'] ?? 0) ?></div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a href="<?= url('admin/change-requests?status=approved') ?>" class="text-decoration-none">
+                        <div class="p-3 rounded-3 border-start border-4 border-success h-100 hover-elevate" style="background: var(--surface-container-low);">
+                            <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Đã duyệt</span>
+                            <div class="h4 mb-0 fw-extrabold text-success mt-1"><?= number_format($approvalStats['approved'] ?? 0) ?></div>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-6 col-md-3">
+                    <a href="<?= url('admin/change-requests?status=rejected') ?>" class="text-decoration-none">
+                        <div class="p-3 rounded-3 border-start border-4 border-danger h-100 hover-elevate" style="background: var(--surface-container-low);">
+                            <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Từ chối</span>
+                            <div class="h4 mb-0 fw-extrabold text-danger mt-1"><?= number_format($approvalStats['rejected'] ?? 0) ?></div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <?php 
+                $appTotal = (int)($approvalStats['total'] ?? 0);
+                $appDone = (int)($approvalStats['approved'] ?? 0) + (int)($approvalStats['rejected'] ?? 0);
+                $processRate = $appTotal > 0 ? round(($appDone / $appTotal) * 100) : 100;
+            ?>
+            <div class="d-flex align-items-center justify-content-between text-outline small pt-2 border-top" style="border-color: var(--outline-variant) !important;">
+                <span>Tiến độ xử lý phê duyệt:</span>
+                <span class="fw-bold <?= $processRate >= 90 ? 'text-success' : 'text-warning' ?>"><?= $processRate ?>% (<?= $appDone ?>/<?= $appTotal ?> đã xử lý)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel 2: Ngân hàng Đề thi & Bài tập (5 cols on xl) -->
+    <div class="col-12 col-xl-5">
+        <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div>
+                    <h2 class="fs-5 fw-bolder mb-1 text-on-surface d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined text-primary fs-4">quiz</span>
+                        Ngân hàng Đề thi & Bài tập
+                    </h2>
+                    <p class="text-outline mb-0 small">Kho học liệu kiểm tra 3 kỹ năng chuẩn IELTS.</p>
+                </div>
+                <a href="<?= url('admin/quizzes') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small">
+                    Quản lý →
+                </a>
+            </div>
+
+            <!-- Bento 4 Mini Cards -->
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <div class="p-3 rounded-3 d-flex align-items-center gap-3" style="background: var(--surface-container-low);">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background: rgba(22, 83, 142, 0.12); color: var(--primary);">
+                            <span class="material-symbols-outlined fs-5">assignment</span>
+                        </div>
+                        <div>
+                            <div class="h5 mb-0 fw-extrabold text-on-surface"><?= number_format($quizStats['total'] ?? 0) ?></div>
+                            <span class="text-outline small fw-semibold" style="font-size: .72rem;">Tổng bài tập</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 rounded-3 d-flex align-items-center gap-3" style="background: var(--surface-container-low);">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background: rgba(5, 150, 105, 0.12); color: #059669;">
+                            <span class="material-symbols-outlined fs-5">visibility</span>
+                        </div>
+                        <div>
+                            <div class="h5 mb-0 fw-extrabold text-success"><?= number_format($quizStats['active'] ?? 0) ?></div>
+                            <span class="text-outline small fw-semibold" style="font-size: .72rem;">Đang mở thi</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 rounded-3 d-flex align-items-center gap-3" style="background: var(--surface-container-low);">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background: rgba(217, 119, 6, 0.12); color: #d97706;">
+                            <span class="material-symbols-outlined fs-5">format_list_numbered</span>
+                        </div>
+                        <div>
+                            <div class="h5 mb-0 fw-extrabold text-warning"><?= number_format($quizStats['questions'] ?? 0) ?></div>
+                            <span class="text-outline small fw-semibold" style="font-size: .72rem;">Tổng câu hỏi</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 rounded-3 d-flex align-items-center gap-3" style="background: var(--surface-container-low);">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 40px; height: 40px; background: rgba(220, 38, 38, 0.12); color: #dc2626;">
+                            <span class="material-symbols-outlined fs-5">visibility_off</span>
+                        </div>
+                        <div>
+                            <div class="h5 mb-0 fw-extrabold text-danger"><?= number_format($quizStats['hidden'] ?? 0) ?></div>
+                            <span class="text-outline small fw-semibold" style="font-size: .72rem;">Tạm ẩn</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top small" style="border-color: var(--outline-variant) !important;">
+                <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1">Nghe: <?= (int)($quizStats['skills']['listening'] ?? 0) ?></span>
+                <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1">Đọc: <?= (int)($quizStats['skills']['reading'] ?? 0) ?></span>
+                <span class="badge bg-warning-subtle text-dark rounded-pill px-2 py-1">Viết: <?= (int)($quizStats['skills']['writing'] ?? 0) ?></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
      5. TIER 2: STRATEGIC ANALYTICAL INTERACTIVE CHARTS
      ═══════════════════════════════════════════════════════════════════ -->
 <div class="row g-4 mb-4">

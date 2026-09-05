@@ -282,64 +282,80 @@ $assessmentReports = $assessmentReports ?? [];
         </div>
     </div>
 
-    <!-- Cột 2: Báo cáo Chuyên cần & Ý thức học tập -->
+    <!-- Cột 2: Báo cáo Chuyên cần & Kết quả Học tập (Bento Hero & KPI Mini Cards) -->
     <div class="col-12 col-xl-5">
         <div id="attendanceSection" class="card-custom p-4 border-0 shadow-sm rounded-4 h-100 d-flex flex-column justify-content-between" style="background: var(--surface-container-lowest);">
             <div>
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
                         <span class="material-symbols-outlined text-primary-custom">how_to_reg</span>
-                        Ý thức & Chuyên cần
+                        Ý thức & Năng lực Học tập
                     </h5>
                     <span class="badge <?= $attendanceSummary['is_safe'] ? 'bg-success text-white' : 'bg-danger text-white' ?> rounded-pill px-3 py-1 fw-bold small">
                         <?= $attendanceSummary['is_safe'] ? 'Đạt chuẩn dự thi' : 'Cảnh báo vắng' ?>
                     </span>
                 </div>
-                <p class="text-outline small mb-3">Điều kiện dự thi cuối khóa: Học viên phải tham gia tối thiểu <strong>80%</strong> số buổi học.</p>
+                <p class="text-outline small mb-3">Điều kiện dự thi cuối khóa: Học viên phải tham gia tối thiểu <strong>80%</strong> số buổi học và duy trì điểm số đạt yêu cầu.</p>
 
-                <!-- Gauge Box -->
-                <div class="attendance-gauge-box mb-3">
+                <!-- Bento Hero Card Chuyên Cần -->
+                <div class="p-3 rounded-4 mb-3 text-white position-relative overflow-hidden shadow-sm" style="background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%);">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="fw-bold text-dark small">Tỷ lệ tham gia lớp</span>
-                        <span class="fw-bolder fs-4 <?= $attendanceSummary['pct'] >= 80 ? 'text-success' : 'text-danger' ?>">
-                            <?= $attendanceSummary['pct'] ?>%
+                        <span class="text-white-50 small fw-bold text-uppercase" style="letter-spacing: .05em; font-size: 0.72rem;">Chuyên cần toàn khóa</span>
+                        <span class="badge bg-white text-primary rounded-pill px-2 py-0 fw-bold small">
+                            <?= $attendanceSummary['pct'] >= 80 ? 'Tốt' : 'Cần chú ý' ?>
                         </span>
                     </div>
-                    <div class="progress" style="height: 10px; border-radius: 5px;">
-                        <div class="progress-bar <?= $attendanceSummary['pct'] >= 80 ? 'bg-success' : 'bg-danger' ?>" 
-                             role="progressbar" 
-                             style="width: <?= $attendanceSummary['pct'] ?>%;" 
-                             aria-valuenow="<?= $attendanceSummary['pct'] ?>" 
-                             aria-valuemin="0" 
-                             aria-valuemax="100"></div>
+                    <div class="d-flex align-items-baseline gap-2 mb-2">
+                        <h2 class="display-6 fw-extrabold mb-0 text-white"><?= $attendanceSummary['pct'] ?>%</h2>
+                        <span class="text-white-50 small">tỷ lệ hiện diện</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 6px; background: rgba(255,255,255,0.25); border-radius: 4px;">
+                        <div class="progress-bar bg-white" style="width: <?= min(100, $attendanceSummary['pct']) ?>%;"></div>
+                    </div>
+                    <div class="d-flex justify-content-between text-center pt-2 border-top border-white border-opacity-10 small">
+                        <div>
+                            <div class="text-white-50 extra-small">Có mặt</div>
+                            <div class="fw-bold text-white fs-6"><?= (int)$attendanceSummary['present'] ?></div>
+                        </div>
+                        <div class="border-start border-white border-opacity-10"></div>
+                        <div>
+                            <div class="text-white-50 extra-small">Đi muộn</div>
+                            <div class="fw-bold text-warning fs-6"><?= (int)$attendanceSummary['late'] ?></div>
+                        </div>
+                        <div class="border-start border-white border-opacity-10"></div>
+                        <div>
+                            <div class="text-white-50 extra-small">Vắng mặt</div>
+                            <div class="fw-bold text-white-50 fs-6"><?= (int)$attendanceSummary['absent'] ?></div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="row g-2 text-center small">
-                    <div class="col-4">
-                        <div class="p-2 rounded-3 border bg-body-tertiary">
-                            <span class="text-outline d-block">Có mặt</span>
-                            <strong class="text-success fs-6"><?= (int)$attendanceSummary['present'] ?></strong>
+                <!-- Bento 2 Mini Cards: Bài đạt & Điểm trung bình -->
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 border-start border-4 border-success h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                            <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Bài đạt chuẩn</span>
+                            <div class="h4 mb-0 fw-extrabold text-success mt-1">
+                                <?= (int)($gradesSummary['pass_count'] ?? 0) ?><small class="fs-6 fw-normal text-outline">/<?= (int)($gradesSummary['total'] ?? 0) ?></small>
+                            </div>
+                            <span class="extra-small text-outline" style="font-size: .7rem;">(≥ 5.0 hoặc Đạt)</span>
                         </div>
                     </div>
-                    <div class="col-4">
-                        <div class="p-2 rounded-3 border bg-body-tertiary">
-                            <span class="text-outline d-block">Đi muộn</span>
-                            <strong class="text-warning fs-6"><?= (int)$attendanceSummary['late'] ?></strong>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="p-2 rounded-3 border bg-body-tertiary">
-                            <span class="text-outline d-block">Vắng mặt</span>
-                            <strong class="text-danger fs-6"><?= (int)$attendanceSummary['absent'] ?></strong>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 border-start border-4 border-warning h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                            <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Điểm TB tích lũy</span>
+                            <div class="h4 mb-0 fw-extrabold text-warning-emphasis mt-1">
+                                <?= number_format((float)($gradesSummary['avg_score'] ?? 0), 1) ?><small class="fs-6 fw-normal text-outline">/10</small>
+                            </div>
+                            <span class="extra-small text-outline" style="font-size: .7rem;">Thang điểm hệ 10</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="pt-3 border-top mt-3">
+            <div class="pt-3 border-top mt-2">
                 <a href="<?= url('student/grades') ?>#paneAttendance" class="btn btn-sm btn-light w-100 rounded-pill fw-bold text-primary py-2 d-flex align-items-center justify-content-center gap-1">
-                    <span>Xem lịch sử điểm danh chi tiết</span>
+                    <span>Xem bảng điểm & chuyên cần chi tiết</span>
                     <span class="material-symbols-outlined fs-6">arrow_forward</span>
                 </a>
             </div>

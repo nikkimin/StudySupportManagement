@@ -325,6 +325,71 @@ $totalActionItems= $unrecordedCount + $lateCount + $materialCount + $supportCoun
     </div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════════════════
+     TIER 1.5: MAKER-CHECKER APPROVAL PULSE (Bento Grid)
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h2 class="fs-5 fw-bolder mb-1 text-on-surface d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary fs-4">pending_actions</span>
+                Yêu cầu Phê duyệt Thay đổi (Maker-Checker Pulse)
+            </h2>
+            <p class="text-outline mb-0 small">Giám sát các luồng đề xuất thay đổi dữ liệu nhân sự, lớp học, khóa học và hợp đồng cần duyệt.</p>
+        </div>
+        <a href="<?= url('manager/change-requests') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small d-inline-flex align-items-center gap-1">
+            <span>Xem danh sách xử lý</span>
+            <span class="material-symbols-outlined fs-6">arrow_forward</span>
+        </a>
+    </div>
+
+    <!-- Bento 4 Mini Cards -->
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-md-3">
+            <a href="<?= url('manager/change-requests') ?>" class="text-decoration-none">
+                <div class="p-3 rounded-3 border-start border-4 border-primary h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Tổng yêu cầu</span>
+                    <div class="h4 mb-0 fw-extrabold text-on-surface mt-1"><?= number_format($approvalStats['total'] ?? 0) ?></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="<?= url('manager/change-requests?status=pending') ?>" class="text-decoration-none">
+                <div class="p-3 rounded-3 border-start border-4 border-warning h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Chờ duyệt</span>
+                    <div class="h4 mb-0 fw-extrabold text-warning-emphasis mt-1"><?= number_format($approvalStats['pending'] ?? 0) ?></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="<?= url('manager/change-requests?status=approved') ?>" class="text-decoration-none">
+                <div class="p-3 rounded-3 border-start border-4 border-success h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Đã phê duyệt</span>
+                    <div class="h4 mb-0 fw-extrabold text-success mt-1"><?= number_format($approvalStats['approved'] ?? 0) ?></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="<?= url('manager/change-requests?status=rejected') ?>" class="text-decoration-none">
+                <div class="p-3 rounded-3 border-start border-4 border-danger h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Đã từ chối</span>
+                    <div class="h4 mb-0 fw-extrabold text-danger mt-1"><?= number_format($approvalStats['rejected'] ?? 0) ?></div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Tỷ lệ giải quyết Maker-Checker -->
+    <?php 
+        $mgrTotalApp = (int)($approvalStats['total'] ?? 0);
+        $mgrProcRate = $mgrTotalApp > 0 ? round((((int)($approvalStats['approved'] ?? 0) + (int)($approvalStats['rejected'] ?? 0)) / $mgrTotalApp) * 100) : 100;
+    ?>
+    <div class="d-flex align-items-center justify-content-between small text-outline pt-2 border-top" style="border-color: var(--outline-variant) !important;">
+        <span>Tỷ lệ hoàn tất giải quyết đề xuất: <strong><?= $mgrProcRate ?>%</strong></span>
+        <span>Cơ chế kiểm soát 4 mắt (Maker-Checker) an toàn dữ liệu</span>
+    </div>
+</div>
+
 <!-- ═══ BIỂU ĐỒ VẬN HÀNH & PHỔ ĐIỂM (Interactive Analytics) ═══ -->
 <div class="row g-4 mb-4">
     <!-- Biểu đồ Tuyển sinh 6 tháng -->

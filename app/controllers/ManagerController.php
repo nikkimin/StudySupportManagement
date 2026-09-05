@@ -52,13 +52,21 @@ class ManagerController extends Controller
             ['preset' => $preset, 'start_date' => $startDate, 'end_date' => $endDate]
         );
 
+        $approvalStats = ['total' => 0, 'pending' => 0, 'approved' => 0, 'rejected' => 0];
+        if (class_exists('ChangeRequestModel')) {
+            try {
+                $approvalStats = (new ChangeRequestModel())->getStats();
+            } catch (\Throwable $e) {}
+        }
+
         $this->view('manager/dashboard', [
-            'title'       => 'Tổng quan',
-            'currentUser' => $currentUser,
-            'overview'    => $this->reportModel->getOverviewStats($startDate, $endDate),
-            'trend'       => $this->reportModel->getEnrollmentTrend(6),
-            'managerData' => $this->reportModel->getManagerDashboardData($startDate, $endDate),
-            'assessments' => $this->reportModel->getAssessmentReportAnalytics($startDate, $endDate),
+            'title'         => 'Tổng quan',
+            'currentUser'   => $currentUser,
+            'overview'      => $this->reportModel->getOverviewStats($startDate, $endDate),
+            'trend'         => $this->reportModel->getEnrollmentTrend(6),
+            'managerData'   => $this->reportModel->getManagerDashboardData($startDate, $endDate),
+            'assessments'   => $this->reportModel->getAssessmentReportAnalytics($startDate, $endDate),
+            'approvalStats' => $approvalStats,
             'filters'     => [
                 'date_preset' => $preset,
                 'start_date'  => $_GET['start_date'] ?? '',

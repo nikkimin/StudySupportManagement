@@ -72,8 +72,8 @@ $offset        = $circumference - ($avgScore / 10) * $circumference;
 
 <div class="row g-4 align-items-start">
 
-    <!-- LEFT col -->
-    <div class="col-12 col-lg-8">
+    <!-- Full width col -->
+    <div class="col-12">
 
         <!-- TAB: Bảng điểm -->
         <div id="paneGrades" class="tab-pane-grade active rounded-4 overflow-hidden"
@@ -232,61 +232,6 @@ $offset        = $circumference - ($avgScore / 10) * $circumference;
                 <?php endif; ?>
             </div>
         </div>
-
-    </div>
-
-    <!-- RIGHT col: Stats -->
-    <div class="col-12 col-lg-4 d-flex flex-column gap-3">
-
-        <!-- Chuyên cần card -->
-        <div class="rounded-4 p-4 position-relative overflow-hidden text-white hover-elevate cursor-pointer"
-             style="background:linear-gradient(135deg,#16538E,#1698DC); cursor: pointer;"
-             onclick="switchTab('attendance'); document.getElementById('paneAttendance')?.scrollIntoView({ behavior: 'smooth' });">
-            <div class="position-absolute rounded-circle"
-                 style="width:120px;height:120px;background:rgba(255,255,255,.15);top:-30px;right:-30px;"></div>
-            <h5 class="fw-bolder mb-3 position-relative" style="font-size:1rem;">Chuyên cần</h5>
-            <div class="d-flex align-items-baseline gap-2 mb-3 position-relative">
-                <span class="fw-bolder" style="font-size:3rem;line-height:1;letter-spacing:-2px;"><?= $attendancePct ?></span>
-                <span class="fw-bold opacity-70" style="font-size:1.2rem;">%</span>
-                <span class="fw-bold opacity-80 ms-1" style="font-size:.85rem;">
-                    <?= $attendancePct >= 90 ? 'Xuất sắc!' : ($attendancePct >= 75 ? 'Tốt' : 'Cần cải thiện') ?>
-                </span>
-            </div>
-            <div class="d-flex gap-3 position-relative" style="font-size:.78rem;">
-                <div class="text-center">
-                    <div class="fw-bolder" style="font-size:1.2rem;"><?= $presentCount ?></div>
-                    <div class="opacity-70">Có mặt</div>
-                </div>
-                <div class="text-center">
-                    <div class="fw-bolder" style="font-size:1.2rem;"><?= $absentCount ?></div>
-                    <div class="opacity-70">Vắng</div>
-                </div>
-                <div class="text-center">
-                    <div class="fw-bolder" style="font-size:1.2rem;"><?= $lateCount ?></div>
-                    <div class="opacity-70">Muộn</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Stats mini -->
-        <div class="row g-3">
-            <div class="col-6">
-                <div class="stat-mini hover-elevate cursor-pointer" style="cursor: pointer;" onclick="switchTab('grades'); document.getElementById('paneGrades')?.scrollIntoView({ behavior: 'smooth' });">
-                    <span class="material-symbols-outlined d-block mb-1" style="font-size:1.8rem;color:var(--primary);">check_circle</span>
-                    <h3 class="fw-bolder mb-0" style="font-size:1.8rem;color:var(--primary);"><?= $passCount ?>/<?= $totalGrades ?></h3>
-                    <p class="mb-0 fw-medium" style="font-size:.75rem;color:var(--outline);">Bài đạt</p>
-                </div>
-            </div>
-            <div class="col-6">
-                <div class="stat-mini hover-elevate cursor-pointer" style="cursor: pointer;" onclick="switchTab('grades'); document.getElementById('paneGrades')?.scrollIntoView({ behavior: 'smooth' });">
-                    <span class="material-symbols-outlined d-block mb-1" style="font-size:1.8rem;color:var(--tertiary);">star</span>
-                    <h3 class="fw-bolder mb-0" style="font-size:1.8rem;color:var(--tertiary);"><?= $avgScore ?></h3>
-                    <p class="mb-0 fw-medium" style="font-size:.75rem;color:var(--outline);">Điểm TB / 10</p>
-                </div>
-            </div>
-        </div>
-
-
 
     </div>
 </div>

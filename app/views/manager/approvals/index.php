@@ -19,77 +19,7 @@
         </div>
     </div>
 
-    <!-- 4 Stats Cards -->
-    <div class="row g-3 mb-4">
-        <div class="col-xl-3 col-sm-6">
-            <a href="<?= url('manager/change-requests') ?>" class="text-decoration-none">
-                <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-primary">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div>
-                                <div class="text-muted small fw-semibold text-uppercase mb-1">Tổng yêu cầu</div>
-                                <div class="h3 mb-0 fw-bold text-dark"><?= number_format($stats['total'] ?? 0) ?></div>
-                            </div>
-                            <div class="rounded-circle p-3 bg-primary-subtle text-primary">
-                                <span class="material-symbols-outlined fs-3">history_edu</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </a>
-        </div>
-        <div class="col-xl-3 col-sm-6">
-            <a href="<?= url('manager/change-requests?status=pending') ?>" class="text-decoration-none">
-                <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-warning">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div>
-                                <div class="text-muted small fw-semibold text-uppercase mb-1">Chờ phê duyệt</div>
-                                <div class="h3 mb-0 fw-bold text-warning"><?= number_format($stats['pending'] ?? 0) ?></div>
-                            </div>
-                            <div class="rounded-circle p-3 bg-warning-subtle text-warning">
-                                <span class="material-symbols-outlined fs-3">hourglass_top</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </a>
-        </div>
-        <div class="col-xl-3 col-sm-6">
-            <a href="<?= url('manager/change-requests?status=approved') ?>" class="text-decoration-none">
-                <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-success">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div>
-                                <div class="text-muted small fw-semibold text-uppercase mb-1">Đã phê duyệt</div>
-                                <div class="h3 mb-0 fw-bold text-success"><?= number_format($stats['approved'] ?? 0) ?></div>
-                            </div>
-                            <div class="rounded-circle p-3 bg-success-subtle text-success">
-                                <span class="material-symbols-outlined fs-3">task_alt</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </a>
-        </div>
-        <div class="col-xl-3 col-sm-6">
-            <a href="<?= url('manager/change-requests?status=rejected') ?>" class="text-decoration-none">
-                <div class="card border-0 shadow-sm rounded-3 h-100 border-start border-4 border-danger">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div>
-                                <div class="text-muted small fw-semibold text-uppercase mb-1">Đã từ chối</div>
-                                <div class="h3 mb-0 fw-bold text-danger"><?= number_format($stats['rejected'] ?? 0) ?></div>
-                            </div>
-                            <div class="rounded-circle p-3 bg-danger-subtle text-danger">
-                                <span class="material-symbols-outlined fs-3">cancel</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </a>
-        </div>
-    </div>
+
 
     <!-- Filter & Search Bar -->
     <div class="card border-0 shadow-sm rounded-3 mb-4">

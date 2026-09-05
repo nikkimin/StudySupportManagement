@@ -346,6 +346,55 @@ class StudentController extends Controller
         $assModel = new AssessmentReportModel();
         $assessmentReports = $assModel->getFiltered('', $studentId);
 
+        // 5. Thống kê bài nộp & điểm trung bình
+        $db = Database::getInstance();
+        require_once __DIR__ . '/../models/QuizModel.php';
+        $quizModel = new QuizModel();
+        $attempts = $quizModel->getStudentAttempts($studentId);
+        $assignmentSubs = $db->query(
+            "SELECT s.score, a.max_score, a.pass_score
+             FROM submissions s
+             JOIN assignments a ON s.assignment_id = a.id
+             WHERE s.student_id = ?",
+            [$studentId]
+        );
+
+        $gradedScores = [];
+        $passCount = 0;
+        $totalSubmitted = 0;
+
+        foreach ($attempts as $at) {
+            if (!empty($at['submitted_at'])) {
+                $totalSubmitted++;
+                if ($at['score'] !== null) {
+                    $score = (float)$at['score'];
+                    $gradedScores[] = $score;
+                    if ($score >= (float)($at['pass_score'] ?? 5.0)) {
+                        $passCount++;
+                    }
+                }
+            }
+        }
+
+        foreach ($assignmentSubs as $sub) {
+            $totalSubmitted++;
+            if ($sub['score'] !== null) {
+                $score = (float)$sub['score'];
+                $gradedScores[] = $score;
+                $passScore = (float)($sub['pass_score'] ?? 5.0);
+                if ($score >= $passScore) {
+                    $passCount++;
+                }
+            }
+        }
+
+        $avgScore = !empty($gradedScores) ? round(array_sum($gradedScores) / count($gradedScores), 1) : 0;
+        $gradesSummary = [
+            'total'      => $totalSubmitted,
+            'pass_count' => $passCount,
+            'avg_score'  => $avgScore,
+        ];
+
         $this->view('student/reports/analytics', [
             'title'             => 'Báo cáo năng lực & Phân tích 4 kỹ năng | Học viên',
             'currentUser'       => $this->session->currentUser(),
@@ -361,6 +410,7 @@ class StudentController extends Controller
                 'pct'      => $attendancePct,
                 'is_safe'  => $attendancePct >= 80,
             ],
+            'gradesSummary'     => $gradesSummary,
             'attendanceLogs'    => $attendanceLogs,
             'assessmentReports' => $assessmentReports,
         ], 'student');

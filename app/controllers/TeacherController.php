@@ -106,6 +106,22 @@ class TeacherController extends Controller
         // Hiệu suất giảng dạy của giáo viên
         $perf = $this->reportModel->getTeacherPerformanceStats($teacherId, $startDate, $endDate);
 
+        // Thống kê bài tập & đề thi
+        $teacherQuizzes = $quizModel->getByTeacher($teacherId);
+        $totalQuizzes = count($teacherQuizzes);
+        $activeQuizzes = count(array_filter($teacherQuizzes, fn($q) => !empty($q['is_active'])));
+        $quizStats = [
+            'total'     => $totalQuizzes,
+            'active'    => $activeQuizzes,
+            'hidden'    => $totalQuizzes - $activeQuizzes,
+            'questions' => (int)array_sum(array_map(fn($q) => (int)($q['question_count'] ?? 0), $teacherQuizzes)),
+            'skills'    => [
+                'listening' => count(array_filter($teacherQuizzes, fn($q) => ($q['skill_type'] ?? '') === 'listening')),
+                'reading'   => count(array_filter($teacherQuizzes, fn($q) => ($q['skill_type'] ?? '') === 'reading')),
+                'writing'   => count(array_filter($teacherQuizzes, fn($q) => ($q['skill_type'] ?? '') === 'writing')),
+            ]
+        ];
+
         $this->view('teacher/dashboard', [
             'title'                 => 'Dashboard | Giáo viên',
             'currentUser'           => $this->session->currentUser(),
@@ -123,6 +139,7 @@ class TeacherController extends Controller
             'completionStats'       => $completionStats,
             'performance'           => $perf,
             'atRiskStudents'        => $atRiskStudents,
+            'quizStats'             => $quizStats,
             'filters'               => [
                 'date_preset' => $preset,
                 'start_date' => $_GET['start_date'] ?? '',
