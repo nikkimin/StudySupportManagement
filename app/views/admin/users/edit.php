@@ -10,17 +10,10 @@ $isViewMode = $isViewMode ?? false;
 $requiresAdminConfirmation = ($user['role'] ?? '') === 'admin' || ($old['role'] ?? '') === 'admin';
 ?>
 
-<!-- Header -->
-<div class="d-flex align-items-center gap-3 mb-5">
-    
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:2rem;letter-spacing:-0.5px;">
-            <?= $isViewMode ? 'Xem tài khoản' : 'Chỉnh sửa tài khoản' ?>
-        </h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.95rem;">
-            <?= $isViewMode ? 'Thông tin của' : 'Cập nhật thông tin cho' ?> <strong><?= e($user['full_name'] ?? '') ?></strong>
-        </p>
-    </div>
+<div class="mb-4">
+    <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.95rem;">
+        <?= $isViewMode ? 'Thông tin của' : 'Cập nhật thông tin cho' ?> <strong><?= e($user['full_name'] ?? '') ?></strong>
+    </p>
 </div>
 
 <form action="<?= url('admin/users/edit/' . ($user['id'] ?? '')) ?>" method="POST" id="userForm" enctype="multipart/form-data" novalidate>

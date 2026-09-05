@@ -276,12 +276,6 @@ foreach ($scheduleData as $dateStr => $events) {
 }
 </style>
 
-<!-- Page Header -->
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
-    <div>
-        <h2 class="fw-bolder mb-0" style="font-size:2rem;letter-spacing:-0.5px;color:var(--primary);">Lịch dạy của tôi</h2>
-    </div>
-</div>
 
 <!-- Main Grid -->
 <div class="row g-4 align-items-start">

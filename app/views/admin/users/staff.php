@@ -1,6 +1,5 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0 text-gray-800">Danh sách nhân viên</h1>
-    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+<?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+<div class="d-flex justify-content-end align-items-center mb-4">
     <div class="dropdown">
         <button class="btn px-4 py-2 fw-bold rounded-pill text-white dropdown-toggle d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" style="background-color: var(--primary); box-shadow: 0 4px 15px rgba(26,52,100,0.2);">
             <span class="material-symbols-outlined fs-5">person_add</span> Thêm Mới
@@ -10,8 +9,8 @@
             <li><a class="dropdown-item py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#quickAddStaffModal"><span class="material-symbols-outlined align-middle me-2 fs-6">bolt</span> Thêm nhanh</a></li>
         </ul>
     </div>
-    <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <div class="card-custom p-0 overflow-hidden border-0 mb-4">
     <!-- Filter -->

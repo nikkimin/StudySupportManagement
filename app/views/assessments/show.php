@@ -48,10 +48,7 @@ function formatReportComment(?string $text): string {
 ?>
 
 <div class="no-print">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-        <a href="<?= url('assessments') ?>" class="btn btn-outline-secondary rounded-pill px-3 py-2 d-inline-flex align-items-center gap-1">
-            <span class="material-symbols-outlined fs-6">arrow_back</span> Quay lại danh sách
-        </a>
+    <div class="d-flex flex-wrap justify-content-end align-items-center mb-4 gap-2">
         <div class="d-flex align-items-center gap-2">
             <?php if ($role === 'admin' || $role === 'teacher' || $role === 'manager'): ?>
             <a href="<?= url('assessments/edit/' . $report['id']) ?>" class="btn btn-warning rounded-pill px-4 fw-semibold d-inline-flex align-items-center gap-1">

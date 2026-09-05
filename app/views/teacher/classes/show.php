@@ -126,7 +126,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                 ['meeting_room',   'Phòng học',  $class['room']     ?? 'Chưa xếp phòng'],
                 ['calendar_month', 'Lịch học',   $class['schedule'] ?? 'Chưa có lịch'],
                 ['person',         'Giáo viên',  $class['teacher_name'] ?? 'Chưa phân công'],
-                ['group',          'Sĩ số', $totalStudents . ' học viên (Tối đa: ' . ($class['max_students']??0) . ')'],
+                ['group',          'Sĩ số', $totalStudents . ' / ' . ($class['max_students']??0) . ' học viên'],
             ];
             foreach ($infos as [$icon,$label,$val]):
             ?>
@@ -151,7 +151,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
             <div class="mt-3 pt-3" style="border-top:1px solid var(--surface-container-high);">
                 <div class="d-flex justify-content-between mb-1">
                     <span class="fw-bold" style="font-size:0.72rem;color:var(--outline);">Tiến độ buổi học đã dạy</span>
-                    <span class="fw-bold" style="font-size:0.72rem;color:var(--primary);"><?= $progPct ?>% (<?= $tauSess ?>/<?= $totSess ?> buổi)</span>
+                    <span class="fw-bold" style="font-size:0.72rem;color:var(--primary);"><?= $progPct ?>% • <?= $tauSess ?>/<?= $totSess ?> buổi</span>
                 </div>
                 <div class="rounded-pill overflow-hidden" style="height:6px;background:var(--surface-container);">
                     <div style="width:<?= $progPct ?>%;height:100%;background:var(--primary);border-radius:999px;"></div>
@@ -172,7 +172,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                         id="btn-tab-students"
                         onclick="showTab('students',this)">
                     <span class="material-symbols-outlined align-middle me-1" style="font-size:1rem;">group</span>
-                    Học viên (<?= $totalStudents ?>)
+                    Học viên <span class="badge bg-secondary rounded-pill ms-1"><?= $totalStudents ?></span>
                 </button>
             </li>
             <li class="nav-item">
@@ -180,7 +180,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                         id="btn-tab-lessons"
                         onclick="showTab('lessons',this)">
                     <span class="material-symbols-outlined align-middle me-1" style="font-size:1rem;">calendar_month</span>
-                    Buổi học (<?= count($lessons) ?>)
+                    Buổi học <span class="badge bg-secondary rounded-pill ms-1"><?= count($lessons) ?></span>
                 </button>
             </li>
             <li class="nav-item">
@@ -188,7 +188,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                         id="btn-tab-materials"
                         onclick="showTab('materials',this)">
                     <span class="material-symbols-outlined align-middle me-1" style="font-size:1rem;">folder</span>
-                    Tài liệu giảng dạy (<?= count($materials ?? []) ?>)
+                    Tài liệu giảng dạy <span class="badge bg-secondary rounded-pill ms-1"><?= count($materials ?? []) ?></span>
                 </button>
             </li>
         </ul>
@@ -356,18 +356,11 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                     </div>
                                 </div>
                                 <div class="d-flex align-items-center gap-2 flex-wrap">
-                                    <div class="d-flex align-items-center gap-1 bg-light px-2 py-1 rounded-pill border shadow-sm">
-                                        <label for="select-status-<?= $l['id'] ?>" class="small fw-bold text-muted mb-0" style="font-size:0.75rem;">Cài đặt:</label>
-                                        <select class="form-select form-select-sm border-0 bg-transparent fw-bold text-primary session-status-dropdown" 
-                                                id="select-status-<?= $l['id'] ?>" 
-                                                data-can-attend="<?= $canTakeAttendance ? '1' : '0' ?>"
-                                                style="font-size:0.75rem; width:auto; cursor:pointer; box-shadow:none; padding-left: 4px;" 
-                                                onchange="onSessionStatusDropdownChange(<?= (int)$class['id'] ?>, <?= (int)$l['id'] ?>, this.value)">
-                                            <option value="upcoming" <?= $lst === 'upcoming' ? 'selected' : '' ?>>Sắp dạy</option>
-                                            <option value="taught" <?= $lst === 'taught' ? 'selected' : '' ?> <?= (!$canTakeAttendance && $lst !== 'taught') ? 'disabled' : '' ?>>Đã dạy<?= (!$canTakeAttendance && $lst !== 'taught') ? ' (Chưa tới giờ)' : '' ?></option>
-                                            <option value="cancelled" <?= $lst === 'cancelled' ? 'selected' : '' ?>>Đã hủy</option>
-                                        </select>
-                                        <span id="spinner-status-<?= $l['id'] ?>" class="spinner-border spinner-border-sm text-primary d-none" role="status" style="width: 12px; height: 12px;"></span>
+                                    <div class="d-flex align-items-center gap-1 px-3 py-1.5 rounded-pill border shadow-sm" style="background: <?= $lsBg ?>; color: <?= $lsClr ?>; font-size: 0.75rem; font-weight: 700;" title="Trạng thái tự động theo lịch học hoặc do Admin cập nhật">
+                                        <span class="material-symbols-outlined" style="font-size: 1rem;">
+                                            <?= $lst === 'cancelled' ? 'cancel' : ($lst === 'taught' ? 'check_circle' : 'schedule') ?>
+                                        </span>
+                                        <span><?= $lst === 'cancelled' ? 'Đã hủy bởi Admin' : ($lst === 'taught' ? 'Đã dạy (Hệ thống)' : 'Sắp dạy') ?></span>
                                     </div>
                                     <a href="<?= url('teacher/attendance/' . $class['id'] . '/report') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-bold d-flex align-items-center gap-1" style="font-size: 0.75rem; border-color: var(--outline-variant); color: var(--primary);">
                                         <span class="material-symbols-outlined" style="font-size: 0.9rem;">analytics</span>
@@ -616,7 +609,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
 
                                 <!-- Danh sách bài tập đã giao -->
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <h6 class="fw-bold mb-0 text-outline" style="font-size: 0.78rem;">Danh sách bài tập của buổi học này (<?= count($lessonQuizzes) ?>)</h6>
+                                    <h6 class="fw-bold mb-0 text-outline" style="font-size: 0.78rem;">Danh sách bài tập của buổi học này</h6>
                                     <a href="<?= url('teacher/quizzes') ?>" class="small fw-bold text-decoration-none text-primary hover-primary" style="font-size: 0.75rem;">+ Quản lý kho bài tập</a>
                                 </div>
                                 <div class="d-flex flex-column gap-2" style="max-height: 280px; overflow-y: auto;">
@@ -799,103 +792,6 @@ function selectSession(lessonId) {
     updatePaneCounts(lessonId);
 }
 
-function onSessionStatusDropdownChange(classId, sessionId, newStatus) {
-    const pane = document.getElementById('lesson-pane-' + sessionId);
-    const selectEl = document.getElementById('select-status-' + sessionId);
-
-    if (newStatus === 'taught' && selectEl && selectEl.dataset.canAttend === '0') {
-        alert('Chưa tới ngày học hoặc chưa đến giờ dạy buổi học này. Hệ thống chỉ cho phép chuyển sang trạng thái "Đã dạy" khi đến đúng giờ học.');
-        selectEl.value = 'upcoming';
-        return;
-    }
-
-    const titleInput = pane ? pane.querySelector('input[name="lesson_title"]') : null;
-    const contentInput = pane ? pane.querySelector('textarea[name="lesson_content"]') : null;
-    const lessonTitle = titleInput ? titleInput.value.trim() : '';
-    const lessonContent = contentInput ? contentInput.value.trim() : '';
-    
-    const isPlaceholderTitle = /^Lesson\s+\d+$/i.test(lessonTitle);
-    const hasLesson = lessonTitle !== '' && (!isPlaceholderTitle || lessonContent !== '');
-
-    if (newStatus === 'taught' && !hasLesson) {
-        alert('Không thể đặt trạng thái "Đã dạy" do buổi học chưa có nội dung bài học. Đã chuyển về "Sắp dạy". Vui lòng cập nhật tiêu đề và tóm tắt nội dung bài học trước khi lưu.');
-        if (selectEl) {
-            selectEl.value = 'upcoming';
-        }
-        newStatus = 'upcoming';
-    }
-
-    // Đồng bộ vào input hidden của form
-    const formStatusInput = document.getElementById('form-session-status-' + sessionId);
-    if (formStatusInput) {
-        formStatusInput.value = newStatus;
-    }
-
-    // Gọi AJAX đồng bộ trạng thái
-    const spinner = document.getElementById('spinner-status-' + sessionId);
-    if (spinner) spinner.classList.remove('d-none');
-
-    const formData = new FormData();
-    formData.append('status', newStatus);
-    formData.append('lesson_title', lessonTitle);
-    formData.append('lesson_content', lessonContent);
-
-    fetch(`<?= url('teacher/classes/') ?>${classId}/sessions/${sessionId}/status`, {
-        method: 'POST',
-        body: formData
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (spinner) spinner.classList.add('d-none');
-        if (data.success) {
-            // Cập nhật badge trong header
-            const paneBadge = document.getElementById('pane-badge-' + sessionId);
-            if (paneBadge) {
-                paneBadge.textContent = data.label;
-                paneBadge.style.background = data.badge_bg;
-                paneBadge.style.color = data.badge_color;
-            }
-
-            // Cập nhật badge ở danh sách sidebar trái
-            const sidebarBadge = document.getElementById('sidebar-badge-' + sessionId);
-            if (sidebarBadge) {
-                sidebarBadge.textContent = data.label;
-                sidebarBadge.style.background = data.badge_bg;
-                sidebarBadge.style.color = data.badge_color;
-            }
-
-            // Cập nhật màu vòng tròn ở sidebar trái
-            const sidebarCircle = document.getElementById('sidebar-circle-' + sessionId);
-            if (sidebarCircle) {
-                if (data.status === 'taught' || data.status === 'completed') {
-                    sidebarCircle.style.background = 'var(--primary)';
-                } else if (data.status === 'cancelled') {
-                    sidebarCircle.style.background = '#c62828';
-                } else {
-                    sidebarCircle.style.background = 'var(--outline)';
-                }
-            }
-
-            // Đồng bộ lại dropdown nếu server có điều chỉnh (ví dụ ép về upcoming)
-            if (selectEl && selectEl.value !== data.status) {
-                selectEl.value = data.status;
-            }
-
-            if (data.warning) {
-                alert(data.warning);
-            }
-        } else {
-            alert(data.message || 'Lỗi khi cập nhật trạng thái.');
-            if (selectEl && data.status) {
-                selectEl.value = data.status;
-            }
-        }
-    })
-    .catch(err => {
-        if (spinner) spinner.classList.add('d-none');
-        console.error(err);
-    });
-}
 
 function showSubTab(lessonId, tabName, btn) {
     // Ẩn tất cả subtab contents của buổi học này

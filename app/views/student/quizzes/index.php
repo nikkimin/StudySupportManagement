@@ -225,10 +225,6 @@ foreach ($quizzes as $q) {
     }
 </style>
 
-<div class="quiz-banner">
-    <h2>Bài tập & Bài kiểm tra</h2>
-    <p class="mb-0">Hoàn thành các bài luyện tập kỹ năng IELTS (Nghe, Đọc, Viết) được giao.</p>
-</div>
 
 
 <?php if (empty($quizzes)): ?>

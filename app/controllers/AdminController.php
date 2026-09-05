@@ -52,9 +52,20 @@ class AdminController extends Controller
         );
 
         $approvalStats = ['total' => 0, 'pending' => 0, 'approved' => 0, 'rejected' => 0];
+        $myRequests = [];
+        $pendingMyRequestsCount = 0;
+        $rejectedMyRequestsCount = 0;
+        $adminId = (int) ($currentUser['id'] ?? 0);
+
         if (class_exists('ChangeRequestModel')) {
             try {
-                $approvalStats = (new ChangeRequestModel())->getStats();
+                $crModel = new ChangeRequestModel();
+                $approvalStats = $crModel->getStats();
+                if ($adminId > 0) {
+                    $myRequests = $crModel->getMyRequests($adminId, 20);
+                    $pendingMyRequestsCount = $crModel->countPendingForAdmin($adminId);
+                    $rejectedMyRequestsCount = $crModel->countRejectedForAdmin($adminId);
+                }
             } catch (\Throwable $e) {}
         }
 
@@ -80,14 +91,18 @@ class AdminController extends Controller
         }
 
         $this->view('admin/dashboard', [
-            'title'         => 'Bảng Điều Khiển Quản Trị Hệ Thống',
-            'currentUser'   => $currentUser,
-            'overview'      => $this->reportModel->getOverviewStats($startDate, $endDate),
-            'trend'         => $this->reportModel->getEnrollmentTrend(6),
-            'managerData'   => $this->reportModel->getManagerDashboardData($startDate, $endDate),
-            'approvalStats' => $approvalStats,
-            'quizStats'     => $quizStats,
+            'title'                   => 'Bảng Điều Khiển Quản Trị Hệ Thống',
+            'currentUser'             => $currentUser,
+            'overview'                => $this->reportModel->getOverviewStats($startDate, $endDate),
+            'trend'                   => $this->reportModel->getEnrollmentTrend(6),
+            'managerData'             => $this->reportModel->getManagerDashboardData($startDate, $endDate),
+            'approvalStats'           => $approvalStats,
+            'myRequests'              => $myRequests,
+            'pendingMyRequestsCount'  => $pendingMyRequestsCount,
+            'rejectedMyRequestsCount' => $rejectedMyRequestsCount,
+            'quizStats'               => $quizStats,
             'filters'     => [
+
                 'date_preset' => $preset,
                 'start_date'  => $_GET['start_date'] ?? '',
                 'end_date'    => $_GET['end_date'] ?? '',

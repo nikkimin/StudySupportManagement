@@ -123,7 +123,7 @@ if (!empty($lesson['video_url'])) {
         <div class="card-custom border-0">
             <h6 class="fw-black text-uppercase mb-3" style="font-size:.7rem;letter-spacing:.1em;color:var(--outline);">
                 <span class="material-symbols-outlined align-middle me-1" style="font-size:.95rem;">attach_file</span>
-                Tài liệu đính kèm (<?= count($materials) ?>)
+                Tài liệu đính kèm
             </h6>
             <div class="d-flex flex-column gap-2">
                 <?php foreach ($materials as $mat):

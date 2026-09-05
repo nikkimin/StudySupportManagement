@@ -295,7 +295,6 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
                 <h2 class="fs-5 fw-bolder mb-0">Đánh giá Năng lực 4 Kỹ năng & Thi thử định kỳ</h2>
                 <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-bold"><?= (int)($assessments['total_reports'] ?? 0) ?> bài đánh giá</span>
             </div>
-            <p class="text-outline small mb-0 mt-1">Tổng hợp kết quả kiểm tra năng lực Listening, Reading, Speaking, Writing và thang điểm IELTS theo lớp.</p>
         </div>
         <div class="d-flex align-items-center gap-2 no-print">
             <a href="<?= url('assessments') ?>" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1">
@@ -368,8 +367,7 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 <div class="card-custom mb-4 border-0 shadow-sm rounded-4 overflow-hidden" id="teacherSection" style="background: var(--surface-container-lowest);">
     <div class="p-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--outline-variant)!important;">
         <div>
-            <h2 class="fs-5 fw-bolder mb-1">Hiệu suất Giảng dạy & Chấm điểm (Giáo viên)</h2>
-            <p class="text-outline small mb-0">Thống kê số buổi đã dạy và tổng số bài đã chấm điểm.</p>
+            <h2 class="fs-5 fw-bolder mb-0">Hiệu suất Giảng dạy & Chấm điểm</h2>
         </div>
         <div class="d-flex align-items-center gap-2 no-print">
             <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('teacherTable', 'Bao_cao_hieu_suat_giao_vien.csv')" title="Xuất file CSV cho Excel">
@@ -421,8 +419,7 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 <div class="card-custom border-0 shadow-sm rounded-4 overflow-hidden mb-4" id="studentAlertSection" style="background: var(--surface-container-lowest);">
     <div class="p-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--outline-variant)!important;">
         <div>
-            <h2 class="fs-5 fw-bolder mb-1">Cảnh báo Học lực & Điểm chuyên cần (Học viên)</h2>
-            <p class="text-outline small mb-0">Học viên có nguy cơ cần hỗ trợ: Chuyên cần < 75% hoặc Điểm TB < 5.0.</p>
+            <h2 class="fs-5 fw-bolder mb-0">Cảnh báo Học lực & Điểm chuyên cần</h2>
         </div>
         <div class="d-flex align-items-center gap-2 no-print">
             <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('studentTable', 'Bao_cao_canh_bao_hoc_vien.csv')" title="Xuất file CSV cho Excel">
@@ -497,24 +494,23 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 <!-- Báo cáo Giám sát Tuân thủ Giảng viên (Attendance Compliance Auditing) -->
 <div class="card-custom mb-4 border-0 shadow-sm rounded-4 overflow-hidden" style="background: var(--surface-container-lowest);">
     <div class="p-4 border-bottom" style="border-color:var(--outline-variant)!important;">
-        <h2 class="fs-5 fw-bolder mb-1">Giám sát & Đánh giá Tuân thủ Giảng viên</h2>
-        <p class="text-outline small mb-3">Quản lý và theo dõi thời gian điểm danh, chất lượng giáo án và tình hình chuyên cần của các lớp học.</p>
+        <h2 class="fs-5 fw-bolder mb-3">Giám sát & Đánh giá Tuân thủ Giảng viên</h2>
         
         <!-- Điều hướng Tabs -->
         <ul class="nav nav-pills gap-2 no-print" id="complianceTabs" role="tablist" style="border: none;">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active rounded-pill fw-bold" id="compliance-tab" data-bs-toggle="tab" data-bs-target="#compliance-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
-                    Giám sát điểm danh (<?= count($report['compliance']['attendance_compliance'] ?? []) ?>)
+                    Giám sát điểm danh
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link rounded-pill fw-bold" id="absentee-tab" data-bs-toggle="tab" data-bs-target="#absentee-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
-                    Tỷ lệ vắng học (<?= count($report['compliance']['high_absentee_classes'] ?? []) ?>)
+                    Tỷ lệ vắng học
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link rounded-pill fw-bold" id="materials-alert-tab" data-bs-toggle="tab" data-bs-target="#materials-alert-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
-                    Cảnh báo giáo án (<?= count($report['compliance']['lesson_material_alerts'] ?? []) ?>)
+                    Cảnh báo giáo án
                 </button>
             </li>
         </ul>

@@ -106,9 +106,6 @@ $assessmentReports = $assessmentReports ?? [];
                 <span class="material-symbols-outlined text-warning fs-6">radar</span>
                 <span class="small fw-semibold text-white-50">BÁO CÁO NĂNG LỰC HỌC TẬP</span>
             </div>
-            <h2 class="fw-bolder text-white mb-2">
-                Phân tích Năng lực 4 Kỹ năng & Tiến độ IELTS
-            </h2>
             <p class="text-white-50 mb-0" style="max-width: 620px; line-height: 1.6; font-size: 0.95rem;">
                 Học viên: <strong class="text-white"><?= e($currentUser['full_name'] ?? 'Học viên') ?></strong> 
                 <?php if (!empty($courseInfo['name'])): ?>
@@ -158,7 +155,6 @@ $assessmentReports = $assessmentReports ?? [];
                         IELTS Band 0 - 9.0
                     </span>
                 </div>
-                <p class="text-outline small mb-3">So sánh năng lực thực tế 4 kỹ năng (Nghe, Đọc, Viết, Nói) với mục tiêu đầu ra (Target Band).</p>
                 
                 <div style="height: 280px;" class="d-flex align-items-center justify-content-center">
                     <canvas id="skillsRadarChart"></canvas>
@@ -275,7 +271,6 @@ $assessmentReports = $assessmentReports ?? [];
                     Xem tất cả bài nộp
                 </a>
             </div>
-            <p class="text-outline small mb-3">Theo dõi sự cải thiện của từng kỹ năng qua các bài kiểm tra và phiếu nhận xét từ đầu khóa đến hiện tại.</p>
             <div style="height: 220px;">
                 <canvas id="scoreEvolutionChart"></canvas>
             </div>
@@ -373,7 +368,6 @@ $assessmentReports = $assessmentReports ?? [];
                 <span class="material-symbols-outlined text-primary-custom">fact_check</span>
                 Phiếu Đánh Giá Kết Quả Định Kỳ & Điểm Speaking
             </h5>
-            <p class="text-outline small mb-0">Báo cáo đánh giá 4 kỹ năng chính thức từ Giảng viên & Trung tâm Anh ngữ</p>
         </div>
     </div>
 
@@ -387,7 +381,7 @@ $assessmentReports = $assessmentReports ?? [];
                         <th style="border: none;">Listening</th>
                         <th style="border: none;">Reading</th>
                         <th style="border: none;">Writing</th>
-                        <th style="border: none;">Speaking (GV)</th>
+                        <th style="border: none;">Speaking</th>
                         <th style="border: none;">Overall</th>
                         <th style="border: none;">Ngày lập</th>
                         <th style="border: none;" class="text-end">Hành động</th>

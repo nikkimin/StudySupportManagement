@@ -1314,6 +1314,34 @@ class ReportModel extends Model
         $pendingEnrollments = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM enrollments WHERE status = 'pending' OR (status = 'active' AND (class_id IS NULL OR class_id = 0))") ?: [])['total'] ?? 0);
         $pendingChangeRequests = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM change_requests WHERE status = 'pending'") ?: [])['total'] ?? 0);
 
+        // Pending lists for detail tabs in compliance/action command centers
+        $pendingSupportList = $this->db->query(
+            "SELECT sr.*, u.full_name as user_name, u.role as user_role, c.name as course_name 
+             FROM support_requests sr 
+             LEFT JOIN users u ON sr.user_id = u.id 
+             LEFT JOIN courses c ON sr.course_id = c.id
+             WHERE sr.status IN ('pending_approval', 'sent') 
+             ORDER BY sr.created_at DESC LIMIT 6"
+        );
+        $pendingContractsList = $this->db->query(
+            "SELECT c.*, u.full_name as user_name, u.role as user_role 
+             FROM contracts c 
+             LEFT JOIN users u ON c.user_id = u.id 
+             WHERE c.status = 'draft' 
+             ORDER BY c.id DESC LIMIT 6"
+        );
+        $pendingEnrollmentsList = $this->db->query(
+            "SELECT e.*, u.full_name as student_name, u.email as student_email, c.name as course_name 
+             FROM enrollments e 
+             LEFT JOIN users u ON e.student_id = u.id 
+             LEFT JOIN courses c ON e.course_id = c.id 
+             WHERE e.status = 'pending' OR (e.status = 'active' AND (e.class_id IS NULL OR e.class_id = 0)) 
+             ORDER BY e.id DESC LIMIT 6"
+        );
+        $pendingChangeRequestsList = $this->db->query(
+            "SELECT * FROM change_requests WHERE status = 'pending' ORDER BY id DESC LIMIT 6"
+        );
+
         // Recent Audit logs
         $recentLogs = $this->db->query("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 5");
 
@@ -1334,9 +1362,13 @@ class ReportModel extends Model
             'top_teachers' => $topTeachers,
             'pending_support_count' => $pendingSupport,
             'pending_support_requests_count' => $pendingSupport,
+            'pending_support_list' => $pendingSupportList,
             'pending_contracts_count' => $pendingContracts,
+            'pending_contracts_list' => $pendingContractsList,
             'pending_enrollments_count' => $pendingEnrollments,
+            'pending_enrollments_list' => $pendingEnrollmentsList,
             'pending_change_requests_count' => $pendingChangeRequests,
+            'pending_change_requests_list' => $pendingChangeRequestsList,
             'capacity' => $this->getClassCapacityUtilization(),
             'recent_logs' => $recentLogs,
         ];

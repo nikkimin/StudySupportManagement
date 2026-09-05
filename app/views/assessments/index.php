@@ -1,16 +1,12 @@
-<!-- Header -->
-<div class="d-flex align-items-center justify-content-between mb-4">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Phiếu Đánh Giá Kết Quả</h2>
-    </div>
-    <?php if ($role === 'admin' || $role === 'teacher'): ?>
+<?php if ($role === 'admin' || $role === 'teacher'): ?>
+<div class="d-flex justify-content-end align-items-center mb-4">
     <a href="<?= url('assessments/create') ?>"
-       class="btn rounded-pill px-4 py-2 text-white fw-bold d-inline-flex align-items-center gap-2"
+       class="btn rounded-pill px-4 py-2 text-white fw-bold d-inline-flex align-items-center gap-2 shadow-sm"
        style="background:var(--primary);box-shadow:0 4px 12px rgba(26,52,100,0.25);">
         <span class="material-symbols-outlined fs-6">add</span> Tạo đánh giá mới
     </a>
-    <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <?php
 $pendingCount = count($pendingMap ?? []);

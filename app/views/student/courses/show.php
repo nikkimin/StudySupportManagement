@@ -83,13 +83,13 @@ $lessons      = $lessons      ?? [];
                             style="background:var(--primary);color:white;border:none;font-size:0.875rem;"
                             onclick="switchView('lessons')">
                         <span class="material-symbols-outlined align-middle me-1" style="font-size:0.95rem;">menu_book</span>
-                        Bài học của lớp (<?= count($lessons) ?>)
+                        Bài học của lớp
                     </button>
                     <button id="btn-quizzes" class="btn btn-sm rounded-pill fw-bold px-3 py-1_5" 
                             style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:0.875rem;"
                             onclick="switchView('quizzes')">
                         <span class="material-symbols-outlined align-middle me-1" style="font-size:0.95rem;">assignment</span>
-                        Bài tập & Kiểm tra (<?= count($quizzes ?? []) ?>)
+                        Bài tập & Kiểm tra
                     </button>
                 </div>
             </div>

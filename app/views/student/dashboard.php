@@ -275,11 +275,10 @@ $recentFeedbacks = $recentFeedbacks ?? [];
 <div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" id="actionCenter" style="background: var(--surface-container-lowest);">
     <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
         <div>
-            <h5 class="fw-bolder mb-1 d-flex align-items-center gap-2">
+            <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
                 <span class="material-symbols-outlined text-danger">notification_important</span>
-                Nhiệm vụ bài tập & Kiểm tra (3 Kỹ năng)
+                Nhiệm vụ bài tập & Kiểm tra
             </h5>
-            <p class="text-outline mb-0 small">Phân loại theo kỹ năng Nghe, Đọc, Viết và theo dõi hạn chót để không bị trễ deadline</p>
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <a href="<?= url('student/quizzes?skill_type=listening') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small d-flex align-items-center gap-1">
@@ -378,7 +377,6 @@ $recentFeedbacks = $recentFeedbacks ?? [];
                         Xem chi tiết
                     </a>
                 </div>
-                <p class="text-outline small mb-4">Tỷ lệ các bài học đã được giảng dạy và hoàn thành trong khóa học hiện tại.</p>
                 
                 <div class="text-center py-3 mb-3">
                     <div class="display-5 fw-bold text-primary mb-1"><?= $progress ?>%</div>
@@ -397,7 +395,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
             <div class="pt-3 border-top mt-3">
                 <a href="<?= url('student/reports/learning-path') ?>" class="btn btn-sm btn-light w-100 rounded-pill fw-bold text-primary d-flex align-items-center justify-content-center gap-2 py-2">
                     <span class="material-symbols-outlined fs-6">timeline</span>
-                    <span>Mở Bản đồ học tập (Learning Path)</span>
+                    <span>Mở Bản đồ học tập</span>
                 </a>
             </div>
         </div>
@@ -409,13 +407,12 @@ $recentFeedbacks = $recentFeedbacks ?? [];
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <a href="<?= url('student/reports/analytics') ?>#scoreEvolutionSection" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
                     <span class="material-symbols-outlined text-primary-custom">monitoring</span>
-                    <h5 class="fw-bolder mb-0">Lịch sử điểm số 3 Kỹ năng (Nghe - Đọc - Viết)</h5>
+                    <h5 class="fw-bolder mb-0">Lịch sử điểm số 3 Kỹ năng</h5>
                 </a>
                 <a href="<?= url('student/reports/analytics') ?>#scoreEvolutionSection" class="badge rounded-pill fw-bold px-3 py-2 text-decoration-none" style="background: var(--surface-container-high); color: var(--on-surface-variant); font-size: 0.75rem;">
                     Báo cáo năng lực chi tiết
                 </a>
             </div>
-            <p class="text-outline small mb-3">Theo dõi sự tiến bộ của 3 kỹ năng Nghe, Đọc, Viết qua các bài kiểm tra và bài tập theo thời gian.</p>
             <div style="height: 200px; cursor: pointer;" onclick="window.location.href='<?= url('student/reports/analytics') ?>#scoreEvolutionSection'">
                 <canvas id="studentGradeHistoryChart"></canvas>
             </div>
@@ -433,7 +430,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
             <div class="d-flex align-items-center justify-content-between mb-4">
                 <a href="<?= url('student/schedule') ?>" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
                     <span class="material-symbols-outlined text-primary-custom">today</span>
-                    <h5 class="fw-bolder mb-0">Lịch học sắp tới (7 ngày)</h5>
+                    <h5 class="fw-bolder mb-0">Lịch học sắp tới</h5>
                 </a>
                 <a href="<?= url('student/schedule') ?>" class="badge rounded-pill fw-bold px-3 py-2 text-decoration-none" style="background: var(--surface-container-high); color: var(--on-surface-variant); font-size: 0.75rem;">
                     Xem lịch biểu

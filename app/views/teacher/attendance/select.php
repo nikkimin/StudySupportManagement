@@ -1,10 +1,5 @@
 <?php $classes ??= []; ?>
 <!-- app/views/teacher/attendance/select.php — Chọn lớp để điểm danh -->
-<div class="d-flex justify-content-between align-items-end mb-4">
-    <div>
-        <h2 class="fw-black mb-0" style="font-size:1.8rem;letter-spacing:-.02em;color:var(--primary);">Điểm danh</h2>
-    </div>
-</div>
 
 <?php if (!empty($classes)): ?>
 <div class="row g-3">

@@ -69,6 +69,46 @@ class ChangeRequestModel extends Model
     }
 
     /**
+     * Đếm số yêu cầu của Admin đang chờ duyệt
+     */
+    public function countPendingForAdmin(int $adminId): int
+    {
+        $row = $this->db->queryOne(
+            "SELECT COUNT(*) as total FROM `{$this->table}` WHERE `status` = 'pending' AND `requested_by` = ?",
+            [$adminId]
+        );
+        return (int) ($row['total'] ?? 0);
+    }
+
+    /**
+     * Đếm số yêu cầu của Admin bị Manager từ chối (cần sửa lại)
+     */
+    public function countRejectedForAdmin(int $adminId): int
+    {
+        $row = $this->db->queryOne(
+            "SELECT COUNT(*) as total FROM `{$this->table}` WHERE `status` = 'rejected' AND `requested_by` = ?",
+            [$adminId]
+        );
+        return (int) ($row['total'] ?? 0);
+    }
+
+    /**
+     * Lấy các yêu cầu gần đây do Admin này tạo (bao gồm cả chờ duyệt và bị từ chối)
+     */
+    public function getMyRequests(int $adminId, int $limit = 20): array
+    {
+        return $this->db->query(
+            "SELECT cr.*, u.full_name AS reviewer_name 
+             FROM `{$this->table}` cr
+             LEFT JOIN `users` u ON cr.reviewed_by = u.id
+             WHERE cr.requested_by = ? 
+             ORDER BY CASE WHEN cr.`status` = 'rejected' THEN 1 WHEN cr.`status` = 'pending' THEN 2 ELSE 3 END, cr.`created_at` DESC
+             LIMIT ?",
+            [$adminId, $limit]
+        );
+    }
+
+    /**
      * Lấy danh sách yêu cầu có bộ lọc và phân trang
      */
     public function getFilteredRequests(array $filters = [], int $page = 1, int $perPage = 15): array
@@ -776,9 +816,10 @@ class ChangeRequestModel extends Model
                 $items = array_map(fn($n) => '<span class="badge bg-light text-dark border me-1 mb-1">' . htmlspecialchars($n) . '</span>', $studentNames);
                 return implode(' ', $items);
             }
-            return count($value) . ' học viên (IDs: ' . implode(', ', $value) . ')';
+            return count($value) . ' học viên';
         }
 
         return htmlspecialchars((string)$value);
     }
 }
+

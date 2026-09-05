@@ -83,11 +83,10 @@ if (!empty($request['attachments'])) {
 </style>
 
 <div class="container-fluid p-4">
-    <!-- Header -->
+    <!-- Header Actions & Meta -->
     <div class="d-flex align-items-center mb-4">
         <div class="me-auto">
-            <h1 class="h4 fw-bold mb-0" style="color: var(--on-surface, #0d1c38);">Chi tiết yêu cầu hỗ trợ</h1>
-            <p class="text-muted small mb-0">Mã yêu cầu: #<?= e($request['id']) ?></p>
+            <span class="badge bg-light text-muted border px-3 py-2 rounded-pill fw-semibold">Mã yêu cầu: #<?= e($request['id']) ?></span>
         </div>
         
         <?php 
@@ -226,7 +225,7 @@ if (!empty($request['attachments'])) {
                 <!-- Attachments Section -->
                 <?php if (!empty($attachments)): ?>
                     <div class="border-top pt-4">
-                        <h5 class="fw-bold mb-3" style="font-size: 0.95rem; color: var(--outline, #6B7A99); text-transform: uppercase;">Tài liệu đính kèm (<?= count($attachments) ?>)</h5>
+                        <h5 class="fw-bold mb-3" style="font-size: 0.95rem; color: var(--outline, #6B7A99); text-transform: uppercase;">Tài liệu đính kèm</h5>
                         <div class="d-flex flex-wrap gap-2">
                             <?php foreach ($attachments as $index => $path): 
                                 $filename = basename($path);

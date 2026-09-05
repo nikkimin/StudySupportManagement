@@ -9,10 +9,7 @@ $statusStyle = [
 ];
 ?>
 
-<div class="d-flex justify-content-between align-items-end mb-4 gap-3 flex-wrap">
-    <div>
-        <h2 class="fw-black mb-0" style="font-size:2rem;letter-spacing:-0.03em;color:var(--primary);">Lớp học của tôi</h2>
-    </div>
+<div class="d-flex justify-content-end align-items-center mb-4">
     <span class="badge rounded-pill fw-bold px-4 py-2"
           style="background:var(--primary-container);color:var(--on-primary-container);font-size:0.85rem;">
         <?= count($classes) ?> lớp

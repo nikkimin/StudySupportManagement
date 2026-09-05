@@ -1,7 +1,3 @@
-<!-- Header -->
-<div class="mb-4">
-    <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Tạo Phiếu Đánh Giá Mới</h2>
-</div>
 
 <form id="createAssessmentForm" action="<?= url('assessments/create') ?>" method="POST">
     <input type="hidden" name="<?= CSRF_TOKEN_NAME ?>" value="<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>">
@@ -107,13 +103,13 @@
                 <!-- TAB 2: NGHE & ĐỌC -->
                 <div class="tab-pane fade" id="listening-reading-pane" role="tabpanel" aria-labelledby="listening-reading-tab">
                     <div class="card-custom p-4 mb-4">
-                        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">Kỹ năng Nghe & Đọc (Listening & Reading)</h5>
+                        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">Kỹ năng Nghe & Đọc</h5>
                         
                         <!-- Listening -->
                         <div class="skill-section mb-4 p-3 rounded border" style="background:var(--surface-container-low);">
                             <h6 class="fw-bold text-primary mb-3 d-flex align-items-center gap-1">
                                 <span class="material-symbols-outlined align-middle fs-5">hearing</span>
-                                Nghe (Listening)
+                                Nghe
                             </h6>
                             <div class="row g-3 mb-2">
                                 <div class="col-6 col-md-4">
@@ -144,7 +140,7 @@
                         <div class="skill-section mb-2 p-3 rounded border" style="background:var(--surface-container-low);">
                             <h6 class="fw-bold text-primary mb-3 d-flex align-items-center gap-1">
                                 <span class="material-symbols-outlined align-middle fs-5">menu_book</span>
-                                Đọc (Reading)
+                                Đọc
                             </h6>
                             <div class="row g-3 mb-2">
                                 <div class="col-6 col-md-4">
@@ -181,13 +177,13 @@
                 <!-- TAB 3: VIẾT & NÓI -->
                 <div class="tab-pane fade" id="writing-speaking-pane" role="tabpanel" aria-labelledby="writing-speaking-tab">
                     <div class="card-custom p-4 mb-4">
-                        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">Kỹ năng Viết & Nói (Writing & Speaking)</h5>
+                        <h5 class="fw-bold mb-4 border-bottom pb-2 text-primary">Kỹ năng Viết & Nói</h5>
                         
                         <!-- Writing -->
                         <div class="skill-section mb-4 p-3 rounded border" style="background:var(--surface-container-low);">
                             <h6 class="fw-bold text-primary mb-3 d-flex align-items-center gap-1">
                                 <span class="material-symbols-outlined align-middle fs-5">edit_note</span>
-                                Viết (Writing)
+                                Viết
                             </h6>
                             <div class="row g-3 mb-3">
                                 <div class="col-6 col-md-4">
@@ -264,7 +260,7 @@
                         <div class="skill-section mb-2 p-3 rounded border" style="background:var(--surface-container-low);">
                             <h6 class="fw-bold text-primary mb-3 d-flex align-items-center gap-1">
                                 <span class="material-symbols-outlined align-middle fs-5">record_voice_over</span>
-                                Nói (Speaking)
+                                Nói
                             </h6>
                             <div class="row g-3 mb-3">
                                 <div class="col-6 col-md-4">

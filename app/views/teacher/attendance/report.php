@@ -21,14 +21,10 @@ $avgPct = $totalStudents > 0
     : 0;
 ?>
 
-<!-- Header -->
 <div class="mb-4">
-    <div>
-        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;">Báo cáo chuyên cần</h2>
-        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:.9rem;">
-            <strong><?= (strpos(mb_strtolower($class['name']), 'lớp') === 0 ? '' : 'Lớp ') . e($class['name']) ?></strong>
-        </p>
-    </div>
+    <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill" style="font-size: .85rem;">
+        <?= (strpos(mb_strtolower($class['name']), 'lớp') === 0 ? '' : 'Lớp ') . e($class['name']) ?>
+    </span>
 </div>
 
 <!-- Thống kê tổng quan -->

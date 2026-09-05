@@ -1,7 +1,4 @@
-<div class="container py-5" style="max-width:760px;">
-    <div class="mb-4">
-        <h1 class="h3 fw-bold mb-0">Yêu cầu chuyển lớp</h1>
-    </div>
+<div class="container py-4" style="max-width:760px;">
     <form method="post" action="<?= url('student/class-transfer/submit') ?>" class="card border-0 shadow-sm p-4">
         <?= csrfField() ?>
         <div class="mb-3">

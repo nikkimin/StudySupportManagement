@@ -208,22 +208,16 @@ $filterStatus   = $filters['status'] ?? '';
     }
 </style>
 
-<div class="quiz-banner d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4">
-    <div>
-        <h2>Quản lý bài tập & kiểm tra</h2>
-        <p class="mb-0">Tạo, sửa đổi và chấm điểm các bài tập kỹ năng chuẩn IELTS.</p>
-    </div>
-    <?php if (currentRole() !== ROLE_MANAGER): ?>
-    <div class="d-flex gap-2">
-        <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>" class="btn btn-writing d-flex align-items-center gap-2">
-            <span class="material-symbols-outlined fs-5">rate_review</span> Chấm bài viết
-        </a>
-        <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/create') ?>" class="btn btn-create d-flex align-items-center gap-2">
-            <span class="material-symbols-outlined fs-5">add_circle</span> Tạo bài mới
-        </a>
-    </div>
-    <?php endif; ?>
+<?php if (currentRole() !== ROLE_MANAGER): ?>
+<div class="d-flex justify-content-end align-items-center gap-2 mb-4">
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>" class="btn btn-outline-danger rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-2 shadow-sm" style="font-size: 0.88rem;">
+        <span class="material-symbols-outlined fs-5">rate_review</span> Chấm bài viết
+    </a>
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/create') ?>" class="btn btn-primary rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2 shadow-sm" style="font-size: 0.88rem;">
+        <span class="material-symbols-outlined fs-5">add_circle</span> Tạo bài mới
+    </a>
 </div>
+<?php endif; ?>
 
 
 <!-- ===== Filters ===== -->

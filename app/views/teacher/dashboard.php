@@ -10,6 +10,13 @@
 /** @var array $completionStats */
 /** @var array $performance */
 /** @var array $atRiskStudents */
+/** @var array $highAbsentStudents */
+/** @var array $lowGradeStudents */
+/** @var array $lateAttendanceSessions */
+/** @var array $missingLessonSessions */
+/** @var array $overdueGradingSubmissions */
+/** @var int $totalAlertsCount */
+/** @var array $quizStats */
 /** @var array $filters */
 
 $classes = $classes ?? [];
@@ -23,6 +30,16 @@ $attendanceStats = $attendanceStats ?? [];
 $completionStats = $completionStats ?? [];
 $performance = $performance ?? ['sessions_taught' => 0, 'assignments_graded' => 0];
 $atRiskStudents = $atRiskStudents ?? [];
+$highAbsentStudents = $highAbsentStudents ?? [];
+$lowGradeStudents = $lowGradeStudents ?? [];
+$attentionStudentsCount = $attentionStudentsCount ?? (count($highAbsentStudents) + count($lowGradeStudents));
+$unrecordedSessions = $unrecordedSessions ?? ($lateAttendanceSessions ?? []);
+$missingLessonSessions = $missingLessonSessions ?? [];
+$overdueGradingSubmissions = $overdueGradingSubmissions ?? [];
+$unreadReminders = $unreadReminders ?? [];
+$totalAlertsCount = count($missingLessonSessions) + count($unrecordedSessions) + $attentionStudentsCount + count($unreadReminders);
+$quizStats = $quizStats ?? ['total' => 0, 'active' => 0, 'hidden' => 0, 'questions' => 0, 'skills' => []];
+
 $filters = $filters ?? ['date_preset' => '', 'start_date' => '', 'end_date' => ''];
 $preset = $filters['date_preset'] ?? '';
 
@@ -137,7 +154,7 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                     </div>
                     <div>
                         <p class="mb-0 fw-bolder text-dark" style="font-size:1.5rem;line-height:1.2;"><?= (int)$performance['sessions_taught'] ?></p>
-                        <p class="mb-0 text-outline small">Buổi đã dạy (lọc)</p>
+                        <p class="mb-0 text-outline small">Buổi đã dạy</p>
                     </div>
                 </div>
             </div>
@@ -152,187 +169,349 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                     </div>
                     <div>
                         <p class="mb-0 fw-bolder text-dark" style="font-size:1.5rem;line-height:1.2;"><?= (int)$performance['assignments_graded'] ?></p>
-                        <p class="mb-0 text-outline small">Bài đã chấm (lọc)</p>
+                        <p class="mb-0 text-outline small">Bài đã chấm</p>
                     </div>
                 </div>
             </div>
         </a>
+    </div>
+</div>
+
+<style>
+.action-card-tab {
+    transition: all 0.2s ease-in-out;
+    cursor: pointer;
+}
+.action-card-tab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.action-card-tab.active-card {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25), 0 4px 12px rgba(0,0,0,0.08) !important;
+    position: relative;
+}
+.action-card-tab.active-card::after {
+    content: '';
+    position: absolute;
+    bottom: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 7px solid #2563eb;
+}
+</style>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     TIER 2: TRUNG TÂM CẢNH BÁO & XỬ LÝ KHẨN CẤP (5 TIÊU CHUẨN HỌC VỤ)
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="card-custom border-0 shadow-sm rounded-4 overflow-hidden mb-4" id="teacherAlertCenter" 
+     style="background: linear-gradient(135deg, var(--surface-container-lowest) 0%, var(--surface-container-low) 100%); border-left: 5px solid <?= $totalAlertsCount > 0 ? '#DC2626' : '#059669' ?> !important;">
+    <div class="p-3 p-md-4">
+        <!-- Compact Header -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 <?= $totalAlertsCount > 0 ? 'bg-danger-subtle text-danger pulse-badge' : 'bg-success-subtle text-success' ?>" style="width: 44px; height: 44px;">
+                    <span class="material-symbols-outlined fs-4"><?= $totalAlertsCount > 0 ? 'crisis_alert' : 'task_alt' ?></span>
+                </div>
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <h5 class="fw-bolder mb-0 text-dark">Trung tâm Cảnh báo & Xử lý Khẩn cấp</h5>
+                        <span class="badge <?= $totalAlertsCount > 0 ? 'bg-danger' : 'bg-success' ?> rounded-pill px-3 py-1 small fw-bold">
+                            <?= $totalAlertsCount > 0 ? $totalAlertsCount . ' việc cần xử lý ngay' : 'Mọi hoạt động giảng dạy đã tuân thủ tốt' ?>
+                        </span>
+                    </div>
+                    <p class="text-outline small mb-0 mt-1">
+                        <?= $totalAlertsCount > 0 
+                            ? 'Giám sát 3 hạng mục học vụ cần tuân thủ: Bài học chưa thêm, Chưa điểm danh, Học viên cần chú ý.' 
+                            : 'Không có ca học nào bị trễ điểm danh hay chưa thêm bài học, học viên duy trì thành tích tốt!' ?>
+                    </p>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap flex-shrink-0">
+                <?php if ($totalAlertsCount > 0): ?>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-1 shadow-xs" 
+                            id="btnToggleAlertDetails" onclick="toggleAlertDetails()">
+                        <span class="material-symbols-outlined fs-6" id="iconAlertToggle">unfold_more</span>
+                        <span id="textAlertToggle">Chi tiết cần xử lý</span>
+                    </button>
+                <?php endif; ?>
+                <a href="<?= url('teacher/reports/attendance') ?>" class="btn btn-light btn-sm rounded-pill px-3 fw-bold border d-inline-flex align-items-center gap-1 text-dark">
+                    <span class="material-symbols-outlined fs-6 text-danger">calendar_month</span>
+                    <span>Chuyên cần</span>
+                </a>
+                <a href="<?= url('teacher/reports/grades') ?>" class="btn btn-light btn-sm rounded-pill px-3 fw-bold border d-inline-flex align-items-center gap-1 text-dark">
+                    <span class="material-symbols-outlined fs-6 text-primary">military_tech</span>
+                    <span>Sổ điểm</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Yêu cầu xử lý khẩn cấp từ Ban Quản trị (Admin Reminders) -->
+        <?php if (!empty($unreadReminders)): ?>
+        <div class="alert alert-danger border-0 shadow-sm rounded-3 mt-3 mb-0 p-3" id="adminRemindersBanner" style="background: #FEF2F2; border-left: 4px solid #EF4444 !important;">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-danger pulse-badge">campaign</span>
+                    <span class="fw-bolder text-danger" style="font-size:0.95rem;">
+                        Yêu cầu xử lý khẩn cấp từ Ban Quản trị <span class="badge bg-danger text-white rounded-pill ms-1"><?= count($unreadReminders) ?></span>
+                    </span>
+                </div>
+                <?php if (count($unreadReminders) > 1): ?>
+                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0.5 extra-small fw-bold" onclick="markAllRemindersRead()">
+                        Đã xử lý tất cả
+                    </button>
+                <?php endif; ?>
+            </div>
+            <div class="d-flex flex-column gap-2" id="remindersList">
+                <?php foreach ($unreadReminders as $reminder): ?>
+                    <div class="p-2.5 px-3 rounded-3 bg-white border border-danger-subtle d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2 shadow-2xs reminder-item" id="reminder-<?= (int)$reminder['id'] ?>">
+                        <div class="d-flex align-items-start gap-2">
+                            <span class="material-symbols-outlined text-danger fs-5 mt-0.5">priority_high</span>
+                            <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <strong class="text-dark" style="font-size:0.88rem;"><?= e($reminder['title']) ?></strong>
+                                    <span class="badge bg-danger-subtle text-danger extra-small rounded-pill"><?= e($reminder['sender_name'] ?? 'Ban Quản trị') ?></span>
+                                    <span class="text-muted extra-small"><?= date('H:i d/m', strtotime($reminder['created_at'])) ?></span>
+                                </div>
+                                <p class="mb-0 text-secondary small mt-0.5" style="font-size:0.8rem;"><?= nl2br(e($reminder['content'])) ?></p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 ms-auto ms-md-0 flex-shrink-0">
+                            <?php if (!empty($reminder['link_url'])): ?>
+                                <a href="<?= e($reminder['link_url']) ?>" class="btn btn-danger btn-sm rounded-pill px-3 py-1 fw-bold extra-small text-white">
+                                    Xử lý ngay <i class="fa-solid fa-arrow-right ms-1"></i>
+                                </a>
+                            <?php endif; ?>
+                            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-2.5 py-1 extra-small fw-semibold" onclick="markReminderRead(<?= (int)$reminder['id'] ?>)">
+                                Đã rõ
+                            </button>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <!-- 3 Focused Alert Cards (Responsive Row acting as Tabs) -->
+        <div class="row g-2 mt-3 pt-3 border-top" id="actionCenterCards" style="border-color: rgba(0,0,0,0.06) !important;">
+
+            <!-- 1. Bài học chưa thêm -->
+            <?php $cntMissingLesson = count($missingLessonSessions); ?>
+            <div class="col-12 col-md-4">
+                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $cntMissingLesson > 0 ? 'border-warning-subtle bg-warning-subtle bg-opacity-25 active-card' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-missing-lessons" data-target-tab="tab-missing-lessons" style="padding: 12px 14px;" onclick="openAlertTab('tab-missing-lessons')">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-2 overflow-hidden">
+                            <span class="material-symbols-outlined <?= $cntMissingLesson > 0 ? 'text-warning-emphasis' : 'text-success' ?> fs-4 flex-shrink-0"><?= $cntMissingLesson > 0 ? 'menu_book' : 'check_circle' ?></span>
+                            <div class="text-truncate">
+                                <div class="fw-bold <?= $cntMissingLesson > 0 ? 'text-warning-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.88rem;">Bài học chưa thêm</div>
+                                <div class="<?= $cntMissingLesson > 0 ? 'text-warning-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.72rem;">Chưa soạn bài</div>
+                            </div>
+                        </div>
+                        <span class="badge <?= $cntMissingLesson > 0 ? 'bg-warning text-dark' : 'bg-success' ?> rounded-pill fw-bolder px-2.5 py-1 flex-shrink-0"><?= $cntMissingLesson ?></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Chưa điểm danh -->
+            <?php $cntUnrecorded = count($unrecordedSessions); ?>
+            <div class="col-12 col-md-4">
+                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $cntUnrecorded > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-unrecorded" data-target-tab="tab-unrecorded" style="padding: 12px 14px;" onclick="openAlertTab('tab-unrecorded')">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-2 overflow-hidden">
+                            <span class="material-symbols-outlined <?= $cntUnrecorded > 0 ? 'text-danger' : 'text-success' ?> fs-4 flex-shrink-0"><?= $cntUnrecorded > 0 ? 'event_busy' : 'check_circle' ?></span>
+                            <div class="text-truncate">
+                                <div class="fw-bold <?= $cntUnrecorded > 0 ? 'text-danger-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.88rem;">Chưa điểm danh</div>
+                                <div class="<?= $cntUnrecorded > 0 ? 'text-danger' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.72rem;">Đã quá giờ bắt đầu</div>
+                            </div>
+                        </div>
+                        <span class="badge <?= $cntUnrecorded > 0 ? 'bg-danger' : 'bg-success' ?> rounded-pill fw-bolder px-2.5 py-1 flex-shrink-0"><?= $cntUnrecorded ?></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Học viên cần chú ý -->
+            <div class="col-12 col-md-4">
+                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $attentionStudentsCount > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-attention-students" data-target-tab="tab-attention-students" style="padding: 12px 14px;" onclick="openAlertTab('tab-attention-students')">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-2 overflow-hidden">
+                            <span class="material-symbols-outlined <?= $attentionStudentsCount > 0 ? 'text-danger' : 'text-success' ?> fs-4 flex-shrink-0"><?= $attentionStudentsCount > 0 ? 'warning' : 'check_circle' ?></span>
+                            <div class="text-truncate">
+                                <div class="fw-bold <?= $attentionStudentsCount > 0 ? 'text-danger-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.88rem;">Học viên cần chú ý</div>
+                                <div class="<?= $attentionStudentsCount > 0 ? 'text-danger' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.72rem;">Dưới chuẩn đào tạo</div>
+                            </div>
+                        </div>
+                        <span class="badge <?= $attentionStudentsCount > 0 ? 'bg-danger' : 'bg-success' ?> rounded-pill fw-bolder px-2.5 py-1 flex-shrink-0"><?= $attentionStudentsCount ?></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Collapsible Details Section -->
+        <?php if ($totalAlertsCount > 0): ?>
+        <div class="collapse mt-3 pt-3 border-top" id="alertDetailsCollapse" style="border-color: rgba(0,0,0,0.06) !important;">
+            <!-- Tab Content Panes -->
+            <div class="tab-content" id="alertTabsContent">
+                <!-- 1. Bài học chưa thêm Tab -->
+                <div class="tab-pane fade show active" id="tab-missing-lessons" role="tabpanel">
+                    <?php if (!empty($missingLessonSessions)): ?>
+                        <div class="row g-2">
+                            <?php foreach ($missingLessonSessions as $ses): 
+                                $lessonUrl = url('teacher/classes/' . $ses['class_id'] . '?tab=lessons&lesson_id=' . $ses['session_id'] . '&subtab=lesson');
+                            ?>
+                            <div class="col-12 col-md-6">
+                                <div class="p-2.5 px-3 rounded-3 border border-warning-subtle d-flex align-items-center justify-content-between shadow-xs" style="background: var(--surface-container-lowest);">
+                                    <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                        <div class="rounded-3 d-flex flex-column align-items-center justify-content-center flex-shrink-0 bg-warning-subtle text-warning-emphasis fw-bold" style="width:42px;height:42px;font-size:0.7rem;line-height:1.2;">
+                                            <span><?= date('d/m', strtotime($ses['session_date'])) ?></span>
+                                            <span style="font-size:0.6rem;opacity:0.8;"><?= date('H:i', strtotime($ses['start_time'])) ?></span>
+                                        </div>
+                                        <div class="overflow-hidden">
+                                            <p class="mb-0 fw-bold text-on-surface text-truncate small"><?= e($ses['class_name']) ?></p>
+                                            <p class="mb-0 text-outline extra-small text-truncate" style="font-size:0.75rem;">
+                                                <span class="text-warning-emphasis fw-bold"><i class="fa-solid fa-circle-exclamation me-1"></i>Chưa soạn nội dung bài học</span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <a href="<?= $lessonUrl ?>" class="btn btn-warning text-dark btn-sm rounded-pill px-3 py-1 extra-small fw-bold ms-2 flex-shrink-0" style="font-size:0.75rem;">
+                                        Thêm bài ngay
+                                    </a>
+                                </div>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?>
+                        <p class="text-muted small mb-0 py-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Tất cả các ca học đều đã được cập nhật giáo án đầy đủ.</p>
+                    <?php endif; ?>
+                </div>
+
+                <!-- 2. Chưa điểm danh Tab -->
+                <div class="tab-pane fade" id="tab-unrecorded" role="tabpanel">
+                    <?php if (!empty($unrecordedSessions)): ?>
+                        <div class="row g-2">
+                            <?php foreach ($unrecordedSessions as $ses): 
+                                $attUrl = url('teacher/classes/' . $ses['class_id'] . '?tab=lessons&lesson_id=' . $ses['session_id'] . '&subtab=attendance');
+                            ?>
+                            <div class="col-12 col-md-6">
+                                <div class="p-2.5 px-3 rounded-3 border border-danger-subtle d-flex align-items-center justify-content-between shadow-xs" style="background: var(--surface-container-lowest);">
+                                    <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                        <div class="rounded-3 d-flex flex-column align-items-center justify-content-center flex-shrink-0 bg-danger-subtle text-danger fw-bold" style="width:42px;height:42px;font-size:0.7rem;line-height:1.2;">
+                                            <span><?= date('d/m', strtotime($ses['session_date'])) ?></span>
+                                            <span style="font-size:0.6rem;opacity:0.8;"><?= date('H:i', strtotime($ses['start_time'])) ?></span>
+                                        </div>
+                                        <div class="overflow-hidden">
+                                            <p class="mb-0 fw-bold text-on-surface text-truncate small"><?= e($ses['class_name']) ?></p>
+                                            <p class="mb-0 extra-small text-truncate" style="font-size:0.75rem;">
+                                                <span class="badge bg-danger rounded-pill px-2 py-0.5">Chưa điểm danh</span>
+                                                <span class="text-muted ms-1">Đã quá giờ bắt đầu ca dạy</span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <a href="<?= $attUrl ?>" class="btn btn-danger btn-sm rounded-pill px-3 py-1 extra-small fw-bold ms-2 flex-shrink-0" style="font-size:0.75rem;">
+                                        Điểm danh ngay
+                                    </a>
+                                </div>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?>
+                        <p class="text-muted small mb-0 py-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Tất cả các ca dạy đã qua đều được điểm danh đầy đủ.</p>
+                    <?php endif; ?>
+                </div>
+
+                <!-- 3. Học viên cần chú ý Tab (Gồm 2 danh sách rõ ràng: Điểm dưới chuẩn & Chuyên cần dưới chuẩn) -->
+                <div class="tab-pane fade" id="tab-attention-students" role="tabpanel">
+                    <div class="row g-4">
+                        <!-- Danh sách 1: Điểm dưới mức đạt chuẩn (< 5.0) -->
+                        <div class="col-12 col-xl-6">
+                            <div class="p-3 rounded-3 border border-warning-subtle" style="background: var(--surface-container-lowest);">
+                                <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined text-warning-emphasis fs-5">trending_down</span>
+                                        <span class="fw-bold text-dark small">Học viên có điểm dưới mức đạt chuẩn</span>
+                                    </div>
+                                    <span class="badge bg-warning text-dark rounded-pill fw-bold"><?= count($lowGradeStudents) ?></span>
+                                </div>
+                                <?php if (!empty($lowGradeStudents)): ?>
+                                    <div class="d-flex flex-column gap-2" style="max-height: 280px; overflow-y: auto;">
+                                        <?php foreach ($lowGradeStudents as $st): ?>
+                                        <div class="p-2 px-2.5 rounded-2 border d-flex align-items-center justify-content-between bg-light bg-opacity-50">
+                                            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 bg-warning-subtle text-warning-emphasis fw-bold" style="width:30px;height:30px;font-size:0.75rem;">
+                                                    <?= mb_substr($st['full_name'], 0, 1) ?>
+                                                </div>
+                                                <div class="overflow-hidden">
+                                                    <p class="mb-0 fw-bold text-on-surface text-truncate small" style="font-size:0.8rem;"><?= e($st['full_name']) ?></p>
+                                                    <p class="mb-0 text-outline extra-small text-truncate" style="font-size:0.7rem;">
+                                                        <?= e($st['class_name']) ?> · <span class="text-danger fw-bold"><?= e($st['reason']) ?></span>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <a href="<?= $st['link'] ?>" class="btn btn-outline-primary btn-sm rounded-pill px-2 py-0.5 extra-small fw-bold ms-2 flex-shrink-0" style="font-size:0.7rem;">
+                                                Sổ điểm
+                                            </a>
+                                        </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php else: ?>
+                                    <p class="text-muted small mb-0 py-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Không có học viên nào bị điểm dưới 5.0.</p>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+
+                        <!-- Danh sách 2: Chuyên cần dưới mức đạt chuẩn (< 80%) -->
+                        <div class="col-12 col-xl-6">
+                            <div class="p-3 rounded-3 border border-danger-subtle" style="background: var(--surface-container-lowest);">
+                                <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined text-danger fs-5">person_off</span>
+                                        <span class="fw-bold text-dark small">Học viên có chuyên cần dưới mức đạt chuẩn</span>
+                                    </div>
+                                    <span class="badge bg-danger rounded-pill fw-bold"><?= count($highAbsentStudents) ?></span>
+                                </div>
+                                <?php if (!empty($highAbsentStudents)): ?>
+                                    <div class="d-flex flex-column gap-2" style="max-height: 280px; overflow-y: auto;">
+                                        <?php foreach ($highAbsentStudents as $st): ?>
+                                        <div class="p-2 px-2.5 rounded-2 border d-flex align-items-center justify-content-between bg-light bg-opacity-50">
+                                            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 bg-danger-subtle text-danger fw-bold" style="width:30px;height:30px;font-size:0.75rem;">
+                                                    <?= mb_substr($st['full_name'], 0, 1) ?>
+                                                </div>
+                                                <div class="overflow-hidden">
+                                                    <p class="mb-0 fw-bold text-on-surface text-truncate small" style="font-size:0.8rem;"><?= e($st['full_name']) ?></p>
+                                                    <p class="mb-0 text-outline extra-small text-truncate" style="font-size:0.7rem;">
+                                                        <?= e($st['class_name']) ?> · <span class="text-danger fw-semibold"><?= e($st['reason']) ?></span>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <a href="<?= $st['link'] ?>" class="btn btn-outline-danger btn-sm rounded-pill px-2 py-0.5 extra-small fw-bold ms-2 flex-shrink-0" style="font-size:0.7rem;">
+                                                Chi tiết
+                                            </a>
+                                        </div>
+                                        <?php endforeach; ?>
+                                    </div>
+                                <?php else: ?>
+                                    <p class="text-muted small mb-0 py-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Tất cả học viên đều duy trì chuyên cần tốt (trên 80%).</p>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
     </div>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════════
-     TIER 1.5: KHO BÀI TẬP & ĐỀ THI (Bento Grid & Skill Distribution)
+     TIER 3: LỊCH DẠY HÔM NAY & HÀNG ĐỢI BÀI CHỜ CHẤM
      ═══════════════════════════════════════════════════════════════════ -->
-<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <div>
-            <h2 class="fs-5 fw-bolder mb-1 text-on-surface d-flex align-items-center gap-2">
-                <span class="material-symbols-outlined text-primary fs-4">assignment</span>
-                Kho Bài tập & Đề thi (Quiz & Exercise Bento)
-            </h2>
-            <p class="text-outline mb-0 small">Tổng quan tài nguyên đề kiểm tra, trạng thái phát hành và phân bổ kỹ năng ngôn ngữ do bạn phụ trách.</p>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <a href="<?= url('teacher/quizzes/create') ?>" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold small d-inline-flex align-items-center gap-1 shadow-sm">
-                <span class="material-symbols-outlined fs-6">add</span>
-                <span>Tạo bài mới</span>
-            </a>
-            <a href="<?= url('teacher/quizzes') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small d-inline-flex align-items-center gap-1">
-                <span>Quản lý kho bài</span>
-                <span class="material-symbols-outlined fs-6">arrow_forward</span>
-            </a>
-        </div>
-    </div>
-
-    <!-- 4 Bento Cards -->
-    <div class="row g-3 mb-3">
-        <div class="col-6 col-md-3">
-            <a href="<?= url('teacher/quizzes') ?>" class="text-decoration-none">
-                <div class="p-3 rounded-3 border-start border-4 border-primary h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Tổng đề thi & Bài tập</span>
-                    <div class="h4 mb-0 fw-extrabold text-on-surface mt-1"><?= number_format($quizStats['total'] ?? 0) ?></div>
-                </div>
-            </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="<?= url('teacher/quizzes?status=active') ?>" class="text-decoration-none">
-                <div class="p-3 rounded-3 border-start border-4 border-success h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Đang mở luyện tập</span>
-                    <div class="h4 mb-0 fw-extrabold text-success mt-1"><?= number_format($quizStats['active'] ?? 0) ?></div>
-                </div>
-            </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="<?= url('teacher/quizzes?status=inactive') ?>" class="text-decoration-none">
-                <div class="p-3 rounded-3 border-start border-4 border-secondary h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Tạm ẩn / Bản nháp</span>
-                    <div class="h4 mb-0 fw-extrabold text-secondary mt-1"><?= number_format($quizStats['hidden'] ?? 0) ?></div>
-                </div>
-            </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="<?= url('teacher/quizzes') ?>" class="text-decoration-none">
-                <div class="p-3 rounded-3 border-start border-4 border-info h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Tổng câu hỏi biên soạn</span>
-                    <div class="h4 mb-0 fw-extrabold text-info-emphasis mt-1"><?= number_format($quizStats['questions'] ?? 0) ?></div>
-                </div>
-            </a>
-        </div>
-    </div>
-
-    <!-- Skill Breakdown Distribution -->
-    <?php 
-        $tListening = (int)($quizStats['skills']['listening'] ?? 0);
-        $tReading = (int)($quizStats['skills']['reading'] ?? 0);
-        $tWriting = (int)($quizStats['skills']['writing'] ?? 0);
-        $tTotalSkill = $tListening + $tReading + $tWriting;
-        $tListPct = $tTotalSkill > 0 ? round(($tListening / $tTotalSkill) * 100) : 0;
-        $tReadPct = $tTotalSkill > 0 ? round(($tReading / $tTotalSkill) * 100) : 0;
-        $tWritPct = $tTotalSkill > 0 ? (100 - $tListPct - $tReadPct) : 0;
-    ?>
-    <div class="p-3 rounded-3" style="background: var(--surface-container-low);">
-        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-            <span class="small fw-bold text-outline">Phân bổ kỹ năng trong đề bài:</span>
-            <div class="d-flex align-items-center gap-3 small">
-                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-primary rounded-circle p-1"></span> Nghe: <strong><?= $tListening ?></strong> (<?= $tListPct ?>%)</span>
-                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-success rounded-circle p-1"></span> Đọc: <strong><?= $tReading ?></strong> (<?= $tReadPct ?>%)</span>
-                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-warning rounded-circle p-1"></span> Viết: <strong><?= $tWriting ?></strong> (<?= $tWritPct ?>%)</span>
-            </div>
-        </div>
-        <div class="progress" style="height: 7px; border-radius: 6px;">
-            <div class="progress-bar bg-primary" role="progressbar" style="width: <?= $tListPct ?>%" title="Listening: <?= $tListPct ?>%"></div>
-            <div class="progress-bar bg-success" role="progressbar" style="width: <?= $tReadPct ?>%" title="Reading: <?= $tReadPct ?>%"></div>
-            <div class="progress-bar bg-warning" role="progressbar" style="width: <?= $tWritPct ?>%" title="Writing: <?= $tWritPct ?>%"></div>
-        </div>
-    </div>
-</div>
-<?php if (!empty($atRiskStudents)): ?>
-<div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" id="atRiskSection" style="background: linear-gradient(135deg, rgba(254, 242, 242, 0.95), rgba(255, 255, 255, 0.95)); border-left: 4px solid #DC2626 !important;">
-    <div class="d-flex align-items-center justify-content-between mb-3">
-        <div class="d-flex align-items-center gap-2">
-            <span class="material-symbols-outlined text-danger fs-4">warning</span>
-            <div>
-                <h6 class="fw-bolder mb-0 text-danger">Cảnh báo học viên cần quan tâm & hỗ trợ</h6>
-                <small class="text-muted">Phát hiện <?= count($atRiskStudents) ?> học viên có tỷ lệ vắng cao hoặc điểm số dưới chuẩn mục tiêu</small>
-            </div>
-        </div>
-        <a href="<?= url('teacher/reports/attendance') ?>" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold">
-            Xem báo cáo chuyên cần
-        </a>
-    </div>
-    <div class="row g-2">
-        <?php foreach ($atRiskStudents as $st): 
-            $studentClassId = $st['class_id'] ?? 0;
-            $studentId = $st['id'] ?? ($st['student_id'] ?? 0);
-            $attendanceLink = url('teacher/reports/attendance?class_id=' . $studentClassId . '&highlight=' . $studentId . '#att-student-' . $studentId);
-        ?>
-        <div class="col-12 col-md-6 col-xl-4">
-            <div class="p-2 px-3 rounded-3 border border-danger-subtle d-flex align-items-center justify-content-between shadow-xs clickable-interactive"
-                 style="background: var(--surface-container-lowest); cursor: pointer;"
-                 onclick="window.location.href='<?= $attendanceLink ?>'"
-                 title="Xem báo cáo chuyên cần của <?= e($st['full_name']) ?>">
-                <div class="d-flex align-items-center gap-2 overflow-hidden">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 bg-danger-subtle text-danger fw-bold" style="width:34px;height:34px;font-size:0.85rem;">
-                        <?= mb_substr($st['full_name'], 0, 1) ?>
-                    </div>
-                    <div class="overflow-hidden">
-                        <p class="mb-0 fw-bold text-on-surface text-truncate small"><?= e($st['full_name']) ?></p>
-                        <p class="mb-0 text-outline extra-small text-truncate" style="font-size:0.75rem;">
-                            <?= e($st['class_name']) ?> · <span class="text-danger fw-semibold"><?= e($st['risk_label']) ?></span>
-                        </p>
-                    </div>
-                </div>
-                <a href="<?= $attendanceLink ?>" class="btn btn-light btn-sm rounded-circle p-1 ms-2 flex-shrink-0 text-secondary" title="Xem báo cáo chuyên cần">
-                    <span class="material-symbols-outlined" style="font-size:1.1rem;">arrow_forward</span>
-                </a>
-            </div>
-        </div>
-        <?php endforeach; ?>
-    </div>
-</div>
-<?php endif; ?>
-
-<!-- Charts Section -->
-<div class="row g-4 mb-4">
-    <!-- Biểu đồ chuyên cần -->
-    <div class="col-12 col-md-6">
-        <a href="<?= url('teacher/reports/attendance') ?>" class="text-decoration-none text-body d-block h-100">
-            <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100 clickable-interactive" style="background: var(--surface-container-lowest);">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2 text-dark">
-                        <span class="material-symbols-outlined text-primary-custom">pie_chart</span>
-                        Tỷ lệ chuyên cần học viên
-                    </h5>
-                    <span class="badge bg-success-subtle text-success rounded-pill fw-bold px-3 py-1">
-                        Đạt <?= $avgAttRate ?>%
-                    </span>
-                </div>
-                <div style="height: 220px; position: relative;" class="d-flex align-items-center justify-content-center">
-                    <canvas id="attendancePieChart" style="max-height: 100%;"></canvas>
-                </div>
-            </div>
-        </a>
-    </div>
-
-    <!-- Tỷ lệ hoàn thành bài tập của các lớp -->
-    <div class="col-12 col-md-6">
-        <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <a href="<?= url('teacher/reports/grades') ?>" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
-                    <span class="material-symbols-outlined text-primary-custom">bar_chart</span>
-                    <h5 class="fw-bolder mb-0">Tỷ lệ nộp bài của các lớp (%)</h5>
-                </a>
-                <a href="<?= url('teacher/reports/grades') ?>" class="text-primary-custom text-decoration-none small fw-bold">
-                    Chi tiết &rarr;
-                </a>
-            </div>
-            <div style="height: 220px; cursor: pointer;" onclick="window.location.href='<?= url('teacher/reports/grades') ?>'">
-                <canvas id="completionBarChart"></canvas>
-            </div>
-        </div>
-    </div>
-</div>
-
 <div class="row g-4 mb-4">
     <!-- Lịch dạy hôm nay -->
     <div class="col-12 col-lg-6">
@@ -415,7 +594,7 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                 <!-- Danh sách bài Writing chờ chấm -->
                 <?php if (!empty($pendingWriting)): ?>
                     <p class="text-outline fw-bold text-uppercase mb-2 extra-small" style="font-size:0.7rem;letter-spacing:0.5px;">
-                        <i class="fa-solid fa-pen-nib me-1 text-warning"></i> Bài thi Writing IELTS (<?= count($pendingWriting) ?>)
+                        <i class="fa-solid fa-pen-nib me-1 text-warning"></i> Bài thi Writing IELTS
                     </p>
                     <?php foreach (array_slice($pendingWriting, 0, 3) as $w): ?>
                     <div class="d-flex align-items-center justify-content-between gap-3 p-2 px-3 rounded-3 mb-2 border clickable-row" style="background:var(--surface-container-lowest); border-color: var(--outline-variant) !important; cursor: pointer;" onclick="window.location.href='<?= url('teacher/quizzes/grade-writing/' . ($w['submission_id'] ?? 0)) ?>'">
@@ -440,7 +619,7 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                 <!-- Danh sách bài tập Assignment chờ chấm -->
                 <?php if (!empty($pendingAssignments)): ?>
                     <p class="text-outline fw-bold text-uppercase mt-3 mb-2 extra-small" style="font-size:0.7rem;letter-spacing:0.5px;">
-                        <i class="fa-solid fa-file-lines me-1 text-primary"></i> Bài tập về nhà (<?= count($pendingAssignments) ?> bài)
+                        <i class="fa-solid fa-file-lines me-1 text-primary"></i> Bài tập về nhà
                     </p>
                     <?php foreach (array_slice($pendingAssignments, 0, 3) as $a): ?>
                     <div class="d-flex align-items-center justify-content-between gap-3 p-2 px-3 rounded-3 mb-2 border clickable-row" style="background:var(--surface-container-lowest); border-color: var(--outline-variant) !important; cursor: pointer;" onclick="window.location.href='<?= url('teacher/quizzes/pending-writing') ?>'">
@@ -480,12 +659,144 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
     </div>
 </div>
 
-<!-- DANH SÁCH CÁC LỚP PHỤ TRÁCH (MY CLASSES QUICK MATRIX) -->
+<!-- ═══════════════════════════════════════════════════════════════════
+     TIER 4: 2 BIỂU ĐỒ (CHUYÊN CẦN & TỶ LỆ HOÀN THÀNH BÀI TẬP)
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="row g-4 mb-4">
+    <!-- Biểu đồ chuyên cần -->
+    <div class="col-12 col-md-6">
+        <a href="<?= url('teacher/reports/attendance') ?>" class="text-decoration-none text-body d-block h-100">
+            <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100 clickable-interactive" style="background: var(--surface-container-lowest);">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2 text-dark">
+                        <span class="material-symbols-outlined text-primary-custom">pie_chart</span>
+                        Tỷ lệ chuyên cần học viên
+                    </h5>
+                    <span class="badge bg-success-subtle text-success rounded-pill fw-bold px-3 py-1">
+                        Đạt <?= $avgAttRate ?>%
+                    </span>
+                </div>
+                <div style="height: 220px; position: relative;" class="d-flex align-items-center justify-content-center">
+                    <canvas id="attendancePieChart" style="max-height: 100%;"></canvas>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Tỷ lệ hoàn thành bài tập của các lớp -->
+    <div class="col-12 col-md-6">
+        <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <a href="<?= url('teacher/reports/grades') ?>" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
+                    <span class="material-symbols-outlined text-primary-custom">bar_chart</span>
+                    <h5 class="fw-bolder mb-0">Tỷ lệ nộp bài của các lớp</h5>
+                </a>
+                <a href="<?= url('teacher/reports/grades') ?>" class="text-primary-custom text-decoration-none small fw-bold">
+                    Chi tiết &rarr;
+                </a>
+            </div>
+            <div style="height: 220px; cursor: pointer;" onclick="window.location.href='<?= url('teacher/reports/grades') ?>'">
+                <canvas id="completionBarChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     5. KHO BÀI TẬP & ĐỀ THI (4 Bento Mini-Boxes)
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="card-custom border-0 shadow-sm rounded-4 p-4 mb-4" style="background: var(--surface-container-lowest);">
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+        <div>
+            <h2 class="fs-5 fw-bolder mb-0 text-on-surface d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary fs-4">assignment</span>
+                Kho Bài tập & Đề thi
+            </h2>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+
+            <a href="<?= url('teacher/quizzes/create') ?>" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold small d-inline-flex align-items-center gap-1 shadow-sm">
+                <span class="material-symbols-outlined fs-6">add</span>
+                <span>Tạo bài mới</span>
+            </a>
+            <a href="<?= url('teacher/quizzes') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small d-inline-flex align-items-center gap-1">
+                <span>Quản lý kho bài</span>
+                <span class="material-symbols-outlined fs-6">arrow_forward</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- 4 Bento Cards -->
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+            <a href="<?= url('teacher/quizzes') ?>" class="text-decoration-none">
+                <div class="p-3 rounded-3 border-start border-4 border-primary h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Tổng đề thi & Bài tập</span>
+                    <div class="h4 mb-0 fw-extrabold text-on-surface mt-1"><?= number_format($quizStats['total'] ?? 0) ?></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="<?= url('teacher/quizzes?status=active') ?>" class="text-decoration-none">
+                <div class="p-3 rounded-3 border-start border-4 border-success h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Đang mở luyện tập</span>
+                    <div class="h4 mb-0 fw-extrabold text-success mt-1"><?= number_format($quizStats['active'] ?? 0) ?></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="<?= url('teacher/quizzes?status=inactive') ?>" class="text-decoration-none">
+                <div class="p-3 rounded-3 border-start border-4 border-secondary h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Tạm ẩn / Bản nháp</span>
+                    <div class="h4 mb-0 fw-extrabold text-secondary mt-1"><?= number_format($quizStats['hidden'] ?? 0) ?></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="<?= url('teacher/quizzes') ?>" class="text-decoration-none">
+                <div class="p-3 rounded-3 border-start border-4 border-info h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Tổng câu hỏi biên soạn</span>
+                    <div class="h4 mb-0 fw-extrabold text-info-emphasis mt-1"><?= number_format($quizStats['questions'] ?? 0) ?></div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Skill Breakdown Distribution -->
+    <?php 
+        $tListening = (int)($quizStats['skills']['listening'] ?? 0);
+        $tReading = (int)($quizStats['skills']['reading'] ?? 0);
+        $tWriting = (int)($quizStats['skills']['writing'] ?? 0);
+        $tTotalSkill = $tListening + $tReading + $tWriting;
+        $tListPct = $tTotalSkill > 0 ? round(($tListening / $tTotalSkill) * 100) : 0;
+        $tReadPct = $tTotalSkill > 0 ? round(($tReading / $tTotalSkill) * 100) : 0;
+        $tWritPct = $tTotalSkill > 0 ? (100 - $tListPct - $tReadPct) : 0;
+    ?>
+    <div class="p-3 rounded-3" style="background: var(--surface-container-low);">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <span class="small fw-bold text-outline">Phân bổ kỹ năng trong đề bài:</span>
+            <div class="d-flex align-items-center gap-3 small">
+                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-primary rounded-circle p-1"></span> Nghe: <strong><?= $tListening ?></strong> (<?= $tListPct ?>%)</span>
+                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-success rounded-circle p-1"></span> Đọc: <strong><?= $tReading ?></strong> (<?= $tReadPct ?>%)</span>
+                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-warning rounded-circle p-1"></span> Viết: <strong><?= $tWriting ?></strong> (<?= $tWritPct ?>%)</span>
+            </div>
+        </div>
+        <div class="progress" style="height: 7px; border-radius: 6px;">
+            <div class="progress-bar bg-primary" role="progressbar" style="width: <?= $tListPct ?>%" title="Listening: <?= $tListPct ?>%"></div>
+            <div class="progress-bar bg-success" role="progressbar" style="width: <?= $tReadPct ?>%" title="Reading: <?= $tReadPct ?>%"></div>
+            <div class="progress-bar bg-warning" role="progressbar" style="width: <?= $tWritPct ?>%" title="Writing: <?= $tWritPct ?>%"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     TIER 6: DANH SÁCH CÁC LỚP PHỤ TRÁCH (MY CLASSES QUICK MATRIX)
+     ═══════════════════════════════════════════════════════════════════ -->
 <div class="card-custom border-0 shadow-sm rounded-4 p-4 mb-4" style="background: var(--surface-container-lowest);">
     <div class="d-flex align-items-center justify-content-between mb-4">
         <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
             <span class="material-symbols-outlined text-primary-custom">local_library</span>
-            Lớp học đang phụ trách (<?= count($classes) ?> lớp)
+            Lớp học đang phụ trách
         </h5>
         <a href="<?= url('teacher/classes') ?>" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold">
             Xem tất cả
@@ -545,8 +856,136 @@ function toggleCustomDates(val) {
     }
 }
 
+function openAlertTab(tabId) {
+    // 1. Highlight active card tab
+    document.querySelectorAll('#actionCenterCards .action-card-tab').forEach(card => {
+        if (card.getAttribute('data-target-tab') === tabId) {
+            card.classList.add('active-card');
+        } else {
+            card.classList.remove('active-card');
+        }
+    });
+
+    // 2. Open collapse section if not already open
+    const collapseEl = document.getElementById('alertDetailsCollapse');
+    if (collapseEl) {
+        if (typeof bootstrap !== 'undefined' && bootstrap.Collapse) {
+            const bsCollapse = bootstrap.Collapse.getOrCreateInstance(collapseEl, { toggle: false });
+            bsCollapse.show();
+        } else {
+            collapseEl.classList.add('show');
+        }
+        updateAlertToggleButton(true);
+    }
+
+    // 3. Switch active tab pane directly
+    const tabPanes = document.querySelectorAll('#alertTabsContent .tab-pane');
+    tabPanes.forEach(pane => {
+        if (pane.id === tabId) {
+            pane.classList.add('show', 'active');
+        } else {
+            pane.classList.remove('show', 'active');
+        }
+    });
+
+    // 4. Smooth scroll to details
+    if (collapseEl) {
+        setTimeout(() => {
+            collapseEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 150);
+    }
+}
+
+function toggleAlertDetails() {
+    const collapseEl = document.getElementById('alertDetailsCollapse');
+    if (collapseEl) {
+        if (typeof bootstrap !== 'undefined' && bootstrap.Collapse) {
+            const bsCollapse = bootstrap.Collapse.getOrCreateInstance(collapseEl);
+            bsCollapse.toggle();
+        } else {
+            collapseEl.classList.toggle('show');
+            updateAlertToggleButton(collapseEl.classList.contains('show'));
+        }
+    }
+}
+
+function updateAlertToggleButton(isOpen) {
+    const icon = document.getElementById('iconAlertToggle');
+    const text = document.getElementById('textAlertToggle');
+    if (icon && text) {
+        if (isOpen) {
+            icon.textContent = 'unfold_less';
+            text.textContent = 'Thu gọn';
+        } else {
+            icon.textContent = 'unfold_more';
+            text.textContent = 'Chi tiết cần xử lý';
+        }
+    }
+}
+
+function markReminderRead(id) {
+    fetch('<?= url('teacher/notifications') ?>/' + id + '/read', {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            const item = document.getElementById('reminder-' + id);
+            if (item) {
+                item.style.transition = 'all 0.3s ease';
+                item.style.opacity = '0';
+                item.style.transform = 'translateX(20px)';
+                setTimeout(() => {
+                    item.remove();
+                    const remaining = document.querySelectorAll('.reminder-item');
+                    if (remaining.length === 0) {
+                        const banner = document.getElementById('adminRemindersBanner');
+                        if (banner) banner.remove();
+                    }
+                }, 300);
+            }
+        }
+    })
+    .catch(err => console.error(err));
+}
+
+function markAllRemindersRead() {
+    fetch('<?= url('teacher/notifications/read-all') ?>', {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            const banner = document.getElementById('adminRemindersBanner');
+            if (banner) {
+                banner.style.transition = 'all 0.3s ease';
+                banner.style.opacity = '0';
+                setTimeout(() => banner.remove(), 300);
+            }
+        }
+    })
+    .catch(err => console.error(err));
+}
+
 document.addEventListener('DOMContentLoaded', function() {
+
     toggleCustomDates(document.getElementById('datePresetSelect').value);
+
+    const collapseEl = document.getElementById('alertDetailsCollapse');
+    if (collapseEl) {
+        collapseEl.addEventListener('show.bs.collapse', function() {
+            updateAlertToggleButton(true);
+        });
+        collapseEl.addEventListener('hide.bs.collapse', function() {
+            updateAlertToggleButton(false);
+        });
+    }
 
     // 1. Biểu đồ chuyên cần
     const attCanvas = document.getElementById('attendancePieChart');
