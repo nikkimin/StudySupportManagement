@@ -371,7 +371,7 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
                         <div class="d-flex justify-content-between align-items-center p-2 rounded-3" style="background: rgba(5, 150, 105, 0.08);">
                             <span class="d-flex align-items-center gap-2">
                                 <span class="rounded-circle d-inline-block" style="width: 10px; height: 10px; background: #059669;"></span>
-                                <span class="fw-semibold">Xuất sắc (\(\ge 8.0\))</span>
+                                <span class="fw-semibold">Xuất sắc (8.0+)</span>
                             </span>
                             <strong class="text-success"><?= (int)$gradeDist['excellent'] ?></strong>
                         </div>
@@ -392,7 +392,7 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
                         <div class="d-flex justify-content-between align-items-center p-2 rounded-3" style="background: rgba(220, 38, 38, 0.08);">
                             <span class="d-flex align-items-center gap-2">
                                 <span class="rounded-circle d-inline-block" style="width: 10px; height: 10px; background: #dc2626;"></span>
-                                <span class="fw-semibold">Cần hỗ trợ (\(< 5.0\))</span>
+                                <span class="fw-semibold">Cần hỗ trợ (Dưới 5.0)</span>
                             </span>
                             <strong class="text-danger"><?= (int)$gradeDist['weak'] ?></strong>
                         </div>
