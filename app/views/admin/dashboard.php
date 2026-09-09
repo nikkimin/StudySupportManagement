@@ -150,7 +150,7 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
             </div>
             <div>
                 <div class="d-flex align-items-center gap-2">
-                    <h5 class="fw-bold mb-0 text-on-surface">Trung tâm Xử lý Khẩn cấp & Cần Phê duyệt</h5>
+                    <h5 class="fw-bold mb-0 text-on-surface">Trung tâm Xử lý Khẩn cấp</h5>
                     <span class="badge bg-danger rounded-pill px-2 py-1 small"><?= $totalActionItems ?> mục cần xử lý</span>
                 </div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
