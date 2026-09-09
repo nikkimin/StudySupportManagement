@@ -538,7 +538,7 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
         <div class="card-custom h-100 overflow-hidden border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
             <div class="p-4 border-bottom d-flex justify-content-between align-items-center" style="border-color: var(--outline-variant) !important;">
                 <div>
-                    <h2 class="fs-5 fw-bolder mb-1 text-on-surface">Nhật ký Hoạt động & Kiểm toán Hệ thống</h2>
+                    <h2 class="fs-5 fw-bolder mb-1 text-on-surface">Nhật ký Hoạt động</h2>
                     <p class="text-outline mb-0 small">Các thao tác dữ liệu quan trọng gần nhất.</p>
                 </div>
                 <a href="<?= url('admin/audit-logs') ?>" class="text-decoration-none fw-bold text-primary-custom small">Xem toàn bộ →</a>
@@ -596,7 +596,7 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
                         <span class="material-symbols-outlined text-success fs-3">assignment_turned_in</span>
                         <div class="flex-grow-1">
                             <strong class="d-block text-on-surface" style="font-size: .9rem;">Khảo sát & Đánh giá Chất lượng</strong>
-                            <small class="text-outline">Xem phản hồi của học viên về chất lượng giờ dạy</small>
+                            <small class="text-outline">Xem phiếu đánh giá kết quả học tập</small>
                         </div>
                         <span class="material-symbols-outlined text-outline">chevron_right</span>
                     </a>
