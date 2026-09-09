@@ -13,6 +13,7 @@ $preset       = $filters['date_preset'] ?? 'month';
 
 $totalAlerts = count($notRecorded) + count($lateRecorded);
 $worstAbsence = $absenceStats[0] ?? null;
+$activeTab = $_GET['tab'] ?? 'not_recorded';
 ?>
 
 <style>
@@ -121,16 +122,15 @@ $worstAbsence = $absenceStats[0] ?? null;
         </div>
     <?php else: ?>
 
-    <!-- Tab chuyển giữa 2 danh sách -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <ul class="nav nav-pills" id="complianceTabs" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active rounded-pill fw-bold" data-bs-toggle="pill" data-bs-target="#tabNotRecorded" type="button">
+                <button class="nav-link <?= $activeTab !== 'late' ? 'active' : '' ?> rounded-pill fw-bold" data-bs-toggle="pill" data-bs-target="#tabNotRecorded" type="button">
                     Chưa điểm danh <span class="badge bg-danger ms-1"><?= count($notRecorded) ?></span>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link rounded-pill fw-bold" data-bs-toggle="pill" data-bs-target="#tabLate" type="button">
+                <button class="nav-link <?= $activeTab === 'late' ? 'active' : '' ?> rounded-pill fw-bold" data-bs-toggle="pill" data-bs-target="#tabLate" type="button">
                     Điểm danh trễ <span class="badge bg-warning text-dark ms-1"><?= count($lateRecorded) ?></span>
                 </button>
             </li>
@@ -145,7 +145,7 @@ $worstAbsence = $absenceStats[0] ?? null;
 
     <div class="tab-content">
         <!-- Chưa điểm danh -->
-        <div class="tab-pane fade show active" id="tabNotRecorded">
+        <div class="tab-pane fade <?= $activeTab !== 'late' ? 'show active' : '' ?>" id="tabNotRecorded">
             <?php if (empty($notRecorded)): ?>
                 <p class="text-outline small text-center py-3 mb-0">Không có buổi nào chưa điểm danh.</p>
             <?php else: ?>
@@ -179,7 +179,7 @@ $worstAbsence = $absenceStats[0] ?? null;
         </div>
 
         <!-- Điểm danh trễ -->
-        <div class="tab-pane fade" id="tabLate">
+        <div class="tab-pane fade <?= $activeTab === 'late' ? 'show active' : '' ?>" id="tabLate">
             <?php if (empty($lateRecorded)): ?>
                 <p class="text-outline small text-center py-3 mb-0">Không có buổi nào điểm danh trễ.</p>
             <?php else: ?>

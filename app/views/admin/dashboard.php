@@ -161,7 +161,7 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
                         </a>
                     <?php endif; ?>
                     <?php if (count($compliance['late_recorded'] ?? []) > 0): ?>
-                        <a href="<?= url('admin/reports/compliance') ?>" class="badge bg-warning text-dark rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
+                        <a href="<?= url('admin/reports/compliance?tab=late') ?>" class="badge bg-warning text-dark rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
                             <span class="material-symbols-outlined fs-6">schedule</span>
                             <?= count($compliance['late_recorded']) ?> ca điểm danh trễ >24h
                         </a>
@@ -175,7 +175,7 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
                     <?php if ($pendingSupport > 0): ?>
                         <a href="<?= url('admin/support') ?>" class="badge bg-info text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
                             <span class="material-symbols-outlined fs-6">support_agent</span>
-                            <?= $pendingSupport ?> yêu cầu hỗ trợ chờ duyệt
+                            <?= $pendingSupport ?> yêu cầu hỗ trợ cần xử lý
                         </a>
                     <?php endif; ?>
                     <?php if ($pendingContracts > 0): ?>
@@ -185,7 +185,7 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
                         </a>
                     <?php endif; ?>
                     <?php if ($pendingEnrollments > 0): ?>
-                        <a href="<?= url('admin/enrollments') ?>" class="badge bg-primary text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
+                        <a href="<?= url('admin/enrollments?class_ids[]=empty') ?>" class="badge bg-primary text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
                             <span class="material-symbols-outlined fs-6">how_to_reg</span>
                             <?= $pendingEnrollments ?> ghi danh chờ xếp lớp
                         </a>
