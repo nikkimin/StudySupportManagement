@@ -173,7 +173,7 @@ $totalActionItems = (int)($compliance['total_alerts'] ?? 0) + $pendingSupport + 
                         </a>
                     <?php endif; ?>
                     <?php if ($pendingSupport > 0): ?>
-                        <a href="<?= url('admin/support') ?>" class="badge bg-info text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
+                        <a href="<?= url('admin/support?tab=pending') ?>" class="badge bg-info text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
                             <span class="material-symbols-outlined fs-6">support_agent</span>
                             <?= $pendingSupport ?> yêu cầu hỗ trợ cần xử lý
                         </a>
