@@ -1309,7 +1309,7 @@ class ReportModel extends Model
         );
 
         // Pending items needing attention
-        $pendingSupport = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM support_requests WHERE status IN ('pending_approval', 'sent')") ?: [])['total'] ?? 0);
+        $pendingSupport = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM support_requests WHERE status IN ('pending_approval', 'sent', 'processing')") ?: [])['total'] ?? 0);
         $pendingContracts = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM contracts WHERE status = 'draft'") ?: [])['total'] ?? 0);
         $pendingEnrollments = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM enrollments WHERE status = 'pending' OR (status = 'active' AND (class_id IS NULL OR class_id = 0))") ?: [])['total'] ?? 0);
         $pendingChangeRequests = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM change_requests WHERE status = 'pending'") ?: [])['total'] ?? 0);
