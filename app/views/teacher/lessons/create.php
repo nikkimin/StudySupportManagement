@@ -25,6 +25,7 @@ $sessionsByClass = $sessionsByClass ?? [];
 
 <form action="<?= url($isEdit ? 'teacher/lessons/edit/'.$lesson['id'] : 'teacher/lessons/create') ?>"
       method="POST" enctype="multipart/form-data" id="lessonForm" novalidate>
+<?= csrfField() ?>
 
 <div class="row g-4">
 

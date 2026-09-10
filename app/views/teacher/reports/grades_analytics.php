@@ -30,11 +30,10 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
 <div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
     <div class="row align-items-center g-3">
         <div class="col-sm-6">
-            <h5 class="fw-bolder mb-1 d-flex align-items-center gap-2">
+            <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
                 <span class="material-symbols-outlined text-primary-custom">military_tech</span>
                 Báo cáo phổ điểm & Phân tích 4 kỹ năng IELTS
             </h5>
-            <p class="text-outline mb-0 small">Theo dõi phổ điểm, năng lực từng kỹ năng và bảng điểm chi tiết của lớp học.</p>
         </div>
         <div class="col-sm-6">
             <form method="GET" action="" class="d-flex justify-content-sm-end gap-2">
@@ -119,7 +118,7 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
                 </div>
                 <div class="mb-2">
                     <div class="d-flex justify-content-between small mb-1">
-                        <span class="text-outline">Lexical Resource (Từ vựng)</span>
+                        <span class="text-outline">Lexical Resource</span>
                         <strong class="text-dark"><?= number_format((float)($rubrics['lexical'] ?? 5.5), 1) ?>/9.0</strong>
                     </div>
                     <div class="progress" style="height: 5px;">
@@ -128,7 +127,7 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
                 </div>
                 <div class="mb-2">
                     <div class="d-flex justify-content-between small mb-1">
-                        <span class="text-outline">Grammar & Accuracy (Ngữ pháp)</span>
+                        <span class="text-outline">Grammar & Accuracy</span>
                         <strong class="text-dark"><?= number_format((float)($rubrics['grammar'] ?? 5.5), 1) ?>/9.0</strong>
                     </div>
                     <div class="progress" style="height: 5px;">
@@ -148,25 +147,25 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
 <!-- Thống kê xếp loại học tập thẻ ngang -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-sm-3">
-        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer filter-pill" onclick="filterByGrade('excellent')" style="background: rgba(46,125,50,.08); color: #2E7D32;">
+        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer filter-pill hover-elevate" onclick="filterByGrade('excellent'); document.getElementById('gradeTableSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" style="background: rgba(46,125,50,.08); color: #2E7D32; cursor: pointer;">
             <strong class="fs-4 d-block"><?= (int)$dist['excellent'] ?></strong>
             <small class="fw-bold">Giỏi (&ge; 8.0)</small>
         </div>
     </div>
     <div class="col-6 col-sm-3">
-        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer filter-pill" onclick="filterByGrade('good')" style="background: rgba(2,136,209,.08); color: #0288D1;">
+        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer filter-pill hover-elevate" onclick="filterByGrade('good'); document.getElementById('gradeTableSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" style="background: rgba(2,136,209,.08); color: #0288D1; cursor: pointer;">
             <strong class="fs-4 d-block"><?= (int)$dist['good'] ?></strong>
             <small class="fw-bold">Khá (6.5 - 7.9)</small>
         </div>
     </div>
     <div class="col-6 col-sm-3">
-        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer filter-pill" onclick="filterByGrade('average')" style="background: rgba(245,124,0,.08); color: #F57C00;">
+        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer filter-pill hover-elevate" onclick="filterByGrade('average'); document.getElementById('gradeTableSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" style="background: rgba(245,124,0,.08); color: #F57C00; cursor: pointer;">
             <strong class="fs-4 d-block"><?= (int)$dist['average'] ?></strong>
             <small class="fw-bold">Trung bình (5.0 - 6.4)</small>
         </div>
     </div>
     <div class="col-6 col-sm-3">
-        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer filter-pill" onclick="filterByGrade('weak')" style="background: rgba(198,40,40,.08); color: #C62828;">
+        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer filter-pill hover-elevate" onclick="filterByGrade('weak'); document.getElementById('gradeTableSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" style="background: rgba(198,40,40,.08); color: #C62828; cursor: pointer;">
             <strong class="fs-4 d-block"><?= (int)$dist['weak'] ?></strong>
             <small class="fw-bold">Yếu (< 5.0)</small>
         </div>
@@ -174,7 +173,7 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
 </div>
 
 <!-- Bảng điểm chi tiết -->
-<div class="card-custom border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="background: var(--surface-container-lowest);">
+<div id="gradeTableSection" class="card-custom border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="background: var(--surface-container-lowest);">
     <div class="p-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--outline-variant)!important;">
         <div>
             <h6 class="fw-bold mb-0">Bảng điểm lớp học chi tiết</h6>
@@ -210,7 +209,7 @@ $dist = $analytics['distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' 
                         else { $gradeGroup = 'weak'; $gradeLabel = 'Yếu'; $badgeClass = 'bg-danger text-white'; }
                     }
                 ?>
-                    <tr data-grade-group="<?= $gradeGroup ?>">
+                    <tr id="student-row-<?= $st['student_id'] ?? $st['id'] ?>" class="clickable-row" data-grade-group="<?= $gradeGroup ?>" style="cursor: pointer;" onclick="window.location.href='<?= url('teacher/grades/' . $classId . '?student_id=' . ($st['student_id'] ?? $st['id'])) ?>#student-row-<?= $st['student_id'] ?? $st['id'] ?>'">
                         <td class="px-4 py-3 fw-bold text-outline">
                             <?php if ($st['rank'] === 1): ?>
                                 <span class="badge rounded-circle p-2 bg-warning text-dark" style="font-size:0.75rem;">🥇</span>
@@ -330,6 +329,21 @@ document.addEventListener('DOMContentLoaded', function () {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                onClick: (evt, elements) => {
+                    if (elements && elements.length > 0) {
+                        const index = elements[0].index;
+                        const groups = ['excellent', 'good', 'average', 'weak', 'not_graded'];
+                        if (groups[index]) {
+                            filterByGrade(groups[index]);
+                            document.getElementById('gradeTableSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    }
+                },
+                onHover: (event, chartElement) => {
+                    if (event && event.native && event.native.target) {
+                        event.native.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
+                    }
+                },
                 plugins: {
                     legend: {
                         position: 'right',
@@ -420,6 +434,17 @@ document.addEventListener('DOMContentLoaded', function () {
             const matchesGroup = !currentGradeFilter || row.getAttribute('data-grade-group') === currentGradeFilter;
             return matchesText && matchesGroup;
         });
+
+        // Switch to correct page if targeting a specific student
+        const hash = window.location.hash;
+        const params = new URLSearchParams(window.location.search);
+        const highlightId = params.get('highlight') || params.get('student_id') || (hash.startsWith('#student-row-') ? hash.replace('#student-row-', '') : null);
+        if (highlightId) {
+            const targetIdx = visibleRows.findIndex(r => r.id === 'student-row-' + highlightId);
+            if (targetIdx !== -1) {
+                currentPage = Math.floor(targetIdx / rowsPerPage) + 1;
+            }
+        }
 
         const totalRows = visibleRows.length;
         const totalPages = Math.ceil(totalRows / rowsPerPage) || 1;

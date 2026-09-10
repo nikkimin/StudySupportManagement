@@ -14,20 +14,8 @@ $oldContent = isset($old['content']) ? (is_array($old['content']) ? $old['conten
 </style>
 
 <div class="container-fluid p-4">
-  <!-- Header -->
-  <div class="mb-4">
-    <div>
-      <h4 class="mb-0 fw-bold">Tạo mới Hợp đồng</h4>
-      <nav aria-label="breadcrumb">
-        <ol class="breadcrumb mb-0 small">
-          <li class="breadcrumb-item"><a href="<?= url('admin/contracts') ?>" class="text-decoration-none">Hợp đồng</a></li>
-          <li class="breadcrumb-item active">Tạo mới</li>
-        </ol>
-      </nav>
-    </div>
-  </div>
-
   <form action="<?= url('admin/contracts/create') ?>" method="POST">
+    <?= csrfField() ?>
     <div class="row g-4">
       <!-- LEFT: Main form -->
       <div class="col-lg-8">

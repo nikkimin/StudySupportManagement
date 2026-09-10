@@ -9,10 +9,10 @@ $lessons = $pathData['lessons'] ?? [];
 <div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
     <h5 class="fw-bolder mb-1 d-flex align-items-center gap-2">
         <span class="material-symbols-outlined text-primary-custom">route</span>
-        Bản đồ học tập (Learning Path)
+        Bản đồ học tập
     </h5>
     <p class="text-outline mb-0 small">
-        Lộ trình học tập của bạn tại lớp: <strong class="text-dark"><?= e($className) ?></strong> (Khóa học: <?= e($courseName) ?>)
+        Lộ trình học tập của bạn tại lớp: <strong class="text-dark"><?= e($className) ?></strong> · Khóa học: <?= e($courseName) ?>
     </p>
 </div>
 
@@ -29,7 +29,7 @@ $lessons = $pathData['lessons'] ?? [];
                         <span class="material-symbols-outlined" style="font-size: 0.9rem; font-weight: bold;">check</span>
                     </div>
                     
-                    <div class="timeline-content p-3 rounded-3 border" style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important;">
+                    <div id="lesson-step-<?= $lesson['id'] ?>" class="timeline-content p-3 rounded-3 border clickable-row hover-elevate cursor-pointer" style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important; cursor: pointer;" onclick="window.location.href='<?= url('student/courses') ?>'">
                         <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
                             <div>
                                 <span class="badge bg-success text-white mb-2" style="font-size: 0.7rem;">Bài <?= $index + 1 ?> · Đã hoàn thành</span>

@@ -1,6 +1,5 @@
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="h3 mb-0 text-gray-800">Danh sách nhân viên</h1>
-    <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+<?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+<div class="d-flex justify-content-end align-items-center mb-4">
     <div class="dropdown">
         <button class="btn px-4 py-2 fw-bold rounded-pill text-white dropdown-toggle d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" style="background-color: var(--primary); box-shadow: 0 4px 15px rgba(26,52,100,0.2);">
             <span class="material-symbols-outlined fs-5">person_add</span> Thêm Mới
@@ -10,8 +9,8 @@
             <li><a class="dropdown-item py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#quickAddStaffModal"><span class="material-symbols-outlined align-middle me-2 fs-6">bolt</span> Thêm nhanh</a></li>
         </ul>
     </div>
-    <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <div class="card-custom p-0 overflow-hidden border-0 mb-4">
     <!-- Filter -->
@@ -365,6 +364,7 @@
                                     <?php if ((int)$u['id'] !== (int)($currentUser['id'] ?? 0)): ?>
                                     <li>
                                         <form action="<?= url('admin/users/toggle-status/' . $u['id']) ?>" method="POST" class="d-inline w-100">
+                                            <?= csrfField() ?>
                                             <button type="submit" class="dropdown-item d-flex align-items-center gap-2 w-100 text-start border-0 bg-transparent">
                                                 <span class="material-symbols-outlined" style="font-size:1.1rem;"><?= ($u['status'] ?? 'active') === 'active' ? 'block' : 'check_circle' ?></span>
                                                 <?= ($u['status'] ?? 'active') === 'active' ? 'Vô hiệu hóa' : 'Kích hoạt' ?>
@@ -373,6 +373,7 @@
                                     </li>
                                     <li>
                                         <form action="<?= url('admin/users/delete/' . $u['id']) ?>" method="POST" class="d-inline form-delete-user w-100" data-role="<?= $u['role'] ?>" data-name="<?= e($u['full_name']) ?>">
+                                            <?= csrfField() ?>
                                             <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger w-100 text-start border-0 bg-transparent"><span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span> Xóa</button>
                                         </form>
                                     </li>
@@ -450,6 +451,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form action="<?= url('admin/users/staff/quick-add') ?>" method="POST" id="quickAddStaffForm">
+          <?= csrfField() ?>
           <div class="modal-body p-4">
               <div id="quickAddStaffRows">
                   <div class="row g-2 mb-3 align-items-end quick-add-row">

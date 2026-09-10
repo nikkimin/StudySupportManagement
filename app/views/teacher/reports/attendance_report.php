@@ -20,11 +20,10 @@ $atRiskCount = $atRiskCount ?? 0;
 <div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
     <div class="row align-items-center g-3">
         <div class="col-sm-6">
-            <h5 class="fw-bolder mb-1 d-flex align-items-center gap-2">
+            <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
                 <span class="material-symbols-outlined text-primary-custom">calendar_month</span>
                 Báo cáo chuyên cần & Ma trận điểm danh
             </h5>
-            <p class="text-outline mb-0 small">Theo dõi chi tiết mức độ chuyên cần từng buổi học của học viên theo lớp.</p>
         </div>
         <div class="col-sm-6">
             <form method="GET" action="" class="d-flex justify-content-sm-end gap-2">
@@ -53,25 +52,27 @@ $atRiskCount = $atRiskCount ?? 0;
 <!-- Stats Grid -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
-        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center" style="background: var(--surface-container-lowest);">
-            <p class="text-outline text-uppercase fw-bold mb-1" style="font-size:.65rem;">Lớp học</p>
-            <p class="fw-bolder mb-0 text-truncate text-dark" style="font-size:1.1rem;"><?= e($class['name']) ?></p>
-        </div>
+        <a href="<?= url('teacher/classes/' . $class['id']) ?>" class="text-decoration-none">
+            <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center hover-elevate" style="background: var(--surface-container-lowest); cursor: pointer;">
+                <p class="text-outline text-uppercase fw-bold mb-1" style="font-size:.65rem;">Lớp học</p>
+                <p class="fw-bolder mb-0 text-truncate text-dark" style="font-size:1.1rem;"><?= e($class['name']) ?></p>
+            </div>
+        </a>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center" style="background: var(--surface-container-lowest);">
+        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center hover-elevate cursor-pointer" onclick="setAttRiskFilter(false); document.getElementById('attTableSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" style="background: var(--surface-container-lowest); cursor: pointer;">
             <p class="text-outline text-uppercase fw-bold mb-1" style="font-size:.65rem;">Sĩ số học viên</p>
             <p class="fs-4 fw-bolder mb-0 text-primary-custom"><?= count($summary) ?></p>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center" style="background: var(--surface-container-lowest);">
+        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center hover-elevate cursor-pointer" onclick="document.getElementById('attTableSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" style="background: var(--surface-container-lowest); cursor: pointer;">
             <p class="text-outline text-uppercase fw-bold mb-1" style="font-size:.65rem;">Buổi đã điểm danh</p>
             <p class="fs-4 fw-bolder mb-0 text-success"><?= $recordedCount ?>/<?= count($lessons) ?></p>
         </div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer" onclick="toggleAtRiskFilter()" style="background: rgba(220, 38, 38, 0.06);">
+        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center cursor-pointer hover-elevate" onclick="toggleAtRiskFilter(); document.getElementById('attTableSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" style="background: rgba(220, 38, 38, 0.06); cursor: pointer;">
             <p class="text-danger text-uppercase fw-bold mb-1" style="font-size:.65rem;">Nguy cơ vắng &ge; 20%</p>
             <p class="fs-4 fw-bolder mb-0 text-danger"><?= $atRiskCount ?></p>
         </div>
@@ -79,7 +80,7 @@ $atRiskCount = $atRiskCount ?? 0;
 </div>
 
 <!-- Lưới Chuyên cần -->
-<div class="card-custom border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="background: var(--surface-container-lowest);">
+<div id="attTableSection" class="card-custom border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="background: var(--surface-container-lowest);">
     <div class="p-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--outline-variant)!important;">
         <div class="d-flex align-items-center gap-2">
             <h6 class="fw-bold mb-0">Ma trận điểm danh học viên</h6>
@@ -98,7 +99,7 @@ $atRiskCount = $atRiskCount ?? 0;
                     <th class="px-4 py-3" style="cursor: pointer; min-width: 200px;" onclick="sortTable(0)">Học viên <span class="sort-icon small text-muted">↕</span></th>
                     <th class="px-3 py-3 text-center" style="cursor: pointer;" onclick="sortTable(1)">Tỷ lệ có mặt <span class="sort-icon small text-muted">↕</span></th>
                     <?php foreach ($lessons as $index => $l): ?>
-                        <th class="px-2 py-3 text-center" style="font-size: 0.72rem; min-width: 70px;" title="<?= e($l['title']) ?> (<?= !empty($l['lesson_date']) ? date('d/m/Y', strtotime($l['lesson_date'])) : '' ?>)">
+                        <th class="px-2 py-3 text-center cursor-pointer hover-elevate" style="font-size: 0.72rem; min-width: 70px; cursor: pointer;" title="Điểm danh buổi này: <?= e($l['title']) ?>" onclick="window.location.href='<?= url('teacher/attendance/' . $classId . '?lesson_id=' . $l['id']) ?>'">
                             Buổi <?= $index + 1 ?><br>
                             <small class="text-outline"><?= !empty($l['lesson_date']) ? date('d/m', strtotime($l['lesson_date'])) : '' ?></small>
                         </th>
@@ -111,7 +112,7 @@ $atRiskCount = $atRiskCount ?? 0;
                     $attPct = (int)($s['attendance_pct'] ?? 100);
                     $isAtRisk = ($attPct < 80);
                 ?>
-                    <tr data-at-risk="<?= $isAtRisk ? '1' : '0' ?>" style="<?= $isAtRisk ? 'background-color: rgba(254, 242, 242, 0.5);' : '' ?>">
+                    <tr id="att-student-<?= $studentId ?>" class="clickable-row" data-at-risk="<?= $isAtRisk ? '1' : '0' ?>" data-highlight-id="<?= $studentId ?>" style="cursor: pointer; <?= $isAtRisk ? 'background-color: rgba(254, 242, 242, 0.5);' : '' ?>" onclick="window.location.href='<?= url('teacher/attendance/' . $classId . '?student_id=' . $studentId) ?>#att-student-<?= $studentId ?>'">
                         <td class="px-4 py-3">
                             <div class="d-flex align-items-center gap-2">
                                 <?= renderAvatar($s['avatar'] ?? null, $s['full_name'], 30, '0.65rem', '', 'student') ?>
@@ -241,6 +242,18 @@ document.addEventListener('DOMContentLoaded', function () {
             return matchesText && matchesRisk;
         });
 
+        // Switch to correct page if targeting a specific student
+        const hash = window.location.hash || '';
+        const params = new URLSearchParams(window.location.search);
+        const rawTarget = params.get('highlight') || params.get('student_id') || hash;
+        const cleanId = rawTarget ? rawTarget.replace('#', '').replace('att-student-', '').trim() : '';
+        if (cleanId) {
+            const targetIdx = visibleRows.findIndex(r => r.id === 'att-student-' + cleanId || r.getAttribute('data-highlight-id') === cleanId);
+            if (targetIdx !== -1) {
+                currentPage = Math.floor(targetIdx / rowsPerPage) + 1;
+            }
+        }
+
         const totalRows = visibleRows.length;
         const totalPages = Math.ceil(totalRows / rowsPerPage) || 1;
         if (currentPage > totalPages) currentPage = totalPages;
@@ -289,6 +302,18 @@ document.addEventListener('DOMContentLoaded', function () {
         searchInput.oninput = () => { currentPage = 1; updateTable(); };
     }
     updateTable();
+
+    // Trigger scroll and flash highlight if target student specified
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetStudent = urlParams.get('highlight') || urlParams.get('student_id') || window.location.hash;
+    if (targetStudent) {
+        const cleanStudentId = targetStudent.replace('#', '').replace('att-student-', '').trim();
+        if (cleanStudentId && typeof window.scrollToAndHighlight === 'function') {
+            setTimeout(() => {
+                window.scrollToAndHighlight('att-student-' + cleanStudentId);
+            }, 200);
+        }
+    }
 
     window.sortTable = function(colIndex) {
         if (!table) return;

@@ -224,8 +224,8 @@ class HttpCrawlerEngine
             }
         }
 
-        // 2. Tìm tất cả thẻ <a> (Links & Action Links)
-        $aNodes = $xpath->query('//a[@href]');
+        // 2. Tìm tất cả thẻ <a> (Links & Action Links) ngoài thẻ script
+        $aNodes = $xpath->query('//a[@href and not(ancestor::script)]');
         if ($aNodes) {
             foreach ($aNodes as $aNode) {
                 if (!($aNode instanceof DOMElement)) continue;
@@ -236,8 +236,8 @@ class HttpCrawlerEngine
                 $target = $aNode->getAttribute('data-bs-target') ?: $aNode->getAttribute('data-target');
                 $toggle = $aNode->getAttribute('data-bs-toggle') ?: $aNode->getAttribute('data-toggle');
 
-                // Bỏ qua mailto, tel, javascript:void(0), #
-                if (empty($href) || $href === '#' || str_starts_with(strtolower($href), 'javascript:') || str_starts_with($href, 'mailto:') || str_starts_with($href, 'tel:')) {
+                // Bỏ qua mailto, tel, javascript:void(0), #, template tokens (${...})
+                if (empty($href) || $href === '#' || str_starts_with(strtolower($href), 'javascript:') || str_starts_with($href, 'mailto:') || str_starts_with($href, 'tel:') || str_contains($href, '${')) {
                     continue;
                 }
 

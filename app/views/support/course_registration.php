@@ -3,11 +3,7 @@ $currentUser = $currentUser ?? [];
 $courses = $courses ?? [];
 $selectedCourseId = (int)($selectedCourseId ?? 0);
 ?>
-<div class="container py-5" style="max-width:760px;">
-    <div class="mb-4">
-        <h1 class="h3 fw-bold">Đăng ký học</h1>
-        <p class="text-muted mb-0">Gửi thông tin để trung tâm tư vấn và xếp lớp phù hợp.</p>
-    </div>
+<div class="container py-4" style="max-width:760px;">
     <form method="post" action="<?= url(Session::isLoggedIn() ? 'student/course-registration/submit' : 'course-registration/submit') ?>" class="card border-0 shadow-sm p-4">
         <?= csrfField() ?>
         <div class="row g-3">

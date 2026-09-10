@@ -39,7 +39,7 @@ class AuthController extends Controller
     public function login(): void
     {
         // 1. Kiểm tra CSRF
-        if (!$this->session->verifyCsrf($this->rawPost(CSRF_TOKEN_NAME))) {
+        if (!$this->verifyCsrf()) {
             $this->session->flash('error', 'Phiên làm việc hết hạn. Vui lòng thử lại.');
             $this->redirect('auth/login');
         }
@@ -177,8 +177,7 @@ class AuthController extends Controller
             }
 
             // 1. Kiểm tra CSRF
-            $token = $this->rawPost(CSRF_TOKEN_NAME) ?: $this->rawPost('csrf_token');
-            if (!$this->session->verifyCsrf($token)) {
+            if (!$this->verifyCsrf()) {
                 $this->json(['success' => false, 'message' => 'Phiên làm việc hết hạn. Vui lòng tải lại trang.']);
                 return;
             }
@@ -258,21 +257,38 @@ class AuthController extends Controller
         $this->redirect($map[$role] ?? 'auth/login');
     }
 
-    // ── Rate limiting (lưu trong session theo email hash) ─────────
+    // ── Rate limiting (lưu trong file cache theo IP + email hash) ─────────
 
-    private function attemptKey(string $email): string
+    private function getRateLimitFile(string $email): string
     {
-        return '_login_' . md5($email);
+        $dir = STORAGE_PATH . '/cache/rate_limit';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        $ip = $this->clientIp();
+        $hash = md5(strtolower(trim($email)) . '_' . $ip);
+        return $dir . '/limit_' . $hash . '.json';
+    }
+
+    private function getAttemptData(string $email): array
+    {
+        $file = $this->getRateLimitFile($email);
+        if (!file_exists($file)) {
+            return ['count' => 0, 'until' => 0];
+        }
+        $content = @file_get_contents($file);
+        $data = json_decode((string)$content, true);
+        if (!is_array($data) || time() > ($data['until'] ?? 0)) {
+            @unlink($file);
+            return ['count' => 0, 'until' => 0];
+        }
+        return $data;
     }
 
     private function attemptCount(string $email): int
     {
-        $data = $_SESSION[$this->attemptKey($email)] ?? null;
-        if (!$data || time() > $data['until']) {
-            unset($_SESSION[$this->attemptKey($email)]);
-            return 0;
-        }
-        return (int) $data['count'];
+        $data = $this->getAttemptData($email);
+        return (int) ($data['count'] ?? 0);
     }
 
     private function isLockedOut(string $email): bool
@@ -282,23 +298,26 @@ class AuthController extends Controller
 
     private function lockoutMinutesLeft(string $email): int
     {
-        $data = $_SESSION[$this->attemptKey($email)] ?? null;
-        if (!$data) return 0;
+        $data = $this->getAttemptData($email);
+        if (empty($data['until'])) return 0;
         return (int) ceil(($data['until'] - time()) / 60);
     }
 
     private function recordAttempt(string $email): void
     {
-        $key  = $this->attemptKey($email);
-        $data = $_SESSION[$key] ?? ['count' => 0, 'until' => 0];
-        $data['count']++;
+        $data = $this->getAttemptData($email);
+        $data['count'] = ($data['count'] ?? 0) + 1;
         $data['until'] = time() + self::LOCKOUT_SECONDS;
-        $_SESSION[$key] = $data;
+        $file = $this->getRateLimitFile($email);
+        @file_put_contents($file, json_encode($data), LOCK_EX);
     }
 
     private function clearAttempts(string $email): void
     {
-        unset($_SESSION[$this->attemptKey($email)]);
+        $file = $this->getRateLimitFile($email);
+        if (file_exists($file)) {
+            @unlink($file);
+        }
     }
 
 

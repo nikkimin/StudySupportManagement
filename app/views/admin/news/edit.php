@@ -28,6 +28,7 @@ $isViewMode = $isViewMode ?? false;
 <?php endif; ?>
 
 <form action="<?= url('admin/news/update/' . $article['id']) ?>" method="POST" id="newsForm" enctype="multipart/form-data" novalidate>
+    <?= csrfField() ?>
     
     <!-- Switcher -->
     <div class="d-flex justify-content-center mb-4">
@@ -48,6 +49,18 @@ $isViewMode = $isViewMode ?? false;
                     <span class="material-symbols-outlined text-primary-custom">article</span>
                     Nội dung bài viết
                 </h5>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
+                        Danh mục <span class="text-danger">*</span>
+                    </label>
+                    <select class="form-select form-control-custom shadow-sm" name="category">
+                        <option value="Tin tức" <?= $oldCategory === 'Tin tức' ? 'selected' : '' ?>>Tin tức</option>
+                        <option value="IELTS" <?= $oldCategory === 'IELTS' ? 'selected' : '' ?>>IELTS</option>
+                        <option value="Sự kiện" <?= $oldCategory === 'Sự kiện' ? 'selected' : '' ?>>Sự kiện</option>
+                        <option value="Khác" <?= $oldCategory === 'Khác' ? 'selected' : '' ?>>Khác</option>
+                    </select>
+                </div>
 
                 <div class="mb-4">
                     <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">
@@ -113,21 +126,27 @@ $isViewMode = $isViewMode ?? false;
                 </h5>
 
                 <div class="mb-4">
-                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Danh mục</label>
-                    <select class="form-select form-control-custom shadow-sm" name="category">
-                        <option value="Tin tức" <?= $oldCategory === 'Tin tức' ? 'selected' : '' ?>>Tin tức</option>
-                        <option value="IELTS" <?= $oldCategory === 'IELTS' ? 'selected' : '' ?>>IELTS</option>
-                        <option value="Sự kiện" <?= $oldCategory === 'Sự kiện' ? 'selected' : '' ?>>Sự kiện</option>
-                        <option value="Khác" <?= $oldCategory === 'Khác' ? 'selected' : '' ?>>Khác</option>
-                    </select>
-                </div>
-
-                <div class="mb-4">
-                    <div class="form-check form-switch custom-switch">
-                        <input class="form-check-input" type="checkbox" role="switch" id="is_internal" name="is_internal" value="1" <?= (!empty($old['is_internal'])) ? 'checked' : '' ?>>
-                        <label class="form-check-label fw-bold text-on-surface" for="is_internal" style="font-size:0.9rem;">
-                            Tin tức Nội bộ
-                        </label>
+                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Loại tin tức (Đối tượng xem) <span class="text-danger">*</span></label>
+                    <?php 
+                        $curAccessType = $old['access_type'] ?? (!empty($old['is_internal']) ? 'internal' : 'public');
+                        $accessOptions = [
+                            'public'   => ['Công khai', 'Tất cả mọi người và khách vãng lai đều xem được', '#10b981'],
+                            'student'  => ['Học viên', 'Chỉ học viên đã đăng nhập tài khoản mới xem được', '#0284c7'],
+                            'internal' => ['Nội bộ', 'Chỉ giáo viên và nhân sự nội bộ trung tâm xem được', '#64748b']
+                        ];
+                    ?>
+                    <div class="d-flex flex-column gap-2">
+                        <?php foreach ($accessOptions as $aKey => [$aLabel, $aDesc, $aColor]): ?>
+                            <label class="d-flex align-items-start gap-3 p-3 rounded-3 cursor-pointer hover-bg-surface"
+                                   style="border:1.5px solid <?= $curAccessType === $aKey ? $aColor : 'var(--outline-variant)' ?>; background:<?= $curAccessType === $aKey ? 'rgba(0,0,0,0.02)' : 'transparent' ?>; transition: all .2s;"
+                                   onclick="document.querySelectorAll('.access-option-card').forEach(el=>el.style.border='1.5px solid var(--outline-variant)'); this.style.border='1.5px solid <?= $aColor ?>'; var rb = this.querySelector('input[type=radio]'); if(rb) rb.checked=true;">
+                                <input type="radio" name="access_type" value="<?= $aKey ?>" <?= $curAccessType === $aKey ? 'checked' : '' ?> class="form-check-input access-option-card mt-1" style="border-color:<?= $aColor ?>; accent-color:<?= $aColor ?>;">
+                                <div>
+                                    <div class="fw-bold" style="font-size:0.9rem; color:<?= $aColor ?>;"><?= $aLabel ?></div>
+                                    <div class="text-muted small"><?= $aDesc ?></div>
+                                </div>
+                            </label>
+                        <?php endforeach; ?>
                     </div>
                 </div>
                 <div class="mb-4">

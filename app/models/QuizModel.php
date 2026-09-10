@@ -17,10 +17,12 @@ class QuizModel extends Model
     {
         return $this->db->query(
             "SELECT q.*,
-                    GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names
+                    GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names,
+                    d.id AS document_id, d.slug AS document_slug, d.access_type AS document_access_type
              FROM quizzes q
              JOIN quiz_classes qc ON qc.quiz_id = q.id
              JOIN classes c ON c.id = qc.class_id
+             LEFT JOIN documents d ON d.quiz_id = q.id
              WHERE c.teacher_id = ?
              GROUP BY q.id
              ORDER BY q.created_at DESC",
@@ -33,10 +35,12 @@ class QuizModel extends Model
     {
         return $this->db->query(
             "SELECT q.*,
-                    GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names
+                    GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names,
+                    d.id AS document_id, d.slug AS document_slug, d.access_type AS document_access_type
              FROM quizzes q
              LEFT JOIN quiz_classes qc ON qc.quiz_id = q.id
              LEFT JOIN classes c ON c.id = qc.class_id
+             LEFT JOIN documents d ON d.quiz_id = q.id
              GROUP BY q.id
              ORDER BY q.created_at DESC"
         );
@@ -249,20 +253,44 @@ class QuizModel extends Model
             return null;
         }
 
-        $finfo = new \finfo(FILEINFO_MIME_TYPE);
-        $mime  = $finfo->file($tmp);
+        $finfo    = new \finfo(FILEINFO_MIME_TYPE);
+        $mime     = strtolower((string)$finfo->file($tmp));
+        $origName = $_FILES[$inputName]['name'] ?? '';
+        $fileExt  = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
 
         if ($type === 'pdf') {
-            if ($mime !== 'application/pdf') return null;
+            $allowedPdfMimes = [
+                'application/pdf',
+                'application/x-pdf',
+                'application/acrobat',
+                'applications/vnd.pdf',
+                'text/pdf',
+                'application/octet-stream',
+            ];
+            if (!in_array($mime, $allowedPdfMimes, true) || $fileExt !== 'pdf') {
+                return null;
+            }
             $maxSize = 20 * 1024 * 1024; // 20MB
             $subDir  = 'pdf';
             $ext     = 'pdf';
         } elseif ($type === 'audio') {
-            $allowed = ['audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/wave'];
-            if (!in_array($mime, $allowed, true)) return null;
+            $allowedAudioMimes = [
+                'audio/mpeg',
+                'audio/mp3',
+                'audio/mpg',
+                'audio/x-mpeg',
+                'audio/wav',
+                'audio/x-wav',
+                'audio/wave',
+                'audio/x-pn-wav',
+                'application/octet-stream',
+            ];
+            if (!in_array($mime, $allowedAudioMimes, true) || !in_array($fileExt, ['mp3', 'wav'], true)) {
+                return null;
+            }
             $maxSize = 50 * 1024 * 1024; // 50MB
             $subDir  = 'audio';
-            $ext     = ($mime === 'audio/wav' || $mime === 'audio/x-wav' || $mime === 'audio/wave') ? 'wav' : 'mp3';
+            $ext     = ($fileExt === 'wav' || str_contains($mime, 'wav')) ? 'wav' : 'mp3';
         } else {
             return null;
         }
@@ -482,8 +510,8 @@ class QuizModel extends Model
 
             case 'mcq_multiple':
                 // So sánh set: "A,C,E" vs "C,A,E"
-                $studentSet = array_map('trim', explode(',', strtoupper($student)));
-                $correctSet = array_map('trim', explode(',', strtoupper($correct)));
+                $studentSet = array_values(array_filter(array_map('trim', explode(',', strtoupper($student))), fn($x) => $x !== ''));
+                $correctSet = array_values(array_filter(array_map('trim', explode(',', strtoupper($correct))), fn($x) => $x !== ''));
                 sort($studentSet);
                 sort($correctSet);
                 return $studentSet === $correctSet;

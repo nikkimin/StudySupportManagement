@@ -717,9 +717,9 @@ class SupportController extends Controller
         $this->redirect('support/requests');
     }
 
-    private function verifyCsrf(): bool
+    protected function verifyCsrf(?string $token = null): bool
     {
-        return $this->session->verifyCsrf((string)($_POST[CSRF_TOKEN_NAME] ?? ''));
+        return parent::verifyCsrf($token);
     }
 
     public function requests(): void

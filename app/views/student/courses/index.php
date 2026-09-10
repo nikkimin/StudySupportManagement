@@ -144,13 +144,13 @@ $quizzes ??= [];
                                 style="background:var(--primary);color:white;border:none;font-size:0.875rem;"
                                 onclick="switchView('lessons')">
                             <span class="material-symbols-outlined align-middle me-1" style="font-size:0.95rem;">menu_book</span>
-                            Nội dung bài học (<?= count($lessons) ?>)
+                            Nội dung bài học
                         </button>
                         <button id="btn-quizzes" class="btn btn-sm rounded-pill fw-bold px-3 py-2" 
                                 style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:0.875rem;"
                                 onclick="switchView('quizzes')">
                             <span class="material-symbols-outlined align-middle me-1" style="font-size:0.95rem;">assignment</span>
-                            Bài tập & Kiểm tra (<?= count($quizzes) ?>)
+                            Bài tập & Kiểm tra
                         </button>
                     </div>
                 </div>
@@ -379,8 +379,7 @@ $quizzes ??= [];
 
 <?php else: ?>
 <!-- Giao diện fallback khi có nhiều khóa học (dự phòng) -->
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-black mb-0" style="font-size:2rem;letter-spacing:-0.03em;color:var(--primary);">Khóa học của tôi</h2>
+<div class="d-flex justify-content-end align-items-center mb-4">
     <span class="badge rounded-pill fw-bold px-4 py-2"
           style="background:var(--primary-container);color:var(--on-primary-container);font-size:0.85rem;">
         <?= count($myCourses) ?> khóa học
@@ -437,12 +436,6 @@ $quizzes ??= [];
                         <?= e($course['class_name']) ?>
                     </span>
                 </div>
-
-                <?php if (!empty($course['description'])): ?>
-                <p class="fw-medium mb-3" style="font-size:.85rem;color:var(--on-surface-variant);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
-                    <?= e($course['description']) ?>
-                </p>
-                <?php endif; ?>
 
                 <ul class="list-unstyled mb-0 mt-auto d-flex flex-column gap-2" style="font-size:.84rem;">
                     <li class="d-flex align-items-center gap-2" style="color:var(--on-surface-variant);">

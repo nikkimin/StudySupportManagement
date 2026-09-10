@@ -27,8 +27,9 @@ class NewsController extends Controller
         $updatedUnit = trim($_GET['updated_unit'] ?? 'DAY');
         $page        = max(1, (int) ($_GET['page'] ?? 1));
         $isInternal  = isset($_GET['is_internal']) ? 1 : 0;
+        $accessType  = $_GET['access_type'] ?? '';
 
-        $news = $this->newsModel->getFilteredNewsForAdmin($keyword, $status, $category, $date, $updatedTime, $updatedUnit, $isInternal);
+        $news = $this->newsModel->getFilteredNewsForAdmin($keyword, $status, $category, $date, $updatedTime, $updatedUnit, $isInternal, $accessType);
         $total = count($news);
 
         // Simple pagination
@@ -50,6 +51,7 @@ class NewsController extends Controller
             'total'       => $total,
             'totalPages'  => (int) ceil($total / $perPage),
             'isInternal'  => $isInternal,
+            'accessType'  => $accessType,
         ], 'admin');
     }
 
@@ -70,6 +72,11 @@ class NewsController extends Controller
     public function store(): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/news/create');
+            return;
+        }
         $data = $this->collectFormData();
         $errors = $this->validateNews($data);
 
@@ -101,6 +108,7 @@ class NewsController extends Controller
             'content'   => $data['content'],
             'thumbnail' => $data['thumbnail'],
             'category'  => $data['category'],
+            'access_type'=> $data['access_type'],
             'is_internal'=> $data['is_internal'],
             'status'    => $data['status'],
             'created_by'=> ($data['creator_type'] ?? 'system') === 'admin' ? ($this->session->currentUser()['id'] ?? null) : null,
@@ -148,6 +156,11 @@ class NewsController extends Controller
     public function update(string $id): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/news/edit/' . $id);
+            return;
+        }
         $article = $this->newsModel->find((int) $id);
         if (!$article) {
             $this->session->flash('error', 'Không tìm thấy bài viết.');
@@ -182,6 +195,7 @@ class NewsController extends Controller
             'summary'    => $data['summary'],
             'content'    => $data['content'],
             'category'   => $data['category'],
+            'access_type'=> $data['access_type'],
             'is_internal'=> $data['is_internal'],
             'status'     => $data['status'],
             'created_by' => ($data['creator_type'] ?? 'system') === 'admin' ? ($this->session->currentUser()['id'] ?? null) : null,
@@ -215,6 +229,15 @@ class NewsController extends Controller
     public function destroy(string $id): void
     {
         $this->requireRole(ROLE_ADMIN);
+        if (!$this->verifyCsrf()) {
+            if ($this->isAjaxRequest()) {
+                $this->json(['success' => false, 'message' => 'Phiên làm việc hết hạn.'], 419);
+                return;
+            }
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/news');
+            return;
+        }
         $article = $this->newsModel->find((int) $id);
         if (!$article) {
             // Kiểm tra xem có phải AJAX request không
@@ -346,15 +369,22 @@ class NewsController extends Controller
 
     private function collectFormData(): array
     {
+        $accessType = $this->input('access_type', 'public');
+        if (!in_array($accessType, ['public', 'student', 'internal'])) {
+            $accessType = !empty($_POST['is_internal']) ? 'internal' : 'public';
+        }
+        $isInternal = ($accessType === 'internal') ? 1 : 0;
+
         return [
-            'title'     => trim($this->input('title', '')),
-            'summary'   => trim($this->input('summary', '')),
-            'content'   => trim($_POST['content'] ?? ''),
-            'thumbnail' => trim($this->input('thumbnail', '')),
-            'category'  => $this->input('category', 'Tin tức'),
-            'is_internal'=> isset($_POST['is_internal']) ? 1 : 0,
-            'status'    => $this->input('status', 'draft'),
-            'creator_type' => $this->input('creator_type', 'system'),
+            'title'       => trim($this->input('title', '')),
+            'summary'     => trim($this->input('summary', '')),
+            'content'     => trim($_POST['content'] ?? ''),
+            'thumbnail'   => trim($this->input('thumbnail', '')),
+            'category'    => $this->input('category', 'Tin tức'),
+            'access_type' => $accessType,
+            'is_internal' => $isInternal,
+            'status'      => $this->input('status', 'draft'),
+            'creator_type'=> $this->input('creator_type', 'system'),
         ];
     }
 
@@ -406,6 +436,10 @@ class NewsController extends Controller
 
         if (!in_array($data['category'], ['Tin tức', 'IELTS', 'Sự kiện', 'Khác'])) {
             $errors['category'] = 'Danh mục không hợp lệ.';
+        }
+
+        if (!in_array($data['access_type'], ['public', 'student', 'internal'])) {
+            $errors['access_type'] = 'Loại tin tức không hợp lệ.';
         }
 
         if (!in_array($data['status'], ['draft', 'published'])) {

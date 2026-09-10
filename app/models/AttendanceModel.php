@@ -110,7 +110,7 @@ class AttendanceModel extends Model
                 SUM(a.status = 'present')                             AS present_count,
                 SUM(a.status = 'absent')                              AS absent_count,
                 SUM(a.status = 'late')                                AS late_count,
-                ROUND(SUM(a.status = 'present') / COUNT(a.id) * 100) AS attendance_pct
+                CASE WHEN COUNT(a.id) > 0 THEN ROUND(SUM(a.status = 'present') / COUNT(a.id) * 100) ELSE 100 END AS attendance_pct
              FROM `enrollments` e
              JOIN `users` u        ON e.student_id = u.id
              LEFT JOIN `attendances` a ON a.student_id = u.id AND a.class_id = ?

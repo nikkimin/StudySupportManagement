@@ -16,11 +16,6 @@ $joinDate  = !empty($user['created_at']) ? date('d/m/Y', strtotime($user['create
 $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user['last_login_at'])) : 'Chưa ghi nhận';
 ?>
 
-<!-- Header -->
-<div class="mb-4">
-    <h2 class="fw-black mb-1" style="font-size:2rem;letter-spacing:-0.03em;color:var(--primary);">Hồ sơ cá nhân</h2>
-    <p class="mb-0 fw-medium" style="color:var(--on-surface-variant);">Xem và cập nhật thông tin tài khoản của bạn.</p>
-</div>
 
 <!-- ===== Card profile ngang (full width) ===== -->
 <div class="card-custom border-0 mb-4">
@@ -29,6 +24,7 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
         <!-- Cột trái: Avatar + tên + role -->
         <div class="text-center flex-shrink-0">
             <form action="<?= url('profile/avatar') ?>" method="POST" enctype="multipart/form-data" id="quickAvatarForm">
+                <?= csrfField() ?>
                 <!-- File input ẩn cho đổi avatar nhanh ở phần ảnh đại diện -->
                 <input type="file" id="quickAvatarInput" name="avatar" accept="image/*" class="d-none"
                        onchange="previewQuickAvatar(this)">
@@ -155,6 +151,7 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
         <div style="border-top:1px solid var(--surface-container-high);margin-top:1rem;padding-top:1.25rem;">
             <form action="<?= url('profile/update') ?>" method="POST"
                   enctype="multipart/form-data" id="profileForm" novalidate>
+                <?= csrfField() ?>
                 <div class="row g-3">
                     <!-- Họ tên -->
                     <div class="col-12 col-sm-6">
@@ -333,6 +330,7 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
     <div class="acc-body" style="overflow:hidden;max-height:0;transition:max-height 0.4s ease,opacity 0.3s ease;opacity:0;">
         <div style="border-top:1px solid var(--surface-container-high);margin-top:1rem;padding-top:1.25rem;">
             <form action="<?= url('profile/password') ?>" method="POST" id="pwForm" novalidate>
+                <?= csrfField() ?>
                 <div class="mx-auto" style="max-width:650px;">
                     <div class="d-flex flex-column gap-4">
                         <!-- Mật khẩu hiện tại -->

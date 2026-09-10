@@ -52,23 +52,37 @@ class ScheduleController extends Controller
             
             $room = $session['room'] ?? '';
             $isOnline = preg_match('/(zoom|meet|teams|online)/i', $room);
+            $shiftInfo = ClassSessionModel::getShiftInfo($session['start_time'] ?? '', $session['end_time'] ?? '');
+            $sessionNum = (int)($session['session_num'] ?? 1);
+            $rawStatus = $session['lesson_status'] === 'taught'
+                ? 'completed'
+                : ($session['lesson_status'] ?: $session['status']);
+            if ($rawStatus === 'taught') {
+                $rawStatus = 'completed';
+            }
             
+            $attCheck = ClassSessionModel::canTakeAttendance($date, $session['start_time'] ?? '');
+
             $scheduleData[$date][] = [
-                'id'             => $session['id'],
-                'class_id'       => $session['class_id'],
-                'course_name'    => $session['course_name'],
-                'class_name'     => $session['class_name'],
-                'course_level'   => (!empty($session['entry_score']) || !empty($session['target_score'])) ? ($session['entry_score'] . ' - ' . $session['target_score']) : 'N/A',
-                'class_schedule' => $session['class_schedule'] ?: 'Chưa xếp lịch',
-                'time'           => substr($session['start_time'], 0, 5) . ' - ' . substr($session['end_time'], 0, 5),
-                'room'           => $room ?: 'Chưa xếp phòng',
-                'teacher'        => 'Lớp của bạn',
-                'status'         => $session['lesson_status'] === 'taught'
-                    ? 'completed'
-                    : ($session['lesson_status'] ?: $session['status']),
-                'start_time'     => $session['start_time'],
-                'topic'          => $session['topic'] ?: 'Chưa có bài học',
-                'isOnline'       => $isOnline
+                'id'                  => $session['id'],
+                'class_id'            => $session['class_id'],
+                'course_name'         => $session['course_name'],
+                'class_name'          => $session['class_name'],
+                'course_level'        => (!empty($session['entry_score']) || !empty($session['target_score'])) ? ($session['entry_score'] . ' - ' . $session['target_score']) : 'N/A',
+                'class_schedule'      => $session['class_schedule'] ?: 'Chưa xếp lịch',
+                'time'                => substr($session['start_time'], 0, 5) . ' - ' . substr($session['end_time'], 0, 5),
+                'room'                => $room ?: 'Chưa xếp phòng',
+                'teacher'             => 'Lớp của bạn',
+                'status'              => $rawStatus,
+                'session_num'         => $sessionNum,
+                'shift_name'          => $shiftInfo['shift_name'],
+                'shift_time'          => $shiftInfo['shift_time'],
+                'shift_label'         => $shiftInfo['full_label'],
+                'start_time'          => $session['start_time'],
+                'topic'               => $session['topic'] ?: 'Chưa có bài học',
+                'isOnline'            => $isOnline,
+                'can_take_attendance' => $attCheck['allowed'],
+                'attendance_message'  => $attCheck['message'],
             ];
         }
 

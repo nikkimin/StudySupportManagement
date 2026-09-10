@@ -65,18 +65,12 @@ $pdfUrl = $sub['pdf_url'] ?? '';
 
 
 
-<div class="d-flex align-items-start justify-content-between gap-3 mb-4 flex-wrap">
-    <div>
-        <h2 class="fw-bolder mb-1" style="font-size:1.6rem;letter-spacing:-.5px;">
-            <span class="material-symbols-outlined align-middle me-2 text-primary">rate_review</span>
-            Chấm điểm Writing (IELTS Rubric)
-        </h2>
-        <p class="text-secondary mb-0" style="font-size:.88rem;">
-            Đề: <span class="fw-bold"><?= e($sub['quiz_title'] ?? '') ?></span> &nbsp;&bull;&nbsp;
-            Học viên: <span class="fw-bold text-dark"><?= e($sub['student_name'] ?? '') ?></span> &nbsp;&bull;&nbsp;
-            Task: <span class="badge bg-secondary">Task <?= $sub['task_num'] ?></span>
-        </p>
-    </div>
+<div class="mb-4">
+    <p class="text-secondary mb-0" style="font-size:.88rem;">
+        Đề: <span class="fw-bold"><?= e($sub['quiz_title'] ?? '') ?></span> &nbsp;&bull;&nbsp;
+        Học viên: <span class="fw-bold text-dark"><?= e($sub['student_name'] ?? '') ?></span> &nbsp;&bull;&nbsp;
+        Task: <span class="badge bg-secondary">Task <?= $sub['task_num'] ?></span>
+    </p>
 </div>
 
 <div class="row g-4 align-items-start">
@@ -113,6 +107,7 @@ $pdfUrl = $sub['pdf_url'] ?? '';
             </h6>
 
             <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/grade-writing') ?>" id="gradingForm">
+                <?= csrfField() ?>
                 <input type="hidden" name="submission_id" value="<?= (int)$sub['id'] ?>">
 
                 <!-- 1. Task Achievement / Response -->

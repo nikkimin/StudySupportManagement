@@ -52,24 +52,34 @@ class ReportModel extends Model
         $totalEnrollments = (int)(($this->db->queryOne("SELECT COUNT(*) AS total FROM enrollments" . $enrollmentCond, $enrollmentParams) ?: [])['total'] ?? 0);
         $totalDocuments = (int)(($this->db->queryOne("SELECT COUNT(*) AS total FROM documents" . $docCond, $docParams) ?: [])['total'] ?? 0);
         $totalNews = (int)(($this->db->queryOne("SELECT COUNT(*) AS total FROM news" . $newsCond, $newsParams) ?: [])['total'] ?? 0);
+        $newStudentsThisMonth = (int)(($this->db->queryOne("SELECT COUNT(*) AS total FROM users WHERE role = 'student' AND created_at >= DATE_FORMAT(NOW(), '%Y-%m-01 00:00:00')") ?: [])['total'] ?? 0);
+        $passRate = $this->getCenterWidePassRate($startDate, $endDate);
+        $attendanceRate = $this->getCenterWideAttendanceRate($startDate, $endDate);
 
         return [
-            'total_users'          => (int)($userCounts['total_users'] ?? 0),
-            'total_students'       => (int)($userCounts['total_students'] ?? 0),
-            'total_teachers'       => (int)($userCounts['total_teachers'] ?? 0),
-            'total_admins'         => (int)($userCounts['total_admins'] ?? 0),
-            'total_courses'        => $totalCourses,
-            'total_active_classes' => $totalActiveClasses,
-            'total_enrollments'    => $totalEnrollments,
-            'total_documents'      => $totalDocuments,
-            'total_news'           => $totalNews,
-            'pass_rate'            => $this->getCenterWidePassRate($startDate, $endDate),
-            'attendance_rate'      => $this->getCenterWideAttendanceRate($startDate, $endDate),
-            'capacity'             => $this->getClassCapacityUtilization(),
-            'recent_students'      => $this->getRecentStudents(5),
-            'active_classes'       => $this->getFeaturedActiveClasses(5),
-            'recent_news'          => $this->getRecentNews(5),
-            'recent_documents'     => $this->getRecentDocuments(5),
+            'total_users'             => (int)($userCounts['total_users'] ?? 0),
+            'total_students'          => (int)($userCounts['total_students'] ?? 0),
+            'total_teachers'          => (int)($userCounts['total_teachers'] ?? 0),
+            'total_admins'            => (int)($userCounts['total_admins'] ?? 0),
+            'total_courses'           => $totalCourses,
+            'total_active_classes'    => $totalActiveClasses,
+            'total_enrollments'       => $totalEnrollments,
+            'total_documents'         => $totalDocuments,
+            'total_news'              => $totalNews,
+            'new_students_this_month' => $newStudentsThisMonth,
+            'pass_rate'               => $passRate,
+            'attendance_rate'         => $attendanceRate,
+            'stats'                   => [
+                'total_students'          => (int)($userCounts['total_students'] ?? 0),
+                'new_students_this_month' => $newStudentsThisMonth,
+                'average_pass_rate'       => $passRate,
+                'average_attendance_rate' => $attendanceRate,
+            ],
+            'capacity'                => $this->getClassCapacityUtilization(),
+            'recent_students'         => $this->getRecentStudents(5),
+            'active_classes'          => $this->getFeaturedActiveClasses(5),
+            'recent_news'             => $this->getRecentNews(5),
+            'recent_documents'        => $this->getRecentDocuments(5),
         ];
     }
 
@@ -790,14 +800,56 @@ class ReportModel extends Model
             return strtotime($a['submitted_at'] ?? '1970-01-01') <=> strtotime($b['submitted_at'] ?? '1970-01-01');
         });
 
-        // Điểm đánh giá Speaking từ assessment_reports
+        // Lấy thêm các mốc đánh giá định kỳ từ assessment_reports cho cả 4 kỹ năng
+        $assListening = $this->db->query(
+            "SELECT CAST(NULLIF(r.listening_ielts, '') AS DECIMAL(4,1)) AS score,
+                    COALESCE(r.report_date, r.created_at) AS submitted_at,
+                    CONCAT('Đánh giá Nghe (', IFNULL(r.level, 'IELTS'), ')') AS title
+             FROM assessment_reports r
+             WHERE r.student_id = ? AND (r.listening_ielts IS NOT NULL AND r.listening_ielts != '')
+             ORDER BY COALESCE(r.report_date, r.created_at) ASC",
+            [$studentId]
+        );
+        if (!empty($assListening)) {
+            $listening = array_merge($listening, $assListening);
+            usort($listening, fn($a, $b) => strtotime($a['submitted_at'] ?? '1970-01-01') <=> strtotime($b['submitted_at'] ?? '1970-01-01'));
+        }
+
+        $assReading = $this->db->query(
+            "SELECT CAST(NULLIF(r.reading_ielts, '') AS DECIMAL(4,1)) AS score,
+                    COALESCE(r.report_date, r.created_at) AS submitted_at,
+                    CONCAT('Đánh giá Đọc (', IFNULL(r.level, 'IELTS'), ')') AS title
+             FROM assessment_reports r
+             WHERE r.student_id = ? AND (r.reading_ielts IS NOT NULL AND r.reading_ielts != '')
+             ORDER BY COALESCE(r.report_date, r.created_at) ASC",
+            [$studentId]
+        );
+        if (!empty($assReading)) {
+            $reading = array_merge($reading, $assReading);
+            usort($reading, fn($a, $b) => strtotime($a['submitted_at'] ?? '1970-01-01') <=> strtotime($b['submitted_at'] ?? '1970-01-01'));
+        }
+
+        $assWriting = $this->db->query(
+            "SELECT CAST(NULLIF(r.writing_ielts, '') AS DECIMAL(4,1)) AS score,
+                    COALESCE(r.report_date, r.created_at) AS submitted_at,
+                    CONCAT('Đánh giá Viết (', IFNULL(r.level, 'IELTS'), ')') AS title
+             FROM assessment_reports r
+             WHERE r.student_id = ? AND (r.writing_ielts IS NOT NULL AND r.writing_ielts != '')
+             ORDER BY COALESCE(r.report_date, r.created_at) ASC",
+            [$studentId]
+        );
+        if (!empty($assWriting)) {
+            $writing = array_merge($writing, $assWriting);
+            usort($writing, fn($a, $b) => strtotime($a['submitted_at'] ?? '1970-01-01') <=> strtotime($b['submitted_at'] ?? '1970-01-01'));
+        }
+
         $speaking = $this->db->query(
             "SELECT CAST(NULLIF(r.speaking_ielts, '') AS DECIMAL(4,1)) AS score,
-                    r.report_date AS submitted_at,
+                    COALESCE(r.report_date, r.created_at) AS submitted_at,
                     CONCAT('Đánh giá Speaking (', IFNULL(r.level, 'IELTS'), ')') AS title
              FROM assessment_reports r
-             WHERE r.student_id = ? AND (r.speaking_ielts IS NOT NULL OR r.speaking_score IS NOT NULL)
-             ORDER BY r.report_date ASC",
+             WHERE r.student_id = ? AND (r.speaking_ielts IS NOT NULL AND r.speaking_ielts != '')
+             ORDER BY COALESCE(r.report_date, r.created_at) ASC",
             [$studentId]
         );
 
@@ -835,6 +887,59 @@ class ReportModel extends Model
             }
         }
 
+        // Lấy phiếu đánh giá định kỳ (Assessment Report) mới nhất của học viên
+        $latestAssessment = $this->db->queryOne(
+            "SELECT r.*, cl.name AS class_name
+             FROM assessment_reports r
+             LEFT JOIN classes cl ON r.class_id = cl.id
+             WHERE r.student_id = ?
+             ORDER BY COALESCE(r.report_date, r.created_at) DESC, r.id DESC
+             LIMIT 1",
+            [$studentId]
+        );
+
+        $assessmentCountRow = $this->db->queryOne(
+            "SELECT COUNT(*) AS total FROM assessment_reports WHERE student_id = ?",
+            [$studentId]
+        );
+        $totalAssessments = (int)($assessmentCountRow['total'] ?? 0);
+
+        $toBand = function(?float $score10) use ($targetBand): float {
+            if ($score10 === null) {
+                return max(4.0, $targetBand - 0.5);
+            }
+            $band = round(($score10 / 10) * 9.0 * 2) / 2;
+            return max(1.0, min(9.0, $band));
+        };
+
+        $parseBand = function($ieltsVal, $scoreVal) use ($toBand): ?float {
+            if ($ieltsVal !== null && $ieltsVal !== '' && is_numeric($ieltsVal)) {
+                $val = (float)$ieltsVal;
+                if ($val >= 0 && $val <= 9.0) {
+                    return $val;
+                }
+            }
+            if ($scoreVal !== null && $scoreVal !== '') {
+                if (is_numeric($scoreVal)) {
+                    $val = (float)$scoreVal;
+                    if ($val <= 9.0) {
+                        return $val;
+                    } elseif ($val <= 40.0) {
+                        return $toBand(($val / 40.0) * 10);
+                    } elseif ($val <= 100.0) {
+                        return $toBand($val / 10.0);
+                    }
+                } elseif (is_string($scoreVal) && str_contains($scoreVal, '/')) {
+                    [$num, $den] = explode('/', $scoreVal, 2);
+                    if (is_numeric($num) && is_numeric($den) && (float)$den > 0) {
+                        $score10 = ((float)$num / (float)$den) * 10;
+                        return $toBand($score10);
+                    }
+                }
+            }
+            return null;
+        };
+
         // 1. Kỹ năng Nghe (Listening)
         $listeningRow = $this->db->queryOne(
             "SELECT AVG(qa.score) AS avg_score, COUNT(qa.id) AS test_count
@@ -844,7 +949,25 @@ class ReportModel extends Model
                AND (q.skill_type = 'listening' OR q.title LIKE '%Listening%' OR q.title LIKE '%Nghe%')",
             [$studentId]
         );
-        $listeningScore = $listeningRow && $listeningRow['avg_score'] !== null ? round((float)$listeningRow['avg_score'], 1) : null;
+        $listeningQuizScore = $listeningRow && $listeningRow['avg_score'] !== null ? round((float)$listeningRow['avg_score'], 1) : null;
+        $listeningQuizCount = (int)($listeningRow['test_count'] ?? 0);
+
+        $listeningAssessmentBand = $latestAssessment ? $parseBand($latestAssessment['listening_ielts'] ?? null, $latestAssessment['listening_score'] ?? null) : null;
+        if ($listeningAssessmentBand !== null) {
+            $listeningBand = $listeningAssessmentBand;
+            $listeningScore10 = round(($listeningBand / 9.0) * 10, 1);
+            $listeningTestCount = $totalAssessments;
+            $listeningSource = 'Phiếu đánh giá định kỳ';
+            $listeningSuggestion = !empty($latestAssessment['listening_improve'])
+                ? $latestAssessment['listening_improve']
+                : (!empty($latestAssessment['listening_comment']) ? $latestAssessment['listening_comment'] : 'Tập trung luyện bắt keyword và nghe ngữ điệu nối âm trong Section 3 & 4.');
+        } else {
+            $listeningBand = $toBand($listeningQuizScore);
+            $listeningScore10 = $listeningQuizScore ?? round(($listeningBand / 9.0) * 10, 1);
+            $listeningTestCount = $listeningQuizCount;
+            $listeningSource = 'Bài tập & Quiz Nghe';
+            $listeningSuggestion = 'Tập trung luyện bắt keyword và nghe ngữ điệu nối âm trong Section 3 & 4.';
+        }
 
         // 2. Kỹ năng Đọc (Reading)
         $readingRow = $this->db->queryOne(
@@ -855,7 +978,25 @@ class ReportModel extends Model
                AND (q.skill_type = 'reading' OR q.title LIKE '%Reading%' OR q.title LIKE '%Đọc%')",
             [$studentId]
         );
-        $readingScore = $readingRow && $readingRow['avg_score'] !== null ? round((float)$readingRow['avg_score'], 1) : null;
+        $readingQuizScore = $readingRow && $readingRow['avg_score'] !== null ? round((float)$readingRow['avg_score'], 1) : null;
+        $readingQuizCount = (int)($readingRow['test_count'] ?? 0);
+
+        $readingAssessmentBand = $latestAssessment ? $parseBand($latestAssessment['reading_ielts'] ?? null, $latestAssessment['reading_score'] ?? null) : null;
+        if ($readingAssessmentBand !== null) {
+            $readingBand = $readingAssessmentBand;
+            $readingScore10 = round(($readingBand / 9.0) * 10, 1);
+            $readingTestCount = $totalAssessments;
+            $readingSource = 'Phiếu đánh giá định kỳ';
+            $readingSuggestion = !empty($latestAssessment['reading_improve'])
+                ? $latestAssessment['reading_improve']
+                : (!empty($latestAssessment['reading_comment']) ? $latestAssessment['reading_comment'] : 'Cải thiện kỹ năng Skimming & Scanning, tránh bẫy dạng True/False/Not Given.');
+        } else {
+            $readingBand = $toBand($readingQuizScore);
+            $readingScore10 = $readingQuizScore ?? round(($readingBand / 9.0) * 10, 1);
+            $readingTestCount = $readingQuizCount;
+            $readingSource = 'Bài tập & Test Đọc';
+            $readingSuggestion = 'Cải thiện kỹ năng Skimming & Scanning, tránh bẫy dạng True/False/Not Given.';
+        }
 
         // 3. Kỹ năng Viết (Writing)
         $writingQuizRow = $this->db->queryOne(
@@ -874,106 +1015,94 @@ class ReportModel extends Model
 
         $wTotalCount = (int)($writingQuizRow['test_count'] ?? 0) + (int)($writingSubRow['test_count'] ?? 0);
         $wTotalScore = (float)($writingQuizRow['total_score'] ?? 0) + (float)($writingSubRow['total_score'] ?? 0);
-        $writingScore = $wTotalCount > 0 ? round($wTotalScore / $wTotalCount, 1) : null;
+        $writingQuizScore = $wTotalCount > 0 ? round($wTotalScore / $wTotalCount, 1) : null;
 
-        // 4. Kỹ năng Nói (Speaking) - Lấy từ phiếu đánh giá định kỳ assessment_reports
-        $speakingRow = $this->db->queryOne(
-            "SELECT r.speaking_ielts, r.speaking_score, r.speaking_comment, r.speaking_strength, r.speaking_weakness, r.speaking_improve, r.teacher_name, r.report_date
-             FROM assessment_reports r
-             WHERE r.student_id = ? AND (r.speaking_ielts IS NOT NULL OR r.speaking_score IS NOT NULL)
-             ORDER BY r.report_date DESC
-             LIMIT 1",
-            [$studentId]
-        );
-        $speakingCountRow = $this->db->queryOne(
-            "SELECT COUNT(*) AS test_count 
-             FROM assessment_reports 
-             WHERE student_id = ? AND (speaking_ielts IS NOT NULL OR speaking_score IS NOT NULL)",
-            [$studentId]
-        );
-
-        $toBand = function(?float $score10) use ($targetBand): float {
-            if ($score10 === null) {
-                return max(4.0, $targetBand - 0.5);
-            }
-            $band = round(($score10 / 10) * 9.0 * 2) / 2;
-            return max(1.0, min(9.0, $band));
-        };
-
-        $listeningBand = $toBand($listeningScore);
-        $readingBand   = $toBand($readingScore);
-        $writingBand   = $toBand($writingScore);
-
-        // Xử lý điểm Speaking từ Assessment
-        $speakingBand = null;
-        $speakingScore10 = null;
-        if (!empty($speakingRow['speaking_ielts']) && is_numeric($speakingRow['speaking_ielts'])) {
-            $speakingBand = (float)$speakingRow['speaking_ielts'];
-            $speakingScore10 = ($speakingBand / 9.0) * 10;
-        } elseif (!empty($speakingRow['speaking_score']) && is_numeric($speakingRow['speaking_score'])) {
-            $val = (float)$speakingRow['speaking_score'];
-            if ($val <= 9.0) {
-                $speakingBand = $val;
-                $speakingScore10 = ($speakingBand / 9.0) * 10;
-            } else {
-                $speakingScore10 = ($val / 40.0) * 10;
-                $speakingBand = $toBand($speakingScore10);
-            }
-        }
-
-        $speakingTestCount = (int)($speakingCountRow['test_count'] ?? 0);
-
-        if ($speakingBand === null) {
-            $speakingBand = max(4.0, $targetBand - 0.5);
-            $speakingScore10 = ($speakingBand / 9.0) * 10;
-            $speakingEval = 'Chờ đánh giá 1-1';
-            $speakingSugg = 'Kỹ năng Speaking được Giáo viên kiểm tra & chấm điểm trực tiếp qua các buổi đánh giá định kỳ 1-1.';
+        $writingAssessmentBand = $latestAssessment ? $parseBand($latestAssessment['writing_ielts'] ?? null, $latestAssessment['writing_score'] ?? null) : null;
+        if ($writingAssessmentBand !== null) {
+            $writingBand = $writingAssessmentBand;
+            $writingScore10 = round(($writingBand / 9.0) * 10, 1);
+            $writingTestCount = $totalAssessments;
+            $writingSource = 'Phiếu đánh giá định kỳ';
+            $writingSuggestion = !empty($latestAssessment['writing_improve'])
+                ? $latestAssessment['writing_improve']
+                : (!empty($latestAssessment['writing_comment']) ? $latestAssessment['writing_comment'] : 'Nâng cấp từ vựng học thuật (Lexical Resource) và liên kết đoạn văn (Cohesion).');
         } else {
-            $speakingEval = $speakingBand >= $targetBand ? 'Đạt mục tiêu' : 'Cần rèn thêm';
-            $speakingSugg = !empty($speakingRow['speaking_improve']) 
-                ? $speakingRow['speaking_improve'] 
-                : (!empty($speakingRow['speaking_comment']) ? $speakingRow['speaking_comment'] : 'Mở rộng câu trả lời Part 2 bằng kỹ thuật 5W1H và duy trì độ trôi chảy.');
+            $writingBand = $toBand($writingQuizScore);
+            $writingScore10 = $writingQuizScore ?? round(($writingBand / 9.0) * 10, 1);
+            $writingTestCount = $wTotalCount;
+            $writingSource = 'Bài viết & Tự luận';
+            $writingSuggestion = 'Nâng cấp từ vựng học thuật (Lexical Resource) và liên kết đoạn văn (Cohesion).';
         }
 
-        $overallBand = round((($listeningBand + $readingBand + $writingBand + $speakingBand) / 4) * 2) / 2;
+        // 4. Kỹ năng Nói (Speaking)
+        $speakingAssessmentBand = $latestAssessment ? $parseBand($latestAssessment['speaking_ielts'] ?? null, $latestAssessment['speaking_score'] ?? null) : null;
+        if ($speakingAssessmentBand !== null) {
+            $speakingBand = $speakingAssessmentBand;
+            $speakingScore10 = round(($speakingBand / 9.0) * 10, 1);
+            $speakingTestCount = $totalAssessments;
+            $speakingSource = 'Phiếu đánh giá định kỳ';
+            $speakingEval = $speakingBand >= $targetBand ? 'Đạt mục tiêu' : 'Cần rèn thêm';
+            $speakingSuggestion = !empty($latestAssessment['speaking_improve'])
+                ? $latestAssessment['speaking_improve']
+                : (!empty($latestAssessment['speaking_comment']) ? $latestAssessment['speaking_comment'] : 'Mở rộng câu trả lời Part 2 bằng kỹ thuật 5W1H và duy trì độ trôi chảy.');
+        } else {
+            $speakingBand = max(4.0, $targetBand - 0.5);
+            $speakingScore10 = round(($speakingBand / 9.0) * 10, 1);
+            $speakingTestCount = 0;
+            $speakingSource = 'Phiếu đánh giá định kỳ';
+            $speakingEval = 'Chờ đánh giá 1-1';
+            $speakingSuggestion = 'Kỹ năng Speaking được Giáo viên kiểm tra & chấm điểm trực tiếp qua các buổi đánh giá định kỳ 1-1.';
+        }
+
+        if ($latestAssessment && !empty($latestAssessment['overall_band']) && is_numeric($latestAssessment['overall_band'])) {
+            $overallBand = (float)$latestAssessment['overall_band'];
+        } else {
+            $overallBand = round((($listeningBand + $readingBand + $writingBand + $speakingBand) / 4) * 2) / 2;
+        }
 
         return [
-            'course'         => $courseInfo,
-            'target_band'    => $targetBand,
-            'overall_band'   => $overallBand,
-            'skills'         => [
+            'course'            => $courseInfo,
+            'target_band'       => $targetBand,
+            'overall_band'      => $overallBand,
+            'has_assessment'    => !empty($latestAssessment),
+            'latest_assessment' => $latestAssessment,
+            'assessment_count'  => $totalAssessments,
+            'skills'            => [
                 'Listening' => [
                     'key'        => 'listening',
                     'name'       => 'Kỹ năng Nghe (Listening)',
                     'short_name' => 'Nghe (Listening)',
-                    'score10'    => $listeningScore ?? ($listeningBand / 9.0 * 10),
+                    'score10'    => $listeningScore10,
                     'band'       => $listeningBand,
                     'target'     => $targetBand,
-                    'test_count' => (int)($listeningRow['test_count'] ?? 0),
+                    'test_count' => $listeningTestCount,
                     'evaluation' => $listeningBand >= $targetBand ? 'Đạt mục tiêu' : 'Cần rèn thêm',
-                    'suggestion' => 'Tập trung luyện bắt keyword và nghe ngữ điệu nối âm trong Section 3 & 4.',
+                    'suggestion' => $listeningSuggestion,
+                    'source'     => $listeningSource,
                 ],
                 'Reading' => [
                     'key'        => 'reading',
                     'name'       => 'Kỹ năng Đọc (Reading)',
                     'short_name' => 'Đọc (Reading)',
-                    'score10'    => $readingScore ?? ($readingBand / 9.0 * 10),
+                    'score10'    => $readingScore10,
                     'band'       => $readingBand,
                     'target'     => $targetBand,
-                    'test_count' => (int)($readingRow['test_count'] ?? 0),
+                    'test_count' => $readingTestCount,
                     'evaluation' => $readingBand >= $targetBand ? 'Đạt mục tiêu' : 'Cần rèn thêm',
-                    'suggestion' => 'Cải thiện kỹ năng Skimming & Scanning, tránh bẫy dạng True/False/Not Given.',
+                    'suggestion' => $readingSuggestion,
+                    'source'     => $readingSource,
                 ],
                 'Writing' => [
                     'key'        => 'writing',
                     'name'       => 'Kỹ năng Viết (Writing)',
                     'short_name' => 'Viết (Writing)',
-                    'score10'    => $writingScore ?? ($writingBand / 9.0 * 10),
+                    'score10'    => $writingScore10,
                     'band'       => $writingBand,
                     'target'     => $targetBand,
-                    'test_count' => $wTotalCount,
+                    'test_count' => $writingTestCount,
                     'evaluation' => $writingBand >= $targetBand ? 'Đạt mục tiêu' : 'Cần rèn thêm',
-                    'suggestion' => 'Nâng cấp từ vựng học thuật (Lexical Resource) và liên kết đoạn văn (Cohesion).',
+                    'suggestion' => $writingSuggestion,
+                    'source'     => $writingSource,
                 ],
                 'Speaking' => [
                     'key'        => 'speaking',
@@ -984,7 +1113,8 @@ class ReportModel extends Model
                     'target'     => $targetBand,
                     'test_count' => $speakingTestCount,
                     'evaluation' => $speakingEval,
-                    'suggestion' => $speakingSugg,
+                    'suggestion' => $speakingSuggestion,
+                    'source'     => $speakingSource,
                 ],
             ]
         ];
@@ -1169,7 +1299,9 @@ class ReportModel extends Model
             "SELECT u.id, u.full_name, u.email, u.avatar,
                     (SELECT COUNT(*) FROM classes cl WHERE cl.teacher_id = u.id AND cl.status = 'active') as active_classes_count,
                     (SELECT COUNT(*) FROM class_sessions cs JOIN classes cl ON cs.class_id = cl.id WHERE cl.teacher_id = u.id AND cs.session_date <= CURDATE()) as sessions_taught,
-                    (SELECT COUNT(*) FROM submissions s JOIN assignments a ON s.assignment_id = a.id WHERE a.teacher_id = u.id AND s.score IS NOT NULL) as assignments_graded
+                    (SELECT COUNT(*) FROM submissions s JOIN assignments a ON s.assignment_id = a.id WHERE a.teacher_id = u.id AND s.score IS NOT NULL) as assignments_graded,
+                    COALESCE((SELECT ROUND(AVG(s.score), 1) FROM submissions s JOIN assignments a ON s.assignment_id = a.id WHERE a.teacher_id = u.id AND s.score IS NOT NULL), 0.0) as avg_class_gpa,
+                    COALESCE((SELECT ROUND((SUM(att.status = 'present') / COUNT(*)) * 100) FROM attendances att JOIN classes cl ON att.class_id = cl.id WHERE cl.teacher_id = u.id), 0) as avg_attendance_rate
              FROM users u
              WHERE u.role = 'teacher' AND u.status = 'active'
              ORDER BY sessions_taught DESC, assignments_graded DESC
@@ -1180,6 +1312,35 @@ class ReportModel extends Model
         $pendingSupport = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM support_requests WHERE status IN ('pending_approval', 'sent', 'processing')") ?: [])['total'] ?? 0);
         $pendingContracts = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM contracts WHERE status = 'draft'") ?: [])['total'] ?? 0);
         $pendingEnrollments = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM enrollments WHERE status = 'pending' OR (status = 'active' AND (class_id IS NULL OR class_id = 0))") ?: [])['total'] ?? 0);
+        $pendingChangeRequests = (int)(($this->db->queryOne("SELECT COUNT(*) as total FROM change_requests WHERE status = 'pending'") ?: [])['total'] ?? 0);
+
+        // Pending lists for detail tabs in compliance/action command centers
+        $pendingSupportList = $this->db->query(
+            "SELECT sr.*, u.full_name as user_name, u.role as user_role, c.name as course_name 
+             FROM support_requests sr 
+             LEFT JOIN users u ON sr.user_id = u.id 
+             LEFT JOIN courses c ON sr.course_id = c.id
+             WHERE sr.status IN ('pending_approval', 'sent') 
+             ORDER BY sr.created_at DESC LIMIT 6"
+        );
+        $pendingContractsList = $this->db->query(
+            "SELECT c.*, u.full_name as user_name, u.role as user_role 
+             FROM contracts c 
+             LEFT JOIN users u ON c.user_id = u.id 
+             WHERE c.status = 'draft' 
+             ORDER BY c.id DESC LIMIT 6"
+        );
+        $pendingEnrollmentsList = $this->db->query(
+            "SELECT e.*, u.full_name as student_name, u.email as student_email, c.name as course_name 
+             FROM enrollments e 
+             LEFT JOIN users u ON e.student_id = u.id 
+             LEFT JOIN courses c ON e.course_id = c.id 
+             WHERE e.status = 'pending' OR (e.status = 'active' AND (e.class_id IS NULL OR e.class_id = 0)) 
+             ORDER BY e.id DESC LIMIT 6"
+        );
+        $pendingChangeRequestsList = $this->db->query(
+            "SELECT * FROM change_requests WHERE status = 'pending' ORDER BY id DESC LIMIT 6"
+        );
 
         // Recent Audit logs
         $recentLogs = $this->db->query("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 5");
@@ -1191,12 +1352,23 @@ class ReportModel extends Model
                 'content_gaps' => $contentGaps,
                 'total_alerts' => count($notRecorded) + count($lateRecorded) + count($contentGaps),
             ],
+            'alerts' => [
+                'unrecorded_sessions_count' => count($notRecorded),
+                'late_attendance_count'     => count($lateRecorded),
+                'missing_materials_count'   => count($contentGaps),
+            ],
             'grade_distribution' => $gradeDistribution,
             'at_risk_students' => $atRiskStudents,
             'top_teachers' => $topTeachers,
             'pending_support_count' => $pendingSupport,
+            'pending_support_requests_count' => $pendingSupport,
+            'pending_support_list' => $pendingSupportList,
             'pending_contracts_count' => $pendingContracts,
+            'pending_contracts_list' => $pendingContractsList,
             'pending_enrollments_count' => $pendingEnrollments,
+            'pending_enrollments_list' => $pendingEnrollmentsList,
+            'pending_change_requests_count' => $pendingChangeRequests,
+            'pending_change_requests_list' => $pendingChangeRequestsList,
             'capacity' => $this->getClassCapacityUtilization(),
             'recent_logs' => $recentLogs,
         ];
@@ -1244,7 +1416,11 @@ class ReportModel extends Model
             "SELECT 
                 COUNT(*) as total_reports,
                 COUNT(DISTINCT r.student_id) as total_assessed_students,
-                COUNT(DISTINCT r.class_id) as total_assessed_classes
+                COUNT(DISTINCT r.class_id) as total_assessed_classes,
+                COALESCE(AVG(NULLIF(CAST(r.listening_ielts AS DECIMAL(3,1)), 0)), 0) as avg_listening,
+                COALESCE(AVG(NULLIF(CAST(r.reading_ielts AS DECIMAL(3,1)), 0)), 0) as avg_reading,
+                COALESCE(AVG(NULLIF(CAST(r.speaking_ielts AS DECIMAL(3,1)), 0)), 0) as avg_speaking,
+                COALESCE(AVG(NULLIF(CAST(r.writing_ielts AS DECIMAL(3,1)), 0)), 0) as avg_writing
              FROM assessment_reports r" . $cond,
             $params
         ) ?: [];
@@ -1253,6 +1429,7 @@ class ReportModel extends Model
             "SELECT r.id, r.student_id, r.class_id, r.level, r.teacher_name, r.examiner_name,
                     r.listening_ielts, r.reading_ielts, r.speaking_ielts, r.writing_ielts,
                     r.listening_score, r.reading_score, r.speaking_score, r.writing_score,
+                    r.overall_band, r.overall_band as overall_ielts, r.rating_result,
                     r.created_at,
                     u.full_name as student_name, u.email as student_email, u.avatar as student_avatar,
                     c.name as class_name
@@ -1269,7 +1446,14 @@ class ReportModel extends Model
             'total_reports' => (int)($summary['total_reports'] ?? 0),
             'total_assessed_students' => (int)($summary['total_assessed_students'] ?? 0),
             'total_assessed_classes' => (int)($summary['total_assessed_classes'] ?? 0),
+            'stats' => [
+                'avg_listening' => round((float)($summary['avg_listening'] ?? 0), 1),
+                'avg_reading'   => round((float)($summary['avg_reading'] ?? 0), 1),
+                'avg_speaking'  => round((float)($summary['avg_speaking'] ?? 0), 1),
+                'avg_writing'   => round((float)($summary['avg_writing'] ?? 0), 1),
+            ],
             'recent_reports' => $recent,
+            'recent_mock_tests' => $recent,
         ];
     }
 }

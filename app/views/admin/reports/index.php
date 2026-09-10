@@ -46,23 +46,24 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 }
 </style>
 
+<?php $reportPrefix = hasRole(ROLE_MANAGER) ? 'manager' : 'admin'; ?>
 <!-- Tab điều hướng chuyển đổi Báo cáo -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-2 border-bottom">
     <ul class="nav nav-pills gap-2 no-print" id="reportNavTabs">
         <li class="nav-item">
-            <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url('admin/reports/compliance') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
+            <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url($reportPrefix . '/reports/compliance') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
                 <span class="material-symbols-outlined" style="font-size: 1.15rem;">fact_check</span>
                 <span>Báo cáo tuân thủ</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link active rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2 shadow-sm" href="<?= url('admin/reports') ?>" style="font-size: 0.9rem;">
+            <a class="nav-link active rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2 shadow-sm" href="<?= url($reportPrefix . '/reports') ?>" style="font-size: 0.9rem;">
                 <span class="material-symbols-outlined" style="font-size: 1.15rem;">trending_up</span>
                 <span>Chỉ số hoạt động & Hiệu suất</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url('admin/dashboard') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
+            <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url($reportPrefix . '/dashboard') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
                 <span class="material-symbols-outlined" style="font-size: 1.15rem;">analytics</span>
                 <span>Tổng quan</span>
             </a>
@@ -130,16 +131,20 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
         </a>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
-            <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Tỷ lệ đạt học tập</p>
-            <p class="fs-3 fw-bolder mb-0"><?= (int)($overview['pass_rate'] ?? 0) ?>%</p>
-        </div>
+        <a href="#academicResultsSection" class="text-decoration-none text-body">
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 clickable-interactive" style="transition:transform .15s; background: var(--surface-container-lowest);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+                <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Tỷ lệ đạt học tập</p>
+                <p class="fs-3 fw-bolder mb-0" style="color: #059669;"><?= (int)($overview['pass_rate'] ?? 0) ?>%</p>
+            </div>
+        </a>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
-            <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Chuyên cần trung bình</p>
-            <p class="fs-3 fw-bolder mb-0"><?= (int)($overview['attendance_rate'] ?? 0) ?>%</p>
-        </div>
+        <a href="<?= url('admin/reports/compliance#absenceStatsSection') ?>" class="text-decoration-none text-body">
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 clickable-interactive" style="transition:transform .15s; background: var(--surface-container-lowest);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+                <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Chuyên cần trung bình</p>
+                <p class="fs-3 fw-bolder mb-0" style="color: #2563eb;"><?= (int)($overview['attendance_rate'] ?? 0) ?>%</p>
+            </div>
+        </a>
     </div>
 </div>
 
@@ -152,7 +157,9 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
             <div class="overflow-y-auto" style="max-height: 290px;">
                 <?php foreach (($academic['alerts'] ?? []) as $alert): ?>
                     <?php $alertStyle = $alert['type'] === 'warning' ? ['#fff7ed', '#d97706', 'warning'] : ($alert['type'] === 'success' ? ['#ecfdf5', '#059669', 'check_circle'] : ['#eff6ff', '#2563eb', 'info']); ?>
-                    <div class="d-flex gap-3 p-3 rounded-3 mb-3" style="background:<?= $alertStyle[0] ?>;">
+                    <div class="d-flex gap-3 p-3 rounded-3 mb-3 clickable-row" 
+                         style="background:<?= $alertStyle[0] ?>; cursor: pointer;"
+                         onclick="window.location.href='<?= url('admin/reports/compliance#absenceStatsSection') ?>'">
                         <span class="material-symbols-outlined" style="color:<?= $alertStyle[1] ?>;font-size:1.25rem;"><?= $alertStyle[2] ?></span>
                         <p class="mb-0 small" style="color:var(--on-surface-variant);"><?= e($alert['message']) ?></p>
                     </div>
@@ -166,7 +173,7 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 
     <!-- Chất lượng học tập chi tiết -->
     <div class="col-12 col-xl-7">
-        <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
+        <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4" id="academicResultsSection" style="background: var(--surface-container-lowest);">
             <div class="d-flex align-items-start justify-content-between gap-3 mb-4">
                 <div>
                     <h2 class="fs-5 fw-bolder mb-1">Chất lượng học vụ & Điểm danh</h2>
@@ -175,7 +182,7 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
                 <span class="material-symbols-outlined text-primary-custom">school</span>
             </div>
             <div class="row g-4">
-                <div class="col-md-6">
+                <div class="col-md-6 clickable-interactive p-2 rounded-3" onclick="window.location.href='<?= url('admin/quizzes') ?>'" title="Xem chi tiết danh sách đề thi trắc nghiệm">
                     <p class="fw-bold mb-2">Bài trắc nghiệm</p>
                     <div class="d-flex justify-content-between small mb-1">
                         <span class="text-outline"><?= (int)$quiz['passed'] ?>/<?= (int)$quiz['graded'] ?> bài đạt</span>
@@ -184,9 +191,9 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
                     <div class="progress mb-1" style="height:8px;background:var(--surface-container-high); border-radius: 4px;">
                         <div class="progress-bar" style="width:<?= (int)$quiz['pass_rate'] ?>%;background:var(--primary); border-radius: 4px;"></div>
                     </div>
-                    <small class="text-outline">Điểm từ 5.0 trở lên</small>
+                    <small class="text-outline">Điểm từ 5.0 trở lên &rarr;</small>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-6 clickable-interactive p-2 rounded-3" onclick="window.location.href='<?= url('admin/quizzes') ?>'" title="Xem chi tiết danh sách bài tự luận">
                     <p class="fw-bold mb-2">Bài tập tự luận</p>
                     <div class="d-flex justify-content-between small mb-1">
                         <span class="text-outline"><?= (int)$submission['passed'] ?>/<?= (int)$submission['graded'] ?> bài đạt</span>
@@ -195,12 +202,17 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
                     <div class="progress mb-1" style="height:8px;background:var(--surface-container-high); border-radius: 4px;">
                         <div class="progress-bar" style="width:<?= (int)$submission['pass_rate'] ?>%;background:#7c3aed; border-radius: 4px;"></div>
                     </div>
-                    <small class="text-outline">Điểm từ 5.0 trở lên</small>
+                    <small class="text-outline">Điểm từ 5.0 trở lên &rarr;</small>
                 </div>
             </div>
             <div class="border-top mt-4 pt-4" style="border-color:var(--outline-variant)!important;">
-                <div class="d-flex justify-content-between align-items-center mb-3"><span class="fw-bold">Phân bổ chuyên cần</span><strong style="color:#059669;"><?= (int)$attendance['rate'] ?>%</strong></div>
-                <div class="row g-2 text-center">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-bold">Phân bổ chuyên cần</span>
+                    <a href="<?= url('admin/reports/compliance#absenceStatsSection') ?>" class="text-decoration-none fw-bold" style="color:#059669;">
+                        <?= (int)$attendance['rate'] ?>% (Chi tiết &rarr;)
+                    </a>
+                </div>
+                <div class="row g-2 text-center clickable-row" onclick="window.location.href='<?= url('admin/reports/compliance#absenceStatsSection') ?>'" title="Xem phân bổ chuyên cần chi tiết">
                     <div class="col-4"><div class="rounded-3 p-2" style="background:rgba(5,150,105,.1);"><strong class="d-block" style="color:#059669;"><?= (int)$attendance['present'] ?></strong><small class="text-outline">Có mặt</small></div></div>
                     <div class="col-4"><div class="rounded-3 p-2" style="background:rgba(220,38,38,.1);"><strong class="d-block" style="color:#dc2626;"><?= (int)$attendance['absent'] ?></strong><small class="text-outline">Vắng</small></div></div>
                     <div class="col-4"><div class="rounded-3 p-2" style="background:rgba(217,119,6,.1);"><strong class="d-block" style="color:#d97706;"><?= (int)$attendance['late'] ?></strong><small class="text-outline">Muộn</small></div></div>
@@ -276,14 +288,13 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 </div>
 
 <!-- Báo cáo Đánh giá Năng lực 4 Kỹ năng (Assessment Reports Analytics) -->
-<div class="card-custom mb-4 border-0 shadow-sm rounded-4 overflow-hidden" style="background: var(--surface-container-lowest);">
+<div class="card-custom mb-4 border-0 shadow-sm rounded-4 overflow-hidden" id="assessmentReportsSection" style="background: var(--surface-container-lowest);">
     <div class="p-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--outline-variant)!important;">
         <div>
             <div class="d-flex align-items-center gap-2">
                 <h2 class="fs-5 fw-bolder mb-0">Đánh giá Năng lực 4 Kỹ năng & Thi thử định kỳ</h2>
                 <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-bold"><?= (int)($assessments['total_reports'] ?? 0) ?> bài đánh giá</span>
             </div>
-            <p class="text-outline small mb-0 mt-1">Tổng hợp kết quả kiểm tra năng lực Listening, Reading, Speaking, Writing và thang điểm IELTS theo lớp.</p>
         </div>
         <div class="d-flex align-items-center gap-2 no-print">
             <a href="<?= url('assessments') ?>" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1">
@@ -319,7 +330,9 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
             <div class="row g-3">
                 <?php foreach ($assessments['recent_reports'] as $ar): ?>
                     <div class="col-12 col-md-6 col-xl-4">
-                        <div class="p-3 rounded-3 border h-100 d-flex flex-column justify-content-between" style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important;">
+                        <div class="p-3 rounded-3 border h-100 d-flex flex-column justify-content-between clickable-interactive" 
+                             style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important; cursor: pointer;"
+                             onclick="window.location.href='<?= url('assessments/' . $ar['id']) ?>'">
                             <div>
                                 <div class="d-flex justify-content-between align-items-start mb-2">
                                     <div class="d-flex align-items-center gap-2">
@@ -340,7 +353,7 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
                             </div>
                             <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--outline-variant) !important; font-size: 0.75rem;">
                                 <span class="text-outline"><?= !empty($ar['created_at']) ? date('d/m/Y', strtotime($ar['created_at'])) : '—' ?></span>
-                                <a href="<?= url('assessments/' . $ar['id']) ?>" class="fw-bold text-primary-custom text-decoration-none">Chi tiết →</a>
+                                <span class="fw-bold text-primary-custom">Chi tiết →</span>
                             </div>
                         </div>
                     </div>
@@ -351,11 +364,10 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 </div>
 
 <!-- Báo cáo hiệu suất giảng dạy giáo viên (Có phân trang, tìm kiếm, sắp xếp) -->
-<div class="card-custom mb-4 border-0 shadow-sm rounded-4 overflow-hidden" style="background: var(--surface-container-lowest);">
+<div class="card-custom mb-4 border-0 shadow-sm rounded-4 overflow-hidden" id="teacherSection" style="background: var(--surface-container-lowest);">
     <div class="p-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--outline-variant)!important;">
         <div>
-            <h2 class="fs-5 fw-bolder mb-1">Hiệu suất Giảng dạy & Chấm điểm (Giáo viên)</h2>
-            <p class="text-outline small mb-0">Thống kê số buổi đã dạy và tổng số bài đã chấm điểm.</p>
+            <h2 class="fs-5 fw-bolder mb-0">Hiệu suất Giảng dạy & Chấm điểm</h2>
         </div>
         <div class="d-flex align-items-center gap-2 no-print">
             <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('teacherTable', 'Bao_cao_hieu_suat_giao_vien.csv')" title="Xuất file CSV cho Excel">
@@ -377,7 +389,7 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
             </thead>
             <tbody>
                 <?php foreach ($teachersPerformance as $t): ?>
-                    <tr style="cursor: pointer;" onclick="window.location='<?= url('admin/users/edit/' . $t['id']) ?>'">
+                    <tr id="teacher-row-<?= $t['id'] ?>" class="clickable-row" style="cursor: pointer;" onclick="window.location='<?= url('admin/users/edit/' . $t['id']) ?>'">
                         <td class="px-4 py-3">
                             <div class="d-flex align-items-center gap-2">
                                 <?= renderAvatar($t['avatar'] ?? null, $t['full_name'], 30, '0.65rem', '', 'teacher') ?>
@@ -404,11 +416,10 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 </div>
 
 <!-- Báo cáo Học viên Cảnh báo học tập (GPA thấp hoặc Chuyên cần thấp) -->
-<div class="card-custom border-0 shadow-sm rounded-4 overflow-hidden mb-4" style="background: var(--surface-container-lowest);">
+<div class="card-custom border-0 shadow-sm rounded-4 overflow-hidden mb-4" id="studentAlertSection" style="background: var(--surface-container-lowest);">
     <div class="p-4 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style="border-color:var(--outline-variant)!important;">
         <div>
-            <h2 class="fs-5 fw-bolder mb-1">Cảnh báo Học lực & Điểm chuyên cần (Học viên)</h2>
-            <p class="text-outline small mb-0">Học viên có nguy cơ cần hỗ trợ: Chuyên cần < 75% hoặc Điểm TB < 5.0.</p>
+            <h2 class="fs-5 fw-bolder mb-0">Cảnh báo Học lực & Điểm chuyên cần</h2>
         </div>
         <div class="d-flex align-items-center gap-2 no-print">
             <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('studentTable', 'Bao_cao_canh_bao_hoc_vien.csv')" title="Xuất file CSV cho Excel">
@@ -443,7 +454,7 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
                     if (!$isAttendanceAlert && !$isGpaAlert) continue; // Chỉ hiển thị học sinh bị cảnh báo
                     $alertCount++;
                 ?>
-                    <tr data-alert-type="<?= $isAttendanceAlert && $isGpaAlert ? 'both' : ($isAttendanceAlert ? 'attendance' : 'gpa') ?>">
+                    <tr id="student-row-<?= $s['id'] ?>" class="clickable-row" data-alert-type="<?= $isAttendanceAlert && $isGpaAlert ? 'both' : ($isAttendanceAlert ? 'attendance' : 'gpa') ?>" style="cursor: pointer;" onclick="window.location='<?= url('admin/users/edit/' . $s['id']) ?>'">
                         <td class="px-4 py-3">
                             <div class="d-flex align-items-center gap-2">
                                 <?= renderAvatar($s['avatar'] ?? null, $s['full_name'], 30, '0.65rem', '', 'student') ?>
@@ -461,7 +472,7 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
                                 <?= number_format((float)$s['gpa'], 1) ?>
                             </span>
                         </td>
-                        <td class="px-4 py-3 text-end">
+                        <td class="px-4 py-3 text-end" onclick="event.stopPropagation();">
                             <a href="<?= url('admin/users/edit/' . $s['id']) ?>" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" style="font-size: 0.75rem;">Chi tiết</a>
                         </td>
                     </tr>
@@ -483,24 +494,23 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
 <!-- Báo cáo Giám sát Tuân thủ Giảng viên (Attendance Compliance Auditing) -->
 <div class="card-custom mb-4 border-0 shadow-sm rounded-4 overflow-hidden" style="background: var(--surface-container-lowest);">
     <div class="p-4 border-bottom" style="border-color:var(--outline-variant)!important;">
-        <h2 class="fs-5 fw-bolder mb-1">Giám sát & Đánh giá Tuân thủ Giảng viên</h2>
-        <p class="text-outline small mb-3">Quản lý và theo dõi thời gian điểm danh, chất lượng giáo án và tình hình chuyên cần của các lớp học.</p>
+        <h2 class="fs-5 fw-bolder mb-3">Giám sát & Đánh giá Tuân thủ Giảng viên</h2>
         
         <!-- Điều hướng Tabs -->
         <ul class="nav nav-pills gap-2 no-print" id="complianceTabs" role="tablist" style="border: none;">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active rounded-pill fw-bold" id="compliance-tab" data-bs-toggle="tab" data-bs-target="#compliance-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
-                    Giám sát điểm danh (<?= count($report['compliance']['attendance_compliance'] ?? []) ?>)
+                    Giám sát điểm danh
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link rounded-pill fw-bold" id="absentee-tab" data-bs-toggle="tab" data-bs-target="#absentee-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
-                    Tỷ lệ vắng học (<?= count($report['compliance']['high_absentee_classes'] ?? []) ?>)
+                    Tỷ lệ vắng học
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link rounded-pill fw-bold" id="materials-alert-tab" data-bs-toggle="tab" data-bs-target="#materials-alert-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
-                    Cảnh báo giáo án (<?= count($report['compliance']['lesson_material_alerts'] ?? []) ?>)
+                    Cảnh báo giáo án
                 </button>
             </li>
         </ul>

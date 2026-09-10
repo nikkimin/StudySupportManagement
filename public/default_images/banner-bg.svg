@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" width="100%" height="100%" preserveAspectRatio="none">
+    <defs>
+        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0d1c38"/>
+            <stop offset="50%" stop-color="#16538E"/>
+            <stop offset="100%" stop-color="#0a1529"/>
+        </linearGradient>
+        <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#F49819" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="#F49819" stop-opacity="0.02"/>
+        </linearGradient>
+    </defs>
+    <rect width="1440" height="320" fill="url(#bgGrad)"/>
+    <circle cx="150" cy="80" r="220" fill="url(#accentGrad)"/>
+    <circle cx="1320" cy="240" r="280" fill="url(#accentGrad)"/>
+    <path d="M0,192L48,197.3C96,203,192,213,288,197.3C384,181,480,139,576,144C672,149,768,203,864,208C960,213,1056,171,1152,149.3C1248,128,1344,128,1392,128L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z" fill="#ffffff" fill-opacity="0.04"/>
+    <path d="M0,96L60,117.3C120,139,240,181,360,170.7C480,160,600,96,720,85.3C840,75,960,117,1080,138.7C1200,160,1320,160,1380,160L1440,160L1440,320L1380,320C1320,320,1200,320,1080,320C960,320,840,320,720,320C600,320,480,320,360,320C240,320,120,320,60,320L0,320Z" fill="#F49819" fill-opacity="0.05"/>
+</svg>

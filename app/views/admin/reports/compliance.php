@@ -34,23 +34,24 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
 }
 </style>
 
+<?php $reportPrefix = hasRole(ROLE_MANAGER) ? 'manager' : 'admin'; ?>
 <!-- Tab điều hướng chuyển đổi Báo cáo -->
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-2 border-bottom">
     <ul class="nav nav-pills gap-2 no-print" id="reportNavTabs">
         <li class="nav-item">
-            <a class="nav-link active rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2 shadow-sm" href="<?= url('admin/reports/compliance') ?>" style="font-size: 0.9rem;">
+            <a class="nav-link active rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2 shadow-sm" href="<?= url($reportPrefix . '/reports/compliance') ?>" style="font-size: 0.9rem;">
                 <span class="material-symbols-outlined" style="font-size: 1.15rem;">fact_check</span>
                 <span>Báo cáo tuân thủ</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url('admin/reports') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
+            <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url($reportPrefix . '/reports') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
                 <span class="material-symbols-outlined" style="font-size: 1.15rem;">trending_up</span>
                 <span>Chỉ số hoạt động & Hiệu suất</span>
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url('admin/dashboard') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
+            <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url($reportPrefix . '/dashboard') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
                 <span class="material-symbols-outlined" style="font-size: 1.15rem;">analytics</span>
                 <span>Tổng quan</span>
             </a>
@@ -71,33 +72,45 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
 <!-- KPI tổng quan -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
+        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 clickable-interactive" 
+             style="background: var(--surface-container-lowest); cursor: pointer;"
+             onclick="window.scrollToAndHighlight('tabNotRecorded')"
+             title="Nhấp để xem danh sách ca chưa điểm danh">
             <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Chưa điểm danh</p>
             <p class="fs-3 fw-bolder mb-0 text-danger"><?= count($notRecorded) ?></p>
-            <p class="text-outline small mb-0">buổi đã tới ngày dạy</p>
+            <p class="text-outline small mb-0">buổi đã tới ngày dạy &rarr;</p>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
+        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 clickable-interactive" 
+             style="background: var(--surface-container-lowest); cursor: pointer;"
+             onclick="window.scrollToAndHighlight('tabLate')"
+             title="Nhấp để xem danh sách ca điểm danh trễ">
             <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Điểm danh trễ &gt;24h</p>
             <p class="fs-3 fw-bolder mb-0 text-warning"><?= count($lateRecorded) ?></p>
-            <p class="text-outline small mb-0">buổi ghi nhận muộn</p>
+            <p class="text-outline small mb-0">buổi ghi nhận muộn &rarr;</p>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
+        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 clickable-interactive" 
+             style="background: var(--surface-container-lowest); cursor: pointer;"
+             onclick="window.scrollToAndHighlight('absenceStatsSection')"
+             title="Nhấp để xem thống kê chuyên cần lớp">
             <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Lớp vắng nhiều nhất</p>
             <p class="fs-5 fw-bolder mb-0 text-primary-custom">
                 <?= $worstAbsence ? e($worstAbsence['absent_rate']) . '%' : '—' ?>
             </p>
-            <p class="text-outline small mb-0 text-truncate"><?= $worstAbsence ? e($worstAbsence['class_name']) : 'Chưa có dữ liệu' ?></p>
+            <p class="text-outline small mb-0 text-truncate"><?= $worstAbsence ? e($worstAbsence['class_name']) : 'Chưa có dữ liệu' ?> &rarr;</p>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
+        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 clickable-interactive" 
+             style="background: var(--surface-container-lowest); cursor: pointer;"
+             onclick="window.scrollToAndHighlight('contentGapsSection')"
+             title="Nhấp để xem cảnh báo giáo án chưa soạn">
             <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Chưa soạn giáo án</p>
             <p class="fs-3 fw-bolder mb-0 text-danger"><?= count($contentGaps) ?></p>
-            <p class="text-outline small mb-0">buổi trong 7 ngày tới</p>
+            <p class="text-outline small mb-0">buổi trong 7 ngày tới &rarr;</p>
         </div>
     </div>
 </div>
@@ -105,7 +118,7 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
 <!-- ============================================================ -->
 <!-- 1. GIÁM SÁT ĐIỂM DANH -->
 <!-- ============================================================ -->
-<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
+<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" id="attendanceComplianceSection" style="background: var(--surface-container-lowest);">
     <div class="d-flex align-items-center gap-2 mb-3">
         <span class="material-symbols-outlined text-primary-custom">fact_check</span>
         <h5 class="fw-bold mb-0">Giám sát điểm danh (Attendance Compliance)</h5>
@@ -218,7 +231,7 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
 <!-- ============================================================ -->
 <!-- 2. THỐNG KÊ CHUYÊN CẦN -->
 <!-- ============================================================ -->
-<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
+<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" id="absenceStatsSection" style="background: var(--surface-container-lowest);">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div class="d-flex align-items-center gap-2">
             <span class="material-symbols-outlined text-primary-custom">groups</span>
@@ -226,7 +239,7 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <form method="GET" action="<?= url('admin/reports/compliance') ?>" class="d-flex flex-wrap align-items-center gap-2 no-print">
+            <form method="GET" action="" class="d-flex flex-wrap align-items-center gap-2 no-print">
                 <select name="date_preset" id="absenceDatePreset" class="form-select form-select-sm rounded-pill px-3" onchange="toggleAbsenceCustomDates(this.value)">
                     <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
                     <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
@@ -267,8 +280,8 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
                     $rate = (float) $s['absent_rate'];
                     $barColor = $rate >= 25 ? '#dc2626' : ($rate >= 10 ? '#d97706' : '#059669');
                 ?>
-                <tr>
-                    <td class="fw-semibold"><?= e($s['class_name']) ?></td>
+                <tr class="clickable-row" style="cursor: pointer;" onclick="window.location='<?= url('admin/classes/' . ($s['class_id'] ?? '')) ?>'" title="Xem thông tin lớp học">
+                    <td class="fw-semibold text-primary-custom"><?= e($s['class_name']) ?></td>
                     <td><?= e($s['teacher_name'] ?? '—') ?></td>
                     <td class="text-center"><?= (int) $s['present_count'] ?></td>
                     <td class="text-center"><?= (int) $s['late_count'] ?></td>
@@ -292,7 +305,7 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
 <!-- ============================================================ -->
 <!-- 3. CẢNH BÁO GIÁO ÁN -->
 <!-- ============================================================ -->
-<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-3" style="background: var(--surface-container-lowest);">
+<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-3" id="contentGapsSection" style="background: var(--surface-container-lowest);">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div class="d-flex align-items-center gap-2">
             <span class="material-symbols-outlined text-primary-custom">warning</span>

@@ -208,62 +208,17 @@ $filterStatus   = $filters['status'] ?? '';
     }
 </style>
 
-<div class="quiz-banner d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4">
-    <div>
-        <h2>Quản lý bài tập & kiểm tra</h2>
-        <p class="mb-0">Tạo, sửa đổi và chấm điểm các bài tập kỹ năng chuẩn IELTS.</p>
-    </div>
-    <?php if (currentRole() !== ROLE_MANAGER): ?>
-    <div class="d-flex gap-2">
-        <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>" class="btn btn-writing d-flex align-items-center gap-2">
-            <span class="material-symbols-outlined fs-5">rate_review</span> Chấm bài viết
-        </a>
-        <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/create') ?>" class="btn btn-create d-flex align-items-center gap-2">
-            <span class="material-symbols-outlined fs-5">add_circle</span> Tạo bài mới
-        </a>
-    </div>
-    <?php endif; ?>
+<?php if (currentRole() !== ROLE_MANAGER): ?>
+<div class="d-flex justify-content-end align-items-center gap-2 mb-4">
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>" class="btn btn-outline-danger rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-2 shadow-sm" style="font-size: 0.88rem;">
+        <span class="material-symbols-outlined fs-5">rate_review</span> Chấm bài viết
+    </a>
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/create') ?>" class="btn btn-primary rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2 shadow-sm" style="font-size: 0.88rem;">
+        <span class="material-symbols-outlined fs-5">add_circle</span> Tạo bài mới
+    </a>
 </div>
+<?php endif; ?>
 
-<!-- ===== Stats Bar ===== -->
-<div class="stats-bar">
-    <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(22,83,142,0.1);color:#16538E;">
-            <span class="material-symbols-outlined">quiz</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $totalQuizzes ?></div>
-            <div class="stat-label">Tổng bài</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(46,125,50,0.1);color:#2E7D32;">
-            <span class="material-symbols-outlined">visibility</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $activeCount ?></div>
-            <div class="stat-label">Đang mở</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(198,40,40,0.1);color:#C62828;">
-            <span class="material-symbols-outlined">visibility_off</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $hiddenCount ?></div>
-            <div class="stat-label">Tạm ẩn</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(244,152,25,0.1);color:#D9800A;">
-            <span class="material-symbols-outlined">format_list_numbered</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $totalQuestions ?></div>
-            <div class="stat-label">Số câu hỏi</div>
-        </div>
-    </div>
-</div>
 
 <!-- ===== Filters ===== -->
 <form method="GET" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>" class="card card-body border-0 shadow-sm rounded-4 mb-4" style="background:var(--surface-container-lowest);">
@@ -370,7 +325,6 @@ $filterStatus   = $filters['status'] ?? '';
                         <th style="width: 30%">Tiêu đề</th>
                         <th>Loại bài</th>
                         <th>Kỹ năng</th>
-                        <th>Lớp học</th>
                         <th>Mã làm bài</th>
                         <th>Số câu/Tasks</th>
                         <th>Hạn nộp</th>
@@ -389,6 +343,16 @@ $filterStatus   = $filters['status'] ?? '';
                             <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>" class="fw-bold text-decoration-none text-dark">
                                 <?= e($quiz['title']) ?>
                             </a>
+                            <?php if (!empty($quiz['document_slug'])): ?>
+                                <div class="mt-1 d-flex align-items-center gap-1">
+                                    <a href="<?= url('tai-lieu/' . $quiz['document_slug']) ?>" target="_blank" class="badge rounded-pill text-decoration-none" style="background: rgba(13,110,253,0.1); color: #0d6efd; font-size: 0.68rem; font-weight: 700;">
+                                        <span class="material-symbols-outlined align-middle" style="font-size: 0.8rem;">menu_book</span> Kho tài liệu
+                                    </a>
+                                    <a href="<?= url('tai-lieu/' . $quiz['document_slug'] . '/lam-bai') ?>" target="_blank" class="badge rounded-pill text-decoration-none" style="background: rgba(46,125,50,0.1); color: #2e7d32; font-size: 0.68rem; font-weight: 700;">
+                                        <span class="material-symbols-outlined align-middle" style="font-size: 0.8rem;">play_arrow</span> Tự luyện
+                                    </a>
+                                </div>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <?php if ($isTest): ?>
@@ -405,9 +369,6 @@ $filterStatus   = $filters['status'] ?? '';
                             <?php else: ?>
                                 <span class="badge px-3 py-2 rounded-pill bg-secondary text-white"><span class="material-symbols-outlined align-middle fs-6 me-1">edit_note</span>Writing</span>
                             <?php endif; ?>
-                        </td>
-                        <td>
-                            <span class="text-secondary small fw-medium"><?= e($quiz['class_names'] ?: 'Không có lớp') ?></span>
                         </td>
                         <td>
                             <?php if ($isTest && !empty($quiz['access_code'])): ?>
@@ -444,6 +405,7 @@ $filterStatus   = $filters['status'] ?? '';
                                 </span>
                             <?php else: ?>
                             <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/toggle/{$quiz['id']}") ?>" id="toggleForm_<?= $quiz['id'] ?>">
+                                <?= csrfField() ?>
                                 <label class="status-switch">
                                     <input type="checkbox" <?= $quiz['is_active'] ? 'checked' : '' ?> onchange="document.getElementById('toggleForm_<?= $quiz['id'] ?>').submit()">
                                     <span class="slider"></span>
@@ -467,6 +429,34 @@ $filterStatus   = $filters['status'] ?? '';
                                             <span class="material-symbols-outlined text-success">assessment</span> Sổ điểm kết quả
                                         </a>
                                     </li>
+                                    <?php if (!empty($quiz['document_slug'])): ?>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2 text-primary" href="<?= url('tai-lieu/' . $quiz['document_slug']) ?>" target="_blank">
+                                            <span class="material-symbols-outlined">menu_book</span> Xem trong Kho tài liệu
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2 text-success" href="<?= url('tai-lieu/' . $quiz['document_slug'] . '/lam-bai') ?>" target="_blank">
+                                            <span class="material-symbols-outlined">play_arrow</span> Làm thử bài tự luyện
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/publish-to-document/{$quiz['id']}") ?>" class="m-0">
+                                            <?= csrfField() ?>
+                                            <button type="submit" class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2 text-info border-0 bg-transparent w-100 text-start">
+                                                <span class="material-symbols-outlined">sync</span> Đồng bộ lại Kho tài liệu
+                                            </button>
+                                        </form>
+                                    </li>
+                                    <?php elseif (currentRole() !== ROLE_MANAGER): ?>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <button type="button" class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2 text-primary border-0 bg-transparent w-100 text-start" onclick="openPublishModal(<?= $quiz['id'] ?>, <?= htmlspecialchars(json_encode($quiz['title'])) ?>, '<?= e($quiz['skill_type']) ?>', <?= (int)($quiz['duration_minutes'] ?: 60) ?>)">
+                                            <span class="material-symbols-outlined">library_add</span> Đưa vào Kho tài liệu
+                                        </button>
+                                    </li>
+                                    <?php endif; ?>
                                     <?php if (currentRole() !== ROLE_MANAGER): ?>
                                     <li>
                                         <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/edit/{$quiz['id']}") ?>">
@@ -476,6 +466,7 @@ $filterStatus   = $filters['status'] ?? '';
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
                                         <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/delete/{$quiz['id']}") ?>" class="form-delete-quiz" data-title="<?= e($quiz['title']) ?>">
+                                            <?= csrfField() ?>
                                             <button type="submit" class="dropdown-item rounded-3 text-danger d-flex align-items-center gap-2 py-2 w-100 text-start border-0 bg-transparent">
                                                 <span class="material-symbols-outlined">delete</span> Xóa bài
                                             </button>
@@ -554,4 +545,75 @@ function copyCode(code, btnElement) {
         console.error('Không thể copy mã: ', err);
     });
 }
+
+function openPublishModal(quizId, title, skillType, duration) {
+    const modalEl = document.getElementById('publishToDocModal');
+    const form = document.getElementById('formPublishToDoc');
+    const rolePrefix = '<?= currentRole() === "admin" ? "admin" : "teacher" ?>';
+    form.action = '<?= url("") ?>' + '/' + rolePrefix + '/quizzes/publish-to-document/' + quizId;
+    document.getElementById('modalQuizTitle').textContent = title;
+    document.getElementById('modalDuration').value = duration || 60;
+    
+    const writingBox = document.getElementById('modalWritingGuideBox');
+    if (writingBox) {
+        writingBox.classList.toggle('d-none', skillType !== 'writing');
+    }
+    
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+}
 </script>
+
+<!-- Modal Đưa vào Kho tài liệu -->
+<div class="modal fade" id="publishToDocModal" tabindex="-1" aria-labelledby="publishToDocModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" id="formPublishToDoc" class="modal-content rounded-4 border-0 shadow-lg">
+            <?= csrfField() ?>
+            <div class="modal-header border-bottom py-3 px-4" style="background: var(--surface-container-low);">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary fs-4">library_add</span>
+                    <h5 class="modal-title fw-bold mb-0" id="publishToDocModalLabel">Đưa vào Kho tài liệu</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="form-label fw-bold small text-muted text-uppercase">Tên bài kiểm tra</label>
+                    <div id="modalQuizTitle" class="fw-bold fs-6 text-dark p-2 rounded bg-light border"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Đối tượng được phép truy cập (Loại)</label>
+                    <select name="access_type" class="form-select form-control-custom">
+                        <option value="public">🌐 Công khai (Tất cả mọi người & Khách vãng lai)</option>
+                        <option value="student">🎓 Học viên (Yêu cầu đăng nhập tài khoản học viên)</option>
+                        <option value="internal">🔒 Nội bộ (Chỉ giáo viên & Admin trung tâm)</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold small">Thời gian làm bài tự luyện (Phút)</label>
+                    <input type="number" name="duration_minutes" id="modalDuration" class="form-control form-control-custom" min="5" max="180" value="60">
+                    <small class="text-muted">Người làm bài sẽ có đồng hồ đếm ngược theo số phút này.</small>
+                </div>
+
+                <div class="mb-3 d-none" id="modalWritingGuideBox">
+                    <label class="form-label fw-bold small">Gợi ý & Bài viết mẫu (Band 8.0+)</label>
+                    <textarea name="writing_guide" rows="4" class="form-control form-control-custom" placeholder="Nhập gợi ý, tiêu chí chấm và bài mẫu hoàn chỉnh cho bài thi Writing này..."></textarea>
+                    <small class="text-success"><i class="fas fa-info-circle me-1"></i>Bài tự luyện Writing không chấm điểm, người học sẽ xem được gợi ý này sau khi nộp bài.</small>
+                </div>
+
+                <div class="p-3 rounded-3 bg-light border text-muted small">
+                    <i class="fas fa-info-circle text-primary me-1"></i>
+                    Toàn bộ file đề PDF, file âm thanh Audio và danh sách đáp án sẽ tự động được liên kết và thiết lập chấm điểm tự động.
+                </div>
+            </div>
+            <div class="modal-footer border-top p-3">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold d-flex align-items-center gap-1">
+                    <span class="material-symbols-outlined fs-5">publish</span> Xuất bản ngay
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

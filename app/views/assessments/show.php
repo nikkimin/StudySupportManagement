@@ -47,10 +47,44 @@ function formatReportComment(?string $text): string {
 }
 ?>
 
-<div class="no-print d-flex justify-content-end align-items-center mb-4">
-    <button type="button" onclick="window.print()" class="btn btn-primary rounded-pill px-4">
-        <span class="material-symbols-outlined align-middle me-1">print</span> In báo cáo
-    </button>
+<div class="no-print">
+    <div class="d-flex flex-wrap justify-content-end align-items-center mb-4 gap-2">
+        <div class="d-flex align-items-center gap-2">
+            <?php if ($role === 'admin' || $role === 'teacher' || $role === 'manager'): ?>
+            <a href="<?= url('assessments/edit/' . $report['id']) ?>" class="btn btn-warning rounded-pill px-4 fw-semibold d-inline-flex align-items-center gap-1">
+                <span class="material-symbols-outlined fs-6">edit</span> Chỉnh sửa phiếu
+            </a>
+            <?php endif; ?>
+            <button type="button" onclick="window.print()" class="btn btn-primary rounded-pill px-4 d-inline-flex align-items-center gap-1">
+                <span class="material-symbols-outlined fs-6">print</span> In báo cáo
+            </button>
+        </div>
+    </div>
+
+    <?php if (!empty($pendingRequest)): ?>
+    <div class="alert alert-warning border-0 shadow-sm rounded-3 d-flex align-items-center justify-content-between p-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <span class="material-symbols-outlined fs-2 text-warning">pending_actions</span>
+            <div>
+                <h6 class="alert-heading mb-1 fw-bold">Phiếu đánh giá này hiện đang có yêu cầu thay đổi chờ Manager phê duyệt</h6>
+                <div class="small">
+                    Loại yêu cầu: <strong><?= $pendingRequest['action_type'] === 'delete' ? 'Xóa bỏ' : 'Cập nhật' ?></strong> | 
+                    Người đề xuất: <strong><?= htmlspecialchars($pendingRequest['requested_by_name'] ?? 'Admin') ?></strong> 
+                    vào lúc <?= date('H:i d/m/Y', strtotime($pendingRequest['created_at'])) ?>.
+                </div>
+            </div>
+        </div>
+        <?php if ($role === 'manager'): ?>
+        <a href="<?= url('manager/change-requests/show/' . $pendingRequest['id']) ?>" class="btn btn-sm btn-warning rounded-pill px-3 fw-bold">
+            Xem & Duyệt
+        </a>
+        <?php elseif ($role === 'admin'): ?>
+        <a href="<?= url('admin/change-requests/show/' . $pendingRequest['id']) ?>" class="btn btn-sm btn-outline-dark rounded-pill px-3">
+            Xem yêu cầu
+        </a>
+        <?php endif; ?>
+    </div>
+    <?php endif; ?>
 </div>
 
 <!-- CONTAINER BÁO CÁO (KIỂU CHỮ GIẤY A4 CHUẨN IN) -->

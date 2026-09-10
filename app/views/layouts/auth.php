@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require_once BASE_PATH . '/app/views/partials/csrf_protection.php'; ?>
     <title><?= e($title ?? 'Đăng nhập') ?> | <?= APP_NAME ?></title>
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">

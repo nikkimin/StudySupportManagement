@@ -37,9 +37,12 @@ $router->get('tin-tuc', 'NewsController', 'index');
 $router->get('news/{slug}', 'NewsController', 'detail');
 
 // ==========================================
-// TÀI LIỆU HỌC TẬP - PUBLIC (Học viên xem)
+// TÀI LIỆU HỌC TẬP & BỘ ĐỀ TỰ LUYỆN
 // ==========================================
 $router->get('tai-lieu', 'DocumentController', 'index');
+$router->get('tai-lieu/{slug}/lam-bai', 'DocumentController', 'practice');
+$router->post('tai-lieu/{slug}/nop-bai', 'DocumentController', 'submitPractice');
+$router->get('tai-lieu/{slug}/ket-qua/{id}', 'DocumentController', 'practiceResult');
 $router->get('tai-lieu/{slug}', 'DocumentController', 'detail');
 
 // ==========================================
@@ -68,6 +71,8 @@ $router->post('admin/contracts/create',       'Admin\ContractController', 'store
 $router->get('admin/contracts/edit/{id}',     'Admin\ContractController', 'edit');
 $router->post('admin/contracts/edit/{id}',    'Admin\ContractController', 'update');
 $router->get('admin/contracts/destroy/{id}',  'Admin\ContractController', 'destroy');
+$router->post('admin/contracts/destroy/{id}', 'Admin\ContractController', 'destroy');
+$router->post('admin/contracts/delete/{id}',  'Admin\ContractController', 'destroy');
 $router->get('admin/contracts/show/{id}',    'Admin\ContractController', 'show');
 
 // Quản lý khóa học
@@ -88,6 +93,9 @@ $router->post('admin/classes/delete/{id}',                'Admin\\ClassControlle
 $router->get('admin/classes/{id}',                        'Admin\\ClassController', 'show');       // THÊM MỚI
 $router->post('admin/classes/{id}/students/add',          'Admin\\ClassController', 'addStudent'); // THÊM MỚI
 $router->post('admin/classes/{id}/students/remove',       'Admin\\ClassController', 'removeStudent'); // THÊM MỚI
+$router->post('admin/classes/{id}/sessions/{sessionId}/cancel',  'Admin\\ClassController', 'cancelSession');
+$router->post('admin/classes/{id}/sessions/{sessionId}/restore', 'Admin\\ClassController', 'restoreSession');
+$router->post('admin/classes/{id}/sessions/add',                 'Admin\\ClassController', 'addSession');
 
 // Quản lý học viên – lớp học
 $router->get('admin/enrollments',               'Admin\EnrollmentController', 'index');
@@ -134,11 +142,26 @@ $router->get('admin/audit-logs',            'Admin\AuditLogController', 'index')
 $router->get('admin/audit-logs/detail/{id}','Admin\AuditLogController', 'detail');
 $router->get('admin/audit-logs/export',     'Admin\AuditLogController', 'export');
 
+// Phê duyệt thay đổi dữ liệu (Maker-Checker)
+$router->get('admin/change-requests',                'Admin\ApprovalController', 'index');
+$router->get('admin/change-requests/show/{id}',      'Admin\ApprovalController', 'show');
+
+// Gửi nhắc nhở khẩn cấp cho GV (Admin -> Teacher Action Center)
+$router->post('admin/reminders/send',                 'Admin\ReminderController', 'send');
+
+
 // ==========================================
 // MANAGER - Giám đốc Điều hành & Học vụ
 // ==========================================
 $router->get('manager',                         'ManagerController', 'dashboard');
 $router->get('manager/dashboard',               'ManagerController', 'dashboard');
+
+// Phê duyệt thay đổi dữ liệu (Maker-Checker Approval)
+$router->get('manager/change-requests',               'ManagerApprovalController', 'index');
+$router->get('manager/change-requests/show/{id}',     'ManagerApprovalController', 'show');
+$router->post('manager/change-requests/approve/{id}', 'ManagerApprovalController', 'approve');
+$router->post('manager/change-requests/reject/{id}',  'ManagerApprovalController', 'reject');
+$router->get('manager/change-requests/pending-count', 'ManagerApprovalController', 'countPending');
 
 // Báo cáo & Giám sát tuân thủ
 $router->get('manager/reports',                 'Admin\ReportController', 'index');
@@ -178,6 +201,7 @@ $router->get('teacher/classes',                 'Teacher\ClassController', 'inde
 $router->get('teacher/classes/{id}',            'Teacher\ClassController', 'show');
 $router->post('teacher/classes/{id}/quizzes/add', 'Teacher\ClassController', 'addQuiz');
 $router->post('teacher/classes/{id}/quizzes/remove', 'Teacher\ClassController', 'removeQuiz');
+$router->post('teacher/classes/{id}/sessions/{sessionId}/status', 'Teacher\ClassController', 'updateSessionStatus');
 
 // Lịch dạy
 $router->get('teacher/schedule',                'Teacher\ScheduleController', 'index');
@@ -214,6 +238,11 @@ $router->post('teacher/grades/save',            'Teacher\GradeController', 'save
 $router->get('teacher/reports/grades',            'TeacherController', 'gradesAnalytics');
 $router->get('teacher/reports/attendance',        'TeacherController', 'attendanceReport');
 
+// Nhắc nhở khẩn cấp từ Admin
+$router->post('teacher/notifications/read-all',   'TeacherController', 'markAllNotificationsRead');
+$router->post('teacher/notifications/{id}/read',  'TeacherController', 'markNotificationRead');
+
+
 // Quản lý kho tài liệu
 $router->get('teacher/documents',             'Teacher\DocumentController', 'index');
 $router->get('teacher/documents/create',      'Teacher\DocumentController', 'create');
@@ -237,6 +266,8 @@ $router->post('teacher/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggl
 $router->post('teacher/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
 $router->get('teacher/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
 $router->get('teacher/quizzes/review/{id}',     'Teacher\QuizController', 'review');
+$router->get('teacher/quizzes/api-info/{id}',           'Teacher\QuizController', 'apiInfo');
+$router->post('teacher/quizzes/publish-to-document/{id}','Teacher\QuizController', 'publishToDocument');
 
 $router->get('admin/quizzes',                 'Teacher\QuizController', 'index');
 $router->get('admin/quizzes/create',          'Teacher\QuizController', 'create');
@@ -251,6 +282,8 @@ $router->post('admin/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggle'
 $router->post('admin/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
 $router->get('admin/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
 $router->get('admin/quizzes/review/{id}',     'Teacher\QuizController', 'review');
+$router->get('admin/quizzes/api-info/{id}',             'Teacher\QuizController', 'apiInfo');
+$router->post('admin/quizzes/publish-to-document/{id}',   'Teacher\QuizController', 'publishToDocument');
 
 // ==========================================
 // STUDENT - Học viên

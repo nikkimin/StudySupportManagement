@@ -225,41 +225,7 @@ foreach ($quizzes as $q) {
     }
 </style>
 
-<div class="quiz-banner">
-    <h2>Bài tập & Bài kiểm tra</h2>
-    <p class="mb-0">Hoàn thành các bài luyện tập kỹ năng IELTS (Nghe, Đọc, Viết) được giao.</p>
-</div>
 
-<!-- Thống kê -->
-<div class="stats-bar">
-    <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(22,83,142,0.1);color:#16538E;">
-            <span class="material-symbols-outlined">assignment</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $openCount ?></div>
-            <div class="stat-label">Cần làm</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(46,125,50,0.1);color:#2E7D32;">
-            <span class="material-symbols-outlined">task_alt</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $completedCount ?></div>
-            <div class="stat-label">Hoàn thành</div>
-        </div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-icon" style="background:rgba(198,40,40,0.1);color:#C62828;">
-            <span class="material-symbols-outlined">event_busy</span>
-        </div>
-        <div>
-            <div class="stat-value"><?= $expiredCount ?></div>
-            <div class="stat-label">Hết hạn</div>
-        </div>
-    </div>
-</div>
 
 <?php if (empty($quizzes)): ?>
     <!-- Empty State -->
@@ -400,6 +366,7 @@ foreach ($quizzes as $q) {
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form method="POST" action="<?= url('student/quizzes/verify-code') ?>">
+                <?= csrfField() ?>
                 <div class="modal-body py-4 text-center">
                     <p class="small text-secondary mb-3" id="modalQuizTitle">Tên bài kiểm tra</p>
                     

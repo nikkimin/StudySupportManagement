@@ -18,6 +18,26 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
     <?php endif; ?>
 </div>
 
+<?php
+$pendingClassCount = 0;
+if (class_exists('ChangeRequestModel')) {
+    try {
+        $pendingClassCount = (new ChangeRequestModel())->countPending('class');
+    } catch (\Throwable $e) {}
+}
+?>
+<?php if ($pendingClassCount > 0): ?>
+<div class="alert alert-warning border-0 shadow-sm rounded-4 d-flex align-items-center justify-content-between p-3 mb-4">
+    <div class="d-flex align-items-center gap-2">
+        <span class="material-symbols-outlined fs-4 text-warning">pending_actions</span>
+        <span>Có <strong><?= $pendingClassCount ?></strong> yêu cầu thay đổi Lớp học đang chờ Manager phê duyệt.</span>
+    </div>
+    <a href="<?= url((($currentUser['role'] ?? '') === ROLE_MANAGER) ? 'manager/change-requests?entity_type=class&status=pending' : 'admin/change-requests?entity_type=class&status=pending') ?>" class="btn btn-sm btn-warning fw-semibold rounded-pill px-3">
+        Xem yêu cầu
+    </a>
+</div>
+<?php endif; ?>
+
 <!-- Filter -->
 <form method="GET" action="<?= url('admin/classes') ?>" id="filterForm">
     <div class="p-4 mb-4 rounded-4" style="background:var(--surface-container-low);">
@@ -339,6 +359,7 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
                                 <?php if ($cur === 0): ?>
                                 <li>
                                     <form action="<?= url('admin/classes/delete/'.$c['id']) ?>" method="POST" class="d-inline form-del w-100" data-name="<?= e($c['name']) ?>" data-count="<?= $cur ?>">
+                                        <?= csrfField() ?>
                                         <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger w-100 text-start border-0 bg-transparent"><span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span> Xóa</button>
                                     </form>
                                 </li>

@@ -268,6 +268,7 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
 </div>
 
 <form id="takeQuizForm" method="POST" action="<?= url('student/quizzes/' . $quiz['id'] . '/submit') ?>">
+    <?= csrfField() ?>
     <div class="take-container">
         
         <!-- Left Pane: PDF Exam paper & Audio -->

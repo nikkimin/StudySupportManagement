@@ -28,13 +28,12 @@ $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
 <div class="card-custom mb-4 shadow-sm p-4">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
-            <span class="text-secondary fw-semibold small">
+            <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-1 rounded-pill mb-1">
                 Lớp học: <?= e($className) ?>
             </span>
-            <h2 class="fw-bolder mb-0 mt-1" style="font-size:1.6rem;letter-spacing:-.5px;">
-                <span class="material-symbols-outlined fs-4 text-primary align-middle me-1">assessment</span>
-                Sổ điểm: <?= e($quiz['title']) ?>
-            </h2>
+            <div class="fw-bold text-dark fs-5 mt-1">
+                <?= e($quiz['title']) ?>
+            </div>
         </div>
         <div class="d-flex gap-2">
             <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>" class="btn btn-outline-secondary rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="font-size:0.85rem;">

@@ -111,4 +111,33 @@ abstract class Controller
     {
         return $_SERVER['REQUEST_METHOD'] === 'POST';
     }
+
+    protected function verifyCsrf(?string $token = null): bool
+    {
+        if ($token === null) {
+            $token = $_POST[CSRF_TOKEN_NAME] ?? $_POST['_csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+            if ($token === '' && function_exists('getallheaders')) {
+                $headers = getallheaders();
+                foreach ($headers as $key => $value) {
+                    if (strcasecmp($key, 'X-CSRF-TOKEN') === 0 || strcasecmp($key, 'X-CSRF_TOKEN') === 0) {
+                        $token = $value;
+                        break;
+                    }
+                }
+            }
+            if ($token === '') {
+                $contentType = $_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '';
+                if (stripos($contentType, 'application/json') !== false) {
+                    $raw = file_get_contents('php://input');
+                    if ($raw) {
+                        $json = json_decode($raw, true);
+                        if (is_array($json)) {
+                            $token = $json[CSRF_TOKEN_NAME] ?? $json['_csrf_token'] ?? $json['csrf_token'] ?? '';
+                        }
+                    }
+                }
+            }
+        }
+        return $this->session->verifyCsrf((string)$token);
+    }
 }

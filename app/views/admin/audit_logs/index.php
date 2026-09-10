@@ -138,30 +138,15 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
 ?>
 
 <div class="container-fluid py-3 px-4">
-    <!-- Header -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <div>
-            <div class="d-flex align-items-center gap-2">
-                <div class="rounded-3 p-2 bg-primary-subtle text-primary d-inline-flex">
-                    <span class="material-symbols-outlined fs-2">manage_history</span>
-                </div>
-                <div>
-                    <h1 class="h3 fw-bold mb-0">Nhật ký hệ thống</h1>
-                    <p class="text-muted small mb-0 mt-1">
-                        Theo dõi toàn bộ lịch sử hoạt động, thao tác nghiệp vụ và thay đổi dữ liệu của người dùng trong hệ thống
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="d-flex gap-2">
-            <a href="<?= url('admin/audit-logs/export?' . http_build_query($_GET)) ?>" class="btn btn-outline-success d-inline-flex align-items-center gap-2 shadow-sm rounded-3 px-3">
-                <span class="material-symbols-outlined fs-5">file_download</span>
-                <span>Xuất báo cáo (CSV / Excel)</span>
-            </a>
-            <a href="<?= url('admin/audit-logs') ?>" class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 shadow-sm rounded-3" title="Tải lại danh sách">
-                <span class="material-symbols-outlined fs-5">refresh</span>
-            </a>
-        </div>
+    <!-- Actions bar -->
+    <div class="d-flex justify-content-end align-items-center gap-2 mb-4">
+        <a href="<?= url('admin/audit-logs/export?' . http_build_query($_GET)) ?>" class="btn btn-outline-success d-inline-flex align-items-center gap-2 shadow-sm rounded-3 px-3">
+            <span class="material-symbols-outlined fs-5">file_download</span>
+            <span>Xuất báo cáo (CSV / Excel)</span>
+        </a>
+        <a href="<?= url('admin/audit-logs') ?>" class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 shadow-sm rounded-3" title="Tải lại danh sách">
+            <span class="material-symbols-outlined fs-5">refresh</span>
+        </a>
     </div>
 
     <!-- KPI Stats Cards (4 thẻ chỉ số) -->
@@ -340,7 +325,7 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                             <?php 
                             $modInfo = $moduleLabels[$log['module']] ?? ['label' => $log['module'], 'icon' => 'folder']; 
                             ?>
-                            <tr>
+                            <tr id="log-<?= $log['id'] ?>" class="clickable-row">
                                 <!-- Thời gian -->
                                 <td class="ps-4">
                                     <div class="small fw-bold text-body"><?= date('H:i:s', strtotime($log['created_at'])) ?></div>

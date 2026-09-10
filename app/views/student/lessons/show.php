@@ -33,15 +33,6 @@ $fileIcons = [
 ];
 ?>
 
-<!-- Breadcrumb -->
-<div class="d-flex align-items-center gap-2 mb-4 flex-wrap" style="font-size:0.85rem;">
-    <a href="<?= url('student/dashboard') ?>" class="text-decoration-none fw-medium" style="color:var(--primary);">Trang chủ</a>
-    <span class="material-symbols-outlined" style="font-size:0.9rem;color:var(--outline);">chevron_right</span>
-    <a href="<?= url('student/courses') ?>" class="text-decoration-none fw-medium" style="color:var(--primary);">Lớp học</a>
-    <span class="material-symbols-outlined" style="font-size:0.9rem;color:var(--outline);">chevron_right</span>
-    <span class="text-outline fw-medium"><?= e($lesson['title']) ?></span>
-</div>
-
 <div class="row g-4">
 
     <!-- ═══ CỘT TRÁI: Nội dung bài học ═══ -->
@@ -124,7 +115,7 @@ $fileIcons = [
         <div class="card-custom p-4 mb-4">
             <h6 class="fw-bolder text-outline text-uppercase mb-3" style="font-size:0.72rem;letter-spacing:1px;">
                 <span class="material-symbols-outlined align-middle me-1" style="font-size:1rem;">attach_file</span>
-                Tài liệu đính kèm (<?= count($materials) ?>)
+                Tài liệu đính kèm
             </h6>
             <div class="d-flex flex-column gap-2">
                 <?php foreach ($materials as $mat):

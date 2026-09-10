@@ -428,7 +428,7 @@ class SupportController extends Controller
 
     private function requireCsrf(): void
     {
-        if (!$this->session->verifyCsrf((string)($_POST[CSRF_TOKEN_NAME] ?? ''))) {
+        if (!$this->verifyCsrf()) {
             $this->json(['success' => false, 'message' => 'Phiên gửi không hợp lệ. Vui lòng tải lại trang.'], 419);
         }
     }

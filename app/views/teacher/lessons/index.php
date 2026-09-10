@@ -540,6 +540,7 @@ $myClasses ??= [];
                     </a>
                     <form action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/delete/' . $l['id']) ?>" method="POST"
                           class="d-inline form-delete-lesson" data-title="<?= e($l['title']) ?>">
+                        <?= csrfField() ?>
                         <button type="submit" class="btn-action btn-del" title="Xóa">
                             <span class="material-symbols-outlined" style="font-size:0.9rem;">delete</span>
                         </button>

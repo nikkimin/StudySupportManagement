@@ -106,15 +106,16 @@ $assessmentReports = $assessmentReports ?? [];
                 <span class="material-symbols-outlined text-warning fs-6">radar</span>
                 <span class="small fw-semibold text-white-50">BÁO CÁO NĂNG LỰC HỌC TẬP</span>
             </div>
-            <h2 class="fw-bolder text-white mb-2">
-                Phân tích Năng lực 4 Kỹ năng & Tiến độ IELTS
-            </h2>
             <p class="text-white-50 mb-0" style="max-width: 620px; line-height: 1.6; font-size: 0.95rem;">
                 Học viên: <strong class="text-white"><?= e($currentUser['full_name'] ?? 'Học viên') ?></strong> 
                 <?php if (!empty($courseInfo['name'])): ?>
                     · Khóa: <span class="text-white"><?= e($courseInfo['name']) ?></span>
                 <?php endif; ?>
-                · <span class="badge bg-warning-subtle text-dark border border-warning-subtle small fw-bold">Speaking lấy từ Phiếu đánh giá định kỳ</span>
+                <?php if (!empty($skillsData['has_assessment'])): ?>
+                    · <span class="badge bg-warning-subtle text-dark border border-warning-subtle small fw-bold">Điểm 4 kỹ năng lấy từ Phiếu đánh giá mới nhất (<?= !empty($skillsData['latest_assessment']['report_date']) ? date('d/m/Y', strtotime($skillsData['latest_assessment']['report_date'])) : date('d/m/Y', strtotime($skillsData['latest_assessment']['created_at'])) ?>)</span>
+                <?php else: ?>
+                    · <span class="badge bg-info-subtle text-dark border border-info-subtle small fw-bold">Điểm 4 kỹ năng tổng hợp từ bài tập & bài kiểm tra</span>
+                <?php endif; ?>
             </p>
         </div>
 
@@ -154,7 +155,6 @@ $assessmentReports = $assessmentReports ?? [];
                         IELTS Band 0 - 9.0
                     </span>
                 </div>
-                <p class="text-outline small mb-3">So sánh năng lực thực tế 4 kỹ năng (Nghe, Đọc, Viết, Nói) với mục tiêu đầu ra (Target Band).</p>
                 
                 <div style="height: 280px;" class="d-flex align-items-center justify-content-center">
                     <canvas id="skillsRadarChart"></canvas>
@@ -203,16 +203,19 @@ $assessmentReports = $assessmentReports ?? [];
         <div class="d-flex flex-column gap-3">
             <?php 
             $skillIcons = [
-                'Listening' => ['icon' => 'headphones', 'color' => '#1565C0', 'bg' => '#E3F2FD', 'source' => 'Bài tập & Quiz Nghe'],
-                'Reading'   => ['icon' => 'menu_book',   'color' => '#2E7D32', 'bg' => '#E8F5E9', 'source' => 'Bài tập & Test Đọc'],
-                'Writing'   => ['icon' => 'edit_note',   'color' => '#E65100', 'bg' => '#FFF3E0', 'source' => 'Bài viết & Tự luận'],
-                'Speaking'  => ['icon' => 'record_voice_over', 'color' => '#7B1FA2', 'bg' => '#F3E5F5', 'source' => 'Phiếu đánh giá định kỳ GV'],
+                'Listening' => ['icon' => 'headphones', 'color' => '#1565C0', 'bg' => '#E3F2FD', 'source' => 'Bài tập & Quiz Nghe', 'link' => url('student/quizzes?skill_type=listening')],
+                'Reading'   => ['icon' => 'menu_book',   'color' => '#2E7D32', 'bg' => '#E8F5E9', 'source' => 'Bài tập & Test Đọc', 'link' => url('student/quizzes?skill_type=reading')],
+                'Writing'   => ['icon' => 'edit_note',   'color' => '#E65100', 'bg' => '#FFF3E0', 'source' => 'Bài viết & Tự luận', 'link' => url('student/quizzes?skill_type=writing')],
+                'Speaking'  => ['icon' => 'record_voice_over', 'color' => '#7B1FA2', 'bg' => '#F3E5F5', 'source' => 'Phiếu đánh giá định kỳ GV', 'link' => '#assessmentReportsSection'],
             ];
             foreach ($skills as $key => $s): 
-                $cfg = $skillIcons[$key] ?? ['icon' => 'star', 'color' => '#1565C0', 'bg' => '#E3F2FD', 'source' => ''];
+                $cfg = $skillIcons[$key] ?? ['icon' => 'star', 'color' => '#1565C0', 'bg' => '#E3F2FD', 'source' => '', 'link' => '#'];
                 $isTargetAchieved = $s['band'] >= $s['target'];
+                $sourceLabel = $s['source'] ?? $cfg['source'];
+                $isAssessment = str_contains($sourceLabel, 'đánh giá');
+                $cardLink = $isAssessment ? '#assessmentReportsSection' : ($cfg['link'] ?? '#');
             ?>
-            <div class="skill-mini-card">
+            <div class="skill-mini-card hover-elevate cursor-pointer" style="cursor: pointer;" onclick="if('<?= $cardLink ?>'.startsWith('#')) { document.querySelector('<?= $cardLink ?>')?.scrollIntoView({ behavior: 'smooth' }); } else { window.location.href='<?= $cardLink ?>'; }">
                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
                     <div class="d-flex align-items-center gap-3">
                         <div class="score-badge-circle flex-shrink-0" style="background: <?= $cfg['bg'] ?>; color: <?= $cfg['color'] ?>;">
@@ -222,16 +225,16 @@ $assessmentReports = $assessmentReports ?? [];
                             <div class="d-flex align-items-center gap-2">
                                 <h6 class="fw-bold text-dark mb-0 fs-6"><?= e($s['name']) ?></h6>
                                 <span class="badge bg-body-secondary text-outline small px-2 py-0" style="font-size: 0.65rem;">
-                                    <?= e($cfg['source']) ?>
+                                    <?= e($sourceLabel) ?>
                                 </span>
                             </div>
-                            <span class="small text-outline">Đã thực hiện: <?= (int)$s['test_count'] ?> bài / lần đánh giá</span>
+                            <span class="small text-outline">Đã thực hiện: <?= (int)$s['test_count'] ?> <?= $isAssessment ? 'phiếu đánh giá' : 'bài / lần đánh giá' ?></span>
                         </div>
                     </div>
 
                     <div class="d-flex align-items-center gap-3">
                         <div class="text-end">
-                            <span class="small text-outline d-block">Band ước tính</span>
+                            <span class="small text-outline d-block"><?= $isAssessment ? 'Band đánh giá' : 'Band ước tính' ?></span>
                             <span class="fw-bolder fs-5 <?= $isTargetAchieved ? 'text-success' : 'text-primary' ?>">
                                 <?= number_format((float)$s['band'], 1) ?>
                             </span>
@@ -258,7 +261,7 @@ $assessmentReports = $assessmentReports ?? [];
 <div class="row g-4 mb-4">
     <!-- Cột 1: Lịch sử điểm số 4 kỹ năng theo thời gian -->
     <div class="col-12 col-xl-7">
-        <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
+        <div id="scoreEvolutionSection" class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
                     <span class="material-symbols-outlined text-primary-custom">timeline</span>
@@ -268,71 +271,86 @@ $assessmentReports = $assessmentReports ?? [];
                     Xem tất cả bài nộp
                 </a>
             </div>
-            <p class="text-outline small mb-3">Theo dõi sự cải thiện của từng kỹ năng qua các bài kiểm tra và phiếu nhận xét từ đầu khóa đến hiện tại.</p>
             <div style="height: 220px;">
                 <canvas id="scoreEvolutionChart"></canvas>
             </div>
         </div>
     </div>
 
-    <!-- Cột 2: Báo cáo Chuyên cần & Ý thức học tập -->
+    <!-- Cột 2: Báo cáo Chuyên cần & Kết quả Học tập (Bento Hero & KPI Mini Cards) -->
     <div class="col-12 col-xl-5">
-        <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100 d-flex flex-column justify-content-between" style="background: var(--surface-container-lowest);">
+        <div id="attendanceSection" class="card-custom p-4 border-0 shadow-sm rounded-4 h-100 d-flex flex-column justify-content-between" style="background: var(--surface-container-lowest);">
             <div>
                 <div class="d-flex align-items-center justify-content-between mb-3">
                     <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
                         <span class="material-symbols-outlined text-primary-custom">how_to_reg</span>
-                        Ý thức & Chuyên cần
+                        Ý thức & Năng lực Học tập
                     </h5>
                     <span class="badge <?= $attendanceSummary['is_safe'] ? 'bg-success text-white' : 'bg-danger text-white' ?> rounded-pill px-3 py-1 fw-bold small">
                         <?= $attendanceSummary['is_safe'] ? 'Đạt chuẩn dự thi' : 'Cảnh báo vắng' ?>
                     </span>
                 </div>
-                <p class="text-outline small mb-3">Điều kiện dự thi cuối khóa: Học viên phải tham gia tối thiểu <strong>80%</strong> số buổi học.</p>
+                <p class="text-outline small mb-3">Điều kiện dự thi cuối khóa: Học viên phải tham gia tối thiểu <strong>80%</strong> số buổi học và duy trì điểm số đạt yêu cầu.</p>
 
-                <!-- Gauge Box -->
-                <div class="attendance-gauge-box mb-3">
+                <!-- Bento Hero Card Chuyên Cần -->
+                <div class="p-3 rounded-4 mb-3 text-white position-relative overflow-hidden shadow-sm" style="background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%);">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="fw-bold text-dark small">Tỷ lệ tham gia lớp</span>
-                        <span class="fw-bolder fs-4 <?= $attendanceSummary['pct'] >= 80 ? 'text-success' : 'text-danger' ?>">
-                            <?= $attendanceSummary['pct'] ?>%
+                        <span class="text-white-50 small fw-bold text-uppercase" style="letter-spacing: .05em; font-size: 0.72rem;">Chuyên cần toàn khóa</span>
+                        <span class="badge bg-white text-primary rounded-pill px-2 py-0 fw-bold small">
+                            <?= $attendanceSummary['pct'] >= 80 ? 'Tốt' : 'Cần chú ý' ?>
                         </span>
                     </div>
-                    <div class="progress" style="height: 10px; border-radius: 5px;">
-                        <div class="progress-bar <?= $attendanceSummary['pct'] >= 80 ? 'bg-success' : 'bg-danger' ?>" 
-                             role="progressbar" 
-                             style="width: <?= $attendanceSummary['pct'] ?>%;" 
-                             aria-valuenow="<?= $attendanceSummary['pct'] ?>" 
-                             aria-valuemin="0" 
-                             aria-valuemax="100"></div>
+                    <div class="d-flex align-items-baseline gap-2 mb-2">
+                        <h2 class="display-6 fw-extrabold mb-0 text-white"><?= $attendanceSummary['pct'] ?>%</h2>
+                        <span class="text-white-50 small">tỷ lệ hiện diện</span>
+                    </div>
+                    <div class="progress mb-3" style="height: 6px; background: rgba(255,255,255,0.25); border-radius: 4px;">
+                        <div class="progress-bar bg-white" style="width: <?= min(100, $attendanceSummary['pct']) ?>%;"></div>
+                    </div>
+                    <div class="d-flex justify-content-between text-center pt-2 border-top border-white border-opacity-10 small">
+                        <div>
+                            <div class="text-white-50 extra-small">Có mặt</div>
+                            <div class="fw-bold text-white fs-6"><?= (int)$attendanceSummary['present'] ?></div>
+                        </div>
+                        <div class="border-start border-white border-opacity-10"></div>
+                        <div>
+                            <div class="text-white-50 extra-small">Đi muộn</div>
+                            <div class="fw-bold text-warning fs-6"><?= (int)$attendanceSummary['late'] ?></div>
+                        </div>
+                        <div class="border-start border-white border-opacity-10"></div>
+                        <div>
+                            <div class="text-white-50 extra-small">Vắng mặt</div>
+                            <div class="fw-bold text-white-50 fs-6"><?= (int)$attendanceSummary['absent'] ?></div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="row g-2 text-center small">
-                    <div class="col-4">
-                        <div class="p-2 rounded-3 border bg-body-tertiary">
-                            <span class="text-outline d-block">Có mặt</span>
-                            <strong class="text-success fs-6"><?= (int)$attendanceSummary['present'] ?></strong>
+                <!-- Bento 2 Mini Cards: Bài đạt & Điểm trung bình -->
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 border-start border-4 border-success h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                            <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Bài đạt chuẩn</span>
+                            <div class="h4 mb-0 fw-extrabold text-success mt-1">
+                                <?= (int)($gradesSummary['pass_count'] ?? 0) ?><small class="fs-6 fw-normal text-outline">/<?= (int)($gradesSummary['total'] ?? 0) ?></small>
+                            </div>
+                            <span class="extra-small text-outline" style="font-size: .7rem;">(≥ 5.0 hoặc Đạt)</span>
                         </div>
                     </div>
-                    <div class="col-4">
-                        <div class="p-2 rounded-3 border bg-body-tertiary">
-                            <span class="text-outline d-block">Đi muộn</span>
-                            <strong class="text-warning fs-6"><?= (int)$attendanceSummary['late'] ?></strong>
-                        </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="p-2 rounded-3 border bg-body-tertiary">
-                            <span class="text-outline d-block">Vắng mặt</span>
-                            <strong class="text-danger fs-6"><?= (int)$attendanceSummary['absent'] ?></strong>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 border-start border-4 border-warning h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
+                            <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Điểm TB tích lũy</span>
+                            <div class="h4 mb-0 fw-extrabold text-warning-emphasis mt-1">
+                                <?= number_format((float)($gradesSummary['avg_score'] ?? 0), 1) ?><small class="fs-6 fw-normal text-outline">/10</small>
+                            </div>
+                            <span class="extra-small text-outline" style="font-size: .7rem;">Thang điểm hệ 10</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="pt-3 border-top mt-3">
-                <a href="<?= url('student/attendance') ?>" class="btn btn-sm btn-light w-100 rounded-pill fw-bold text-primary py-2 d-flex align-items-center justify-content-center gap-1">
-                    <span>Xem lịch sử điểm danh chi tiết</span>
+            <div class="pt-3 border-top mt-2">
+                <a href="<?= url('student/grades') ?>#paneAttendance" class="btn btn-sm btn-light w-100 rounded-pill fw-bold text-primary py-2 d-flex align-items-center justify-content-center gap-1">
+                    <span>Xem bảng điểm & chuyên cần chi tiết</span>
                     <span class="material-symbols-outlined fs-6">arrow_forward</span>
                 </a>
             </div>
@@ -343,14 +361,13 @@ $assessmentReports = $assessmentReports ?? [];
 <!-- ══════════════════════════════════════════
      4. PHIẾU ĐÁNH GIÁ ĐỊNH KỲ (ASSESSMENTS)
 ══════════════════════════════════════════ -->
-<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
+<div id="assessmentReportsSection" class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
     <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
         <div>
             <h5 class="fw-bolder mb-1 d-flex align-items-center gap-2">
                 <span class="material-symbols-outlined text-primary-custom">fact_check</span>
                 Phiếu Đánh Giá Kết Quả Định Kỳ & Điểm Speaking
             </h5>
-            <p class="text-outline small mb-0">Báo cáo đánh giá 4 kỹ năng chính thức từ Giảng viên & Trung tâm Anh ngữ</p>
         </div>
     </div>
 
@@ -364,7 +381,7 @@ $assessmentReports = $assessmentReports ?? [];
                         <th style="border: none;">Listening</th>
                         <th style="border: none;">Reading</th>
                         <th style="border: none;">Writing</th>
-                        <th style="border: none;">Speaking (GV)</th>
+                        <th style="border: none;">Speaking</th>
                         <th style="border: none;">Overall</th>
                         <th style="border: none;">Ngày lập</th>
                         <th style="border: none;" class="text-end">Hành động</th>
@@ -372,7 +389,7 @@ $assessmentReports = $assessmentReports ?? [];
                 </thead>
                 <tbody>
                     <?php foreach ($assessmentReports as $report): ?>
-                    <tr>
+                    <tr id="assessment-report-<?= $report['id'] ?>" class="clickable-row" style="cursor: pointer;" onclick="window.location.href='<?= url('assessments/show/' . $report['id']) ?>'">
                         <td class="fw-bold text-dark">
                             <?= e($report['title'] ?? 'Phiếu đánh giá định kỳ') ?>
                         </td>
@@ -406,7 +423,7 @@ $assessmentReports = $assessmentReports ?? [];
                             <?= !empty($report['created_at']) ? date('d/m/Y', strtotime($report['created_at'])) : '—' ?>
                         </td>
                         <td class="text-end">
-                            <a href="<?= url('assessments/show/' . $report['id']) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small">
+                            <a href="<?= url('assessments/show/' . $report['id']) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small" onclick="event.stopPropagation();">
                                 Xem chi tiết
                             </a>
                         </td>

@@ -78,6 +78,16 @@ class ClassController extends Controller
             return;
         }
 
+        $classSessionModel = new ClassSessionModel();
+        $classSessionModel->syncOverdueSessions((int) $id);
+        $progress = $classSessionModel->getProgress((int) $id);
+        $class['total_sessions'] = $progress['total'];
+        $class['taught_sessions'] = $progress['taught'];
+        $class['missing_lesson_date'] = $classSessionModel->getMissingLessonSession((int) $id);
+
+        $course = $this->courseModel->find((int)$class['course_id']);
+        $courseDuration = (int)($course['duration'] ?? 0);
+
         // Học viên đang trong lớp
         $students = $this->classModel->getStudents((int) $id);
 
@@ -89,20 +99,227 @@ class ClassController extends Controller
             fn($s) => !in_array($s['id'], $enrolledIds)
         );
 
+        // Tài liệu
+        $materials = $this->classModel->getMaterials((int) $id);
+
+        // Đề thi (Quizzes)
+        $quizModel = new QuizModel();
+        $quizzes = $quizModel->getQuizzesByClass((int) $id);
+
+        // Bài tập (Assignments)
+        $assignmentModel = new AssignmentModel();
+        $assignments = $assignmentModel->getByClass((int) $id);
+
+        // Buổi học (Sessions & Lessons)
+        $db = \Database::getInstance();
+        $lessons = $db->query(
+            "SELECT cs.id, cs.session_date, cs.start_time, cs.end_time, cs.status AS session_status, cs.note AS session_note,
+                    l.id AS lesson_id, l.title AS lesson_title, l.title AS title, l.content AS lesson_content, 
+                    l.video_url AS lesson_video, l.status AS lesson_status,
+                    (SELECT COUNT(*) FROM class_sessions cs2 
+                     WHERE cs2.class_id = cs.class_id 
+                       AND (cs2.session_date < cs.session_date OR (cs2.session_date = cs.session_date AND cs2.id <= cs.id))
+                    ) AS order_num
+             FROM class_sessions cs
+             LEFT JOIN lessons l ON cs.id = l.class_session_id
+             WHERE cs.class_id = ?
+             ORDER BY cs.session_date ASC, cs.start_time ASC",
+            [(int) $id]
+        );
+
+        // Dữ liệu điểm danh của lớp
+        $attendanceRecords = $db->query(
+            "SELECT student_id, lesson_id, status, note, is_completed FROM `attendances` WHERE class_id = ?",
+            [(int) $id]
+        );
+        $attendanceMap = [];
+        foreach ($attendanceRecords as $ar) {
+            $attendanceMap[(int)$ar['lesson_id']][(int)$ar['student_id']] = $ar;
+        }
+
+        // Đếm số buổi hiện tại (không tính buổi đã hủy)
+        $activeSessionsCount = 0;
+        foreach ($lessons as $l) {
+            if (($l['session_status'] ?? '') !== 'cancelled') {
+                $activeSessionsCount++;
+            }
+        }
+
         $this->view('admin/classes/show', [
-            'title'             => 'Chi tiết lớp: ' . $class['name'],
-            'currentUser'       => $this->session->currentUser(),
-            'class'             => $class,
-            'students'          => $students,
-            'availableStudents' => array_values($availableStudents),
+            'title'               => 'Chi tiết lớp: ' . $class['name'],
+            'currentUser'         => $this->session->currentUser(),
+            'class'               => $class,
+            'course'              => $course,
+            'courseDuration'      => $courseDuration,
+            'activeSessionsCount' => $activeSessionsCount,
+            'students'            => $students,
+            'availableStudents'   => array_values($availableStudents),
+            'materials'           => $materials,
+            'quizzes'             => $quizzes,
+            'assignments'         => $assignments,
+            'lessons'             => $lessons,
+            'attendanceMap'       => $attendanceMap,
         ], 'admin');
+    }
+
+    // ── Hủy buổi học (Chỉ Admin / Manager) ────────────────────────
+    public function cancelSession(string $id, string $sessionId): void
+    {
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/classes/' . $id . '?tab=sessions');
+            return;
+        }
+
+        $class = $this->findOr404((int)$id);
+        $reason = trim($_POST['reason'] ?? '');
+        if ($reason === '') {
+            $this->session->flash('error', 'Vui lòng nhập lý do hủy ca học.');
+            $this->redirect('admin/classes/' . $id . '?tab=sessions&lesson_id=' . $sessionId);
+            return;
+        }
+
+        $currentUser = $this->session->currentUser();
+        $classSessionModel = new ClassSessionModel();
+        $result = $classSessionModel->cancelSessionByAdmin((int)$sessionId, $reason, (int)($currentUser['id'] ?? 0));
+
+        if ($result['success']) {
+            audit_log(
+                'CLASS_SESSION_CANCEL',
+                'ClassSession',
+                "Hủy ca học #{$sessionId} của lớp {$class['name']}. Lý do: {$reason}",
+                'Class',
+                (string)$id,
+                null,
+                ['session_id' => $sessionId, 'class_id' => $id, 'reason' => $reason]
+            );
+            $this->session->flash('success', 'Đã hủy ca học thành công.');
+        } else {
+            $this->session->flash('error', $result['message'] ?? 'Lỗi khi hủy ca học.');
+        }
+
+        $this->redirect('admin/classes/' . $id . '?tab=sessions&lesson_id=' . $sessionId);
+    }
+
+    // ── Khôi phục buổi học ───────────────────────────────────────
+    public function restoreSession(string $id, string $sessionId): void
+    {
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/classes/' . $id . '?tab=sessions');
+            return;
+        }
+
+        $class = $this->findOr404((int)$id);
+        $currentUser = $this->session->currentUser();
+        $classSessionModel = new ClassSessionModel();
+        $result = $classSessionModel->restoreSessionByAdmin((int)$sessionId, (int)($currentUser['id'] ?? 0));
+
+        if ($result['success']) {
+            audit_log(
+                'CLASS_SESSION_RESTORE',
+                'ClassSession',
+                "Khôi phục ca học #{$sessionId} của lớp {$class['name']}",
+                'Class',
+                (string)$id,
+                null,
+                ['session_id' => $sessionId, 'class_id' => $id]
+            );
+            $this->session->flash('success', 'Đã khôi phục ca học thành công.');
+        } else {
+            $this->session->flash('error', $result['message'] ?? 'Lỗi khi khôi phục ca học.');
+        }
+
+        $this->redirect('admin/classes/' . $id . '?tab=sessions&lesson_id=' . $sessionId);
+    }
+
+    // ── Thêm ca học / buổi bù (Chỉ Admin / Manager) ───────────────
+    public function addSession(string $id): void
+    {
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/classes/' . $id . '?tab=sessions');
+            return;
+        }
+
+        $class = $this->findOr404((int)$id);
+        $sessionDate = trim($_POST['session_date'] ?? '');
+        $startTime   = trim($_POST['start_time'] ?? '');
+        $endTime     = trim($_POST['end_time'] ?? '');
+        $room        = trim($_POST['room'] ?? ($class['room'] ?? ''));
+        $topic       = trim($_POST['topic'] ?? '');
+        $reason      = trim($_POST['reason'] ?? '');
+        $confirmOver = !empty($_POST['confirm_over_duration']);
+
+        if (empty($sessionDate) || empty($startTime) || empty($endTime)) {
+            $this->session->flash('error', 'Vui lòng điền đầy đủ ngày học, giờ bắt đầu và giờ kết thúc.');
+            $this->redirect('admin/classes/' . $id . '?tab=sessions');
+            return;
+        }
+
+        // Kiểm tra giới hạn khóa học
+        $course = $this->courseModel->find((int)$class['course_id']);
+        $courseDuration = (int)($course['duration'] ?? 0);
+
+        $db = \Database::getInstance();
+        $activeCount = (int)$db->queryOne(
+            "SELECT COUNT(*) as cnt FROM class_sessions WHERE class_id = ? AND status != 'cancelled'",
+            [(int)$id]
+        )['cnt'];
+
+        // Option A: Cảnh báo số buổi đã đạt giới hạn của khóa học, yêu cầu xác nhận lý do phát sinh buổi học bù/ôn tập
+        if ($courseDuration > 0 && $activeCount >= $courseDuration) {
+            if (!$confirmOver && empty($reason)) {
+                $this->session->flash('error', "Lớp đã đạt đủ giới hạn {$courseDuration} buổi của khóa học ({$activeCount}/{$courseDuration} buổi). Để thêm buổi học bù/ôn tập phát sinh, vui lòng nhập lý do và xác nhận thêm buổi bù.");
+                $this->redirect('admin/classes/' . $id . '?tab=sessions');
+                return;
+            }
+        }
+
+        // Thêm vào class_sessions
+        $note = !empty($reason) ? ('Buổi phát sinh/học bù: ' . $reason) : null;
+        $db->execute(
+            "INSERT INTO class_sessions (class_id, session_date, start_time, end_time, topic, room, status, note)
+             VALUES (?, ?, ?, ?, ?, ?, 'upcoming', ?)",
+            [
+                (int)$id,
+                $sessionDate,
+                $startTime,
+                $endTime,
+                $topic ?: null,
+                $room ?: null,
+                $note
+            ]
+        );
+        $newSessionId = $db->lastInsertId();
+
+        audit_log(
+            'CLASS_SESSION_ADD',
+            'ClassSession',
+            "Thêm ca học mới (#{$newSessionId}) ngày {$sessionDate} ({$startTime}-{$endTime}) cho lớp {$class['name']}" . ($reason ? ". Lý do: {$reason}" : ""),
+            'Class',
+            (string)$id,
+            null,
+            ['session_id' => $newSessionId, 'class_id' => $id, 'date' => $sessionDate, 'reason' => $reason]
+        );
+
+        $this->session->flash('success', 'Đã thêm buổi học mới thành công.');
+        $this->redirect('admin/classes/' . $id . '?tab=sessions&lesson_id=' . $newSessionId);
     }
 
     // ── Thêm học viên vào lớp ────────────────────────────────────
 
     public function addStudent(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/classes/' . $id);
+            return;
+        }
         $class      = $this->findOr404((int) $id);
         $studentIds = $_POST['student_ids'] ?? [];
 
@@ -123,6 +340,44 @@ class ClassController extends Controller
 
         if ($maxLeft <= 0) {
             $this->session->flash('error', "Lớp đã đủ sĩ số ({$class['max_students']} học viên).");
+            $this->redirect('admin/classes/' . $id);
+            return;
+        }
+
+        $currentUser = $this->session->currentUser();
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $validStudentIds = [];
+            $studentNames = [];
+            foreach ($studentIds as $sid) {
+                $sid = (int)$sid;
+                if (!$sid || $this->classModel->isStudentEnrolled((int)$id, $sid)) continue;
+                $stu = $this->userModel->find($sid);
+                if ($stu) {
+                    $validStudentIds[] = $sid;
+                    $studentNames[] = $stu['full_name'] ?? ("#{$sid}");
+                }
+            }
+
+            if (empty($validStudentIds)) {
+                $this->session->flash('error', 'Không có học viên hợp lệ để thêm (có thể đã trong lớp).');
+                $this->redirect('admin/classes/' . $id);
+                return;
+            }
+
+            $changeModel = new ChangeRequestModel();
+            $title = "Thêm " . count($validStudentIds) . " học viên vào lớp " . $class['name'];
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_CLASS,
+                ChangeRequestModel::ACTION_ADD_STUDENT,
+                (int)$id,
+                $title,
+                null,
+                ['student_ids' => $validStudentIds],
+                ['class_name' => $class['name'], 'student_names' => $studentNames],
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu thêm học viên vào lớp đã được gửi và đang chờ Manager phê duyệt.');
             $this->redirect('admin/classes/' . $id);
             return;
         }
@@ -193,12 +448,32 @@ class ClassController extends Controller
 
     public function removeStudent(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
-        $class = $this->findOr404((int) $id); // Kiểm tra lớp tồn tại
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        $class = $this->findOr404((int) $id);
 
         $enrollmentId = (int) ($_POST['enrollment_id'] ?? 0);
         if (!$enrollmentId) {
             $this->session->flash('error', 'Dữ liệu không hợp lệ.');
+            $this->redirect('admin/classes/' . $id);
+            return;
+        }
+
+        $currentUser = $this->session->currentUser();
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $changeModel = new ChangeRequestModel();
+            $title = "Xóa học viên khỏi lớp {$class['name']} (Mã ghi danh #{$enrollmentId})";
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_CLASS,
+                ChangeRequestModel::ACTION_REMOVE_STUDENT,
+                (int)$id,
+                $title,
+                ['class_name' => $class['name'], 'enrollment_id' => $enrollmentId],
+                ['enrollment_id' => $enrollmentId],
+                ['class_name' => $class['name']],
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu xóa học viên khỏi lớp đã được gửi và đang chờ Manager phê duyệt.');
             $this->redirect('admin/classes/' . $id);
             return;
         }
@@ -222,7 +497,7 @@ class ClassController extends Controller
 
     public function create(): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $this->view('admin/classes/create', [
             'title'       => 'Thêm lớp học',
             'currentUser' => $this->session->currentUser(),
@@ -236,7 +511,12 @@ class ClassController extends Controller
 
     public function store(): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/classes/create');
+            return;
+        }
         $data   = $this->collectFormData();
         $errors = $this->validateClass($data);
 
@@ -248,7 +528,8 @@ class ClassController extends Controller
             return;
         }
 
-        $newId = $this->classModel->create([
+        $currentUser = $this->session->currentUser();
+        $payload = [
             'name'        => $data['name'],
             'course_id'   => $data['course_id'],
             'teacher_id'  => $data['teacher_id'] ?: null,
@@ -257,7 +538,35 @@ class ClassController extends Controller
             'max_students'=> $data['max_students'],
             'status'      => $data['status'],
             'created_at'  => date('Y-m-d H:i:s'),
-        ]);
+        ];
+
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $course = $this->courseModel->find($data['course_id']);
+            $teacher = $data['teacher_id'] ? $this->userModel->find($data['teacher_id']) : null;
+            $extra = [
+                'course_name'  => $course['name'] ?? null,
+                'teacher_name' => $teacher['full_name'] ?? null,
+            ];
+
+            $changeModel = new ChangeRequestModel();
+            $title = "Thêm lớp học mới: " . $data['name'];
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_CLASS,
+                ChangeRequestModel::ACTION_CREATE,
+                null,
+                $title,
+                null,
+                $payload,
+                $extra,
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu thêm lớp học mới đã được gửi và đang chờ Manager phê duyệt.');
+            $this->redirect('admin/classes');
+            return;
+        }
+
+        $newId = $this->classModel->create($payload);
         $this->classModel->generateSessions((int) $newId);
         $this->handleFileUploads((int) $newId);
 
@@ -279,7 +588,7 @@ class ClassController extends Controller
 
     public function edit(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
         $class = $this->findOr404((int) $id);
 
         $this->view('admin/classes/edit', [
@@ -298,7 +607,12 @@ class ClassController extends Controller
 
     public function update(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/classes/edit/' . $id);
+            return;
+        }
         $class  = $this->findOr404((int) $id);
         $data   = $this->collectFormData();
         $errors = $this->validateClass($data);
@@ -320,6 +634,33 @@ class ClassController extends Controller
             'max_students' => $data['max_students'],
             'status'       => $data['status'],
         ];
+
+        $currentUser = $this->session->currentUser();
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $course = $this->courseModel->find($updateData['course_id']);
+            $teacher = $updateData['teacher_id'] ? $this->userModel->find($updateData['teacher_id']) : null;
+            $extra = [
+                'course_name'  => $course['name'] ?? null,
+                'teacher_name' => $teacher['full_name'] ?? null,
+            ];
+
+            $changeModel = new ChangeRequestModel();
+            $title = "Cập nhật lớp học #" . $id . ": " . $data['name'];
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_CLASS,
+                ChangeRequestModel::ACTION_UPDATE,
+                (int)$id,
+                $title,
+                $class,
+                $updateData,
+                $extra,
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu cập nhật lớp học đã được gửi và đang chờ Manager phê duyệt.');
+            $this->redirect('admin/classes');
+            return;
+        }
 
         $diff = AuditLogger::diff($class, $updateData);
 
@@ -355,15 +696,14 @@ class ClassController extends Controller
 
     public function destroy(string $id): void
     {
-        $this->requireRole(ROLE_ADMIN);
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        if (!$this->verifyCsrf()) {
+            $this->session->flash('error', 'Phiên làm việc hết hạn hoặc yêu cầu không hợp lệ.');
+            $this->redirect('admin/classes');
+            return;
+        }
         $class        = $this->findOr404((int) $id);
         $studentCount = $this->classModel->countStudents((int) $id);
-
-        $materials = $this->classModel->getMaterials((int) $id);
-        foreach ($materials as $mat) {
-            $fullPath = BASE_PATH . '/public/' . $mat['file_path'];
-            if (file_exists($fullPath)) @unlink($fullPath);
-        }
 
         if ($studentCount > 0) {
             $this->session->flash('error',
@@ -371,6 +711,32 @@ class ClassController extends Controller
             );
             $this->redirect('admin/classes');
             return;
+        }
+
+        $currentUser = $this->session->currentUser();
+        if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
+            $changeModel = new ChangeRequestModel();
+            $title = "Xóa lớp học #" . $id . ": " . $class['name'];
+            $changeModel->createRequest(
+                ChangeRequestModel::ENTITY_CLASS,
+                ChangeRequestModel::ACTION_DELETE,
+                (int)$id,
+                $title,
+                $class,
+                null,
+                null,
+                (int)$currentUser['id'],
+                $currentUser['full_name'] ?? 'Admin'
+            );
+            $this->session->flash('success', 'Yêu cầu xóa lớp học đã được gửi và đang chờ Manager phê duyệt.');
+            $this->redirect('admin/classes');
+            return;
+        }
+
+        $materials = $this->classModel->getMaterials((int) $id);
+        foreach ($materials as $mat) {
+            $fullPath = BASE_PATH . '/public/' . $mat['file_path'];
+            if (file_exists($fullPath)) @unlink($fullPath);
         }
 
         audit_log(
