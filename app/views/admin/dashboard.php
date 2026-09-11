@@ -212,75 +212,8 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
         <?php endif; ?>
     </div>
 </form>
-
 <!-- ═══════════════════════════════════════════════════════════════════
-     3. SMART EXECUTIVE ACTION & COMPLIANCE COMMAND CENTER
-     ═══════════════════════════════════════════════════════════════════ -->
-<?php if ($totalActionItems > 0): ?>
-<div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4 position-relative overflow-hidden" 
-     style="background: linear-gradient(135deg, rgba(244, 152, 25, 0.12) 0%, rgba(220, 38, 38, 0.08) 100%); border-left: 5px solid #F49819 !important;">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <div class="d-flex align-items-start gap-3">
-            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" 
-                 style="width: 46px; height: 46px; background: rgba(244, 152, 25, 0.2); color: #d97706;">
-                <span class="material-symbols-outlined fs-4">crisis_alert</span>
-            </div>
-            <div>
-                <div class="d-flex align-items-center gap-2">
-                    <h5 class="fw-bold mb-0 text-on-surface">Trung tâm Xử lý Khẩn cấp</h5>
-                    <span class="badge bg-danger rounded-pill px-2 py-1 small"><?= $totalActionItems ?> mục cần xử lý</span>
-                </div>
-                <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
-                    <?php if (count($compliance['not_recorded'] ?? []) > 0): ?>
-                        <a href="<?= url('admin/reports/compliance') ?>" class="badge bg-danger text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
-                            <span class="material-symbols-outlined fs-6">event_busy</span>
-                            <?= count($compliance['not_recorded']) ?> ca chưa điểm danh
-                        </a>
-                    <?php endif; ?>
-                    <?php if (count($compliance['late_recorded'] ?? []) > 0): ?>
-                        <a href="<?= url('admin/reports/compliance?tab=late') ?>" class="badge bg-warning text-dark rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
-                            <span class="material-symbols-outlined fs-6">schedule</span>
-                            <?= count($compliance['late_recorded']) ?> ca điểm danh trễ >24h
-                        </a>
-                    <?php endif; ?>
-                    <?php if (count($compliance['content_gaps'] ?? []) > 0): ?>
-                        <a href="<?= url('admin/reports/compliance') ?>" class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 border border-danger-subtle">
-                            <span class="material-symbols-outlined fs-6">menu_book</span>
-                            <?= count($compliance['content_gaps']) ?> ca chưa có giáo án
-                        </a>
-                    <?php endif; ?>
-                    <?php if ($pendingSupport > 0): ?>
-                        <a href="<?= url('admin/support?tab=pending') ?>" class="badge bg-info text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
-                            <span class="material-symbols-outlined fs-6">support_agent</span>
-                            <?= $pendingSupport ?> yêu cầu hỗ trợ cần xử lý
-                        </a>
-                    <?php endif; ?>
-                    <?php if ($pendingContracts > 0): ?>
-                        <a href="<?= url('admin/contracts') ?>" class="badge bg-secondary text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
-                            <span class="material-symbols-outlined fs-6">description</span>
-                            <?= $pendingContracts ?> hợp đồng nháp cần ký
-                        </a>
-                    <?php endif; ?>
-                    <?php if ($pendingEnrollments > 0): ?>
-                        <a href="<?= url('admin/enrollments?class_ids[]=empty') ?>" class="badge bg-primary text-white rounded-pill px-3 py-2 text-decoration-none fw-semibold d-inline-flex align-items-center gap-1 shadow-sm">
-                            <span class="material-symbols-outlined fs-6">how_to_reg</span>
-                            <?= $pendingEnrollments ?> ghi danh chờ xếp lớp
-                        </a>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-        <div class="d-flex align-items-center gap-2 no-print">
-            <a href="<?= url('admin/reports/compliance') ?>" class="btn btn-warning btn-sm rounded-pill px-3 py-2 fw-bold text-dark shadow-sm">
-                Xử lý tuân thủ ngay <span class="material-symbols-outlined align-middle fs-6">arrow_forward</span>
-            </a>
-        </div>
-    </div>
-</div>
-<?php endif; ?>
-
-<!-- ═══════════════════════════════════════════════════════════════════
-     4. TIER 1: 4 EXECUTIVE BENTO METRIC CARDS
+     3. TIER 1: 4 EXECUTIVE BENTO METRIC CARDS
      ═══════════════════════════════════════════════════════════════════ -->
 <div class="row g-3 mb-4">
     <!-- Card 1: Học viên & Ghi danh -->
@@ -402,7 +335,7 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
     </div>
 </div>
 
-<<!-- ═══════════════════════════════════════════════════════════════════
+<!-- ═══════════════════════════════════════════════════════════════════
      4. TIER 2: TRUNG TÂM VẬN HÀNH & XỬ LÝ TÁC VỤ KHẨN CẤP (ADMIN OPERATIONS)
      ═══════════════════════════════════════════════════════════════════ -->
 <div class="card-custom border-0 shadow-sm rounded-4 overflow-hidden mb-4" id="complianceActionCenter" 
