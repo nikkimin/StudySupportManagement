@@ -418,111 +418,111 @@ $totalActionItems = count($notRecordedSessions) + $cntContentGaps + $pendingSupp
             <!-- 1. Ca học chưa điểm danh -->
             <?php $cntNotRec = count($compliance['not_recorded'] ?? []); ?>
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $cntNotRec > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20 ' . ($rejectedMyRequestsCount <= 0 ? 'active-card' : '') : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-not-recorded" data-target-tab="tab-not-recorded" style="padding: 10px 12px;" onclick="openAlertTab('tab-not-recorded')">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $cntNotRec > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20 ' . ($rejectedMyRequestsCount <= 0 ? 'active-card' : '') : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-not-recorded" data-target-tab="tab-not-recorded" onclick="openAlertTab('tab-not-recorded')" role="button" title="Ca học chưa điểm danh: Quá hạn ca dạy">
+                    <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $cntNotRec > 0 ? 'text-danger' : 'text-success' ?> fs-5 flex-shrink-0"><?= $cntNotRec > 0 ? 'event_busy' : 'check_circle' ?></span>
-                            <div class="text-truncate">
-                                <div class="fw-bold <?= $cntNotRec > 0 ? 'text-danger-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.83rem;">Chưa điểm danh</div>
-                                <div class="<?= $cntNotRec > 0 ? 'text-danger' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem;">Quá hạn ca dạy</div>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold <?= $cntNotRec > 0 ? 'text-danger-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.82rem; line-height: 1.25;">Điểm danh</div>
+                                <div class="<?= $cntNotRec > 0 ? 'text-danger' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem; line-height: 1.25;">Quá hạn ca</div>
                             </div>
                         </div>
-                        <span class="badge <?= $cntNotRec > 0 ? 'bg-danger' : 'bg-success' ?> rounded-pill fw-bolder px-2 py-1 flex-shrink-0"><?= $cntNotRec ?></span>
+                        <span class="badge <?= $cntNotRec > 0 ? 'bg-danger text-white' : 'bg-success text-white' ?> flex-shrink-0" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;"><?= $cntNotRec ?></span>
                     </div>
                 </div>
             </div>
 
             <!-- 2. Cảnh báo bài học chưa cập nhật -->
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $cntContentGaps > 0 ? 'border-warning-subtle bg-warning-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-content-gaps" data-target-tab="tab-content-gaps" style="padding: 10px 12px;" onclick="openAlertTab('tab-content-gaps')">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $cntContentGaps > 0 ? 'border-warning-subtle bg-warning-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-content-gaps" data-target-tab="tab-content-gaps" onclick="openAlertTab('tab-content-gaps')" role="button" title="Cảnh báo bài học chưa cập nhật: Chưa soạn giáo án">
+                    <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-success' ?> fs-5 flex-shrink-0"><?= $cntContentGaps > 0 ? 'menu_book' : 'check_circle' ?></span>
-                            <div class="text-truncate">
-                                <div class="fw-bold <?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.83rem;">Chưa cập nhật bài</div>
-                                <div class="<?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem;">Chưa soạn bài</div>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold <?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.82rem; line-height: 1.25;">Bài học</div>
+                                <div class="<?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem; line-height: 1.25;">Chưa cập nhật</div>
                             </div>
                         </div>
-                        <span class="badge <?= $cntContentGaps > 0 ? 'bg-warning text-dark' : 'bg-success' ?> rounded-pill fw-bolder px-2 py-1 flex-shrink-0"><?= $cntContentGaps ?></span>
+                        <span class="badge <?= $cntContentGaps > 0 ? 'bg-warning text-dark' : 'bg-success text-white' ?> flex-shrink-0" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;"><?= $cntContentGaps ?></span>
                     </div>
                 </div>
             </div>
 
             <!-- 3. Ghi danh chờ xếp lớp -->
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $pendingEnrollments > 0 ? 'border-primary-subtle bg-primary-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-enrollments" data-target-tab="tab-enrollments" style="padding: 10px 12px;" onclick="openAlertTab('tab-enrollments')">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $pendingEnrollments > 0 ? 'border-primary-subtle bg-primary-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-enrollments" data-target-tab="tab-enrollments" onclick="openAlertTab('tab-enrollments')" role="button" title="Ghi danh học viên mới chờ xếp lớp">
+                    <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $pendingEnrollments > 0 ? 'text-primary-emphasis' : 'text-success' ?> fs-5 flex-shrink-0"><?= $pendingEnrollments > 0 ? 'how_to_reg' : 'check_circle' ?></span>
-                            <div class="text-truncate">
-                                <div class="fw-bold <?= $pendingEnrollments > 0 ? 'text-primary-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.83rem;">Chờ xếp lớp</div>
-                                <div class="<?= $pendingEnrollments > 0 ? 'text-primary-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem;">Học viên mới</div>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold <?= $pendingEnrollments > 0 ? 'text-primary-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.82rem; line-height: 1.25;">Ghi danh</div>
+                                <div class="<?= $pendingEnrollments > 0 ? 'text-primary-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem; line-height: 1.25;">Chờ xếp lớp</div>
                             </div>
                         </div>
-                        <span class="badge <?= $pendingEnrollments > 0 ? 'bg-primary' : 'bg-success' ?> rounded-pill fw-bolder px-2 py-1 flex-shrink-0"><?= $pendingEnrollments ?></span>
+                        <span class="badge <?= $pendingEnrollments > 0 ? 'bg-primary text-white' : 'bg-success text-white' ?> flex-shrink-0" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;"><?= $pendingEnrollments ?></span>
                     </div>
                 </div>
             </div>
 
             <!-- 4. Yêu cầu hỗ trợ & khiếu nại -->
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $pendingSupport > 0 ? 'border-info-subtle bg-info-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-support" data-target-tab="tab-support" style="padding: 10px 12px;" onclick="openAlertTab('tab-support')">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $pendingSupport > 0 ? 'border-info-subtle bg-info-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-support" data-target-tab="tab-support" onclick="openAlertTab('tab-support')" role="button" title="Yêu cầu hỗ trợ & đơn khiếu nại cần xử lý">
+                    <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $pendingSupport > 0 ? 'text-info-emphasis' : 'text-success' ?> fs-5 flex-shrink-0"><?= $pendingSupport > 0 ? 'support_agent' : 'check_circle' ?></span>
-                            <div class="text-truncate">
-                                <div class="fw-bold <?= $pendingSupport > 0 ? 'text-info-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.83rem;">Hỗ trợ</div>
-                                <div class="<?= $pendingSupport > 0 ? 'text-info-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem;">Đơn khiếu nại</div>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold <?= $pendingSupport > 0 ? 'text-info-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.82rem; line-height: 1.25;">Hỗ trợ</div>
+                                <div class="<?= $pendingSupport > 0 ? 'text-info-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem; line-height: 1.25;">Đơn khiếu nại</div>
                             </div>
                         </div>
-                        <span class="badge <?= $pendingSupport > 0 ? 'bg-info text-dark' : 'bg-success' ?> rounded-pill fw-bolder px-2 py-1 flex-shrink-0"><?= $pendingSupport ?></span>
+                        <span class="badge <?= $pendingSupport > 0 ? 'bg-info text-dark' : 'bg-success text-white' ?> flex-shrink-0" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;"><?= $pendingSupport ?></span>
                     </div>
                 </div>
             </div>
 
             <!-- 5. Hợp đồng nháp cần hoàn thiện -->
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $pendingContracts > 0 ? 'border-secondary-subtle bg-secondary-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-contracts" data-target-tab="tab-contracts" style="padding: 10px 12px;" onclick="openAlertTab('tab-contracts')">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $pendingContracts > 0 ? 'border-secondary-subtle bg-secondary-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-contracts" data-target-tab="tab-contracts" onclick="openAlertTab('tab-contracts')" role="button" title="Hợp đồng đào tạo bản nháp cần hoàn thiện">
+                    <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $pendingContracts > 0 ? 'text-secondary-emphasis' : 'text-success' ?> fs-5 flex-shrink-0"><?= $pendingContracts > 0 ? 'draw' : 'check_circle' ?></span>
-                            <div class="text-truncate">
-                                <div class="fw-bold <?= $pendingContracts > 0 ? 'text-secondary-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.83rem;">Hợp đồng</div>
-                                <div class="<?= $pendingContracts > 0 ? 'text-secondary-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem;">Bản nháp</div>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold <?= $pendingContracts > 0 ? 'text-secondary-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.82rem; line-height: 1.25;">Hợp đồng</div>
+                                <div class="<?= $pendingContracts > 0 ? 'text-secondary-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem; line-height: 1.25;">Bản nháp</div>
                             </div>
                         </div>
-                        <span class="badge <?= $pendingContracts > 0 ? 'bg-secondary' : 'bg-success' ?> rounded-pill fw-bolder px-2 py-1 flex-shrink-0"><?= $pendingContracts ?></span>
+                        <span class="badge <?= $pendingContracts > 0 ? 'bg-secondary text-white' : 'bg-success text-white' ?> flex-shrink-0" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;"><?= $pendingContracts ?></span>
                     </div>
                 </div>
             </div>
 
             <!-- 6. Đề xuất của tôi (Maker Tracking) -->
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $rejectedMyRequestsCount > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20 active-card' : ($pendingMyRequestsCount > 0 ? 'border-warning-subtle bg-warning-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10') ?>" 
-                     id="card-tab-my-requests" data-target-tab="tab-my-requests" style="padding: 10px 12px;" onclick="openAlertTab('tab-my-requests')">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $rejectedMyRequestsCount > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20 active-card' : ($pendingMyRequestsCount > 0 ? 'border-warning-subtle bg-warning-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10') ?>" 
+                     id="card-tab-my-requests" data-target-tab="tab-my-requests" onclick="openAlertTab('tab-my-requests')" role="button" title="Theo dõi đề xuất phê duyệt của tôi (Maker)">
+                    <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $rejectedMyRequestsCount > 0 ? 'text-danger pulse-badge' : ($pendingMyRequestsCount > 0 ? 'text-warning-emphasis' : 'text-success') ?> fs-5 flex-shrink-0">
                                 <?= $rejectedMyRequestsCount > 0 ? 'error' : ($pendingMyRequestsCount > 0 ? 'pending_actions' : 'task_alt') ?>
                             </span>
-                            <div class="text-truncate">
-                                <div class="fw-bold <?= $rejectedMyRequestsCount > 0 ? 'text-danger-emphasis' : ($pendingMyRequestsCount > 0 ? 'text-warning-emphasis' : 'text-success-emphasis') ?> text-truncate" style="font-size:0.83rem;">Đề xuất của tôi</div>
-                                <div class="<?= $rejectedMyRequestsCount > 0 ? 'text-danger fw-bold' : ($pendingMyRequestsCount > 0 ? 'text-warning-emphasis' : 'text-muted') ?> extra-small text-truncate" style="font-size:0.7rem;">
-                                    <?= $rejectedMyRequestsCount > 0 ? $rejectedMyRequestsCount . ' bị từ chối!' : ($pendingMyRequestsCount > 0 ? $pendingMyRequestsCount . ' chờ duyệt' : 'Đã hoàn tất') ?>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold <?= $rejectedMyRequestsCount > 0 ? 'text-danger-emphasis' : ($pendingMyRequestsCount > 0 ? 'text-warning-emphasis' : 'text-success-emphasis') ?> text-truncate" style="font-size:0.82rem; line-height: 1.25;">Đề xuất</div>
+                                <div class="<?= $rejectedMyRequestsCount > 0 ? 'text-danger fw-bold' : ($pendingMyRequestsCount > 0 ? 'text-warning-emphasis' : 'text-muted') ?> extra-small text-truncate" style="font-size:0.7rem; line-height: 1.25;">
+                                    <?= $rejectedMyRequestsCount > 0 ? 'Bị từ chối' : ($pendingMyRequestsCount > 0 ? 'Chờ duyệt' : 'Của tôi') ?>
                                 </div>
                             </div>
                         </div>
                         <?php if ($rejectedMyRequestsCount > 0): ?>
-                            <span class="badge bg-danger text-white rounded-pill fw-bolder px-2 py-1 flex-shrink-0 pulse-badge"><?= $rejectedMyRequestsCount ?></span>
+                            <span class="badge bg-danger text-white flex-shrink-0 pulse-badge" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;"><?= $rejectedMyRequestsCount ?></span>
                         <?php elseif ($pendingMyRequestsCount > 0): ?>
-                            <span class="badge bg-warning text-dark rounded-pill fw-bolder px-2 py-1 flex-shrink-0"><?= $pendingMyRequestsCount ?></span>
+                            <span class="badge bg-warning text-dark flex-shrink-0" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;"><?= $pendingMyRequestsCount ?></span>
                         <?php else: ?>
-                            <span class="badge bg-success rounded-pill fw-bolder px-2 py-1 flex-shrink-0">0</span>
+                            <span class="badge bg-success text-white flex-shrink-0" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;">0</span>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -590,38 +590,46 @@ $totalActionItems = count($notRecordedSessions) + $cntContentGaps + $pendingSupp
                     <?php if (!empty($notRecordedSessions)): ?>
                         <div class="row g-2">
                             <?php foreach ($notRecordedSessions as $ses): 
-                                $isToday = (!empty($ses['lesson_date']) && $ses['lesson_date'] === date('Y-m-d'));
-                                $minsSinceStart = (int)($ses['minutes_since_start'] ?? 0);
                                 $sesId = (int)($ses['session_id'] ?? 0);
                                 $clsId = (int)($ses['class_id'] ?? 0);
                                 $timeDisplay = !empty($ses['session_start_time']) ? substr($ses['session_start_time'], 0, 5) . (!empty($ses['session_end_time']) ? ' - ' . substr($ses['session_end_time'], 0, 5) : '') : '';
-                                
-                                // Phân cấp mức độ vi phạm
+                                $minsSinceStart = (int)($ses['mins_since_start'] ?? 0);
+                                $isToday = !empty($ses['lesson_date']) && $ses['lesson_date'] === date('Y-m-d');
                                 if ($isToday) {
                                     if ($minsSinceStart >= 15 && $minsSinceStart <= 60) {
-                                        $sevBadge = '<span class="badge bg-warning text-dark border border-warning">Nguy cơ trễ giờ (' . $minsSinceStart . 'p)</span>';
+                                        $sevBadge = '<span class="badge bg-warning text-dark border border-warning flex-shrink-0">Nguy cơ trễ (' . $minsSinceStart . 'p)</span>';
                                     } else {
-                                        $sevBadge = '<span class="badge bg-danger text-white">Quá hạn ca dạy trong ngày</span>';
+                                        $sevBadge = '<span class="badge bg-danger text-white flex-shrink-0">Quá hạn ca dạy</span>';
                                     }
                                 } else {
                                     $daysOverdue = (int) floor((strtotime('today') - strtotime($ses['lesson_date'])) / 86400);
-                                    $sevBadge = '<span class="badge bg-danger text-white">Vi phạm kỷ luật (trễ ' . max(1, $daysOverdue) . ' ngày)</span>';
+                                    $sevBadge = '<span class="badge bg-danger text-white flex-shrink-0">Chưa điểm danh (' . max(1, $daysOverdue) . ' ngày)</span>';
                                 }
+                                $roomName = trim($ses['session_room'] ?? '');
+                                $roomDisplay = !empty($roomName) ? (stripos($roomName, 'Phòng') === 0 ? $roomName : 'Phòng ' . $roomName) : 'Chưa xếp phòng';
                             ?>
                             <div class="col-12 col-md-6 col-xl-4">
                                 <div class="p-3 rounded-3 border border-danger-subtle d-flex flex-column justify-content-between shadow-xs h-100" style="background: var(--surface-container-lowest);">
                                     <div>
                                         <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                                            <div class="d-flex align-items-center gap-2">
-                                                <div class="rounded-3 d-flex flex-column align-items-center justify-content-center bg-danger-subtle text-danger fw-bold" style="width:38px;height:38px;font-size:0.7rem;line-height:1.2;">
-                                                    <span><?= !empty($ses['lesson_date']) ? date('d/m', strtotime($ses['lesson_date'])) : '' ?></span>
-                                                </div>
-                                                <div>
-                                                    <h6 class="mb-0 fw-bold text-dark text-truncate small"><?= e($ses['class_name'] ?? '') ?></h6>
-                                                    <div class="text-outline extra-small"><?= $timeDisplay ? $timeDisplay . ' · ' : '' ?>Phòng <?= e($ses['session_room'] ?: 'Chưa xếp') ?></div>
-                                                </div>
+                                            <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                                <span class="badge bg-danger-subtle text-danger fw-bold rounded-pill px-2 py-1" style="font-size:0.75rem;">
+                                                    <span class="material-symbols-outlined align-middle me-0.5" style="font-size:0.9rem;">calendar_today</span>
+                                                    <?= !empty($ses['lesson_date']) ? date('d/m/Y', strtotime($ses['lesson_date'])) : '' ?>
+                                                </span>
+                                                <?php if (!empty($timeDisplay)): ?>
+                                                    <span class="text-outline extra-small fw-semibold"><?= $timeDisplay ?></span>
+                                                <?php endif; ?>
                                             </div>
                                             <?= $sevBadge ?>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <h6 class="mb-1 fw-bold text-dark text-truncate" title="<?= e($ses['class_name'] ?? '') ?>"><?= e($ses['class_name'] ?? '') ?></h6>
+                                            <div class="text-outline extra-small d-flex align-items-center gap-1">
+                                                <span class="material-symbols-outlined" style="font-size: 0.9rem;">meeting_room</span>
+                                                <span><?= e($roomDisplay) ?></span>
+                                            </div>
                                         </div>
 
                                         <div class="p-2 rounded-2 bg-light border mb-2" style="font-size:0.75rem;">
@@ -672,21 +680,31 @@ $totalActionItems = count($notRecordedSessions) + $cntContentGaps + $pendingSupp
                                 $sesId = (int)($ses['session_id'] ?? 0);
                                 $clsId = (int)($ses['class_id'] ?? 0);
                                 $timeDisplay = !empty($ses['session_start_time']) ? substr($ses['session_start_time'], 0, 5) . (!empty($ses['session_end_time']) ? ' - ' . substr($ses['session_end_time'], 0, 5) : '') : '';
+                                $roomName = trim($ses['session_room'] ?? '');
+                                $roomDisplay = !empty($roomName) ? (stripos($roomName, 'Phòng') === 0 ? $roomName : 'Phòng ' . $roomName) : 'Chưa xếp phòng';
                             ?>
                             <div class="col-12 col-md-6 col-xl-4">
                                 <div class="p-3 rounded-3 border border-warning-subtle d-flex flex-column justify-content-between shadow-xs h-100" style="background: var(--surface-container-lowest);">
                                     <div>
                                         <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                                            <div class="d-flex align-items-center gap-2">
-                                                <div class="rounded-3 d-flex flex-column align-items-center justify-content-center bg-warning-subtle text-warning-emphasis fw-bold" style="width:38px;height:38px;font-size:0.7rem;line-height:1.2;">
-                                                    <span><?= !empty($ses['lesson_date']) ? date('d/m', strtotime($ses['lesson_date'])) : '' ?></span>
-                                                </div>
-                                                <div>
-                                                    <h6 class="mb-0 fw-bold text-dark text-truncate small"><?= e($ses['class_name'] ?? '') ?></h6>
-                                                    <div class="text-outline extra-small"><?= $timeDisplay ? $timeDisplay . ' · ' : '' ?>Phòng <?= e($ses['session_room'] ?: 'Chưa xếp') ?></div>
-                                                </div>
+                                            <div class="d-flex align-items-center gap-1.5 flex-wrap">
+                                                <span class="badge bg-warning-subtle text-warning-emphasis fw-bold rounded-pill px-2 py-1" style="font-size:0.75rem;">
+                                                    <span class="material-symbols-outlined align-middle me-0.5" style="font-size:0.9rem;">calendar_today</span>
+                                                    <?= !empty($ses['lesson_date']) ? date('d/m/Y', strtotime($ses['lesson_date'])) : '' ?>
+                                                </span>
+                                                <?php if (!empty($timeDisplay)): ?>
+                                                    <span class="text-outline extra-small fw-semibold"><?= $timeDisplay ?></span>
+                                                <?php endif; ?>
                                             </div>
-                                            <span class="badge bg-warning-subtle text-warning-emphasis fw-bold">Trễ <?= (int)($ses['hours_late'] ?? 0) ?>h</span>
+                                            <span class="badge bg-warning-subtle text-warning-emphasis fw-bold flex-shrink-0">Trễ <?= (int)($ses['hours_late'] ?? 0) ?>h</span>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <h6 class="mb-1 fw-bold text-dark text-truncate" title="<?= e($ses['class_name'] ?? '') ?>"><?= e($ses['class_name'] ?? '') ?></h6>
+                                            <div class="text-outline extra-small d-flex align-items-center gap-1">
+                                                <span class="material-symbols-outlined" style="font-size: 0.9rem;">meeting_room</span>
+                                                <span><?= e($roomDisplay) ?></span>
+                                            </div>
                                         </div>
 
                                         <div class="p-2 rounded-2 bg-light border mb-2" style="font-size:0.75rem;">

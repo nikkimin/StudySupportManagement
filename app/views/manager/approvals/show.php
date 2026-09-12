@@ -65,14 +65,29 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
 ?>
 
 <div class="container-fluid px-4 py-4">
+    <!-- Breadcrumb & Top Navigation -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a href="<?= url('manager/dashboard') ?>" class="text-decoration-none text-muted">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="<?= url('manager/change-requests') ?>" class="text-decoration-none text-muted">Phê duyệt Thay đổi</a></li>
+                <li class="breadcrumb-item active fw-semibold text-primary" aria-current="page">#CR-<?= $request['id'] ?></li>
+            </ol>
+        </nav>
+        <a href="<?= url('manager/change-requests') ?>" class="btn btn-outline-secondary rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1 shadow-xs small">
+            <span class="material-symbols-outlined fs-6">arrow_back</span>
+            <span>Quay lại danh sách</span>
+        </a>
+    </div>
+
     <!-- Alert Status Notice -->
     <?php if ($request['status'] === 'approved'): ?>
-        <div class="alert alert-success d-flex align-items-center gap-3 shadow-sm border-0 rounded-3 mb-4">
+        <div class="alert bg-success-subtle border border-success-subtle d-flex align-items-center gap-3 shadow-xs rounded-4 mb-4 p-3">
             <span class="material-symbols-outlined fs-2 text-success">check_circle</span>
             <div>
-                <h6 class="alert-heading mb-1 fw-bold">Yêu cầu này đã được phê duyệt & thực thi thành công</h6>
-                <div class="small">
-                    Bởi: <strong><?= htmlspecialchars($request['reviewed_by_name'] ?? 'Manager') ?></strong> 
+                <h6 class="alert-heading mb-1 fw-bold text-success-emphasis">Yêu cầu này đã được phê duyệt & thực thi thành công</h6>
+                <div class="small text-secondary">
+                    Bởi: <strong class="text-dark"><?= htmlspecialchars($request['reviewed_by_name'] ?? 'Manager') ?></strong> 
                     vào lúc <?= date('H:i d/m/Y', strtotime($request['reviewed_at'])) ?>.
                     <?php if (!empty($request['review_note'])): ?>
                         <div class="mt-1">Ghi chú duyệt: <em>"<?= htmlspecialchars($request['review_note']) ?>"</em></div>
@@ -81,12 +96,12 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
             </div>
         </div>
     <?php elseif ($request['status'] === 'rejected'): ?>
-        <div class="alert alert-danger d-flex align-items-center gap-3 shadow-sm border-0 rounded-3 mb-4">
+        <div class="alert bg-danger-subtle border border-danger-subtle d-flex align-items-center gap-3 shadow-xs rounded-4 mb-4 p-3">
             <span class="material-symbols-outlined fs-2 text-danger">cancel</span>
             <div>
-                <h6 class="alert-heading mb-1 fw-bold">Yêu cầu này đã bị từ chối</h6>
-                <div class="small">
-                    Bởi: <strong><?= htmlspecialchars($request['reviewed_by_name'] ?? 'Manager') ?></strong> 
+                <h6 class="alert-heading mb-1 fw-bold text-danger-emphasis">Yêu cầu này đã bị từ chối</h6>
+                <div class="small text-secondary">
+                    Bởi: <strong class="text-dark"><?= htmlspecialchars($request['reviewed_by_name'] ?? 'Manager') ?></strong> 
                     vào lúc <?= date('H:i d/m/Y', strtotime($request['reviewed_at'])) ?>.
                     <div class="mt-1 fw-semibold text-danger">
                         Lý do từ chối: "<?= htmlspecialchars($request['review_note'] ?? 'Không có lý do') ?>"
@@ -97,25 +112,34 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
     <?php endif; ?>
 
     <!-- Main Header Card -->
-    <div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
         <div class="card-body p-4">
             <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
                 <div>
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                        <span class="font-monospace fs-5 fw-bold text-secondary">#CR-<?= $request['id'] ?></span>
-                        <span class="badge <?= $eInfo['badge'] ?> px-2 py-1 rounded-pill d-inline-flex align-items-center gap-1">
+                        <span class="badge bg-secondary-subtle text-secondary font-monospace fs-6 px-2.5 py-1 rounded-pill">#CR-<?= $request['id'] ?></span>
+                        <span class="badge <?= $eInfo['badge'] ?> px-2.5 py-1 rounded-pill d-inline-flex align-items-center gap-1">
                             <span class="material-symbols-outlined fs-6"><?= $eInfo['icon'] ?></span>
                             <?= $eInfo['label'] ?>
                         </span>
-                        <span class="badge <?= $aInfo['class'] ?> px-2 py-1">
+                        <span class="badge <?= $aInfo['class'] ?> px-2.5 py-1 rounded-pill">
                             <?= $aInfo['label'] ?>
                         </span>
                         <?php if ($request['status'] === 'pending'): ?>
-                            <span class="badge bg-warning text-dark px-2 py-1 rounded-pill">Chờ Manager phê duyệt</span>
+                            <span class="badge bg-warning text-dark px-2.5 py-1 rounded-pill pulse-badge d-inline-flex align-items-center gap-1">
+                                <span class="material-symbols-outlined fs-6">hourglass_top</span>
+                                Chờ Bạn phê duyệt
+                            </span>
                         <?php elseif ($request['status'] === 'approved'): ?>
-                            <span class="badge bg-success px-2 py-1 rounded-pill">Đã duyệt</span>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1 rounded-pill d-inline-flex align-items-center gap-1">
+                                <span class="material-symbols-outlined fs-6">check_circle</span>
+                                Đã duyệt
+                            </span>
                         <?php elseif ($request['status'] === 'rejected'): ?>
-                            <span class="badge bg-danger px-2 py-1 rounded-pill">Đã từ chối</span>
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1 rounded-pill d-inline-flex align-items-center gap-1">
+                                <span class="material-symbols-outlined fs-6">cancel</span>
+                                Đã từ chối
+                            </span>
                         <?php endif; ?>
                     </div>
                     <h2 class="h4 fw-bold text-dark mb-2"><?= htmlspecialchars($request['title']) ?></h2>
@@ -136,8 +160,8 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
                         <?php endif; ?>
                     </div>
                     <?php if (!empty($request['description'])): ?>
-                        <div class="alert alert-light border mt-3 mb-0 py-2 px-3 small">
-                            <strong>Ghi chú đề xuất:</strong> <?= htmlspecialchars($request['description']) ?>
+                        <div class="alert bg-light border mt-3 mb-0 py-2.5 px-3 small rounded-3 text-secondary">
+                            <strong class="text-dark">Ghi chú đề xuất:</strong> <?= htmlspecialchars($request['description']) ?>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -145,11 +169,11 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
                 <!-- Sticky Actions for Pending Status -->
                 <?php if ($request['status'] === 'pending'): ?>
                     <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-outline-danger d-inline-flex align-items-center gap-1 px-3 py-2" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                        <button type="button" class="btn btn-outline-danger rounded-pill d-inline-flex align-items-center gap-1 px-3 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#rejectModal">
                             <span class="material-symbols-outlined fs-5">close</span>
                             <span>Từ chối yêu cầu</span>
                         </button>
-                        <button type="button" class="btn btn-success d-inline-flex align-items-center gap-1 px-3 py-2 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#approveModal">
+                        <button type="button" class="btn btn-success rounded-pill d-inline-flex align-items-center gap-1 px-4 py-2 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#approveModal">
                             <span class="material-symbols-outlined fs-5">check</span>
                             <span>Phê duyệt & Thực thi</span>
                         </button>
@@ -372,15 +396,25 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
                     </p>
                     <div class="mb-3">
                         <label for="rejectReason" class="form-label fw-semibold text-danger">Lý do từ chối <span class="text-danger">*</span>:</label>
-                        <textarea class="form-control" id="rejectReason" name="reason" rows="3" required placeholder="Vui lòng nêu rõ lý do từ chối để Admin nắm bắt và điều chỉnh..."></textarea>
+                        <div class="mb-2">
+                            <span class="text-muted extra-small d-block mb-1.5" style="font-size: .75rem;">Gợi ý lý do nhanh (bấm để điền):</span>
+                            <div class="d-flex flex-wrap gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2" style="font-size: .75rem;" onclick="setRejectReason('Sai thông tin học phí / giá tiền so với chính sách')">Sai học phí</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2" style="font-size: .75rem;" onclick="setRejectReason('Trùng lịch giảng dạy của giáo viên hoặc trùng phòng học')">Trùng lịch/phòng</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2" style="font-size: .75rem;" onclick="setRejectReason('Vượt quá sĩ số tối đa quy định của lớp học')">Quá sĩ số</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2" style="font-size: .75rem;" onclick="setRejectReason('Thiếu minh chứng hoặc thông tin biên lai thu học phí')">Thiếu minh chứng</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2" style="font-size: .75rem;" onclick="setRejectReason('Nội dung đề xuất chưa đúng quy định vận hành trung tâm')">Chưa đúng quy định</button>
+                            </div>
+                        </div>
+                        <textarea class="form-control rounded-3" id="rejectReason" name="reason" rows="3" required placeholder="Vui lòng nêu rõ lý do từ chối để Admin nắm bắt và điều chỉnh..."></textarea>
                     </div>
                     <div class="text-muted small">
                         Hành động này sẽ hủy bỏ đề xuất và giữ nguyên vẹn dữ liệu trong hệ thống.
                     </div>
                 </div>
                 <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-danger fw-semibold">
+                    <button type="button" class="btn btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-semibold">
                         <span class="material-symbols-outlined fs-6 align-middle me-1">close</span>
                         Xác nhận Từ chối
                     </button>
@@ -392,6 +426,14 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
 <?php endif; ?>
 
 <script>
+function setRejectReason(text) {
+    const textarea = document.getElementById('rejectReason');
+    if (textarea) {
+        textarea.value = text;
+        textarea.focus();
+    }
+}
+
 let showingAll = false;
 function toggleDiffMode() {
     showingAll = !showingAll;

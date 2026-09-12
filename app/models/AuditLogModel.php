@@ -139,6 +139,14 @@ class AuditLogModel extends Model
             $params[]     = $filters['action'];
         }
 
+        if (!empty($filters['quick_filter'])) {
+            if ($filters['quick_filter'] === 'failed_logins') {
+                $conditions[] = "`action` LIKE 'LOGIN_FAIL%'";
+            } elseif ($filters['quick_filter'] === 'critical') {
+                $conditions[] = "`action` IN ('ATTENDANCE_UPDATE', 'GRADE_UPDATE', 'USER_UPDATE_ROLE', 'USER_TOGGLE_STATUS', 'USER_DELETE', 'USER_RESET_PASSWORD', 'COURSE_DELETE', 'CLASS_DELETE')";
+            }
+        }
+
         if (!empty($filters['user_id'])) {
             $conditions[] = "`user_id` = ?";
             $params[]     = (int) $filters['user_id'];

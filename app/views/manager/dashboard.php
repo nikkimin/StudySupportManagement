@@ -388,51 +388,51 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
         <div class="row g-2 mt-3 pt-3 border-top" id="actionCenterCards" style="border-color: rgba(0,0,0,0.06) !important;">
             <!-- 1. Yêu cầu phê duyệt thay đổi (Maker-Checker) -->
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $changeRequestsCount > 0 ? 'border-warning-subtle bg-warning-subtle bg-opacity-25 active-card' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-approvals" data-target-tab="tab-approvals" style="padding: 10px 12px;" onclick="openAlertTab('tab-approvals')">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $changeRequestsCount > 0 ? 'border-warning-subtle bg-warning-subtle bg-opacity-25 active-card' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-approvals" data-target-tab="tab-approvals" onclick="openAlertTab('tab-approvals')" role="button" title="Yêu cầu phê duyệt thay đổi (Maker-Checker)">
+                    <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $changeRequestsCount > 0 ? 'text-warning-emphasis' : 'text-success' ?> fs-5 flex-shrink-0"><?= $changeRequestsCount > 0 ? 'pending_actions' : 'check_circle' ?></span>
-                            <div class="text-truncate">
-                                <div class="fw-bold <?= $changeRequestsCount > 0 ? 'text-warning-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.83rem;">Chờ duyệt</div>
-                                <div class="<?= $changeRequestsCount > 0 ? 'text-warning-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem;">Đề xuất thay đổi</div>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold <?= $changeRequestsCount > 0 ? 'text-warning-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.82rem; line-height: 1.25;">Chờ duyệt</div>
+                                <div class="<?= $changeRequestsCount > 0 ? 'text-warning-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem; line-height: 1.25;">Đề xuất mới</div>
                             </div>
                         </div>
-                        <span class="badge <?= $changeRequestsCount > 0 ? 'bg-warning text-dark' : 'bg-success' ?> rounded-pill fw-bolder px-2 py-1 flex-shrink-0"><?= $changeRequestsCount ?></span>
+                        <span class="badge <?= $changeRequestsCount > 0 ? 'bg-warning text-dark' : 'bg-success text-white' ?> flex-shrink-0" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;"><?= $changeRequestsCount ?></span>
                     </div>
                 </div>
             </div>
 
             <!-- 2. Hợp đồng chờ ký -->
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $contractsCount > 0 ? 'border-secondary-subtle bg-secondary-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-contracts" data-target-tab="tab-contracts" style="padding: 10px 12px;" onclick="openAlertTab('tab-contracts')">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $contractsCount > 0 ? 'border-secondary-subtle bg-secondary-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-contracts" data-target-tab="tab-contracts" onclick="openAlertTab('tab-contracts')" role="button" title="Hợp đồng đào tạo chờ ký duyệt">
+                    <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $contractsCount > 0 ? 'text-secondary-emphasis' : 'text-success' ?> fs-5 flex-shrink-0"><?= $contractsCount > 0 ? 'draw' : 'check_circle' ?></span>
-                            <div class="text-truncate">
-                                <div class="fw-bold <?= $contractsCount > 0 ? 'text-secondary-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.83rem;">Hợp đồng</div>
-                                <div class="<?= $contractsCount > 0 ? 'text-secondary-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem;">Chờ ký duyệt</div>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold <?= $contractsCount > 0 ? 'text-secondary-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.82rem; line-height: 1.25;">Hợp đồng</div>
+                                <div class="<?= $contractsCount > 0 ? 'text-secondary-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem; line-height: 1.25;">Chờ ký duyệt</div>
                             </div>
                         </div>
-                        <span class="badge <?= $contractsCount > 0 ? 'bg-secondary' : 'bg-success' ?> rounded-pill fw-bolder px-2 py-1 flex-shrink-0"><?= $contractsCount ?></span>
+                        <span class="badge <?= $contractsCount > 0 ? 'bg-secondary text-white' : 'bg-success text-white' ?> flex-shrink-0" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;"><?= $contractsCount ?></span>
                     </div>
                 </div>
             </div>
 
             <!-- 3. Đơn khiếu nại học vụ -->
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $supportCount > 0 ? 'border-info-subtle bg-info-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-support" data-target-tab="tab-support" style="padding: 10px 12px;" onclick="openAlertTab('tab-support')">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $supportCount > 0 ? 'border-info-subtle bg-info-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-support" data-target-tab="tab-support" onclick="openAlertTab('tab-support')" role="button" title="Đơn khiếu nại & hỗ trợ học vụ cần xử lý">
+                    <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $supportCount > 0 ? 'text-info-emphasis' : 'text-success' ?> fs-5 flex-shrink-0"><?= $supportCount > 0 ? 'support_agent' : 'check_circle' ?></span>
-                            <div class="text-truncate">
-                                <div class="fw-bold <?= $supportCount > 0 ? 'text-info-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.83rem;">Khiếu nại</div>
-                                <div class="<?= $supportCount > 0 ? 'text-info-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem;">Học vụ cần xử lý</div>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold <?= $supportCount > 0 ? 'text-info-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.82rem; line-height: 1.25;">Khiếu nại</div>
+                                <div class="<?= $supportCount > 0 ? 'text-info-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem; line-height: 1.25;">Cần xử lý</div>
                             </div>
                         </div>
-                        <span class="badge <?= $supportCount > 0 ? 'bg-info text-dark' : 'bg-success' ?> rounded-pill fw-bolder px-2 py-1 flex-shrink-0"><?= $supportCount ?></span>
+                        <span class="badge <?= $supportCount > 0 ? 'bg-info text-dark' : 'bg-success text-white' ?> flex-shrink-0" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;"><?= $supportCount ?></span>
                     </div>
                 </div>
             </div>
@@ -440,51 +440,51 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
             <!-- 4. Vi phạm kỷ luật điểm danh -->
             <?php $cntAttendanceViolations = $lateCount + $unrecordedCount; ?>
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $cntAttendanceViolations > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-late-recorded" data-target-tab="tab-late-recorded" style="padding: 10px 12px;" onclick="openAlertTab('tab-late-recorded')">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $cntAttendanceViolations > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-late-recorded" data-target-tab="tab-late-recorded" onclick="openAlertTab('tab-late-recorded')" role="button" title="Vi phạm kỷ luật điểm danh: Quá hạn quy định">
+                    <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $cntAttendanceViolations > 0 ? 'text-danger' : 'text-success' ?> fs-5 flex-shrink-0"><?= $cntAttendanceViolations > 0 ? 'event_busy' : 'check_circle' ?></span>
-                            <div class="text-truncate">
-                                <div class="fw-bold <?= $cntAttendanceViolations > 0 ? 'text-danger-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.83rem;">Kỷ luật điểm danh</div>
-                                <div class="<?= $cntAttendanceViolations > 0 ? 'text-danger' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem;">Quá hạn quy định</div>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold <?= $cntAttendanceViolations > 0 ? 'text-danger-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.82rem; line-height: 1.25;">Kỷ luật</div>
+                                <div class="<?= $cntAttendanceViolations > 0 ? 'text-danger' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem; line-height: 1.25;">Điểm danh</div>
                             </div>
                         </div>
-                        <span class="badge <?= $cntAttendanceViolations > 0 ? 'bg-danger' : 'bg-success' ?> rounded-pill fw-bolder px-2 py-1 flex-shrink-0"><?= $cntAttendanceViolations ?></span>
+                        <span class="badge <?= $cntAttendanceViolations > 0 ? 'bg-danger text-white' : 'bg-success text-white' ?> flex-shrink-0" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;"><?= $cntAttendanceViolations ?></span>
                     </div>
                 </div>
             </div>
 
             <!-- 5. Cảnh báo bài học chưa cập nhật -->
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $cntContentGaps > 0 ? 'border-warning-subtle bg-warning-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-content-gaps" data-target-tab="tab-content-gaps" style="padding: 10px 12px;" onclick="openAlertTab('tab-content-gaps')">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $cntContentGaps > 0 ? 'border-warning-subtle bg-warning-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-content-gaps" data-target-tab="tab-content-gaps" onclick="openAlertTab('tab-content-gaps')" role="button" title="Cảnh báo bài học chưa cập nhật: Chưa soạn giáo án">
+                    <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-success' ?> fs-5 flex-shrink-0"><?= $cntContentGaps > 0 ? 'menu_book' : 'check_circle' ?></span>
-                            <div class="text-truncate">
-                                <div class="fw-bold <?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.83rem;">Chưa cập nhật bài</div>
-                                <div class="<?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem;">Chưa soạn bài</div>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold <?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.82rem; line-height: 1.25;">Bài học</div>
+                                <div class="<?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem; line-height: 1.25;">Chưa cập nhật</div>
                             </div>
                         </div>
-                        <span class="badge <?= $cntContentGaps > 0 ? 'bg-warning text-dark' : 'bg-success' ?> rounded-pill fw-bolder px-2 py-1 flex-shrink-0"><?= $cntContentGaps ?></span>
+                        <span class="badge <?= $cntContentGaps > 0 ? 'bg-warning text-dark' : 'bg-success text-white' ?> flex-shrink-0" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;"><?= $cntContentGaps ?></span>
                     </div>
                 </div>
             </div>
 
             <!-- 6. Học viên nguy cơ cao -->
             <div class="col-6 col-md-4 col-xl-2">
-                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $atRiskCount > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-at-risk" data-target-tab="tab-at-risk" style="padding: 10px 12px;" onclick="openAlertTab('tab-at-risk')">
-                    <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $atRiskCount > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-at-risk" data-target-tab="tab-at-risk" onclick="openAlertTab('tab-at-risk')" role="button" title="Học viên nguy cơ cao: Dưới chuẩn cần can thiệp">
+                    <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $atRiskCount > 0 ? 'text-danger pulse-badge' : 'text-success' ?> fs-5 flex-shrink-0"><?= $atRiskCount > 0 ? 'warning' : 'check_circle' ?></span>
-                            <div class="text-truncate">
-                                <div class="fw-bold <?= $atRiskCount > 0 ? 'text-danger-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.83rem;">Học viên nguy cơ</div>
-                                <div class="<?= $atRiskCount > 0 ? 'text-danger' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem;">Cần can thiệp</div>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold <?= $atRiskCount > 0 ? 'text-danger-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.82rem; line-height: 1.25;">Học viên</div>
+                                <div class="<?= $atRiskCount > 0 ? 'text-danger' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem; line-height: 1.25;">Nguy cơ cao</div>
                             </div>
                         </div>
-                        <span class="badge <?= $atRiskCount > 0 ? 'bg-danger text-white' : 'bg-success' ?> rounded-pill fw-bolder px-2 py-1 flex-shrink-0 <?= $atRiskCount > 0 ? 'pulse-badge' : '' ?>"><?= $atRiskCount ?></span>
+                        <span class="badge <?= $atRiskCount > 0 ? 'bg-danger text-white' : 'bg-success text-white' ?> flex-shrink-0 <?= $atRiskCount > 0 ? 'pulse-badge' : '' ?>" style="min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; line-height: 1;"><?= $atRiskCount ?></span>
                     </div>
                 </div>
             </div>
@@ -597,7 +597,8 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
                                 $classId = (int)($ses['class_id'] ?? 0);
                                 $sessionId = (int)($ses['session_id'] ?? 0);
                                 $shiftInfo = !empty($ses['session_start_time']) ? substr($ses['session_start_time'], 0, 5) . ($ses['session_end_time'] ? ' - ' . substr($ses['session_end_time'], 0, 5) : '') : '';
-                                $roomInfo = !empty($ses['session_room']) ? 'Phòng: ' . e($ses['session_room']) : '';
+                                $roomRaw = trim($ses['session_room'] ?? '');
+                                $roomInfo = !empty($roomRaw) ? (stripos($roomRaw, 'Phòng') === 0 ? e($roomRaw) : 'Phòng ' . e($roomRaw)) : '';
                                 $enrolledInfo = isset($ses['enrolled_count']) ? ((int)$ses['enrolled_count'] . ' học viên') : '';
                                 $metaParts = array_filter([$shiftInfo, $roomInfo, $enrolledInfo]);
                             ?>
@@ -987,6 +988,7 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
                 </table>
             </div>
         </div>
+    </div>
 </div>
 
 <!-- ═══ OFFICIAL PRINTABLE EXECUTIVE REPORT FOOTER (3 CỘT CHỮ KÝ - Chỉ hiện khi In/Xuất PDF) ═══ -->

@@ -81,9 +81,24 @@ foreach ($allKeys as $k) {
 ?>
 
 <div class="container-fluid px-4 py-4">
+    <!-- Breadcrumb & Top Navigation -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a href="<?= url('admin/dashboard') ?>" class="text-decoration-none text-muted">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="<?= url('admin/change-requests') ?>" class="text-decoration-none text-muted">Yêu cầu Phê duyệt</a></li>
+                <li class="breadcrumb-item active fw-semibold text-primary" aria-current="page">#CR-<?= $request['id'] ?></li>
+            </ol>
+        </nav>
+        <a href="<?= url('admin/change-requests') ?>" class="btn btn-outline-secondary rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1 shadow-xs small">
+            <span class="material-symbols-outlined fs-6">arrow_back</span>
+            <span>Quay lại danh sách</span>
+        </a>
+    </div>
+
     <!-- Manager Feedback Alert -->
     <?php if ($request['status'] === 'approved'): ?>
-        <div class="alert alert-success d-flex align-items-center gap-3 shadow-sm border-0 rounded-3 mb-4">
+        <div class="alert alert-success d-flex align-items-center gap-3 shadow-sm border-0 rounded-4 mb-4 p-3.5">
             <span class="material-symbols-outlined fs-2 text-success">check_circle</span>
             <div>
                 <h6 class="alert-heading mb-1 fw-bold">Yêu cầu đã được Manager phê duyệt thành công!</h6>
@@ -98,7 +113,7 @@ foreach ($allKeys as $k) {
             </div>
         </div>
     <?php elseif ($request['status'] === 'rejected'): ?>
-        <div class="alert alert-danger d-flex align-items-center gap-3 shadow-sm border-0 rounded-3 mb-4" id="review_note_box">
+        <div class="alert alert-danger d-flex align-items-center gap-3 shadow-sm border-0 rounded-4 mb-4 p-3.5" id="review_note_box">
             <span class="material-symbols-outlined fs-2 text-danger">cancel</span>
             <div>
                 <h6 class="alert-heading mb-1 fw-bold">Yêu cầu đã bị Manager từ chối</h6>
@@ -112,7 +127,7 @@ foreach ($allKeys as $k) {
             </div>
         </div>
     <?php else: ?>
-        <div class="alert alert-warning d-flex align-items-center gap-3 shadow-sm border-0 rounded-3 mb-4">
+        <div class="alert alert-warning d-flex align-items-center gap-3 shadow-sm border-0 rounded-4 mb-4 p-3.5">
             <span class="material-symbols-outlined fs-2 text-warning">hourglass_top</span>
             <div>
                 <h6 class="alert-heading mb-1 fw-bold">Yêu cầu đang ở trạng thái chờ Manager phê duyệt</h6>
@@ -124,39 +139,39 @@ foreach ($allKeys as $k) {
     <?php endif; ?>
 
     <!-- Main Header Card -->
-    <div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-custom border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
         <div class="card-body p-4">
             <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                 <span class="font-monospace fs-5 fw-bold text-secondary">#CR-<?= $request['id'] ?></span>
-                <span class="badge <?= $eInfo['badge'] ?> px-2 py-1 rounded-pill d-inline-flex align-items-center gap-1">
+                <span class="badge <?= $eInfo['badge'] ?> px-2.5 py-1.5 rounded-pill d-inline-flex align-items-center gap-1 small fw-semibold">
                     <span class="material-symbols-outlined fs-6"><?= $eInfo['icon'] ?></span>
                     <?= $eInfo['label'] ?>
                 </span>
-                <span class="badge <?= $aInfo['class'] ?> px-2 py-1">
+                <span class="badge <?= $aInfo['class'] ?> px-2.5 py-1.5 rounded-2 small fw-semibold">
                     <?= $aInfo['label'] ?>
                 </span>
                 <?php if ($request['status'] === 'pending'): ?>
-                    <span class="badge bg-warning text-dark px-2 py-1 rounded-pill">Đang chờ duyệt</span>
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2.5 py-1.5 rounded-pill fw-bold">Đang chờ duyệt</span>
                 <?php elseif ($request['status'] === 'approved'): ?>
-                    <span class="badge bg-success px-2 py-1 rounded-pill">Đã được duyệt</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2.5 py-1.5 rounded-pill fw-bold">Đã được duyệt</span>
                 <?php elseif ($request['status'] === 'rejected'): ?>
-                    <span class="badge bg-danger px-2 py-1 rounded-pill">Bị từ chối</span>
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1.5 rounded-pill fw-bold">Bị từ chối</span>
                 <?php endif; ?>
             </div>
-            <h2 class="h4 fw-bold text-dark mb-2"><?= htmlspecialchars($request['title']) ?></h2>
-            <div class="text-muted small d-flex flex-wrap gap-3">
-                <span>
-                    <span class="material-symbols-outlined fs-6 align-middle text-primary">person</span>
+            <h3 class="fw-extrabold text-on-surface mb-2"><?= htmlspecialchars($request['title']) ?></h3>
+            <div class="text-outline small d-flex flex-wrap gap-3">
+                <span class="d-inline-flex align-items-center gap-1">
+                    <span class="material-symbols-outlined fs-6 text-primary">person</span>
                     Người gửi: <strong><?= htmlspecialchars($request['requested_by_name'] ?? 'Admin') ?></strong>
                 </span>
-                <span>
-                    <span class="material-symbols-outlined fs-6 align-middle text-primary">schedule</span>
+                <span class="d-inline-flex align-items-center gap-1">
+                    <span class="material-symbols-outlined fs-6 text-primary">schedule</span>
                     Thời gian: <?= date('H:i:s d/m/Y', strtotime($request['created_at'])) ?>
                 </span>
                 <?php if (!empty($request['target_id'])): ?>
-                    <span>
-                        <span class="material-symbols-outlined fs-6 align-middle text-primary">link</span>
-                        Mục tiêu: <strong>#<?= $request['target_id'] ?></strong>
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <span class="material-symbols-outlined fs-6 text-primary">link</span>
+                        ID mục tiêu: <strong>#<?= $request['target_id'] ?></strong>
                     </span>
                 <?php endif; ?>
             </div>

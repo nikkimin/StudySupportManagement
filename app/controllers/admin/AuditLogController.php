@@ -24,8 +24,9 @@ class AuditLogController extends Controller
         $role       = trim($_GET['role'] ?? '');
         $module     = trim($_GET['module'] ?? '');
         $action     = trim($_GET['action'] ?? '');
-        $search     = trim($_GET['search'] ?? '');
-        $datePreset = trim($_GET['date_preset'] ?? '');
+        $search      = trim($_GET['search'] ?? '');
+        $datePreset  = trim($_GET['date_preset'] ?? '');
+        $quickFilter = trim($_GET['quick_filter'] ?? '');
 
         // Xử lý preset ngày
         if ($datePreset === 'today') {
@@ -43,13 +44,14 @@ class AuditLogController extends Controller
         }
 
         $filters = [
-            'from_date'   => $fromDate,
-            'to_date'     => $toDate,
-            'role'        => $role,
-            'module'      => $module,
-            'action'      => $action,
-            'search'      => $search,
-            'date_preset' => $datePreset,
+            'from_date'    => $fromDate,
+            'to_date'      => $toDate,
+            'role'         => $role,
+            'module'       => $module,
+            'action'       => $action,
+            'search'       => $search,
+            'date_preset'  => $datePreset,
+            'quick_filter' => $quickFilter,
         ];
 
         $pagination  = $this->auditLogModel->paginate($filters, $page, 20);
