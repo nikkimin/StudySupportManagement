@@ -85,7 +85,7 @@
                             </tr>
                         <?php else: ?>
                             <?php foreach ($requests as $r): ?>
-                                <tr>
+                                <tr id="change-request-<?= $r['id'] ?>" data-highlight-id="<?= $r['id'] ?>">
                                     <td class="ps-3 font-monospace fw-bold text-secondary">
                                         #CR-<?= $r['id'] ?>
                                     </td>

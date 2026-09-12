@@ -172,14 +172,14 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
 
                     <!-- File Audio cho Listening -->
                     <div class="mb-3 <?= $oldCategory === 'bo-de-l' ? '' : 'd-none' ?>" id="audioConfigGroup">
-                        <label class="form-label fw-bold small mb-1">File Audio Nghe (Listening Track)</label>
+                        <label class="form-label fw-bold small mb-1">File Audio Nghe</label>
                         <input type="file" name="audio_file" class="form-control form-control-custom mb-2" accept="audio/*">
                         <input type="text" name="audio_url" class="form-control form-control-custom" placeholder="Hoặc dán URL Audio trực tiếp (VD: uploads/... hoặc https://...)" value="<?= e($old['audio_url'] ?? '') ?>">
                     </div>
 
                     <!-- Đáp án tự động chấm điểm cho Reading & Listening -->
                     <div class="mb-3 <?= in_array($oldCategory, ['bo-de-r', 'bo-de-l']) ? '' : 'd-none' ?>" id="answerKeysConfigGroup">
-                        <label class="form-label fw-bold small mb-1">Đáp án chấm điểm tự động (Answer Keys)</label>
+                        <label class="form-label fw-bold small mb-1">Đáp án chấm điểm tự động</label>
                         <textarea name="answer_keys" rows="5" class="form-control form-control-custom" placeholder="Nhập đáp án từng dòng theo mẫu:
 1. A
 2. B

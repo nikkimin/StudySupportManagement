@@ -52,22 +52,24 @@ class AuditLogController extends Controller
             'date_preset' => $datePreset,
         ];
 
-        $pagination = $this->auditLogModel->paginate($filters, $page, 20);
-        $stats      = $this->auditLogModel->getStats();
-        $modules    = $this->auditLogModel->getDistinctModules();
-        $actions    = $this->auditLogModel->getDistinctActions();
-        $roles      = $this->auditLogModel->getDistinctRoles();
+        $pagination  = $this->auditLogModel->paginate($filters, $page, 20);
+        $stats       = $this->auditLogModel->getStats();
+        $modules     = $this->auditLogModel->getDistinctModules();
+        $actions     = $this->auditLogModel->getDistinctActions();
+        $roles       = $this->auditLogModel->getDistinctRoles();
+        $oldLogsCount = $this->auditLogModel->countOldLogs(90);
 
         $this->view('admin/audit_logs/index', [
-            'title'       => 'Nhật ký hệ thống',
-            'currentUser' => $this->session->currentUser(),
-            'logs'        => $pagination['data'],
-            'pagination'  => $pagination,
-            'stats'       => $stats,
-            'modules'     => $modules,
-            'actions'     => $actions,
-            'roles'       => $roles,
-            'filters'     => $filters,
+            'title'        => 'Nhật ký hệ thống',
+            'currentUser'  => $this->session->currentUser(),
+            'logs'         => $pagination['data'],
+            'pagination'   => $pagination,
+            'stats'        => $stats,
+            'modules'      => $modules,
+            'actions'      => $actions,
+            'roles'        => $roles,
+            'filters'      => $filters,
+            'oldLogsCount' => $oldLogsCount,
         ], 'admin');
     }
 
@@ -186,5 +188,30 @@ class AuditLogController extends Controller
 
         fclose($out);
         exit;
+    }
+
+    /**
+     * Dọn dẹp nhật ký cũ hơn 90 ngày (Chỉ Admin chủ động kích hoạt)
+     */
+    public function prune(): void
+    {
+        $this->requireRole(ROLE_ADMIN);
+
+        if (!$this->verifyCsrf()) {
+            $this->session->setFlash('error', 'Yêu cầu bảo mật không hợp lệ (CSRF). Vui lòng thử lại.');
+            $this->redirect('admin/audit-logs');
+            return;
+        }
+
+        $days = 90;
+        $deletedCount = $this->auditLogModel->pruneOldLogs($days);
+
+        if ($deletedCount > 0) {
+            $this->session->setFlash('success', "Đã dọn dẹp thành công {$deletedCount} bản ghi nhật ký cũ hơn {$days} ngày.");
+        } else {
+            $this->session->setFlash('info', "Không có bản ghi nhật ký nào cũ hơn {$days} ngày để dọn dẹp.");
+        }
+
+        $this->redirect('admin/audit-logs');
     }
 }

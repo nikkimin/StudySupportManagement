@@ -141,6 +141,7 @@ $router->get('admin/reports/students',      'Admin\ReportController', 'students'
 $router->get('admin/audit-logs',            'Admin\AuditLogController', 'index');
 $router->get('admin/audit-logs/detail/{id}','Admin\AuditLogController', 'detail');
 $router->get('admin/audit-logs/export',     'Admin\AuditLogController', 'export');
+$router->post('admin/audit-logs/prune',     'Admin\AuditLogController', 'prune');
 
 // Phê duyệt thay đổi dữ liệu (Maker-Checker)
 $router->get('admin/change-requests',                'Admin\ApprovalController', 'index');

@@ -44,7 +44,9 @@ $pendingContractsList = $managerData['pending_contracts_list'] ?? [];
 $pendingEnrollmentsList = $managerData['pending_enrollments_list'] ?? [];
 $notRecordedSessions = $compliance['not_recorded'] ?? [];
 $lateRecordedSessions = $compliance['late_recorded'] ?? [];
-$totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingContracts + $pendingEnrollments + $rejectedMyRequestsCount;
+$contentGaps = $compliance['content_gaps'] ?? [];
+$cntContentGaps = count($contentGaps);
+$totalActionItems = count($notRecordedSessions) + $cntContentGaps + $pendingSupport + $pendingContracts + $pendingEnrollments + $rejectedMyRequestsCount;
 ?>
 
 
@@ -356,8 +358,8 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
                     </div>
                     <p class="text-outline small mb-0 mt-1">
                         <?= $totalActionItems > 0 
-                            ? 'Giám sát 5 hạng mục vận hành: Kỷ luật điểm danh, Học viên chờ lớp, Hỗ trợ học viên, Hợp đồng &amp; Theo dõi đề xuất của tôi.' 
-                            : 'Không có ca học nào bị trễ điểm danh, mọi đề xuất và hợp đồng đã được xử lý!' ?>
+                            ? 'Giám sát 6 hạng mục vận hành: Kỷ luật điểm danh, Bài học chưa cập nhật, Học viên chờ lớp, Hỗ trợ học viên, Hợp đồng &amp; Theo dõi đề xuất của tôi.' 
+                            : 'Không có ca học nào bị trễ điểm danh hay thiếu bài học, mọi đề xuất và hợp đồng đã được xử lý!' ?>
                     </p>
                 </div>
             </div>
@@ -380,11 +382,11 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
             </div>
         </div>
 
-        <!-- 5 Compact Operational Status Cards (Responsive Row acting as Tabs) -->
+        <!-- 6 Compact Operational Status Cards (Responsive Row acting as Tabs) -->
         <div class="row g-2 mt-3 pt-3 border-top" id="actionCenterCards" style="border-color: rgba(0,0,0,0.06) !important;">
             <!-- 1. Ca học chưa điểm danh -->
             <?php $cntNotRec = count($compliance['not_recorded'] ?? []); ?>
-            <div class="col-6 col-md-4 col-xl">
+            <div class="col-6 col-md-4 col-xl-2">
                 <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $cntNotRec > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20 ' . ($rejectedMyRequestsCount <= 0 ? 'active-card' : '') : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
                      id="card-tab-not-recorded" data-target-tab="tab-not-recorded" style="padding: 10px 12px;" onclick="openAlertTab('tab-not-recorded')">
                     <div class="d-flex align-items-center justify-content-between gap-2">
@@ -400,8 +402,25 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
                 </div>
             </div>
 
-            <!-- 2. Ghi danh chờ xếp lớp -->
-            <div class="col-6 col-md-4 col-xl">
+            <!-- 2. Cảnh báo bài học chưa cập nhật -->
+            <div class="col-6 col-md-4 col-xl-2">
+                <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $cntContentGaps > 0 ? 'border-warning-subtle bg-warning-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
+                     id="card-tab-content-gaps" data-target-tab="tab-content-gaps" style="padding: 10px 12px;" onclick="openAlertTab('tab-content-gaps')">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-2 overflow-hidden">
+                            <span class="material-symbols-outlined <?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-success' ?> fs-5 flex-shrink-0"><?= $cntContentGaps > 0 ? 'menu_book' : 'check_circle' ?></span>
+                            <div class="text-truncate">
+                                <div class="fw-bold <?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-success-emphasis' ?> text-truncate" style="font-size:0.83rem;">Chưa cập nhật bài</div>
+                                <div class="<?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-muted' ?> extra-small text-truncate" style="font-size:0.7rem;">Chưa soạn bài</div>
+                            </div>
+                        </div>
+                        <span class="badge <?= $cntContentGaps > 0 ? 'bg-warning text-dark' : 'bg-success' ?> rounded-pill fw-bolder px-2 py-1 flex-shrink-0"><?= $cntContentGaps ?></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Ghi danh chờ xếp lớp -->
+            <div class="col-6 col-md-4 col-xl-2">
                 <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $pendingEnrollments > 0 ? 'border-primary-subtle bg-primary-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
                      id="card-tab-enrollments" data-target-tab="tab-enrollments" style="padding: 10px 12px;" onclick="openAlertTab('tab-enrollments')">
                     <div class="d-flex align-items-center justify-content-between gap-2">
@@ -417,8 +436,8 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
                 </div>
             </div>
 
-            <!-- 3. Yêu cầu hỗ trợ & khiếu nại -->
-            <div class="col-6 col-md-4 col-xl">
+            <!-- 4. Yêu cầu hỗ trợ & khiếu nại -->
+            <div class="col-6 col-md-4 col-xl-2">
                 <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $pendingSupport > 0 ? 'border-info-subtle bg-info-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
                      id="card-tab-support" data-target-tab="tab-support" style="padding: 10px 12px;" onclick="openAlertTab('tab-support')">
                     <div class="d-flex align-items-center justify-content-between gap-2">
@@ -434,8 +453,8 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
                 </div>
             </div>
 
-            <!-- 4. Hợp đồng nháp cần hoàn thiện -->
-            <div class="col-6 col-md-4 col-xl">
+            <!-- 5. Hợp đồng nháp cần hoàn thiện -->
+            <div class="col-6 col-md-4 col-xl-2">
                 <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $pendingContracts > 0 ? 'border-secondary-subtle bg-secondary-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
                      id="card-tab-contracts" data-target-tab="tab-contracts" style="padding: 10px 12px;" onclick="openAlertTab('tab-contracts')">
                     <div class="d-flex align-items-center justify-content-between gap-2">
@@ -451,8 +470,8 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
                 </div>
             </div>
 
-            <!-- 5. Đề xuất của tôi (Maker Tracking) -->
-            <div class="col-6 col-md-4 col-xl">
+            <!-- 6. Đề xuất của tôi (Maker Tracking) -->
+            <div class="col-6 col-md-4 col-xl-2">
                 <div class="action-card-tab p-2.5 px-3 rounded-3 border h-100 <?= $rejectedMyRequestsCount > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20 active-card' : ($pendingMyRequestsCount > 0 ? 'border-warning-subtle bg-warning-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10') ?>" 
                      id="card-tab-my-requests" data-target-tab="tab-my-requests" style="padding: 10px 12px;" onclick="openAlertTab('tab-my-requests')">
                     <div class="d-flex align-items-center justify-content-between gap-2">
@@ -535,33 +554,74 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
 
 
                 <!-- 2. Chưa điểm danh Tab -->
+                <!-- 2. Chưa điểm danh Tab (Detailed Operational Cards) -->
                 <div class="tab-pane fade <?= $rejectedMyRequestsCount <= 0 ? 'show active' : '' ?>" id="tab-not-recorded" role="tabpanel">
                     <?php if (!empty($notRecordedSessions)): ?>
                         <div class="row g-2">
-                            <?php foreach ($notRecordedSessions as $ses): ?>
+                            <?php foreach ($notRecordedSessions as $ses): 
+                                $isToday = (!empty($ses['lesson_date']) && $ses['lesson_date'] === date('Y-m-d'));
+                                $minsSinceStart = (int)($ses['minutes_since_start'] ?? 0);
+                                $sesId = (int)($ses['session_id'] ?? 0);
+                                $clsId = (int)($ses['class_id'] ?? 0);
+                                $timeDisplay = !empty($ses['session_start_time']) ? substr($ses['session_start_time'], 0, 5) . (!empty($ses['session_end_time']) ? ' - ' . substr($ses['session_end_time'], 0, 5) : '') : '';
+                                
+                                // Phân cấp mức độ vi phạm
+                                if ($isToday) {
+                                    if ($minsSinceStart >= 15 && $minsSinceStart <= 60) {
+                                        $sevBadge = '<span class="badge bg-warning text-dark border border-warning">Nguy cơ trễ giờ (' . $minsSinceStart . 'p)</span>';
+                                    } else {
+                                        $sevBadge = '<span class="badge bg-danger text-white">Quá hạn ca dạy trong ngày</span>';
+                                    }
+                                } else {
+                                    $daysOverdue = (int) floor((strtotime('today') - strtotime($ses['lesson_date'])) / 86400);
+                                    $sevBadge = '<span class="badge bg-danger text-white">Vi phạm kỷ luật (trễ ' . max(1, $daysOverdue) . ' ngày)</span>';
+                                }
+                            ?>
                             <div class="col-12 col-md-6 col-xl-4">
-                                <div class="p-2.5 px-3 rounded-3 border border-danger-subtle d-flex align-items-center justify-content-between shadow-xs" style="background: var(--surface-container-lowest);">
-                                    <div class="d-flex align-items-center gap-2 overflow-hidden">
-                                        <div class="rounded-3 d-flex flex-column align-items-center justify-content-center flex-shrink-0 bg-danger-subtle text-danger fw-bold" style="width:40px;height:40px;font-size:0.7rem;line-height:1.2;">
-                                            <span><?= !empty($ses['lesson_date']) ? date('d/m', strtotime($ses['lesson_date'])) : '' ?></span>
+                                <div class="p-3 rounded-3 border border-danger-subtle d-flex flex-column justify-content-between shadow-xs h-100" style="background: var(--surface-container-lowest);">
+                                    <div>
+                                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="rounded-3 d-flex flex-column align-items-center justify-content-center bg-danger-subtle text-danger fw-bold" style="width:38px;height:38px;font-size:0.7rem;line-height:1.2;">
+                                                    <span><?= !empty($ses['lesson_date']) ? date('d/m', strtotime($ses['lesson_date'])) : '' ?></span>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-0 fw-bold text-dark text-truncate small"><?= e($ses['class_name'] ?? '') ?></h6>
+                                                    <div class="text-outline extra-small"><?= $timeDisplay ? $timeDisplay . ' · ' : '' ?>Phòng <?= e($ses['session_room'] ?: 'Chưa xếp') ?></div>
+                                                </div>
+                                            </div>
+                                            <?= $sevBadge ?>
                                         </div>
-                                        <div class="overflow-hidden">
-                                            <p class="mb-0 fw-bold text-on-surface text-truncate small"><?= e($ses['class_name'] ?? '') ?></p>
-                                            <p class="mb-0 text-outline extra-small text-truncate" style="font-size:0.75rem;">
-                                                GV: <?= e($ses['teacher_name'] ?? 'Chưa phân công') ?> · <span class="text-danger fw-bold">Chưa điểm danh</span>
-                                            </p>
+
+                                        <div class="p-2 rounded-2 bg-light border mb-2" style="font-size:0.75rem;">
+                                            <div class="d-flex justify-content-between text-secondary mb-1">
+                                                <span>Giảng viên phụ trách:</span>
+                                                <strong class="text-dark"><?= e($ses['teacher_name'] ?? 'Chưa phân công') ?></strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between text-secondary">
+                                                <span>Sĩ số lớp:</span>
+                                                <strong class="text-primary"><?= (int)($ses['enrolled_count'] ?? 0) ?> học viên</strong>
+                                            </div>
+                                            <?php if (!empty($ses['session_note'])): ?>
+                                                <div class="text-warning-emphasis fw-medium mt-1 pt-1 border-top border-light">
+                                                    <i class="fa-solid fa-triangle-exclamation me-1"></i><?= e($ses['session_note']) ?>
+                                                </div>
+                                            <?php endif; ?>
                                         </div>
                                     </div>
-                                    <div class="d-flex align-items-center gap-1 ms-2 flex-shrink-0">
+
+                                    <div class="d-flex align-items-center justify-content-end gap-1 pt-2 border-top" style="border-color: rgba(0,0,0,0.06) !important;">
                                         <?php if (!empty($ses['teacher_id'])): ?>
-                                        <button type="button" class="btn btn-danger btn-sm rounded-pill px-2.5 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1"
-                                                onclick="sendTeacherReminder(<?= (int)$ses['teacher_id'] ?>, 'unrecorded_attendance', 'Nhắc nhở: Điểm danh ca học <?= htmlspecialchars(addslashes($ses['class_name'] ?? '')) ?>', 'Ca học lớp <?= htmlspecialchars(addslashes($ses['class_name'] ?? '')) ?> ngày <?= !empty($ses['lesson_date']) ? date('d/m/Y', strtotime($ses['lesson_date'])) : '' ?> hiện chưa có thông tin điểm danh. Thầy/Cô vui lòng cập nhật điểm danh.', '<?= url('teacher/attendance/' . (int)($ses['class_id'] ?? 0)) ?>', this)">
-                                            <span class="material-symbols-outlined" style="font-size:0.9rem;">campaign</span>
+                                        <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-2.5 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1"
+                                                onclick="sendTeacherReminder(<?= (int)$ses['teacher_id'] ?>, 'unrecorded_attendance', 'Nhắc nhở: Điểm danh ca học <?= htmlspecialchars(addslashes($ses['class_name'] ?? '')) ?>', 'Ca học lớp <?= htmlspecialchars(addslashes($ses['class_name'] ?? '')) ?> ngày <?= !empty($ses['lesson_date']) ? date('d/m/Y', strtotime($ses['lesson_date'])) : '' ?> hiện chưa có thông tin điểm danh. Thầy/Cô vui lòng cập nhật điểm danh.', '<?= url('teacher/attendance/' . $clsId) ?>', this)">
+                                            <span class="material-symbols-outlined" style="font-size:0.85rem;">campaign</span>
                                             <span>Nhắc GV</span>
                                         </button>
                                         <?php endif; ?>
-                                        <a href="<?= url('admin/reports/compliance#tabNotRecorded') ?>" class="btn btn-outline-secondary btn-sm rounded-pill px-2 py-1 extra-small" title="Xem báo cáo chi tiết">
+                                        <a href="<?= url('admin/classes/' . $clsId . '?highlight_session=' . $sesId . '&focus=attendance#session-' . $sesId) ?>" 
+                                           class="btn btn-primary btn-sm rounded-pill px-3 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1 shadow-xs">
                                             <span class="material-symbols-outlined" style="font-size:0.9rem;">visibility</span>
+                                            <span>Chi tiết buổi học</span>
                                         </a>
                                     </div>
                                 </div>
@@ -573,27 +633,50 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
                     <?php endif; ?>
                 </div>
 
-                <!-- 3. Điểm danh trễ Tab -->
+                <!-- 3. Điểm danh trễ Tab (Detailed Operational Cards) -->
                 <div class="tab-pane fade" id="tab-late-recorded" role="tabpanel">
                     <?php if (!empty($lateRecordedSessions)): ?>
                         <div class="row g-2">
-                            <?php foreach ($lateRecordedSessions as $ses): ?>
+                            <?php foreach ($lateRecordedSessions as $ses): 
+                                $sesId = (int)($ses['session_id'] ?? 0);
+                                $clsId = (int)($ses['class_id'] ?? 0);
+                                $timeDisplay = !empty($ses['session_start_time']) ? substr($ses['session_start_time'], 0, 5) . (!empty($ses['session_end_time']) ? ' - ' . substr($ses['session_end_time'], 0, 5) : '') : '';
+                            ?>
                             <div class="col-12 col-md-6 col-xl-4">
-                                <div class="p-2.5 px-3 rounded-3 border border-warning-subtle d-flex align-items-center justify-content-between shadow-xs" style="background: var(--surface-container-lowest);">
-                                    <div class="d-flex align-items-center gap-2 overflow-hidden">
-                                        <div class="rounded-3 d-flex flex-column align-items-center justify-content-center flex-shrink-0 bg-warning-subtle text-warning-emphasis fw-bold" style="width:40px;height:40px;font-size:0.7rem;line-height:1.2;">
-                                            <span><?= !empty($ses['lesson_date']) ? date('d/m', strtotime($ses['lesson_date'])) : '' ?></span>
+                                <div class="p-3 rounded-3 border border-warning-subtle d-flex flex-column justify-content-between shadow-xs h-100" style="background: var(--surface-container-lowest);">
+                                    <div>
+                                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="rounded-3 d-flex flex-column align-items-center justify-content-center bg-warning-subtle text-warning-emphasis fw-bold" style="width:38px;height:38px;font-size:0.7rem;line-height:1.2;">
+                                                    <span><?= !empty($ses['lesson_date']) ? date('d/m', strtotime($ses['lesson_date'])) : '' ?></span>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-0 fw-bold text-dark text-truncate small"><?= e($ses['class_name'] ?? '') ?></h6>
+                                                    <div class="text-outline extra-small"><?= $timeDisplay ? $timeDisplay . ' · ' : '' ?>Phòng <?= e($ses['session_room'] ?: 'Chưa xếp') ?></div>
+                                                </div>
+                                            </div>
+                                            <span class="badge bg-warning-subtle text-warning-emphasis fw-bold">Trễ <?= (int)($ses['hours_late'] ?? 0) ?>h</span>
                                         </div>
-                                        <div class="overflow-hidden">
-                                            <p class="mb-0 fw-bold text-on-surface text-truncate small"><?= e($ses['class_name'] ?? '') ?></p>
-                                            <p class="mb-0 text-outline extra-small text-truncate" style="font-size:0.75rem;">
-                                                GV: <?= e($ses['teacher_name'] ?? '') ?> · <span class="text-warning-emphasis fw-bold">Trễ <?= (int)($ses['hours_late'] ?? 0) ?>h</span>
-                                            </p>
+
+                                        <div class="p-2 rounded-2 bg-light border mb-2" style="font-size:0.75rem;">
+                                            <div class="d-flex justify-content-between text-secondary mb-1">
+                                                <span>Giảng viên:</span>
+                                                <strong class="text-dark"><?= e($ses['teacher_name'] ?? '') ?></strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between text-secondary">
+                                                <span>Ghi nhận lúc:</span>
+                                                <strong class="text-secondary"><?= !empty($ses['last_recorded_at']) ? date('H:i d/m', strtotime($ses['last_recorded_at'])) : '—' ?></strong>
+                                            </div>
                                         </div>
                                     </div>
-                                    <a href="<?= url(($isManager ? 'manager' : 'admin') . '/reports/compliance#tabLate') ?>" class="btn btn-outline-warning btn-sm rounded-pill px-2.5 py-1 extra-small fw-bold ms-2 flex-shrink-0 text-dark" style="font-size:0.75rem;">
-                                        Chi tiết
-                                    </a>
+
+                                    <div class="d-flex align-items-center justify-content-end gap-1 pt-2 border-top" style="border-color: rgba(0,0,0,0.06) !important;">
+                                        <a href="<?= url('admin/classes/' . $clsId . '?highlight_session=' . $sesId . '&focus=attendance#session-' . $sesId) ?>" 
+                                           class="btn btn-outline-warning text-dark btn-sm rounded-pill px-3 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1">
+                                            <span class="material-symbols-outlined" style="font-size:0.9rem;">visibility</span>
+                                            <span>Chi tiết buổi học</span>
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                             <?php endforeach; ?>
@@ -603,13 +686,76 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
                     <?php endif; ?>
                 </div>
 
+                <!-- 4. Cảnh báo bài học chưa cập nhật Tab -->
+                <div class="tab-pane fade" id="tab-content-gaps" role="tabpanel">
+                    <?php if (!empty($contentGaps)): ?>
+                        <div class="row g-2">
+                            <?php foreach ($contentGaps as $gap): 
+                                $gapLessonId = (int)($gap['lesson_id'] ?? 0);
+                                $gapClassId = (int)($gap['class_id'] ?? 0);
+                                $gapDate = !empty($gap['lesson_date']) ? date('d/m', strtotime($gap['lesson_date'])) : '';
+                                $daysUntil = (int)($gap['days_until'] ?? 0);
+                                $urgencyBadge = $daysUntil <= 1 
+                                    ? '<span class="badge bg-danger text-white">Khẩn: ' . ($daysUntil === 0 ? 'Hôm nay' : 'Ngày mai') . '</span>' 
+                                    : '<span class="badge bg-warning text-dark">Còn ' . $daysUntil . ' ngày</span>';
+                            ?>
+                            <div class="col-12 col-md-6 col-xl-4">
+                                <div class="p-3 rounded-3 border border-warning-subtle d-flex flex-column justify-content-between shadow-xs h-100" style="background: var(--surface-container-lowest);">
+                                    <div>
+                                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                                <div class="rounded-3 d-flex flex-column align-items-center justify-content-center bg-warning-subtle text-warning-emphasis fw-bold flex-shrink-0" style="width:38px;height:38px;font-size:0.7rem;line-height:1.2;">
+                                                    <span><?= $gapDate ?></span>
+                                                </div>
+                                                <div class="overflow-hidden">
+                                                    <h6 class="mb-0 fw-bold text-dark text-truncate small"><?= e($gap['class_name'] ?? '') ?></h6>
+                                                    <div class="text-outline extra-small text-truncate"><?= e($gap['lesson_title'] ?: 'Chưa đặt tiêu đề') ?></div>
+                                                </div>
+                                            </div>
+                                            <?= $urgencyBadge ?>
+                                        </div>
 
+                                        <div class="p-2 rounded-2 bg-light border mb-2" style="font-size:0.75rem;">
+                                            <div class="d-flex justify-content-between text-secondary mb-1">
+                                                <span>Giảng viên:</span>
+                                                <strong class="text-dark"><?= e($gap['teacher_name'] ?? 'Chưa phân công') ?></strong>
+                                            </div>
+                                            <div class="text-warning-emphasis fw-medium">
+                                                <i class="fa-solid fa-circle-exclamation me-1"></i>Chưa soạn nội dung bài học &amp; chưa gắn tài liệu
+                                            </div>
+                                        </div>
+                                    </div>
 
-                <!-- 5. Yêu cầu hỗ trợ Tab -->
+                                    <div class="d-flex align-items-center justify-content-end gap-1 pt-2 border-top" style="border-color: rgba(0,0,0,0.06) !important;">
+                                        <?php if (!empty($gap['teacher_id'])): ?>
+                                        <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-2.5 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1"
+                                                onclick="sendTeacherReminder(<?= (int)$gap['teacher_id'] ?>, 'missing_lesson_plan', 'Nhắc nhở: Cập nhật bài học lớp <?= htmlspecialchars(addslashes($gap['class_name'] ?? '')) ?>', 'Buổi học ngày <?= !empty($gap['lesson_date']) ? date('d/m/Y', strtotime($gap['lesson_date'])) : '' ?> lớp <?= htmlspecialchars(addslashes($gap['class_name'] ?? '')) ?> hiện chưa có nội dung bài học. Thầy/Cô vui lòng cập nhật sớm.', '<?= url('teacher/lessons/create?class_id=' . $gapClassId) ?>', this)">
+                                            <span class="material-symbols-outlined" style="font-size:0.85rem;">campaign</span>
+                                            <span>Nhắc GV</span>
+                                        </button>
+                                        <?php endif; ?>
+                                        <a href="<?= url('admin/classes/' . $gapClassId . '?tab=lessons#lesson-' . $gapLessonId) ?>" 
+                                           class="btn btn-warning text-dark btn-sm rounded-pill px-3 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1 shadow-xs">
+                                            <span class="material-symbols-outlined" style="font-size:0.9rem;">edit_note</span>
+                                            <span>Cập nhật bài</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?>
+                        <p class="text-muted small mb-0 py-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Tất cả các buổi học trong 7 ngày tới đều đã được cập nhật bài học đầy đủ.</p>
+                    <?php endif; ?>
+                </div>
+
+                <!-- 5. Yêu cầu hỗ trợ Tab (Deep-linked) -->
                 <div class="tab-pane fade" id="tab-support" role="tabpanel">
                     <?php if (!empty($pendingSupportList)): ?>
                         <div class="row g-2">
-                            <?php foreach ($pendingSupportList as $sr): ?>
+                            <?php foreach ($pendingSupportList as $sr): 
+                                $srId = (int)($sr['id'] ?? 0);
+                            ?>
                             <div class="col-12 col-md-6 col-xl-4">
                                 <div class="p-2.5 px-3 rounded-3 border border-info-subtle d-flex align-items-center justify-content-between shadow-xs" style="background: var(--surface-container-lowest);">
                                     <div class="d-flex align-items-center gap-2 overflow-hidden">
@@ -623,7 +769,8 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
                                             </p>
                                         </div>
                                     </div>
-                                    <a href="<?= url(($isManager ? 'manager' : 'admin') . '/support') ?>" class="btn btn-info text-dark btn-sm rounded-pill px-2.5 py-1 extra-small fw-bold ms-2 flex-shrink-0" style="font-size:0.75rem;">
+                                    <a href="<?= url(($isManager ? 'manager' : 'admin') . '/support?highlight_id=' . $srId . '#ticket-' . $srId) ?>" 
+                                       class="btn btn-info text-dark btn-sm rounded-pill px-3 py-1 extra-small fw-bold ms-2 flex-shrink-0 shadow-xs" style="font-size:0.75rem;">
                                         Xử lý
                                     </a>
                                 </div>
@@ -635,11 +782,13 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
                     <?php endif; ?>
                 </div>
 
-                <!-- 6. Hợp đồng chờ ký Tab -->
+                <!-- 6. Hợp đồng chờ ký Tab (Deep-linked) -->
                 <div class="tab-pane fade" id="tab-contracts" role="tabpanel">
                     <?php if (!empty($pendingContractsList)): ?>
                         <div class="row g-2">
-                            <?php foreach ($pendingContractsList as $ct): ?>
+                            <?php foreach ($pendingContractsList as $ct): 
+                                $ctId = (int)($ct['id'] ?? 0);
+                            ?>
                             <div class="col-12 col-md-6 col-xl-4">
                                 <div class="p-2.5 px-3 rounded-3 border border-secondary-subtle d-flex align-items-center justify-content-between shadow-xs" style="background: var(--surface-container-lowest);">
                                     <div class="d-flex align-items-center gap-2 overflow-hidden">
@@ -647,13 +796,14 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
                                             <span class="material-symbols-outlined" style="font-size:1.1rem;">draw</span>
                                         </div>
                                         <div class="overflow-hidden">
-                                            <p class="mb-0 fw-bold text-on-surface text-truncate small">HĐ #<?= (int)($ct['id'] ?? 0) ?> · <?= e($ct['user_name'] ?? 'Học viên') ?></p>
+                                            <p class="mb-0 fw-bold text-on-surface text-truncate small">HĐ #<?= $ctId ?> · <?= e($ct['user_name'] ?? 'Học viên') ?></p>
                                             <p class="mb-0 text-outline extra-small text-truncate" style="font-size:0.75rem;">
                                                 <?= !empty($ct['created_at']) ? date('d/m/Y', strtotime($ct['created_at'])) : '' ?> · <span class="badge bg-secondary-subtle text-secondary-emphasis">Bản nháp</span>
                                             </p>
                                         </div>
                                     </div>
-                                    <a href="<?= url(($isManager ? 'manager' : 'admin') . '/contracts') ?>" class="btn btn-secondary btn-sm rounded-pill px-2.5 py-1 extra-small fw-bold ms-2 flex-shrink-0" style="font-size:0.75rem;">
+                                    <a href="<?= url(($isManager ? 'manager' : 'admin') . '/contracts?highlight_id=' . $ctId . '#contract-' . $ctId) ?>" 
+                                       class="btn btn-secondary btn-sm rounded-pill px-3 py-1 extra-small fw-bold ms-2 flex-shrink-0 shadow-xs" style="font-size:0.75rem;">
                                         Ký duyệt
                                     </a>
                                 </div>
@@ -665,11 +815,13 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
                     <?php endif; ?>
                 </div>
 
-                <!-- 7. Ghi danh chờ xếp lớp Tab -->
+                <!-- 7. Ghi danh chờ xếp lớp Tab (Deep-linked) -->
                 <div class="tab-pane fade" id="tab-enrollments" role="tabpanel">
                     <?php if (!empty($pendingEnrollmentsList)): ?>
                         <div class="row g-2">
-                            <?php foreach ($pendingEnrollmentsList as $enr): ?>
+                            <?php foreach ($pendingEnrollmentsList as $enr): 
+                                $enrId = (int)($enr['id'] ?? 0);
+                            ?>
                             <div class="col-12 col-md-6 col-xl-4">
                                 <div class="p-2.5 px-3 rounded-3 border border-primary-subtle d-flex align-items-center justify-content-between shadow-xs" style="background: var(--surface-container-lowest);">
                                     <div class="d-flex align-items-center gap-2 overflow-hidden">
@@ -683,7 +835,8 @@ $totalActionItems = count($notRecordedSessions) + $pendingSupport + $pendingCont
                                             </p>
                                         </div>
                                     </div>
-                                    <a href="<?= url(($isManager ? 'manager' : 'admin') . '/enrollments') ?>" class="btn btn-primary btn-sm rounded-pill px-2.5 py-1 extra-small fw-bold ms-2 flex-shrink-0" style="font-size:0.75rem;">
+                                    <a href="<?= url(($isManager ? 'manager' : 'admin') . '/enrollments?highlight_id=' . $enrId . '#enrollment-' . $enrId) ?>" 
+                                       class="btn btn-primary btn-sm rounded-pill px-3 py-1 extra-small fw-bold ms-2 flex-shrink-0 shadow-xs" style="font-size:0.75rem;">
                                         Xếp lớp
                                     </a>
                                 </div>

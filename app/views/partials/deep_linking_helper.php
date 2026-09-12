@@ -5,40 +5,54 @@
  */
 ?>
 <style>
-/* ─── Pulse Highlight Glow Effect ─── */
-@keyframes highlightPulseGlow {
+/* ─── Pulse Highlight Glow Effect (Nháy sáng viền cam 3 nhịp) ─── */
+@keyframes alertPulseGlow {
     0% {
-        box-shadow: 0 0 0 0 rgba(244, 152, 25, 0.8);
-        outline: 3px solid #F49819;
-        background-color: rgba(244, 152, 25, 0.16) !important;
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.85);
+        outline: 3px solid #f59e0b;
+        background-color: rgba(245, 158, 11, 0.28) !important;
     }
-    40% {
-        box-shadow: 0 0 0 12px rgba(244, 152, 25, 0.2);
-        outline: 3px solid rgba(244, 152, 25, 0.6);
-        background-color: rgba(244, 152, 25, 0.1) !important;
+    18% {
+        box-shadow: 0 0 0 10px rgba(245, 158, 11, 0.15);
+        outline: 3px solid rgba(245, 158, 11, 0.5);
+        background-color: rgba(245, 158, 11, 0.08) !important;
     }
-    70% {
-        box-shadow: 0 0 0 16px rgba(244, 152, 25, 0);
-        outline: 2px solid rgba(244, 152, 25, 0.3);
-        background-color: rgba(244, 152, 25, 0.05) !important;
+    36% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.85);
+        outline: 3px solid #f59e0b;
+        background-color: rgba(245, 158, 11, 0.28) !important;
+    }
+    54% {
+        box-shadow: 0 0 0 10px rgba(245, 158, 11, 0.15);
+        outline: 3px solid rgba(245, 158, 11, 0.5);
+        background-color: rgba(245, 158, 11, 0.08) !important;
+    }
+    72% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.85);
+        outline: 3px solid #f59e0b;
+        background-color: rgba(245, 158, 11, 0.22) !important;
     }
     100% {
-        box-shadow: 0 0 0 0 rgba(244, 152, 25, 0);
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
         outline: none;
+        background-color: inherit;
     }
 }
 
+.highlight-flash-target,
 .highlight-pulse-active {
-    animation: highlightPulseGlow 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
-    border-radius: 12px;
+    animation: alertPulseGlow 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    border-radius: 10px;
     z-index: 10;
     position: relative;
 }
 
 /* Table row cell pulse effect for clear blinking (nháy) */
+tr.highlight-flash-target td,
 tr.highlight-pulse-active td,
+.highlight-flash-target > td,
 .highlight-pulse-active > td {
-    animation: highlightPulseRowCells 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    animation: highlightPulseRowCells 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
 }
 
 @keyframes highlightPulseRowCells {
@@ -92,18 +106,28 @@ tr.highlight-pulse-active td,
 
 <script>
 /**
- * Auto-navigates, switches tabs and highlights target elements based on URL hash or query params
+ * Auto-navigates, switches tabs, expands accordions/split-panes, and highlights target elements based on URL hash or query params
  */
 (function() {
-    function getDeepLinkTargetId() {
+    function getDeepLinkTargetInfo() {
         const hash = window.location.hash ? window.location.hash.replace('#', '').trim() : '';
-        if (hash) return hash;
-
         const urlParams = new URLSearchParams(window.location.search);
-        const highlight = urlParams.get('highlight') || urlParams.get('target') || urlParams.get('student_id');
-        if (highlight) return highlight.trim();
 
-        return null;
+        const highlightId = urlParams.get('highlight_id') 
+                         || urlParams.get('highlight_session') 
+                         || urlParams.get('session_id')
+                         || urlParams.get('highlight_student')
+                         || urlParams.get('student_id')
+                         || urlParams.get('highlight') 
+                         || urlParams.get('target');
+
+        const focus = urlParams.get('focus'); // e.g. 'attendance', 'lesson'
+
+        return {
+            target: highlightId ? highlightId.trim() : (hash || null),
+            isSession: !!(urlParams.get('highlight_session') || urlParams.get('session_id') || (hash && hash.startsWith('session-'))),
+            focus: focus ? focus.trim() : null
+        };
     }
 
     function checkAndSwitchTabForElement(targetEl) {
@@ -114,7 +138,6 @@ tr.highlight-pulse-active td,
         if (tabPane) {
             const paneId = tabPane.id;
             if (paneId) {
-                // Try finding standard bootstrap tab button targeting this pane
                 const tabTrigger = document.querySelector(`[data-bs-target="#${paneId}"], [href="#${paneId}"], [data-target="#${paneId}"]`);
                 if (tabTrigger) {
                     if (typeof bootstrap !== 'undefined' && bootstrap.Tab) {
@@ -126,42 +149,93 @@ tr.highlight-pulse-active td,
                     } else {
                         tabTrigger.click();
                     }
-                } else {
-                    // Try custom student grade tab pattern (e.g. paneAttendance -> tabAttendance)
-                    const customTabId = paneId.replace('pane', 'tab');
-                    const customTabBtn = document.getElementById(customTabId);
-                    if (customTabBtn && typeof customTabBtn.click === 'function') {
-                        customTabBtn.click();
-                    }
                 }
             }
         }
+
+        // Check if inside a Bootstrap collapse/accordion that is hidden
+        const collapseEl = targetEl.closest('.collapse:not(.show)');
+        if (collapseEl && typeof bootstrap !== 'undefined' && bootstrap.Collapse) {
+            try {
+                bootstrap.Collapse.getOrCreateInstance(collapseEl).show();
+            } catch (e) {}
+        }
     }
 
-    function scrollToAndHighlight(targetId) {
+    function scrollToAndHighlight(targetId, isSession, focus) {
         if (!targetId) return;
 
-        const cleanId = String(targetId).replace('#', '').replace('att-student-', '').replace('student-row-', '');
+        const cleanId = String(targetId).replace('#', '').replace('session-', '').replace('ticket-', '').replace('enrollment-', '').replace('contract-', '').replace('cr-', '').replace('att-student-', '').replace('student-row-', '');
+
+        // 1. Trường hợp là session trong trang chi tiết lớp (Classes show)
+        if (isSession || document.getElementById('session-item-' + cleanId) || document.getElementById('lesson-pane-' + cleanId)) {
+            // Mở tab sessions nếu đang ở tab khác
+            if (typeof window.showMainTab === 'function') {
+                const btnTab = document.getElementById('btn-tab-sessions') || document.getElementById('btn-tab-lessons');
+                if (btnTab) window.showMainTab('sessions', btnTab);
+            } else if (typeof window.showTab === 'function') {
+                const btnTab = document.getElementById('btn-tab-lessons');
+                if (btnTab) window.showTab('lessons', btnTab);
+            }
+
+            // Chọn session ở cột trái
+            if (typeof window.selectSession === 'function') {
+                try {
+                    window.selectSession(parseInt(cleanId, 10));
+                } catch (e) {}
+            }
+
+            // Nếu có tham số focus (attendance hoặc lesson)
+            if (focus && typeof window.showSubTab === 'function') {
+                try {
+                    const subBtn = document.querySelector(`.subtab-btn-${cleanId}[data-tab="${focus}"]`);
+                    if (subBtn) window.showSubTab(parseInt(cleanId, 10), focus, subBtn);
+                } catch (e) {}
+            }
+
+            // Nháy sáng cả item ở cột trái và pane ở cột phải
+            const sessionItem = document.getElementById('session-item-' + cleanId);
+            const lessonPane  = document.getElementById('lesson-pane-' + cleanId);
+
+            [sessionItem, lessonPane].forEach(el => {
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.remove('highlight-flash-target', 'highlight-pulse-active');
+                    void el.offsetWidth;
+                    el.classList.add('highlight-flash-target');
+                    setTimeout(() => el.classList.remove('highlight-flash-target'), 2600);
+                }
+            });
+            return;
+        }
+
+        // 2. Tìm phần tử mục tiêu phổ quát
         const targetEl = document.getElementById(targetId)
+            || document.getElementById('ticket-' + cleanId)
+            || document.getElementById('enrollment-' + cleanId)
+            || document.getElementById('contract-' + cleanId)
+            || document.getElementById('cr-' + cleanId)
+            || document.getElementById('review_note_box')
             || document.getElementById('att-student-' + cleanId)
             || document.getElementById('student-row-' + cleanId)
+            || document.querySelector(`[data-req-id="${cleanId}"]`)
             || document.querySelector(`[data-highlight-id="${targetId}"]`)
             || document.querySelector(`[data-highlight-id="${cleanId}"]`);
+
         if (!targetEl) return;
 
         checkAndSwitchTabForElement(targetEl);
 
-        // Small delay to ensure tab display transition finishes
         setTimeout(() => {
             targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            targetEl.classList.remove('highlight-pulse-active');
+            targetEl.classList.remove('highlight-flash-target', 'highlight-pulse-active');
             void targetEl.offsetWidth; // trigger reflow
-            targetEl.classList.add('highlight-pulse-active');
+            targetEl.classList.add('highlight-flash-target');
 
             setTimeout(() => {
-                targetEl.classList.remove('highlight-pulse-active');
-            }, 2700);
-        }, 120);
+                targetEl.classList.remove('highlight-flash-target', 'highlight-pulse-active');
+            }, 2600);
+        }, 150);
     }
 
     window.scrollToAndHighlight = scrollToAndHighlight;
@@ -171,7 +245,6 @@ tr.highlight-pulse-active td,
         const urlParams = new URLSearchParams(window.location.search);
         const tabParam = urlParams.get('tab');
         if (tabParam) {
-            // e.g. ?tab=attendance
             const tabBtn = document.getElementById('tab' + tabParam.charAt(0).toUpperCase() + tabParam.slice(1)) 
                         || document.querySelector(`[data-bs-target="#tab${tabParam.charAt(0).toUpperCase() + tabParam.slice(1)}"]`)
                         || document.querySelector(`[data-bs-target="#tab${tabParam}"]`)
@@ -185,21 +258,20 @@ tr.highlight-pulse-active td,
             }
         }
 
-        const targetId = getDeepLinkTargetId();
-        if (targetId) {
-            // Allow page components to initialize
+        const info = getDeepLinkTargetInfo();
+        if (info && info.target) {
             setTimeout(() => {
-                scrollToAndHighlight(targetId);
+                scrollToAndHighlight(info.target, info.isSession, info.focus);
             }, 250);
         }
     });
 
-    // Also support hash changes dynamically without full reload
     window.addEventListener('hashchange', () => {
-        const targetId = getDeepLinkTargetId();
-        if (targetId) {
-            scrollToAndHighlight(targetId);
+        const info = getDeepLinkTargetInfo();
+        if (info && info.target) {
+            scrollToAndHighlight(info.target, info.isSession, info.focus);
         }
     });
 })();
+</script>
 </script>

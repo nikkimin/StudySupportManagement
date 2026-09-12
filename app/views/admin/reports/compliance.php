@@ -107,8 +107,8 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
         <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 clickable-interactive" 
              style="background: var(--surface-container-lowest); cursor: pointer;"
              onclick="window.scrollToAndHighlight('contentGapsSection')"
-             title="Nhấp để xem cảnh báo giáo án chưa soạn">
-            <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Chưa soạn giáo án</p>
+             title="Nhấp để xem Cảnh báo bài học chưa cập nhật">
+            <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Bài học chưa cập nhật</p>
             <p class="fs-3 fw-bolder mb-0 text-danger"><?= count($contentGaps) ?></p>
             <p class="text-outline small mb-0">buổi trong 7 ngày tới &rarr;</p>
         </div>
@@ -116,12 +116,212 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
 </div>
 
 <!-- ============================================================ -->
-<!-- 1. GIÁM SÁT ĐIỂM DANH -->
+<!-- 0. GIÁM SÁT ĐIỂM DANH HÔM NAY (THỜI GIAN THỰC) -->
+<!-- ============================================================ -->
+<?php 
+$todaySummary = $todayMonitor['summary'] ?? [];
+$todaySessions = $todayMonitor['sessions'] ?? [];
+$cntToday = count($todaySessions);
+?>
+<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" id="todayAttendanceSection" style="background: var(--surface-container-lowest); border-left: 5px solid var(--primary) !important;">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center bg-primary-subtle text-primary flex-shrink-0" style="width:44px;height:44px;">
+                <span class="material-symbols-outlined fs-4">co_present</span>
+            </div>
+            <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h5 class="fw-bolder mb-0 text-dark">Giám sát Điểm danh Hôm nay (Thời gian thực)</h5>
+                    <span class="badge bg-primary rounded-pill px-3 py-1 small fw-bold">
+                        <?= date('d/m/Y') ?>
+                    </span>
+                    <?php if (($todaySummary['pending_sessions'] ?? 0) > 0): ?>
+                        <span class="badge bg-danger rounded-pill px-2.5 py-1 small fw-bold">
+                            <?= $todaySummary['pending_sessions'] ?> ca chưa điểm danh
+                        </span>
+                    <?php else: ?>
+                        <span class="badge bg-success rounded-pill px-2.5 py-1 small fw-bold">
+                            Tất cả ca đã điểm danh
+                        </span>
+                    <?php endif; ?>
+                </div>
+                <p class="text-outline small mb-0 mt-1">
+                    Theo dõi trực quan tiến độ điểm danh, sĩ số và tỷ lệ chuyên cần của toàn bộ ca học diễn ra trong ngày hôm nay.
+                </p>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-2 no-print">
+            <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('todayAttendanceTable', 'Diem_danh_hom_nay.csv')">
+                <span class="material-symbols-outlined fs-6">download</span>
+                <span>Xuất CSV</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 4 KPI mini cards -->
+    <div class="row g-2 mb-3">
+        <div class="col-6 col-md-3">
+            <div class="p-3 rounded-3 border h-100" style="background: var(--surface-container-low);">
+                <span class="text-outline text-uppercase fw-bold" style="font-size:.7rem;">Tổng ca học hôm nay</span>
+                <div class="h4 mb-0 fw-extrabold text-primary mt-1"><?= (int)($todaySummary['total_sessions'] ?? 0) ?></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-3 rounded-3 border h-100" style="background: var(--surface-container-low);">
+                <span class="text-outline text-uppercase fw-bold" style="font-size:.7rem;">Đã điểm danh</span>
+                <div class="h4 mb-0 fw-extrabold text-success mt-1"><?= (int)($todaySummary['recorded_sessions'] ?? 0) ?></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-3 rounded-3 border h-100" style="background: var(--surface-container-low);">
+                <span class="text-outline text-uppercase fw-bold" style="font-size:.7rem;">Chưa điểm danh</span>
+                <div class="h4 mb-0 fw-extrabold <?= ($todaySummary['pending_sessions'] ?? 0) > 0 ? 'text-danger' : 'text-muted' ?> mt-1">
+                    <?= (int)($todaySummary['pending_sessions'] ?? 0) ?>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="p-3 rounded-3 border h-100" style="background: var(--surface-container-low);">
+                <span class="text-outline text-uppercase fw-bold" style="font-size:.7rem;">Tỷ lệ chuyên cần</span>
+                <div class="h4 mb-0 fw-extrabold text-info-emphasis mt-1"><?= (float)($todaySummary['attendance_rate'] ?? 0) ?>%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter chips -->
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3 no-print">
+        <span class="text-outline small fw-bold me-1">Bộ lọc ca:</span>
+        <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 py-1 extra-small fw-bold today-filter-btn" data-filter="all" onclick="filterTodaySessions('all', this)">Tất cả (<?= $cntToday ?>)</button>
+        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 extra-small fw-bold today-filter-btn" data-filter="unrecorded" onclick="filterTodaySessions('unrecorded', this)">Chưa điểm danh (<?= (int)($todaySummary['pending_sessions'] ?? 0) ?>)</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 extra-small fw-bold today-filter-btn" data-filter="Ca sáng" onclick="filterTodaySessions('Ca sáng', this)">Ca sáng</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 extra-small fw-bold today-filter-btn" data-filter="Ca chiều" onclick="filterTodaySessions('Ca chiều', this)">Ca chiều</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 extra-small fw-bold today-filter-btn" data-filter="Ca tối" onclick="filterTodaySessions('Ca tối', this)">Ca tối</button>
+    </div>
+
+    <!-- Table Today -->
+    <?php if (empty($todaySessions)): ?>
+        <p class="text-outline small text-center py-3 mb-0">Hôm nay trung tâm không có ca học nào theo lịch.</p>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="todayAttendanceTable" style="font-size:0.83rem;">
+                <thead class="bg-light">
+                    <tr class="text-outline text-uppercase" style="font-size:.7rem;">
+                        <th>Khung giờ & Phòng</th>
+                        <th>Lớp học</th>
+                        <th>Giảng viên</th>
+                        <th>Sĩ số / Hiện diện</th>
+                        <th>Trạng thái điểm danh</th>
+                        <th class="text-end">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($todaySessions as $s): 
+                        $sh = $s['shift'] ?? 'Ca sáng';
+                        $isRec = $s['is_recorded'] ?? false;
+                        $timeStr = substr($s['start_time'], 0, 5) . ' - ' . substr($s['end_time'], 0, 5);
+                        $classId = (int)$s['class_id'];
+                        $sessionId = (int)$s['session_id'];
+                    ?>
+                    <tr class="today-session-row" data-shift="<?= e($sh) ?>" data-recorded="<?= $isRec ? '1' : '0' ?>" id="today-session-<?= $sessionId ?>">
+                        <td>
+                            <div class="fw-bold text-dark"><?= $timeStr ?></div>
+                            <div class="text-outline small d-flex align-items-center gap-1">
+                                <span class="badge bg-light text-dark border"><?= e($sh) ?></span>
+                                <span>Phòng <?= e($s['room'] ?? 'Chưa xếp') ?></span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-primary-custom"><?= e($s['class_name']) ?></div>
+                            <?php if (!empty($s['lesson_title'])): ?>
+                                <div class="text-muted extra-small text-truncate" style="max-width:200px;"><?= e($s['lesson_title']) ?></div>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold bg-secondary" style="width:28px;height:28px;font-size:0.7rem;">
+                                    <?= mb_strtoupper(mb_substr($s['teacher_name'] ?? 'U', 0, 1)) ?>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold text-dark"><?= e($s['teacher_name'] ?? 'Chưa phân công') ?></div>
+                                    <?php if (!empty($s['teacher_phone'])): ?>
+                                        <div class="text-outline extra-small"><?= e($s['teacher_phone']) ?></div>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <?php if ($isRec): ?>
+                                <span class="badge bg-success-subtle text-success-emphasis fw-bold px-2 py-1">
+                                    <?= (int)($s['present_count'] ?? 0) ?> / <?= (int)($s['enrolled_count'] ?? 0) ?> có mặt
+                                </span>
+                                <?php if ((int)($s['late_count'] ?? 0) > 0): ?>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis fw-bold px-2 py-1"><?= (int)$s['late_count'] ?> muộn</span>
+                                <?php endif; ?>
+                                <?php if ((int)($s['absent_count'] ?? 0) > 0): ?>
+                                    <span class="badge bg-danger-subtle text-danger-emphasis fw-bold px-2 py-1"><?= (int)$s['absent_count'] ?> vắng</span>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <span class="text-muted small">Sĩ số: <strong><?= (int)($s['enrolled_count'] ?? 0) ?></strong> học viên</span>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <span class="badge <?= $s['status_badge'] ?> rounded-pill px-2.5 py-1 small fw-bold">
+                                <?= $s['status_label'] ?>
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex align-items-center gap-1">
+                                <?php if (!$isRec && !empty($s['teacher_id'])): ?>
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1"
+                                            onclick="sendTeacherReminder(<?= (int)$s['teacher_id'] ?>, 'unrecorded_attendance', 'Nhắc nhở: Điểm danh ca học <?= htmlspecialchars(addslashes($s['class_name'] ?? '')) ?>', 'Ca học lớp <?= htmlspecialchars(addslashes($s['class_name'] ?? '')) ?> hôm nay lúc <?= $timeStr ?> hiện chưa điểm danh. Thầy/Cô vui lòng cập nhật.', '<?= url('teacher/attendance/' . $classId) ?>', this)">
+                                        <span class="material-symbols-outlined" style="font-size:0.85rem;">campaign</span>
+                                        <span class="d-none d-md-inline">Nhắc GV</span>
+                                    </button>
+                                <?php endif; ?>
+                                <a href="<?= url($reportPrefix . '/classes/' . $classId . '?highlight_session=' . $sessionId . '&focus=attendance#session-' . $sessionId) ?>"
+                                   class="btn btn-sm btn-primary rounded-pill px-2.5 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1 shadow-xs">
+                                    <span class="material-symbols-outlined" style="font-size:0.9rem;">visibility</span>
+                                    <span>Xem buổi học</span>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</div>
+
+<script>
+function filterTodaySessions(type, btn) {
+    document.querySelectorAll('.today-filter-btn').forEach(b => {
+        b.classList.remove('btn-primary');
+        b.classList.add('btn-outline-secondary');
+    });
+    btn.classList.remove('btn-outline-secondary');
+    btn.classList.add('btn-primary');
+
+    const rows = document.querySelectorAll('.today-session-row');
+    rows.forEach(r => {
+        if (type === 'all') {
+            r.style.display = '';
+        } else if (type === 'unrecorded') {
+            r.style.display = (r.getAttribute('data-recorded') === '0') ? '' : 'none';
+        } else {
+            r.style.display = (r.getAttribute('data-shift') === type) ? '' : 'none';
+        }
+    });
+}
+</script>
+
+<!-- ============================================================ -->
+<!-- 1. GIÁM SÁT ĐIỂM DANH LỊCH SỬ & VI PHẠM -->
 <!-- ============================================================ -->
 <div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" id="attendanceComplianceSection" style="background: var(--surface-container-lowest);">
     <div class="d-flex align-items-center gap-2 mb-3">
         <span class="material-symbols-outlined text-primary-custom">fact_check</span>
-        <h5 class="fw-bold mb-0">Giám sát điểm danh (Attendance Compliance)</h5>
+        <h5 class="fw-bold mb-0">Giám sát vi phạm kỷ luật điểm danh</h5>
     </div>
     <p class="text-outline small mb-4">
         Buổi học đã tới ngày dạy nhưng <strong>chưa điểm danh</strong>, hoặc thời điểm lưu điểm danh
@@ -171,18 +371,37 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
                             <th>Giáo viên</th>
                             <th>Ngày dạy</th>
                             <th>Số ngày trễ</th>
+                            <th class="text-end">Hành động</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($notRecorded as $row):
                             $daysOverdue = (int) floor((strtotime('today') - strtotime($row['lesson_date'])) / 86400);
+                            $clsId = (int)$row['class_id'];
+                            $sesId = (int)($row['session_id'] ?? 0);
                         ?>
-                        <tr>
+                        <tr id="not-rec-row-<?= $sesId ?>">
                             <td class="fw-semibold"><?= e($row['lesson_title']) ?></td>
                             <td><?= e($row['class_name']) ?></td>
                             <td><?= e($row['teacher_name'] ?? '—') ?></td>
                             <td><?= formatDate($row['lesson_date']) ?></td>
                             <td><span class="badge bg-danger-subtle text-danger fw-bold"><?= $daysOverdue ?> ngày</span></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex align-items-center gap-1">
+                                    <?php if (!empty($row['teacher_id'])): ?>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1"
+                                                onclick="sendTeacherReminder(<?= (int)$row['teacher_id'] ?>, 'unrecorded_attendance', 'Nhắc nhở: Điểm danh ca học <?= htmlspecialchars(addslashes($row['class_name'] ?? '')) ?>', 'Ca học lớp <?= htmlspecialchars(addslashes($row['class_name'] ?? '')) ?> ngày <?= formatDate($row['lesson_date']) ?> hiện chưa có thông tin điểm danh. Thầy/Cô vui lòng cập nhật.', '<?= url('teacher/attendance/' . $clsId) ?>', this)">
+                                            <span class="material-symbols-outlined" style="font-size:0.85rem;">campaign</span>
+                                            <span class="d-none d-md-inline">Nhắc GV</span>
+                                        </button>
+                                    <?php endif; ?>
+                                    <a href="<?= url($reportPrefix . '/classes/' . $clsId . '?highlight_session=' . $sesId . '&focus=attendance#session-' . $sesId) ?>"
+                                       class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1">
+                                        <span class="material-symbols-outlined" style="font-size:0.9rem;">visibility</span>
+                                        <span>Xem buổi học</span>
+                                    </a>
+                                </div>
+                            </td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -206,17 +425,28 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
                             <th>Ngày dạy</th>
                             <th>Ghi nhận lúc</th>
                             <th>Trễ</th>
+                            <th class="text-end">Hành động</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($lateRecorded as $row): ?>
-                        <tr>
+                        <?php foreach ($lateRecorded as $row): 
+                            $clsId = (int)$row['class_id'];
+                            $sesId = (int)($row['session_id'] ?? 0);
+                        ?>
+                        <tr id="late-rec-row-<?= $sesId ?>">
                             <td class="fw-semibold"><?= e($row['lesson_title']) ?></td>
                             <td><?= e($row['class_name']) ?></td>
                             <td><?= e($row['teacher_name'] ?? '—') ?></td>
                             <td><?= formatDate($row['lesson_date']) ?></td>
                             <td><?= formatDateTime($row['last_recorded_at']) ?></td>
                             <td><span class="badge bg-warning-subtle text-warning-emphasis fw-bold"><?= (int) $row['hours_late'] ?>h</span></td>
+                            <td class="text-end">
+                                <a href="<?= url($reportPrefix . '/classes/' . $clsId . '?highlight_session=' . $sesId . '&focus=attendance#session-' . $sesId) ?>"
+                                   class="btn btn-sm btn-outline-warning text-dark rounded-pill px-2.5 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1">
+                                    <span class="material-symbols-outlined" style="font-size:0.9rem;">visibility</span>
+                                    <span>Xem buổi học</span>
+                                </a>
+                            </td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -303,15 +533,15 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
 </div>
 
 <!-- ============================================================ -->
-<!-- 3. CẢNH BÁO GIÁO ÁN -->
+<!-- 3. CẢNH BÁO BÀI HỌC CHƯA CẬP NHẬT -->
 <!-- ============================================================ -->
 <div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-3" id="contentGapsSection" style="background: var(--surface-container-lowest);">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div class="d-flex align-items-center gap-2">
             <span class="material-symbols-outlined text-primary-custom">warning</span>
-            <h5 class="fw-bold mb-0">Cảnh báo giáo án chưa cập nhật</h5>
+            <h5 class="fw-bold mb-0">Cảnh báo bài học chưa cập nhật</h5>
         </div>
-        <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1 no-print" onclick="exportTableToCSV('contentGapsTable', 'Canh_bao_giao_an_chua_cap_nhat.csv')" title="Xuất CSV cảnh báo giáo án">
+        <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1 no-print" onclick="exportTableToCSV('contentGapsTable', 'Canh_bao_bai_hoc_chua_cap_nhat.csv')" title="Xuất CSV cảnh báo bài học chưa cập nhật">
             <span class="material-symbols-outlined fs-6">download</span>
             <span class="d-none d-sm-inline">Xuất CSV</span>
         </button>
@@ -324,7 +554,7 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
     <?php if (empty($contentGaps)): ?>
         <div class="text-center text-outline py-4">
             <span class="material-symbols-outlined d-block mb-2" style="font-size:2.5rem; opacity:.4;">task_alt</span>
-            Tất cả giáo viên đã chuẩn bị đầy đủ giáo án cho các buổi học sắp tới.
+            Tất cả giáo viên đã chuẩn bị đầy đủ bài học cho các buổi học sắp tới.
         </div>
     <?php else: ?>
     <div class="table-responsive">
