@@ -466,9 +466,9 @@
                       <div class="col-md-3">
                           <label class="form-label fw-bold">Phân quyền</label>
                           <select name="users[0][role]" class="form-select rounded-3">
-                              <option value="teacher">Giáo viên (Teacher)</option>
-                              <option value="manager">Quản lý (Manager)</option>
-                              <option value="admin">Quản trị (Admin)</option>
+                              <option value="teacher">Giảng viên</option>
+                              <option value="manager">Quản lý</option>
+                              <option value="admin">Quản trị viên</option>
                           </select>
                       </div>
                       <div class="col-md-2">
@@ -546,9 +546,9 @@ document.getElementById('addMoreStaffRowBtn')?.addEventListener('click', functio
         <div class="col-md-3">
             <label class="form-label fw-bold">Phân quyền</label>
             <select name="users[${staffRowIdx}][role]" class="form-select rounded-3">
-                <option value="teacher">Giáo viên (Teacher)</option>
-                <option value="manager">Quản lý (Manager)</option>
-                <option value="admin">Quản trị (Admin)</option>
+                <option value="teacher">Giảng viên</option>
+                <option value="manager">Quản lý</option>
+                <option value="admin">Quản trị viên</option>
             </select>
         </div>
         <div class="col-md-2">

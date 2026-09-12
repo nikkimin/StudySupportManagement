@@ -139,6 +139,14 @@ class AuditLogModel extends Model
             $params[]     = $filters['action'];
         }
 
+        if (!empty($filters['quick_filter'])) {
+            if ($filters['quick_filter'] === 'failed_logins') {
+                $conditions[] = "`action` LIKE 'LOGIN_FAIL%'";
+            } elseif ($filters['quick_filter'] === 'critical') {
+                $conditions[] = "`action` IN ('ATTENDANCE_UPDATE', 'GRADE_UPDATE', 'USER_UPDATE_ROLE', 'USER_TOGGLE_STATUS', 'USER_DELETE', 'USER_RESET_PASSWORD', 'COURSE_DELETE', 'CLASS_DELETE')";
+            }
+        }
+
         if (!empty($filters['user_id'])) {
             $conditions[] = "`user_id` = ?";
             $params[]     = (int) $filters['user_id'];
@@ -165,5 +173,30 @@ class AuditLogModel extends Model
 
         $whereSql = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
         return [$whereSql, $params];
+    }
+
+    /**
+     * Đếm số lượng log cũ hơn số ngày quy định (mặc định 90 ngày)
+     */
+    public function countOldLogs(int $days = 90): int
+    {
+        $cutoffDate = date('Y-m-d 23:59:59', strtotime("-{$days} days"));
+        $row = $this->db->queryOne(
+            "SELECT COUNT(*) as cnt FROM `{$this->table}` WHERE `created_at` < ?",
+            [$cutoffDate]
+        );
+        return (int) ($row['cnt'] ?? 0);
+    }
+
+    /**
+     * Dọn dẹp/xóa các bản ghi log cũ hơn số ngày quy định (chỉ do Admin chủ động kích hoạt)
+     */
+    public function pruneOldLogs(int $days = 90): int
+    {
+        $cutoffDate = date('Y-m-d 23:59:59', strtotime("-{$days} days"));
+        return (int) $this->db->execute(
+            "DELETE FROM `{$this->table}` WHERE `created_at` < ?",
+            [$cutoffDate]
+        );
     }
 }

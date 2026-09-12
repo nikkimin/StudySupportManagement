@@ -76,7 +76,7 @@ $actionLabels = [
     'QUIZ_START'             => ['text' => 'Bắt đầu làm bài thi', 'type' => 'info'],
     'QUIZ_SUBMIT'            => ['text' => 'Nộp bài thi trắc nghiệm', 'type' => 'success'],
     'WRITING_SUBMIT'         => ['text' => 'Nộp bài viết tự luận', 'type' => 'success'],
-    'WRITING_GRADE'          => ['text' => 'Chấm bài tự luận (Writing)', 'type' => 'success'],
+    'WRITING_GRADE'          => ['text' => 'Chấm bài viết tự luận', 'type' => 'success'],
     
     'ASSESSMENT_CREATE'      => ['text' => 'Tạo phiếu đánh giá', 'type' => 'success'],
     'ASSESSMENT_UPDATE'      => ['text' => 'Cập nhật phiếu đánh giá', 'type' => 'warning'],
@@ -111,8 +111,8 @@ $actionLabels = [
 // Helper hiển thị vai trò người dùng đẹp mắt
 $renderRoleBadge = function(?string $role) {
     return match($role) {
-        'admin'   => '<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-pill"><span class="material-symbols-outlined fs-6 align-middle me-1">admin_panel_settings</span>Quản trị viên (Admin)</span>',
-        'manager' => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2 py-1 rounded-pill"><span class="material-symbols-outlined fs-6 align-middle me-1">manage_accounts</span>Quản lý (Manager)</span>',
+        'admin'   => '<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-pill"><span class="material-symbols-outlined fs-6 align-middle me-1">admin_panel_settings</span>Quản trị viên</span>',
+        'manager' => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2 py-1 rounded-pill"><span class="material-symbols-outlined fs-6 align-middle me-1">manage_accounts</span>Quản lý</span>',
         'teacher' => '<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 rounded-pill"><span class="material-symbols-outlined fs-6 align-middle me-1">school</span>Giảng viên</span>',
         'student' => '<span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill"><span class="material-symbols-outlined fs-6 align-middle me-1">person</span>Học viên</span>',
         default   => '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1 rounded-pill"><span class="material-symbols-outlined fs-6 align-middle me-1">person_outline</span>Khách</span>',
@@ -133,121 +133,202 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
         default   => 'bg-primary-subtle text-primary border-primary-subtle',
     };
 
-    return '<span class="badge ' . $bgClass . ' border fw-medium px-2 py-1 rounded-3">' . e($text) . '</span>';
+    return '<span class="badge ' . $bgClass . ' border fw-semibold px-2.5 py-1 rounded-pill">' . e($text) . '</span>';
 };
 ?>
 
-<div class="container-fluid py-3 px-4">
+<div class="container-fluid py-4 px-4">
     <!-- Actions bar -->
-    <div class="d-flex justify-content-end align-items-center gap-2 mb-4">
-        <a href="<?= url('admin/audit-logs/export?' . http_build_query($_GET)) ?>" class="btn btn-outline-success d-inline-flex align-items-center gap-2 shadow-sm rounded-3 px-3">
-            <span class="material-symbols-outlined fs-5">file_download</span>
-            <span>Xuất báo cáo (CSV / Excel)</span>
-        </a>
-        <a href="<?= url('admin/audit-logs') ?>" class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 shadow-sm rounded-3" title="Tải lại danh sách">
-            <span class="material-symbols-outlined fs-5">refresh</span>
-        </a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-secondary-subtle text-secondary border px-3 py-2 rounded-pill fw-semibold d-inline-flex align-items-center gap-1">
+                <span class="material-symbols-outlined fs-6">policy</span>
+                <span>Chính sách lưu trữ: 90 ngày</span>
+            </span>
+            <?php if (($currentUser['role'] ?? '') === ROLE_ADMIN): ?>
+                <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1 shadow-xs" data-bs-toggle="modal" data-bs-target="#pruneLogsModal">
+                    <span class="material-symbols-outlined fs-6">auto_delete</span>
+                    <span>Dọn dẹp nhật ký cũ (> 90 ngày)</span>
+                    <?php if (!empty($oldLogsCount) && $oldLogsCount > 0): ?>
+                        <span class="badge bg-danger text-white rounded-pill px-2 py-0.5 ms-1" style="font-size:0.75rem;"><?= number_format($oldLogsCount) ?></span>
+                    <?php endif; ?>
+                </button>
+            <?php endif; ?>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="<?= url('admin/audit-logs/export?' . http_build_query($_GET)) ?>" class="btn btn-outline-success d-inline-flex align-items-center gap-2 shadow-sm rounded-pill px-3">
+                <span class="material-symbols-outlined fs-5">file_download</span>
+                <span>Xuất báo cáo (CSV / Excel)</span>
+            </a>
+            <a href="<?= url('admin/audit-logs') ?>" class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 shadow-sm rounded-pill" title="Tải lại danh sách">
+                <span class="material-symbols-outlined fs-5">refresh</span>
+            </a>
+        </div>
     </div>
 
-    <!-- KPI Stats Cards (4 thẻ chỉ số) -->
+    <!-- ═══ 4 BENTO KPI CARDS (INTERACTIVE QUICK FILTERS) ═══ -->
     <div class="row g-3 mb-4">
+        <!-- KPI 1: Tổng số hoạt động -->
+        <?php $isAllActive = empty($filters['date_preset']) && empty($filters['quick_filter']) && empty($filters['from_date']) && empty($filters['module']) && empty($filters['role']); ?>
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100 p-3 bg-body border-start border-4 border-primary">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 p-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
-                        <span class="material-symbols-outlined fs-3">history</span>
+            <a href="<?= url('admin/audit-logs') ?>" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 hover-elevate <?= $isAllActive ? 'border border-primary border-2 shadow' : '' ?>" style="background: var(--surface-container-lowest);">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="rounded-3 p-2.5 bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                            <span class="material-symbols-outlined fs-4">history</span>
+                        </div>
+                        <span class="badge <?= $isAllActive ? 'bg-primary text-white' : 'bg-light text-secondary border' ?> rounded-pill px-2.5 py-1 extra-small">
+                            <?= $isAllActive ? 'Đang xem' : 'Tất cả' ?>
+                        </span>
                     </div>
-                    <div>
-                        <div class="text-muted small fw-medium">Tổng số hoạt động</div>
-                        <div class="fs-4 fw-bold text-body"><?= number_format($stats['total'] ?? 0) ?></div>
+                    <div class="fs-3 fw-bold text-dark mb-0"><?= number_format($stats['total'] ?? 0) ?></div>
+                    <div class="text-muted extra-small d-flex align-items-center justify-content-between mt-1">
+                        <span>Tổng hoạt động ghi nhận</span>
+                        <span class="material-symbols-outlined fs-6 text-primary">arrow_forward</span>
                     </div>
                 </div>
-            </div>
+            </a>
         </div>
+
+        <!-- KPI 2: Hoạt động hôm nay -->
+        <?php $isTodayActive = ($filters['date_preset'] ?? '') === 'today'; ?>
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100 p-3 bg-body border-start border-4 border-success">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 p-3 bg-success-subtle text-success d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
-                        <span class="material-symbols-outlined fs-3">today</span>
+            <a href="<?= url('admin/audit-logs?date_preset=today') ?>" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 hover-elevate <?= $isTodayActive ? 'border border-success border-2 shadow' : '' ?>" style="background: var(--surface-container-lowest);">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="rounded-3 p-2.5 bg-success-subtle text-success d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                            <span class="material-symbols-outlined fs-4">today</span>
+                        </div>
+                        <span class="badge <?= $isTodayActive ? 'bg-success text-white' : 'bg-success-subtle text-success border border-success-subtle' ?> rounded-pill px-2.5 py-1 extra-small">
+                            Hôm nay
+                        </span>
                     </div>
-                    <div>
-                        <div class="text-muted small fw-medium">Hoạt động hôm nay</div>
-                        <div class="fs-4 fw-bold text-success"><?= number_format($stats['today'] ?? 0) ?></div>
+                    <div class="fs-3 fw-bold text-success mb-0"><?= number_format($stats['today'] ?? 0) ?></div>
+                    <div class="text-muted extra-small d-flex align-items-center justify-content-between mt-1">
+                        <span>Phát sinh trong 24h qua</span>
+                        <span class="material-symbols-outlined fs-6 text-success">arrow_forward</span>
                     </div>
                 </div>
-            </div>
+            </a>
         </div>
+
+        <!-- KPI 3: Cảnh báo đăng nhập sai -->
+        <?php 
+        $isFailedActive = ($filters['quick_filter'] ?? '') === 'failed_logins'; 
+        $failedCount = (int)($stats['failed_logins'] ?? 0);
+        ?>
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100 p-3 bg-body border-start border-4 border-danger">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 p-3 bg-danger-subtle text-danger d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
-                        <span class="material-symbols-outlined fs-3">gpp_maybe</span>
+            <a href="<?= url('admin/audit-logs?quick_filter=failed_logins') ?>" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 hover-elevate <?= $isFailedActive ? 'border border-danger border-2 shadow' : '' ?>" style="background: var(--surface-container-lowest);">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="rounded-3 p-2.5 bg-danger-subtle text-danger d-flex align-items-center justify-content-center position-relative" style="width: 44px; height: 44px;">
+                            <span class="material-symbols-outlined fs-4">gpp_maybe</span>
+                            <?php if ($failedCount > 0): ?>
+                                <span class="position-absolute top-0 start-100 translate-middle p-1.5 bg-danger border border-light rounded-circle"></span>
+                            <?php endif; ?>
+                        </div>
+                        <span class="badge <?= $isFailedActive ? 'bg-danger text-white' : 'bg-danger-subtle text-danger border border-danger-subtle' ?> rounded-pill px-2.5 py-1 extra-small">
+                            An ninh mạng
+                        </span>
                     </div>
-                    <div>
-                        <div class="text-muted small fw-medium">Đăng nhập sai / Cảnh báo</div>
-                        <div class="fs-4 fw-bold text-danger"><?= number_format($stats['failed_logins'] ?? 0) ?></div>
+                    <div class="fs-3 fw-bold text-danger mb-0"><?= number_format($failedCount) ?></div>
+                    <div class="text-muted extra-small d-flex align-items-center justify-content-between mt-1">
+                        <span>Đăng nhập sai / Nghi vấn</span>
+                        <span class="material-symbols-outlined fs-6 text-danger">arrow_forward</span>
                     </div>
                 </div>
-            </div>
+            </a>
         </div>
+
+        <!-- KPI 4: Can thiệp dữ liệu quan trọng -->
+        <?php 
+        $isCriticalActive = ($filters['quick_filter'] ?? '') === 'critical'; 
+        $criticalCount = (int)($stats['critical'] ?? 0);
+        ?>
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="card border-0 shadow-sm rounded-4 h-100 p-3 bg-body border-start border-4 border-warning">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 p-3 bg-warning-subtle text-warning-emphasis d-flex align-items-center justify-content-center" style="width: 52px; height: 52px;">
-                        <span class="material-symbols-outlined fs-3">security_update_warning</span>
+            <a href="<?= url('admin/audit-logs?quick_filter=critical') ?>" class="text-decoration-none">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 hover-elevate <?= $isCriticalActive ? 'border border-warning border-2 shadow' : '' ?>" style="background: var(--surface-container-lowest);">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="rounded-3 p-2.5 bg-warning-subtle text-warning-emphasis d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                            <span class="material-symbols-outlined fs-4">security_update_warning</span>
+                        </div>
+                        <span class="badge <?= $isCriticalActive ? 'bg-warning text-dark' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' ?> rounded-pill px-2.5 py-1 extra-small">
+                            Can thiệp CSDL
+                        </span>
                     </div>
-                    <div>
-                        <div class="text-muted small fw-medium">Can thiệp dữ liệu quan trọng</div>
-                        <div class="fs-4 fw-bold text-warning-emphasis"><?= number_format($stats['critical'] ?? 0) ?></div>
+                    <div class="fs-3 fw-bold text-warning-emphasis mb-0"><?= number_format($criticalCount) ?></div>
+                    <div class="text-muted extra-small d-flex align-items-center justify-content-between mt-1">
+                        <span>Sửa điểm / Phân quyền / Xóa</span>
+                        <span class="material-symbols-outlined fs-6 text-warning-emphasis">arrow_forward</span>
                     </div>
                 </div>
-            </div>
+            </a>
         </div>
     </div>
 
-    <!-- Bộ lọc tìm kiếm thông minh -->
-    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-body">
+    <!-- ═══ BỘ LỌC TÌM KIẾM THÔNG MINH (SMART FILTERS) ═══ -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
         <div class="card-body p-4">
-            <form action="<?= url('admin/audit-logs') ?>" method="GET" id="filterForm">
-                <!-- Nút chọn nhanh thời gian -->
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <span class="text-muted small fw-semibold me-1">
-                        <span class="material-symbols-outlined fs-6 align-middle">calendar_month</span> Mốc thời gian:
-                    </span>
-                    <a href="<?= url('admin/audit-logs?' . http_build_query(array_merge($filters, ['date_preset' => 'today', 'from_date' => '', 'to_date' => '', 'page' => 1]))) ?>" 
-                       class="btn btn-sm rounded-pill px-3 <?= ($filters['date_preset'] ?? '') === 'today' ? 'btn-primary' : 'btn-outline-secondary' ?>">Hôm nay</a>
-                    <a href="<?= url('admin/audit-logs?' . http_build_query(array_merge($filters, ['date_preset' => '7days', 'from_date' => '', 'to_date' => '', 'page' => 1]))) ?>" 
-                       class="btn btn-sm rounded-pill px-3 <?= ($filters['date_preset'] ?? '') === '7days' ? 'btn-primary' : 'btn-outline-secondary' ?>">7 ngày qua</a>
-                    <a href="<?= url('admin/audit-logs?' . http_build_query(array_merge($filters, ['date_preset' => '30days', 'from_date' => '', 'to_date' => '', 'page' => 1]))) ?>" 
-                       class="btn btn-sm rounded-pill px-3 <?= ($filters['date_preset'] ?? '') === '30days' ? 'btn-primary' : 'btn-outline-secondary' ?>">30 ngày qua</a>
-                    <a href="<?= url('admin/audit-logs?' . http_build_query(array_merge($filters, ['date_preset' => 'this_month', 'from_date' => '', 'to_date' => '', 'page' => 1]))) ?>" 
-                       class="btn btn-sm rounded-pill px-3 <?= ($filters['date_preset'] ?? '') === 'this_month' ? 'btn-primary' : 'btn-outline-secondary' ?>">Tháng này</a>
-                    <a href="<?= url('admin/audit-logs?' . http_build_query(array_merge($filters, ['date_preset' => '', 'from_date' => '', 'to_date' => '', 'page' => 1]))) ?>" 
-                       class="btn btn-sm rounded-pill px-3 <?= empty($filters['date_preset']) && empty($filters['from_date']) ? 'btn-primary' : 'btn-outline-secondary' ?>">Tất cả thời gian</a>
-                </div>
+            <!-- Dải chip lọc nhanh theo kịch bản -->
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3 pb-3 border-bottom">
+                <span class="text-muted extra-small fw-bold text-uppercase me-1 d-inline-flex align-items-center gap-1">
+                    <span class="material-symbols-outlined fs-6">filter_alt</span> Bộ lọc nhanh:
+                </span>
+                <a href="<?= url('admin/audit-logs') ?>" 
+                   class="btn btn-sm rounded-pill px-3 fw-semibold <?= $isAllActive ? 'btn-primary shadow-xs' : 'btn-outline-secondary' ?>">
+                   Tất cả
+                </a>
+                <a href="<?= url('admin/audit-logs?date_preset=today') ?>" 
+                   class="btn btn-sm rounded-pill px-3 fw-semibold <?= $isTodayActive ? 'btn-primary shadow-xs' : 'btn-outline-secondary' ?>">
+                   Hôm nay
+                </a>
+                <a href="<?= url('admin/audit-logs?date_preset=7days') ?>" 
+                   class="btn btn-sm rounded-pill px-3 fw-semibold <?= ($filters['date_preset'] ?? '') === '7days' ? 'btn-primary shadow-xs' : 'btn-outline-secondary' ?>">
+                   7 ngày qua
+                </a>
+                <a href="<?= url('admin/audit-logs?date_preset=30days') ?>" 
+                   class="btn btn-sm rounded-pill px-3 fw-semibold <?= ($filters['date_preset'] ?? '') === '30days' ? 'btn-primary shadow-xs' : 'btn-outline-secondary' ?>">
+                   30 ngày qua
+                </a>
+                <a href="<?= url('admin/audit-logs?quick_filter=failed_logins') ?>" 
+                   class="btn btn-sm rounded-pill px-3 fw-semibold <?= $isFailedActive ? 'btn-danger shadow-xs' : 'btn-outline-danger' ?>">
+                   <span class="material-symbols-outlined fs-6 align-middle me-1">gpp_maybe</span>Đăng nhập sai / Lỗi
+                </a>
+                <a href="<?= url('admin/audit-logs?quick_filter=critical') ?>" 
+                   class="btn btn-sm rounded-pill px-3 fw-semibold <?= $isCriticalActive ? 'btn-warning shadow-xs text-dark' : 'btn-outline-warning text-dark' ?>">
+                   <span class="material-symbols-outlined fs-6 align-middle me-1">edit_attributes</span>Can thiệp dữ liệu CSDL
+                </a>
+                <?php if (!empty($filters['role']) || !empty($filters['module']) || !empty($filters['search']) || !empty($filters['from_date']) || !empty($filters['to_date']) || !empty($filters['quick_filter'])): ?>
+                    <a href="<?= url('admin/audit-logs') ?>" class="btn btn-sm btn-link text-danger text-decoration-none extra-small ms-auto d-inline-flex align-items-center gap-1">
+                        <span class="material-symbols-outlined fs-6">clear_all</span> Xóa tất cả bộ lọc
+                    </a>
+                <?php endif; ?>
+            </div>
 
+            <form action="<?= url('admin/audit-logs') ?>" method="GET" id="filterForm">
+                <input type="hidden" name="quick_filter" value="<?= e($filters['quick_filter'] ?? '') ?>">
                 <div class="row g-3 align-items-end">
                     <!-- Từ ngày -->
                     <div class="col-12 col-sm-6 col-md-2">
                         <label class="form-label small fw-semibold text-muted mb-1">Từ ngày</label>
-                        <input type="date" name="from_date" class="form-control form-control-sm rounded-3" value="<?= e($filters['from_date'] ?? '') ?>">
+                        <input type="date" name="from_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['from_date'] ?? '') ?>">
                     </div>
 
                     <!-- Đến ngày -->
                     <div class="col-12 col-sm-6 col-md-2">
                         <label class="form-label small fw-semibold text-muted mb-1">Đến ngày</label>
-                        <input type="date" name="to_date" class="form-control form-control-sm rounded-3" value="<?= e($filters['to_date'] ?? '') ?>">
+                        <input type="date" name="to_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['to_date'] ?? '') ?>">
                     </div>
 
                     <!-- Vai trò người dùng -->
                     <div class="col-12 col-sm-6 col-md-2">
-                        <label class="form-label small fw-semibold text-muted mb-1">Vai trò người thực hiện</label>
-                        <select name="role" class="form-select form-select-sm rounded-3">
+                        <label class="form-label small fw-semibold text-muted mb-1">Vai trò thực hiện</label>
+                        <select name="role" class="form-select form-select-sm rounded-pill px-3">
                             <option value="">-- Tất cả vai trò --</option>
                             <option value="admin" <?= ($filters['role'] ?? '') === 'admin' ? 'selected' : '' ?>>Quản trị viên (Admin)</option>
                             <option value="manager" <?= ($filters['role'] ?? '') === 'manager' ? 'selected' : '' ?>>Quản lý (Manager)</option>
-                            <option value="teacher" <?= ($filters['role'] ?? '') === 'teacher' ? 'selected' : '' ?>>Giảng viên</option>
-                            <option value="student" <?= ($filters['role'] ?? '') === 'student' ? 'selected' : '' ?>>Học viên</option>
+                            <option value="teacher" <?= ($filters['role'] ?? '') === 'teacher' ? 'selected' : '' ?>>Giảng viên (Teacher)</option>
+                            <option value="student" <?= ($filters['role'] ?? '') === 'student' ? 'selected' : '' ?>>Học viên (Student)</option>
                             <option value="guest" <?= ($filters['role'] ?? '') === 'guest' ? 'selected' : '' ?>>Khách vãng lai</option>
                         </select>
                     </div>
@@ -255,7 +336,7 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                     <!-- Phân hệ nghiệp vụ -->
                     <div class="col-12 col-sm-6 col-md-2">
                         <label class="form-label small fw-semibold text-muted mb-1">Phân hệ nghiệp vụ</label>
-                        <select name="module" class="form-select form-select-sm rounded-3">
+                        <select name="module" class="form-select form-select-sm rounded-pill px-3">
                             <option value="">-- Tất cả phân hệ --</option>
                             <?php foreach ($modules as $m): ?>
                                 <?php $mInfo = $moduleLabels[$m] ?? ['label' => $m, 'icon' => 'folder']; ?>
@@ -268,16 +349,16 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
 
                     <!-- Ô tìm kiếm từ khóa -->
                     <div class="col-12 col-sm-6 col-md-3">
-                        <label class="form-label small fw-semibold text-muted mb-1">Tìm kiếm (Tên, Email, Nội dung...)</label>
+                        <label class="form-label small fw-semibold text-muted mb-1">Tìm kiếm từ khóa</label>
                         <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-body border-end-0"><span class="material-symbols-outlined fs-6 text-muted">search</span></span>
-                            <input type="text" name="search" class="form-control rounded-end-3 border-start-0" placeholder="Nhập từ khóa cần tìm..." value="<?= e($filters['search'] ?? '') ?>">
+                            <span class="input-group-text bg-light border-end-0 rounded-start-pill ps-3"><span class="material-symbols-outlined fs-6 text-muted">search</span></span>
+                            <input type="text" name="search" class="form-control rounded-end-pill border-start-0 pe-3" placeholder="Tên, Email, IP, Hành động..." value="<?= e($filters['search'] ?? '') ?>">
                         </div>
                     </div>
 
                     <!-- Nút lọc -->
                     <div class="col-12 col-sm-6 col-md-1 d-flex gap-2">
-                        <button type="submit" class="btn btn-sm btn-primary w-100 rounded-3 d-flex align-items-center justify-content-center py-2" title="Áp dụng bộ lọc">
+                        <button type="submit" class="btn btn-sm btn-primary w-100 rounded-pill d-flex align-items-center justify-content-center py-2 fw-semibold shadow-xs" title="Áp dụng bộ lọc">
                             <span class="material-symbols-outlined fs-6 me-1">filter_alt</span> Lọc
                         </button>
                     </div>
@@ -336,15 +417,24 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
 
                                 <!-- Người thực hiện -->
                                 <td>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="rounded-circle bg-light border text-primary fw-bold d-flex align-items-center justify-content-center text-uppercase flex-shrink-0" style="width: 32px; height: 32px; font-size: 0.85rem;">
+                                    <?php
+                                    $roleColor = match($log['user_role'] ?? 'guest') {
+                                        'admin'   => 'bg-danger-subtle text-danger border border-danger-subtle',
+                                        'manager' => 'bg-info-subtle text-info border border-info-subtle',
+                                        'teacher' => 'bg-primary-subtle text-primary border border-primary-subtle',
+                                        'student' => 'bg-success-subtle text-success border border-success-subtle',
+                                        default   => 'bg-secondary-subtle text-secondary border border-secondary-subtle',
+                                    };
+                                    ?>
+                                    <div class="d-flex align-items-center gap-2.5">
+                                        <div class="rounded-circle <?= $roleColor ?> fw-bold d-flex align-items-center justify-content-center text-uppercase flex-shrink-0 shadow-xs" style="width: 36px; height: 36px; font-size: 0.85rem;">
                                             <?= mb_substr($log['user_name'] ?? 'K', 0, 1) ?>
                                         </div>
                                         <div class="overflow-hidden">
-                                            <div class="fw-semibold text-body text-truncate" style="max-width: 150px;" title="<?= e($log['user_name'] ?? 'Khách') ?>">
+                                            <div class="fw-semibold text-body text-truncate" style="max-width: 160px;" title="<?= e($log['user_name'] ?? 'Khách') ?>">
                                                 <?= e($log['user_name'] ?? 'Khách / Hệ thống') ?>
                                             </div>
-                                            <div class="mt-1">
+                                            <div class="mt-0.5">
                                                 <?= $renderRoleBadge($log['user_role'] ?? null) ?>
                                             </div>
                                         </div>
@@ -353,7 +443,7 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
 
                                 <!-- Phân hệ -->
                                 <td>
-                                    <span class="badge bg-light text-dark border px-2 py-1 rounded-2 fw-medium d-inline-flex align-items-center gap-1">
+                                    <span class="badge bg-light text-dark border px-2.5 py-1 rounded-pill fw-medium d-inline-flex align-items-center gap-1.5 shadow-xs">
                                         <span class="material-symbols-outlined fs-6 text-primary"><?= $modInfo['icon'] ?></span>
                                         <span><?= e($modInfo['label']) ?></span>
                                     </span>
@@ -371,7 +461,7 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                                     </div>
                                     <?php if (!empty($log['target_type'])): ?>
                                         <div class="text-muted small mt-1" style="font-size: 0.78rem;">
-                                            <span class="badge bg-light text-secondary border">Đối tượng: <?= e($log['target_type']) ?><?= !empty($log['target_id']) ? " #{$log['target_id']}" : '' ?></span>
+                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill">Đối tượng: <?= e($log['target_type']) ?><?= !empty($log['target_id']) ? " #{$log['target_id']}" : '' ?></span>
                                         </div>
                                     <?php endif; ?>
                                 </td>
@@ -379,7 +469,7 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                                 <!-- Thao tác -->
                                 <td class="pe-4 text-end">
                                     <button type="button" 
-                                            class="btn btn-sm btn-outline-primary rounded-3 px-2 py-1 d-inline-flex align-items-center gap-1 shadow-sm"
+                                            class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1.5 d-inline-flex align-items-center gap-1 shadow-xs fw-semibold"
                                             onclick="viewLogDetail(<?= (int)$log['id'] ?>)">
                                         <span class="material-symbols-outlined fs-6">visibility</span>
                                         <span>Chi tiết</span>
@@ -463,6 +553,53 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
     </div>
 </div>
 
+<!-- Modal Xác nhận Dọn dẹp Nhật ký cũ (> 90 ngày) -->
+<div class="modal fade" id="pruneLogsModal" tabindex="-1" aria-labelledby="pruneLogsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="POST" action="<?= url('admin/audit-logs/prune') ?>">
+                <?= csrf_field() ?>
+                <div class="modal-header border-bottom py-3 px-4 bg-danger text-white rounded-top-4">
+                    <h5 class="modal-title d-flex align-items-center gap-2 fw-bold" id="pruneLogsModalLabel">
+                        <span class="material-symbols-outlined">auto_delete</span>
+                        Dọn dẹp Nhật ký Cũ (> 90 ngày)
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="p-3 bg-danger-subtle text-danger rounded-circle flex-shrink-0">
+                            <span class="material-symbols-outlined fs-2">warning</span>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold text-dark mb-1">Xác nhận dọn dẹp nhật ký kiểm toán</h6>
+                            <p class="text-muted small mb-0">
+                                Theo chính sách lưu trữ hệ thống (90 ngày), các bản ghi nhật ký hoạt động có thời gian tạo trước ngày <strong><?= date('d/m/Y', strtotime('-90 days')) ?></strong> sẽ được dọn dẹp để tối ưu hóa hiệu năng cơ sở dữ liệu.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-secondary border d-flex align-items-center justify-content-between p-3 rounded-3 mb-0">
+                        <span class="small fw-semibold text-secondary">Số bản ghi cũ đang chờ dọn dẹp:</span>
+                        <span class="fs-5 fw-bold text-danger"><?= number_format($oldLogsCount ?? 0) ?> bản ghi</span>
+                    </div>
+
+                    <p class="small text-muted mt-3 mb-0 fst-italic">
+                        <i class="fa-solid fa-circle-info me-1"></i> Thao tác này KHÔNG tự động thực hiện ngầm và chỉ diễn ra khi Quản trị viên chủ động xác nhận. Dữ liệu sau khi xóa sẽ không thể phục hồi.
+                    </p>
+                </div>
+                <div class="modal-footer border-top py-2 px-4 bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary rounded-3 px-3" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-danger rounded-3 px-4 fw-bold shadow-sm" <?= empty($oldLogsCount) ? 'disabled' : '' ?>>
+                        <span class="material-symbols-outlined fs-6 align-middle me-1">delete_sweep</span>
+                        Xác nhận Dọn dẹp
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
 // Từ điển dịch tên trường dữ liệu sang tiếng Việt thân thiện
 const fieldDictionary = {
@@ -514,7 +651,20 @@ const fieldDictionary = {
     'video_url': 'Link video bài giảng',
     'preset': 'Bộ lọc thời gian',
     'not_recorded_count': 'Số lớp chưa điểm danh',
-    'late_recorded_count': 'Số lớp điểm danh muộn'
+    'late_recorded_count': 'Số lớp điểm danh muộn',
+    'target_id': 'Mã đối tượng',
+    'target_type': 'Loại đối tượng',
+    'user_id': 'Mã người dùng',
+    'class_name': 'Tên lớp học',
+    'course_name': 'Tên khóa học',
+    'teacher_name': 'Tên giảng viên',
+    'student_name': 'Tên học viên',
+    'room': 'Phòng học',
+    'schedule': 'Lịch học trong tuần',
+    'max_students': 'Sĩ số tối đa',
+    'enrolled_at': 'Thời gian ghi danh',
+    'start_time': 'Giờ bắt đầu',
+    'end_time': 'Giờ kết thúc'
 };
 
 // Từ điển dịch giá trị sang tiếng Việt
@@ -550,8 +700,8 @@ function formatFriendlyValue(val, key) {
         'present': '<span class="badge bg-success-subtle text-success border border-success-subtle">Có mặt</span>',
         'absent': '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Vắng mặt</span>',
         'late': '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Đi trễ</span>',
-        'admin': 'Quản trị viên (Admin)',
-        'manager': 'Quản lý (Manager)',
+        'admin': 'Quản trị viên',
+        'manager': 'Quản lý',
         'teacher': 'Giảng viên',
         'student': 'Học viên',
         'guest': 'Khách',
@@ -568,6 +718,17 @@ function escapeHtml(text) {
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
 
+let modalShowingAll = false;
+window.toggleModalDiffRows = function() {
+    modalShowingAll = !modalShowingAll;
+    const unchanged = document.querySelectorAll('.modal-diff-row.is-unchanged');
+    const btn = document.getElementById('btnToggleModalDiff');
+    unchanged.forEach(r => r.classList.toggle('d-none', !modalShowingAll));
+    if (btn) {
+        btn.textContent = modalShowingAll ? `Chỉ xem thay đổi (${window.modalChangedCount})` : `Xem tất cả thuộc tính (${window.modalAllKeysCount})`;
+    }
+};
+
 function viewLogDetail(id) {
     const modalEl = document.getElementById('logDetailModal');
     const modal = new bootstrap.Modal(modalEl);
@@ -580,6 +741,7 @@ function viewLogDetail(id) {
         </div>
     `;
     modal.show();
+    modalShowingAll = false;
 
     fetch('<?= url("admin/audit-logs/detail/") ?>' + id)
         .then(res => res.json())
@@ -593,66 +755,82 @@ function viewLogDetail(id) {
             const oldData = data.old_data || {};
             const newData = data.new_data || {};
 
-            // Thu thập toàn bộ các key bị thay đổi
-            const allKeys = Array.from(new Set([...Object.keys(oldData), ...Object.keys(newData)]));
+            // Bỏ qua các trường kỹ thuật không cần thiết
+            const techIgnored = ['password', 'created_at', 'updated_at', 'deleted_at', 'remember_token', 'token', 'email_verified_at', 'enrolled_month'];
+            const allKeys = Array.from(new Set([...Object.keys(oldData), ...Object.keys(newData)])).filter(k => !techIgnored.includes(k));
 
             let diffSection = '';
 
             if (allKeys.length > 0) {
                 let diffRows = '';
+                let changedCount = 0;
                 allKeys.forEach(key => {
-                    const label = fieldDictionary[key] || (key.startsWith('student_') ? `Học viên #${key.replace('student_', '')}` : key);
+                    const label = fieldDictionary[key] || (key.startsWith('student_') ? `Học viên #${key.replace('student_', '')}` : key.replace(/_/g, ' '));
                     const oldValHtml = oldData[key] !== undefined ? formatFriendlyValue(oldData[key], key) : '<span class="text-muted fst-italic">(Chưa có dữ liệu)</span>';
                     const newValHtml = newData[key] !== undefined ? formatFriendlyValue(newData[key], key) : '<span class="text-muted fst-italic">(Đã xóa)</span>';
                     
                     const isChanged = JSON.stringify(oldData[key]) !== JSON.stringify(newData[key]);
+                    if (isChanged) changedCount++;
 
                     diffRows += `
-                        <tr class="${isChanged ? 'table-warning-subtle' : ''}">
+                        <tr class="modal-diff-row ${isChanged ? 'is-changed' : 'is-unchanged d-none'}">
                             <td class="fw-semibold text-body" style="width: 28%;">
-                                <div class="d-flex align-items-center gap-1">
+                                <div class="d-flex align-items-center gap-1.5">
                                     <span class="material-symbols-outlined fs-6 text-primary">label</span>
-                                    <span>${label}</span>
+                                    <span>${escapeHtml(label)}</span>
                                 </div>
-                                <span class="small text-muted font-monospace" style="font-size: 0.72rem;">${key}</span>
                             </td>
-                            <td class="bg-danger-subtle bg-opacity-25" style="width: 36%;">
-                                <div class="small text-danger fw-semibold mb-1 d-flex align-items-center gap-1">
-                                    <span class="material-symbols-outlined fs-6">remove_circle_outline</span>
-                                    <span>Trước khi sửa:</span>
+                            <td style="width: 36%;">
+                                <div class="p-2.5 rounded-3 border" style="background-color: #FEF2F2; border-color: #FECACA !important;">
+                                    <div class="extra-small text-danger fw-bold mb-1 d-flex align-items-center gap-1">
+                                        <span class="material-symbols-outlined fs-6">remove_circle_outline</span>
+                                        <span>Trước khi sửa:</span>
+                                    </div>
+                                    <div class="${isChanged ? 'text-decoration-line-through text-danger-emphasis' : 'text-muted'} small">${oldValHtml}</div>
                                 </div>
-                                <div>${oldValHtml}</div>
                             </td>
-                            <td class="bg-success-subtle bg-opacity-25" style="width: 36%;">
-                                <div class="small text-success fw-semibold mb-1 d-flex align-items-center gap-1">
-                                    <span class="material-symbols-outlined fs-6">add_circle_outline</span>
-                                    <span>Sau khi sửa:</span>
+                            <td style="width: 36%;">
+                                <div class="p-2.5 rounded-3 border" style="background-color: #F0FDF4; border-color: #BBF7D0 !important;">
+                                    <div class="extra-small text-success fw-bold mb-1 d-flex align-items-center gap-1">
+                                        <span class="material-symbols-outlined fs-6">add_circle_outline</span>
+                                        <span>Sau khi sửa:</span>
+                                    </div>
+                                    <div class="${isChanged ? 'fw-bold text-success-emphasis' : 'text-muted'} small">${newValHtml}</div>
                                 </div>
-                                <div>${newValHtml}</div>
                             </td>
                         </tr>
                     `;
                 });
+
+                window.modalAllKeysCount = allKeys.length;
+                window.modalChangedCount = changedCount;
 
                 diffSection = `
                     <div class="mt-4">
                         <div class="d-flex align-items-center justify-content-between mb-2">
                             <h6 class="fw-bold mb-0 d-flex align-items-center gap-2 text-primary">
                                 <span class="material-symbols-outlined fs-5">compare_arrows</span>
-                                <span>Bảng so sánh thông tin thay đổi (Chi tiết)</span>
+                                <span>Bảng so sánh thông tin thay đổi (Visual Diff)</span>
                             </h6>
-                            <span class="badge bg-primary-subtle text-primary">${allKeys.length} thông tin được cập nhật</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">${changedCount} trường thay đổi</span>
+                                ${allKeys.length > changedCount ? `
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 extra-small fw-bold" id="btnToggleModalDiff" onclick="toggleModalDiffRows()">
+                                    Xem tất cả thuộc tính (${allKeys.length})
+                                </button>` : ''}
+                            </div>
                         </div>
                         <div class="table-responsive rounded-3 border">
                             <table class="table table-bordered align-middle mb-0">
                                 <thead class="table-light small text-uppercase">
                                     <tr>
-                                        <th>Thông tin / Thuộc tính</th>
+                                        <th>Thuộc tính</th>
                                         <th>Dữ liệu cũ (Trước khi sửa)</th>
                                         <th>Dữ liệu mới (Sau khi sửa)</th>
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    ${changedCount === 0 ? '<tr><td colspan="3" class="text-center py-3 text-muted">Không có trường dữ liệu nào bị thay đổi.</td></tr>' : ''}
                                     ${diffRows}
                                 </tbody>
                             </table>
@@ -742,3 +920,19 @@ function viewLogDetail(id) {
         });
 }
 </script>
+
+<style>
+.hover-elevate {
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hover-elevate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.08) !important;
+}
+.clickable-row {
+    transition: background-color 0.15s ease;
+}
+.clickable-row:hover {
+    background-color: rgba(var(--bs-primary-rgb), 0.03) !important;
+}
+</style>

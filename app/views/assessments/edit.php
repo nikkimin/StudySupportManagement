@@ -19,7 +19,7 @@
 <?php if ($role !== 'manager'): ?>
 <div class="alert alert-info border-0 shadow-sm rounded-3 d-flex align-items-center gap-2 p-3 mb-4">
     <span class="material-symbols-outlined fs-4 text-primary">info</span>
-    <span class="small">Lưu ý: Bạn đang thực hiện chỉnh sửa với vai trò <strong><?= ($role === 'teacher') ? 'Giáo viên' : 'Quản trị viên (Admin)' ?></strong>. Sau khi bấm Lưu, thông tin sẽ được gửi tới <strong>Quản lý (Manager)</strong> phê duyệt trước khi cập nhật chính thức.</span>
+    <span class="small">Lưu ý: Bạn đang thực hiện chỉnh sửa với vai trò <strong><?= ($role === 'teacher') ? 'Giáo viên' : 'Quản trị viên' ?></strong>. Sau khi bấm Lưu, thông tin sẽ được gửi tới <strong>Quản lý</strong> phê duyệt trước khi cập nhật chính thức.</span>
 </div>
 <?php endif; ?>
 
@@ -200,7 +200,7 @@
                             </h6>
                             <div class="row g-3 mb-3">
                                 <div class="col-6 col-md-4">
-                                    <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Điểm thi (Overall Writing)</label>
+                                    <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Điểm thi Viết Overall</label>
                                     <input type="text" name="writing_score" class="form-control" value="<?= e($report['writing_score'] ?? '') ?>" placeholder="Ví dụ: 6.0/9">
                                 </div>
                                 <div class="col-6 col-md-4">
@@ -277,7 +277,7 @@
                             </h6>
                             <div class="row g-3 mb-3">
                                 <div class="col-6 col-md-4">
-                                    <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Điểm thi (Overall Speaking)</label>
+                                    <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Điểm thi Nói Overall</label>
                                     <input type="text" name="speaking_score" class="form-control" value="<?= e($report['speaking_score'] ?? '') ?>" placeholder="Ví dụ: 6.5/9">
                                 </div>
                                 <div class="col-6 col-md-4">

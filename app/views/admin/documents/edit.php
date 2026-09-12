@@ -181,7 +181,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
 
                     <!-- File Audio cho Listening -->
                     <div class="mb-3 <?= $oldCategory === 'bo-de-l' ? '' : 'd-none' ?>" id="audioConfigGroup">
-                        <label class="form-label fw-bold small mb-1">File Audio Nghe (Listening Track)</label>
+                        <label class="form-label fw-bold small mb-1">File Audio Nghe</label>
                         <?php if (!empty($oldAudioUrl)): ?>
                             <div class="small text-truncate mb-2"><i class="fas fa-volume-up text-primary me-1"></i> Audio hiện tại: <?= e($oldAudioUrl) ?></div>
                         <?php endif; ?>
@@ -191,7 +191,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
 
                     <!-- Đáp án tự động chấm điểm cho Reading & Listening -->
                     <div class="mb-3 <?= in_array($oldCategory, ['bo-de-r', 'bo-de-l']) ? '' : 'd-none' ?>" id="answerKeysConfigGroup">
-                        <label class="form-label fw-bold small mb-1">Đáp án chấm điểm tự động (Answer Keys)</label>
+                        <label class="form-label fw-bold small mb-1">Đáp án chấm điểm tự động</label>
                         <textarea name="answer_keys" rows="5" class="form-control form-control-custom" placeholder="Nhập đáp án từng dòng theo mẫu:
 1. A
 2. B

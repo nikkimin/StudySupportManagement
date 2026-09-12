@@ -234,7 +234,7 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
                         $accType = $req['account_type'] ?? $req['role'] ?? 'guest';
                         $accTypeLabel = $roleLabels[$accType] ?? 'Khách';
                     ?>
-                    <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low" data-req-id="<?= (int)$req['id'] ?>">
+                    <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low" id="ticket-<?= (int)$req['id'] ?>" data-highlight-id="<?= (int)$req['id'] ?>" data-req-id="<?= (int)$req['id'] ?>">
                         <td class="px-4 py-3">
                             <input type="checkbox" class="form-check-input select-req-checkbox" value="<?= (int)$req['id'] ?>" 
                                    data-status="<?= e($req['status']) ?>" data-type="<?= e($req['request_type']) ?>">

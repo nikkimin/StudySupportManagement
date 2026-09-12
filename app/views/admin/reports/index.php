@@ -510,7 +510,7 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link rounded-pill fw-bold" id="materials-alert-tab" data-bs-toggle="tab" data-bs-target="#materials-alert-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
-                    Cảnh báo giáo án
+                    Cảnh báo bài học chưa cập nhật
                 </button>
             </li>
         </ul>
@@ -619,12 +619,12 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
             </div>
         </div>
 
-        <!-- TAB 3: Cảnh báo giáo án -->
+        <!-- TAB 3: Cảnh báo bài học chưa cập nhật -->
         <div class="tab-pane fade" id="materials-alert-pane" role="tabpanel" aria-labelledby="materials-alert-tab">
             <div class="p-3 bg-light d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom" style="border-color:var(--outline-variant)!important;">
-                <span class="small text-outline">Danh sách các buổi học đã dạy nhưng giáo viên chưa cập nhật tóm tắt nội dung giáo án.</span>
+                <span class="small text-outline">Danh sách các buổi học đã dạy nhưng giáo viên chưa cập nhật tóm tắt nội dung bài học.</span>
                 <div class="d-flex align-items-center gap-2 no-print">
-                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('materialsTable', 'Bao_cao_canh_bao_giao_an.csv')" title="Xuất file CSV cho Excel">
+                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('materialsTable', 'Bao_cao_canh_bao_bai_hoc.csv')" title="Xuất file CSV cho Excel">
                         <span class="material-symbols-outlined fs-6">download</span>
                         <span class="d-none d-sm-inline">Xuất CSV</span>
                     </button>
@@ -650,12 +650,12 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
                                 <td class="px-3 py-3 small text-outline"><?= e($row['title']) ?></td>
                                 <td class="px-3 py-3 text-center small"><?= date('d/m/Y', strtotime($row['lesson_date'])) ?></td>
                                 <td class="px-4 py-3 text-end">
-                                    <span class="badge bg-warning text-dark px-2 py-1 rounded-pill small fw-bold" style="font-size:0.75rem;">Chưa soạn nội dung giáo án</span>
+                                    <span class="badge bg-warning text-dark px-2 py-1 rounded-pill small fw-bold" style="font-size:0.75rem;">Chưa cập nhật bài học</span>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
                         <?php if (empty($report['compliance']['lesson_material_alerts'])): ?>
-                            <tr class="no-data"><td colspan="5" class="text-center text-outline py-4">Tốt lắm! 100% buổi học đã được cập nhật giáo án đầy đủ.</td></tr>
+                            <tr class="no-data"><td colspan="5" class="text-center text-outline py-4">Tốt lắm! 100% buổi học đã được cập nhật bài học đầy đủ.</td></tr>
                         <?php endif; ?>
                     </tbody>
                 </table>
