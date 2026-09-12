@@ -198,86 +198,146 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
     </div>
 </div>
 
-<!-- ═══ 4 BENTO KPI CARDS (Executive Performance & Capacity) ═══ -->
-<div class="row g-3 mb-4">
+<!-- ═══ UNIFIED EXECUTIVE BENTO ROW (4 MASTER CARDS) ═══ -->
+<div class="row g-3 mb-4" id="managerUnifiedBentoRow">
     <!-- Card 1: Học viên & Tuyển sinh -->
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Tổng Học viên Active</span>
-                <div class="p-2 rounded-3 bg-primary-subtle text-primary-emphasis">
-                    <span class="material-symbols-outlined fs-5">school</span>
+        <a href="<?= url('manager/students') ?>" class="text-decoration-none text-body">
+            <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Tổng Học viên Active</span>
+                    <div class="p-2 rounded-3 bg-primary-subtle text-primary-emphasis">
+                        <span class="material-symbols-outlined fs-5">school</span>
+                    </div>
+                </div>
+                <div class="d-flex align-items-baseline gap-2 mb-1">
+                    <h3 class="fs-2 fw-bolder mb-0 text-dark"><?= number_format($totalStudents) ?></h3>
+                    <span class="badge bg-success-subtle text-success rounded-pill px-2 py-0 small fw-bold">+<?= $newStudents ?> tháng này</span>
+                </div>
+                <div class="pt-2 border-top text-outline small" style="border-color: var(--outline-variant) !important;">
+                    Quy mô học viên đang học tập
                 </div>
             </div>
-            <div class="d-flex align-items-baseline gap-2 mb-1">
-                <h3 class="fs-2 fw-bolder mb-0 text-dark"><?= number_format($totalStudents) ?></h3>
-                <span class="badge bg-success-subtle text-success rounded-pill px-2 py-0 small fw-bold">+<?= $newStudents ?> tháng này</span>
-            </div>
-            <p class="text-outline small mb-0">Quy mô học viên đang học tập</p>
-        </div>
+        </a>
     </div>
 
-    <!-- Card 2: Chất lượng Đào tạo (Pass Rate) -->
+    <!-- Card 2: Chất lượng & Kỷ luật Đào tạo (Dual Academic Performance) -->
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Tỷ lệ Đạt Chuẩn</span>
-                <div class="p-2 rounded-3 bg-success-subtle text-success">
-                    <span class="material-symbols-outlined fs-5">verified</span>
+        <a href="<?= url('manager/reports') ?>" class="text-decoration-none text-body">
+            <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Học vụ &amp; Kỷ luật</span>
+                        <div class="d-flex align-items-baseline gap-2 mt-1">
+                            <h4 class="fw-extrabold mb-0 <?= $passRate >= 80 ? 'text-success' : ($passRate >= 65 ? 'text-warning-emphasis' : 'text-danger') ?>">
+                                <?= number_format($passRate, 1) ?>%
+                            </h4>
+                            <span class="text-outline small" style="font-size: .75rem;">Đạt chuẩn</span>
+                            <span class="text-outline mx-1">·</span>
+                            <h4 class="fw-extrabold mb-0 <?= $attendanceRate >= 85 ? 'text-primary' : 'text-warning-emphasis' ?>">
+                                <?= number_format($attendanceRate, 1) ?>%
+                            </h4>
+                            <span class="text-outline small" style="font-size: .75rem;">Chuyên cần</span>
+                        </div>
+                    </div>
+                    <div class="p-2 rounded-3 bg-success-subtle text-success">
+                        <span class="material-symbols-outlined fs-5">verified</span>
+                    </div>
+                </div>
+                <!-- Dual Mini Progress Bars -->
+                <div class="d-flex flex-column gap-1 my-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-outline extra-small text-truncate" style="font-size: .68rem; min-width: 58px;">Điểm số:</span>
+                        <div class="progress flex-grow-1" style="height: 5px; border-radius: 3px;">
+                            <div class="progress-bar <?= $passRate >= 80 ? 'bg-success' : ($passRate >= 65 ? 'bg-warning' : 'bg-danger') ?>" style="width: <?= min(100, $passRate) ?>%"></div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-outline extra-small text-truncate" style="font-size: .68rem; min-width: 58px;">Chuyên cần:</span>
+                        <div class="progress flex-grow-1" style="height: 5px; border-radius: 3px;">
+                            <div class="progress-bar <?= $attendanceRate >= 85 ? 'bg-success' : ($attendanceRate >= 75 ? 'bg-info' : 'bg-danger') ?>" style="width: <?= min(100, $attendanceRate) ?>%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center justify-content-between pt-1 border-top text-outline small" style="border-color: var(--outline-variant) !important; font-size: .75rem;">
+                    <span>Chuẩn: \(\ge 5.0\) &amp; \(\ge 85\%\)</span>
+                    <span class="fw-bold <?= ($passRate >= 70 && $attendanceRate >= 85) ? 'text-success' : 'text-warning' ?>">
+                        <?= ($passRate >= 70 && $attendanceRate >= 85) ? 'Đạt chuẩn' : 'Cần đôn đốc' ?>
+                    </span>
                 </div>
             </div>
-            <div class="d-flex align-items-baseline gap-2 mb-1">
-                <h3 class="fs-2 fw-bolder mb-0 <?= $passRate >= 80 ? 'text-success' : ($passRate >= 65 ? 'text-warning-emphasis' : 'text-danger') ?>">
-                    <?= number_format($passRate, 1) ?>%
-                </h3>
-                <span class="text-outline small">toàn trung tâm</span>
-            </div>
-            <div class="progress" style="height: 6px; border-radius: 4px;">
-                <div class="progress-bar <?= $passRate >= 80 ? 'bg-success' : ($passRate >= 65 ? 'bg-warning' : 'bg-danger') ?>" style="width: <?= min(100, $passRate) ?>%"></div>
-            </div>
-        </div>
+        </a>
     </div>
 
-    <!-- Card 3: Kỷ luật Chuyên cần (Attendance Rate) -->
+    <!-- Card 3: Lấp đầy Chỗ ngồi Lớp học (Capacity Utilization) -->
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Chuyên cần Trung bình</span>
-                <div class="p-2 rounded-3 bg-info-subtle text-info-emphasis">
-                    <span class="material-symbols-outlined fs-5">co_present</span>
+        <a href="<?= url('manager/classes') ?>" class="text-decoration-none text-body">
+            <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Lấp đầy Chỗ ngồi Lớp học</span>
+                    <div class="p-2 rounded-3 bg-warning-subtle text-warning-emphasis">
+                        <span class="material-symbols-outlined fs-5">meeting_room</span>
+                    </div>
+                </div>
+                <div class="d-flex align-items-baseline gap-2 mb-1">
+                    <h3 class="fs-2 fw-bolder mb-0 <?= $utilizationRate >= 70 ? 'text-success' : ($utilizationRate >= 40 ? 'text-warning-emphasis' : 'text-secondary') ?>">
+                        <?= number_format($utilizationRate, 1) ?>%
+                    </h3>
+                    <span class="text-outline small">(<?= (int)$capacity['total_active_enrolled'] ?>/<?= (int)$capacity['total_max_capacity'] ?> chỗ)</span>
+                </div>
+                <div class="progress mb-2" style="height: 6px; border-radius: 4px;">
+                    <div class="progress-bar <?= $utilizationRate >= 70 ? 'bg-success' : ($utilizationRate >= 40 ? 'bg-warning' : 'bg-danger') ?>" style="width: <?= min(100, $utilizationRate) ?>%"></div>
+                </div>
+                <div class="pt-1 border-top text-outline small" style="border-color: var(--outline-variant) !important;">
+                    Công suất vận hành lớp học
                 </div>
             </div>
-            <div class="d-flex align-items-baseline gap-2 mb-1">
-                <h3 class="fs-2 fw-bolder mb-0 <?= $attendanceRate >= 85 ? 'text-success' : ($attendanceRate >= 75 ? 'text-warning-emphasis' : 'text-danger') ?>">
-                    <?= number_format($attendanceRate, 1) ?>%
-                </h3>
-                <span class="text-outline small">tỷ lệ tham gia</span>
-            </div>
-            <div class="progress" style="height: 6px; border-radius: 4px;">
-                <div class="progress-bar <?= $attendanceRate >= 85 ? 'bg-success' : ($attendanceRate >= 75 ? 'bg-info' : 'bg-danger') ?>" style="width: <?= min(100, $attendanceRate) ?>%"></div>
-            </div>
-        </div>
+        </a>
     </div>
 
-    <!-- Card 4: Tỷ lệ Lấp đầy Chỗ ngồi (Capacity Utilization) -->
+    <!-- Card 4: Thẩm quyền Phê duyệt Maker-Checker -->
+    <?php 
+        $mgrPending = (int)($approvalStats['pending'] ?? 0);
+        $mgrApproved = (int)($approvalStats['approved'] ?? 0);
+        $mgrRejected = (int)($approvalStats['rejected'] ?? 0);
+        $mgrTotal = (int)($approvalStats['total'] ?? 0);
+        $mgrProcRate = $mgrTotal > 0 ? round((($mgrApproved + $mgrRejected) / $mgrTotal) * 100) : 100;
+    ?>
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-                <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Lấp đầy Chỗ ngồi Lớp học</span>
-                <div class="p-2 rounded-3 bg-warning-subtle text-warning-emphasis">
-                    <span class="material-symbols-outlined fs-5">meeting_room</span>
+        <a href="<?= url('manager/change-requests' . ($mgrPending > 0 ? '?status=pending' : '')) ?>" class="text-decoration-none text-body">
+            <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4 hover-elevate transition-all <?= $mgrPending > 0 ? 'border border-warning border-2' : '' ?>" style="background: var(--surface-container-lowest);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Phê Duyệt Maker-Checker</span>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <h3 class="fs-2 fw-bolder mb-0 <?= $mgrPending > 0 ? 'text-warning-emphasis' : 'text-success' ?>">
+                                <?= number_format($mgrPending) ?>
+                            </h3>
+                            <span class="badge <?= $mgrPending > 0 ? 'bg-warning-subtle text-warning-emphasis pulse-badge' : 'bg-success-subtle text-success' ?> rounded-pill fw-bold" style="font-size: .72rem;">
+                                <?= $mgrPending > 0 ? 'Cần duyệt gấp' : 'Đã duyệt hết' ?>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="p-2 rounded-3 <?= $mgrPending > 0 ? 'bg-warning-subtle text-warning-emphasis' : 'bg-success-subtle text-success' ?>">
+                        <span class="material-symbols-outlined fs-5"><?= $mgrPending > 0 ? 'pending_actions' : 'task_alt' ?></span>
+                    </div>
+                </div>
+                <!-- Mini Stats Breakdown -->
+                <div class="d-flex align-items-center justify-content-between my-2 text-outline small" style="font-size: .74rem;">
+                    <span><i class="text-success fw-bold">✓ <?= $mgrApproved ?></i> duyệt</span>
+                    <span class="text-outline">·</span>
+                    <span><i class="text-danger fw-bold">✕ <?= $mgrRejected ?></i> từ chối</span>
+                    <span class="text-outline">·</span>
+                    <span>Tổng <strong><?= $mgrTotal ?></strong></span>
+                </div>
+                <div class="d-flex align-items-center justify-content-between pt-1 border-top text-outline small" style="border-color: var(--outline-variant) !important; font-size: .75rem;">
+                    <span>Kiểm soát 4 mắt:</span>
+                    <span class="fw-bold <?= $mgrProcRate >= 90 ? 'text-success' : 'text-warning' ?>">
+                        <?= $mgrProcRate ?>% giải quyết
+                    </span>
                 </div>
             </div>
-            <div class="d-flex align-items-baseline gap-2 mb-1">
-                <h3 class="fs-2 fw-bolder mb-0 <?= $utilizationRate >= 70 ? 'text-success' : ($utilizationRate >= 40 ? 'text-warning-emphasis' : 'text-secondary') ?>">
-                    <?= number_format($utilizationRate, 1) ?>%
-                </h3>
-                <span class="text-outline small">(<?= (int)$capacity['total_active_enrolled'] ?>/<?= (int)$capacity['total_max_capacity'] ?> chỗ)</span>
-            </div>
-            <div class="progress" style="height: 6px; border-radius: 4px;">
-                <div class="progress-bar <?= $utilizationRate >= 70 ? 'bg-success' : ($utilizationRate >= 40 ? 'bg-warning' : 'bg-danger') ?>" style="width: <?= min(100, $utilizationRate) ?>%"></div>
-            </div>
-        </div>
+        </a>
     </div>
 </div>
 
@@ -708,69 +768,7 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
     </div>
 </div>
 
-<!-- ═══════════════════════════════════════════════════════════════════
-     TIER 1.5: MAKER-CHECKER APPROVAL PULSE (Bento Grid)
-     ═══════════════════════════════════════════════════════════════════ -->
-<div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
-    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <div>
-            <h2 class="fs-5 fw-bolder mb-0 text-on-surface d-flex align-items-center gap-2">
-                <span class="material-symbols-outlined text-primary fs-4">pending_actions</span>
-                Yêu cầu Phê duyệt Thay đổi
-            </h2>
-        </div>
-        <a href="<?= url('manager/change-requests') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small d-inline-flex align-items-center gap-1">
-            <span>Xem danh sách xử lý</span>
-            <span class="material-symbols-outlined fs-6">arrow_forward</span>
-        </a>
-    </div>
 
-    <!-- Bento 4 Mini Cards -->
-    <div class="row g-2 mb-3">
-        <div class="col-6 col-md-3">
-            <a href="<?= url('manager/change-requests') ?>" class="text-decoration-none">
-                <div class="p-3 rounded-3 border-start border-4 border-primary h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Tổng yêu cầu</span>
-                    <div class="h4 mb-0 fw-extrabold text-on-surface mt-1"><?= number_format($approvalStats['total'] ?? 0) ?></div>
-                </div>
-            </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="<?= url('manager/change-requests?status=pending') ?>" class="text-decoration-none">
-                <div class="p-3 rounded-3 border-start border-4 border-warning h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Chờ duyệt</span>
-                    <div class="h4 mb-0 fw-extrabold text-warning-emphasis mt-1"><?= number_format($approvalStats['pending'] ?? 0) ?></div>
-                </div>
-            </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="<?= url('manager/change-requests?status=approved') ?>" class="text-decoration-none">
-                <div class="p-3 rounded-3 border-start border-4 border-success h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Đã phê duyệt</span>
-                    <div class="h4 mb-0 fw-extrabold text-success mt-1"><?= number_format($approvalStats['approved'] ?? 0) ?></div>
-                </div>
-            </a>
-        </div>
-        <div class="col-6 col-md-3">
-            <a href="<?= url('manager/change-requests?status=rejected') ?>" class="text-decoration-none">
-                <div class="p-3 rounded-3 border-start border-4 border-danger h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Đã từ chối</span>
-                    <div class="h4 mb-0 fw-extrabold text-danger mt-1"><?= number_format($approvalStats['rejected'] ?? 0) ?></div>
-                </div>
-            </a>
-        </div>
-    </div>
-
-    <!-- Tỷ lệ giải quyết Maker-Checker -->
-    <?php 
-        $mgrTotalApp = (int)($approvalStats['total'] ?? 0);
-        $mgrProcRate = $mgrTotalApp > 0 ? round((((int)($approvalStats['approved'] ?? 0) + (int)($approvalStats['rejected'] ?? 0)) / $mgrTotalApp) * 100) : 100;
-    ?>
-    <div class="d-flex align-items-center justify-content-between small text-outline pt-2 border-top" style="border-color: var(--outline-variant) !important;">
-        <span>Tỷ lệ hoàn tất giải quyết đề xuất: <strong><?= $mgrProcRate ?>%</strong></span>
-        <span>Cơ chế kiểm soát 4 mắt an toàn dữ liệu</span>
-    </div>
-</div>
 
 <!-- ═══ BIỂU ĐỒ VẬN HÀNH & PHỔ ĐIỂM (Interactive Analytics) ═══ -->
 <div class="row g-4 mb-4">
