@@ -23,29 +23,80 @@ function homeCourseBadge(string $name): array
 }
 ?>
 
+<!-- HOME EDU BACKGROUND CONTAINER (GIỐNG TRANG LOGIN) -->
+<div class="home-edu-container position-relative w-100">
+    <!-- 1. Ambient Dynamic Glowing Orbs -->
+    <div class="home-edu-orb home-edu-orb-1" aria-hidden="true"></div>
+    <div class="home-edu-orb home-edu-orb-2" aria-hidden="true"></div>
+    <div class="home-edu-orb home-edu-orb-3" aria-hidden="true"></div>
+    <div class="home-edu-orb home-edu-orb-4" aria-hidden="true"></div>
+
+    <!-- 2. SVG Background Grid & Geometric Waves -->
+    <div class="home-edu-bg-grid" aria-hidden="true">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <pattern id="homeEduDotsPattern" x="0" y="0" width="36" height="36" patternUnits="userSpaceOnUse">
+                    <circle cx="2" cy="2" r="1.5" fill="currentColor" opacity="0.32" />
+                </pattern>
+                <linearGradient id="homeWaveGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#16538E" stop-opacity="0.14" />
+                    <stop offset="100%" stop-color="#F49819" stop-opacity="0.05" />
+                </linearGradient>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#homeEduDotsPattern)" />
+            <!-- Soft Dynamic Curved Waves -->
+            <path d="M-100,280 C300,80 600,420 1200,160 C1600,-40 1900,350 2200,240" fill="none" stroke="url(#homeWaveGrad1)" stroke-width="2.5" class="home-wave-line" />
+            <path d="M-50,550 C350,260 750,680 1350,340 C1750,120 2050,580 2350,420" fill="none" stroke="url(#homeWaveGrad1)" stroke-width="1.8" stroke-dasharray="6,8" class="home-wave-line-reverse" />
+        </svg>
+    </div>
+
+    <!-- 3. Floating IELTS Educational Vector Icons (Constellation) -->
+    <div class="home-particle-icon h-particle-1" title="IELTS Global"><i class="fas fa-earth-americas"></i></div>
+    <div class="home-particle-icon h-particle-2" title="Academic Reading"><i class="fas fa-book-open"></i></div>
+    <div class="home-particle-icon h-particle-3" title="Target IELTS 8.0"><i class="fas fa-bullseye"></i></div>
+    <div class="home-particle-icon h-particle-4" title="Listening Skills"><i class="fas fa-headphones-simple"></i></div>
+    <div class="home-particle-icon h-particle-5" title="Writing Task"><i class="fas fa-feather-pointed"></i></div>
+    <div class="home-particle-icon h-particle-6" title="Speaking Fluency"><i class="fas fa-comments"></i></div>
+    <div class="home-particle-icon h-particle-7" title="Honor Medal"><i class="fas fa-medal"></i></div>
+    <div class="home-particle-icon h-particle-8" title="Graduation Cap"><i class="fas fa-graduation-cap"></i></div>
+    <div class="home-particle-icon h-particle-9" title="Academic Idea"><i class="fas fa-lightbulb"></i></div>
+    <div class="home-particle-icon h-particle-10" title="IELTS Trophy"><i class="fas fa-trophy"></i></div>
+    <div class="home-particle-icon h-particle-11" title="Band Score Growth"><i class="fas fa-chart-line"></i></div>
+    <div class="home-particle-icon h-particle-12" title="Course Books"><i class="fas fa-book-bookmark"></i></div>
+    <div class="home-particle-icon h-particle-13" title="Star Achiever"><i class="fas fa-star"></i></div>
+    <div class="home-particle-icon h-particle-14" title="University Campus"><i class="fas fa-building-columns"></i></div>
+    <div class="home-particle-icon h-particle-15" title="Mock Test Timer"><i class="fas fa-stopwatch"></i></div>
+    <div class="home-particle-icon h-particle-16" title="Study Rocket"><i class="fas fa-rocket"></i></div>
+
+    <!-- 4. Main Home Page Content Wrapper -->
+    <div class="home-content-relative position-relative" style="z-index: 5;">
+
 <!-- ============================================================ -->
 <!-- HERO -->
 <!-- ============================================================ -->
 <section class="hero-section rounded-4 mb-5 overflow-hidden position-relative">
     <div class="row g-0 align-items-center">
-        <div class="col-lg-7 px-4 px-md-5 py-5">
-            <span class="badge hero-badge mb-3">Trung tâm Anh ngữ tại Hải Phòng</span>
-            <h1 class="fw-bolder text-white mb-3" style="font-size: clamp(1.8rem, 4vw, 2.9rem); letter-spacing:-1px; line-height:1.2;">
-                Chinh phục IELTS<br>cùng <?= e(APP_NAME) ?>
+        <div class="col-lg-7 p-4 p-md-5">
+            <div class="d-inline-flex align-items-center hero-badge mb-3">
+                <i class="fas fa-location-dot text-warning me-2"></i>Trung tâm Anh ngữ tại Hải Phòng
+            </div>
+            <h1 class="fw-bolder text-white mb-3 hero-main-title">
+                Chinh phục IELTS cùng <span class="text-warning"><?= e(APP_NAME) ?></span>
             </h1>
-            <p class="text-white-50 fw-medium mb-4 pe-lg-5" style="font-size:1.05rem;">
-                Lộ trình học rõ ràng từ mất gốc đến 7.5+, đội ngũ giảng viên giàu kinh nghiệm,
-                hệ thống quản lý học tập giúp bạn theo dõi tiến độ mọi lúc mọi nơi.
+            <p class="text-white-50 fw-normal mb-4 hero-subtitle">
+                Lộ trình học rõ ràng từ mất gốc đến 7.5+, đội ngũ giảng viên giàu kinh nghiệm, hệ thống quản lý học tập số hóa giúp bạn theo dõi tiến độ mọi lúc mọi nơi.
             </p>
-            <div class="d-flex flex-wrap gap-3 align-items-center">
+
+            <!-- Actions Row -->
+            <div class="d-flex flex-wrap gap-2.5 align-items-center mb-4 pb-2">
                 <?php if (!Session::isLoggedIn()): ?>
-                    <button type="button" class="btn btn-hero-login px-4 py-3 fw-bold" data-bs-toggle="modal" data-bs-target="#loginModal">
+                    <button type="button" class="btn btn-hero-login px-3.5 py-2.5 fw-bold" data-bs-toggle="modal" data-bs-target="#loginModal">
                         <i class="fas fa-right-to-bracket me-2"></i>Đăng nhập
                     </button>
-                    <a href="<?= url('lo-trinh') ?>" class="btn btn-hero-outline px-4 py-3 fw-bold">
-                        <i class="fas fa-route me-2"></i>Xem lộ trình học
+                    <a href="<?= url('lo-trinh') ?>" class="btn btn-hero-outline px-3.5 py-2.5 fw-bold">
+                        <i class="fas fa-route me-2"></i>Xem lộ trình
                     </a>
-                    <button type="button" class="btn btn-hero-primary px-4 py-3 fw-bold" data-bs-toggle="modal" data-bs-target="#registerModal">
+                    <button type="button" class="btn btn-hero-primary px-3.5 py-2.5 fw-bold" data-bs-toggle="modal" data-bs-target="#registerModal">
                         <i class="fas fa-pen-to-square me-2"></i>Đăng ký tư vấn
                     </button>
                 <?php else: ?>
@@ -58,33 +109,45 @@ function homeCourseBadge(string $name): array
                             default      => 'student/dashboard',
                         };
                     ?>
-                    <a href="<?= url($dashboardUrl) ?>" class="btn btn-hero-login px-4 py-3 fw-bold">
+                    <a href="<?= url($dashboardUrl) ?>" class="btn btn-hero-login px-3.5 py-2.5 fw-bold">
                         <i class="fas fa-gauge-high me-2"></i>Vào trang quản lý
                     </a>
-                    <a href="<?= url('lo-trinh') ?>" class="btn btn-hero-outline px-4 py-3 fw-bold">
-                        <i class="fas fa-route me-2"></i>Xem lộ trình học
+                    <a href="<?= url('lo-trinh') ?>" class="btn btn-hero-outline px-3.5 py-2.5 fw-bold">
+                        <i class="fas fa-route me-2"></i>Xem lộ trình
                     </a>
                 <?php endif; ?>
             </div>
 
-            <div class="d-flex flex-wrap gap-4 gap-md-5 mt-5">
-                <div>
-                    <div class="fw-bolder text-white" style="font-size:1.8rem;"><?= count($roadmap) ?: 8 ?>+</div>
-                    <div class="text-white-50 small fw-medium">Khóa học từ Beginner đến Master</div>
-                </div>
-                <div>
-                    <div class="fw-bolder text-white" style="font-size:1.8rem;">3</div>
-                    <div class="text-white-50 small fw-medium">Cơ sở tại Hải Phòng</div>
-                </div>
-                <div>
-                    <div class="fw-bolder text-white" style="font-size:1.8rem;">1 - 12</div>
-                    <div class="text-white-50 small fw-medium">Mô hình lớp học (1 GV - tối đa 12 HV)</div>
+            <!-- Stats Bar (Gọn gàng trên 1 hàng) -->
+            <div class="hero-stats-grid pt-3 border-top border-white border-opacity-10">
+                <div class="row g-3">
+                    <div class="col-4">
+                        <div class="hero-stat-item">
+                            <div class="hero-stat-num text-white fw-bolder"><?= count($roadmap) ?: 8 ?>+</div>
+                            <div class="hero-stat-label text-white-50">Khóa học IELTS</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="hero-stat-item">
+                            <div class="hero-stat-num text-warning fw-bolder">3</div>
+                            <div class="hero-stat-label text-white-50">Cơ sở Hải Phòng</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="hero-stat-item">
+                            <div class="hero-stat-num text-info fw-bolder">1 : 12</div>
+                            <div class="hero-stat-label text-white-50">Mô hình lớp học</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-        <div class="col-lg-5 d-none d-lg-flex align-items-center justify-content-center h-100 py-5">
-            <div class="hero-visual d-flex align-items-center justify-content-center">
-                <i class="fas fa-graduation-cap"></i>
+
+        <div class="col-lg-5 d-none d-lg-flex align-items-center justify-content-center p-4">
+            <div class="hero-visual-card position-relative d-flex align-items-center justify-content-center">
+                <div class="hero-visual-ring"></div>
+                <div class="hero-visual-glow"></div>
+                <i class="fas fa-graduation-cap hero-visual-icon position-relative"></i>
             </div>
         </div>
     </div>
@@ -735,73 +798,154 @@ function homeCourseBadge(string $name): array
     </button>
 </section>
 
+    </div> <!-- /.home-content-relative -->
+</div> <!-- /.home-edu-container -->
+
 <style>
 .hero-section {
     background: linear-gradient(135deg, #0d3a66 0%, #16538E 55%, #1698DC 100%);
-    box-shadow: 0 24px 48px rgba(13, 58, 102, 0.25);
+    box-shadow: 0 20px 45px rgba(13, 58, 102, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.hero-main-title {
+    font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+    letter-spacing: -0.5px;
+    line-height: 1.25;
+}
+.hero-subtitle {
+    font-size: 0.98rem;
+    line-height: 1.65;
+    max-width: 580px;
 }
 .hero-badge {
-    background: rgba(255,255,255,0.15);
-    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
     font-weight: 600;
-    font-size: 0.8rem;
-    padding: 8px 16px;
+    font-size: 0.78rem;
+    padding: 6px 14px;
     border-radius: 50px;
-    border: 1px solid rgba(255,255,255,0.25);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(6px);
 }
+
 .btn-hero-login {
     background: #ffffff;
     color: #16538E;
-    border: 2px solid #ffffff;
+    border: 1px solid #ffffff;
     border-radius: 50px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
     transition: all 0.25s ease;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    font-size: 0.92rem;
 }
 .btn-hero-login:hover {
     background: #16538E;
     color: #ffffff;
     border-color: #ffffff;
     transform: translateY(-2px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
 }
 .btn-hero-primary {
-    background: #F49819;
+    background: linear-gradient(135deg, #F49819 0%, #e65c00 100%);
     color: #fff;
-    border: 2px solid #F49819;
+    border: 1px solid #F49819;
     border-radius: 50px;
-    box-shadow: 0 8px 20px rgba(244,152,25,0.35);
+    box-shadow: 0 4px 16px rgba(244, 152, 25, 0.35);
     transition: all 0.25s ease;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    font-size: 0.92rem;
 }
-.btn-hero-primary:hover { background: #d9840f; border-color: #d9840f; color: #fff; transform: translateY(-2px); }
+.btn-hero-primary:hover {
+    background: linear-gradient(135deg, #d9840f 0%, #cf5200 100%);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(244, 152, 25, 0.45);
+}
 .btn-hero-outline {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.08);
     color: #fff;
-    border: 2px solid rgba(255,255,255,0.7);
+    border: 1px solid rgba(255, 255, 255, 0.4);
     border-radius: 50px;
     transition: all 0.25s ease;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    font-size: 0.92rem;
+    backdrop-filter: blur(4px);
 }
-.btn-hero-outline:hover { background: rgba(255,255,255,0.15); color: #fff; border-color: #fff; transform: translateY(-2px); }
+.btn-hero-outline:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border-color: #fff;
+    transform: translateY(-2px);
+}
 
-.hero-visual {
-    width: 260px;
-    height: 260px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.2);
+/* Hero Stats */
+.hero-stat-item {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 10px 14px;
+    backdrop-filter: blur(6px);
+    transition: transform 0.2s ease;
 }
-.hero-visual i { font-size: 7rem; color: rgba(255,255,255,0.85); }
+.hero-stat-item:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.1);
+}
+.hero-stat-num {
+    font-size: 1.5rem;
+    line-height: 1.1;
+    margin-bottom: 2px;
+}
+.hero-stat-label {
+    font-size: 0.76rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+/* Hero Visual Graphic */
+.hero-visual-card {
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 70%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(10px);
+}
+.hero-visual-ring {
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    border: 2px dashed rgba(244, 152, 25, 0.4);
+    animation: rotateRing 30s linear infinite;
+}
+.hero-visual-glow {
+    position: absolute;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(22, 152, 220, 0.35) 0%, transparent 70%);
+    filter: blur(25px);
+}
+.hero-visual-icon {
+    font-size: 6.5rem;
+    color: #ffffff;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.25));
+}
+@keyframes rotateRing {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
 
 .home-news-card {
     background: #fff;
@@ -1083,5 +1227,197 @@ function homeCourseBadge(string $name): array
     background: #16538E;
     border-color: #16538E;
     color: #ffffff;
+}
+
+/* ============================================================
+   HOME EDU BACKGROUND SYSTEM (TƯƠNG ĐỒNG TRANG LOGIN)
+   ============================================================ */
+.home-edu-container {
+    position: relative;
+    overflow: hidden;
+    width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    margin-right: calc(-50vw + 50%);
+    background: radial-gradient(circle at 10% 12%, rgba(22, 152, 220, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 90% 35%, rgba(244, 152, 25, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 15% 65%, rgba(22, 83, 142, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 88%, rgba(244, 152, 25, 0.10) 0%, transparent 40%),
+                #f3f8fd;
+    border-radius: 0 !important;
+    padding: 24px 0 !important;
+    transition: background 0.4s ease;
+}
+
+@media (min-width: 768px) {
+    .home-edu-container {
+        padding: 32px 0 !important;
+    }
+}
+
+.home-content-relative {
+    max-width: 1320px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+@media (min-width: 1200px) {
+    .home-content-relative {
+        padding-left: 32px;
+        padding-right: 32px;
+    }
+}
+
+/* 1. Glowing Dynamic Ambient Orbs */
+.home-edu-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    transform: translateZ(0);
+    will-change: transform;
+    backface-visibility: hidden;
+}
+.home-edu-orb-1 {
+    width: 420px;
+    height: 420px;
+    top: -40px;
+    left: -60px;
+    background: radial-gradient(circle, rgba(22, 152, 220, 0.28) 0%, rgba(22, 152, 220, 0) 70%);
+    filter: blur(48px);
+    animation: hFloatOrb1 20s ease-in-out infinite alternate;
+}
+.home-edu-orb-2 {
+    width: 400px;
+    height: 400px;
+    top: 28%;
+    right: -50px;
+    background: radial-gradient(circle, rgba(244, 152, 25, 0.26) 0%, rgba(244, 152, 25, 0) 70%);
+    filter: blur(50px);
+    animation: hFloatOrb2 24s ease-in-out infinite alternate;
+}
+.home-edu-orb-3 {
+    width: 380px;
+    height: 380px;
+    top: 60%;
+    left: -50px;
+    background: radial-gradient(circle, rgba(22, 83, 142, 0.22) 0%, rgba(22, 83, 142, 0) 70%);
+    filter: blur(46px);
+    animation: hFloatOrb3 18s ease-in-out infinite alternate;
+}
+.home-edu-orb-4 {
+    width: 400px;
+    height: 400px;
+    bottom: -50px;
+    right: 5%;
+    background: radial-gradient(circle, rgba(244, 152, 25, 0.24) 0%, rgba(244, 152, 25, 0) 70%);
+    filter: blur(52px);
+    animation: hFloatOrb1 22s ease-in-out 2s infinite alternate;
+}
+
+@keyframes hFloatOrb1 {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(40px, 45px, 0) scale(1.08); }
+    100% { transform: translate3d(-30px, 60px, 0) scale(0.96); }
+}
+@keyframes hFloatOrb2 {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(-45px, -40px, 0) scale(1.1); }
+    100% { transform: translate3d(30px, -50px, 0) scale(0.94); }
+}
+@keyframes hFloatOrb3 {
+    0%   { transform: translate3d(0, 0, 0) scale(0.96); }
+    100% { transform: translate3d(50px, -30px, 0) scale(1.12); }
+}
+
+/* 2. Grid and Curved Waves */
+.home-edu-bg-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    color: #16538E;
+    transform: translateZ(0);
+}
+.home-wave-line {
+    animation: hWaveDrift 20s ease-in-out infinite alternate;
+    will-change: transform;
+}
+.home-wave-line-reverse {
+    animation: hWaveDriftRev 24s ease-in-out infinite alternate;
+    will-change: transform;
+}
+@keyframes hWaveDrift {
+    0%   { transform: translate3d(-40px, 0, 0); }
+    100% { transform: translate3d(60px, 25px, 0); }
+}
+@keyframes hWaveDriftRev {
+    0%   { transform: translate3d(50px, 0, 0); }
+    100% { transform: translate3d(-50px, -20px, 0); }
+}
+
+/* 3. Floating IELTS Particles */
+.home-particle-icon {
+    position: absolute;
+    color: #16538E;
+    opacity: 0.32;
+    pointer-events: none;
+    z-index: 3;
+    transition: opacity 0.25s ease;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.1));
+    transform: translateZ(0);
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.h-particle-1  { top: 4%; left: 3%; font-size: 2.3rem; color: #38bdf8; animation: hpFloat1 9s ease-in-out infinite alternate; }
+.h-particle-2  { top: 12%; right: 4%; font-size: 2.1rem; color: #fbbf24; animation: hpFloat2 11s ease-in-out 1s infinite alternate; }
+.h-particle-3  { top: 22%; left: 2%; font-size: 2.0rem; color: #818cf8; animation: hpFloat3 8.5s ease-in-out 0.5s infinite alternate; }
+.h-particle-4  { top: 32%; right: 3%; font-size: 2.2rem; color: #f97316; animation: hpFloat1 10s ease-in-out 2s infinite alternate; }
+.h-particle-5  { top: 44%; left: 3%; font-size: 2.1rem; color: #14b8a6; animation: hpFloat2 12s ease-in-out 1.5s infinite alternate; }
+.h-particle-6  { top: 54%; right: 2%; font-size: 2.0rem; color: #3b82f6; animation: hpFloat3 9.5s ease-in-out infinite alternate; }
+.h-particle-7  { top: 64%; left: 2%; font-size: 2.2rem; color: #eab308; animation: hpFloat1 13s ease-in-out 2.5s infinite alternate; }
+.h-particle-8  { top: 74%; right: 3%; font-size: 2.4rem; color: #0ea5e9; animation: hpFloat2 10.5s ease-in-out 0.8s infinite alternate; }
+.h-particle-9  { top: 84%; left: 4%; font-size: 2.0rem; color: #a855f7; animation: hpFloat3 12.5s ease-in-out 1.2s infinite alternate; }
+.h-particle-10 { top: 92%; right: 4%; font-size: 2.3rem; color: #f59e0b; animation: hpFloat1 11.5s ease-in-out 1.8s infinite alternate; }
+.h-particle-11 { top: 18%; left: 95%; font-size: 1.8rem; color: #10b981; animation: hpFloat2 9s ease-in-out 0.4s infinite alternate; }
+.h-particle-12 { top: 38%; left: 4%; font-size: 1.9rem; color: #3b82f6; animation: hpFloat1 11.5s ease-in-out 1.6s infinite alternate; }
+.h-particle-13 { top: 48%; right: 5%; font-size: 2.1rem; color: #f59e0b; animation: hpFloat3 8.5s ease-in-out 0.7s infinite alternate; }
+.h-particle-14 { top: 68%; right: 4%; font-size: 2.2rem; color: #06b6d4; animation: hpFloat1 10s ease-in-out 2.2s infinite alternate; }
+.h-particle-15 { top: 78%; left: 3%; font-size: 2.0rem; color: #8b5cf6; animation: hpFloat2 12s ease-in-out 1.3s infinite alternate; }
+.h-particle-16 { top: 96%; left: 6%; font-size: 2.1rem; color: #ea580c; animation: hpFloat1 13s ease-in-out 2s infinite alternate; }
+
+@keyframes hpFloat1 {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    50%  { transform: translate3d(0, -16px, 0) rotate(10deg) scale(1.08); }
+    100% { transform: translate3d(0, 10px, 0) rotate(-8deg) scale(0.95); }
+}
+@keyframes hpFloat2 {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    50%  { transform: translate3d(0, 14px, 0) rotate(-12deg) scale(0.94); }
+    100% { transform: translate3d(0, -10px, 0) rotate(6deg) scale(1.06); }
+}
+@keyframes hpFloat3 {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.96); }
+    50%  { transform: translate3d(0, -18px, 0) rotate(8deg) scale(1.08); }
+    100% { transform: translate3d(0, 6px, 0) rotate(-5deg) scale(1); }
+}
+
+/* Dark mode for Home Edu Background */
+[data-theme="dark"] .home-edu-container {
+    background: radial-gradient(circle at 10% 12%, rgba(22, 152, 220, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 90% 35%, rgba(244, 152, 25, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 15% 65%, rgba(13, 27, 52, 0.8) 0%, transparent 45%),
+                radial-gradient(circle at 85% 88%, rgba(244, 152, 25, 0.14) 0%, transparent 40%),
+                #060c18 !important;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .home-edu-bg-grid {
+    color: #94a3b8;
+}
+[data-theme="dark"] .home-particle-icon {
+    opacity: 0.5;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
 }
 </style>

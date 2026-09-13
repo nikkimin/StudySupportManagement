@@ -173,10 +173,21 @@
            Nguyên tắc: nền tối → chữ sáng | nền sáng → chữ tối
            ============================================================ */
 
-        /* Smooth transition */
-        *, *::before, *::after {
-            transition: background-color 0.3s ease, color 0.3s ease,
-                        border-color 0.3s ease, box-shadow 0.3s ease;
+        /* Targeted smooth transition without layout thrashing */
+        body, header, footer, .card, .main-card, .btn, .nav-link,
+        .feature-card, .teacher-card, .home-news-card, .home-doc-card,
+        .about-intro-section, .about-value-box, .proof-stat-card,
+        .achievement-card, .testimonial-card, .course-public-card,
+        .home-edu-container, .login-edu-container {
+            transition: background-color 0.25s ease, color 0.2s ease,
+                        border-color 0.25s ease;
+        }
+
+        /* Khi đang chuyển theme (theme-transitioning): tạm tắt transition các phần tử phức tạp để tránh lag giật */
+        html.theme-transitioning *,
+        html.theme-transitioning *::before,
+        html.theme-transitioning *::after {
+            transition: none !important;
         }
 
         /* ── Body ── */
@@ -450,8 +461,12 @@
 
     <?php require_once __DIR__ . '/../partials/header.php'; ?>
 
-    <?php $isLogin = isset($isLoginPage) && $isLoginPage; ?>
-    <main class="flex-grow-1 d-flex <?= $isLogin ? 'p-0 align-items-stretch' : 'align-items-center px-3 pb-3 p-md-5' ?> justify-content-center">
+    <?php 
+        $isLogin = isset($isLoginPage) && $isLoginPage; 
+        $isHome  = isset($isHomePage) && $isHomePage;
+        $isFullBleed = $isLogin || $isHome;
+    ?>
+    <main class="flex-grow-1 d-flex <?= $isFullBleed ? 'p-0 align-items-stretch' : 'align-items-center px-3 pb-3 p-md-5' ?> justify-content-center">
         <?php 
         // Tạo một mảng chứa các trang muốn hiển thị FULL màn hình public rộng rãi
         // Tự động kiểm tra dựa trên biến kiểm tra từ Controller hoặc URL URI hiện tại
@@ -478,7 +493,7 @@
 
         <?php if ($isFullWidth): ?>
             
-            <div class="container-fluid <?= $isLogin ? 'p-0' : 'py-4' ?>">
+            <div class="container-fluid <?= $isFullBleed ? 'p-0' : 'py-4' ?>">
                 <?= $content ?>
             </div>
 

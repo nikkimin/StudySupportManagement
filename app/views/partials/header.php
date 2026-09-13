@@ -336,12 +336,20 @@ $isGuestPublicNav = !Session::isLoggedIn();
             if (!btn) return;
 
             btn.addEventListener('click', function() {
+                // Tạm thời tắt transitions của các phần tử nặng để chuyển theme tức thì 60fps
+                document.documentElement.classList.add('theme-transitioning');
+                
                 var current = document.documentElement.getAttribute('data-theme') || 'light';
                 var next = current === 'dark' ? 'light' : 'dark';
                 document.documentElement.setAttribute('data-theme', next);
                 localStorage.setItem('site-theme', next);
 
-                // Thêm hiệu ứng ripple nhỏ
+                // Khôi phục sau 50ms (sau khi DOM repaint xong)
+                setTimeout(function() {
+                    document.documentElement.classList.remove('theme-transitioning');
+                }, 50);
+
+                // Thêm hiệu ứng ripple nhỏ trên nút
                 btn.classList.add('clicked');
                 setTimeout(function() { btn.classList.remove('clicked'); }, 300);
             });
