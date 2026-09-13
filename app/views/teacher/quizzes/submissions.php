@@ -138,7 +138,13 @@ $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
                             <?php endif; ?>
                         </td>
                         <td class="px-3 py-3 text-center fw-semibold">
-                            <?= $s['attempt_count'] ?> / <?= $maxAttempts === 0 ? 'Tự do' : $maxAttempts ?>
+                            <?= $s['attempt_count'] ?> / <?= $maxAttempts === 0 ? 'Tự do' : ($maxAttempts + (int)($s['extra_attempts'] ?? 0)) ?>
+                            <?php if (!empty($s['extra_attempts'])): ?>
+                                <div class="text-success" style="font-size:0.7rem;font-weight:700;">+<?= (int)$s['extra_attempts'] ?> được cấp</div>
+                            <?php endif; ?>
+                            <?php if (!empty($s['practice_count'])): ?>
+                                <div class="text-warning" style="font-size:0.7rem;font-weight:700;"><?= (int)$s['practice_count'] ?> lượt luyện tập</div>
+                            <?php endif; ?>
                         </td>
                         <td class="px-3 py-3 text-center">
                             <?php if ($s['best_score'] !== null): ?>
@@ -167,6 +173,7 @@ $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
                             <?= $lastAttempt && $lastAttempt['submitted_at'] ? date('d/m/Y H:i', strtotime($lastAttempt['submitted_at'])) : '—' ?>
                         </td>
                         <td class="px-3 py-3 text-center">
+                            <div class="d-flex align-items-center justify-content-center gap-2">
                             <?php if ($done): ?>
                                 <div class="dropdown">
                                     <button class="btn btn-sm btn-outline-primary rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown">
@@ -176,7 +183,7 @@ $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
                                         <?php foreach ($s['attempts'] as $ai => $att): ?>
                                             <li>
                                                 <a class="dropdown-item rounded-3 d-flex justify-content-between align-items-center gap-3 py-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/review/{$att['id']}") ?>">
-                                                    <span>Lượt <?= $s['attempt_count'] - $ai ?></span>
+                                                    <span><?= !empty($att['is_practice']) ? '🔁 Luyện tập' : 'Lượt ' . ($s['attempt_count'] - $ai) ?></span>
                                                     <span class="fw-bold font-monospace text-primary">
                                                         <?= $att['score'] !== null ? $att['score'] . '/10' : 'Chờ chấm ✍️' ?>
                                                     </span>
@@ -188,6 +195,16 @@ $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
                             <?php else: ?>
                                 <span class="text-muted">—</span>
                             <?php endif; ?>
+                            <?php if (currentRole() !== ROLE_MANAGER): ?>
+                                <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}/grant-attempt") ?>" class="form-grant-attempt" data-name="<?= e($s['full_name']) ?>">
+                                    <?= csrfField() ?>
+                                    <input type="hidden" name="student_id" value="<?= (int)$s['id'] ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width:32px;height:32px;padding:0;" title="Cấp thêm 1 lượt làm bài">
+                                        <span class="material-symbols-outlined" style="font-size:1.1rem;">add_task</span>
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+                            </div>
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -196,3 +213,15 @@ $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
         </table>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.form-grant-attempt').forEach(f => {
+        f.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!confirm(`Cấp thêm 1 lượt làm bài cho "${this.dataset.name}"?\nHọc viên sẽ có thêm 1 lượt làm bài chính thức (tính điểm) cho bài kiểm tra này.`)) return;
+            this.submit();
+        });
+    });
+});
+</script>

@@ -104,6 +104,11 @@ $isPending = ($skill === 'writing' && $hasPending);
                 <?= $passed ? 'emoji_events' : 'sentiment_dissatisfied' ?>
             </span>
         </div>
+        <?php if (!empty($attempt['is_practice'])): ?>
+            <span class="badge rounded-pill px-3 py-2 mb-2" style="background:rgba(255,255,255,.2);font-size:0.8rem;">
+                <span class="material-symbols-outlined align-middle fs-6 me-1">refresh</span>Bài luyện tập lại — không tính điểm chính thức
+            </span>
+        <?php endif; ?>
         <h2 class="fw-bolder mb-2" style="font-size:2rem;letter-spacing:-0.5px;"><?= $passed ? 'Chúc mừng! Bạn đã ĐẠT!' : 'Chưa đạt điểm yêu cầu' ?></h2>
         <p class="mb-4 opacity-75 fw-medium" style="font-size:1rem;">
             <?= e($attempt['quiz_title']) ?>

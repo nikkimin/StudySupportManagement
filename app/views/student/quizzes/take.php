@@ -9,6 +9,7 @@ $skill = $quiz['skill_type'] ?? '';
 $isTest = ($quiz['category'] ?? '') === 'test';
 $duration = (int)($quiz['duration_minutes'] ?? 0);
 $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
+$isPracticeMode = $isPracticeMode ?? false;
 ?>
 
 <style>
@@ -216,6 +217,16 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
         color: var(--outline);
     }
 </style>
+
+<?php if ($isPracticeMode): ?>
+<div class="alert alert-warning d-flex align-items-center gap-2 rounded-4 border-0 shadow-sm mb-3" style="background:#FFF3E0;color:#8a5a00;">
+    <span class="material-symbols-outlined">info</span>
+    <div>
+        <strong>Chế độ Luyện tập lại.</strong> Bạn đã dùng hết lượt làm chính thức của bài này.
+        Bạn vẫn có thể xem lại đề và luyện tập tự do — điểm lần này <u>sẽ không</u> tính vào kết quả/điểm chính thức của lớp.
+    </div>
+</div>
+<?php endif; ?>
 
 <!-- Sticky Top bar -->
 <div class="take-topbar d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">

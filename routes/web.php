@@ -265,6 +265,7 @@ $router->get('teacher/quizzes/{id}',                 'Teacher\QuizController', '
 $router->post('teacher/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggle');
 $router->post('teacher/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
 $router->get('teacher/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
+$router->post('teacher/quizzes/{id}/grant-attempt', 'Teacher\QuizController', 'grantAttempt');
 $router->get('teacher/quizzes/review/{id}',     'Teacher\QuizController', 'review');
 $router->get('teacher/quizzes/api-info/{id}',           'Teacher\QuizController', 'apiInfo');
 $router->post('teacher/quizzes/publish-to-document/{id}','Teacher\QuizController', 'publishToDocument');
@@ -281,6 +282,7 @@ $router->get('admin/quizzes/{id}',                 'Teacher\QuizController', 'sh
 $router->post('admin/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggle');
 $router->post('admin/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
 $router->get('admin/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
+$router->post('admin/quizzes/{id}/grant-attempt', 'Teacher\QuizController', 'grantAttempt');
 $router->get('admin/quizzes/review/{id}',     'Teacher\QuizController', 'review');
 $router->get('admin/quizzes/api-info/{id}',             'Teacher\QuizController', 'apiInfo');
 $router->post('admin/quizzes/publish-to-document/{id}',   'Teacher\QuizController', 'publishToDocument');

@@ -316,22 +316,49 @@ class QuizModel extends Model
     // ATTEMPTS (Lượt làm bài)
     // ═══════════════════════════════════════════════════════════
 
-    /** Đếm số lần đã làm */
+    /** Đếm số lần đã làm CHÍNH THỨC (không tính lượt luyện tập) */
     public function countAttempts(int $quizId, int $studentId): int
     {
         $row = $this->db->queryOne(
-            "SELECT COUNT(*) as cnt FROM quiz_attempts WHERE quiz_id = ? AND student_id = ?",
+            "SELECT COUNT(*) as cnt FROM quiz_attempts WHERE quiz_id = ? AND student_id = ? AND is_practice = 0",
             [$quizId, $studentId]
         );
         return (int) ($row['cnt'] ?? 0);
     }
 
-    /** Tạo lượt làm bài mới */
-    public function createAttempt(int $quizId, int $studentId, int $totalQuestions = 0): string
+    /** Số lượt bổ sung mà giáo viên đã cấp thêm cho học viên với bài này */
+    public function countExtraAttempts(int $quizId, int $studentId): int
+    {
+        $row = $this->db->queryOne(
+            "SELECT COUNT(*) as cnt FROM quiz_extra_attempts WHERE quiz_id = ? AND student_id = ?",
+            [$quizId, $studentId]
+        );
+        return (int) ($row['cnt'] ?? 0);
+    }
+
+    /** Giới hạn lượt làm hiệu lực = max_attempts gốc + số lượt được cấp thêm (0 = không giới hạn) */
+    public function getEffectiveMaxAttempts(int $quizId, int $studentId, int $baseMax): int
+    {
+        if ($baseMax === 0) return 0; // vốn đã không giới hạn
+        return $baseMax + $this->countExtraAttempts($quizId, $studentId);
+    }
+
+    /** Giáo viên cấp thêm 1 lượt làm bài cho học viên */
+    public function grantExtraAttempt(int $quizId, int $studentId, ?int $grantedBy = null, ?string $note = null): string
     {
         $this->db->execute(
-            "INSERT INTO quiz_attempts (quiz_id, student_id, total_questions) VALUES (?, ?, ?)",
-            [$quizId, $studentId, $totalQuestions]
+            "INSERT INTO quiz_extra_attempts (quiz_id, student_id, granted_by, note) VALUES (?, ?, ?, ?)",
+            [$quizId, $studentId, $grantedBy, $note]
+        );
+        return $this->db->lastInsertId();
+    }
+
+    /** Tạo lượt làm bài mới. $isPractice = true khi học viên đã hết lượt chính thức và đang luyện tập lại. */
+    public function createAttempt(int $quizId, int $studentId, int $totalQuestions = 0, bool $isPractice = false): string
+    {
+        $this->db->execute(
+            "INSERT INTO quiz_attempts (quiz_id, student_id, total_questions, is_practice) VALUES (?, ?, ?, ?)",
+            [$quizId, $studentId, $totalQuestions, $isPractice ? 1 : 0]
         );
         return $this->db->lastInsertId();
     }
@@ -631,39 +658,41 @@ class QuizModel extends Model
     }
 
     /** Lấy quiz active cho học sinh */
-    public function getActiveForStudent(int $studentId): array
+        public function getActiveForStudent(int $studentId): array
     {
         return $this->db->query(
             "SELECT DISTINCT q.*,
                     c.name AS class_name,
                     (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count,
-                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ?) AS attempt_count
+                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND is_practice = 0) AS attempt_count,
+                    (SELECT COUNT(*) FROM quiz_extra_attempts WHERE quiz_id = q.id AND student_id = ?) AS extra_attempts
              FROM enrollments e
              JOIN classes c ON c.id = e.class_id
              JOIN quiz_classes qc ON qc.class_id = c.id
              JOIN quizzes q ON q.id = qc.quiz_id AND q.is_active = 1
              WHERE e.student_id = ? AND e.status = 'active'
              ORDER BY q.created_at DESC",
-            [$studentId, $studentId]
+            [$studentId, $studentId, $studentId]
         );
     }
 
     /** Lấy quiz active cho học sinh theo lớp học cụ thể */
-    public function getActiveByClassForStudent(int $classId, int $studentId): array
+        public function getActiveByClassForStudent(int $classId, int $studentId): array
     {
         return $this->db->query(
             "SELECT DISTINCT q.*,
                     c.name AS class_name,
                     qc.lesson_id,
                     (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count,
-                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ?) AS attempt_count
+                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND is_practice = 0) AS attempt_count,
+                    (SELECT COUNT(*) FROM quiz_extra_attempts WHERE quiz_id = q.id AND student_id = ?) AS extra_attempts
              FROM enrollments e
              JOIN classes c ON c.id = e.class_id
              JOIN quiz_classes qc ON qc.class_id = c.id
              JOIN quizzes q ON q.id = qc.quiz_id AND q.is_active = 1
              WHERE e.student_id = ? AND e.status = 'active' AND c.id = ?
              ORDER BY q.created_at DESC",
-            [$studentId, $studentId, $classId]
+            [$studentId, $studentId, $studentId, $classId]
         );
     }
 
@@ -690,18 +719,23 @@ class QuizModel extends Model
 
         foreach ($students as &$s) {
             $s['attempts'] = $this->db->query(
-                "SELECT id, started_at, submitted_at, score, correct_count, total_questions
+                "SELECT id, started_at, submitted_at, score, correct_count, total_questions, is_practice
                  FROM quiz_attempts
                  WHERE quiz_id = ? AND student_id = ?
                  ORDER BY started_at DESC",
                 [$quizId, $s['id']]
             );
-            $s['attempt_count'] = count($s['attempts']);
+            // Chỉ tính lượt & điểm CHÍNH THỨC (bỏ qua các lượt luyện tập lại - is_practice = 1)
+            $officialAttempts   = array_filter($s['attempts'], fn($a) => empty($a['is_practice']));
+            $practiceAttempts   = array_filter($s['attempts'], fn($a) => !empty($a['is_practice']));
+            $s['attempt_count'] = count($officialAttempts);
+            $s['practice_count'] = count($practiceAttempts);
             $s['best_score'] = null;
-            if ($s['attempt_count'] > 0) {
-                $scores = array_filter(array_column($s['attempts'], 'score'), fn($v) => $v !== null);
+            if (!empty($officialAttempts)) {
+                $scores = array_filter(array_column($officialAttempts, 'score'), fn($v) => $v !== null);
                 $s['best_score'] = !empty($scores) ? max($scores) : null;
             }
+            $s['extra_attempts'] = $this->countExtraAttempts($quizId, (int) $s['id']);
         }
 
         return $students;

@@ -88,14 +88,12 @@ class QuizController extends Controller
             }
         }
 
-        // Kiểm tra số lần làm
-        $attemptCount = $this->quizModel->countAttempts((int) $id, $studentId);
-        $maxAttempts  = (int) $quiz['max_attempts'];
-        if ($maxAttempts > 0 && $attemptCount >= $maxAttempts) {
-            $this->session->flash('error', 'Bạn đã hết lượt làm bài kiểm tra này.');
-            $this->redirect('student/quizzes');
-            return;
-        }
+        // Kiểm tra số lần làm (đã hết lượt CHÍNH THỨC thì chuyển sang chế độ Luyện tập lại,
+        // không khóa bài — trừ khi hết lượt và bài đã hết hạn nộp, xử lý ở dưới)
+        $attemptCount   = $this->quizModel->countAttempts((int) $id, $studentId);
+        $maxAttempts    = (int) $quiz['max_attempts'];
+        $effectiveMax   = $this->quizModel->getEffectiveMaxAttempts((int) $id, $studentId, $maxAttempts);
+        $isPracticeMode = ($effectiveMax > 0 && $attemptCount >= $effectiveMax);
 
         // Kiểm tra hạn nộp
         if ($quiz['due_date'] && strtotime($quiz['due_date']) < time()) {
@@ -107,18 +105,21 @@ class QuizController extends Controller
         audit_log(
             'QUIZ_START',
             'Quiz',
-            "Học viên bắt đầu làm bài: {$quiz['title']} (Lần làm thứ: " . ($attemptCount + 1) . ")",
+            "Học viên bắt đầu làm bài: {$quiz['title']} (" . ($isPracticeMode
+                ? 'Chế độ luyện tập lại'
+                : 'Lần làm thứ: ' . ($attemptCount + 1)) . ")",
             'Quiz',
             (string)$id,
             null,
-            ['category' => $quiz['category'], 'skill_type' => $quiz['skill_type'], 'attempt_num' => $attemptCount + 1]
+            ['category' => $quiz['category'], 'skill_type' => $quiz['skill_type'], 'attempt_num' => $attemptCount + 1, 'is_practice' => $isPracticeMode]
         );
 
         $this->view('student/quizzes/take', [
-            'title'        => 'Làm bài: ' . $quiz['title'],
-            'currentUser'  => $this->session->currentUser(),
-            'quiz'         => $quiz,
-            'attemptCount' => $attemptCount,
+            'title'          => 'Làm bài: ' . $quiz['title'],
+            'currentUser'    => $this->session->currentUser(),
+            'quiz'           => $quiz,
+            'attemptCount'   => $attemptCount,
+            'isPracticeMode' => $isPracticeMode,
         ], 'student');
     }
 
@@ -153,21 +154,18 @@ class QuizController extends Controller
             return;
         }
 
-        // Kiểm tra lượt
-        $attemptCount = $this->quizModel->countAttempts((int) $id, $studentId);
-        $maxAttempts  = (int) $quiz['max_attempts'];
-        if ($maxAttempts > 0 && $attemptCount >= $maxAttempts) {
-            $this->session->flash('error', 'Bạn đã hết lượt làm.');
-            $this->redirect('student/quizzes');
-            return;
-        }
+        // Kiểm tra lượt — hết lượt chính thức thì nộp bài ở chế độ Luyện tập lại (không khóa bài)
+        $attemptCount   = $this->quizModel->countAttempts((int) $id, $studentId);
+        $maxAttempts    = (int) $quiz['max_attempts'];
+        $effectiveMax   = $this->quizModel->getEffectiveMaxAttempts((int) $id, $studentId, $maxAttempts);
+        $isPracticeMode = ($effectiveMax > 0 && $attemptCount >= $effectiveMax);
 
         $skillType = $quiz['skill_type'];
 
         if ($skillType === 'writing') {
             // ── Writing ──
             $taskCount = (int) ($quiz['writing_task_count'] ?? 1);
-            $attemptId = $this->quizModel->createAttempt((int) $id, $studentId, 0);
+            $attemptId = $this->quizModel->createAttempt((int) $id, $studentId, 0, $isPracticeMode);
 
             $writing = $_POST['writing'] ?? [];
             for ($t = 1; $t <= $taskCount; $t++) {
@@ -188,21 +186,23 @@ class QuizController extends Controller
             audit_log(
                 'WRITING_SUBMIT',
                 'Quiz',
-                "Học viên nộp bài viết tự luận (Writing) cho bài \"{$quiz['title']}\" (Mã bài nộp: #{$attemptId})",
+                "Học viên nộp bài viết tự luận (Writing) cho bài \"{$quiz['title']}\" (Mã bài nộp: #{$attemptId})" . ($isPracticeMode ? ' [Luyện tập lại]' : ''),
                 'QuizAttempt',
                 (string)$attemptId,
                 null,
-                ['quiz_id' => $id, 'quiz_title' => $quiz['title'], 'task_count' => $taskCount]
+                ['quiz_id' => $id, 'quiz_title' => $quiz['title'], 'task_count' => $taskCount, 'is_practice' => $isPracticeMode]
             );
 
-            $this->session->flash('success', "Nộp bài thành công! {$taskCount} task(s) đang chờ giáo viên chấm.");
+            $this->session->flash('success', $isPracticeMode
+                ? "Nộp bài luyện tập thành công! {$taskCount} task(s) đang chờ giáo viên chấm (điểm luyện tập không tính vào kết quả chính thức)."
+                : "Nộp bài thành công! {$taskCount} task(s) đang chờ giáo viên chấm.");
         } else {
             // ── Listening / Reading ──
             $answers = $_POST['answers'] ?? []; // answers[section_id][question_num] = 'A'
 
             // Tính tổng câu hỏi
             $totalQuestions = (int) $quiz['total_questions'];
-            $attemptId = $this->quizModel->createAttempt((int) $id, $studentId, $totalQuestions);
+            $attemptId = $this->quizModel->createAttempt((int) $id, $studentId, $totalQuestions, $isPracticeMode);
 
             // Lưu câu trả lời
             foreach ($quiz['parts'] as $part) {
@@ -228,15 +228,16 @@ class QuizController extends Controller
             audit_log(
                 'QUIZ_SUBMIT',
                 'Quiz',
-                "Học viên hoàn thành bài kiểm tra trắc nghiệm \"{$quiz['title']}\": Điểm {$result['score']}/10 ({$result['correct']}/{$result['total']} câu)",
+                "Học viên hoàn thành bài kiểm tra trắc nghiệm \"{$quiz['title']}\": Điểm {$result['score']}/10 ({$result['correct']}/{$result['total']} câu)" . ($isPracticeMode ? ' [Luyện tập lại]' : ''),
                 'QuizAttempt',
                 (string)$attemptId,
                 null,
-                ['score' => $result['score'], 'correct' => $result['correct'], 'total' => $result['total']]
+                ['score' => $result['score'], 'correct' => $result['correct'], 'total' => $result['total'], 'is_practice' => $isPracticeMode]
             );
 
-            $this->session->flash('success',
-                "Nộp bài thành công! Điểm: {$result['score']}/10 ({$result['correct']}/{$result['total']} câu đúng)"
+            $this->session->flash('success', $isPracticeMode
+                ? "Nộp bài luyện tập thành công! Điểm: {$result['score']}/10 ({$result['correct']}/{$result['total']} câu đúng) — Đây là điểm luyện tập, không tính vào kết quả chính thức."
+                : "Nộp bài thành công! Điểm: {$result['score']}/10 ({$result['correct']}/{$result['total']} câu đúng)"
             );
         }
 

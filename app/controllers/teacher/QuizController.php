@@ -543,6 +543,46 @@ class QuizController extends Controller
         $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
     }
 
+    // ═══════════════════════════════════════════════════════════
+    // GRANT ATTEMPT — Cấp thêm 1 lượt làm bài cho học viên
+    // ═══════════════════════════════════════════════════════════
+
+    public function grantAttempt(string $id): void
+    {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
+        $quizId    = (int) $id;
+        $studentId = (int) ($_POST['student_id'] ?? 0);
+        $quiz      = $this->quizModel->find($quizId);
+
+        if (!$quiz || $studentId <= 0) {
+            $this->session->flash('error', 'Không tìm thấy bài kiểm tra hoặc học viên.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$quizId}/submissions");
+            return;
+        }
+
+        $teacherId = (int) $this->session->currentUser()['id'];
+        if (!$this->canAccessQuiz(['class_ids' => $this->quizModel->getClassIds($quizId)], $teacherId)) {
+            $this->abort(403, 'Bạn không có quyền cấp lượt làm cho bài kiểm tra này.');
+        }
+
+        $this->quizModel->grantExtraAttempt($quizId, $studentId, $teacherId);
+
+        audit_log(
+            'QUIZ_GRANT_ATTEMPT',
+            'Quiz',
+            "Cấp thêm 1 lượt làm bài \"{$quiz['title']}\" cho học viên (ID: {$studentId})",
+            'Quiz',
+            (string)$quizId,
+            null,
+            ['student_id' => $studentId]
+        );
+
+        $this->session->flash('success', 'Đã cấp thêm 1 lượt làm bài cho học viên.');
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$quizId}/submissions");
+    }
+
     public function destroy(string $id): void
     {
         if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {

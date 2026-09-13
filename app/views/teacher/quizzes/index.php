@@ -219,6 +219,47 @@ $filterStatus   = $filters['status'] ?? '';
 </div>
 <?php endif; ?>
 
+<!-- ===== Switch Tabs: Hiện hành / Lịch sử ===== -->
+<style>
+    .quiz-tab-switch {
+        display: inline-flex;
+        background: var(--surface-container-low);
+        border-radius: 50px;
+        padding: 4px;
+        margin-bottom: 20px;
+        gap: 4px;
+    }
+    .quiz-tab-btn {
+        border: none;
+        background: transparent;
+        color: var(--on-surface-variant);
+        font-weight: 700;
+        font-size: 0.85rem;
+        padding: 9px 20px;
+        border-radius: 50px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all .2s;
+        cursor: pointer;
+    }
+    .quiz-tab-btn.active {
+        background: var(--primary);
+        color: #fff;
+        box-shadow: 0 3px 10px rgba(22,83,142,0.25);
+    }
+    tr.quiz-row-hidden { display: none !important; }
+</style>
+<div class="quiz-tab-switch" id="quizTabSwitch">
+    <button type="button" class="quiz-tab-btn active" data-tab="current">
+        <span class="material-symbols-outlined" style="font-size:1.1rem;">play_circle</span>
+        Bài tập & Đề thi hiện hành
+    </button>
+    <button type="button" class="quiz-tab-btn" data-tab="history">
+        <span class="material-symbols-outlined" style="font-size:1.1rem;">history</span>
+        Lịch sử đề bài & Kho lưu trữ
+    </button>
+</div>
 
 <!-- ===== Filters ===== -->
 <form method="GET" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>" class="card card-body border-0 shadow-sm rounded-4 mb-4" style="background:var(--surface-container-lowest);">
@@ -338,7 +379,7 @@ $filterStatus   = $filters['status'] ?? '';
                         $skill = $quiz['skill_type'] ?? '';
                         $isExpired = !empty($quiz['due_date']) && strtotime($quiz['due_date']) < time();
                     ?>
-                    <tr>
+                    <tr data-active="<?= !empty($quiz['is_active']) ? '1' : '0' ?>">
                         <td>
                             <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>" class="fw-bold text-decoration-none text-dark">
                                 <?= e($quiz['title']) ?>
@@ -512,6 +553,33 @@ document.addEventListener('DOMContentLoaded', function() {
             this.submit();
         });
     });
+
+    // ===== Switch Tabs: Hiện hành / Lịch sử =====
+    const tabSwitch = document.getElementById('quizTabSwitch');
+    if (tabSwitch) {
+        const tabBtns = tabSwitch.querySelectorAll('.quiz-tab-btn');
+        const rows = document.querySelectorAll('table.table-custom tbody tr[data-active]');
+
+        function applyTab(tab) {
+            rows.forEach(row => {
+                if (tab === 'current') {
+                    row.classList.toggle('quiz-row-hidden', row.dataset.active !== '1');
+                } else {
+                    row.classList.remove('quiz-row-hidden'); // Lịch sử: hiện tất cả (kể cả đã tắt)
+                }
+            });
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                applyTab(this.dataset.tab);
+            });
+        });
+
+        applyTab('current'); // Mặc định mở tab "Hiện hành"
+    }
 
     // Multi-select dropdown label update
     const items = document.querySelectorAll('.filter-checkbox-item');
