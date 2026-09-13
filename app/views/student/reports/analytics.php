@@ -333,24 +333,24 @@ $assessmentReports = $assessmentReports ?? [];
                             <div class="h4 mb-0 fw-extrabold text-success mt-1">
                                 <?= (int)($gradesSummary['pass_count'] ?? 0) ?><small class="fs-6 fw-normal text-outline">/<?= (int)($gradesSummary['total'] ?? 0) ?></small>
                             </div>
-                            <span class="extra-small text-outline" style="font-size: .7rem;">(≥ 5.0 hoặc Đạt)</span>
+                            <span class="extra-small text-outline" style="font-size: .7rem;">(≥ 4.5 hoặc Đạt)</span>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="p-3 rounded-3 border-start border-4 border-warning h-100 hover-elevate transition-all" style="background: var(--surface-container-low);">
                             <span class="text-outline text-uppercase fw-bold" style="font-size: .68rem;">Điểm TB tích lũy</span>
                             <div class="h4 mb-0 fw-extrabold text-warning-emphasis mt-1">
-                                <?= number_format((float)($gradesSummary['avg_score'] ?? 0), 1) ?><small class="fs-6 fw-normal text-outline">/10</small>
+                                <?= number_format((float)($gradesSummary['avg_score'] ?? 0), 1) ?><small class="fs-6 fw-normal text-outline">/9.0</small>
                             </div>
-                            <span class="extra-small text-outline" style="font-size: .7rem;">Thang điểm hệ 10</span>
+                            <span class="extra-small text-outline" style="font-size: .7rem;">Thang điểm Band 9.0</span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="pt-3 border-top mt-2">
-                <a href="<?= url('student/grades') ?>#paneAttendance" class="btn btn-sm btn-light w-100 rounded-pill fw-bold text-primary py-2 d-flex align-items-center justify-content-center gap-1">
-                    <span>Xem bảng điểm & chuyên cần chi tiết</span>
+                <a href="<?= url('student/reports/learning-path') ?>#paneAttendance" class="btn btn-sm btn-light w-100 rounded-pill fw-bold text-primary py-2 d-flex align-items-center justify-content-center gap-1">
+                    <span>Xem chuyên cần chi tiết</span>
                     <span class="material-symbols-outlined fs-6">arrow_forward</span>
                 </a>
             </div>
@@ -594,8 +594,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 scales: {
                     y: {
                         beginAtZero: true,
-                        max: 10,
-                        ticks: { stepSize: 2, font: { size: 10 } },
+                        max: 9.0,
+                        ticks: { stepSize: 1.5, font: { size: 10 } },
                         grid: { color: 'rgba(0,0,0,0.05)' }
                     },
                     x: {

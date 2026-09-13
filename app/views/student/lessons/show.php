@@ -140,6 +140,104 @@ $fileIcons = [
         </div>
         <?php endif; ?>
 
+        <!-- ═══ BÀI TẬP & BÀI KIỂM TRA CỦA BUỔI HỌC ═══ -->
+        <div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                    <h6 class="fw-bolder text-primary-custom mb-1 d-flex align-items-center gap-2" style="font-size: 1rem;">
+                        <span class="material-symbols-outlined fs-5">assignment</span>
+                        Bài tập & Kiểm tra của buổi học
+                    </h6>
+                    <p class="text-outline mb-0" style="font-size: 0.8rem;">Hoàn thành các bài tập dưới đây để củng cố kiến thức và ghi nhận kết quả học tập.</p>
+                </div>
+                <?php if (!empty($quizzes)): ?>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-bold small">
+                        <?= count($quizzes) ?> bài tập
+                    </span>
+                <?php endif; ?>
+            </div>
+
+            <?php if (!empty($quizzes)): ?>
+                <div class="d-flex flex-column gap-3">
+                    <?php foreach ($quizzes as $i => $q): 
+                        $hasSub = !empty($q['submission_id']);
+                        $isOverdue = !empty($q['due_date']) && strtotime($q['due_date']) < time() && !$hasSub;
+                        $skill = strtolower($q['skill_type'] ?? 'reading');
+                        $skillIcon = match($skill) {
+                            'listening' => ['headphones', '#1565C0', '#E3F2FD', 'Nghe'],
+                            'writing'   => ['edit_note',   '#E65100', '#FFF3E0', 'Viết'],
+                            default     => ['menu_book',   '#2E7D32', '#E8F5E9', 'Đọc'],
+                        };
+                    ?>
+                    <div class="p-3 rounded-3 border d-flex align-items-center justify-content-between flex-wrap gap-3" 
+                         style="background: var(--surface-container-low); border-color: var(--outline-variant) !important; transition: all 0.2s ease;">
+                        
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                                 style="width: 42px; height: 42px; background: <?= $skillIcon[2] ?>; color: <?= $skillIcon[1] ?>;">
+                                <span class="material-symbols-outlined fs-5"><?= $skillIcon[0] ?></span>
+                            </div>
+                            <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                    <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.92rem;"><?= e($q['title']) ?></h6>
+                                    <span class="badge rounded-pill fw-bold" style="background: <?= $skillIcon[2] ?>; color: <?= $skillIcon[1] ?>; font-size: 0.65rem; padding: 3px 8px;">
+                                        <?= $skillIcon[3] ?>
+                                    </span>
+                                    <?php if ($hasSub): ?>
+                                        <span class="badge rounded-pill bg-success-subtle text-success fw-bold px-2 py-0_5" style="font-size: 0.65rem;">
+                                            Hoàn thành · <?= number_format((float)$q['score'], 1) ?>/9.0
+                                        </span>
+                                    <?php elseif ($isOverdue): ?>
+                                        <span class="badge rounded-pill bg-danger-subtle text-danger fw-bold px-2 py-0_5" style="font-size: 0.65rem;">Quá hạn nộp</span>
+                                    <?php else: ?>
+                                        <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis fw-bold px-2 py-0_5" style="font-size: 0.65rem;">Chưa làm</span>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="d-flex gap-3 flex-wrap text-outline" style="font-size: 0.75rem;">
+                                    <span><span class="material-symbols-outlined align-middle" style="font-size: 0.85rem;">help_outline</span> <?= (int)($q['question_count'] ?? 0) ?> câu hỏi</span>
+                                    <?php if (!empty($q['duration_minutes'])): ?>
+                                        <span><span class="material-symbols-outlined align-middle" style="font-size: 0.85rem;">timer</span> <?= (int)$q['duration_minutes'] ?> phút</span>
+                                    <?php endif; ?>
+                                    <?php if (!empty($q['due_date'])): ?>
+                                        <span><span class="material-symbols-outlined align-middle" style="font-size: 0.85rem;">event</span> Hạn: <?= date('d/m/Y H:i', strtotime($q['due_date'])) ?></span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex-shrink-0">
+                            <?php if ($hasSub): ?>
+                                <a href="<?= url('student/quizzes/result/' . $q['id']) ?>" 
+                                   class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1_5 fw-bold" style="font-size: 0.8rem;">
+                                    <span class="material-symbols-outlined fs-6 align-middle me-1">visibility</span>
+                                    Xem kết quả
+                                </a>
+                            <?php elseif ($isOverdue): ?>
+                                <button class="btn btn-sm rounded-pill px-3 py-1_5 disabled" 
+                                        style="background: var(--surface-container-high); color: var(--outline); font-size: 0.8rem;">
+                                    Đã khóa
+                                </button>
+                            <?php else: ?>
+                                <a href="<?= url('student/quizzes/' . $q['id']) ?>" 
+                                   class="btn btn-sm btn-primary text-white rounded-pill px-4 py-1_5 fw-bold shadow-sm" style="font-size: 0.8rem;">
+                                    <span class="material-symbols-outlined fs-6 align-middle me-1">edit</span>
+                                    Làm bài ngay
+                                </a>
+                            <?php endif; ?>
+                        </div>
+
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <div class="text-center py-4 rounded-3" style="background: var(--surface-container-low);">
+                    <span class="material-symbols-outlined text-outline fs-2 mb-2 d-block">task_alt</span>
+                    <p class="fw-semibold text-dark mb-1" style="font-size: 0.88rem;">Buổi học này chưa có bài tập bắt buộc</p>
+                    <p class="text-outline mb-0 small">Hãy xem lại video bài giảng và tài liệu đính kèm để nắm vững kiến thức.</p>
+                </div>
+            <?php endif; ?>
+        </div>
+
         <!-- Điều hướng Prev / Next -->
         <div class="d-flex gap-3 justify-content-between mt-2">
             <?php if ($prevLesson): ?>

@@ -685,39 +685,113 @@ class ReportModel extends Model
         ];
     }
 
-    public function getStudentLearningPath(int $studentId): array
+    public function getStudentAllLearningPaths(int $studentId): array
     {
-        $enrollment = $this->db->queryOne(
-            "SELECT e.class_id, cl.course_id, cl.name AS class_name, c.name AS course_name 
+        $enrollments = $this->db->query(
+            "SELECT e.class_id, e.course_id, cl.name AS class_name, c.name AS course_name,
+                    c.thumbnail, c.level, u.full_name AS teacher_name, cl.room, cl.schedule
              FROM enrollments e
-             JOIN classes cl ON e.class_id = cl.id
-             JOIN courses c ON cl.course_id = c.id
+             JOIN courses c ON e.course_id = c.id
+             LEFT JOIN classes cl ON e.class_id = cl.id
+             LEFT JOIN users u ON cl.teacher_id = u.id
              WHERE e.student_id = ? AND e.status = 'active'
-             LIMIT 1",
+             ORDER BY e.enrolled_at DESC",
             [$studentId]
         );
 
-        if (!$enrollment) {
+        if (empty($enrollments)) {
             return [];
         }
 
-        $classId = (int)$enrollment['class_id'];
-        $courseId = (int)$enrollment['course_id'];
+        $results = [];
+        foreach ($enrollments as $enr) {
+            $classId = !empty($enr['class_id']) ? (int)$enr['class_id'] : 0;
+            $courseId = (int)$enr['course_id'];
 
-        $lessons = $this->db->query(
-            "SELECT l.*, cs.room, cs.start_time, cs.end_time
-             FROM lessons l
-             LEFT JOIN class_sessions cs ON l.class_session_id = cs.id
-             WHERE (l.class_id = ? OR (l.course_id = ? AND l.class_id IS NULL))
-               AND l.status = 'taught'
-             ORDER BY l.order_num ASC, l.lesson_date ASC",
-            [$classId, $courseId]
-        );
+            if ($classId === 0) {
+                $fallbackClass = $this->db->queryOne(
+                    "SELECT id, name, room, schedule, teacher_id FROM classes WHERE course_id = ? AND status = 'active' LIMIT 1",
+                    [$courseId]
+                );
+                if ($fallbackClass) {
+                    $classId = (int)$fallbackClass['id'];
+                    $enr['class_name'] = $fallbackClass['name'];
+                    $enr['room'] = $fallbackClass['room'];
+                    $enr['schedule'] = $fallbackClass['schedule'];
+                }
+            }
 
+            $sessions = [];
+            if ($classId > 0) {
+                $sessions = $this->db->query(
+                    "SELECT cs.id AS session_id, cs.session_date, cs.start_time, cs.end_time, 
+                            cs.status AS session_status, cs.room, cs.topic,
+                            l.id AS lesson_id, l.title AS lesson_title, l.content AS lesson_content, 
+                            l.video_url AS lesson_video, l.status AS lesson_status, l.order_num
+                     FROM class_sessions cs
+                     LEFT JOIN lessons l ON cs.id = l.class_session_id
+                     WHERE cs.class_id = ?
+                     ORDER BY cs.session_date ASC, cs.start_time ASC",
+                    [$classId]
+                );
+            }
+
+            if (empty($sessions)) {
+                $sessions = $this->db->query(
+                    "SELECT l.id AS lesson_id, l.title AS lesson_title, l.content AS lesson_content, 
+                            l.video_url AS lesson_video, l.status AS lesson_status, l.order_num,
+                            l.lesson_date AS session_date, l.class_session_id AS session_id,
+                            '' AS start_time, '' AS end_time, '' AS room, '' AS topic, '' AS session_status
+                     FROM lessons l
+                     WHERE (l.class_id = ? OR (l.course_id = ? AND l.class_id IS NULL))
+                     ORDER BY l.order_num ASC, l.lesson_date ASC",
+                    [$classId, $courseId]
+                );
+            }
+
+            $totalSessions = count($sessions);
+            $completedCount = 0;
+            foreach ($sessions as $s) {
+                $st = !empty($s['lesson_status']) ? $s['lesson_status'] : ($s['session_status'] ?? '');
+                if ($st === 'taught' || (!empty($s['session_date']) && strtotime($s['session_date']) < time() && $st !== 'cancelled')) {
+                    $completedCount++;
+                }
+            }
+            $progressPct = $totalSessions > 0 ? (int)round(($completedCount / $totalSessions) * 100) : 0;
+
+            $results[] = [
+                'class_id'       => $classId,
+                'course_id'      => $courseId,
+                'class_name'     => $enr['class_name'] ?? 'Lớp học',
+                'course_name'    => $enr['course_name'] ?? 'Khóa học',
+                'teacher_name'   => $enr['teacher_name'] ?? 'Giảng viên',
+                'room'           => $enr['room'] ?? '',
+                'schedule'       => $enr['schedule'] ?? '',
+                'thumbnail'      => $enr['thumbnail'] ?? '',
+                'level'          => $enr['level'] ?? '',
+                'sessions'       => $sessions,
+                'total_sessions' => $totalSessions,
+                'completed'      => $completedCount,
+                'progress_pct'   => $progressPct,
+            ];
+        }
+
+        return $results;
+    }
+
+    public function getStudentLearningPath(int $studentId): array
+    {
+        $all = $this->getStudentAllLearningPaths($studentId);
+        if (empty($all)) {
+            return [];
+        }
+        $first = $all[0];
         return [
-            'class_name' => $enrollment['class_name'],
-            'course_name' => $enrollment['course_name'],
-            'lessons' => $lessons
+            'class_id'    => $first['class_id'],
+            'course_id'   => $first['course_id'],
+            'class_name'  => $first['class_name'],
+            'course_name' => $first['course_name'],
+            'lessons'     => $first['sessions']
         ];
     }
 

@@ -1,255 +1,475 @@
 <?php
 /**
- * Student - Kết quả học tập (dữ liệu thực từ DB)
+ * Student - Kết quả học tập & Bảng điểm
+ * Thiết kế chuẩn UI/UX đồng bộ phân loại theo student/quizzes (Listening / Reading / Writing / Test / Exercise)
+ * Xem chi tiết bài làm đầy đủ câu hỏi, đáp án đúng và nhận xét bài Writing
+ * 
  * @var array  $grades
- * @var array  $attendanceLog
  * @var float  $avgScore
  * @var int    $passCount
+ * @var int    $pendingCount
  * @var int    $totalGrades
- * @var int    $attendancePct
- * @var int    $presentCount
- * @var int    $absentCount
- * @var int    $lateCount
+ * @var int    $listeningCount
+ * @var int    $readingCount
+ * @var int    $writingCount
+ * @var int    $testCount
+ * @var int    $exerciseCount
  */
-$grades        = $grades        ?? [];
-$attendanceLog = $attendanceLog ?? [];
-$avgScore      = $avgScore      ?? 0;
-$passCount     = $passCount     ?? 0;
-$totalGrades   = $totalGrades   ?? 0;
-$attendancePct = $attendancePct ?? 0;
-$presentCount  = $presentCount  ?? 0;
-$absentCount   = $absentCount   ?? 0;
-$lateCount     = $lateCount     ?? 0;
-
-$circumference = 2 * M_PI * 40;
-$offset        = $circumference - ($avgScore / 10) * $circumference;
+$grades         = $grades         ?? [];
+$avgScore       = $avgScore       ?? 0.0;
+$passCount      = $passCount      ?? 0;
+$pendingCount   = $pendingCount   ?? 0;
+$totalGrades    = $totalGrades    ?? 0;
+$listeningCount = $listeningCount ?? 0;
+$readingCount   = $readingCount   ?? 0;
+$writingCount   = $writingCount   ?? 0;
+$testCount      = $testCount      ?? 0;
+$exerciseCount  = $exerciseCount  ?? 0;
 ?>
 
 <style>
-.grade-tab {
-    padding: 10px 24px; border-radius: 50px; font-weight: 700;
-    font-size: .85rem; border: none; cursor: pointer; transition: all .2s;
-    color: var(--on-surface-variant); background: transparent;
-    display: flex; align-items: center; gap: 8px;
+/* ── Filter Pills & Categories ── */
+.grade-filter-pill {
+    padding: 8px 16px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: .82rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all .2s cubic-bezier(0.4, 0, 0.2, 1);
+    color: var(--on-surface-variant);
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
 }
-.grade-tab.active {
+.grade-filter-pill:hover {
+    color: var(--primary);
+    background: rgba(26,52,100,.05);
+}
+.grade-filter-pill.active {
     background: var(--surface-container-lowest);
     color: var(--primary);
-    box-shadow: 0 2px 8px rgba(25,29,18,.06);
+    box-shadow: 0 2px 8px rgba(25,29,18,.08);
+    border-color: rgba(195,201,176,.25);
 }
-.grade-tab:hover:not(.active) { color: var(--primary); }
-.tab-pane-grade { display: none; }
-.tab-pane-grade.active { display: block; }
+
+.category-filter-btn {
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid rgba(195,201,176,0.3);
+    background: var(--surface-container-lowest);
+    color: var(--outline);
+}
+.category-filter-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+}
+
+/* ── Grade Table ── */
 .grade-table th {
-    font-size: .68rem; font-weight: 800; text-transform: uppercase;
-    letter-spacing: 1.5px; color: var(--outline);
-    padding: 0 16px 16px; border: none; white-space: nowrap;
+    font-size: .68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--outline);
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(195,201,176,.25) !important;
+    white-space: nowrap;
 }
 .grade-table td {
-    padding: 16px; border-color: rgba(195,201,176,.2) !important;
+    padding: 16px;
+    border-bottom: 1px solid rgba(195,201,176,.15) !important;
     vertical-align: middle;
 }
-.grade-table tbody tr:hover { background: rgba(242,245,227,.5); }
-.stat-mini {
-    background: var(--surface-container-lowest);
-    border: 1px solid rgba(195,201,176,.2);
-    border-radius: 8px; padding: 20px; text-align: center;
+.grade-table tbody tr.grade-row-item {
+    transition: background-color .15s ease;
 }
-.att-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.grade-table tbody tr.grade-row-item:hover {
+    background: rgba(242,245,227,.45);
+}
+
+/* ── KPI Stat Cards ── */
+.kpi-grade-card {
+    background: var(--surface-container-lowest);
+    border-radius: 16px;
+    padding: 18px 20px;
+    border: 1px solid rgba(195,201,176,.2);
+    box-shadow: 0 2px 10px rgba(25,29,18,.03);
+    transition: transform .2s ease;
+}
+.kpi-grade-card:hover {
+    transform: translateY(-2px);
+}
+.kpi-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
 </style>
 
+<!-- ═══════════════════════════════════════════════════════
+     1. KPI OVERVIEW HEADER (Điểm TB Band 9.0, Đã hoàn thành, Đạt chuẩn, Đang chấm)
+════════════════════════════════════════════════════════ -->
+<div class="row g-3 mb-4">
+    <!-- Card 1: Điểm trung bình Band 9.0 -->
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="kpi-grade-card h-100 d-flex align-items-center gap-3">
+            <div class="kpi-icon-box" style="background: rgba(22,83,142,.1); color: var(--primary);">
+                <span class="material-symbols-outlined fs-4">school</span>
+            </div>
+            <div>
+                <div class="d-flex align-items-baseline gap-1">
+                    <h3 class="mb-0 fw-bolder text-dark" style="font-size: 1.6rem; line-height: 1.1;">
+                        <?= number_format((float)$avgScore, 1) ?>
+                    </h3>
+                    <span class="text-outline fw-bold small">/9.0</span>
+                </div>
+                <p class="mb-0 text-outline small fw-semibold">Điểm TB Band 9.0</p>
+            </div>
+        </div>
+    </div>
 
+    <!-- Card 2: Tổng bài đã nộp -->
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="kpi-grade-card h-100 d-flex align-items-center gap-3">
+            <div class="kpi-icon-box" style="background: rgba(46,125,80,.1); color: #2E7D32;">
+                <span class="material-symbols-outlined fs-4">task_alt</span>
+            </div>
+            <div>
+                <h3 class="mb-0 fw-bolder text-dark" style="font-size: 1.6rem; line-height: 1.1;">
+                    <?= $totalGrades ?>
+                </h3>
+                <p class="mb-0 text-outline small fw-semibold">Lượt làm bài đã nộp</p>
+            </div>
+        </div>
+    </div>
 
-<!-- Tabs -->
-<div class="d-flex gap-1 mb-4 p-1 rounded-pill d-inline-flex" style="background:var(--surface-container-low);">
-    <button class="grade-tab active" id="tabGrades" onclick="switchTab('grades')">
-        <span class="material-symbols-outlined" style="font-size:1.1rem;">fact_check</span> Bảng điểm
-    </button>
-    <button class="grade-tab" id="tabAttendance" onclick="switchTab('attendance')">
-        <span class="material-symbols-outlined" style="font-size:1.1rem;">calendar_today</span> Điểm danh
-    </button>
+    <!-- Card 3: Đạt chuẩn (Pass) -->
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="kpi-grade-card h-100 d-flex align-items-center gap-3">
+            <div class="kpi-icon-box" style="background: rgba(60,105,52,.1); color: var(--secondary);">
+                <span class="material-symbols-outlined fs-4">verified</span>
+            </div>
+            <div>
+                <h3 class="mb-0 fw-bolder text-dark" style="font-size: 1.6rem; line-height: 1.1;">
+                    <?= $passCount ?>
+                </h3>
+                <p class="mb-0 text-outline small fw-semibold">Bài đạt yêu cầu (Pass)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 4: Writing đang chờ chấm -->
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="kpi-grade-card h-100 d-flex align-items-center gap-3">
+            <div class="kpi-icon-box" style="background: rgba(245,124,0,.1); color: #F57C00;">
+                <span class="material-symbols-outlined fs-4">pending_actions</span>
+            </div>
+            <div>
+                <h3 class="mb-0 fw-bolder text-dark" style="font-size: 1.6rem; line-height: 1.1;">
+                    <?= $pendingCount ?>
+                </h3>
+                <p class="mb-0 text-outline small fw-semibold">Writing đang chờ chấm</p>
+            </div>
+        </div>
+    </div>
 </div>
 
-<div class="row g-4 align-items-start">
+<!-- ═══════════════════════════════════════════════════════
+     2. BẢNG ĐIỂM CHI TIẾT & BỘ LỌC ĐỒNG BỘ THEO STUDENT/QUIZZES
+════════════════════════════════════════════════════════ -->
+<div id="paneGrades" class="rounded-4 overflow-hidden border-0"
+     style="background: var(--surface-container-lowest); box-shadow: 0 4px 20px rgba(25,29,18,.05);">
 
-    <!-- Full width col -->
-    <div class="col-12">
+    <!-- Header bar & Filter controls -->
+    <div class="p-4 pb-3 border-bottom d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="material-symbols-outlined text-primary fs-4">fact_check</span>
+                <h4 class="fw-bolder mb-0 text-dark" style="font-size: 1.25rem;">Kết quả làm bài kiểm tra & bài tập</h4>
+            </div>
+            <p class="mb-0 text-outline small fw-medium">
+                Theo dõi điểm số, xem lại chi tiết bài làm, đáp án đúng/sai và nhận xét chi tiết của giáo viên
+            </p>
+        </div>
 
-        <!-- TAB: Bảng điểm -->
-        <div id="paneGrades" class="tab-pane-grade active rounded-4 overflow-hidden"
-             style="background:var(--surface-container-lowest);box-shadow:0 4px 20px rgba(25,29,18,.05);">
-            <div class="p-4 pb-0">
-                <h3 class="fw-bolder mb-1" style="font-size:1.2rem;">Bài tập đã nộp</h3>
-                <p class="mb-4 fw-medium" style="color:var(--outline);font-size:.85rem;">Lịch sử làm bài và kết quả</p>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <!-- 1. Bộ lọc Kỹ năng (Skill Type) -->
+            <div class="d-inline-flex gap-1 p-1 rounded-pill" style="background: var(--surface-container-low);">
+                <button type="button" class="grade-filter-pill active" data-skill="all" onclick="filterGradesSkill('all', this)">
+                    <span class="material-symbols-outlined" style="font-size: 1rem;">view_list</span>
+                    <span>Tất cả</span>
+                    <span class="badge rounded-pill bg-light text-dark fw-bold border ms-1" style="font-size: .68rem;"><?= $totalGrades ?></span>
+                </button>
+                <button type="button" class="grade-filter-pill" data-skill="listening" onclick="filterGradesSkill('listening', this)">
+                    <span class="material-symbols-outlined" style="font-size: 1rem; color: #D9800A;">headphones</span>
+                    <span>Listening</span>
+                    <span class="badge rounded-pill bg-light text-dark fw-bold border ms-1" style="font-size: .68rem;"><?= $listeningCount ?></span>
+                </button>
+                <button type="button" class="grade-filter-pill" data-skill="reading" onclick="filterGradesSkill('reading', this)">
+                    <span class="material-symbols-outlined" style="font-size: 1rem; color: #16538E;">auto_stories</span>
+                    <span>Reading</span>
+                    <span class="badge rounded-pill bg-light text-dark fw-bold border ms-1" style="font-size: .68rem;"><?= $readingCount ?></span>
+                </button>
+                <button type="button" class="grade-filter-pill" data-skill="writing" onclick="filterGradesSkill('writing', this)">
+                    <span class="material-symbols-outlined" style="font-size: 1rem; color: #455A64;">edit_note</span>
+                    <span>Writing</span>
+                    <span class="badge rounded-pill bg-light text-dark fw-bold border ms-1" style="font-size: .68rem;"><?= $writingCount ?></span>
+                </button>
             </div>
 
-            <?php if (empty($grades)): ?>
-            <div class="text-center py-5 px-4">
-                <span class="material-symbols-outlined d-block mb-2" style="font-size:3rem;color:var(--outline-variant);">quiz</span>
-                <p class="fw-medium" style="color:var(--outline);">Bạn chưa nộp bài tập nào.</p>
+            <!-- 2. Bộ lọc Phân loại (Category: Test vs Exercise) -->
+            <div class="d-inline-flex gap-1">
+                <button type="button" class="category-filter-btn active" data-cat="all" onclick="filterGradesCat('all', this)">
+                    Tất cả loại
+                </button>
+                <button type="button" class="category-filter-btn" data-cat="test" onclick="filterGradesCat('test', this)">
+                    Kiểm tra (<?= $testCount ?>)
+                </button>
+                <button type="button" class="category-filter-btn" data-cat="exercise" onclick="filterGradesCat('exercise', this)">
+                    Bài tập (<?= $exerciseCount ?>)
+                </button>
             </div>
-            <?php else: ?>
-            <div class="table-responsive px-2 pb-4">
-                <table class="table grade-table mb-0">
-                    <thead>
-                        <tr>
-                            <th>Bài tập</th>
-                            <th>Lớp</th>
-                            <th>Điểm</th>
-                            <th>Kết quả</th>
-                            <th>Ngày nộp</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    <?php foreach ($grades as $g): ?>
-                    <tr id="grade-row-<?= $g['id'] ?>" class="clickable-row" style="cursor: pointer;" <?= $g['has_result'] ? 'onclick="window.location.href=\'' . url('student/quizzes/result/' . $g['id']) . '\'"' : '' ?>>
+        </div>
+    </div>
+
+    <!-- Table content -->
+    <?php if (empty($grades)): ?>
+        <div class="text-center py-5 px-4">
+            <span class="material-symbols-outlined d-block mb-3 text-outline" style="font-size: 3.5rem;">assignment_late</span>
+            <h6 class="fw-bold text-dark mb-1">Chưa có kết quả làm bài nào</h6>
+            <p class="text-outline small mb-3">Bạn chưa hoàn thành bài kiểm tra hoặc bài tập nào trong hệ thống.</p>
+            <a href="<?= url('student/quizzes') ?>" class="btn btn-primary rounded-pill px-4 fw-bold">
+                Làm bài ngay
+            </a>
+        </div>
+    <?php else: ?>
+        <div class="table-responsive px-2 pb-3">
+            <table class="table grade-table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th style="min-width: 250px;">Bài kiểm tra / Bài tập</th>
+                        <th>Kỹ năng</th>
+                        <th>Phân loại</th>
+                        <th>Lớp học & Buổi</th>
+                        <th style="min-width: 140px;">Điểm số (Band 9.0)</th>
+                        <th>Kết quả</th>
+                        <th>Ngày nộp</th>
+                        <th class="text-end pe-3" style="min-width: 150px;">Chi tiết bài làm</th>
+                    </tr>
+                </thead>
+                <tbody id="gradesTableBody">
+                <?php foreach ($grades as $g): 
+                    $skill = $g['skill_type'];
+                    $isTest = ($g['category'] === 'test');
+                    $resultUrl = url('student/quizzes/result/' . $g['attempt_id']);
+
+                    // Config badge theo kỹ năng (đồng bộ student/quizzes)
+                    $skillBadge = match($skill) {
+                        'listening' => ['icon' => 'headphones', 'bg' => 'rgba(244,152,25,.12)', 'color' => '#D9800A', 'label' => 'Listening'],
+                        'reading'   => ['icon' => 'auto_stories', 'bg' => 'rgba(22,83,142,.12)', 'color' => '#16538E', 'label' => 'Reading'],
+                        default     => ['icon' => 'edit_note', 'bg' => 'rgba(69,90,100,.12)', 'color' => '#455A64', 'label' => 'Writing'],
+                    };
+                ?>
+                    <tr id="grade-row-<?= $g['id'] ?>" 
+                        data-highlight-id="grade-row-<?= $g['id'] ?>"
+                        class="grade-row-item clickable-row"
+                        data-skill="<?= $g['skill_type'] ?>"
+                        data-cat="<?= $g['category'] ?>"
+                        style="cursor: pointer;"
+                        onclick="window.location.href='<?= $resultUrl ?>'"
+                    >
+                        <!-- Bài tập & icon -->
                         <td>
-                            <p class="fw-bolder mb-0" style="font-size:.9rem;"><?= e($g['title']) ?></p>
-                        </td>
-                        <td>
-                            <span class="fw-medium" style="font-size:.82rem;color:var(--outline);">
-                                <span class="material-symbols-outlined align-middle" style="font-size:.9rem;">school</span>
-                                <?= e($g['class_name']) ?>
-                            </span>
-                        </td>
-                        <td>
-                            <?php if ($g['score'] !== null): ?>
-                            <div>
-                                <span class="fw-bolder" style="font-size:1.1rem;color:<?= $g['status'] === 'pass' ? 'var(--primary)' : ($g['status'] === 'pending' ? 'var(--tertiary)' : 'var(--error)') ?>;">
-                                    <?= number_format((float)$g['score'], 1) ?>
-                                </span>
-                                <span style="font-size:.75rem;color:var(--outline);">/10</span>
-                                <div class="rounded-pill mt-1" style="height:4px;background:rgba(195,201,176,.3);width:72px;">
-                                    <div class="rounded-pill h-100"
-                                         style="width:<?= min(100, $g['score'] * 10) ?>%;background:<?= $g['status'] === 'pass' ? 'var(--primary)' : ($g['status'] === 'pending' ? 'var(--tertiary)' : 'var(--error)') ?>;"></div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+                                     style="width: 40px; height: 40px; background: <?= $skillBadge['bg'] ?>; color: <?= $skillBadge['color'] ?>;">
+                                    <span class="material-symbols-outlined fs-5"><?= $skillBadge['icon'] ?></span>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <h6 class="mb-0 fw-bold text-dark text-truncate" style="font-size: .92rem; max-width: 280px;" title="<?= e($g['title']) ?>">
+                                        <?= e($g['title']) ?>
+                                    </h6>
+                                    <span class="text-outline small" style="font-size: .75rem;">
+                                        <?php if ($skill === 'writing'): ?>
+                                            <?= $g['writing_task_count'] ?> Writing Task
+                                        <?php else: ?>
+                                            <?= $g['total_questions'] ?> câu hỏi trắc nghiệm
+                                        <?php endif; ?>
+                                    </span>
                                 </div>
                             </div>
+                        </td>
+
+                        <!-- Kỹ năng (Skill Badge) -->
+                        <td>
+                            <span class="badge rounded-pill px-2 py-1 fw-bold d-inline-flex align-items-center gap-1"
+                                  style="background: <?= $skillBadge['bg'] ?>; color: <?= $skillBadge['color'] ?>; font-size: .72rem;">
+                                <span class="material-symbols-outlined" style="font-size: .8rem;"><?= $skillBadge['icon'] ?></span>
+                                <?= $skillBadge['label'] ?>
+                            </span>
+                        </td>
+
+                        <!-- Phân loại (Test vs Exercise) -->
+                        <td>
+                            <?php if ($isTest): ?>
+                                <span class="badge bg-danger text-white rounded-pill px-2 py-1 fw-bold" style="font-size: 0.68rem;">
+                                    Kiểm tra
+                                </span>
                             <?php else: ?>
-                            <span class="fw-medium" style="font-size:.82rem;color:var(--outline);">—</span>
+                                <span class="badge bg-success text-white rounded-pill px-2 py-1 fw-bold" style="font-size: 0.68rem;">
+                                    Bài tập
+                                </span>
                             <?php endif; ?>
                         </td>
+
+                        <!-- Lớp học & Buổi học -->
+                        <td>
+                            <div class="d-flex flex-column">
+                                <span class="fw-medium small d-inline-flex align-items-center gap-1 text-dark">
+                                    <span class="material-symbols-outlined align-middle fs-6 text-outline">school</span>
+                                    <?= e($g['class_name']) ?>
+                                </span>
+                                <?php if (!empty($g['lesson_order_num']) || !empty($g['lesson_title'])): ?>
+                                    <span class="text-outline small mt-1" style="font-size: .72rem;">
+                                        Buổi <?= $g['lesson_order_num'] ?? '—' ?><?= !empty($g['lesson_title']) ? ': ' . e($g['lesson_title']) : '' ?>
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+                        </td>
+
+                        <!-- Điểm số Band 9.0 & Chi tiết câu đúng -->
+                        <td>
+                            <?php if ($g['score'] !== null): 
+                                $scoreVal = (float)$g['score'];
+                                $scoreColor = ($g['status'] === 'pass') ? 'var(--primary)' : (($g['status'] === 'pending') ? 'var(--tertiary)' : 'var(--error)');
+                                $barPercent = min(100, max(0, ($scoreVal / 9.0) * 100));
+                            ?>
+                                <div>
+                                    <div class="d-flex align-items-baseline gap-1">
+                                        <span class="fw-bolder" style="font-size: 1.15rem; color: <?= $scoreColor ?>;">
+                                            <?= number_format($scoreVal, 1) ?>
+                                        </span>
+                                        <span style="font-size: .72rem; color: var(--outline);">/9.0</span>
+                                        <?php if ($skill !== 'writing' && $g['total_questions'] > 0): ?>
+                                            <span class="text-outline small ms-1" style="font-size: .72rem;">(<?= $g['correct_count'] ?>/<?= $g['total_questions'] ?> câu)</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div class="rounded-pill mt-1" style="height: 5px; background: rgba(195,201,176,.3); width: 88px; overflow: hidden;">
+                                        <div class="rounded-pill h-100" style="width: <?= $barPercent ?>%; background: <?= $scoreColor ?>;"></div>
+                                    </div>
+                                </div>
+                            <?php else: ?>
+                                <span class="fw-medium text-outline small">—</span>
+                            <?php endif; ?>
+                        </td>
+
+                        <!-- Trạng thái (Pass / Fail / Pending / Doing) -->
                         <td>
                             <?php
                             $badgeStyle = match($g['status']) {
-                                'pass'    => 'background:rgba(60,105,52,.1);color:var(--secondary)',
-                                'fail'    => 'background:rgba(186,26,26,.1);color:var(--error)',
-                                'pending' => 'background:rgba(113,92,0,.1);color:var(--tertiary)',
+                                'pass'    => 'background:rgba(60,105,52,.12);color:var(--secondary)',
+                                'fail'    => 'background:rgba(186,26,26,.12);color:var(--error)',
+                                'pending' => 'background:rgba(245,124,0,.12);color:#E65100',
                                 default   => 'background:var(--surface-container-high);color:var(--outline)',
                             };
                             $badgeText = match($g['status']) {
-                                'pass'    => 'Đạt',
+                                'pass'    => 'Đạt yêu cầu',
                                 'fail'    => 'Chưa đạt',
-                                'pending' => 'Chờ chấm',
+                                'pending' => 'Chờ GV chấm',
                                 default   => 'Đang làm',
                             };
                             $badgeIcon = match($g['status']) {
                                 'pass'    => 'check_circle',
                                 'fail'    => 'cancel',
-                                'pending' => 'pending',
+                                'pending' => 'schedule',
                                 default   => 'edit',
                             };
                             ?>
                             <span class="badge rounded-pill px-2 py-1 fw-bold d-inline-flex align-items-center gap-1"
-                                  style="font-size:.7rem;<?= $badgeStyle ?>">
-                                <span class="material-symbols-outlined" style="font-size:.8rem;"><?= $badgeIcon ?></span>
+                                  style="font-size: .72rem; <?= $badgeStyle ?>">
+                                <span class="material-symbols-outlined" style="font-size: .82rem;"><?= $badgeIcon ?></span>
                                 <?= $badgeText ?>
                             </span>
                         </td>
-                        <td style="font-size:.82rem;color:var(--on-surface-variant);">
-                            <?= $g['date'] ? date('d/m/Y H:i', strtotime($g['date'])) : '—' ?>
+
+                        <!-- Ngày nộp -->
+                        <td style="font-size: .82rem; color: var(--on-surface-variant); white-space: nowrap;">
+                            <?= !empty($g['date']) ? date('d/m/Y H:i', strtotime($g['date'])) : '—' ?>
                         </td>
-                        <td>
-                            <?php if ($g['has_result']): ?>
-                            <a href="<?= url('student/quizzes/result/' . $g['id']) ?>"
-                               class="btn btn-sm rounded-pill px-3 fw-bold"
-                               style="background:rgba(26,52,100,.08);color:var(--primary);font-size:.75rem;"
+
+                        <!-- Nút hành động xem chi tiết đáp án & nhận xét -->
+                        <td class="text-end pe-3">
+                            <a href="<?= $resultUrl ?>" 
+                               class="btn btn-sm rounded-pill px-3 py-1 fw-bold d-inline-flex align-items-center gap-1 shadow-2xs"
+                               style="background: rgba(22,83,142,.08); color: var(--primary); font-size: .78rem;"
                                onclick="event.stopPropagation();">
-                                Xem
+                                <span>Xem bài làm</span>
+                                <span class="material-symbols-outlined fs-6">arrow_forward</span>
                             </a>
-                            <?php endif; ?>
                         </td>
                     </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-            <?php endif; ?>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
-
-        <!-- TAB: Điểm danh -->
-        <div id="paneAttendance" class="tab-pane-grade rounded-4 overflow-hidden"
-             style="background:var(--surface-container-lowest);box-shadow:0 4px 20px rgba(25,29,18,.05);">
-            <div class="p-4 pb-3">
-                <h3 class="fw-bolder mb-1" style="font-size:1.2rem;">Lịch sử điểm danh</h3>
-                <p class="mb-4 fw-medium" style="color:var(--outline);font-size:.85rem;">Tổng hợp các buổi học đã tham gia</p>
-
-                <?php if (empty($attendanceLog)): ?>
-                <div class="text-center py-4">
-                    <span class="material-symbols-outlined d-block mb-2" style="font-size:3rem;color:var(--outline-variant);">calendar_today</span>
-                    <p class="fw-medium" style="color:var(--outline);">Chưa có dữ liệu điểm danh.</p>
-                </div>
-                <?php else: ?>
-                <table class="table grade-table mb-0">
-                    <thead>
-                        <tr>
-                            <th>Ngày học</th>
-                            <th>Lớp</th>
-                            <th>Buổi học</th>
-                            <th>Trạng thái</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    <?php foreach ($attendanceLog as $a):
-                        $attStyle = match($a['status']) {
-                            'present' => 'background:rgba(60,105,52,.1);color:var(--secondary)',
-                            'absent'  => 'background:rgba(186,26,26,.1);color:var(--error)',
-                            'late'    => 'background:rgba(113,92,0,.1);color:var(--tertiary)',
-                            default   => 'background:var(--surface-container-high);color:var(--outline)',
-                        };
-                        $attText = match($a['status']) {
-                            'present' => 'Có mặt',
-                            'absent'  => 'Vắng mặt',
-                            'late'    => 'Đi muộn',
-                            default   => $a['status'],
-                        };
-                    ?>
-                    <tr>
-                        <td class="fw-medium" style="font-size:.88rem;">
-                            <?= $a['lesson_date'] ? date('d/m/Y', strtotime($a['lesson_date'])) : e($a['recorded_at'] ?? '—') ?>
-                        </td>
-                        <td style="font-size:.85rem;color:var(--outline);"><?= e($a['class_name']) ?></td>
-                        <td style="font-size:.82rem;color:var(--on-surface-variant);"><?= e($a['lesson_title'] ?? '—') ?></td>
-                        <td>
-                            <span class="badge rounded-pill px-3 py-1 fw-bold" style="font-size:.7rem;<?= $attStyle ?>">
-                                <?= $attText ?>
-                            </span>
-                        </td>
-                    </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-                <?php endif; ?>
-            </div>
-        </div>
-
-    </div>
+    <?php endif; ?>
 </div>
 
 <script>
-function switchTab(tab) {
-    document.getElementById('tabGrades')?.classList.toggle('active', tab === 'grades');
-    document.getElementById('tabAttendance')?.classList.toggle('active', tab === 'attendance');
-    document.getElementById('paneGrades')?.classList.toggle('active', tab === 'grades');
-    document.getElementById('paneAttendance')?.classList.toggle('active', tab === 'attendance');
+// ── Biến lưu trạng thái lọc ──
+let currentSkillFilter = 'all';
+let currentCatFilter = 'all';
+
+function applyFilters() {
+    const rows = document.querySelectorAll('#gradesTableBody tr.grade-row-item');
+    rows.forEach(row => {
+        const rowSkill = row.getAttribute('data-skill');
+        const rowCat   = row.getAttribute('data-cat');
+
+        const matchSkill = (currentSkillFilter === 'all' || rowSkill === currentSkillFilter);
+        const matchCat   = (currentCatFilter === 'all' || rowCat === currentCatFilter);
+
+        if (matchSkill && matchCat) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
 }
 
+function filterGradesSkill(skill, btnEl) {
+    document.querySelectorAll('.grade-filter-pill').forEach(el => el.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    currentSkillFilter = skill;
+    applyFilters();
+}
+window.filterGradesSkill = filterGradesSkill;
+
+function filterGradesCat(cat, btnEl) {
+    document.querySelectorAll('.category-filter-btn').forEach(el => el.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    currentCatFilter = cat;
+    applyFilters();
+}
+window.filterGradesCat = filterGradesCat;
+
+// ── Xử lý hash URL khi deep-link ──
 function handleHashTab() {
     const hash = window.location.hash;
     if (hash === '#paneAttendance' || hash === '#tabAttendance') {
-        switchTab('attendance');
-    } else if (hash === '#paneGrades' || hash === '#tabGrades') {
-        switchTab('grades');
+        window.location.href = '<?= url("student/reports/learning-path") ?>#paneAttendance';
     }
 }
 

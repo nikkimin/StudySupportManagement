@@ -19,10 +19,19 @@ $typeLabels = [
     'project' => 'Dự án',
 ];
 
+// Khởi tạo an toàn các biến truyền từ controller
+$assignments   = $assignments ?? [];
+$activeTab     = $activeTab ?? 'pending';
+$total         = $total ?? count($assignments);
+$pending       = $pending ?? count(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'pending'));
+$submitted     = $submitted ?? count(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'submitted'));
+$graded        = $graded ?? count(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'graded'));
+$avgScore      = $avgScore ?? null;
+
 // Phân loại bài tập theo tab
-$pendingList   = array_values(array_filter($assignments, fn($a) => $a['status'] === 'pending'));
-$submittedList = array_values(array_filter($assignments, fn($a) => $a['status'] === 'submitted'));
-$gradedList    = array_values(array_filter($assignments, fn($a) => $a['status'] === 'graded'));
+$pendingList   = array_values(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'pending'));
+$submittedList = array_values(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'submitted'));
+$gradedList    = array_values(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'graded'));
 
 // Sắp xếp pending theo deadline gần nhất
 usort($pendingList, fn($a, $b) => strcmp($a['deadline'], $b['deadline']));
@@ -147,7 +156,7 @@ function timeLeft(string $deadline): string {
     <div class="col-6 col-md-3">
         <div class="stat-mini">
             <span class="material-symbols-outlined d-block mb-1" style="font-size:1.6rem;color:var(--secondary);">task_alt</span>
-            <div class="fw-bolder" style="font-size:1.6rem;color:var(--secondary);"><?= $avgScore !== null ? $avgScore . '/10' : '—' ?></div>
+            <div class="fw-bolder" style="font-size:1.6rem;color:var(--secondary);"><?= $avgScore !== null ? $avgScore . '/9.0' : '—' ?></div>
             <div class="fw-medium" style="font-size:.75rem;color:var(--outline);">Điểm TB bài đã chấm</div>
         </div>
     </div>
@@ -189,7 +198,7 @@ function timeLeft(string $deadline): string {
         $icon = $typeIcons[$a['type']] ?? 'assignment';
         $label = $typeLabels[$a['type']] ?? 'Bài tập';
     ?>
-    <div class="asgn-card <?= $urgentClass ?>">
+    <div id="asgn-<?= $a['id'] ?>" data-highlight-id="asgn-<?= $a['id'] ?>" class="asgn-card <?= $urgentClass ?>">
         <div class="row align-items-start g-3">
             <!-- Icon + Info -->
             <div class="col-12 col-md-8">
@@ -249,7 +258,7 @@ function timeLeft(string $deadline): string {
         $icon = $typeIcons[$a['type']] ?? 'assignment';
         $label = $typeLabels[$a['type']] ?? 'Bài tập';
     ?>
-    <div class="asgn-card">
+    <div id="asgn-<?= $a['id'] ?>" data-highlight-id="asgn-<?= $a['id'] ?>" class="asgn-card">
         <div class="row align-items-center g-3">
             <div class="col-12 col-md-8">
                 <div class="d-flex align-items-start gap-3">
@@ -304,9 +313,9 @@ function timeLeft(string $deadline): string {
         $scorePct = $a['score'] ?? 0;
         $scoreClass = $scorePct >= 80 ? '' : ($scorePct >= 60 ? 'mid' : 'low');
         $scoreColor = $scorePct >= 80 ? 'var(--primary)' : ($scorePct >= 60 ? 'var(--tertiary)' : 'var(--error)');
-        $score10 = round($scorePct / 10, 1);
+        $score90 = round(($scorePct / 100) * 9.0, 1);
     ?>
-    <div class="asgn-card">
+    <div id="asgn-<?= $a['id'] ?>" data-highlight-id="asgn-<?= $a['id'] ?>" class="asgn-card">
         <div class="row align-items-start g-3">
             <div class="col-12 col-md-7">
                 <div class="d-flex align-items-start gap-3">
@@ -338,8 +347,8 @@ function timeLeft(string $deadline): string {
                     <!-- Score display -->
                     <div class="text-md-end">
                         <p class="mb-0 fw-bolder text-uppercase" style="font-size:.6rem;letter-spacing:1px;color:var(--outline);">Điểm số</p>
-                        <span class="fw-bolder" style="font-size:2rem;color:<?= $scoreColor ?>;line-height:1;"><?= $score10 ?></span>
-                        <span class="fw-bold" style="font-size:1rem;color:var(--outline);">/10</span>
+                        <span class="fw-bolder" style="font-size:2rem;color:<?= $scoreColor ?>;line-height:1;"><?= $score90 ?></span>
+                        <span class="fw-bold" style="font-size:1rem;color:var(--outline);">/9.0</span>
                         <div class="score-bar-wrap" style="width:120px;<?= $scoreClass !== '' ? '' : '' ?>">
                             <div class="score-bar-fill <?= $scoreClass ?>" style="width:<?= $scorePct ?>%;"></div>
                         </div>

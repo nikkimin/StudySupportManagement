@@ -459,8 +459,8 @@ class QuizModel extends Model
             }
         }
 
-        // Tính điểm
-        $score = $total > 0 ? round(($correct / $total) * 10, 1) : 0;
+        // Tính điểm theo thang điểm IELTS 9.0
+        $score = $total > 0 ? round(($correct / $total) * 9.0, 1) : 0.0;
 
         // Cập nhật attempt
         $this->db->execute(
@@ -569,10 +569,9 @@ class QuizModel extends Model
         if (!$stat || (int)$stat['total'] === 0) return;
         if ((int)$stat['graded'] < (int)$stat['total']) return; // chưa chấm hết
 
-        // Writing quiz: điểm = trung bình 4 tiêu chí, thang 9 → chuyển sang thang 10
+        // Writing quiz: điểm = trung bình các tiêu chí, thang 9.0 IELTS
         $writingAvg = (float) $stat['avg_writing'];
-        $finalScore = round(($writingAvg / 9) * 10, 1);
-        if ($finalScore > 10) $finalScore = 10.0;
+        $finalScore = min(9.0, round($writingAvg, 1));
 
         $this->db->execute(
             "UPDATE quiz_attempts SET score = ?, submitted_at = COALESCE(submitted_at, NOW()) WHERE id = ?",
@@ -621,7 +620,10 @@ class QuizModel extends Model
     {
         return $this->db->query(
             "SELECT a.*, q.title AS quiz_title, q.pass_score, q.skill_type, q.category,
-                    (SELECT c.name FROM quiz_classes qc JOIN classes c ON c.id = qc.class_id WHERE qc.quiz_id = q.id LIMIT 1) AS class_name
+                    q.writing_task_count, q.pdf_url,
+                    (SELECT c.name FROM quiz_classes qc JOIN classes c ON c.id = qc.class_id WHERE qc.quiz_id = q.id LIMIT 1) AS class_name,
+                    (SELECT l.order_num FROM quiz_classes qc JOIN lessons l ON l.id = qc.lesson_id WHERE qc.quiz_id = q.id LIMIT 1) AS lesson_order_num,
+                    (SELECT l.title FROM quiz_classes qc JOIN lessons l ON l.id = qc.lesson_id WHERE qc.quiz_id = q.id LIMIT 1) AS lesson_title
              FROM quiz_attempts a
              JOIN quizzes q ON a.quiz_id = q.id
              WHERE a.student_id = ?
@@ -630,21 +632,30 @@ class QuizModel extends Model
         );
     }
 
-    /** Lấy quiz active cho học sinh */
+    /** Lấy quiz active cho học sinh kèm thông tin buổi học & kết quả */
     public function getActiveForStudent(int $studentId): array
     {
         return $this->db->query(
             "SELECT DISTINCT q.*,
                     c.name AS class_name,
+                    qc.lesson_id,
+                    l.order_num AS lesson_order_num,
+                    l.title AS lesson_title,
+                    cs.session_date,
+                    cs.topic AS session_topic,
                     (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count,
-                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ?) AS attempt_count
+                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ?) AS attempt_count,
+                    (SELECT score FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1) AS score,
+                    (SELECT id FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1) AS submission_id
              FROM enrollments e
              JOIN classes c ON c.id = e.class_id
              JOIN quiz_classes qc ON qc.class_id = c.id
              JOIN quizzes q ON q.id = qc.quiz_id AND q.is_active = 1
+             LEFT JOIN lessons l ON l.id = qc.lesson_id
+             LEFT JOIN class_sessions cs ON cs.id = l.class_session_id
              WHERE e.student_id = ? AND e.status = 'active'
              ORDER BY q.created_at DESC",
-            [$studentId, $studentId]
+            [$studentId, $studentId, $studentId, $studentId]
         );
     }
 
@@ -655,15 +666,47 @@ class QuizModel extends Model
             "SELECT DISTINCT q.*,
                     c.name AS class_name,
                     qc.lesson_id,
+                    l.order_num AS lesson_order_num,
+                    l.title AS lesson_title,
+                    cs.session_date,
+                    cs.topic AS session_topic,
                     (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count,
-                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ?) AS attempt_count
+                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ?) AS attempt_count,
+                    (SELECT score FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1) AS score,
+                    (SELECT id FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1) AS submission_id
              FROM enrollments e
              JOIN classes c ON c.id = e.class_id
              JOIN quiz_classes qc ON qc.class_id = c.id
              JOIN quizzes q ON q.id = qc.quiz_id AND q.is_active = 1
+             LEFT JOIN lessons l ON l.id = qc.lesson_id
+             LEFT JOIN class_sessions cs ON cs.id = l.class_session_id
              WHERE e.student_id = ? AND e.status = 'active' AND c.id = ?
              ORDER BY q.created_at DESC",
-            [$studentId, $studentId, $classId]
+            [$studentId, $studentId, $studentId, $studentId, $classId]
+        );
+    }
+
+    /** Lấy quiz cho 1 buổi học cụ thể của học sinh */
+    public function getByLessonForStudent(int $lessonId, int $studentId): array
+    {
+        return $this->db->query(
+            "SELECT DISTINCT q.*,
+                    c.name AS class_name,
+                    qc.lesson_id,
+                    l.order_num AS lesson_order_num,
+                    l.title AS lesson_title,
+                    (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count,
+                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ?) AS attempt_count,
+                    (SELECT score FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1) AS score,
+                    (SELECT id FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1) AS submission_id
+             FROM quiz_classes qc
+             JOIN quizzes q ON q.id = qc.quiz_id AND q.is_active = 1
+             JOIN classes c ON c.id = qc.class_id
+             JOIN enrollments e ON e.class_id = c.id
+             LEFT JOIN lessons l ON l.id = qc.lesson_id
+             WHERE qc.lesson_id = ? AND e.student_id = ? AND e.status = 'active'
+             ORDER BY q.created_at DESC",
+            [$studentId, $studentId, $studentId, $lessonId, $studentId]
         );
     }
 

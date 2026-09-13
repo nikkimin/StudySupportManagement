@@ -45,13 +45,30 @@ class LessonController extends Controller
         $materials  = $this->classModel->getMaterials((int) $lesson['class_id']);
         $class      = $this->classModel->find((int) $lesson['class_id']);
 
+        // Lấy bài tập & Quiz của buổi học này
+        require_once __DIR__ . '/../../models/QuizModel.php';
+        $quizModel  = new QuizModel();
+        $quizzes    = $quizModel->getByLessonForStudent((int)$id, $studentId);
+
+        // Lấy bài tập tự luận của lớp
+        $assignments = $db->query(
+            "SELECT a.*, s.id AS submission_id, s.score, s.feedback
+             FROM assignments a
+             LEFT JOIN submissions s ON s.assignment_id = a.id AND s.student_id = ?
+             WHERE a.class_id = ?
+             ORDER BY a.created_at DESC",
+            [$studentId, (int)$lesson['class_id']]
+        );
+
         $this->view('student/lessons/show', [
-            'title'      => $lesson['title'],
-            'currentUser'=> $this->session->currentUser(),
-            'lesson'     => $lesson,
-            'allLessons' => $allLessons,
-            'materials'  => $materials,
-            'class'      => $class,
+            'title'       => $lesson['title'],
+            'currentUser' => $this->session->currentUser(),
+            'lesson'      => $lesson,
+            'allLessons'  => $allLessons,
+            'materials'   => $materials,
+            'class'       => $class,
+            'quizzes'     => $quizzes,
+            'assignments' => $assignments,
         ], 'student');
     }
 }
