@@ -10,6 +10,10 @@
         <!-- Cột trái: Chi tiết nội dung -->
         <div class="col-12 col-lg-8">
             <div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
+                <div class="mb-4 overflow-hidden rounded-4 shadow-sm" style="max-height: 280px;">
+                    <img src="<?= course_image($course['thumbnail'] ?? null) ?>" alt="<?= e($course['name']) ?>" class="w-100 object-fit-cover" style="height: 240px; display: block;">
+                </div>
+
                 <span class="badge bg-primary-custom text-white align-self-start px-3 py-2 rounded-pill mb-3 text-uppercase fw-bold" style="font-size:0.75rem;">
                     Khóa học <?= e($course['level'] ?? 'IELTS') ?>
                 </span>

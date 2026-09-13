@@ -6,7 +6,7 @@ $isGuestPublicNav = !Session::isLoggedIn();
     <header class="header-custom">
         <nav class="navbar navbar-expand-lg p-0">
             <div class="container-fluid px-0">
-                <a class="navbar-brand p-0 me-4" href="<?= url() ?>">
+                <a class="navbar-brand p-0 me-auto" href="<?= url() ?>">
                     <img src="<?= url('default_images/logo.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="max-height:50px;width:auto;">
                 </a>
 
@@ -16,25 +16,35 @@ $isGuestPublicNav = !Session::isLoggedIn();
                 </button>
 
                 <div class="collapse navbar-collapse" id="publicNavbar">
-                    <ul class="navbar-nav mx-auto gap-lg-2 my-3 my-lg-0">
+                    <ul class="navbar-nav mx-auto gap-lg-2 my-3 my-lg-0 nav-pills-custom header-nav-centered">
                         <li class="nav-item">
-                            <a class="nav-link nav-link-custom px-3 <?= active('', 'nav-link-active') ?>" href="<?= url() ?>">Trang chủ</a>
+                            <a class="nav-link nav-link-custom px-3 py-2 <?= active('', 'nav-link-active') ?>" href="<?= url() ?>">
+                                <i class="fas fa-house me-1.5 nav-item-icon"></i>Trang chủ
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link nav-link-custom px-3 <?= activeGroup('courses', 'nav-link-active') ?>" href="<?= url('courses') ?>">Khóa học</a>
+                            <a class="nav-link nav-link-custom px-3 py-2 <?= activeGroup('courses', 'nav-link-active') ?>" href="<?= url('courses') ?>">
+                                <i class="fas fa-graduation-cap me-1.5 nav-item-icon"></i>Khóa học
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link nav-link-custom px-3 <?= activeGroup('tin-tuc', 'nav-link-active') ?><?= activeGroup('news', 'nav-link-active') ?>" href="<?= url('tin-tuc') ?>">Tin tức</a>
+                            <a class="nav-link nav-link-custom px-3 py-2 <?= activeGroup('tin-tuc', 'nav-link-active') ?><?= activeGroup('news', 'nav-link-active') ?>" href="<?= url('tin-tuc') ?>">
+                                <i class="fas fa-newspaper me-1.5 nav-item-icon"></i>Tin tức
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link nav-link-custom px-3 <?= activeGroup('tai-lieu', 'nav-link-active') ?>" href="<?= url('tai-lieu') ?>">Tài liệu</a>
+                            <a class="nav-link nav-link-custom px-3 py-2 <?= activeGroup('tai-lieu', 'nav-link-active') ?>" href="<?= url('tai-lieu') ?>">
+                                <i class="fas fa-book-open me-1.5 nav-item-icon"></i>Tài liệu
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link nav-link-custom px-3" href="#" data-bs-toggle="modal" data-bs-target="#registerModal">Đăng ký học</a>
+                            <a class="nav-link nav-link-custom px-3 py-2" href="#" data-bs-toggle="modal" data-bs-target="#registerModal">
+                                <i class="fas fa-pen-to-square me-1.5 nav-item-icon"></i>Đăng ký học
+                            </a>
                         </li>
                     </ul>
 
-                    <div class="d-flex align-items-center gap-2 gap-lg-3 flex-wrap">
+                    <div class="d-flex align-items-center gap-2 gap-lg-3 flex-wrap ms-auto">
                         <button id="themeToggleBtn" class="btn theme-toggle-btn" aria-label="Chuyển đổi chế độ sáng/tối" title="Chuyển đổi chế độ sáng/tối">
                             <span class="theme-icon-sun"><i class="fas fa-sun"></i></span>
                             <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
@@ -85,15 +95,68 @@ $isGuestPublicNav = !Session::isLoggedIn();
             transition: all 0.3s ease;
         }
 
+        .header-custom .navbar {
+            position: relative;
+        }
+
+        /* Guarantee 100% absolute centering of nav pills on desktop */
+        @media (min-width: 992px) {
+            .header-nav-centered {
+                position: absolute !important;
+                left: 50% !important;
+                top: 50% !important;
+                transform: translate(-50%, -50%) !important;
+                margin: 0 !important;
+                z-index: 10;
+            }
+        }
+
+        /* Navigation Pills Wrapper */
+        .nav-pills-custom {
+            background: rgba(0, 0, 0, 0.08);
+            padding: 4px 6px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+        }
+
         .nav-link-custom {
             color: #ffffff !important;
             font-weight: 600;
+            font-size: 0.92rem;
             border-radius: 50px;
-            transition: all 0.3s;
+            transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            letter-spacing: 0.2px;
+            border: 1px solid transparent;
         }
-        .nav-link-custom:hover { background-color: rgba(255,255,255,0.15); }
+        .nav-item-icon {
+            font-size: 0.95rem;
+            opacity: 0.85;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        .nav-link-custom:hover { 
+            background: rgba(255, 255, 255, 0.22) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.35);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+        .nav-link-custom:hover .nav-item-icon {
+            transform: scale(1.18);
+            opacity: 1;
+        }
         .nav-link-custom.nav-link-active {
-            background-color: rgba(255,255,255,0.22);
+            background: #ffffff !important;
+            color: #16538E !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+            font-weight: 700;
+        }
+        .nav-link-custom.nav-link-active .nav-item-icon {
+            color: #F49819 !important;
+            opacity: 1;
         }
 
         .btn-header-nav {
@@ -224,15 +287,29 @@ $isGuestPublicNav = !Session::isLoggedIn();
             border-color: #F49819 !important;
             box-shadow: 0 0 18px rgba(244, 152, 25, 0.6) !important;
         }
+        [data-theme="dark"] .nav-pills-custom {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
         [data-theme="dark"] .nav-link-custom {
-            color: #e2e8f0 !important;
+            color: #cbd5e1 !important;
         }
         [data-theme="dark"] .nav-link-custom:hover {
+            background: rgba(244, 152, 25, 0.15) !important;
+            color: #F49819 !important;
+            border-color: rgba(244, 152, 25, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        [data-theme="dark"] .nav-link-custom:hover .nav-item-icon {
             color: #F49819 !important;
         }
         [data-theme="dark"] .nav-link-custom.nav-link-active {
-            background-color: rgba(244, 152, 25, 0.18);
-            color: #F49819 !important;
+            background: #F49819 !important;
+            color: #070d18 !important;
+            box-shadow: 0 4px 14px rgba(244, 152, 25, 0.4);
+        }
+        [data-theme="dark"] .nav-link-custom.nav-link-active .nav-item-icon {
+            color: #070d18 !important;
         }
 
         @media (max-width: 991.98px) {
