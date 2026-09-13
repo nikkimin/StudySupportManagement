@@ -32,6 +32,7 @@ $progress        = $progress ?? 0;
 $gradeHistory    = $gradeHistory ?? ['listening' => [], 'reading' => [], 'writing' => []];
 $latestAssessment= $latestAssessment ?? null;
 $recentFeedbacks = $recentFeedbacks ?? [];
+$unreadNotifications = $unreadNotifications ?? [];
 ?>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -193,6 +194,74 @@ $recentFeedbacks = $recentFeedbacks ?? [];
         </div>
     </div>
 </div>
+
+<!-- ══════════════════════════════════════════
+     THÔNG BÁO QUAN TRỌNG & KẾT QUẢ PHÚC KHẢO
+══════════════════════════════════════════ -->
+<?php if (!empty($unreadNotifications)): ?>
+<div class="mb-4" id="studentNotificationSection">
+    <?php foreach ($unreadNotifications as $notif): 
+        $isAppeal = ($notif['type'] ?? '') === 'grade_appeal_result';
+        $bgStyle = $isAppeal 
+            ? 'background: linear-gradient(135deg, rgba(244, 152, 25, 0.08) 0%, rgba(22, 83, 142, 0.06) 100%); border: 1.5px solid rgba(244, 152, 25, 0.35);' 
+            : 'background: #ffffff; border: 1px solid var(--outline-variant);';
+        $iconName = $isAppeal ? 'rate_review' : 'notifications';
+        $iconColor = $isAppeal ? '#E65100' : '#16538E';
+    ?>
+    <div class="card border-0 rounded-4 shadow-sm p-3 p-md-3 mb-2.5 position-relative notif-card-<?= (int)$notif['id'] ?>" style="<?= $bgStyle ?>">
+        <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
+            <div class="d-flex align-items-start gap-3 flex-grow-1">
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 mt-1" style="width: 44px; height: 44px; background: <?= $isAppeal ? '#FFE0B2' : '#E3F2FD' ?>;">
+                    <span class="material-symbols-outlined fs-4" style="color: <?= $iconColor ?>;"><?= $iconName ?></span>
+                </div>
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                        <h6 class="fw-bolder mb-0 text-dark" style="font-size: 0.98rem;"><?= e($notif['title']) ?></h6>
+                        <?php if ($isAppeal): ?>
+                            <span class="badge bg-warning text-dark fw-bold rounded-pill px-2.5 py-0.5 small" style="font-size: 0.7rem;">Kết quả phúc khảo</span>
+                        <?php endif; ?>
+                        <span class="text-muted small" style="font-size: 0.75rem;">• <?= date('d/m/Y H:i', strtotime($notif['created_at'])) ?></span>
+                    </div>
+                    <p class="mb-0 text-secondary small" style="line-height: 1.45;"><?= nl2br(e($notif['content'])) ?></p>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 align-self-center mt-2 mt-md-0">
+                <?php if (!empty($notif['link_url'])): ?>
+                    <a href="<?= url($notif['link_url']) ?>" class="btn btn-primary rounded-pill px-3 py-1.5 small fw-bold d-inline-flex align-items-center gap-1.5" style="font-size: 0.8rem;">
+                        <span class="material-symbols-outlined fs-5">visibility</span> Xem bài làm & điểm mới
+                    </a>
+                <?php endif; ?>
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-2.5 py-1.5 small d-inline-flex align-items-center gap-1" style="font-size: 0.75rem;" onclick="markNotifRead(<?= (int)$notif['id'] ?>)">
+                    <span class="material-symbols-outlined fs-6">check</span> Đã xem
+                </button>
+            </div>
+        </div>
+    </div>
+    <?php endforeach; ?>
+</div>
+
+<script>
+function markNotifRead(id) {
+    fetch('<?= url('student/notifications') ?>/' + id + '/read', {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json'
+        }
+    }).then(r => r.json()).then(res => {
+        if (res.success) {
+            const card = document.querySelector('.notif-card-' + id);
+            if (card) {
+                card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(-10px)';
+                setTimeout(() => card.remove(), 300);
+            }
+        }
+    });
+}
+</script>
+<?php endif; ?>
 
 <!-- ══════════════════════════════════════════
      2. BENTO STATS CARDS

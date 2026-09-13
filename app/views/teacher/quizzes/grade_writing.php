@@ -65,6 +65,20 @@ $pdfUrl = $sub['pdf_url'] ?? '';
 
 
 
+<?php if (!empty($isEdit)): ?>
+    <div class="alert alert-warning border-0 rounded-4 shadow-sm p-3 mb-4 d-flex align-items-center gap-3">
+        <span class="material-symbols-outlined text-warning fs-3">history_edu</span>
+        <div>
+            <div class="fw-bold text-dark">Chế độ: Chỉnh sửa điểm bài viết đã chấm</div>
+            <div class="small text-secondary">
+                Bài viết này đã được chấm vào lúc <strong><?= !empty($sub['graded_at']) ? date('d/m/Y H:i', strtotime($sub['graded_at'])) : '—' ?></strong>.
+                Band điểm hiện tại: <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5"><?= $sub['score'] ?? '-' ?> / 9.0</span>.
+                Mọi thay đổi sẽ được cập nhật lại vào điểm thi của học viên và ghi vết kiểm toán.
+            </div>
+        </div>
+    </div>
+<?php endif; ?>
+
 <div class="mb-4">
     <p class="text-secondary mb-0" style="font-size:.88rem;">
         Đề: <span class="fw-bold"><?= e($sub['quiz_title'] ?? '') ?></span> &nbsp;&bull;&nbsp;
@@ -168,9 +182,10 @@ $pdfUrl = $sub['pdf_url'] ?? '';
 
                 <div class="d-grid gap-2">
                     <button type="submit" class="btn btn-success rounded-pill fw-bold py-2 shadow-sm d-flex align-items-center justify-content-center gap-1">
-                        <span class="material-symbols-outlined fs-5">save</span> Lưu kết quả chấm
+                        <span class="material-symbols-outlined fs-5"><?= !empty($isEdit) ? 'published_with_changes' : 'save' ?></span>
+                        <?= !empty($isEdit) ? 'Cập nhật kết quả chấm' : 'Lưu kết quả chấm' ?>
                     </button>
-                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing') ?>" class="btn btn-light rounded-pill fw-bold py-2 border">
+                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/pending-writing' . (!empty($isEdit) ? '?tab=graded' : '')) ?>" class="btn btn-light rounded-pill fw-bold py-2 border">
                         Hủy bỏ
                     </a>
                 </div>

@@ -379,26 +379,29 @@ $exerciseCount  = $exerciseCount  ?? 0;
                         <td>
                             <?php
                             $badgeStyle = match($g['status']) {
-                                'pass'    => 'background:rgba(60,105,52,.12);color:var(--secondary)',
-                                'fail'    => 'background:rgba(186,26,26,.12);color:var(--error)',
-                                'pending' => 'background:rgba(245,124,0,.12);color:#E65100',
-                                default   => 'background:var(--surface-container-high);color:var(--outline)',
+                                'pass'         => 'background:rgba(60,105,52,.12);color:var(--secondary)',
+                                'fail'         => 'background:rgba(186,26,26,.12);color:var(--error)',
+                                'pending'      => 'background:rgba(245,124,0,.12);color:#E65100',
+                                'disqualified' => 'background:rgba(186,26,26,.2);color:#ba1a1a',
+                                default        => 'background:var(--surface-container-high);color:var(--outline)',
                             };
                             $badgeText = match($g['status']) {
-                                'pass'    => 'Đạt yêu cầu',
-                                'fail'    => 'Chưa đạt',
-                                'pending' => 'Chờ GV chấm',
-                                default   => 'Đang làm',
+                                'pass'         => 'Đạt yêu cầu',
+                                'fail'         => 'Chưa đạt',
+                                'pending'      => 'Chờ GV chấm',
+                                'disqualified' => 'Bị hủy (Vi phạm)',
+                                default        => 'Đang làm',
                             };
                             $badgeIcon = match($g['status']) {
-                                'pass'    => 'check_circle',
-                                'fail'    => 'cancel',
-                                'pending' => 'schedule',
-                                default   => 'edit',
+                                'pass'         => 'check_circle',
+                                'fail'         => 'cancel',
+                                'pending'      => 'schedule',
+                                'disqualified' => 'gavel',
+                                default        => 'edit',
                             };
                             ?>
                             <span class="badge rounded-pill px-2 py-1 fw-bold d-inline-flex align-items-center gap-1"
-                                  style="font-size: .72rem; <?= $badgeStyle ?>">
+                                  style="font-size: .72rem; <?= $badgeStyle ?>" <?= !empty($g['disqualification_reason']) ? 'title="' . e($g['disqualification_reason']) . '"' : '' ?>>
                                 <span class="material-symbols-outlined" style="font-size: .82rem;"><?= $badgeIcon ?></span>
                                 <?= $badgeText ?>
                             </span>

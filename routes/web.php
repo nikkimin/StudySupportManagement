@@ -267,6 +267,10 @@ $router->post('teacher/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggl
 $router->post('teacher/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
 $router->get('teacher/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
 $router->get('teacher/quizzes/review/{id}',     'Teacher\QuizController', 'review');
+$router->post('teacher/quizzes/attempts/{id}/disqualify', 'Teacher\QuizController', 'disqualifyAttempt');
+$router->post('teacher/quizzes/attempts/{id}/reset',      'Teacher\QuizController', 'resetAttempt');
+$router->post('teacher/quizzes/attempts/{id}/start-appeal', 'Teacher\QuizController', 'startAppeal');
+$router->post('teacher/quizzes/appeals/propose',            'Teacher\QuizController', 'proposeGradeAppeal');
 $router->get('teacher/quizzes/api-info/{id}',           'Teacher\QuizController', 'apiInfo');
 $router->post('teacher/quizzes/publish-to-document/{id}','Teacher\QuizController', 'publishToDocument');
 
@@ -283,6 +287,10 @@ $router->post('admin/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggle'
 $router->post('admin/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
 $router->get('admin/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
 $router->get('admin/quizzes/review/{id}',     'Teacher\QuizController', 'review');
+$router->post('admin/quizzes/attempts/{id}/disqualify', 'Teacher\QuizController', 'disqualifyAttempt');
+$router->post('admin/quizzes/attempts/{id}/reset',      'Teacher\QuizController', 'resetAttempt');
+$router->post('admin/quizzes/attempts/{id}/start-appeal', 'Teacher\QuizController', 'startAppeal');
+$router->post('admin/quizzes/appeals/propose',            'Teacher\QuizController', 'proposeGradeAppeal');
 $router->get('admin/quizzes/api-info/{id}',             'Teacher\QuizController', 'apiInfo');
 $router->post('admin/quizzes/publish-to-document/{id}',   'Teacher\QuizController', 'publishToDocument');
 
@@ -320,6 +328,7 @@ $router->post('student/quizzes/verify-code',    'Student\QuizController', 'verif
 $router->get('student/quizzes/{id}',            'Student\QuizController', 'show');
 $router->post('student/quizzes/{id}/submit',    'Student\QuizController', 'submit');
 $router->get('student/quizzes/result/{id}',     'Student\QuizController', 'result');
+$router->post('student/quizzes/appeal',         'Student\QuizController', 'submitAppeal');
 
 // Hồ sơ cá nhân
 $router->get('profile',                         'ProfileController', 'index');
@@ -377,3 +386,8 @@ $router->post('admin/support/bulk-start',       'Admin\SupportController', 'bulk
 $router->post('admin/support/bulk-approve',     'Admin\SupportController', 'bulkApprove');
 $router->post('admin/support/bulk-reject',      'Admin\SupportController', 'bulkReject');
 $router->post('admin/support/bulk-complete',    'Admin\SupportController', 'bulkComplete');
+$router->post('admin/support/propose-grade-change', 'Admin\SupportController', 'proposeGradeChange');
+
+// Thông báo học viên (Student notifications)
+$router->post('student/notifications/read-all',  'StudentController', 'markAllNotificationsRead');
+$router->post('student/notifications/{id}/read', 'StudentController', 'markNotificationRead');

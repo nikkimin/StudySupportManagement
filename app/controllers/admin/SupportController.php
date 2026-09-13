@@ -426,6 +426,117 @@ class SupportController extends Controller
         ]);
     }
 
+    public function proposeGradeChange(): void
+    {
+        $this->requireRole(ROLE_ADMIN, ROLE_MANAGER);
+        $this->requireCsrf();
+        if (!$this->isPost()) {
+            $this->json(['success' => false, 'message' => 'Invalid method'], 405);
+            return;
+        }
+
+        $id = (int)($_POST['id'] ?? 0);
+        $newScore = isset($_POST['new_score']) && is_numeric($_POST['new_score']) ? (float)$_POST['new_score'] : null;
+        $note = trim($_POST['admin_note'] ?? '');
+
+        if ($id <= 0 || $newScore === null) {
+            $this->json(['success' => false, 'message' => 'Vui lòng nhập điểm mới hợp lệ.'], 422);
+            return;
+        }
+
+        $request = $this->supportModel->getById($id);
+        if (!$request || $request['request_type'] !== 'grade_appeal') {
+            $this->json(['success' => false, 'message' => 'Không tìm thấy yêu cầu phúc khảo hợp lệ.'], 404);
+            return;
+        }
+
+        $attemptId = (int)str_replace('ATTEMPT-', '', $request['contract_reference'] ?? '');
+        if ($attemptId <= 0) {
+            $this->json(['success' => false, 'message' => 'Không xác định được lượt thi để phúc khảo.'], 422);
+            return;
+        }
+
+        require_once __DIR__ . '/../../models/QuizModel.php';
+        $quizModel = new QuizModel();
+        $attempt = $quizModel->getAttemptResult($attemptId);
+        if (!$attempt) {
+            $this->json(['success' => false, 'message' => 'Không tìm thấy thông tin bài thi trong hệ thống.'], 404);
+            return;
+        }
+
+        $currentUser = $this->session->currentUser();
+        $adminId = (int)$currentUser['id'];
+        $adminName = $currentUser['full_name'] ?? 'Admin';
+
+        require_once __DIR__ . '/../../models/ChangeRequestModel.php';
+        $changeRequestModel = new ChangeRequestModel();
+
+        $beforeData = [
+            'attempt_id'    => $attemptId,
+            'student_id'    => (int)$attempt['student_id'],
+            'student_name'  => $attempt['student_name'] ?? ($request['requester_name'] ?? 'Học viên'),
+            'quiz_id'       => (int)$attempt['quiz_id'],
+            'quiz_title'    => $attempt['quiz_title'],
+            'skill_type'    => $attempt['skill_type'] ?? '',
+            'current_score' => (float)$attempt['score'],
+        ];
+
+        $afterData = [
+            'attempt_id'    => $attemptId,
+            'student_id'    => (int)$attempt['student_id'],
+            'student_name'  => $attempt['student_name'] ?? ($request['requester_name'] ?? 'Học viên'),
+            'quiz_id'       => (int)$attempt['quiz_id'],
+            'quiz_title'    => $attempt['quiz_title'],
+            'skill_type'    => $attempt['skill_type'] ?? '',
+            'current_score' => (float)$attempt['score'],
+            'score'         => $newScore,
+            'desired_score' => $newScore,
+            'reason'        => $request['reason'] ?? '',
+            'proposer_note' => $note,
+        ];
+
+        $title = "Đề xuất sửa điểm phúc khảo: {$attempt['quiz_title']} (HV: {$beforeData['student_name']})";
+
+        $reqId = $changeRequestModel->createRequest(
+            ChangeRequestModel::ENTITY_GRADE_APPEAL,
+            ChangeRequestModel::ACTION_APPEAL,
+            $attemptId,
+            $title,
+            $beforeData,
+            $afterData,
+            null,
+            $adminId,
+            $adminName,
+            "Đề xuất sửa điểm từ {$beforeData['current_score']} -> {$newScore}. Ghi chú: {$note}"
+        );
+
+        // Cập nhật support_requests sang pending_approval (chờ Manager duyệt)
+        $db = Database::getInstance();
+        $db->execute(
+            "UPDATE support_requests 
+             SET status = 'pending_approval', 
+                 admin_note = ? 
+             WHERE id = ?",
+            ["Admin [{$adminName}] đề xuất điểm mới: {$newScore}. Ghi chú: {$note}", $id]
+        );
+
+        audit_log(
+            'GRADE_APPEAL_PROPOSE',
+            'Support',
+            "Admin [{$adminName}] gửi đề xuất sửa điểm phúc khảo bài thi #{$attemptId}: {$beforeData['current_score']} -> {$newScore} lên Quản lý xét duyệt.",
+            'SupportRequest',
+            (string)$id,
+            $beforeData,
+            $afterData
+        );
+
+        $this->json([
+            'success' => true,
+            'message' => 'Đã tạo yêu cầu phê duyệt sửa điểm gửi lên Quản lý (Manager) thành công!',
+            'change_request_id' => $reqId
+        ]);
+    }
+
     private function requireCsrf(): void
     {
         if (!$this->verifyCsrf()) {
