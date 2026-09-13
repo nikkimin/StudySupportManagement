@@ -1,108 +1,244 @@
 <?php
 /**
- * Teacher - Danh sách bài viết chờ chấm
+ * Teacher - Danh sách bài viết chờ chấm & đã chấm
  * @var array $pending  Từ getPendingWritingByTeacher()
+ * @var array $graded   Từ getGradedWritingByTeacher()
+ * @var string $currentTab 'pending' | 'graded'
  */
 $pending = $pending ?? [];
+$graded = $graded ?? [];
+$currentTab = $currentTab ?? 'pending';
+$baseRole = currentRole() === 'admin' ? 'admin' : 'teacher';
 ?>
 
-<?php if (!empty($pending)): ?>
-<div class="d-flex justify-content-end align-items-center mb-4">
-    <span class="badge rounded-pill px-3 py-2 fw-bold bg-danger-container text-danger shadow-sm" style="font-size:.85rem;">
-        <?= count($pending) ?> bài chờ chấm
-    </span>
-</div>
-<?php endif; ?>
-
-<?php if (empty($pending)): ?>
-<!-- Empty state -->
-<div class="card card-body border-0 shadow-sm rounded-4 text-center py-5">
-    <span class="material-symbols-outlined d-block mb-3 text-success fs-1">
-        task_alt
-    </span>
-    <p class="fw-bold mb-1" style="font-size:1rem;">Không có bài viết nào chờ chấm</p>
-    <p class="text-muted mb-4 small">Tất cả bài viết đã được chấm điểm.</p>
-    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>"
-       class="btn btn-primary rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2">
-        <span class="material-symbols-outlined fs-6">arrow_back</span> Về danh sách bài làm
-    </a>
-</div>
-
-<?php else: ?>
-
-<!-- Nhóm theo bài kiểm tra -->
-<?php
-$grouped = [];
-foreach ($pending as $row) {
-    $key = $row['quiz_id'] . '|' . ($row['class_name'] ?: 'Khác');
-    $grouped[$key][] = $row;
-}
-?>
-
-<?php foreach ($grouped as $groupKey => $rows):
-    $first = $rows[0];
-?>
-<div class="card card-body border-0 shadow-sm rounded-4 mb-4 p-4">
-    <!-- Group header -->
-    <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom">
-        <div class="d-flex align-items-center gap-2 flex-wrap">
-            <span class="badge bg-primary-container text-primary rounded-pill px-3 py-2 fw-bold" style="font-size:.75rem;">
-                <span class="material-symbols-outlined align-middle fs-6 me-1">school</span>
-                <?= e($first['class_name']) ?>
+<!-- Switch Tabs Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div class="nav nav-pills bg-light p-1 rounded-pill border d-inline-flex">
+        <a href="<?= url($baseRole . '/quizzes/pending-writing?tab=pending') ?>"
+           class="nav-link rounded-pill px-4 py-2 fw-bold d-flex align-items-center gap-2 <?= $currentTab === 'pending' ? 'active shadow-sm' : 'text-secondary' ?>">
+            <span class="material-symbols-outlined fs-5">pending_actions</span>
+            <span>Chờ chấm điểm</span>
+            <span class="badge rounded-pill <?= $currentTab === 'pending' ? 'bg-white text-primary' : 'bg-danger text-white' ?> ms-1">
+                <?= count($pending) ?>
             </span>
-            <span class="fw-bolder fs-6"><?= e($first['quiz_title']) ?></span>
-        </div>
-        <span class="badge bg-danger-container text-danger rounded-pill px-3 py-1 fw-bold" style="font-size:.75rem;">
-            <?= count($rows) ?> bài viết
-        </span>
+        </a>
+        <a href="<?= url($baseRole . '/quizzes/pending-writing?tab=graded') ?>"
+           class="nav-link rounded-pill px-4 py-2 fw-bold d-flex align-items-center gap-2 <?= $currentTab === 'graded' ? 'active shadow-sm' : 'text-secondary' ?>">
+            <span class="material-symbols-outlined fs-5">task_alt</span>
+            <span>Đã chấm điểm</span>
+            <span class="badge rounded-pill <?= $currentTab === 'graded' ? 'bg-white text-primary' : 'bg-success text-white' ?> ms-1">
+                <?= count($graded) ?>
+            </span>
+        </a>
     </div>
 
-    <!-- Danh sách bài -->
-    <div class="d-flex flex-column gap-3">
-        <?php foreach ($rows as $sub): ?>
-        <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light border border-light">
-            <div class="d-flex align-items-center gap-3">
-                <!-- Avatar / Initials -->
-                <?php if (!empty($sub['avatar'])): ?>
-                    <img src="<?= url($sub['avatar']) ?>" alt="Avatar" class="rounded-circle" style="width:40px;height:40px;object-fit:cover;">
-                <?php else: 
-                    $name = $sub['student_name'] ?? 'Học viên';
-                    $words = explode(' ', trim($name));
-                    $initial = count($words) >= 2
-                        ? mb_strtoupper(mb_substr($words[0],0,1) . mb_substr(end($words),0,1))
-                        : mb_strtoupper(mb_substr($name,0,2));
-                    $colors = ['#16538E','#1698DC','#F49819','#20A4F3','#0d1c38'];
-                    $bg = $colors[crc32($name) % count($colors)];
-                ?>
-                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width:40px;height:40px;background:<?= $bg ?>;font-size:.8rem;">
-                        <?= $initial ?>
-                    </div>
-                <?php endif; ?>
+    <div>
+        <a href="<?= url($baseRole . '/quizzes') ?>"
+           class="btn btn-outline-secondary rounded-pill px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1 shadow-xs" style="font-size:.85rem;">
+            <span class="material-symbols-outlined fs-6">arrow_back</span> Về danh sách bài thi
+        </a>
+    </div>
+</div>
 
-                <!-- Nội dung -->
-                <div>
-                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-                        <span class="fw-bold text-dark"><?= e($sub['student_name']) ?></span>
-                        <span class="badge bg-secondary text-white px-2 py-1 rounded small" style="font-size:0.65rem;">Task <?= $sub['task_num'] ?></span>
-                        <span class="text-secondary small fw-medium" style="font-size:0.75rem;">📊 <?= $sub['word_count'] ?> từ</span>
-                    </div>
-                    <div class="text-secondary small" style="font-size: 0.72rem;">
-                        <span class="material-symbols-outlined align-middle fs-6 me-1" style="font-size:0.8rem;">schedule</span>
-                        Nộp lúc: <?= date('d/m/Y H:i', strtotime($sub['submitted_at'])) ?>
-                    </div>
-                </div>
-            </div>
+<?php if ($currentTab === 'pending'): ?>
 
-            <!-- Nút chấm -->
-            <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/grade-writing/' . $sub['submission_id']) ?>"
-               class="btn btn-primary rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="font-size:.82rem;">
-                <span class="material-symbols-outlined fs-5">rate_review</span>
-                Chấm điểm
+    <?php if (empty($pending)): ?>
+    <!-- Empty state Pending -->
+    <div class="card card-body border-0 shadow-sm rounded-4 text-center py-5">
+        <span class="material-symbols-outlined d-block mb-3 text-success fs-1">
+            task_alt
+        </span>
+        <h5 class="fw-bold mb-1">Không có bài viết nào chờ chấm</h5>
+        <p class="text-muted mb-4 small">Tất cả bài viết của học viên đã được chấm điểm đầy đủ.</p>
+        <div class="d-flex justify-content-center gap-2">
+            <a href="<?= url($baseRole . '/quizzes/pending-writing?tab=graded') ?>"
+               class="btn btn-outline-primary rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2">
+                <span class="material-symbols-outlined fs-6">visibility</span> Xem các bài đã chấm
             </a>
         </div>
-        <?php endforeach; ?>
     </div>
-</div>
-<?php endforeach; ?>
+    <?php else: ?>
+
+    <!-- Nhóm theo bài kiểm tra -->
+    <?php
+    $grouped = [];
+    foreach ($pending as $row) {
+        $key = $row['quiz_id'] . '|' . ($row['class_name'] ?: 'Khác');
+        $grouped[$key][] = $row;
+    }
+    ?>
+
+    <?php foreach ($grouped as $groupKey => $rows):
+        $first = $rows[0];
+    ?>
+    <div class="card card-body border-0 shadow-sm rounded-4 mb-4 p-4">
+        <!-- Group header -->
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-3 border-bottom">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge bg-primary-container text-primary rounded-pill px-3 py-2 fw-bold" style="font-size:.75rem;">
+                    <span class="material-symbols-outlined align-middle fs-6 me-1">school</span>
+                    <?= e($first['class_name']) ?>
+                </span>
+                <span class="fw-bolder fs-6"><?= e($first['quiz_title']) ?></span>
+            </div>
+            <span class="badge bg-danger-container text-danger rounded-pill px-3 py-1 fw-bold" style="font-size:.75rem;">
+                <?= count($rows) ?> bài viết chờ chấm
+            </span>
+        </div>
+
+        <!-- Danh sách bài -->
+        <div class="d-flex flex-column gap-3">
+            <?php foreach ($rows as $sub): ?>
+            <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light border border-light flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <?php if (!empty($sub['avatar'])): ?>
+                        <img src="<?= url($sub['avatar']) ?>" alt="Avatar" class="rounded-circle" style="width:42px;height:42px;object-fit:cover;">
+                    <?php else: 
+                        $name = $sub['student_name'] ?? 'Học viên';
+                        $words = explode(' ', trim($name));
+                        $initial = count($words) >= 2
+                            ? mb_strtoupper(mb_substr($words[0],0,1) . mb_substr(end($words),0,1))
+                            : mb_strtoupper(mb_substr($name,0,2));
+                        $colors = ['#16538E','#1698DC','#F49819','#20A4F3','#0d1c38'];
+                        $bg = $colors[crc32($name) % count($colors)];
+                    ?>
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-xs" style="width:42px;height:42px;background:<?= $bg ?>;font-size:.85rem;">
+                            <?= $initial ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                            <span class="fw-bold text-dark fs-6"><?= e($sub['student_name']) ?></span>
+                            <span class="badge bg-secondary text-white px-2 py-0.5 rounded small" style="font-size:0.68rem;">Task <?= $sub['task_num'] ?></span>
+                            <span class="text-secondary small fw-medium" style="font-size:0.75rem;">📊 <?= $sub['word_count'] ?> từ</span>
+                        </div>
+                        <div class="text-secondary small" style="font-size: 0.75rem;">
+                            <span class="material-symbols-outlined align-middle fs-6 me-1" style="font-size:0.85rem;">schedule</span>
+                            Nộp lúc: <?= date('d/m/Y H:i', strtotime($sub['submitted_at'])) ?>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nút chấm -->
+                <a href="<?= url($baseRole . '/quizzes/grade-writing/' . $sub['submission_id']) ?>"
+                   class="btn btn-primary rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="font-size:.82rem;">
+                    <span class="material-symbols-outlined fs-5">rate_review</span>
+                    Chấm điểm ngay
+                </a>
+            </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+    <?php endforeach; ?>
+    <?php endif; ?>
+
+<?php else: ?>
+    <!-- ═══ TAB: ĐÃ CHẤM (GRADED SUBMISSIONS) ═══ -->
+    <?php if (empty($graded)): ?>
+    <div class="card card-body border-0 shadow-sm rounded-4 text-center py-5">
+        <span class="material-symbols-outlined d-block mb-3 text-secondary fs-1">
+            inventory_2
+        </span>
+        <h5 class="fw-bold mb-1">Chưa có bài viết nào được chấm</h5>
+        <p class="text-muted mb-4 small">Khi bạn hoàn thành chấm bài, danh sách bài đã chấm và nút sửa điểm sẽ hiển thị tại đây.</p>
+        <a href="<?= url($baseRole . '/quizzes/pending-writing?tab=pending') ?>"
+           class="btn btn-primary rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2">
+            <span class="material-symbols-outlined fs-6">rate_review</span> Chuyển sang chấm bài
+        </a>
+    </div>
+    <?php else: ?>
+
+    <div class="card card-body border-0 shadow-sm rounded-4 p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.88rem;">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 py-3" style="width: 25%;">Học viên &amp; Lớp</th>
+                        <th class="py-3" style="width: 22%;">Bài thi &amp; Task</th>
+                        <th class="py-3 text-center" style="width: 20%;">4 Tiêu chí IELTS</th>
+                        <th class="py-3 text-center" style="width: 10%;">Band Score</th>
+                        <th class="py-3" style="width: 13%;">Ngày chấm</th>
+                        <th class="pe-4 py-3 text-end" style="width: 10%;">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($graded as $g): ?>
+                    <tr>
+                        <!-- Học viên -->
+                        <td class="ps-4 py-3">
+                            <div class="d-flex align-items-center gap-2.5">
+                                <?php if (!empty($g['avatar'])): ?>
+                                    <img src="<?= url($g['avatar']) ?>" alt="Avatar" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
+                                <?php else: 
+                                    $name = $g['student_name'] ?? 'Học viên';
+                                    $words = explode(' ', trim($name));
+                                    $initial = count($words) >= 2
+                                        ? mb_strtoupper(mb_substr($words[0],0,1) . mb_substr(end($words),0,1))
+                                        : mb_strtoupper(mb_substr($name,0,2));
+                                    $colors = ['#16538E','#1698DC','#F49819','#20A4F3','#0d1c38'];
+                                    $bg = $colors[crc32($name) % count($colors)];
+                                ?>
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width:36px;height:36px;background:<?= $bg ?>;font-size:.75rem;">
+                                        <?= $initial ?>
+                                    </div>
+                                <?php endif; ?>
+                                <div>
+                                    <div class="fw-bold text-dark"><?= e($g['student_name']) ?></div>
+                                    <div class="text-secondary small" style="font-size:0.72rem;">
+                                        <?= e($g['class_name'] ?: 'Lớp học') ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Bài thi -->
+                        <td class="py-3">
+                            <div class="fw-semibold text-dark text-truncate" style="max-width: 220px;" title="<?= e($g['quiz_title']) ?>">
+                                <?= e($g['quiz_title']) ?>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 mt-0.5">
+                                <span class="badge bg-secondary-subtle text-secondary border px-1.5 py-0.5 rounded" style="font-size: 0.68rem;">Task <?= $g['task_num'] ?></span>
+                                <span class="text-muted small" style="font-size: 0.72rem;"><?= (int)$g['word_count'] ?> từ</span>
+                            </div>
+                        </td>
+
+                        <!-- 4 tiêu chí -->
+                        <td class="py-3 text-center">
+                            <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                <span class="badge bg-light text-dark border px-2 py-1" title="Task Achievement">TA: <b><?= $g['score_task_achievement'] ?? '-' ?></b></span>
+                                <span class="badge bg-light text-dark border px-2 py-1" title="Coherence & Cohesion">CC: <b><?= $g['score_coherence'] ?? '-' ?></b></span>
+                                <span class="badge bg-light text-dark border px-2 py-1" title="Lexical Resource">LR: <b><?= $g['score_lexical'] ?? '-' ?></b></span>
+                                <span class="badge bg-light text-dark border px-2 py-1" title="Grammatical Range & Accuracy">GRA: <b><?= $g['score_grammar'] ?? '-' ?></b></span>
+                            </div>
+                        </td>
+
+                        <!-- Band score -->
+                        <td class="py-3 text-center">
+                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1.5 fw-bold fs-6">
+                                <?= $g['score'] !== null ? number_format((float)$g['score'], 1) : '—' ?>
+                            </span>
+                        </td>
+
+                        <!-- Ngày chấm -->
+                        <td class="py-3 text-secondary small">
+                            <?= !empty($g['graded_at']) ? date('d/m/Y H:i', strtotime($g['graded_at'])) : '—' ?>
+                        </td>
+
+                        <!-- Action: Sửa điểm -->
+                        <td class="pe-4 py-3 text-end">
+                            <a href="<?= url($baseRole . '/quizzes/grade-writing/' . $g['submission_id']) ?>"
+                               class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-1 shadow-xs" title="Chỉnh sửa điểm và nhận xét">
+                                <span class="material-symbols-outlined fs-6">edit</span>
+                                <span>Sửa điểm</span>
+                            </a>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <?php endif; ?>
 
 <?php endif; ?>

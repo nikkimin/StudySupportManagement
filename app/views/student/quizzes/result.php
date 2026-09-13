@@ -16,6 +16,8 @@ $writingTotal = count($writingSubmissions);
 $writingGraded = count(array_filter($writingSubmissions, fn($w) => $w['score'] !== null));
 $hasPending = $writingTotal > 0 && $writingGraded < $writingTotal;
 $isPending = ($skill === 'writing' && $hasPending);
+$isDisqualified = ($attempt['status'] ?? '') === 'disqualified';
+$latestAppeal = $latestAppeal ?? null;
 ?>
 
 <style>
@@ -75,7 +77,39 @@ $isPending = ($skill === 'writing' && $hasPending);
 </style>
 
 <!-- Header kết quả -->
-<?php if ($isPending): ?>
+<?php if ($isDisqualified): ?>
+    <div class="rounded-4 p-4 p-md-5 mb-4 text-center text-white shadow-sm"
+         style="background: linear-gradient(135deg, #ba1a1a 0%, #780000 100%);">
+        <div class="mb-3">
+            <span class="material-symbols-outlined" style="font-size:4.5rem;opacity:.95;">gavel</span>
+        </div>
+        <h2 class="fw-bolder mb-2" style="font-size:2rem;letter-spacing:-0.5px;">BÀI THI BỊ HỦY DO VI PHẠM QUY CHẾ</h2>
+        <p class="mb-3 opacity-90 fw-medium" style="font-size:1rem;">
+            <?= e($attempt['quiz_title']) ?>
+        </p>
+        <div class="d-inline-block bg-black bg-opacity-25 rounded-4 p-3 px-4 mb-4 text-start" style="max-width: 600px;">
+            <div class="small text-warning fw-bold text-uppercase mb-1">
+                <span class="material-symbols-outlined fs-6 align-middle me-1">warning</span>Lý do kỷ luật:
+            </div>
+            <div class="text-white fs-6">
+                <?= e($attempt['disqualification_reason'] ?? 'Học viên vi phạm quy chế thi cử của trung tâm.') ?>
+            </div>
+            <div class="small opacity-75 mt-2">
+                Thời gian xử lý: <?= !empty($attempt['disqualified_at']) ? date('d/m/Y H:i', strtotime($attempt['disqualified_at'])) : date('d/m/Y H:i') ?>
+            </div>
+        </div>
+        <div class="d-flex justify-content-center gap-4 flex-wrap">
+            <div class="rounded-4 p-3 px-4" style="background:rgba(255,255,255,.15);min-width:110px;">
+                <div class="fw-bolder" style="font-size:1.8rem;">0.0</div>
+                <div class="opacity-75" style="font-size:.72rem;font-weight:600;text-transform:uppercase;">Điểm ghi nhận (/9.0)</div>
+            </div>
+            <div class="rounded-4 p-3 px-4" style="background:rgba(255,255,255,.15);min-width:110px;">
+                <div class="fw-bolder" style="font-size:1.8rem;">Vi phạm</div>
+                <div class="opacity-75" style="font-size:.72rem;font-weight:600;text-transform:uppercase;">Trạng thái kỷ luật</div>
+            </div>
+        </div>
+    </div>
+<?php elseif ($isPending): ?>
     <div class="rounded-4 p-4 p-md-5 mb-4 text-center text-white shadow-sm"
          style="background: linear-gradient(135deg, #F49819 0%, #D9800A 100%);">
         <div class="mb-3">
@@ -275,12 +309,169 @@ $isPending = ($skill === 'writing' && $hasPending);
     </div>
 </div>
 
-<!-- Navigation buttons -->
-<div class="d-flex justify-content-center gap-3 mt-4 pt-3 border-top">
+<!-- Appeal Status Banner (nếu có) -->
+<?php 
+$activeAppeal = $supportAppeal ?? ($latestAppeal ? [
+    'status' => $latestAppeal['status'] === 'approved' ? 'completed' : ($latestAppeal['status'] === 'pending' ? 'pending_approval' : 'rejected'),
+    'created_at' => $latestAppeal['created_at'],
+    'reason' => $latestAppeal['description'] ?? '',
+    'admin_note' => $latestAppeal['review_note'] ?? '',
+    'rejection_reason' => $latestAppeal['review_note'] ?? '',
+] : null);
+?>
+<?php if ($activeAppeal): ?>
+    <div class="mt-4">
+        <?php if ($activeAppeal['status'] === 'sent'): ?>
+            <div class="alert alert-warning border-0 rounded-4 shadow-sm p-3.5 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-warning bg-opacity-25 p-2 d-flex align-items-center justify-content-center text-warning-emphasis">
+                        <span class="material-symbols-outlined fs-4">send</span>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark">Đã gửi đơn phúc khảo</div>
+                        <div class="small text-secondary">
+                            Đơn gửi lúc <strong><?= date('d/m/Y H:i', strtotime($activeAppeal['created_at'])) ?></strong>.
+                            Đang chờ Giáo viên bộ môn hoặc Quản trị viên tiếp nhận bài thi.
+                            <?= !empty($activeAppeal['reason']) ? '<br>Lý do: <em>"' . e($activeAppeal['reason']) . '"</em>' : '' ?>
+                        </div>
+                    </div>
+                </div>
+                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">Chờ tiếp nhận</span>
+            </div>
+        <?php elseif ($activeAppeal['status'] === 'processing'): ?>
+            <div class="alert alert-info border-0 rounded-4 shadow-sm p-3.5 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-info bg-opacity-25 p-2 d-flex align-items-center justify-content-center text-info-emphasis">
+                        <span class="material-symbols-outlined fs-4">pending</span>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-dark">Đơn phúc khảo đã được tiếp nhận</div>
+                        <div class="small text-secondary">
+                            Giáo viên / Quản trị viên đang thẩm định và chấm lại bài làm của bạn.
+                        </div>
+                    </div>
+                </div>
+                <span class="badge bg-info text-dark px-3 py-2 rounded-pill fw-bold">Đang xử lý</span>
+            </div>
+        <?php elseif ($activeAppeal['status'] === 'pending_approval'): ?>
+            <div class="alert alert-primary border-0 rounded-4 shadow-sm p-3.5 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-primary bg-opacity-25 p-2 d-flex align-items-center justify-content-center text-primary">
+                        <span class="material-symbols-outlined fs-4">hourglass_top</span>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-primary-emphasis">Đã có đề xuất điểm mới - Chờ duyệt</div>
+                        <div class="small text-secondary">
+                            Giáo viên/Admin đã đề xuất điều chỉnh điểm và gửi lên Quản lý (Manager) phê duyệt chính thức.
+                        </div>
+                    </div>
+                </div>
+                <span class="badge bg-primary text-white px-3 py-2 rounded-pill fw-bold">Chờ Manager duyệt</span>
+            </div>
+        <?php elseif ($activeAppeal['status'] === 'completed'): ?>
+            <div class="alert alert-success border-0 rounded-4 shadow-sm p-3.5 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-success bg-opacity-25 p-2 d-flex align-items-center justify-content-center text-success">
+                        <span class="material-symbols-outlined fs-4">verified</span>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-success-emphasis">Đơn phúc khảo đã được phê duyệt!</div>
+                        <div class="small text-secondary">
+                            Điểm số đã được điều chỉnh cập nhật chính thức trên hệ thống.
+                            <?= !empty($activeAppeal['admin_note']) ? '<br>Ghi chú: <em>"' . e($activeAppeal['admin_note']) . '"</em>' : '' ?>
+                        </div>
+                    </div>
+                </div>
+                <span class="badge bg-success text-white px-3 py-2 rounded-pill fw-bold">Đã duyệt & đổi điểm</span>
+            </div>
+        <?php elseif ($activeAppeal['status'] === 'rejected'): ?>
+            <div class="alert alert-danger border-0 rounded-4 shadow-sm p-3.5 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-danger bg-opacity-25 p-2 d-flex align-items-center justify-content-center text-danger">
+                        <span class="material-symbols-outlined fs-4">cancel</span>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-danger-emphasis">Đơn phúc khảo không được chấp thuận</div>
+                        <div class="small text-secondary">
+                            Điểm số ban đầu của bài thi được giữ nguyên.
+                            <?= !empty($activeAppeal['rejection_reason']) ? '<br>Lý do: <em>"' . e($activeAppeal['rejection_reason']) . '"</em>' : '' ?>
+                        </div>
+                    </div>
+                </div>
+                <span class="badge bg-danger text-white px-3 py-2 rounded-pill fw-bold">Từ chối</span>
+            </div>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
+
+<!-- Navigation & Action buttons -->
+<div class="d-flex flex-wrap justify-content-center gap-3 mt-4 pt-3 border-top">
     <a href="<?= url('student/quizzes') ?>" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-bold d-inline-flex align-items-center gap-2">
         <span class="material-symbols-outlined fs-5">arrow_back</span> Về danh sách
     </a>
+    
+    <?php 
+    $canAppeal = !$isDisqualified && !$isPending && (!$activeAppeal || in_array($activeAppeal['status'], ['rejected'], true));
+    if ($canAppeal): ?>
+        <button type="button" class="btn btn-outline-warning rounded-pill px-4 py-2 fw-bold text-dark d-inline-flex align-items-center gap-2 shadow-xs" data-bs-toggle="modal" data-bs-target="#appealModal">
+            <span class="material-symbols-outlined fs-5">rate_review</span> Gửi đơn phúc khảo điểm
+        </button>
+    <?php endif; ?>
+
     <a href="<?= url('student/grades') ?>" class="btn btn-primary rounded-pill px-4 py-2 fw-bold text-white d-inline-flex align-items-center gap-2">
         <span class="material-symbols-outlined fs-5">grade</span> Bảng kết quả học tập
     </a>
+</div>
+
+<!-- Modal Gửi Đơn Phúc Khảo -->
+<div class="modal fade" id="appealModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="POST" action="<?= url('student/quizzes/appeal') ?>">
+                <?= csrfField() ?>
+                <input type="hidden" name="attempt_id" value="<?= (int)$attempt['id'] ?>">
+
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined text-warning">rate_review</span>
+                        Gửi Đơn Phúc Khảo Điểm Thi
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <div class="p-3 bg-light rounded-3 mb-3 border">
+                        <div class="d-flex justify-content-between small text-secondary mb-1">
+                            <span>Bài thi:</span>
+                            <strong class="text-dark"><?= e($attempt['quiz_title']) ?></strong>
+                        </div>
+                        <div class="d-flex justify-content-between small text-secondary">
+                            <span>Điểm hiện tại:</span>
+                            <strong class="text-primary fs-6"><?= $score !== null ? $score : '—' ?> / 9.0</strong>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Band điểm mong muốn xem lại (Tùy chọn)</label>
+                        <input type="number" step="0.5" min="0" max="9" name="desired_score" class="form-control rounded-3" placeholder="VD: 7.0">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Lý do phúc khảo cụ thể <span class="text-danger">*</span></label>
+                        <textarea name="reason" class="form-control rounded-3" rows="4" required placeholder="Nêu rõ câu hỏi hoặc tiêu chí bạn cảm thấy cần được chấm phúc khảo lại..."></textarea>
+                    </div>
+
+                    <div class="alert alert-info border-0 rounded-3 small p-2.5 mb-0 d-flex align-items-start gap-2">
+                        <span class="material-symbols-outlined fs-6 mt-0.5">info</span>
+                        <div>Đơn khiếu nại sẽ được chuyển trực tiếp tới Ban Quản lý và Tổ trưởng chuyên môn thẩm định độc lập.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                        Gửi đơn phúc khảo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>

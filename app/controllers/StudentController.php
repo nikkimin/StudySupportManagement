@@ -300,19 +300,24 @@ class StudentController extends Controller
         $currentClassId = !empty($myCourses[0]['class_id']) ? (int)$myCourses[0]['class_id'] : null;
         $progressPct = $this->reportModel->getStudentProgressPercentage($studentId, $currentClassId);
 
+        // 7. Thông báo quan trọng & Kết quả phúc khảo điểm
+        require_once __DIR__ . '/../models/NotificationModel.php';
+        $notifModel = new NotificationModel();
+        $unreadNotifications = $notifModel->getUnreadByUser($studentId);
+
         $this->view('student/dashboard', [
-            'title'              => 'Dashboard | Học viên',
-            'currentUser'        => $currentUser,
-            'greeting'           => $greeting,
-            'activeCourses'      => count($myCourses),
-            'pendingQuizzes'     => $pendingQuizzesCount,
-            'pendingTasks'       => $pendingTasks,
-            'nextSession'        => $nextSession,
-            'upcomingEvents'     => $upcomingEvents,
-            'myCourses'          => $myCourses,
-            'enrolledClasses'    => $myCourses,
-            'attendance'         => $attendancePct,
-            'attendanceStats'    => [
+            'title'               => 'Dashboard | Học viên',
+            'currentUser'         => $currentUser,
+            'greeting'            => $greeting,
+            'activeCourses'       => count($myCourses),
+            'pendingQuizzes'      => $pendingQuizzesCount,
+            'pendingTasks'        => $pendingTasks,
+            'nextSession'         => $nextSession,
+            'upcomingEvents'      => $upcomingEvents,
+            'myCourses'           => $myCourses,
+            'enrolledClasses'     => $myCourses,
+            'attendance'          => $attendancePct,
+            'attendanceStats'     => [
                 'total'    => $totalAtt,
                 'present'  => $presentAtt,
                 'absent'   => $absentAtt,
@@ -320,13 +325,39 @@ class StudentController extends Controller
                 'pct'      => $attendancePct,
                 'health'   => $attendanceHealth,
             ],
-            'gpa'                => $gpa,
-            'currentCourse'      => !empty($myCourses) ? reset($myCourses) : null,
-            'progress'           => $progressPct,
-            'gradeHistory'       => $gradeHistory,
-            'latestAssessment'   => $latestAssessment,
-            'recentFeedbacks'    => $recentFeedbacks,
+            'gpa'                 => $gpa,
+            'currentCourse'       => !empty($myCourses) ? reset($myCourses) : null,
+            'progress'            => $progressPct,
+            'gradeHistory'        => $gradeHistory,
+            'latestAssessment'    => $latestAssessment,
+            'recentFeedbacks'     => $recentFeedbacks,
+            'unreadNotifications' => $unreadNotifications,
         ], 'student');
+    }
+
+    public function markNotificationRead(string $id): void
+    {
+        $this->requireRole(ROLE_STUDENT);
+        $studentId = (int)$this->session->get('user_id');
+        $notificationId = (int)$id;
+
+        require_once __DIR__ . '/../models/NotificationModel.php';
+        $notifModel = new NotificationModel();
+        $ok = $notifModel->markAsRead($notificationId, $studentId);
+
+        $this->json(['success' => $ok]);
+    }
+
+    public function markAllNotificationsRead(): void
+    {
+        $this->requireRole(ROLE_STUDENT);
+        $studentId = (int)$this->session->get('user_id');
+
+        require_once __DIR__ . '/../models/NotificationModel.php';
+        $notifModel = new NotificationModel();
+        $ok = $notifModel->markAllAsRead($studentId);
+
+        $this->json(['success' => $ok]);
     }
 
     public function learningPath(): void

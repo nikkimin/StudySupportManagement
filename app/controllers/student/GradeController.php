@@ -38,7 +38,9 @@ class GradeController extends Controller
                 $hasPendingWriting = !empty($writingSubmissions) && count(array_filter($writingSubmissions, fn($w) => $w['score'] === null)) > 0;
             }
 
-            if (!$submitted) {
+            if (($a['status'] ?? '') === 'disqualified') {
+                $status = 'disqualified';
+            } elseif (!$submitted) {
                 $status = 'doing';
             } elseif ($hasPendingWriting) {
                 $status = 'pending';
@@ -47,24 +49,25 @@ class GradeController extends Controller
             }
 
             $grades[] = [
-                'id'                 => (int)$a['id'],
-                'attempt_id'         => (int)$a['id'],
-                'quiz_id'            => (int)$a['quiz_id'],
-                'title'              => $a['quiz_title'],
-                'skill_type'         => $skillType,
-                'category'           => $category,
-                'class_name'         => $a['class_name'] ?? 'Tất cả lớp',
-                'lesson_order_num'   => $a['lesson_order_num'] ?? null,
-                'lesson_title'       => $a['lesson_title'] ?? null,
-                'score'              => $score,
-                'pass_score'         => $passScore,
-                'correct_count'      => (int)($a['correct_count'] ?? 0),
-                'total_questions'    => (int)($a['total_questions'] ?? 0),
-                'status'             => $status,
-                'date'               => $submitted ? $a['submitted_at'] : null,
-                'has_result'         => $submitted,
-                'writing_task_count' => (int)($a['writing_task_count'] ?? 1),
-                'pdf_url'            => $a['pdf_url'] ?? '',
+                'id'                      => (int)$a['id'],
+                'attempt_id'              => (int)$a['id'],
+                'quiz_id'                 => (int)$a['quiz_id'],
+                'title'                   => $a['quiz_title'],
+                'skill_type'              => $skillType,
+                'category'                => $category,
+                'class_name'              => $a['class_name'] ?? 'Tất cả lớp',
+                'lesson_order_num'        => $a['lesson_order_num'] ?? null,
+                'lesson_title'            => $a['lesson_title'] ?? null,
+                'score'                   => $score,
+                'pass_score'              => $passScore,
+                'correct_count'           => (int)($a['correct_count'] ?? 0),
+                'total_questions'         => (int)($a['total_questions'] ?? 0),
+                'status'                  => $status,
+                'disqualification_reason' => $a['disqualification_reason'] ?? null,
+                'date'                    => $submitted ? $a['submitted_at'] : null,
+                'has_result'              => $submitted,
+                'writing_task_count'      => (int)($a['writing_task_count'] ?? 1),
+                'pdf_url'                 => $a['pdf_url'] ?? '',
             ];
         }
 
@@ -77,7 +80,7 @@ class GradeController extends Controller
 
         // ── Thống kê điểm & Phân loại theo Kỹ năng / Mục đích ──────
         $submittedGrades = array_filter($grades, fn($g) => $g['status'] !== 'doing');
-        $gradedGrades    = array_filter($submittedGrades, fn($g) => $g['status'] !== 'pending' && $g['score'] !== null);
+        $gradedGrades    = array_filter($submittedGrades, fn($g) => $g['status'] !== 'pending' && $g['status'] !== 'disqualified' && $g['score'] !== null);
         $pendingCount    = count(array_filter($grades, fn($g) => $g['status'] === 'pending'));
         $passCount       = count(array_filter($gradedGrades, fn($g) => $g['status'] === 'pass'));
         $totalGrades     = count($grades);

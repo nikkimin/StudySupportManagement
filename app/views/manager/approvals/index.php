@@ -164,6 +164,10 @@ $currentKeyword = $filters['keyword'] ?? '';
                            class="btn btn-sm rounded-pill px-3 fw-semibold <?= $currentEntity === 'assessment' ? 'btn-primary' : 'btn-outline-secondary' ?>">
                             <span class="material-symbols-outlined fs-6 align-middle me-1">fact_check</span>Đánh giá
                         </a>
+                        <a href="<?= url('manager/change-requests?' . http_build_query(array_merge($filters, ['entity_type' => 'grade_appeal', 'page' => 1]))) ?>" 
+                           class="btn btn-sm rounded-pill px-3 fw-semibold <?= $currentEntity === 'grade_appeal' ? 'btn-primary' : 'btn-outline-secondary' ?>">
+                            <span class="material-symbols-outlined fs-6 align-middle me-1">military_tech</span>Phúc khảo điểm
+                        </a>
                     </div>
                     <?php if (!empty($currentStatus) || !empty($currentEntity) || !empty($currentAction) || !empty($currentKeyword)): ?>
                         <a href="<?= url('manager/change-requests') ?>" class="text-danger text-decoration-none small fw-semibold d-inline-flex align-items-center gap-1">
@@ -253,11 +257,12 @@ $currentKeyword = $filters['keyword'] ?? '';
                         <?php foreach ($requests as $r): ?>
                             <?php
                             $entityLabels = [
-                                'course'     => ['label' => 'Khóa học', 'badge' => 'bg-info-subtle text-info-emphasis border-info-subtle', 'icon' => 'auto_stories'],
-                                'class'      => ['label' => 'Lớp học', 'badge' => 'bg-primary-subtle text-primary border-primary-subtle', 'icon' => 'meeting_room'],
-                                'contract'   => ['label' => 'Hợp đồng', 'badge' => 'bg-warning-subtle text-warning-emphasis border-warning-subtle', 'icon' => 'description'],
-                                'enrollment' => ['label' => 'Ghi danh', 'badge' => 'bg-purple-subtle text-purple border-purple-subtle', 'icon' => 'how_to_reg'],
-                                'assessment' => ['label' => 'Đánh giá', 'badge' => 'bg-success-subtle text-success border-success-subtle', 'icon' => 'fact_check'],
+                                'course'       => ['label' => 'Khóa học', 'badge' => 'bg-info-subtle text-info-emphasis border-info-subtle', 'icon' => 'auto_stories'],
+                                'class'        => ['label' => 'Lớp học', 'badge' => 'bg-primary-subtle text-primary border-primary-subtle', 'icon' => 'meeting_room'],
+                                'contract'     => ['label' => 'Hợp đồng', 'badge' => 'bg-warning-subtle text-warning-emphasis border-warning-subtle', 'icon' => 'description'],
+                                'enrollment'   => ['label' => 'Ghi danh', 'badge' => 'bg-purple-subtle text-purple border-purple-subtle', 'icon' => 'how_to_reg'],
+                                'assessment'   => ['label' => 'Đánh giá', 'badge' => 'bg-success-subtle text-success border-success-subtle', 'icon' => 'fact_check'],
+                                'grade_appeal' => ['label' => 'Phúc khảo điểm', 'badge' => 'bg-danger-subtle text-danger border-danger-subtle', 'icon' => 'military_tech'],
                             ];
                             $eInfo = $entityLabels[$r['entity_type']] ?? ['label' => $r['entity_type'], 'badge' => 'bg-light text-dark', 'icon' => 'folder'];
 
@@ -267,6 +272,7 @@ $currentKeyword = $filters['keyword'] ?? '';
                                 'delete'         => ['label' => 'Xóa bỏ', 'class' => 'bg-danger-subtle text-danger border-danger-subtle', 'icon' => 'delete'],
                                 'add_student'    => ['label' => 'Thêm HV', 'class' => 'bg-info-subtle text-info-emphasis border-info-subtle', 'icon' => 'person_add'],
                                 'remove_student' => ['label' => 'Xóa HV', 'class' => 'bg-warning-subtle text-warning-emphasis border-warning-subtle', 'icon' => 'person_remove'],
+                                'appeal'         => ['label' => 'Phúc khảo', 'class' => 'bg-warning-subtle text-warning-emphasis border-warning-subtle', 'icon' => 'rate_review'],
                             ];
                             $aInfo = $actionBadges[$r['action_type']] ?? ['label' => $r['action_type'], 'class' => 'bg-light text-dark', 'icon' => 'build'];
                             ?>

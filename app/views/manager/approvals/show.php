@@ -46,11 +46,12 @@ $fieldDict = [
 ];
 
 $entityLabels = [
-    'course'     => ['label' => 'Khóa học', 'badge' => 'bg-info-subtle text-info-emphasis border border-info-subtle', 'icon' => 'auto_stories'],
-    'class'      => ['label' => 'Lớp học', 'badge' => 'bg-primary-subtle text-primary border border-primary-subtle', 'icon' => 'local_library'],
-    'contract'   => ['label' => 'Hợp đồng', 'badge' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle', 'icon' => 'description'],
-    'enrollment' => ['label' => 'Ghi danh', 'badge' => 'bg-purple-subtle text-purple border border-purple-subtle', 'icon' => 'how_to_reg'],
-    'assessment' => ['label' => 'Phiếu đánh giá', 'badge' => 'bg-info-subtle text-primary border border-info-subtle', 'icon' => 'assignment_turned_in'],
+    'course'       => ['label' => 'Khóa học', 'badge' => 'bg-info-subtle text-info-emphasis border border-info-subtle', 'icon' => 'auto_stories'],
+    'class'        => ['label' => 'Lớp học', 'badge' => 'bg-primary-subtle text-primary border border-primary-subtle', 'icon' => 'local_library'],
+    'contract'     => ['label' => 'Hợp đồng', 'badge' => 'bg-warning-subtle text-warning-emphasis border border-warning-subtle', 'icon' => 'description'],
+    'enrollment'   => ['label' => 'Ghi danh', 'badge' => 'bg-purple-subtle text-purple border border-purple-subtle', 'icon' => 'how_to_reg'],
+    'assessment'   => ['label' => 'Phiếu đánh giá', 'badge' => 'bg-info-subtle text-primary border border-info-subtle', 'icon' => 'assignment_turned_in'],
+    'grade_appeal' => ['label' => 'Phúc khảo điểm', 'badge' => 'bg-danger-subtle text-danger border border-danger-subtle', 'icon' => 'military_tech'],
 ];
 $eInfo = $entityLabels[$entity] ?? ['label' => $entity, 'badge' => 'bg-light text-dark', 'icon' => 'folder'];
 
@@ -60,6 +61,7 @@ $actionBadges = [
     'delete'         => ['label' => 'Xóa bỏ', 'class' => 'bg-danger text-white'],
     'add_student'    => ['label' => 'Thêm học viên', 'class' => 'bg-info text-dark'],
     'remove_student' => ['label' => 'Xóa học viên', 'class' => 'bg-warning text-dark'],
+    'appeal'         => ['label' => 'Phúc khảo', 'class' => 'bg-warning text-dark'],
 ];
 $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary text-white'];
 ?>
@@ -360,9 +362,16 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
                         <span class="material-symbols-outlined fs-6 align-middle me-1">info</span>
                         Sau khi duyệt, dữ liệu sẽ được cập nhật trực tiếp vào hệ thống ngay lập tức và ghi nhận vào Nhật ký Kiểm toán.
                     </div>
+                    <?php if ($entity === 'grade_appeal'): ?>
+                        <div class="mb-3 p-3 bg-light rounded-3 border">
+                            <label class="form-label fw-bold small mb-1 text-primary">Điểm số phê duyệt chính thức (/9.0):</label>
+                            <input type="number" step="0.5" min="0" max="9" name="approved_score" class="form-control fw-bold fs-6" value="<?= htmlspecialchars((string)($after['desired_score'] ?? $after['score'] ?? $before['current_score'] ?? '')) ?>" required>
+                            <div class="text-muted extra-small mt-1" style="font-size: 0.75rem;">Điểm này sẽ được ghi đè trực tiếp vào kết quả bài thi của học viên ngay khi bạn duyệt.</div>
+                        </div>
+                    <?php endif; ?>
                     <div class="mb-0">
                         <label for="approveNote" class="form-label fw-semibold">Ghi chú phê duyệt (Tùy chọn):</label>
-                        <textarea class="form-control" id="approveNote" name="note" rows="3" placeholder="Nhập lời dặn hoặc ghi chú cho Admin..."></textarea>
+                        <textarea class="form-control" id="approveNote" name="note" rows="3" placeholder="Nhập lời dặn hoặc ghi chú phản hồi cho học viên..."></textarea>
                     </div>
                 </div>
                 <div class="modal-footer bg-light">

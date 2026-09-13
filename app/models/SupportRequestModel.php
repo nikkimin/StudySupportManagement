@@ -225,10 +225,54 @@ class SupportRequestModel extends Model
     {
         return (bool)$this->db->execute(
             "UPDATE support_requests
-             SET status = 'processing'
-             WHERE id = ? AND status = 'sent' AND request_type IN ('account_support', 'error_report', 'feedback', 'other')",
-            [$id]
+             SET status = 'processing', reviewed_by = ?, reviewed_at = NOW()
+             WHERE id = ? AND status = 'sent' AND request_type IN ('account_support', 'error_report', 'feedback', 'other', 'grade_appeal')",
+            [$adminId, $id]
         );
+    }
+
+    /**
+     * Lấy đơn phúc khảo theo attemptId
+     */
+    public function getAppealByAttemptId(int $attemptId): ?array
+    {
+        $row = $this->db->queryOne(
+            "SELECT sr.*, u.full_name AS requester_name
+             FROM `{$this->table}` sr
+             LEFT JOIN `users` u ON sr.user_id = u.id
+             WHERE sr.request_type = 'grade_appeal' AND sr.contract_reference = ?
+             ORDER BY sr.id DESC LIMIT 1",
+            ["ATTEMPT-{$attemptId}"]
+        );
+        return $row ?: null;
+    }
+
+    /**
+     * Lấy map danh sách đơn phúc khảo mới nhất theo danh sách attempt IDs
+     */
+    public function getAppealsForAttempts(array $attemptIds): array
+    {
+        if (empty($attemptIds)) return [];
+        $placeholders = implode(',', array_fill(0, count($attemptIds), '?'));
+        $references = array_map(fn($id) => "ATTEMPT-{$id}", $attemptIds);
+        $rows = $this->db->query(
+            "SELECT sr.*, u.full_name AS requester_name
+             FROM `{$this->table}` sr
+             LEFT JOIN `users` u ON sr.user_id = u.id
+             WHERE sr.request_type = 'grade_appeal' AND sr.contract_reference IN ({$placeholders})
+             ORDER BY sr.id DESC",
+            $references
+        );
+
+        $result = [];
+        foreach ($rows as $r) {
+            $ref = $r['contract_reference'];
+            $attId = (int)str_replace('ATTEMPT-', '', $ref);
+            if (!isset($result[$attId])) {
+                $result[$attId] = $r;
+            }
+        }
+        return $result;
     }
 
     public function canComplete(int $id): bool

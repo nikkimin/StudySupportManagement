@@ -82,11 +82,17 @@ class ManagerApprovalController extends Controller
         $currentUser = $this->session->currentUser();
         $note = trim($this->input('note', ''));
 
+        $overrideAfter = null;
+        if (isset($_POST['approved_score']) && is_numeric($_POST['approved_score'])) {
+            $overrideAfter = ['score' => (float)$_POST['approved_score']];
+        }
+
         $res = $this->changeRequestModel->executeApprovedAction(
             (int) $id,
             (int) ($currentUser['id'] ?? 0),
             $currentUser['full_name'] ?? 'Manager',
-            $note ?: null
+            $note ?: null,
+            $overrideAfter
         );
 
         if ($this->isAjaxRequest()) {
