@@ -13,12 +13,14 @@ class ChangeRequestModel extends Model
     public const ENTITY_CLASS      = 'class';
     public const ENTITY_ENROLLMENT = 'enrollment';
     public const ENTITY_ASSESSMENT = 'assessment';
+    public const ENTITY_GRADE_APPEAL = 'grade_appeal';
 
     public const ACTION_CREATE         = 'create';
     public const ACTION_UPDATE         = 'update';
     public const ACTION_DELETE         = 'delete';
     public const ACTION_ADD_STUDENT    = 'add_student';
     public const ACTION_REMOVE_STUDENT = 'remove_student';
+    public const ACTION_APPEAL         = 'appeal';
 
     /**
      * Tạo một yêu cầu thay đổi mới
@@ -267,6 +269,18 @@ class ChangeRequestModel extends Model
     }
 
     /**
+     * Lấy yêu cầu mới nhất của một target cụ thể (bất kể trạng thái)
+     */
+    public function getLatestRequestForTarget(string $entityType, int $targetId): ?array
+    {
+        $sql = "SELECT * FROM `{$this->table}` 
+                WHERE `entity_type` = ? AND `target_id` = ? 
+                ORDER BY `id` DESC LIMIT 1";
+        $row = $this->db->queryOne($sql, [$entityType, $targetId]);
+        return $row ?: null;
+    }
+
+    /**
      * Lấy danh sách map [target_id => request] các yêu cầu pending theo entity_type
      */
     public function getPendingMap(string $entityType): array
@@ -286,7 +300,7 @@ class ChangeRequestModel extends Model
     /**
      * Manager Phê duyệt và Thực thi Yêu cầu (Database Transaction)
      */
-    public function executeApprovedAction(int $id, int $managerId, string $managerName, ?string $note = null): array
+    public function executeApprovedAction(int $id, int $managerId, string $managerName, ?string $note = null, ?array $overrideAfterData = null): array
     {
         $request = $this->getDetail($id);
         if (!$request) {
@@ -301,6 +315,9 @@ class ChangeRequestModel extends Model
         $actionType = $request['action_type'];
         $targetId   = !empty($request['target_id']) ? (int) $request['target_id'] : null;
         $afterData  = $request['after_data_array'] ?? [];
+        if ($overrideAfterData !== null && !empty($overrideAfterData)) {
+            $afterData = array_merge($afterData, $overrideAfterData);
+        }
         $beforeData = $request['before_data_array'] ?? [];
         $extraData  = $request['extra_data_array'] ?? [];
 
@@ -536,6 +553,72 @@ class ChangeRequestModel extends Model
                     }
                     break;
 
+                case self::ENTITY_GRADE_APPEAL:
+                    $attemptId = (int)$targetId;
+                    $newScore = isset($afterData['score']) ? (float)$afterData['score'] : (isset($afterData['desired_score']) ? (float)$afterData['desired_score'] : null);
+                    if ($newScore !== null) {
+                        $this->db->execute(
+                            "UPDATE quiz_attempts SET score = ? WHERE id = ?",
+                            [$newScore, $attemptId]
+                        );
+
+                        // Nếu là bài writing, cập nhật writing_submissions tương ứng
+                        $this->db->execute(
+                            "UPDATE writing_submissions SET score = ? WHERE attempt_id = ?",
+                            [$newScore, $attemptId]
+                        );
+
+                        // Lấy thông tin student_id và quiz_title
+                        $attemptInfo = $this->db->queryOne(
+                            "SELECT a.student_id, q.title AS quiz_title 
+                             FROM quiz_attempts a 
+                             JOIN quizzes q ON a.quiz_id = q.id 
+                             WHERE a.id = ?",
+                            [$attemptId]
+                        );
+                        $studentId = (int)($attemptInfo['student_id'] ?? ($afterData['student_id'] ?? 0));
+                        $quizTitle = $attemptInfo['quiz_title'] ?? ($afterData['quiz_title'] ?? 'Bài kiểm tra');
+
+                        // Đồng bộ cập nhật trạng thái trong support_requests sang completed
+                        $syncNote = "Phúc khảo được phê duyệt. Điểm mới: " . number_format($newScore, 1) . "/9.0." . ($note ? " Ghi chú: {$note}" : "");
+                        $this->db->execute(
+                            "UPDATE support_requests 
+                             SET status = 'completed',
+                                 reviewed_by = ?,
+                                 reviewed_at = NOW(),
+                                 completed_by = ?,
+                                 completed_at = NOW(),
+                                 admin_note = ?
+                             WHERE request_type = 'grade_appeal' AND contract_reference = ? AND status IN ('sent', 'pending_approval', 'processing')",
+                            [$managerId, $managerId, $syncNote, "ATTEMPT-{$attemptId}"]
+                        );
+
+                        // Tự động bắn thông báo cho Học sinh (user_notifications)
+                        if ($studentId > 0) {
+                            require_once __DIR__ . '/NotificationModel.php';
+                            $notifModel = new NotificationModel();
+                            $notifModel->sendReminder(
+                                $studentId,
+                                $managerId,
+                                'grade_appeal_result',
+                                "Kết quả phúc khảo: Bài thi {$quizTitle} đã được cập nhật điểm",
+                                "Điểm bài thi {$quizTitle} của bạn đã được cập nhật thành " . number_format($newScore, 1) . "/9.0 sau phúc khảo. Nhấn để xem chi tiết.",
+                                "student/quizzes/result/{$attemptId}"
+                            );
+                        }
+                    }
+
+                    audit_log(
+                        'GRADE_APPEAL_APPROVE',
+                        'Grade',
+                        "Manager [{$managerName}] phê duyệt phúc khảo điểm bài thi attempt #{$attemptId}: Điểm mới {$newScore} (Đề xuất: {$request['requested_by_name']})",
+                        'QuizAttempt',
+                        (string)$attemptId,
+                        $beforeData,
+                        $afterData
+                    );
+                    break;
+
                 default:
                     throw new RuntimeException("Phân hệ '{$entityType}' không được hỗ trợ phê duyệt.");
             }
@@ -549,6 +632,9 @@ class ChangeRequestModel extends Model
                 'reviewed_at'       => date('Y-m-d H:i:s'),
                 'review_note'       => $note,
             ];
+            if ($overrideAfterData !== null && !empty($overrideAfterData)) {
+                $updateData['after_data'] = json_encode($afterData, JSON_UNESCAPED_UNICODE);
+            }
             $this->update($id, $updateData);
 
             $pdo->commit();
@@ -591,6 +677,43 @@ class ChangeRequestModel extends Model
         ];
 
         $this->update($id, $updateData);
+
+        // Đồng bộ cập nhật trạng thái rejected trong support_requests nếu là grade_appeal
+        if ($request['entity_type'] === self::ENTITY_GRADE_APPEAL) {
+            $attemptId = (int)$request['target_id'];
+            $this->db->execute(
+                "UPDATE support_requests 
+                 SET status = 'rejected',
+                     reviewed_by = ?,
+                     reviewed_at = NOW(),
+                     rejection_reason = ?
+                 WHERE request_type = 'grade_appeal' AND contract_reference = ? AND status IN ('sent', 'pending_approval', 'processing')",
+                [$managerId, $reason, "ATTEMPT-{$attemptId}"]
+            );
+
+            // Lấy thông tin học sinh để gửi thông báo từ chối
+            $attemptInfo = $this->db->queryOne(
+                "SELECT a.student_id, q.title AS quiz_title 
+                 FROM quiz_attempts a 
+                 JOIN quizzes q ON a.quiz_id = q.id 
+                 WHERE a.id = ?",
+                [$attemptId]
+            );
+            $studentId = (int)($attemptInfo['student_id'] ?? 0);
+            $quizTitle = $attemptInfo['quiz_title'] ?? 'Bài kiểm tra';
+            if ($studentId > 0) {
+                require_once __DIR__ . '/NotificationModel.php';
+                $notifModel = new NotificationModel();
+                $notifModel->sendReminder(
+                    $studentId,
+                    $managerId,
+                    'grade_appeal_result',
+                    "Kết quả phúc khảo: Đơn phúc khảo bài thi {$quizTitle} không được chấp thuận",
+                    "Đơn phúc khảo bài thi {$quizTitle} của bạn đã bị từ chối với lý do: {$reason}.",
+                    "student/quizzes/result/{$attemptId}"
+                );
+            }
+        }
 
         audit_log(
             'APPROVAL_REJECT',
@@ -707,6 +830,20 @@ class ChangeRequestModel extends Model
                     'speaking_details'      => ['label' => 'Tiêu chí chi tiết Speaking', 'icon' => 'rule'],
                     'writing_task1_details' => ['label' => 'Tiêu chí Task 1 Writing', 'icon' => 'rule'],
                     'writing_task2_details' => ['label' => 'Tiêu chí Task 2 Writing', 'icon' => 'rule'],
+                ]);
+
+            case self::ENTITY_GRADE_APPEAL:
+                return array_merge($common, [
+                    'student_id'    => ['label' => 'Mã học viên', 'icon' => 'person'],
+                    'student_name'  => ['label' => 'Họ tên học viên', 'icon' => 'person'],
+                    'quiz_id'       => ['label' => 'Mã bài thi', 'icon' => 'quiz'],
+                    'quiz_title'    => ['label' => 'Tên bài kiểm tra', 'icon' => 'quiz'],
+                    'attempt_id'    => ['label' => 'Mã lượt thi (Attempt ID)', 'icon' => 'pin'],
+                    'current_score' => ['label' => 'Điểm hiện tại', 'icon' => 'grade'],
+                    'desired_score' => ['label' => 'Điểm mong muốn / Đề xuất', 'icon' => 'military_tech'],
+                    'reason'        => ['label' => 'Lý do khiếu nại của học viên', 'icon' => 'chat_bubble'],
+                    'skill_type'    => ['label' => 'Kỹ năng kiểm tra', 'icon' => 'psychology'],
+                    'score'         => ['label' => 'Điểm số phê duyệt', 'icon' => 'grade'],
                 ]);
 
             default:

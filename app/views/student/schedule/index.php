@@ -279,7 +279,7 @@ foreach ($scheduleData as $dateStr => $events) {
 <!-- Main Grid -->
 <div class="row g-4 align-items-start">
     <div class="col-12">
-        <div class="schedule-container p-3 p-md-4">
+        <div id="scheduleCalendar" class="schedule-container p-3 p-md-4">
 
             <!-- Top Header & Navigation -->
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
@@ -393,6 +393,9 @@ foreach ($scheduleData as $dateStr => $events) {
                             ?>
                             <td class="p-0 border-0">
                                 <div class="cal-cell<?= !empty($events) ? ' has-events' : '' ?><?= $isToday ? ' today-cell' : '' ?>"
+                                     id="<?= $isToday ? 'today' : ('day-' . $dateStrFull) ?>"
+                                     data-date="<?= $dateStrFull ?>"
+                                     data-highlight-id="day-<?= $dateStrFull ?>"
                                      <?= !empty($events) ? 'role="button" tabindex="0" data-bs-toggle="modal" data-bs-target="#sessionDetailModal" data-date="' . $dateStrFull . '" data-events="' . $eventJson . '"' : '' ?>>
                                     
                                     <!-- Header của ô ngày -->

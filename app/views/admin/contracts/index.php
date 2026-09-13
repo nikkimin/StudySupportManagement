@@ -115,7 +115,7 @@ if (class_exists('ChangeRequestModel')) {
                     </tr>
                 <?php else: ?>
                     <?php foreach ($contracts as $c): ?>
-                    <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low">
+                    <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low" id="contract-<?= (int)$c['id'] ?>" data-highlight-id="<?= (int)$c['id'] ?>">
                         <td class="px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
                             <?= $stt++ ?>
                         </td>

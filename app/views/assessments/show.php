@@ -144,7 +144,7 @@ function formatReportComment(?string $text): string {
                 <!-- Listening -->
                 <tr>
                     <td class="text-center align-middle" style="border: 1px solid #000; padding: 10px;">
-                        <strong>Nghe</strong><br><span class="text-secondary" style="font-size:11px;">(Listening)</span>
+                        <strong>Kỹ năng Nghe</strong>
                     </td>
                     <td class="text-center align-middle fw-bold" style="border: 1px solid #000; padding: 10px; font-size: 14px;">
                         <?= e($report['listening_score'] ?: '—') ?>
@@ -159,7 +159,7 @@ function formatReportComment(?string $text): string {
                 <!-- Reading -->
                 <tr>
                     <td class="text-center align-middle" style="border: 1px solid #000; padding: 10px;">
-                        <strong>Đọc</strong><br><span class="text-secondary" style="font-size:11px;">(Reading)</span>
+                        <strong>Kỹ năng Đọc</strong>
                     </td>
                     <td class="text-center align-middle fw-bold" style="border: 1px solid #000; padding: 10px; font-size: 14px;">
                         <?= e($report['reading_score'] ?: '—') ?>
@@ -175,7 +175,7 @@ function formatReportComment(?string $text): string {
                 <?php if (!$has_writing_details): ?>
                 <tr>
                     <td class="text-center align-middle" style="border: 1px solid #000; padding: 10px;">
-                        <strong>Viết</strong><br><span class="text-secondary" style="font-size:11px;">(Writing)</span>
+                        <strong>Kỹ năng Viết</strong>
                     </td>
                     <td class="text-center align-middle fw-bold" style="border: 1px solid #000; padding: 10px; font-size: 14px;">
                         <?= e($report['writing_score'] ?: '--') ?>
@@ -192,7 +192,7 @@ function formatReportComment(?string $text): string {
                 <?php if (!$has_speaking_details): ?>
                 <tr>
                     <td class="text-center align-middle" style="border: 1px solid #000; padding: 10px;">
-                        <strong>Nói</strong><br><span class="text-secondary" style="font-size:11px;">(Speaking)</span>
+                        <strong>Kỹ năng Nói</strong>
                     </td>
                     <td class="text-center align-middle fw-bold" style="border: 1px solid #000; padding: 10px; font-size: 14px;">
                         <?= e($report['speaking_score'] ?: '--') ?>
@@ -286,10 +286,10 @@ function formatReportComment(?string $text): string {
         <ul style="list-style-type: none; padding-left: 0;">
             <?php 
             $skillsMap = [
-                'listening_link' => 'Nghe (Listening)',
-                'reading_link' => 'Đọc (Reading)',
-                'speaking_link' => 'Nói (Speaking)',
-                'writing_link' => 'Viết (Writing)'
+                'listening_link' => 'Kỹ năng Nghe',
+                'reading_link'   => 'Kỹ năng Đọc',
+                'speaking_link'  => 'Kỹ năng Nói',
+                'writing_link'   => 'Kỹ năng Viết'
             ];
             $hasLinks = false;
             foreach ($skillsMap as $key => $lbl):

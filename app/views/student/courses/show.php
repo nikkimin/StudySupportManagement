@@ -113,7 +113,7 @@ $lessons      = $lessons      ?? [];
                             $lessonQuizzes = array_filter($quizzes ?? [], fn($q) => (int)($q['lesson_id'] ?? 0) === (int)$l['lesson_id']);
                         }
                     ?>
-                    <div class="px-4 py-3 hover-row" style="border-bottom:1px solid var(--outline-variant);">
+                    <div id="session-<?= $l['id'] ?>" data-session-id="<?= $l['id'] ?>" class="px-4 py-3 hover-row session-item-row" style="border-bottom:1px solid var(--outline-variant); transition: all 0.3s ease;">
                         <div class="d-flex align-items-center gap-3">
                             <!-- Số thứ tự -->
                             <div class="rounded-circle d-flex align-items-center justify-content-center fw-bolder text-white flex-shrink-0"
@@ -138,18 +138,18 @@ $lessons      = $lessons      ?? [];
                                     <span style="color:var(--primary);"><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">smart_display</span> Video bài giảng</span>
                                     <?php endif; ?>
                                     <?php if (!empty($lessonQuizzes)): ?>
-                                    <span style="color:var(--primary);"><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">assignment</span> <?= count($lessonQuizzes) ?> bài tập</span>
+                                    <span style="color:var(--secondary);"><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">assignment</span> <?= count($lessonQuizzes) ?> bài tập</span>
                                     <?php endif; ?>
                                 </div>
                             </div>
 
-                            <!-- Nút xem -->
-                            <?php if ($st === 'taught' && !empty($l['lesson_id'])): ?>
+                            <!-- Nút xem chi tiết buổi học -->
+                            <?php if (!empty($l['lesson_id'])): ?>
                             <a href="<?= url('student/lessons/' . $l['lesson_id']) ?>"
-                               class="btn btn-sm fw-bold rounded-pill flex-shrink-0"
-                               style="background:var(--primary);color:white;border:none;font-size:0.78rem;padding:6px 14px;">
-                                <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">play_arrow</span>
-                                Xem bài học
+                               class="btn btn-sm fw-bold rounded-pill flex-shrink-0 d-inline-flex align-items-center gap-1"
+                               style="background:var(--primary);color:white;border:none;font-size:0.78rem;padding:6px 14px;box-shadow: 0 2px 6px rgba(22, 83, 142, 0.15);">
+                                <span class="material-symbols-outlined" style="font-size:0.95rem;">play_arrow</span>
+                                Vào học & Làm bài
                             </a>
                             <?php else: ?>
                             <span class="badge rounded-pill fw-medium flex-shrink-0"
@@ -158,42 +158,6 @@ $lessons      = $lessons      ?? [];
                             </span>
                             <?php endif; ?>
                         </div>
-
-                        <!-- Nested Quizzes (Bài tập của buổi học) -->
-                        <?php if (!empty($lessonQuizzes)): ?>
-                            <div class="mt-3 ps-5 border-start ms-3" style="border-width: 2px !important; border-color: var(--primary-container) !important;">
-                                <div class="d-flex flex-column gap-2">
-                                    <?php foreach ($lessonQuizzes as $q): 
-                                        $hasSub = !empty($q['submission_id']);
-                                        $isOverdue = !empty($q['due_date']) && strtotime($q['due_date']) < time() && !$hasSub;
-                                    ?>
-                                        <div class="d-flex align-items-center justify-content-between p-2 rounded-2 bg-light border" style="font-size: 0.8rem;">
-                                            <div class="d-flex align-items-center gap-2 overflow-hidden">
-                                                <span class="material-symbols-outlined text-primary" style="font-size: 1.1rem;">assignment</span>
-                                                <span class="fw-bold text-truncate"><?= e($q['title']) ?></span>
-                                                <span class="text-outline" style="font-size: 0.72rem;">(<?= $q['question_count'] ?> câu)</span>
-                                                <?php if ($hasSub): ?>
-                                                    <span class="badge rounded-pill bg-success-subtle text-success fw-bold px-2 py-0_5" style="font-size: 0.65rem;">Điểm: <?= $q['score'] ?></span>
-                                                <?php elseif ($isOverdue): ?>
-                                                    <span class="badge rounded-pill bg-danger-subtle text-danger fw-bold px-2 py-0_5" style="font-size: 0.65rem;">Quá hạn</span>
-                                                <?php else: ?>
-                                                    <span class="badge rounded-pill bg-warning-subtle text-warning fw-bold px-2 py-0_5" style="font-size: 0.65rem;">Chưa làm</span>
-                                                <?php endif; ?>
-                                            </div>
-                                            <div class="ps-3 flex-shrink-0">
-                                                <?php if ($hasSub): ?>
-                                                    <a href="<?= url('student/quizzes/result/' . $q['id']) ?>" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0_5 fw-bold" style="font-size: 0.7rem;">Kết quả</a>
-                                                <?php elseif ($isOverdue): ?>
-                                                    <button class="btn btn-xs rounded-pill px-2 py-0_5 disabled" style="font-size: 0.7rem;">Khóa</button>
-                                                <?php else: ?>
-                                                    <a href="<?= url('student/quizzes/' . $q['id']) ?>" class="btn btn-xs btn-primary text-white rounded-pill px-3 py-0_5 fw-bold" style="font-size: 0.7rem;">Làm bài</a>
-                                                <?php endif; ?>
-                                            </div>
-                                        </div>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-                        <?php endif; ?>
                     </div>
                     <?php endforeach; ?>
                 <?php else: ?>
@@ -225,6 +189,16 @@ $lessons      = $lessons      ?? [];
                         <div class="flex-grow-1 overflow-hidden">
                             <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
                                 <span class="fw-bold" style="font-size:0.9rem;"><?= e($q['title']) ?></span>
+                                <?php if (!empty($q['lesson_order_num']) || !empty($q['lesson_title'])): ?>
+                                    <span class="badge rounded-pill bg-primary-subtle text-primary fw-bold" style="font-size:0.7rem;padding:3px 10px;">
+                                        <span class="material-symbols-outlined align-middle" style="font-size:0.8rem;">event_available</span>
+                                        Buổi <?= $q['lesson_order_num'] ?? '—' ?><?= !empty($q['lesson_title']) ? ': ' . e($q['lesson_title']) : '' ?>
+                                    </span>
+                                <?php else: ?>
+                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary fw-bold" style="font-size:0.7rem;padding:3px 10px;">
+                                        Toàn khóa học
+                                    </span>
+                                <?php endif; ?>
                                 <?php if ($hasSub): ?>
                                     <span class="badge rounded-pill fw-bold" style="background:#E8F5E9;color:#2E7D32;font-size:0.65rem;padding:3px 8px;">
                                         Hoàn thành
@@ -245,7 +219,7 @@ $lessons      = $lessons      ?? [];
                                     <span><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">alarm</span> Hạn nộp: <?= date('d/m/Y H:i', strtotime($q['due_date'])) ?></span>
                                 <?php endif; ?>
                                 <?php if ($hasSub): ?>
-                                    <span class="fw-bold" style="color:var(--primary);"><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">grade</span> Điểm: <?= $q['score'] ?></span>
+                                    <span class="fw-bold" style="color:var(--primary);"><span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">grade</span> Điểm: <?= number_format((float)$q['score'], 1) ?>/9.0</span>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -284,6 +258,34 @@ $lessons      = $lessons      ?? [];
     </div>
 </div>
 
+<style>
+@keyframes sessionGlowPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(22, 152, 220, 0.8);
+        background-color: #FFF9C4 !important;
+        border-left: 5px solid #F49819 !important;
+    }
+    30% {
+        box-shadow: 0 0 0 10px rgba(22, 152, 220, 0.35);
+        background-color: #E2EFFE !important;
+        border-left: 5px solid #1698DC !important;
+    }
+    60% {
+        box-shadow: 0 0 0 16px rgba(22, 152, 220, 0.15);
+        background-color: #FFF9C4 !important;
+        border-left: 5px solid #F49819 !important;
+    }
+    100% {
+        box-shadow: none;
+        background-color: transparent;
+        border-left: 1px solid var(--outline-variant);
+    }
+}
+.session-highlight-glow {
+    animation: sessionGlowPulse 3.5s ease-in-out forwards !important;
+}
+</style>
+
 <script>
 function switchView(viewType) {
     const lessonsDiv = document.getElementById('tab-lessons');
@@ -311,4 +313,31 @@ function switchView(viewType) {
         btnLessons.style.color = 'var(--on-surface)';
     }
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    function checkAndHighlight() {
+        const hash = window.location.hash;
+        let targetId = null;
+        if (hash && hash.startsWith('#session-')) {
+            targetId = hash.substring(1);
+        } else {
+            const urlParams = new URLSearchParams(window.location.search);
+            const hl = urlParams.get('highlight_session');
+            if (hl) targetId = 'session-' + hl;
+        }
+
+        if (targetId) {
+            switchView('lessons');
+            setTimeout(() => {
+                const el = document.getElementById(targetId);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.add('session-highlight-glow');
+                }
+            }, 250);
+        }
+    }
+    checkAndHighlight();
+    window.addEventListener('hashchange', checkAndHighlight);
+});
 </script>

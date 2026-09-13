@@ -24,6 +24,7 @@ if (!function_exists('getTypeLabelText')) {
             'class_opening' => 'Khai giảng khóa/lớp học',
             'feedback' => 'Góp ý',
             'leave_request' => 'Xin nghỉ học',
+            'grade_appeal' => 'Phúc khảo điểm thi',
             'other' => 'Khác',
         ];
         return $labels[$type] ?? 'Khác';
@@ -41,6 +42,7 @@ if (!function_exists('getTypeIconName')) {
             'class_opening' => 'school',
             'feedback' => 'forum',
             'leave_request' => 'event_busy',
+            'grade_appeal' => 'rate_review',
             default => 'help',
         };
     }
@@ -55,6 +57,7 @@ $typeOptions = [
     'class_opening' => 'Khai giảng khóa/lớp học',
     'feedback' => 'Góp ý',
     'leave_request' => 'Xin nghỉ học',
+    'grade_appeal' => 'Phúc khảo điểm thi',
     'other' => 'Khác',
 ];
 ?>

@@ -10,14 +10,115 @@ class AssignmentController extends Controller
         $this->requireRole(ROLE_STUDENT, ROLE_ADMIN);
     }
 
-    public function index(): void
+    public function index(?int $targetId = null): void
     {
         $currentUser = $this->session->currentUser();
+        $studentId   = (int)($currentUser['id'] ?? 0);
 
-        // ═══════════════════════════════════════════════════
-        // MOCK DATA - Thay bằng query DB khi có Model
-        // ═══════════════════════════════════════════════════
-        $assignments = [
+        $db = Database::getInstance();
+        $dbRows = $db->query(
+            "SELECT a.id, a.title, a.description, a.due_date, a.max_score, a.file_path,
+                    cl.name AS course, u.full_name AS teacher,
+                    s.id AS submission_id, s.score, s.feedback, s.submitted_at,
+                    CASE 
+                        WHEN s.id IS NULL THEN 'pending'
+                        WHEN s.score IS NOT NULL THEN 'graded'
+                        ELSE 'submitted'
+                    END AS status
+             FROM assignments a
+             JOIN enrollments e ON e.class_id = a.class_id
+             JOIN classes cl ON a.class_id = cl.id
+             LEFT JOIN users u ON a.teacher_id = u.id
+             LEFT JOIN submissions s ON s.assignment_id = a.id AND s.student_id = ?
+             WHERE e.student_id = ? AND e.status = 'active'
+             ORDER BY a.due_date ASC",
+            [$studentId, $studentId]
+        );
+
+        $assignments = [];
+        if (!empty($dbRows)) {
+            foreach ($dbRows as $row) {
+                $maxScore = (float)($row['max_score'] ?? 10.0);
+                $rawScore = $row['score'] !== null ? (float)$row['score'] : null;
+                $score = ($rawScore !== null && $maxScore > 0) ? round(($rawScore / $maxScore) * 9.0, 1) : null;
+
+                $assignments[] = [
+                    'id'           => (int)$row['id'],
+                    'submission_id'=> !empty($row['submission_id']) ? (int)$row['submission_id'] : null,
+                    'title'        => $row['title'],
+                    'course'       => $row['course'] ?? 'Khóa học',
+                    'teacher'      => $row['teacher'] ?? 'Giảng viên',
+                    'description'  => $row['description'] ?? '',
+                    'deadline'     => $row['due_date'] ? date('Y-m-d H:i', strtotime($row['due_date'])) : date('Y-m-d H:i', strtotime('+7 days')),
+                    'status'       => $row['status'],
+                    'type'         => 'writing',
+                    'max_score'    => $maxScore,
+                    'score'        => $score,
+                    'submitted_at' => $row['submitted_at'],
+                    'feedback'     => $row['feedback'] ?? null,
+                ];
+            }
+        }
+
+        if (empty($assignments)) {
+            $assignments = $this->getMockAssignments();
+        }
+
+        // Lọc tab từ query string hoặc từ targetId
+        $activeTab = $_GET['tab'] ?? null;
+        if ($targetId !== null) {
+            foreach ($assignments as $item) {
+                if ($item['id'] === $targetId || (!empty($item['submission_id']) && $item['submission_id'] === $targetId)) {
+                    $activeTab = $item['status'];
+                    break;
+                }
+            }
+        }
+
+        if (!in_array($activeTab, ['pending', 'submitted', 'graded'])) {
+            $activeTab = 'pending';
+        }
+
+        // Thống kê
+        $total     = count($assignments);
+        $pending   = count(array_filter($assignments, fn($a) => $a['status'] === 'pending'));
+        $submitted = count(array_filter($assignments, fn($a) => $a['status'] === 'submitted'));
+        $graded    = count(array_filter($assignments, fn($a) => $a['status'] === 'graded'));
+
+        $gradedItems  = array_filter($assignments, fn($a) => $a['status'] === 'graded' && $a['score'] !== null);
+        $avgScore     = count($gradedItems) > 0
+            ? round(array_sum(array_column(array_values($gradedItems), 'score')) / count($gradedItems), 1)
+            : null;
+
+        $this->view('student/assignments', [
+            'title'       => 'Bài tập | Học viên',
+            'currentUser' => $currentUser,
+            'assignments' => $assignments,
+            'total'       => $total,
+            'pending'     => $pending,
+            'submitted'   => $submitted,
+            'graded'      => $graded,
+            'avgScore'    => $avgScore,
+            'activeTab'   => $activeTab,
+            'targetId'    => $targetId,
+        ], 'student');
+    }
+
+    public function show(int $id): void
+    {
+        $this->index($id);
+    }
+
+    public function submit(int $id): void
+    {
+        // TODO: Xử lý nộp bài (POST)
+        header('Location: ' . url('student/assignments'));
+        exit;
+    }
+
+    private function getMockAssignments(): array
+    {
+        return [
             // ── Đang chờ nộp (pending) ──
             [
                 'id'          => 1,
@@ -61,7 +162,6 @@ class AssignmentController extends Controller
                 'submitted_at'=> null,
                 'feedback'    => null,
             ],
-
             // ── Đã nộp, chờ chấm (submitted) ──
             [
                 'id'          => 4,
@@ -91,7 +191,6 @@ class AssignmentController extends Controller
                 'submitted_at'=> date('Y-m-d H:i', strtotime('-3 days 1 hour')),
                 'feedback'    => null,
             ],
-
             // ── Đã chấm (graded) ──
             [
                 'id'          => 6,
@@ -103,7 +202,7 @@ class AssignmentController extends Controller
                 'status'      => 'graded',
                 'type'        => 'speaking',
                 'max_score'   => 100,
-                'score'       => 88,
+                'score'       => 8.0,
                 'submitted_at'=> date('Y-m-d H:i', strtotime('-8 days')),
                 'feedback'    => 'Phát âm tốt, cấu trúc câu rõ ràng. Cần cải thiện vocabulary để tự nhiên hơn.',
             ],
@@ -117,7 +216,7 @@ class AssignmentController extends Controller
                 'status'      => 'graded',
                 'type'        => 'quiz',
                 'max_score'   => 100,
-                'score'       => 76,
+                'score'       => 7.0,
                 'submitted_at'=> date('Y-m-d H:i', strtotime('-11 days')),
                 'feedback'    => 'Nắm khá tốt Type 1 và 2. Cần ôn lại Mixed Conditional.',
             ],
@@ -131,52 +230,10 @@ class AssignmentController extends Controller
                 'status'      => 'graded',
                 'type'        => 'quiz',
                 'max_score'   => 100,
-                'score'       => 95,
+                'score'       => 8.5,
                 'submitted_at'=> date('Y-m-d H:i', strtotime('-14 days 2 hours')),
                 'feedback'    => 'Xuất sắc! Nắm vững hầu hết idioms. Tiếp tục duy trì.',
             ],
         ];
-
-        // Thống kê
-        $total     = count($assignments);
-        $pending   = count(array_filter($assignments, fn($a) => $a['status'] === 'pending'));
-        $submitted = count(array_filter($assignments, fn($a) => $a['status'] === 'submitted'));
-        $graded    = count(array_filter($assignments, fn($a) => $a['status'] === 'graded'));
-
-        $gradedItems  = array_filter($assignments, fn($a) => $a['status'] === 'graded' && $a['score'] !== null);
-        $avgScore     = count($gradedItems) > 0
-            ? round(array_sum(array_column(array_values($gradedItems), 'score')) / count($gradedItems) / 10, 1)
-            : null;
-
-        // Lọc tab từ query string
-        $activeTab = $_GET['tab'] ?? 'pending';
-        if (!in_array($activeTab, ['pending', 'submitted', 'graded'])) {
-            $activeTab = 'pending';
-        }
-
-        $this->view('student/assignments', [
-            'title'       => 'Bài tập | Học viên',
-            'currentUser' => $currentUser,
-            'assignments' => $assignments,
-            'total'       => $total,
-            'pending'     => $pending,
-            'submitted'   => $submitted,
-            'graded'      => $graded,
-            'avgScore'    => $avgScore,
-            'activeTab'   => $activeTab,
-        ], 'student');
-    }
-
-    public function show(int $id): void
-    {
-        // TODO: Hiển thị chi tiết bài tập
-        $this->view('student/assignments', [], 'student');
-    }
-
-    public function submit(int $id): void
-    {
-        // TODO: Xử lý nộp bài (POST)
-        header('Location: ' . url('student/assignments'));
-        exit;
     }
 }

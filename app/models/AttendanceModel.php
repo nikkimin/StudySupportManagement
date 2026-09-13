@@ -150,11 +150,24 @@ class AttendanceModel extends Model
                 cl.name         AS class_name,
                 u.id            AS teacher_id,
                 u.full_name     AS teacher_name,
+                u.phone         AS teacher_phone,
+                u.email         AS teacher_email,
+                COALESCE(cs.id, l.class_session_id, 0) AS session_id,
+                cs.start_time   AS session_start_time,
                 cs.end_time     AS session_end_time,
+                cs.room         AS session_room,
+                cs.status       AS session_status,
+                cs.note         AS session_note,
+                (SELECT COUNT(*) FROM `enrollments` e WHERE e.class_id = cl.id AND e.status = 'active') AS enrolled_count,
                 COALESCE(
                     TIMESTAMP(cs.session_date, cs.end_time),
                     TIMESTAMP(l.lesson_date, '23:59:59')
                 )               AS expected_end_at,
+                TIMESTAMPDIFF(
+                    MINUTE,
+                    COALESCE(TIMESTAMP(cs.session_date, cs.start_time), TIMESTAMP(l.lesson_date, '08:00:00')),
+                    NOW()
+                )               AS minutes_since_start,
                 MAX(a.recorded_at) AS last_recorded_at,
                 COUNT(a.id)        AS attendance_count,
                 TIMESTAMPDIFF(
@@ -175,6 +188,150 @@ class AttendanceModel extends Model
              ORDER BY l.lesson_date DESC"
         );
     }
+
+    /**
+     * Giám sát tiến độ điểm danh hôm nay cho trang Tuân thủ giảng dạy
+     */
+    public function getTodayAttendanceMonitor(): array
+    {
+        $sql = "SELECT
+                    cs.id           AS session_id,
+                    cs.class_id,
+                    cs.session_date,
+                    cs.start_time,
+                    cs.end_time,
+                    cs.room,
+                    cs.status       AS session_status,
+                    cs.note         AS session_note,
+                    cl.name         AS class_name,
+                    u.id            AS teacher_id,
+                    u.full_name     AS teacher_name,
+                    u.avatar        AS teacher_avatar,
+                    u.phone         AS teacher_phone,
+                    l.id            AS lesson_id,
+                    l.title         AS lesson_title,
+                    (SELECT COUNT(*) FROM `enrollments` e WHERE e.class_id = cl.id AND e.status = 'active') AS enrolled_count,
+                    COUNT(a.id)                    AS attendance_count,
+                    SUM(a.status = 'present')       AS present_count,
+                    SUM(a.status = 'late')          AS late_count,
+                    SUM(a.status = 'absent')        AS absent_count,
+                    SUM(a.status = 'excused')       AS excused_count,
+                    MAX(a.recorded_at)             AS last_recorded_at
+                FROM `class_sessions` cs
+                JOIN `classes` cl ON cs.class_id = cl.id
+                LEFT JOIN `users` u ON cl.teacher_id = u.id
+                LEFT JOIN `lessons` l ON l.class_session_id = cs.id
+                LEFT JOIN `attendances` a ON a.lesson_id = l.id
+                WHERE cs.session_date = CURDATE()
+                GROUP BY cs.id
+                ORDER BY cs.start_time ASC, cl.name ASC";
+
+        $rows = $this->db->query($sql);
+        $currentTime = date('H:i:s');
+
+        $totalSessions    = 0;
+        $recordedSessions = 0;
+        $totalEnrolled    = 0;
+        $totalPresent     = 0;
+        $totalLate        = 0;
+        $totalAbsent      = 0;
+
+        $sessions = [];
+
+        foreach ($rows as $row) {
+            $isCancelled = ($row['session_status'] === 'cancelled');
+            $attCount = (int)($row['attendance_count'] ?? 0);
+            $isRecorded = ($attCount > 0);
+
+            if (!$isCancelled) {
+                $totalSessions++;
+                if ($isRecorded) {
+                    $recordedSessions++;
+                }
+                $enrolled = (int)($row['enrolled_count'] ?? 0);
+                $totalEnrolled += $enrolled;
+                $totalPresent  += (int)($row['present_count'] ?? 0);
+                $totalLate     += (int)($row['late_count'] ?? 0);
+                $totalAbsent   += (int)($row['absent_count'] ?? 0);
+            }
+
+            // Phân loại ca học & thời gian
+            $shift = 'Ca sáng';
+            $stH = (int)substr($row['start_time'] ?? '00', 0, 2);
+            if ($stH >= 12 && $stH < 17) {
+                $shift = 'Ca chiều';
+            } elseif ($stH >= 17) {
+                $shift = 'Ca tối';
+            }
+
+            // Tính toán độ trễ / tình trạng
+            $delayMinutes = 0;
+            $statusLabel  = '';
+            $statusBadge  = '';
+            $severity     = 'normal';
+
+            if ($isCancelled) {
+                $statusLabel = 'Ca học bị hủy';
+                $statusBadge = 'bg-secondary text-white';
+                $severity    = 'cancelled';
+            } elseif ($isRecorded) {
+                $statusLabel = 'Đã điểm danh (' . (int)($row['present_count'] ?? 0) . '/' . (int)($row['enrolled_count'] ?? 0) . ')';
+                $statusBadge = 'bg-success text-white';
+                $severity    = 'recorded';
+            } else {
+                // Chưa điểm danh
+                $sessionStartTs = strtotime(date('Y-m-d') . ' ' . $row['start_time']);
+                $sessionEndTs   = strtotime(date('Y-m-d') . ' ' . $row['end_time']);
+                $nowTs          = time();
+
+                if ($nowTs < $sessionStartTs) {
+                    $statusLabel = 'Chưa đến giờ dạy';
+                    $statusBadge = 'bg-light text-muted border';
+                    $severity    = 'upcoming';
+                } elseif ($nowTs >= $sessionStartTs && $nowTs <= $sessionEndTs) {
+                    $delayMinutes = max(0, (int)round(($nowTs - $sessionStartTs) / 60));
+                    $statusLabel = 'Đang diễn ra (Chưa điểm danh · ' . $delayMinutes . 'p)';
+                    $statusBadge = 'bg-warning text-dark';
+                    $severity    = 'warning';
+                } else {
+                    $delayMinutes = max(0, (int)round(($nowTs - $sessionStartTs) / 60));
+                    $hoursAfter = round(($nowTs - $sessionEndTs) / 3600, 1);
+                    $statusLabel = 'Quá hạn ca dạy (Kết thúc ' . $hoursAfter . 'h trước)';
+                    $statusBadge = 'bg-danger text-white';
+                    $severity    = 'urgent';
+                }
+            }
+
+            $row['shift']         = $shift;
+            $row['is_recorded']   = $isRecorded;
+            $row['is_cancelled']  = $isCancelled;
+            $row['delay_minutes'] = $delayMinutes;
+            $row['status_label']  = $statusLabel;
+            $row['status_badge']  = $statusBadge;
+            $row['severity']      = $severity;
+
+            $sessions[] = $row;
+        }
+
+        $pendingSessions = max(0, $totalSessions - $recordedSessions);
+        $denom = $totalPresent + $totalLate + $totalAbsent;
+        $attendanceRate = $denom > 0 ? round(($totalPresent + $totalLate) / $denom * 100, 1) : 0.0;
+
+        return [
+            'summary' => [
+                'total_sessions'    => $totalSessions,
+                'recorded_sessions' => $recordedSessions,
+                'pending_sessions'  => $pendingSessions,
+                'total_enrolled'    => $totalEnrolled,
+                'total_present'     => $totalPresent,
+                'total_late'        => $totalLate,
+                'total_absent'      => $totalAbsent,
+                'attendance_rate'   => $attendanceRate,
+            ],
+            'sessions' => $sessions
+        ];
+    }
+
 
     /**
      * Thống kê tỷ lệ vắng theo lớp/giáo viên trong khoảng thời gian

@@ -305,9 +305,9 @@
                                 <?php 
                                     $thumb = !empty($doc['thumbnail']) ? trim($doc['thumbnail']) : '';
                                     if ($thumb === '' || strtolower($thumb) === 'null') {
-                                        $thumb = asset('default_images/default.jpg');
+                                        $thumb = default_document_image();
                                     } elseif (!preg_match('~^(https?://|data:)~i', $thumb)) {
-                                        $thumb = get_image($thumb);
+                                        $thumb = get_image($thumb, 'default_images/document-default.jpg');
                                     }
                                     $cat = $doc['category'] ?? 'tai-lieu';
                                     $isPracticeExam = in_array($cat, ['bo-de-r', 'bo-de-l', 'bo-de-w']);

@@ -101,6 +101,7 @@ class ReportController extends Controller
 
         $absenceStats = $attendanceModel->getAbsenceStatsByClass($startDate, $endDate);
         $contentGaps  = $lessonModel->getContentGapAlerts(7);
+        $todayMonitor = $attendanceModel->getTodayAttendanceMonitor();
 
         audit_log(
             'COMPLIANCE_AUDIT_VIEW',
@@ -119,6 +120,7 @@ class ReportController extends Controller
             'lateRecorded'  => $lateRecorded,
             'absenceStats'  => $absenceStats,
             'contentGaps'   => $contentGaps,
+            'todayMonitor'  => $todayMonitor,
             'filters'       => [
                 'date_preset' => $preset,
                 'start_date'  => $_GET['start_date'] ?? '',

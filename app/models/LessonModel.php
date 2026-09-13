@@ -22,7 +22,7 @@ class LessonModel extends Model
     }
 
     // ═══════════════════════════════════════════════════════════
-    // CẢNH BÁO GIÁO ÁN CHƯA CẬP NHẬT (Admin/Manager)
+    // CẢNH BÁO BÀI HỌC CHƯA CẬP NHẬT (Admin/Manager)
     // ═══════════════════════════════════════════════════════════
 
     /**

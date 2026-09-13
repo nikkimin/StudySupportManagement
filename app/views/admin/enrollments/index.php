@@ -282,7 +282,7 @@ if (class_exists('ChangeRequestModel')) {
                 <?php $stt = isset($page, $limit) ? ($page - 1) * $limit + 1 : (isset($stt) ? $stt : 1); ?>
                 <?php if (!empty($enrollments)): ?>
                     <?php foreach ($enrollments as $en): ?>
-                    <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low">
+                    <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low" id="enrollment-<?= (int)$en['id'] ?>" data-highlight-id="<?= (int)$en['id'] ?>">
                         <td class="px-4 py-3 text-on-surface">
                             <span class="fw-bold text-outline"><?= $stt++ ?></span>
                         </td>

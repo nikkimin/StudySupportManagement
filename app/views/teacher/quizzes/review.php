@@ -97,7 +97,7 @@ $skill   = $quiz['skill_type'] ?? '';
             <div class="rounded-3 p-2 text-center bg-light border border-light">
                 <div class="fw-bolder fs-4" style="color:<?= $passed ? '#2E7D32' : '#C62828' ?>;">
                     <?= $score !== null ? $score : 'Chờ chấm' ?>
-                    <span class="text-secondary small" style="font-size:.8rem;">/10</span>
+                    <span class="text-secondary small" style="font-size:.8rem;">/9.0</span>
                 </div>
                 <div class="text-muted small" style="font-size:.72rem;font-weight:600;">Điểm tổng kết</div>
             </div>

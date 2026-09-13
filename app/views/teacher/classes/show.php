@@ -437,7 +437,39 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                         </div>
                                     </div>
 
-                                    <?php if (!empty($students)): ?>
+                                    <?php if (!empty($students)): 
+                                        $totStudents = count($students);
+                                        $presentCnt  = 0;
+                                        $lateCnt     = 0;
+                                        $absentCnt   = 0;
+                                        $unrecCnt    = 0;
+                                        foreach ($students as $stItem) {
+                                            $stStatus = $curLessonRecords[$stItem['id']]['status'] ?? null;
+                                            if ($stStatus === 'present') $presentCnt++;
+                                            elseif ($stStatus === 'late') $lateCnt++;
+                                            elseif ($stStatus === 'absent') $absentCnt++;
+                                            else $unrecCnt++;
+                                        }
+                                        $attRate = $totStudents > 0 ? round(($presentCnt + $lateCnt) / $totStudents * 100, 1) : 0;
+                                    ?>
+                                        <!-- Thanh KPI Chuyên cần tại buổi học -->
+                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-2 px-3 mb-3 rounded-3 border bg-light shadow-xs">
+                                            <div class="d-flex align-items-center gap-3 flex-wrap small">
+                                                <span class="fw-bold text-dark">Sĩ số: <span class="badge bg-secondary"><?= $totStudents ?></span></span>
+                                                <span class="text-success fw-semibold"><i class="fa-solid fa-check-circle me-1"></i>Có mặt: <strong><?= $presentCnt ?></strong></span>
+                                                <span class="text-warning-emphasis fw-semibold"><i class="fa-solid fa-clock me-1"></i>Đi muộn: <strong><?= $lateCnt ?></strong></span>
+                                                <span class="text-danger fw-semibold"><i class="fa-solid fa-times-circle me-1"></i>Vắng: <strong><?= $absentCnt ?></strong></span>
+                                                <?php if ($unrecCnt > 0): ?>
+                                                    <span class="text-muted"><i class="fa-solid fa-question-circle me-1"></i>Chưa điểm danh: <strong><?= $unrecCnt ?></strong></span>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div>
+                                                <span class="badge <?= $attRate >= 80 ? 'bg-success' : ($attRate >= 60 ? 'bg-warning text-dark' : 'bg-danger') ?> rounded-pill px-3 py-1 fw-bold" style="font-size:0.75rem;">
+                                                    Chuyên cần: <?= $attRate ?>%
+                                                </span>
+                                            </div>
+                                        </div>
+
                                         <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
                                             <table class="table table-sm align-middle mb-0" style="font-size: 0.8rem;">
                                                 <thead class="sticky-top bg-white">

@@ -187,7 +187,7 @@
                             </h6>
                             <div class="row g-3 mb-3">
                                 <div class="col-6 col-md-4">
-                                    <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Điểm thi (Overall Writing)</label>
+                                    <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Điểm thi Viết Overall</label>
                                     <input type="text" name="writing_score" class="form-control" placeholder="Ví dụ: 6.0/9">
                                 </div>
                                 <div class="col-6 col-md-4">
@@ -264,7 +264,7 @@
                             </h6>
                             <div class="row g-3 mb-3">
                                 <div class="col-6 col-md-4">
-                                    <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Điểm thi (Overall Speaking)</label>
+                                    <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Điểm thi Nói Overall</label>
                                     <input type="text" name="speaking_score" class="form-control" placeholder="Ví dụ: 6.5/9">
                                 </div>
                                 <div class="col-6 col-md-4">
