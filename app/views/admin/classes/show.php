@@ -392,6 +392,11 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                                         <span class="badge rounded-pill fw-bold" style="background:<?= $lsBg ?>;color:<?= $lsClr ?>;font-size:0.68rem;padding:4px 10px;">
                                             <?= $sessionStatusLabel[$lst] ?? $lst ?>
                                         </span>
+                                        <?php if (!empty($l['is_makeup'])): ?>
+                                            <span class="badge bg-info text-white rounded-pill small d-flex align-items-center gap-1" title="Buổi học bù">
+                                                <span class="material-symbols-outlined" style="font-size:14px">sync</span> Học bù
+                                            </span>
+                                        <?php endif; ?>
                                         <?php if (!empty($l['session_note'])): ?>
                                             <span class="badge bg-light text-secondary rounded-pill border small" title="<?= e($l['session_note']) ?>">
                                                 <?= e($l['session_note']) ?>
@@ -426,11 +431,20 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                             </div>
 
                             <?php if ($lst === 'cancelled'): ?>
-                                <div class="alert alert-danger py-2 px-3 mb-3 d-flex align-items-center gap-2" style="font-size: 0.8rem; border-radius: 8px;">
-                                    <span class="material-symbols-outlined" style="font-size: 1.1rem;">info</span>
+                                <div class="alert alert-danger py-2 px-3 mb-3 d-flex align-items-start gap-2" style="font-size: 0.8rem; border-radius: 8px;">
+                                    <span class="material-symbols-outlined mt-1" style="font-size: 1.1rem;">info</span>
                                     <div>
                                         <strong>Buổi học này đã bị Admin hủy.</strong>
                                         <?= !empty($l['session_note']) ? ' Lý do: ' . e($l['session_note']) : '' ?>
+                                        <?php if (!empty($l['makeup_plan'])): ?>
+                                            <div class="mt-1 text-success fw-bold d-flex align-items-center gap-1">
+                                                <span class="material-symbols-outlined" style="font-size: 1rem;">check_circle</span> Đã xếp lịch học bù
+                                            </div>
+                                        <?php else: ?>
+                                            <div class="mt-1 text-warning fw-bold d-flex align-items-center gap-1" style="color: #d97706 !important;">
+                                                <span class="material-symbols-outlined" style="font-size: 1rem;">warning</span> Chưa xếp lịch học bù
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             <?php endif; ?>
@@ -986,6 +1000,29 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                     <?php endif; ?>
 
                     <div class="mb-3">
+                        <label class="form-label fw-bold small mb-1">Mục đích buổi học <span class="text-danger">*</span></label>
+                        <select name="session_purpose" id="sessionPurposeSelect" class="form-select form-select-sm rounded-2" required>
+                            <option value="extra">Buổi tăng cường ngoài khóa (Mặc định)</option>
+                            <option value="makeup">Học bù cho buổi bị hủy</option>
+                        </select>
+                    </div>
+
+                    <?php 
+                    $cancelledSessions = array_filter($lessons ?? [], fn($l) => ($l['session_status'] ?? '') === 'cancelled' && empty($l['makeup_plan'])); 
+                    ?>
+                    <div class="mb-3" id="makeupSessionDiv" style="display: none;">
+                        <label class="form-label fw-bold small mb-1">Chọn buổi học cần bù <span class="text-danger">*</span></label>
+                        <select name="makeup_for_session_id" id="makeupForSessionSelect" class="form-select form-select-sm rounded-2">
+                            <option value="">-- Chọn buổi học bị hủy --</option>
+                            <?php foreach($cancelledSessions as $cs): ?>
+                                <option value="<?= $cs['id'] ?>" data-topic="<?= e($cs['lesson_title'] ?? $cs['session_note'] ?? '') ?>">
+                                    Buổi <?= e($cs['order_num'] ?? '?') ?> - <?= date('d/m/Y', strtotime($cs['session_date'])) ?>: <?= e($cs['session_note'] ?? 'Không có ghi chú') ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
                         <label class="form-label fw-bold small mb-1">Ngày học <span class="text-danger">*</span></label>
                         <input type="date" name="session_date" class="form-control form-control-sm rounded-2" required value="<?= date('Y-m-d') ?>">
                     </div>
@@ -1008,7 +1045,7 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
 
                     <div class="mb-3">
                         <label class="form-label fw-bold small mb-1">Chủ đề bài học (nếu có)</label>
-                        <input type="text" name="topic" class="form-control form-control-sm rounded-2" placeholder="VD: Buổi ôn tập tăng cường, Buổi học bù số 1...">
+                        <input type="text" name="topic" id="sessionTopicInput" class="form-control form-control-sm rounded-2" placeholder="VD: Buổi ôn tập tăng cường, Buổi học bù số 1...">
                     </div>
 
                     <div class="mb-3">
@@ -1041,6 +1078,42 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const purposeSelect = document.getElementById('sessionPurposeSelect');
+    const makeupDiv = document.getElementById('makeupSessionDiv');
+    const makeupSelect = document.getElementById('makeupForSessionSelect');
+    const topicInput = document.getElementById('sessionTopicInput');
+
+    if (purposeSelect) {
+        purposeSelect.addEventListener('change', function() {
+            if (this.value === 'makeup') {
+                makeupDiv.style.display = 'block';
+                makeupSelect.required = true;
+            } else {
+                makeupDiv.style.display = 'none';
+                makeupSelect.required = false;
+                makeupSelect.value = '';
+            }
+        });
+    }
+
+    if (makeupSelect) {
+        makeupSelect.addEventListener('change', function() {
+            if (this.value) {
+                const selectedOption = this.options[this.selectedIndex];
+                const topic = selectedOption.getAttribute('data-topic');
+                if (topic) {
+                    topicInput.value = 'Học bù: ' + topic;
+                } else {
+                    topicInput.value = 'Học bù cho ' + selectedOption.text.trim();
+                }
+            }
+        });
+    }
+});
+</script>
 
 <!-- ════════════════════════════════════════════════════════════
      MODAL: HỦY BUỔI HỌC (ADMIN ONLY)

@@ -114,6 +114,7 @@ class ClassController extends Controller
         $db = \Database::getInstance();
         $lessons = $db->query(
             "SELECT cs.id, cs.session_date, cs.start_time, cs.end_time, cs.status AS session_status, cs.note AS session_note,
+                    cs.is_makeup, cs.makeup_plan, cs.makeup_for_session_id,
                     l.id AS lesson_id, l.title AS lesson_title, l.title AS title, l.content AS lesson_content, 
                     l.video_url AS lesson_video, l.status AS lesson_status,
                     (SELECT COUNT(*) FROM class_sessions cs2 
@@ -253,11 +254,24 @@ class ClassController extends Controller
         $topic       = trim($_POST['topic'] ?? '');
         $reason      = trim($_POST['reason'] ?? '');
         $confirmOver = !empty($_POST['confirm_over_duration']);
+        $sessionPurpose = trim($_POST['session_purpose'] ?? 'extra');
+        $makeupForId = (int)($_POST['makeup_for_session_id'] ?? 0);
+        $isMakeup = ($sessionPurpose === 'makeup' && $makeupForId > 0) ? 1 : 0;
 
         if (empty($sessionDate) || empty($startTime) || empty($endTime)) {
             $this->session->flash('error', 'Vui lòng điền đầy đủ ngày học, giờ bắt đầu và giờ kết thúc.');
             $this->redirect('admin/classes/' . $id . '?tab=sessions');
             return;
+        }
+
+        if ($isMakeup) {
+            $db = \Database::getInstance();
+            $cancelledSession = $db->queryOne("SELECT * FROM class_sessions WHERE id = ? AND class_id = ? AND status = 'cancelled'", [$makeupForId, (int)$id]);
+            if (!$cancelledSession) {
+                $this->session->flash('error', 'Buổi học cần bù không hợp lệ hoặc không ở trạng thái Đã hủy.');
+                $this->redirect('admin/classes/' . $id . '?tab=sessions');
+                return;
+            }
         }
 
         // Kiểm tra giới hạn khóa học
@@ -282,8 +296,8 @@ class ClassController extends Controller
         // Thêm vào class_sessions
         $note = !empty($reason) ? ('Buổi phát sinh/học bù: ' . $reason) : null;
         $db->execute(
-            "INSERT INTO class_sessions (class_id, session_date, start_time, end_time, topic, room, status, note)
-             VALUES (?, ?, ?, ?, ?, ?, 'upcoming', ?)",
+            "INSERT INTO class_sessions (class_id, session_date, start_time, end_time, topic, room, status, note, is_makeup, makeup_for_session_id)
+             VALUES (?, ?, ?, ?, ?, ?, 'upcoming', ?, ?, ?)",
             [
                 (int)$id,
                 $sessionDate,
@@ -291,10 +305,16 @@ class ClassController extends Controller
                 $endTime,
                 $topic ?: null,
                 $room ?: null,
-                $note
+                $note,
+                $isMakeup,
+                $isMakeup ? $makeupForId : null
             ]
         );
         $newSessionId = $db->lastInsertId();
+
+        if ($isMakeup) {
+            $db->execute("UPDATE class_sessions SET makeup_plan = 'makeup_session' WHERE id = ?", [$makeupForId]);
+        }
 
         audit_log(
             'CLASS_SESSION_ADD',
