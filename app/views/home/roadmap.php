@@ -389,8 +389,51 @@ if (!function_exists('getCourseRoadmapInfo')) {
 }
 ?>
 
-<div class="roadmap-page-wrapper">
-    <div class="container py-4">
+<div class="home-edu-container position-relative w-100 overflow-hidden">
+    <!-- 1. Ambient Dynamic Glowing Orbs -->
+    <div class="home-edu-orb home-edu-orb-1" aria-hidden="true"></div>
+    <div class="home-edu-orb home-edu-orb-2" aria-hidden="true"></div>
+    <div class="home-edu-orb home-edu-orb-3" aria-hidden="true"></div>
+    <div class="home-edu-orb home-edu-orb-4" aria-hidden="true"></div>
+
+    <!-- 2. SVG Background Grid & Geometric Waves -->
+    <div class="home-edu-bg-grid" aria-hidden="true">
+        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <pattern id="roadmapEduDotsPattern" x="0" y="0" width="36" height="36" patternUnits="userSpaceOnUse">
+                    <circle cx="2" cy="2" r="1.5" fill="currentColor" opacity="0.32" />
+                </pattern>
+                <linearGradient id="roadmapWaveGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#16538E" stop-opacity="0.14" />
+                    <stop offset="100%" stop-color="#F49819" stop-opacity="0.05" />
+                </linearGradient>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#roadmapEduDotsPattern)" />
+            <!-- Soft Dynamic Curved Waves -->
+            <path d="M-100,280 C300,80 600,420 1200,160 C1600,-40 1900,350 2200,240" fill="none" stroke="url(#roadmapWaveGrad1)" stroke-width="2.5" class="home-wave-line" />
+            <path d="M-50,550 C350,260 750,680 1350,340 C1750,120 2050,580 2350,420" fill="none" stroke="url(#roadmapWaveGrad1)" stroke-width="1.8" stroke-dasharray="6,8" class="home-wave-line-reverse" />
+        </svg>
+    </div>
+
+    <!-- 3. Floating IELTS Educational Vector Icons (Constellation) -->
+    <div class="home-particle-icon h-particle-1" title="IELTS Global"><i class="fas fa-earth-americas"></i></div>
+    <div class="home-particle-icon h-particle-2" title="Academic Reading"><i class="fas fa-book-open"></i></div>
+    <div class="home-particle-icon h-particle-3" title="Target IELTS 8.0"><i class="fas fa-bullseye"></i></div>
+    <div class="home-particle-icon h-particle-4" title="Listening Skills"><i class="fas fa-headphones-simple"></i></div>
+    <div class="home-particle-icon h-particle-5" title="Writing Task"><i class="fas fa-feather-pointed"></i></div>
+    <div class="home-particle-icon h-particle-6" title="Speaking Fluency"><i class="fas fa-comments"></i></div>
+    <div class="home-particle-icon h-particle-7" title="Honor Medal"><i class="fas fa-medal"></i></div>
+    <div class="home-particle-icon h-particle-8" title="Excellence Trophy"><i class="fas fa-trophy"></i></div>
+    <div class="home-particle-icon h-particle-9" title="Academic Graduation"><i class="fas fa-graduation-cap"></i></div>
+    <div class="home-particle-icon h-particle-10" title="Compass Pathway"><i class="fas fa-compass"></i></div>
+    <div class="home-particle-icon h-particle-11" title="Top Band Award"><i class="fas fa-award"></i></div>
+    <div class="home-particle-icon h-particle-12" title="Speed Practice"><i class="fas fa-bolt"></i></div>
+    <div class="home-particle-icon h-particle-13" title="Master Crown"><i class="fas fa-crown"></i></div>
+    <div class="home-particle-icon h-particle-14" title="Dictionary Vocabulary"><i class="fas fa-spell-check"></i></div>
+    <div class="home-particle-icon h-particle-15" title="Microphone Pronunciation"><i class="fas fa-microphone-lines"></i></div>
+    <div class="home-particle-icon h-particle-16" title="Star Achievement"><i class="fas fa-star"></i></div>
+
+    <div class="container py-4 py-md-5 position-relative" style="z-index: 10;">
 
         <!-- Hero Card -->
         <div class="roadmap-hero-card p-4 p-md-5 mb-5">
@@ -408,9 +451,9 @@ if (!function_exists('getCourseRoadmapInfo')) {
                     </p>
                     
                     <div class="d-flex flex-wrap gap-2 gap-md-3">
-                        <a href="#pathFinderSection" class="btn btn-primary-custom lumina-gradient text-white btn-custom px-4 py-2.5 fw-bold border-0 shadow-sm">
+                        <button type="button" class="btn btn-primary-custom lumina-gradient text-white btn-custom px-4 py-2.5 fw-bold border-0 shadow-sm" onclick="document.getElementById('pathFinderSection')?.scrollIntoView({behavior: 'smooth', block: 'start'})">
                             <i class="fas fa-bullseye me-2"></i>Tìm lộ trình của tôi
-                        </a>
+                        </button>
                         <button type="button" class="btn btn-outline-primary-custom px-4 py-2.5 fw-bold" data-bs-toggle="modal" data-bs-target="#registerModal">
                             <i class="fas fa-clipboard-question me-2"></i>Kiểm tra trình độ miễn phí
                         </button>
@@ -551,12 +594,16 @@ if (!function_exists('getCourseRoadmapInfo')) {
                             <!-- Dynamic JS fills this -->
                         </div>
 
-                        <div class="d-flex flex-wrap gap-2 pt-2 justify-content-end">
-                            <button type="button" class="btn btn-sm btn-outline-primary-custom px-3 py-1.5 fw-semibold" id="btnFocusFirstCourse">
-                                <i class="fas fa-arrow-down me-1"></i> Xem chi tiết khóa bắt đầu
+                        <div class="d-flex flex-wrap gap-2 pt-2 justify-content-end align-items-center">
+                            <button type="button" class="btn btn-sm btn-finder-action btn-finder-outline px-3.5 py-2 fw-semibold" id="btnFocusFirstCourse">
+                                <i class="fas fa-arrow-down me-1.5"></i> Xem chi tiết khóa bắt đầu
                             </button>
-                            <button type="button" class="btn btn-sm btn-primary-custom lumina-gradient text-white px-3 py-1.5 fw-semibold" id="btnRegisterSuggested">
-                                <i class="fas fa-paper-plane me-1"></i> Nhận tư vấn toàn bộ lộ trình này
+                            <button type="button" 
+                                    class="btn btn-sm btn-finder-action btn-finder-primary text-white px-3.5 py-2 fw-bold" 
+                                    id="btnRegisterSuggested"
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#registerModal">
+                                <i class="fas fa-paper-plane me-1.5"></i> Nhận tư vấn toàn bộ lộ trình này
                             </button>
                         </div>
                     </div>
@@ -593,6 +640,7 @@ if (!function_exists('getCourseRoadmapInfo')) {
                             data-course-index="<?= $index ?>"
                             data-entry="<?= $numEntry ?>"
                             data-target="<?= $numTarget ?>"
+                            data-duration="<?= (int)$c['duration'] ?>"
                             id="tab-btn-<?= $cid ?>"
                             role="tab"
                             aria-selected="<?= $isActive ? 'true' : 'false' ?>">
@@ -646,9 +694,15 @@ if (!function_exists('getCourseRoadmapInfo')) {
                                         <?= e($info['subtitle']) ?>
                                     </p>
 
-                                    <!-- Clean Description -->
+                                    <!-- Dynamic Description (ưu tiên mô tả từ DB nếu được admin cập nhật) -->
+                                    <?php
+                                    $cleanDbDesc = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($c['description'] ?? ''))));
+                                    $displayDesc = (!empty($cleanDbDesc) && mb_strlen($cleanDbDesc) > 25 && !str_starts_with($cleanDbDesc, 'Giới thiệu khóa học')) 
+                                        ? $cleanDbDesc 
+                                        : ($info['summary'] ?? 'Khóa học được thiết kế khoa học giúp học viên củng cố kiến thức và bứt phá điểm số chuẩn quốc tế.');
+                                    ?>
                                     <p class="course-clean-desc mb-4">
-                                        <?= e($info['summary'] ?? 'Khóa học được thiết kế khoa học giúp học viên củng cố kiến thức và bứt phá điểm số chuẩn quốc tế.') ?>
+                                        <?= e($displayDesc) ?>
                                     </p>
 
                                     <!-- Key Metrics Grid -->
@@ -880,6 +934,169 @@ if (!function_exists('getCourseRoadmapInfo')) {
     overflow-x: hidden;
 }
 
+/* Dynamic Educational Background (đồng bộ với Trang chủ & Login) */
+.home-edu-container {
+    background: radial-gradient(circle at 12% 15%, rgba(22, 152, 220, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 88% 30%, rgba(244, 152, 25, 0.13) 0%, transparent 40%),
+                radial-gradient(circle at 18% 70%, rgba(22, 83, 142, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 82% 85%, rgba(244, 152, 25, 0.12) 0%, transparent 40%),
+                linear-gradient(135deg, #F0F6FC 0%, #E2EFFE 50%, #EDF5FF 100%) !important;
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+}
+
+/* 1. Dynamic Glowing Orbs */
+.home-edu-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    will-change: transform;
+    transform: translateZ(0);
+}
+.home-edu-orb-1 {
+    width: 480px;
+    height: 480px;
+    top: -100px;
+    left: -80px;
+    background: radial-gradient(circle, rgba(22, 152, 220, 0.28) 0%, rgba(22, 152, 220, 0) 70%);
+    filter: blur(52px);
+    animation: hFloatOrb1 16s ease-in-out infinite alternate;
+}
+.home-edu-orb-2 {
+    width: 440px;
+    height: 440px;
+    top: 25%;
+    right: -60px;
+    background: radial-gradient(circle, rgba(244, 152, 25, 0.25) 0%, rgba(244, 152, 25, 0) 70%);
+    filter: blur(50px);
+    animation: hFloatOrb2 20s ease-in-out infinite alternate;
+}
+.home-edu-orb-3 {
+    width: 420px;
+    height: 420px;
+    top: 60%;
+    left: -60px;
+    background: radial-gradient(circle, rgba(22, 83, 142, 0.22) 0%, rgba(22, 83, 142, 0) 70%);
+    filter: blur(48px);
+    animation: hFloatOrb3 18s ease-in-out infinite alternate;
+}
+.home-edu-orb-4 {
+    width: 440px;
+    height: 440px;
+    bottom: -60px;
+    right: 6%;
+    background: radial-gradient(circle, rgba(244, 152, 25, 0.24) 0%, rgba(244, 152, 25, 0) 70%);
+    filter: blur(52px);
+    animation: hFloatOrb1 22s ease-in-out 2s infinite alternate;
+}
+
+@keyframes hFloatOrb1 {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(35px, 40px, 0) scale(1.08); }
+    100% { transform: translate3d(-25px, 50px, 0) scale(0.96); }
+}
+@keyframes hFloatOrb2 {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(-40px, -35px, 0) scale(1.1); }
+    100% { transform: translate3d(25px, -45px, 0) scale(0.94); }
+}
+@keyframes hFloatOrb3 {
+    0%   { transform: translate3d(0, 0, 0) scale(0.96); }
+    100% { transform: translate3d(45px, -25px, 0) scale(1.12); }
+}
+
+/* 2. Grid and Curved Waves */
+.home-edu-bg-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    color: #16538E;
+    transform: translateZ(0);
+}
+.home-wave-line {
+    animation: hWaveDrift 20s ease-in-out infinite alternate;
+    will-change: transform;
+}
+.home-wave-line-reverse {
+    animation: hWaveDriftRev 24s ease-in-out infinite alternate;
+    will-change: transform;
+}
+@keyframes hWaveDrift {
+    0%   { transform: translate3d(-40px, 0, 0); }
+    100% { transform: translate3d(60px, 25px, 0); }
+}
+@keyframes hWaveDriftRev {
+    0%   { transform: translate3d(50px, 0, 0); }
+    100% { transform: translate3d(-50px, -20px, 0); }
+}
+
+/* 3. Floating IELTS Particles */
+.home-particle-icon {
+    position: absolute;
+    color: #16538E;
+    opacity: 0.32;
+    pointer-events: none;
+    z-index: 3;
+    transition: opacity 0.25s ease;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.1));
+    transform: translateZ(0);
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.h-particle-1  { top: 4%; left: 3%; font-size: 2.3rem; color: #38bdf8; animation: hpFloat1 9s ease-in-out infinite alternate; }
+.h-particle-2  { top: 12%; right: 4%; font-size: 2.1rem; color: #fbbf24; animation: hpFloat2 11s ease-in-out 1s infinite alternate; }
+.h-particle-3  { top: 22%; left: 2%; font-size: 2.0rem; color: #818cf8; animation: hpFloat3 8.5s ease-in-out 0.5s infinite alternate; }
+.h-particle-4  { top: 32%; right: 3%; font-size: 2.2rem; color: #f97316; animation: hpFloat1 10s ease-in-out 2s infinite alternate; }
+.h-particle-5  { top: 44%; left: 3%; font-size: 2.1rem; color: #14b8a6; animation: hpFloat2 12s ease-in-out 1.5s infinite alternate; }
+.h-particle-6  { top: 54%; right: 2%; font-size: 2.0rem; color: #3b82f6; animation: hpFloat3 9.5s ease-in-out infinite alternate; }
+.h-particle-7  { top: 64%; left: 2%; font-size: 2.2rem; color: #eab308; animation: hpFloat1 13s ease-in-out 2.5s infinite alternate; }
+.h-particle-8  { top: 74%; right: 3%; font-size: 2.4rem; color: #0ea5e9; animation: hpFloat2 10.5s ease-in-out 0.8s infinite alternate; }
+.h-particle-9  { top: 84%; left: 4%; font-size: 2.0rem; color: #a855f7; animation: hpFloat3 12.5s ease-in-out 1.2s infinite alternate; }
+.h-particle-10 { top: 92%; right: 4%; font-size: 2.3rem; color: #f59e0b; animation: hpFloat1 11.5s ease-in-out 1.8s infinite alternate; }
+.h-particle-11 { top: 18%; left: 95%; font-size: 1.8rem; color: #10b981; animation: hpFloat2 9s ease-in-out 0.4s infinite alternate; }
+.h-particle-12 { top: 38%; left: 4%; font-size: 1.9rem; color: #3b82f6; animation: hpFloat1 11.5s ease-in-out 1.6s infinite alternate; }
+.h-particle-13 { top: 48%; right: 5%; font-size: 2.1rem; color: #f59e0b; animation: hpFloat3 8.5s ease-in-out 0.7s infinite alternate; }
+.h-particle-14 { top: 68%; right: 4%; font-size: 2.2rem; color: #06b6d4; animation: hpFloat1 10s ease-in-out 2.2s infinite alternate; }
+.h-particle-15 { top: 78%; left: 3%; font-size: 2.0rem; color: #8b5cf6; animation: hpFloat2 12s ease-in-out 1.3s infinite alternate; }
+.h-particle-16 { top: 96%; left: 6%; font-size: 2.1rem; color: #ea580c; animation: hpFloat1 13s ease-in-out 2s infinite alternate; }
+
+@keyframes hpFloat1 {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    50%  { transform: translate3d(0, -16px, 0) rotate(10deg) scale(1.08); }
+    100% { transform: translate3d(0, 10px, 0) rotate(-8deg) scale(0.95); }
+}
+@keyframes hpFloat2 {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    50%  { transform: translate3d(0, 14px, 0) rotate(-12deg) scale(0.94); }
+    100% { transform: translate3d(0, -10px, 0) rotate(6deg) scale(1.06); }
+}
+@keyframes hpFloat3 {
+    0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.96); }
+    50%  { transform: translate3d(0, -18px, 0) rotate(8deg) scale(1.08); }
+    100% { transform: translate3d(0, 6px, 0) rotate(-5deg) scale(1); }
+}
+
+/* Dark mode for Edu Background */
+[data-theme="dark"] .home-edu-container {
+    background: radial-gradient(circle at 10% 12%, rgba(22, 152, 220, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 90% 35%, rgba(244, 152, 25, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 15% 65%, rgba(13, 27, 52, 0.8) 0%, transparent 45%),
+                radial-gradient(circle at 85% 88%, rgba(244, 152, 25, 0.14) 0%, transparent 40%),
+                #060c18 !important;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .home-edu-bg-grid {
+    color: #94a3b8;
+}
+[data-theme="dark"] .home-particle-icon {
+    opacity: 0.5;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
+}
+
 #courseStepperSection,
 #pathFinderSection {
     scroll-margin-top: 90px;
@@ -891,6 +1108,8 @@ if (!function_exists('getCourseRoadmapInfo')) {
     border: 1px solid var(--rm-card-border);
     border-radius: 24px;
     box-shadow: var(--rm-shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
 }
 
 .roadmap-pill-badge {
@@ -968,6 +1187,8 @@ if (!function_exists('getCourseRoadmapInfo')) {
     border: 1px solid var(--rm-card-border);
     border-radius: 24px;
     box-shadow: var(--rm-shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
 }
 
 .roadmap-accent-pill {
@@ -1480,6 +1701,56 @@ if (!function_exists('getCourseRoadmapInfo')) {
     border-radius: 50px;
 }
 
+/* Action buttons in Path Finder Result Box */
+.btn-finder-action {
+    border-radius: 50px;
+    font-size: 0.86rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.btn-finder-outline {
+    border: 1.5px solid var(--rm-primary);
+    color: var(--rm-primary);
+    background: transparent;
+}
+.btn-finder-outline:hover {
+    background: var(--rm-primary);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(22, 83, 142, 0.2);
+}
+.btn-finder-primary {
+    background: linear-gradient(135deg, #16538E 0%, #F49819 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 4px 14px rgba(244, 152, 25, 0.3);
+}
+.btn-finder-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(244, 152, 25, 0.45);
+    color: #ffffff !important;
+}
+
+/* Dark mode for finder action buttons */
+[data-theme="dark"] .btn-finder-outline {
+    border-color: var(--rm-accent);
+    color: var(--rm-accent);
+}
+[data-theme="dark"] .btn-finder-outline:hover {
+    background: var(--rm-accent);
+    color: #0c1629;
+}
+[data-theme="dark"] .btn-finder-primary {
+    background: linear-gradient(135deg, #0284c7 0%, #f59e0b 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+}
+[data-theme="dark"] .btn-finder-primary:hover {
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6);
+}
+
 @media (max-width: 767.98px) {
     .roadmap-hero-title {
         font-size: 1.7rem;
@@ -1556,9 +1827,19 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.btn-register-course').forEach(btn => {
         btn.addEventListener('click', function() {
             const courseId = this.dataset.courseId;
+            const courseName = this.dataset.courseName || '';
             const selectEl = document.getElementById('modalRegisterCourse');
             if (selectEl && courseId) {
-                selectEl.value = courseId;
+                selectEl.value = String(courseId);
+                selectEl.dispatchEvent(new Event('change'));
+            }
+            const modalTitleEl = document.getElementById('registerModalLabel');
+            if (modalTitleEl && courseName) {
+                modalTitleEl.innerHTML = `<i class="fas fa-pen-nib text-warning me-2"></i>Đăng Ký Khóa Học: ${courseName}`;
+            }
+            const reasonEl = document.querySelector('#modalRegisterForm textarea[name="reason"]');
+            if (reasonEl && courseName) {
+                reasonEl.value = `Tôi quan tâm và muốn đăng ký khóa học: ${courseName}. Mong trung tâm tư vấn lịch học và ưu đãi mới nhất!`;
             }
         });
     });
@@ -1581,13 +1862,10 @@ document.addEventListener('DOMContentLoaded', function() {
             id: parseInt(btn.dataset.courseId, 10),
             name: btn.querySelector('.stepper-tab-title').textContent.trim(),
             entry: parseFloat(btn.dataset.entry) || 0,
-            target: parseFloat(btn.dataset.target) || 7.5
+            target: parseFloat(btn.dataset.target) || 7.5,
+            duration: parseInt(btn.dataset.duration, 10) || 20
         });
     });
-
-    const courseSessions = {
-        4: 17, 5: 27, 6: 20, 7: 20, 8: 30, 9: 35, 10: 20, 11: 20
-    };
 
     let calculatedCourseIds = [];
 
@@ -1622,7 +1900,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         let totalSessions = 0;
         sequence.forEach(c => {
-            totalSessions += (courseSessions[c.id] || 20);
+            totalSessions += (c.duration || 20);
         });
 
         const estMonths = Math.max(1, Math.round(totalSessions / 11));
@@ -1676,13 +1954,61 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (btnRegisterSuggested) {
         btnRegisterSuggested.addEventListener('click', function() {
+            // 1. Lấy thông tin điểm hiện tại & mục tiêu đã chọn
+            const currentText = currentScoreEl ? currentScoreEl.options[currentScoreEl.selectedIndex].text : '0.0';
+            const targetText = targetScoreEl ? targetScoreEl.options[targetScoreEl.selectedIndex].text : '6.5';
+            const currentScore = parseFloat(currentScoreEl ? currentScoreEl.value : 0) || 0;
+            const targetScore = parseFloat(targetScoreEl ? targetScoreEl.value : 6.5) || 6.5;
+
+            // 2. Lọc chuỗi khóa học đề xuất
+            const sequence = coursesData.filter(c => c.target > currentScore && c.entry < targetScore);
+            const courseNames = sequence.map(c => c.name);
+            const firstCourseId = sequence.length > 0 ? sequence[0].id : (calculatedCourseIds[0] || '');
+
+            let totalSessions = 0;
+            sequence.forEach(c => { totalSessions += (c.duration || 20); });
+            const estMonths = Math.max(1, Math.round(totalSessions / 11));
+
+            // 3. Tự động chọn Khóa học xuất phát trong dropdown modal
             const selectEl = document.getElementById('modalRegisterCourse');
-            if (selectEl && calculatedCourseIds.length > 0) {
-                selectEl.value = calculatedCourseIds[0];
+            if (selectEl && firstCourseId) {
+                selectEl.value = String(firstCourseId);
+                selectEl.dispatchEvent(new Event('change'));
             }
+
+            // 4. Cập nhật tiêu đề Modal thể hiện rõ Tư vấn lộ trình
+            const modalTitleEl = document.getElementById('registerModalLabel');
+            if (modalTitleEl) {
+                modalTitleEl.innerHTML = `<i class="fas fa-route text-warning me-2"></i>Tư Vấn Lộ Trình: ${currentScore} &rarr; ${targetScore} Band`;
+            }
+
+            // 5. Tự động điền chi tiết lộ trình vào textarea "Ghi chú / mục tiêu học"
+            const reasonEl = document.querySelector('#modalRegisterForm textarea[name="reason"]');
+            if (reasonEl) {
+                reasonEl.value = `[ĐĂNG KÝ TƯ VẤN LỘ TRÌNH IELTS]
+- Trình độ hiện tại: ${currentText}
+- Mục tiêu kỳ vọng: ${targetText}
+- Chuỗi khóa học đề xuất (${sequence.length} khóa): ${courseNames.join(' -> ')}
+- Dự kiến: ${totalSessions} buổi học (~${estMonths} - ${estMonths + 2} tháng)
+Tôi muốn được tư vấn chi tiết lộ trình học này và đăng ký bài kiểm tra trình độ đầu vào.`;
+            }
+
+            // 6. Hiển thị modal một cách an toàn
             const modalEl = document.getElementById('registerModal');
             if (modalEl && window.bootstrap) {
-                new bootstrap.Modal(modalEl).show();
+                const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modalInstance.show();
+            }
+        });
+    }
+
+    // Reset tiêu đề Modal khi đóng lại
+    const modalEl = document.getElementById('registerModal');
+    if (modalEl) {
+        modalEl.addEventListener('hidden.bs.modal', function() {
+            const modalTitleEl = document.getElementById('registerModalLabel');
+            if (modalTitleEl) {
+                modalTitleEl.innerHTML = 'Đăng ký học';
             }
         });
     }

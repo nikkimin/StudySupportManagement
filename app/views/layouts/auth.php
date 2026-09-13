@@ -464,7 +464,8 @@
     <?php 
         $isLogin = isset($isLoginPage) && $isLoginPage; 
         $isHome  = isset($isHomePage) && $isHomePage;
-        $isFullBleed = $isLogin || $isHome;
+        $isRoadmap = isset($isRoadmapPage) && $isRoadmapPage;
+        $isFullBleed = $isLogin || $isHome || $isRoadmap;
 
         // Tạo một mảng chứa các trang muốn hiển thị FULL màn hình public rộng rãi
         $fullWidthPages = ['tin-tuc', 'news', 'tai-lieu', 'document', 'courses', 'lo-trinh', 'giao-vien', 'gioi-thieu'];
