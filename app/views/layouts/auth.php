@@ -465,16 +465,13 @@
         $isLogin = isset($isLoginPage) && $isLoginPage; 
         $isHome  = isset($isHomePage) && $isHomePage;
         $isFullBleed = $isLogin || $isHome;
-    ?>
-    <main class="flex-grow-1 d-flex <?= $isFullBleed ? 'p-0 align-items-stretch' : 'align-items-center px-3 pb-3 p-md-5' ?> justify-content-center">
-        <?php 
+
         // Tạo một mảng chứa các trang muốn hiển thị FULL màn hình public rộng rãi
-        // Tự động kiểm tra dựa trên biến kiểm tra từ Controller hoặc URL URI hiện tại
-        $fullWidthPages = ['tin-tuc', 'news', 'tai-lieu', 'document', 'courses'];
+        $fullWidthPages = ['tin-tuc', 'news', 'tai-lieu', 'document', 'courses', 'lo-trinh', 'giao-vien', 'gioi-thieu'];
         $isFullWidth = false;
 
         foreach ($fullWidthPages as $page) {
-            if (strpos($_SERVER['REQUEST_URI'], $page) !== false) {
+            if (strpos($_SERVER['REQUEST_URI'] ?? '', $page) !== false) {
                 $isFullWidth = true;
                 break;
             }
@@ -489,11 +486,19 @@
         if (isset($isAboutPage) && $isAboutPage === true) $isFullWidth = true;
         if (isset($isTeachersPage) && $isTeachersPage === true) $isFullWidth = true;
         if (isset($isRoadmapPage) && $isRoadmapPage === true) $isFullWidth = true;
-        ?>
 
+        if ($isFullBleed) {
+            $mainClass = 'flex-grow-1 d-flex align-items-stretch p-0';
+        } elseif ($isFullWidth) {
+            $mainClass = 'flex-grow-1 w-100 d-block p-0';
+        } else {
+            $mainClass = 'flex-grow-1 d-flex align-items-center px-3 pb-3 p-md-5 justify-content-center';
+        }
+    ?>
+    <main class="<?= $mainClass ?>">
         <?php if ($isFullWidth): ?>
             
-            <div class="container-fluid <?= $isFullBleed ? 'p-0' : 'py-4' ?>">
+            <div class="<?= $isFullBleed ? 'container-fluid p-0' : 'w-100' ?>">
                 <?= $content ?>
             </div>
 
