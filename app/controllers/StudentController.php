@@ -297,7 +297,8 @@ class StudentController extends Controller
 
         // 6. Lịch sử điểm số & Tiến trình học tập từ ReportModel
         $gradeHistory = $this->reportModel->getStudentGradeHistory($studentId);
-        $progressPct = $this->reportModel->getStudentProgressPercentage($studentId);
+        $currentClassId = !empty($myCourses[0]['class_id']) ? (int)$myCourses[0]['class_id'] : null;
+        $progressPct = $this->reportModel->getStudentProgressPercentage($studentId, $currentClassId);
 
         $this->view('student/dashboard', [
             'title'              => 'Dashboard | Học viên',
@@ -370,9 +371,10 @@ class StudentController extends Controller
         $skillsData = $this->reportModel->getStudentSkillsBreakdown($studentId);
 
         // 2. Lịch sử điểm số & Tiến trình
-        $gradeHistory = $this->reportModel->getStudentGradeHistory($studentId);
-        $progressPct = $this->reportModel->getStudentProgressPercentage($studentId);
         $myCourses = $this->enrollmentModel->getCoursesWithClass($studentId);
+        $gradeHistory = $this->reportModel->getStudentGradeHistory($studentId);
+        $currentClassId = !empty($myCourses[0]['class_id']) ? (int)$myCourses[0]['class_id'] : null;
+        $progressPct = $this->reportModel->getStudentProgressPercentage($studentId, $currentClassId);
 
         // 3. Phân tích chuyên cần
         require_once __DIR__ . '/../models/AttendanceModel.php';

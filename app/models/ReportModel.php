@@ -795,37 +795,22 @@ class ReportModel extends Model
         ];
     }
 
-    public function getStudentProgressPercentage(int $studentId): int
+    public function getStudentProgressPercentage(int $studentId, ?int $classId = null): int
     {
-        $enrollment = $this->db->queryOne(
-            "SELECT e.class_id, cl.course_id 
-             FROM enrollments e
-             JOIN classes cl ON e.class_id = cl.id
-             WHERE e.student_id = ? AND e.status = 'active'
-             LIMIT 1",
-            [$studentId]
-        );
-
-        if (!$enrollment) {
+        $paths = $this->getStudentAllLearningPaths($studentId);
+        if (empty($paths)) {
             return 0;
         }
 
-        $classId = (int)$enrollment['class_id'];
-        $courseId = (int)$enrollment['course_id'];
+        if ($classId !== null) {
+            foreach ($paths as $p) {
+                if ((int)($p['class_id'] ?? 0) === $classId) {
+                    return (int)($p['progress_pct'] ?? 0);
+                }
+            }
+        }
 
-        $stats = $this->db->queryOne(
-            "SELECT 
-                COUNT(*) AS total_lessons,
-                COALESCE(SUM(status = 'taught'), 0) AS completed_lessons
-             FROM lessons
-             WHERE (class_id = ? OR (course_id = ? AND class_id IS NULL))",
-            [$classId, $courseId]
-        );
-
-        $total = (int)($stats['total_lessons'] ?? 0);
-        $completed = (int)($stats['completed_lessons'] ?? 0);
-
-        return $total > 0 ? (int)round(($completed / $total) * 100) : 0;
+        return (int)($paths[0]['progress_pct'] ?? 0);
     }
 
     public function getStudentGradeHistory(int $studentId): array
