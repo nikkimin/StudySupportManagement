@@ -112,7 +112,7 @@ $isPending = ($skill === 'writing' && $hasPending);
         <div class="d-flex justify-content-center gap-4 flex-wrap">
             <div class="rounded-4 p-3 px-4" style="background:rgba(255,255,255,.15);min-width:110px;">
                 <div class="fw-bolder" style="font-size:1.8rem;"><?= $score !== null ? $score : '—' ?></div>
-                <div class="opacity-75" style="font-size:.72rem;font-weight:600;text-transform:uppercase;">Điểm số (/10)</div>
+                <div class="opacity-75" style="font-size:.72rem;font-weight:600;text-transform:uppercase;">Band điểm (/9.0)</div>
             </div>
             
             <?php if ($skill !== 'writing'): ?>

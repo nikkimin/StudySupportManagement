@@ -138,6 +138,19 @@ tr.highlight-pulse-active td,
         if (tabPane) {
             const paneId = tabPane.id;
             if (paneId) {
+                if (paneId === 'paneGrades' && typeof window.switchTab === 'function') {
+                    try { window.switchTab('grades'); } catch (e) {}
+                } else if (paneId === 'paneAttendance') {
+                    if (typeof window.switchTab === 'function') {
+                        try { window.switchTab('attendance'); } catch (e) {}
+                    }
+                    if (typeof window.switchMainView === 'function') {
+                        try { window.switchMainView('attendance'); } catch (e) {}
+                    }
+                } else if (paneId === 'paneRoadmap' && typeof window.switchMainView === 'function') {
+                    try { window.switchMainView('roadmap'); } catch (e) {}
+                }
+
                 const tabTrigger = document.querySelector(`[data-bs-target="#${paneId}"], [href="#${paneId}"], [data-target="#${paneId}"]`);
                 if (tabTrigger) {
                     if (typeof bootstrap !== 'undefined' && bootstrap.Tab) {
@@ -218,9 +231,14 @@ tr.highlight-pulse-active td,
             || document.getElementById('review_note_box')
             || document.getElementById('att-student-' + cleanId)
             || document.getElementById('student-row-' + cleanId)
+            || document.getElementById('grade-row-' + cleanId)
+            || document.getElementById('grade-row-sub_' + cleanId)
+            || document.getElementById('day-' + cleanId)
+            || document.getElementById('cal-' + cleanId)
             || document.querySelector(`[data-req-id="${cleanId}"]`)
             || document.querySelector(`[data-highlight-id="${targetId}"]`)
-            || document.querySelector(`[data-highlight-id="${cleanId}"]`);
+            || document.querySelector(`[data-highlight-id="${cleanId}"]`)
+            || (targetId === 'today' ? (document.getElementById('today') || document.querySelector('.today-cell')) : null);
 
         if (!targetEl) return;
 
@@ -273,5 +291,4 @@ tr.highlight-pulse-active td,
         }
     });
 })();
-</script>
 </script>

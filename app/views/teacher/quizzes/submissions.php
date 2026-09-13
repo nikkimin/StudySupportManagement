@@ -145,7 +145,7 @@ $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
                                 <span class="fw-bold fs-6 <?= $passed ? 'text-success' : 'text-danger' ?>">
                                     <?= $s['best_score'] ?>
                                 </span>
-                                <span class="text-secondary small">/10</span>
+                                <span class="text-secondary small">/9.0</span>
                             <?php else: ?>
                                 <span class="text-muted">—</span>
                             <?php endif; ?>
@@ -178,7 +178,7 @@ $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
                                                 <a class="dropdown-item rounded-3 d-flex justify-content-between align-items-center gap-3 py-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/review/{$att['id']}") ?>">
                                                     <span>Lượt <?= $s['attempt_count'] - $ai ?></span>
                                                     <span class="fw-bold font-monospace text-primary">
-                                                        <?= $att['score'] !== null ? $att['score'] . '/10' : 'Chờ chấm ✍️' ?>
+                                                        <?= $att['score'] !== null ? $att['score'] . '/9.0' : 'Chờ chấm ✍️' ?>
                                                     </span>
                                                 </a>
                                             </li>

@@ -249,29 +249,51 @@ class StudentController extends Controller
             'badge_class' => $attendancePct >= 85 ? 'bg-success text-white' : ($attendancePct >= 75 ? 'bg-warning text-dark' : 'bg-danger text-white'),
         ];
 
-        // 4. Điểm TB tích lũy (GPA)
+        // 4. Điểm TB tích lũy (GPA quy đổi về thang 9.0)
         $gpaRow = $db->queryOne("
-            SELECT AVG(score) as avg_score FROM (
+            SELECT AVG(
+                CASE 
+                    WHEN score > 9.0 THEN (score / 10.0) * 9.0 
+                    ELSE score 
+                END
+            ) as avg_score FROM (
                 SELECT score FROM submissions WHERE student_id = ? AND score IS NOT NULL
                 UNION ALL
                 SELECT score FROM quiz_attempts WHERE student_id = ? AND score IS NOT NULL
             ) as scores
         ", [$studentId, $studentId]);
-        $gpa = $gpaRow['avg_score'] ? round((float)$gpaRow['avg_score'], 1) : '—';
+        $gpa = $gpaRow['avg_score'] !== null ? number_format((float)$gpaRow['avg_score'], 1) : '—';
 
-        // 5. Phản hồi / Bài chấm mới nhất từ giáo viên
-        $recentFeedbacks = $db->query(
-            "SELECT s.id, s.score, s.feedback, s.graded_at, a.title, a.max_score,
-                    'assignment' AS item_type, cl.name AS class_name, u.full_name AS teacher_name, u.avatar AS teacher_avatar
-             FROM submissions s
-             JOIN assignments a ON s.assignment_id = a.id
-             JOIN classes cl ON a.class_id = cl.id
-             LEFT JOIN users u ON a.teacher_id = u.id
-             WHERE s.student_id = ? AND s.score IS NOT NULL AND s.feedback IS NOT NULL AND TRIM(s.feedback) != ''
-             ORDER BY s.graded_at DESC
-             LIMIT 3",
+        // 5. Phiếu đánh giá định kỳ mới nhất (4 kỹ năng: Listening, Reading, Writing, Speaking)
+        $latestAssessment = $db->queryOne(
+            "SELECT r.*, c.name AS class_name,
+                    COALESCE(u.full_name, r.teacher_name, 'Giáo viên phụ trách') AS teacher_display_name,
+                    u.avatar AS teacher_avatar
+             FROM assessment_reports r
+             JOIN classes c ON r.class_id = c.id
+             LEFT JOIN users u ON c.teacher_id = u.id
+             WHERE r.student_id = ?
+             ORDER BY r.report_date DESC, r.created_at DESC
+             LIMIT 1",
             [$studentId]
         );
+
+        // Fallback: Bài nộp tự luận gần nhất nếu chưa có phiếu đánh giá
+        $recentFeedbacks = [];
+        if (!$latestAssessment) {
+            $recentFeedbacks = $db->query(
+                "SELECT s.id, s.score, s.feedback, s.graded_at, a.title, a.max_score,
+                        'assignment' AS item_type, cl.name AS class_name, u.full_name AS teacher_name, u.avatar AS teacher_avatar
+                 FROM submissions s
+                 JOIN assignments a ON s.assignment_id = a.id
+                 JOIN classes cl ON a.class_id = cl.id
+                 LEFT JOIN users u ON a.teacher_id = u.id
+                 WHERE s.student_id = ? AND s.score IS NOT NULL AND s.feedback IS NOT NULL AND TRIM(s.feedback) != ''
+                 ORDER BY s.graded_at DESC
+                 LIMIT 3",
+                [$studentId]
+            );
+        }
 
         // 6. Lịch sử điểm số & Tiến trình học tập từ ReportModel
         $gradeHistory = $this->reportModel->getStudentGradeHistory($studentId);
@@ -301,6 +323,7 @@ class StudentController extends Controller
             'currentCourse'      => !empty($myCourses) ? reset($myCourses) : null,
             'progress'           => $progressPct,
             'gradeHistory'       => $gradeHistory,
+            'latestAssessment'   => $latestAssessment,
             'recentFeedbacks'    => $recentFeedbacks,
         ], 'student');
     }
@@ -308,12 +331,34 @@ class StudentController extends Controller
     public function learningPath(): void
     {
         $studentId = (int)$this->session->get('user_id');
-        $pathData = $this->reportModel->getStudentLearningPath($studentId);
+        $coursesPaths = $this->reportModel->getStudentAllLearningPaths($studentId);
+
+        require_once __DIR__ . '/../models/AttendanceModel.php';
+        $attModel = new AttendanceModel();
+        $attendanceLog = $attModel->getByStudent($studentId);
+        $attSummary = $attModel->getStudentSummary($studentId);
+
+        $totalAtt = (int)($attSummary['total'] ?? 0);
+        $presentAtt = (int)($attSummary['present_count'] ?? 0);
+        $absentAtt = (int)($attSummary['absent_count'] ?? 0);
+        $lateAtt = (int)($attSummary['late_count'] ?? 0);
+        $attendancePct = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
+
+        $attendanceStats = [
+            'total'     => $totalAtt,
+            'present'   => $presentAtt,
+            'absent'    => $absentAtt,
+            'late'      => $lateAtt,
+            'pct'       => $attendancePct,
+        ];
 
         $this->view('student/reports/learning_path', [
-            'title'       => 'Bản đồ học tập',
-            'currentUser' => $this->session->currentUser(),
-            'pathData'    => $pathData,
+            'title'           => 'Lộ trình học tập & Chuyên cần',
+            'currentUser'     => $this->session->currentUser(),
+            'coursesPaths'    => $coursesPaths,
+            'pathData'        => $coursesPaths[0] ?? [],
+            'attendanceLog'   => $attendanceLog,
+            'attendanceStats' => $attendanceStats,
         ], 'student');
     }
 
@@ -352,7 +397,7 @@ class StudentController extends Controller
         $quizModel = new QuizModel();
         $attempts = $quizModel->getStudentAttempts($studentId);
         $assignmentSubs = $db->query(
-            "SELECT s.score, a.max_score, a.pass_score
+            "SELECT s.score, a.max_score
              FROM submissions s
              JOIN assignments a ON s.assignment_id = a.id
              WHERE s.student_id = ?",
@@ -367,9 +412,14 @@ class StudentController extends Controller
             if (!empty($at['submitted_at'])) {
                 $totalSubmitted++;
                 if ($at['score'] !== null) {
-                    $score = (float)$at['score'];
-                    $gradedScores[] = $score;
-                    if ($score >= (float)($at['pass_score'] ?? 5.0)) {
+                    $rawScore = (float)$at['score'];
+                    // Chuẩn hóa về thang 9.0 nếu điểm trước đây lưu hệ 10
+                    $score9 = $rawScore > 9.0 ? round(($rawScore / 10.0) * 9.0, 1) : round($rawScore, 1);
+                    $gradedScores[] = $score9;
+                    $passScore = isset($at['pass_score']) && (float)$at['pass_score'] > 0 
+                        ? ((float)$at['pass_score'] > 9.0 ? ((float)$at['pass_score'] / 10.0) * 9.0 : (float)$at['pass_score'])
+                        : 4.5;
+                    if ($score9 >= $passScore) {
                         $passCount++;
                     }
                 }
@@ -379,16 +429,26 @@ class StudentController extends Controller
         foreach ($assignmentSubs as $sub) {
             $totalSubmitted++;
             if ($sub['score'] !== null) {
-                $score = (float)$sub['score'];
-                $gradedScores[] = $score;
-                $passScore = (float)($sub['pass_score'] ?? 5.0);
-                if ($score >= $passScore) {
+                $rawScore = (float)$sub['score'];
+                $maxScore = (float)($sub['max_score'] ?? 10.0);
+                if ($maxScore > 10.0) {
+                    $score9 = round(($rawScore / $maxScore) * 9.0, 1);
+                    $passScore = 4.5;
+                } elseif ($maxScore > 9.0) {
+                    $score9 = round(($rawScore / $maxScore) * 9.0, 1);
+                    $passScore = 4.5;
+                } else {
+                    $score9 = min(9.0, round($rawScore, 1));
+                    $passScore = 4.5;
+                }
+                $gradedScores[] = $score9;
+                if ($score9 >= $passScore) {
                     $passCount++;
                 }
             }
         }
 
-        $avgScore = !empty($gradedScores) ? round(array_sum($gradedScores) / count($gradedScores), 1) : 0;
+        $avgScore = !empty($gradedScores) ? round(array_sum($gradedScores) / count($gradedScores), 1) : 0.0;
         $gradesSummary = [
             'total'      => $totalSubmitted,
             'pass_count' => $passCount,
