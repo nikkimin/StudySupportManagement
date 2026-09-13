@@ -331,13 +331,13 @@ function homeCourseBadge(string $name): array
         <?php foreach ($newsList as $news):
             $thumb = !empty($news['thumbnail']) ? trim($news['thumbnail']) : '';
             if ($thumb === '' || strtolower($thumb) === 'null') {
-                $thumb = asset('default_images/default.jpg');
+                $thumb = default_news_image();
             } elseif (preg_match('~^(https?://|data:)~i', $thumb)) {
                 // giữ nguyên
             } elseif (preg_match('~^([\\/]?storage|[\\/]?uploads?)[\\/].+~i', $thumb)) {
-                $thumb = get_image(ltrim($thumb, '/'));
+                $thumb = get_image(ltrim($thumb, '/'), 'default_images/news-default.jpg');
             } else {
-                $thumb = get_image('uploads/news/' . ltrim($thumb, '/'));
+                $thumb = get_image('uploads/news/' . ltrim($thumb, '/'), 'default_images/news-default.jpg');
             }
         ?>
             <div class="col-md-4">
@@ -406,7 +406,7 @@ function homeCourseBadge(string $name): array
         <?php foreach ($teachers as $t): ?>
             <div class="col-6 col-md-3">
                 <div class="teacher-card h-100 p-4 text-center">
-                    <?= renderAvatar($t['avatar'] ?? null, $t['full_name'], 88, '1.4rem', 'mx-auto mb-3') ?>
+                    <?= renderAvatar($t['avatar'] ?? null, $t['full_name'], 88, '1.4rem', 'mx-auto mb-3', 'teacher') ?>
                     <h6 class="fw-bold mb-1"><?= e($t['full_name']) ?></h6>
                     <p class="text-secondary small mb-0"><?= e($t['specialization'] ?: 'Giảng viên IELTS') ?></p>
                     <?php if (!empty($t['experience_years'])): ?>
@@ -459,64 +459,117 @@ function homeCourseBadge(string $name): array
 
     <!-- Student Score Highlights (Hall of Fame) -->
     <div class="row g-3 mb-4">
+        <!-- Student 1 -->
         <div class="col-md-4 col-sm-6">
-            <div class="achievement-card p-3 rounded-4 h-100 position-relative">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="badge bg-warning text-dark fw-bold px-2 py-1"><i class="fas fa-medal me-1"></i>IELTS 8.0 Overall</span>
-                    <span class="text-muted small">Reading 8.5 | Listening 8.5</span>
+            <div class="achievement-card p-3 rounded-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="badge bg-warning text-dark fw-bold px-2 py-1"><i class="fas fa-medal me-1"></i>IELTS 8.0 Overall</span>
+                        <span class="text-muted small">R: 8.5 | L: 8.5</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <img src="<?= asset('uploads/avatars/student_fame_1.jpg') ?>" alt="Phạm Thị Thanh Hương" class="rounded-circle object-fit-cover me-3 border border-2 border-warning flex-shrink-0 shadow-sm" style="width: 54px; height: 54px;" />
+                        <div>
+                            <h6 class="fw-bold mb-1 text-dark">Phạm Thị Thanh Hương</h6>
+                            <p class="text-secondary small mb-0"><i class="fas fa-school me-1 text-primary-custom"></i>Cựu HS THPT Chuyên Trần Phú</p>
+                        </div>
+                    </div>
                 </div>
-                <h6 class="fw-bold mb-1 text-dark">Phạm Thị Thanh Hương</h6>
-                <p class="text-secondary small mb-0"><i class="fas fa-school me-1 text-primary-custom"></i>Cựu học sinh THPT Chuyên Trần Phú</p>
             </div>
         </div>
+
+        <!-- Student 2 -->
         <div class="col-md-4 col-sm-6">
-            <div class="achievement-card p-3 rounded-4 h-100 position-relative">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="badge bg-warning text-dark fw-bold px-2 py-1"><i class="fas fa-medal me-1"></i>IELTS 7.5 Overall</span>
-                    <span class="text-muted small">Speaking 7.5 | Writing 7.0</span>
+            <div class="achievement-card p-3 rounded-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="badge bg-warning text-dark fw-bold px-2 py-1"><i class="fas fa-medal me-1"></i>IELTS 7.5 Overall</span>
+                        <span class="text-muted small">S: 7.5 | W: 7.0</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <img src="<?= asset('uploads/avatars/student_fame_2.jpg') ?>" alt="Phạm Kiều Linh" class="rounded-circle object-fit-cover me-3 border border-2 border-warning flex-shrink-0 shadow-sm" style="width: 54px; height: 54px;" />
+                        <div>
+                            <h6 class="fw-bold mb-1 text-dark">Phạm Kiều Linh</h6>
+                            <p class="text-secondary small mb-0"><i class="fas fa-building-columns me-1 text-primary-custom"></i>Sinh viên ĐH Ngoại Thương</p>
+                        </div>
+                    </div>
                 </div>
-                <h6 class="fw-bold mb-1 text-dark">Phạm Kiều Linh</h6>
-                <p class="text-secondary small mb-0"><i class="fas fa-building-columns me-1 text-primary-custom"></i>Sinh viên ĐH Ngoại Thương</p>
             </div>
         </div>
+
+        <!-- Student 3 -->
         <div class="col-md-4 col-sm-6">
-            <div class="achievement-card p-3 rounded-4 h-100 position-relative">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="badge bg-warning text-dark fw-bold px-2 py-1"><i class="fas fa-medal me-1"></i>IELTS 7.5 Overall</span>
-                    <span class="text-muted small">Reading 9.0 tuyệt đối</span>
+            <div class="achievement-card p-3 rounded-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="badge bg-warning text-dark fw-bold px-2 py-1"><i class="fas fa-medal me-1"></i>IELTS 7.5 Overall</span>
+                        <span class="text-muted small text-success fw-semibold"><i class="fas fa-bullseye me-1"></i>Reading 9.0 tuyệt đối</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <img src="<?= asset('uploads/avatars/student_fame_3.jpg') ?>" alt="Vũ Văn Hùng Thắng" class="rounded-circle object-fit-cover me-3 border border-2 border-warning flex-shrink-0 shadow-sm" style="width: 54px; height: 54px;" />
+                        <div>
+                            <h6 class="fw-bold mb-1 text-dark">Vũ Văn Hùng Thắng</h6>
+                            <p class="text-secondary small mb-0"><i class="fas fa-chalkboard-user me-1 text-primary-custom"></i>Học viên &amp; Giảng viên Login</p>
+                        </div>
+                    </div>
                 </div>
-                <h6 class="fw-bold mb-1 text-dark">Vũ Văn Hùng Thắng</h6>
-                <p class="text-secondary small mb-0"><i class="fas fa-chalkboard-user me-1 text-primary-custom"></i>Học viên &amp; Giảng viên tại trung tâm</p>
             </div>
         </div>
+
+        <!-- Student 4 -->
         <div class="col-md-4 col-sm-6">
-            <div class="achievement-card p-3 rounded-4 h-100 position-relative">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="badge bg-info text-dark fw-bold px-2 py-1"><i class="fas fa-star me-1"></i>IELTS 7.0 Overall</span>
-                    <span class="text-muted small">Listening 8.0</span>
+            <div class="achievement-card p-3 rounded-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="badge bg-info text-dark fw-bold px-2 py-1"><i class="fas fa-star me-1"></i>IELTS 7.0 Overall</span>
+                        <span class="text-muted small">Listening 8.0</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <img src="<?= asset('uploads/avatars/student_fame_4.jpg') ?>" alt="Phạm Thanh Tùng" class="rounded-circle object-fit-cover me-3 border border-2 border-info flex-shrink-0 shadow-sm" style="width: 54px; height: 54px;" />
+                        <div>
+                            <h6 class="fw-bold mb-1 text-dark">Phạm Thanh Tùng</h6>
+                            <p class="text-secondary small mb-0"><i class="fas fa-school me-1 text-primary-custom"></i>Cựu học sinh THPT Ngô Quyền</p>
+                        </div>
+                    </div>
                 </div>
-                <h6 class="fw-bold mb-1 text-dark">Phạm Thanh Tùng</h6>
-                <p class="text-secondary small mb-0"><i class="fas fa-school me-1 text-primary-custom"></i>Cựu học sinh THPT Ngô Quyền</p>
             </div>
         </div>
+
+        <!-- Student 5 -->
         <div class="col-md-4 col-sm-6">
-            <div class="achievement-card p-3 rounded-4 h-100 position-relative">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="badge bg-info text-dark fw-bold px-2 py-1"><i class="fas fa-star me-1"></i>IELTS 6.5 Overall</span>
-                    <span class="text-muted small">Bứt phá từ mất gốc</span>
+            <div class="achievement-card p-3 rounded-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="badge bg-info text-dark fw-bold px-2 py-1"><i class="fas fa-star me-1"></i>IELTS 6.5 Overall</span>
+                        <span class="text-muted small text-primary-custom fw-semibold">Bứt phá từ mất gốc</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <img src="<?= asset('uploads/avatars/student_fame_5.jpg') ?>" alt="Nguyễn Phương Thảo" class="rounded-circle object-fit-cover me-3 border border-2 border-info flex-shrink-0 shadow-sm" style="width: 54px; height: 54px;" />
+                        <div>
+                            <h6 class="fw-bold mb-1 text-dark">Nguyễn Phương Thảo</h6>
+                            <p class="text-secondary small mb-0"><i class="fas fa-anchor me-1 text-primary-custom"></i>Sinh viên ĐH Hàng Hải VN</p>
+                        </div>
+                    </div>
                 </div>
-                <h6 class="fw-bold mb-1 text-dark">Nguyễn Phương Thảo</h6>
-                <p class="text-secondary small mb-0"><i class="fas fa-anchor me-1 text-primary-custom"></i>Sinh viên ĐH Hàng Hải Việt Nam</p>
             </div>
         </div>
+
+        <!-- Student 6 -->
         <div class="col-md-4 col-sm-6">
-            <div class="achievement-card p-3 rounded-4 h-100 position-relative">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span class="badge bg-warning text-dark fw-bold px-2 py-1"><i class="fas fa-medal me-1"></i>IELTS 7.5 Overall</span>
-                    <span class="text-muted small">Writing 7.5 | Speaking 7.0</span>
+            <div class="achievement-card p-3 rounded-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="badge bg-warning text-dark fw-bold px-2 py-1"><i class="fas fa-medal me-1"></i>IELTS 7.5 Overall</span>
+                        <span class="text-muted small">W: 7.5 | S: 7.0</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <img src="<?= asset('uploads/avatars/student_fame_6.jpg') ?>" alt="Trần Minh Hoàng" class="rounded-circle object-fit-cover me-3 border border-2 border-warning flex-shrink-0 shadow-sm" style="width: 54px; height: 54px;" />
+                        <div>
+                            <h6 class="fw-bold mb-1 text-dark">Trần Minh Hoàng</h6>
+                            <p class="text-secondary small mb-0"><i class="fas fa-school me-1 text-primary-custom"></i>Cựu học sinh THPT Thái Phiên</p>
+                        </div>
+                    </div>
                 </div>
-                <h6 class="fw-bold mb-1 text-dark">Trần Minh Hoàng</h6>
-                <p class="text-secondary small mb-0"><i class="fas fa-school me-1 text-primary-custom"></i>Cựu học sinh THPT Thái Phiên</p>
             </div>
         </div>
     </div>
@@ -533,10 +586,8 @@ function homeCourseBadge(string $name): array
                         "Tôi thật sự rất cảm kích vì đã tham gia khóa học IELTS tại Login Language. Nhờ phương pháp Student-Centered Learning và sự kèm cặp sát sao của thầy cô, tôi từ mất gốc đã tự tin đạt 6.5 IELTS chỉ sau 2 khóa học."
                     </p>
                 </div>
-                <div class="d-flex align-items-center pt-2 border-top">
-                    <div class="testimonial-avatar me-3">
-                        <i class="fas fa-user-graduate"></i>
-                    </div>
+                <div class="d-flex align-items-center pt-3 border-top">
+                    <img src="<?= asset('uploads/avatars/student_testimonial_1.jpg') ?>" alt="Nguyễn Minh Anh" class="rounded-circle object-fit-cover me-3 border border-2 border-primary border-opacity-25 flex-shrink-0 shadow-sm" style="width: 50px; height: 50px;" />
                     <div>
                         <h6 class="fw-bold mb-0 text-dark">Nguyễn Minh Anh</h6>
                         <span class="text-muted small">Học viên khóa Pre &amp; Junior (Target 6.5)</span>
@@ -554,10 +605,8 @@ function homeCourseBadge(string $name): array
                         "Khóa học IELTS ở đây là một trải nghiệm tuyệt vời. Sĩ số lớp chỉ 10 bạn nên được giáo viên sửa phát âm và chấm bài viết Task 1, Task 2 cực kỳ tỉ mỉ. Tài liệu học bám sát format đề thi thật giúp tôi tự tin bước vào phòng thi."
                     </p>
                 </div>
-                <div class="d-flex align-items-center pt-2 border-top">
-                    <div class="testimonial-avatar me-3">
-                        <i class="fas fa-user-graduate"></i>
-                    </div>
+                <div class="d-flex align-items-center pt-3 border-top">
+                    <img src="<?= asset('uploads/avatars/student_testimonial_2.jpg') ?>" alt="Đặng Thị Thanh Hà" class="rounded-circle object-fit-cover me-3 border border-2 border-primary border-opacity-25 flex-shrink-0 shadow-sm" style="width: 50px; height: 50px;" />
                     <div>
                         <h6 class="fw-bold mb-0 text-dark">Đặng Thị Thanh Hà</h6>
                         <span class="text-muted small">Học viên khóa Senior &amp; Expert (IELTS 7.5)</span>
@@ -575,10 +624,8 @@ function homeCourseBadge(string $name): array
                         "Môi trường học tập rất năng động và truyền cảm hứng. Các buổi bổ trợ 1:1 hàng tuần giúp tôi bù đắp ngay những phần kiến thức chưa vững. Hệ thống quản lý điểm thi, bài tập trên web rất tiện lợi để theo dõi tiến độ."
                     </p>
                 </div>
-                <div class="d-flex align-items-center pt-2 border-top">
-                    <div class="testimonial-avatar me-3">
-                        <i class="fas fa-user-graduate"></i>
-                    </div>
+                <div class="d-flex align-items-center pt-3 border-top">
+                    <img src="<?= asset('uploads/avatars/student_testimonial_3.jpg') ?>" alt="Nguyễn Thanh Nhung" class="rounded-circle object-fit-cover me-3 border border-2 border-primary border-opacity-25 flex-shrink-0 shadow-sm" style="width: 50px; height: 50px;" />
                     <div>
                         <h6 class="fw-bold mb-0 text-dark">Nguyễn Thanh Nhung</h6>
                         <span class="text-muted small">Học viên khóa Sophomore &amp; Senior (IELTS 7.0)</span>
