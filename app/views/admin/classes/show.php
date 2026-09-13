@@ -95,6 +95,53 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
 
 .hover-row { transition: background-color .15s; }
 .hover-row:hover { background-color: rgba(242,245,227,0.5)!important; }
+
+.gantt-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.gantt-row {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+}
+.gantt-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.gantt-track {
+    position: relative;
+    height: 28px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(22, 83, 142, 0.06), rgba(22, 83, 142, 0.02));
+    border: 1px solid var(--outline-variant);
+    overflow: hidden;
+}
+.gantt-bar {
+    position: absolute;
+    inset: 4px auto 4px 4px;
+    min-width: 54px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.3);
+}
+.gantt-bar.taught { background: linear-gradient(90deg, #2e7d32, #4caf50); }
+.gantt-bar.today { background: linear-gradient(90deg, #f9a825, #fdd835); color: #3f2d00; }
+.gantt-bar.upcoming { background: linear-gradient(90deg, #1565c0, #42a5f5); }
+.gantt-bar.cancelled { background: linear-gradient(90deg, #d32f2f, #ef5350); }
+.gantt-bar.makeup { background: linear-gradient(90deg, #7b1fa2, #ab47bc); }
+@media (max-width: 767.98px) {
+    .gantt-row { grid-template-columns: 1fr; }
+    .gantt-track { height: 24px; }
+}
 </style>
 
 <!-- Breadcrumb + Header -->
@@ -259,6 +306,14 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                         onclick="showMainTab('sessions', this)">
                     <span class="material-symbols-outlined align-middle me-1" style="font-size:1rem;">calendar_month</span>
                     Lịch học & Buổi học
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link fw-bold rounded-pill px-4"
+                        id="btn-tab-gantt"
+                        onclick="showMainTab('gantt', this)">
+                    <span class="material-symbols-outlined align-middle me-1" style="font-size:1rem;">timeline</span>
+                    Lộ trình học tập
                 </button>
             </li>
             <li class="nav-item">
@@ -567,7 +622,71 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
         </div>
 
         <!-- ════════════════════════════════════════════════════════════
-             TAB 2: DANH SÁCH HỌC VIÊN
+             TAB 2: LỘ TRÌNH HỌC TẬP (GANTT VIEW)
+             ════════════════════════════════════════════════════════════ -->
+        <div id="tab-gantt" class="card-custom p-4 border-0" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                <div>
+                    <h5 class="fw-bolder text-primary-custom mb-1">Lộ trình học tập (Gantt View)</h5>
+                    <p class="mb-0 text-on-surface-variant small">Theo dõi từng buổi học theo tiến độ: đã học, hôm nay, sắp tới, đã hủy và buổi học bù.</p>
+                </div>
+                <div class="badge rounded-pill fw-bold px-3 py-2" style="background:var(--surface-container-high);color:var(--on-surface-variant);">
+                    <?= count($lessons ?? []) ?> buổi
+                </div>
+            </div>
+
+            <?php if (!empty($lessons)): ?>
+                <div class="gantt-timeline">
+                    <?php foreach ($lessons as $i => $l):
+                        $rawStatus = !empty($l['lesson_status']) ? $l['lesson_status'] : ($l['session_status'] ?? 'upcoming');
+                        $timelineStatus = ($rawStatus === 'completed') ? 'taught' : $rawStatus;
+                        if (!in_array($timelineStatus, ['upcoming', 'taught', 'cancelled'])) {
+                            $timelineStatus = 'upcoming';
+                        }
+                        if (!empty($l['is_makeup'])) {
+                            $timelineStatus = 'makeup';
+                        }
+                        $sessionDate = !empty($l['session_date']) ? $l['session_date'] : ($l['lesson_date'] ?? '');
+                        $statusClass = $timelineStatus;
+                        if ($timelineStatus !== 'cancelled' && $timelineStatus !== 'makeup' && !empty($sessionDate) && $sessionDate === date('Y-m-d')) {
+                            $statusClass = 'today';
+                        }
+                        $labelText = match ($timelineStatus) {
+                            'taught' => 'Đã học',
+                            'today' => 'Hôm nay',
+                            'upcoming' => 'Sắp tới',
+                            'cancelled' => 'Đã hủy',
+                            'makeup' => 'Buổi bù',
+                            default => 'Sắp tới',
+                        };
+                        $tooltip = trim((string) (!empty($l['lesson_title']) ? $l['lesson_title'] : (!empty($l['title']) ? $l['title'] : 'Buổi học')));
+                        $tooltip .= !empty($sessionDate) ? ' · ' . date('d/m/Y', strtotime($sessionDate)) : '';
+                        if (!empty($l['start_time'])) { $tooltip .= ' · ' . substr($l['start_time'], 0, 5); }
+                        if (!empty($l['room'])) { $tooltip .= ' · ' . e($l['room']); }
+                    ?>
+                        <div class="gantt-row">
+                            <div class="gantt-meta">
+                                <div class="fw-bold text-on-surface small">Buổi <?= $i + 1 ?></div>
+                                <div class="text-on-surface-variant small"><?= !empty($sessionDate) ? date('d/m/Y', strtotime($sessionDate)) : 'Chưa xếp ngày' ?></div>
+                            </div>
+                            <div class="gantt-track" title="<?= e($tooltip) ?>">
+                                <div class="gantt-bar <?= $statusClass ?>" style="width: <?= $timelineStatus === 'cancelled' ? '26%' : ($timelineStatus === 'today' ? '74%' : '100%') ?>;">
+                                    <?= $labelText ?>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php else: ?>
+                <div class="text-center py-5">
+                    <span class="material-symbols-outlined d-block mb-2" style="font-size:3rem;color:var(--outline-variant);">event_note</span>
+                    <p class="mb-0 text-on-surface-variant">Chưa có buổi học nào trong lớp.</p>
+                </div>
+            <?php endif; ?>
+        </div>
+
+        <!-- ════════════════════════════════════════════════════════════
+             TAB 3: DANH SÁCH HỌC VIÊN
              ════════════════════════════════════════════════════════════ -->
         <div id="tab-students" class="card-custom p-0 overflow-hidden border-0" style="display: none;">
             <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center"
@@ -1157,7 +1276,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <script>
 // Chuyển tab chính
 function showMainTab(tabName, btn) {
-    const tabs = ['sessions', 'students', 'assignments', 'quizzes', 'materials'];
+    const tabs = ['sessions', 'gantt', 'students', 'assignments', 'quizzes', 'materials'];
     tabs.forEach(t => {
         const el = document.getElementById('tab-' + t);
         if (el) el.style.display = (t === tabName) ? 'block' : 'none';

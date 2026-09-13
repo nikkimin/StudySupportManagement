@@ -238,6 +238,7 @@ if (class_exists('ChangeRequestModel')) {
                     <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Giáo viên</th>
                     <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Phòng / Lịch học</th>
                     <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Sĩ số</th>
+                    <th class="py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Tiến độ</th>
                     <th class="column-extra py-4 fw-black text-uppercase" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Số bài học</th>
                     <th class="py-4 fw-black text-uppercase text-center" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Trạng thái</th>
                     <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Ngày tạo</th>
@@ -320,6 +321,19 @@ if (class_exists('ChangeRequestModel')) {
 
                     <td class="px-3 py-4">
                         <span class="fw-bold" style="font-size:0.875rem; color:var(--on-surface);"><?= $cur ?>/<?= $max ?></span>
+                    </td>
+
+                    <td class="px-3 py-4">
+                        <?php
+                        $progressTotal = max(1, (int)($c['total_sessions'] ?? 0));
+                        $progressTaught = (int)($c['taught_sessions'] ?? 0);
+                        $progressPct = $progressTotal > 0 ? min(100, (int) round(($progressTaught / $progressTotal) * 100)) : 0;
+                        ?>
+                        <div class="small text-outline mb-1"><?= $progressTaught ?>/<?= $progressTotal ?> buổi</div>
+                        <div class="progress" style="height:8px;border-radius:999px;background:var(--surface-container-high);">
+                            <div class="progress-bar rounded-pill" style="width:<?= $progressPct ?>%;background:<?= $progressPct >= 80 ? '#2E7D32' : ($progressPct >= 50 ? '#FFB300' : 'var(--primary)') ?>;transition:width .3s ease;"></div>
+                        </div>
+                        <div class="small fw-bold mt-1 text-primary"><?= $progressPct ?>%</div>
                     </td>
 
                     <td class="px-3 py-4 column-extra">

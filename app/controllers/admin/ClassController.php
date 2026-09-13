@@ -44,6 +44,17 @@ class ClassController extends Controller
         $totalPages = (int) ceil($total / $perPage);
         $classes    = array_slice($allClasses, ($page - 1) * $perPage, $perPage);
 
+        $classSessionModel = new ClassSessionModel();
+        foreach ($classes as &$classRow) {
+            $progress = $classSessionModel->getProgress((int) ($classRow['id'] ?? 0));
+            $classRow['total_sessions'] = (int) ($progress['total'] ?? 0);
+            $classRow['taught_sessions'] = (int) ($progress['taught'] ?? 0);
+            $classRow['progress_percent'] = $classRow['total_sessions'] > 0
+                ? min(100, (int) round(($classRow['taught_sessions'] / $classRow['total_sessions']) * 100))
+                : 0;
+        }
+        unset($classRow);
+
         // Fetch teachers list for filter dropdown
         $teachers = $this->userModel->getTeachers();
 
