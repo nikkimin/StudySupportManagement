@@ -515,12 +515,21 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                                         <h6 class="fw-bold text-primary mb-0"><?= $hasRealLesson ? e($displayTitle) : 'Chưa cập nhật tiêu đề bài học' ?></h6>
                                     </div>
 
-                                    <?php if (!empty($l['lesson_video'])): ?>
+                                    <?php if (!empty($l['lesson_video'])):
+                                        $lessonEmbed = embedUrl($l['lesson_video']);
+                                    ?>
                                         <div class="mb-3">
-                                            <span class="text-muted small fw-bold text-uppercase d-block mb-1">Link video bài giảng</span>
+                                            <span class="text-muted small fw-bold text-uppercase d-block mb-1">Video bài giảng</span>
+                                            <?php if ($lessonEmbed): ?>
+                                                <div class="ratio ratio-16x9 rounded-3 overflow-hidden shadow-sm mb-2" style="background:#000;max-width:560px;">
+                                                    <iframe src="<?= e($lessonEmbed) ?>" allowfullscreen loading="lazy"
+                                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                            style="border:none;"></iframe>
+                                                </div>
+                                            <?php endif; ?>
                                             <a href="<?= e($l['lesson_video']) ?>" target="_blank" class="text-decoration-none small d-inline-flex align-items-center gap-1 fw-bold text-primary">
-                                                <span class="material-symbols-outlined" style="font-size: 0.95rem;">videocam</span>
-                                                <?= e($l['lesson_video']) ?>
+                                                <span class="material-symbols-outlined" style="font-size: 0.95rem;">open_in_new</span>
+                                                Mở trong tab mới
                                             </a>
                                         </div>
                                     <?php endif; ?>

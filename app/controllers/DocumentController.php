@@ -154,7 +154,7 @@ class DocumentController extends Controller
             'currentUser'    => $this->session->currentUser(),
             'title'          => 'Làm bài tự luyện: ' . htmlspecialchars($document['title']),
             'isFullWidth'    => true,
-        ], 'auth'); // Focus layout without sidebars
+        ], 'exam'); // Focus/standalone layout — không header/footer, tránh vỡ giao diện với khách vãng lai
     }
 
     /**
