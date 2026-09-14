@@ -135,11 +135,9 @@ class SoftDeleteAndBackupTest extends TestCase
         $this->assertNotEmpty($createRow[1]);
         $this->assertStringContainsString('CREATE TABLE `users`', $createRow[1]);
 
-        // Kiểm tra khả năng nén gzip và giải nén
+        // Kiểm tra xuất tệp tin .sql thuần
         $sampleSql = "-- Backup Test\n" . $createRow[1] . ";\n";
-        $gz = gzencode($sampleSql, 9);
-        $this->assertNotEmpty($gz);
-        $decoded = gzdecode($gz);
-        $this->assertEquals($sampleSql, $decoded);
+        $this->assertNotEmpty($sampleSql);
+        $this->assertStringContainsString('CREATE TABLE `users`', $sampleSql);
     }
 }

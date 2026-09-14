@@ -21,7 +21,7 @@ class BackupController extends Controller
      */
     public function index(): void
     {
-        $files = glob($this->backupDir . '/*.{sql,gz,sql.gz}', GLOB_BRACE) ?: [];
+        $files = glob($this->backupDir . '/*.sql') ?: [];
         $backups = [];
 
         foreach ($files as $file) {
@@ -62,7 +62,7 @@ class BackupController extends Controller
     }
 
     /**
-     * Tạo bản sao lưu CSDL mới (Xuất file nén .sql.gz)
+     * Tạo bản sao lưu CSDL mới (Xuất 1 file .sql duy nhất)
      */
     public function create(): void
     {
@@ -141,24 +141,31 @@ class BackupController extends Controller
 
             $sql .= "SET FOREIGN_KEY_CHECKS=1;\n";
 
-            $filename = 'backup_ielts_' . date('Ymd_His') . '.sql.gz';
+            // Khi tạo sao lưu, chỉ duy trì 1 file sao lưu duy nhất (.sql)
+            $existingFiles = glob($this->backupDir . '/*') ?: [];
+            foreach ($existingFiles as $ef) {
+                if (is_file($ef)) {
+                    @unlink($ef);
+                }
+            }
+
+            $filename = 'backup_ielts_' . date('Ymd_His') . '.sql';
             $destPath = $this->backupDir . '/' . $filename;
 
-            // Nén gz
-            $gzContent = gzencode($sql, 9);
-            file_put_contents($destPath, $gzContent);
+            file_put_contents($destPath, $sql);
+            $fileSize = filesize($destPath);
 
             audit_log(
                 'DATABASE_BACKUP_CREATED',
                 'Backup',
-                "Tạo bản sao lưu CSDL: {$filename} (" . $this->formatFileSize(strlen($gzContent)) . ")",
+                "Tạo bản sao lưu CSDL: {$filename} (" . $this->formatFileSize($fileSize) . ")",
                 'Database',
                 $filename,
                 null,
                 ['filename' => $filename, 'tables_count' => count($tables)]
             );
 
-            $this->session->flash('success', "Tạo bản sao lưu CSDL thành công: {$filename} (" . $this->formatFileSize(strlen($gzContent)) . ").");
+            $this->session->flash('success', "Tạo bản sao lưu CSDL thành công: {$filename} (" . $this->formatFileSize($fileSize) . ").");
         } catch (Throwable $e) {
             $this->session->flash('error', 'Lỗi khi tạo bản sao lưu: ' . $e->getMessage());
         }
@@ -172,6 +179,12 @@ class BackupController extends Controller
     public function download(string $filename): void
     {
         $clean = basename($filename);
+        if (!str_ends_with(strtolower($clean), '.sql')) {
+            $this->session->flash('error', 'Chỉ hỗ trợ tải về tệp tin định dạng .sql.');
+            $this->redirect('admin/backup');
+            return;
+        }
+
         $path = $this->backupDir . '/' . $clean;
 
         if (!file_exists($path)) {
@@ -189,7 +202,7 @@ class BackupController extends Controller
         );
 
         header('Content-Description: File Transfer');
-        header('Content-Type: application/gzip');
+        header('Content-Type: application/sql; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . $clean . '"');
         header('Expires: 0');
         header('Cache-Control: must-revalidate');
@@ -211,6 +224,12 @@ class BackupController extends Controller
         }
 
         $clean = basename($filename);
+        if (!str_ends_with(strtolower($clean), '.sql')) {
+            $this->session->flash('error', 'Tệp tin không hợp lệ.');
+            $this->redirect('admin/backup');
+            return;
+        }
+
         $path = $this->backupDir . '/' . $clean;
 
         if (file_exists($path)) {
@@ -231,7 +250,7 @@ class BackupController extends Controller
     }
 
     /**
-     * Khôi phục CSDL từ file có sẵn hoặc file tải lên
+     * Khôi phục CSDL từ file có sẵn hoặc file tải lên (chỉ .sql)
      */
     public function restore(): void
     {
@@ -248,33 +267,33 @@ class BackupController extends Controller
         $selectedFile = trim($_POST['selected_file'] ?? '');
         if ($selectedFile !== '') {
             $clean = basename($selectedFile);
+            if (!str_ends_with(strtolower($clean), '.sql')) {
+                $this->session->flash('error', 'Chỉ chấp nhận tệp tin sao lưu định dạng .sql.');
+                $this->redirect('admin/backup');
+                return;
+            }
             $path = $this->backupDir . '/' . $clean;
             if (file_exists($path)) {
-                $raw = file_get_contents($path);
+                $sqlContent = file_get_contents($path);
                 $sourceName = $clean;
-                if (str_ends_with($clean, '.gz')) {
-                    $sqlContent = gzdecode($raw);
-                } else {
-                    $sqlContent = $raw;
-                }
             }
         }
 
         // Trường hợp 2: Upload file từ máy
         if (empty($sqlContent) && !empty($_FILES['backup_file']['tmp_name'])) {
             $file = $_FILES['backup_file'];
-            $origName = $file['name'];
-            $raw = file_get_contents($file['tmp_name']);
-            $sourceName = $origName;
-            if (str_ends_with(strtolower($origName), '.gz')) {
-                $sqlContent = gzdecode($raw);
-            } else {
-                $sqlContent = $raw;
+            $origName = $file['name'] ?? '';
+            if (!str_ends_with(strtolower($origName), '.sql')) {
+                $this->session->flash('error', 'Hệ thống chỉ chấp nhận tệp tin sao lưu định dạng .sql.');
+                $this->redirect('admin/backup');
+                return;
             }
+            $sqlContent = file_get_contents($file['tmp_name']);
+            $sourceName = $origName;
         }
 
         if (empty($sqlContent)) {
-            $this->session->flash('error', 'Vui lòng chọn hoặc tải lên một tệp tin sao lưu SQL hợp lệ.');
+            $this->session->flash('error', 'Vui lòng chọn hoặc tải lên một tệp tin sao lưu .sql hợp lệ.');
             $this->redirect('admin/backup');
             return;
         }

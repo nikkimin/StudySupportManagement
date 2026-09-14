@@ -77,7 +77,7 @@
         <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
             <div class="d-flex align-items-center gap-3">
                 <div class="rounded-3 bg-warning-subtle text-warning p-2.5 d-flex align-items-center justify-content-center">
-                    <span class="material-symbols-outlined fs-4">folder_zip</span>
+                    <span class="material-symbols-outlined fs-4">description</span>
                 </div>
                 <div>
                     <div class="text-secondary small fw-medium">Bản sao lưu có sẵn</div>
@@ -99,12 +99,12 @@
                     Khôi phục CSDL từ máy tính
                 </h6>
                 <p class="text-secondary small mb-3">
-                    Chọn tệp tin sao lưu (<code>.sql</code> hoặc <code>.sql.gz</code>) từ máy tính của bạn để phục hồi toàn bộ dữ liệu vào hệ thống.
+                    Chọn tệp tin sao lưu (<code>.sql</code>) từ máy tính của bạn để phục hồi toàn bộ dữ liệu vào hệ thống.
                 </p>
                 <form method="POST" action="<?= url('admin/backup/restore') ?>" enctype="multipart/form-data" onsubmit="return confirmRestore(event, 'tệp tải lên');">
                     <?= csrfField() ?>
                     <div class="mb-3">
-                        <input class="form-control form-control-sm rounded-3" type="file" name="backup_file" id="backupFile" accept=".sql,.gz,.zip" required>
+                        <input class="form-control form-control-sm rounded-3" type="file" name="backup_file" id="backupFile" accept=".sql" required>
                     </div>
                     <button type="submit" class="btn btn-outline-success rounded-pill px-4 py-1.5 fw-bold btn-sm d-inline-flex align-items-center gap-1">
                         <span class="material-symbols-outlined fs-6">settings_backup_restore</span>
@@ -124,8 +124,8 @@
                     Chính sách an toàn dữ liệu
                 </h6>
                 <ul class="text-secondary small mb-0 ps-3 space-y-1" style="line-height: 1.6;">
-                    <li>Các bản sao lưu được nén theo thuật toán <strong>GZIP mức 9</strong>, giúp tiết kiệm hơn 85% dung lượng đĩa cứng.</li>
-                    <li>Nên thực hiện sao lưu CSDL trước mỗi đợt nâng cấp hệ thống hoặc chuyển giao ca quản trị.</li>
+                    <li>Các bản sao lưu được lưu trữ dưới dạng <strong>tệp Script SQL thuần (.sql)</strong>, dễ dàng kiểm tra hoặc nhập trực tiếp qua phpMyAdmin / MySQL.</li>
+                    <li>Khi tạo sao lưu, hệ thống chỉ tạo <strong>1 file .sql duy nhất</strong> chứa toàn bộ cấu trúc và dữ liệu mới nhất.</li>
                     <li>Sau khi khôi phục, toàn bộ cấu trúc và dữ liệu hiện tại sẽ được thay thế bằng dữ liệu trong bản sao lưu.</li>
                 </ul>
             </div>
@@ -156,7 +156,7 @@
                         <tr>
                             <th class="ps-4" style="width: 50px;">STT</th>
                             <th>Tên tệp sao lưu</th>
-                            <th>Dung lượng nén</th>
+                            <th>Dung lượng</th>
                             <th>Thời gian tạo</th>
                             <th class="text-end pe-4" style="width: 280px;">Thao tác</th>
                         </tr>
@@ -167,10 +167,10 @@
                                 <td class="ps-4 fw-bold text-secondary"><?= $idx + 1 ?></td>
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
-                                        <span class="material-symbols-outlined text-primary fs-5">archive</span>
+                                        <span class="material-symbols-outlined text-primary fs-5">description</span>
                                         <div>
                                             <div class="fw-bold text-dark font-monospace" style="font-size: 0.9rem;"><?= e($b['filename']) ?></div>
-                                            <div class="text-muted small">Định dạng SQL nén Gzip</div>
+                                            <div class="text-muted small">Định dạng file SQL (.sql)</div>
                                         </div>
                                     </div>
                                 </td>
