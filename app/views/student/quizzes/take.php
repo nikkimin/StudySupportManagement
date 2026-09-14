@@ -363,15 +363,6 @@ $isPracticeMode = $isPracticeMode ?? false;
 </div>
 <?php endif; ?>
 
-<!-- Offline Alert Banner -->
-<div id="offlineNoticeBanner" class="alert alert-danger d-none align-items-center gap-2 rounded-3 border-0 shadow mb-2 py-2 px-3" style="background:#dc2626; color:#ffffff;">
-    <span class="material-symbols-outlined fs-5">wifi_off</span>
-    <div class="small fw-semibold flex-grow-1">
-        <strong>Mất kết nối Internet!</strong> Bài làm của bạn đang được tự động lưu an toàn trên máy tính này. Vui lòng kiểm tra lại đường truyền và tuyệt đối không tải lại trang!
-    </div>
-    <span class="badge bg-white text-danger fw-bold px-2 py-1">OFFLINE</span>
-</div>
-
 <!-- Sticky Top bar -->
 <div class="take-topbar d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
     <div class="d-flex align-items-center gap-2">
@@ -401,12 +392,6 @@ $isPracticeMode = $isPracticeMode ?? false;
     </div>
     
     <div class="d-flex align-items-center gap-2 flex-wrap ms-auto">
-        <!-- Network connectivity status badge -->
-        <div id="networkStatusBadge" class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 d-flex align-items-center gap-1" title="Trạng thái kết nối mạng">
-            <span id="networkStatusDot" class="spinner-grow spinner-grow-sm text-success" style="width: 7px; height: 7px;" role="status"></span>
-            <span id="networkStatusText" class="small fw-bold">Online</span>
-        </div>
-
         <?php if ($isTest && $duration > 0): ?>
             <div class="timer-badge" id="timerContainer" title="Thời gian còn lại">
                 <span class="material-symbols-outlined align-middle fs-5">schedule</span>
@@ -1095,65 +1080,6 @@ $isPracticeMode = $isPracticeMode ?? false;
             ta.addEventListener('input', saveAnswers);
         });
 
-        // ─── NETWORK CONNECTIVITY MONITOR & PERIODIC AUTOSAVE ───
-        function updateNetworkStatus() {
-            const isOnline = navigator.onLine;
-            const badge = document.getElementById('networkStatusBadge');
-            const dot = document.getElementById('networkStatusDot');
-            const text = document.getElementById('networkStatusText');
-            const banner = document.getElementById('offlineNoticeBanner');
-
-            if (isOnline) {
-                if (badge) {
-                    badge.className = 'badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 d-flex align-items-center gap-1';
-                }
-                if (dot) dot.className = 'spinner-grow spinner-grow-sm text-success';
-                if (text) text.textContent = 'Online';
-                if (banner) banner.classList.add('d-none');
-            } else {
-                if (badge) {
-                    badge.className = 'badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-2.5 py-1 d-flex align-items-center gap-1 animate-pulse';
-                }
-                if (dot) dot.className = 'spinner-grow spinner-grow-sm text-danger';
-                if (text) text.textContent = 'Mất mạng!';
-                if (banner) {
-                    banner.classList.remove('d-none');
-                    banner.classList.add('d-flex');
-                }
-            }
-        }
-        window.addEventListener('online', () => {
-            updateNetworkStatus();
-            saveAnswers();
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    toast: true,
-                    position: 'top-end',
-                    icon: 'success',
-                    title: 'Đã khôi phục kết nối mạng!',
-                    showConfirmButton: false,
-                    timer: 2500
-                });
-            }
-        });
-        window.addEventListener('offline', () => {
-            updateNetworkStatus();
-            saveAnswers();
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    title: 'Mất kết nối Internet!',
-                    text: 'Bài làm của bạn đang được tự động lưu an toàn trên máy tính này. Vui lòng kiểm tra lại đường truyền và không tải lại trang!',
-                    icon: 'warning',
-                    confirmButtonColor: '#16538E',
-                    confirmButtonText: 'Đã hiểu'
-                });
-            }
-        });
-        updateNetworkStatus();
-
-        // Định kỳ lưu bài làm mỗi 15 giây
-        setInterval(saveAnswers, 15000);
-
         updateProgress();
 
         // Responsive initial state on mobile
@@ -1269,22 +1195,6 @@ $isPracticeMode = $isPracticeMode ?? false;
 
     // Confirm Submission
     function confirmQuizSubmit() {
-        // Kiểm tra kết nối mạng trước khi gửi
-        if (!navigator.onLine) {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    title: 'Không thể nộp bài!',
-                    text: 'Thiết bị của bạn hiện đang mất kết nối Internet. Bài làm đã được bảo vệ trên máy. Vui lòng kết nối lại mạng trước khi nộp bài để không bị mất dữ liệu!',
-                    icon: 'error',
-                    confirmButtonColor: '#16538E',
-                    confirmButtonText: 'Đã hiểu'
-                });
-            } else {
-                alert('Không thể nộp bài do mất kết nối mạng! Vui lòng kết nối lại Internet trước khi nộp bài.');
-            }
-            return;
-        }
-
         const skill = '<?= $skill ?>';
         let total = <?= (int)($quiz['total_questions'] ?? 0) ?>;
         let answered = 0;
