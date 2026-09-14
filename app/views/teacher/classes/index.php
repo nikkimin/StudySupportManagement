@@ -1,6 +1,5 @@
 <?php
 $classes = $classes ?? [];
-$levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=>'Nâng cao'];//bảng ánh xạ để hiển thị nhãn cho các cấp độ khóa học
 $statusLabel = ['active'=>'Đang mở','inactive'=>'Tạm dừng','completed'=>'Kết thúc'];
 $statusStyle = [
     'active'    => ['var(--secondary-container)','var(--on-secondary-container)'],//bảng ánh xạ để xác định màu nền và màu chữ cho các trạng thái lớp học
@@ -49,12 +48,6 @@ $statusStyle = [
                 <h4 class="fw-black mb-1" style="font-size:1.05rem;color:var(--on-surface);"><?= e($c['name']) ?></h4>
                 <p class="fw-medium mb-3" style="font-size:0.82rem;color:var(--on-surface-variant);">
                     <?= e($c['course_name'] ?? '—') ?>
-                    <?php if (!empty($c['course_level'])): ?>
-                    <span class="badge rounded-pill ms-1"
-                          style="background:var(--surface-container);color:var(--outline);font-size:0.6rem;padding:2px 8px;font-weight:700;">
-                        <?= $levelLabel[$c['course_level']] ?? '' ?>
-                    </span>
-                    <?php endif; ?>
                 </p>
 
                 <!-- Info pills --> 

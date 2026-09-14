@@ -5,8 +5,6 @@ $courses      = $courses      ?? [];
 $keyword      = $keyword      ?? '';
 $filterStatus = $filterStatus ?? '';
 $courseId     = $courseId     ?? 0;
-
-$levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=>'Nâng cao'];
 ?>
 
 <!-- Header -->
@@ -292,14 +290,6 @@ if (class_exists('ChangeRequestModel')) {
                         <span class="fw-medium" style="font-size:0.875rem;color:var(--on-surface-variant);">
                             <?= e($c['course_name'] ?? '—') ?>
                         </span>
-                        <?php if (!empty($c['course_level'])): ?>
-                        <div class="mt-1">
-                            <span class="badge rounded-pill fw-bold"
-                                  style="background:var(--surface-container);color:var(--on-surface-variant);font-size:0.6rem;padding:2px 8px;">
-                                <?= $levelLabel[$c['course_level']] ?? $c['course_level'] ?>
-                            </span>
-                        </div>
-                        <?php endif; ?>
                     </td>
 
                     <td class="px-3 py-4">

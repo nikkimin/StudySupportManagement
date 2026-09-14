@@ -41,11 +41,17 @@ try {
 
     echo "[1/3] Thiet lap du lieu Diem danh & Khoa 7 ngay cho Lop #{$class['id']}: {$class['name']}...\n";
 
-    // Đảm bảo học viên #3 được ghi danh vào lớp
-    $pdo->prepare("INSERT INTO enrollments (student_id, class_id, status, enrolled_at) 
-                   VALUES (?, ?, 'active', NOW()) 
-                   ON DUPLICATE KEY UPDATE status = 'active'")
-        ->execute([$studentId, $classId]);
+    // Đảm bảo học viên #3 được ghi danh vào lớp (tránh tạo bản ghi trùng lặp)
+    $existingEnroll = $db->queryOne("SELECT id FROM enrollments WHERE student_id = ? AND class_id = ?", [$studentId, $classId]);
+    if (!$existingEnroll) {
+        $courseId = (int)($class['course_id'] ?? 0);
+        $pdo->prepare("INSERT INTO enrollments (student_id, course_id, class_id, status, enrolled_at) 
+                       VALUES (?, ?, ?, 'active', NOW())")
+            ->execute([$studentId, $courseId ?: null, $classId]);
+    } else {
+        $pdo->prepare("UPDATE enrollments SET status = 'active' WHERE id = ?")
+            ->execute([(int)$existingEnroll['id']]);
+    }
 
     // A. Buổi học Hôm nay (Sẵn sàng điểm danh)
     $todayDate = date('Y-m-d');
@@ -90,9 +96,12 @@ try {
         $quizId = (int)$quiz['id'];
     }
 
-    // Gắn bài kiểm tra vào lớp
-    $pdo->prepare("INSERT INTO quiz_classes (quiz_id, class_id) VALUES (?, ?) ON DUPLICATE KEY UPDATE class_id = VALUES(class_id)")
-        ->execute([$quizId, $classId]);
+    // Gắn bài kiểm tra vào lớp nếu chưa gắn
+    $existingQC = $db->queryOne("SELECT id FROM quiz_classes WHERE quiz_id = ? AND class_id = ?", [$quizId, $classId]);
+    if (!$existingQC) {
+        $pdo->prepare("INSERT INTO quiz_classes (quiz_id, class_id) VALUES (?, ?)")
+            ->execute([$quizId, $classId]);
+    }
 
     // Tạo lượt làm cũ ở trạng thái 'archived' (đã reset)
     $oldAttempt = $db->queryOne("SELECT id FROM quiz_attempts WHERE quiz_id = ? AND student_id = ? AND status = 'archived' LIMIT 1", [$quizId, $studentId]);
@@ -113,10 +122,13 @@ try {
             ->execute([$archivedAttemptId]);
     }
 
-    // Cấp quyền làm lại thông qua bảng quiz_extra_attempts
-    $pdo->prepare("INSERT INTO quiz_extra_attempts (quiz_id, student_id, granted_by, note, created_at) 
-                   VALUES (?, ?, ?, 'Cho phép học viên thi cải thiện điểm số (Demo bảo vệ)', NOW())")
-        ->execute([$quizId, $studentId, $teacherId]);
+    // Cấp quyền làm lại thông qua bảng quiz_extra_attempts nếu chưa cấp
+    $existingExtra = $db->queryOne("SELECT id FROM quiz_extra_attempts WHERE quiz_id = ? AND student_id = ?", [$quizId, $studentId]);
+    if (!$existingExtra) {
+        $pdo->prepare("INSERT INTO quiz_extra_attempts (quiz_id, student_id, granted_by, note, created_at) 
+                       VALUES (?, ?, ?, 'Cho phép học viên thi cải thiện điểm số (Demo bảo vệ)', NOW())")
+            ->execute([$quizId, $studentId, $teacherId]);
+    }
 
     echo "  + Bai thi: ID #{$quizId} ({$quiz['title']})\n";
     echo "  + Luot lam cu da luu tru (Archived): ID #{$archivedAttemptId} (Kem bai viet & diem so bao toan)\n";

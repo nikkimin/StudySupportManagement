@@ -12,3 +12,5 @@ storage/uploads/*
 .idea/
 node_modules/
 vendor/
+
+tests/e2e/cookies/*.txt

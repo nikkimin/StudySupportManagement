@@ -2,8 +2,6 @@
 $class    = $class    ?? [];
 $students = $students ?? [];
 $lessons  = $lessons  ?? [];
-
-$levelLabel  = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=>'Nâng cao'];
 $statusLabel = ['upcoming'=>'Sắp dạy','taught'=>'Đã dạy','cancelled'=>'Đã hủy'];
 $statusStyle = [
     'upcoming'  => ['#E3F2FD','#1565C0'],
