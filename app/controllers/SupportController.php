@@ -644,8 +644,12 @@ class SupportController extends Controller
                     'guest_email' => $data['email'],
                     'guest_phone' => $data['phone'],
                 ]));
+                $_SESSION['registered_guest_name']  = $data['name'];
+                $_SESSION['registered_course_name'] = $course['name'] ?? '';
+                $_SESSION['registered_phone']       = $data['phone'];
+                $_SESSION['registered_email']       = $data['email'];
                 $this->session->flash('success', 'Đã ghi đè yêu cầu đăng ký học cũ bằng yêu cầu mới.');
-                $this->redirect('auth/login');
+                $this->redirect('support/thank-you');
                 return;
             }
         }
@@ -656,8 +660,39 @@ class SupportController extends Controller
                 'guest_email' => $data['email'],
                 'guest_phone' => $data['phone'],
             ]));
+
+        if (!$userId) {
+            $_SESSION['registered_guest_name']  = $data['name'];
+            $_SESSION['registered_course_name'] = $course['name'] ?? '';
+            $_SESSION['registered_phone']       = $data['phone'];
+            $_SESSION['registered_email']       = $data['email'];
+            $this->session->flash('success', 'Đã gửi yêu cầu đăng ký học. Trung tâm sẽ phản hồi sau khi xét duyệt.');
+            $this->redirect('support/thank-you');
+            return;
+        }
+
         $this->session->flash('success', 'Đã gửi yêu cầu đăng ký học. Trung tâm sẽ phản hồi sau khi xét duyệt.');
-        $this->redirect($userId ? 'support/requests' : 'auth/login');
+        $this->redirect('support/requests');
+    }
+
+    /**
+     * GET /support/thank-you
+     * Màn hình cảm ơn sau khi khách gửi form đăng ký tư vấn thành công
+     */
+    public function thankYou(): void
+    {
+        $courseName = $_SESSION['registered_course_name'] ?? '';
+        $guestName  = $_SESSION['registered_guest_name'] ?? '';
+        $phone      = $_SESSION['registered_phone'] ?? '';
+        $email      = $_SESSION['registered_email'] ?? '';
+
+        $this->view('support/thank_you', [
+            'title'      => 'Đăng ký tư vấn thành công | English Center',
+            'courseName' => $courseName,
+            'guestName'  => $guestName,
+            'phone'      => $phone,
+            'email'      => $email,
+        ], Session::isLoggedIn() ? 'student' : 'auth');
     }
 
     public function classTransferForm(): void

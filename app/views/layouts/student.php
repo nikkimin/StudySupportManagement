@@ -817,8 +817,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         [data-theme="dark"] .sidebar-brand-sub { color: rgba(164, 184, 216, 0.7); }
         /* CTA button in sidebar */
         [data-theme="dark"] .sidebar-cta {
-            background: linear-gradient(45deg, #1a3464, #2a4e8c) !important;
-            box-shadow: 0 4px 20px rgba(123,174,232,0.2);
+            background: linear-gradient(135deg, #0d1c38, #16538E) !important;
+            box-shadow: 0 4px 20px rgba(22,152,220,0.2);
         }
 
         /* ── Cards & Stat Cards ── */
@@ -980,8 +980,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 
         /* ── FAB ── */
         [data-theme="dark"] .student-fab {
-            background: linear-gradient(45deg, #1a3464, #2a4e8c);
-            box-shadow: 0 8px 30px rgba(123,174,232,0.25);
+            background: linear-gradient(135deg, #0d1c38, #16538E);
+            box-shadow: 0 8px 30px rgba(22,152,220,0.25);
         }
 
         /* ── Bootstrap Table — force full dark ── */
@@ -1308,12 +1308,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 .footer-custom .footer-links-list a {
     color: #cbd5e1 !important;
     text-decoration: none;
+    display: inline-block;
     transition: all 0.2s ease;
 }
 
 .footer-custom .footer-links-list a:hover {
     color: #F49819 !important; /* Đổi màu sang cam khi hover */
-    padding-left: 4px;
+    transform: translateX(4px);
 }
 
 /* Đồng bộ Dark Mode cho Footer */
@@ -1380,7 +1381,7 @@ body.modal-open .sidebar-collapse-btn {
 
         <!-- Navigation -->
         <?php
-        $isStudyActive    = activeGroup('student/schedule') || activeGroup('student/courses') || activeGroup('student/quizzes');
+        $isStudyActive    = activeGroup('student/schedule') || activeGroup('student/courses') || activeGroup('student/assignments') || activeGroup('student/quizzes');
         $isLibraryActive  = activeGroup('tai-lieu') || activeGroup('tin-tuc');
         $isProgressActive = activeGroup('student/grades') || activeGroup('student/reports');
         ?>
@@ -1412,9 +1413,13 @@ body.modal-open .sidebar-collapse-btn {
                         <span class="material-symbols-outlined fs-6">local_library</span>
                         <span>Khóa học</span>
                     </a>
+                    <a href="<?= url('student/assignments') ?>" class="sidebar-sub-link <?= activeGroup('student/assignments') ? 'active' : '' ?>">
+                        <span class="material-symbols-outlined fs-6">task</span>
+                        <span>Bài tập về nhà</span>
+                    </a>
                     <a href="<?= url('student/quizzes') ?>" class="sidebar-sub-link <?= activeGroup('student/quizzes') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">assignment</span>
-                        <span>Bài tập</span>
+                        <span class="material-symbols-outlined fs-6">quiz</span>
+                        <span>Bài kiểm tra & Thi thử</span>
                     </a>
                 </div>
             </div>

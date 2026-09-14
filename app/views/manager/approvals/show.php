@@ -374,9 +374,9 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
                         <textarea class="form-control" id="approveNote" name="note" rows="3" placeholder="Nhập lời dặn hoặc ghi chú phản hồi cho học viên..."></textarea>
                     </div>
                 </div>
-                <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-success fw-semibold">
+                <div class="modal-footer bg-light gap-2">
+                    <button type="button" class="btn btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-success rounded-pill px-4 fw-semibold">
                         <span class="material-symbols-outlined fs-6 align-middle me-1">check</span>
                         Xác nhận Phê duyệt
                     </button>
@@ -407,12 +407,12 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
                         <label for="rejectReason" class="form-label fw-semibold text-danger">Lý do từ chối <span class="text-danger">*</span>:</label>
                         <div class="mb-2">
                             <span class="text-muted extra-small d-block mb-1.5" style="font-size: .75rem;">Gợi ý lý do nhanh (bấm để điền):</span>
-                            <div class="d-flex flex-wrap gap-1">
-                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2" style="font-size: .75rem;" onclick="setRejectReason('Sai thông tin học phí / giá tiền so với chính sách')">Sai học phí</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2" style="font-size: .75rem;" onclick="setRejectReason('Trùng lịch giảng dạy của giáo viên hoặc trùng phòng học')">Trùng lịch/phòng</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2" style="font-size: .75rem;" onclick="setRejectReason('Vượt quá sĩ số tối đa quy định của lớp học')">Quá sĩ số</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2" style="font-size: .75rem;" onclick="setRejectReason('Thiếu minh chứng hoặc thông tin biên lai thu học phí')">Thiếu minh chứng</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2" style="font-size: .75rem;" onclick="setRejectReason('Nội dung đề xuất chưa đúng quy định vận hành trung tâm')">Chưa đúng quy định</button>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2.5" style="font-size: .75rem;" onclick="setRejectReason('Sai thông tin học phí / giá tiền so với chính sách')">Sai học phí</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2.5" style="font-size: .75rem;" onclick="setRejectReason('Trùng lịch giảng dạy của giáo viên hoặc trùng phòng học')">Trùng lịch/phòng</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2.5" style="font-size: .75rem;" onclick="setRejectReason('Vượt quá sĩ số tối đa quy định của lớp học')">Quá sĩ số</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2.5" style="font-size: .75rem;" onclick="setRejectReason('Thiếu minh chứng hoặc thông tin biên lai thu học phí')">Thiếu minh chứng</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0.5 px-2.5" style="font-size: .75rem;" onclick="setRejectReason('Nội dung đề xuất chưa đúng quy định vận hành trung tâm')">Chưa đúng quy định</button>
                             </div>
                         </div>
                         <textarea class="form-control rounded-3" id="rejectReason" name="reason" rows="3" required placeholder="Vui lòng nêu rõ lý do từ chối để Admin nắm bắt và điều chỉnh..."></textarea>
@@ -421,7 +421,7 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
                         Hành động này sẽ hủy bỏ đề xuất và giữ nguyên vẹn dữ liệu trong hệ thống.
                     </div>
                 </div>
-                <div class="modal-footer bg-light">
+                <div class="modal-footer bg-light gap-2">
                     <button type="button" class="btn btn-secondary rounded-pill px-3" data-bs-dismiss="modal">Hủy</button>
                     <button type="submit" class="btn btn-danger rounded-pill px-4 fw-semibold">
                         <span class="material-symbols-outlined fs-6 align-middle me-1">close</span>

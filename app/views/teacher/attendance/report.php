@@ -64,10 +64,18 @@ $avgPct = $totalStudents > 0
 }
 </style>
 
-<div class="mb-4">
-    <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill" style="font-size: .85rem;">
-        <?= (strpos(mb_strtolower($class['name']), 'lớp') === 0 ? '' : 'Lớp ') . e($class['name']) ?>
-    </span>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill" style="font-size: .85rem;">
+            <?= (strpos(mb_strtolower($class['name']), 'lớp') === 0 ? '' : 'Lớp ') . e($class['name']) ?>
+        </span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <a href="<?= url('teacher/attendance/' . (int)$class['id'] . '/export') ?>" class="btn btn-sm btn-success rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 shadow-sm text-white" title="Tải báo cáo chuyên cần Excel (CSV)">
+            <span class="material-symbols-outlined fs-6">download</span>
+            <span>Xuất Excel (CSV)</span>
+        </a>
+    </div>
 </div>
 
 <!-- Thống kê tổng quan -->

@@ -12,6 +12,9 @@ $maxPlays = (int)($quiz['audio_max_plays'] ?? 0);
 $isPracticeMode = $isPracticeMode ?? false;
 ?>
 
+<!-- SweetAlert2 for modern alerts -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <style>
     /* Hide student dashboard layout elements on take quiz page to enter focus mode */
     #studentSidebar, .student-sidebar, .student-topbar, .topbar-toggle-btn, .sidebar-collapse-btn, .student-footer, .footer-custom {
@@ -46,15 +49,17 @@ $isPracticeMode = $isPracticeMode ?? false;
         padding-top: 10px;
         padding-bottom: 12px;
         border-bottom: 1px solid var(--outline-variant);
-        margin-bottom: 16px !important;
+        margin-bottom: 14px !important;
+        backdrop-filter: blur(8px);
     }
 
     /* Full height split screen layout */
     .take-container {
         display: flex;
         gap: 16px;
-        height: calc(100vh - 120px);
+        height: calc(100vh - 125px);
         min-height: 650px;
+        transition: all 0.2s ease;
     }
     .take-left {
         flex: 1.8;
@@ -175,24 +180,30 @@ $isPracticeMode = $isPracticeMode ?? false;
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        font-family: monospace;
-        font-size: 1.1rem;
+        font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        font-size: 1.05rem;
         font-weight: 800;
         color: var(--primary);
         padding: 6px 14px;
         border-radius: 50px;
         background: var(--primary-container);
-        border: 1px solid var(--primary);
+        border: 1.5px solid var(--primary);
+        transition: all 0.3s ease;
     }
     .timer-badge.warning {
-        color: var(--error);
-        background: rgba(186,26,26,0.1);
-        border-color: var(--error);
-        animation: pulse 1s infinite;
+        color: #d97706;
+        background: rgba(245, 158, 11, 0.15);
+        border-color: #d97706;
     }
-    @keyframes pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.6; }
+    .timer-badge.danger {
+        color: #dc2626 !important;
+        background: rgba(239, 68, 68, 0.15) !important;
+        border-color: #dc2626 !important;
+        animation: timerPulse 1s infinite alternate;
+    }
+    @keyframes timerPulse {
+        0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+        100% { transform: scale(1.04); box-shadow: 0 0 12px 2px rgba(220, 38, 38, 0.3); }
     }
 
     /* Writing Textarea */
@@ -216,6 +227,130 @@ $isPracticeMode = $isPracticeMode ?? false;
         font-weight: 700;
         color: var(--outline);
     }
+
+    /* ─── DARK MODE FULL SUPPORT ─── */
+    [data-theme="dark"] body {
+        background-color: #0b1120 !important;
+        color: #e2e8f0 !important;
+    }
+    [data-theme="dark"] .take-topbar {
+        background: #0f172a !important;
+        border-color: #1e293b !important;
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .take-left {
+        background: #0f172a !important;
+        border-color: #1e293b !important;
+        color: #f1f5f9 !important;
+    }
+    [data-theme="dark"] .take-right {
+        background: #0f172a !important;
+        border-color: #1e293b !important;
+        color: #f1f5f9 !important;
+    }
+    [data-theme="dark"] .embed-box {
+        background: #0b1120 !important;
+        border-color: #334155 !important;
+    }
+    [data-theme="dark"] .section-card {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+    [data-theme="dark"] .q-card {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #f1f5f9 !important;
+    }
+    [data-theme="dark"] .opt-label {
+        background: #0f172a !important;
+        border-color: #334155 !important;
+        color: #cbd5e1 !important;
+    }
+    [data-theme="dark"] .opt-label:hover {
+        border-color: #38bdf8 !important;
+        background: rgba(56, 189, 248, 0.08) !important;
+        color: #ffffff !important;
+    }
+    [data-theme="dark"] .opt-label.selected {
+        border-color: #38bdf8 !important;
+        background-color: rgba(14, 165, 233, 0.25) !important;
+        color: #38bdf8 !important;
+    }
+    [data-theme="dark"] .writing-area {
+        background: #0b1120 !important;
+        border-color: #334155 !important;
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .dropdown-menu {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .timer-badge {
+        background: rgba(14, 165, 233, 0.15) !important;
+        border-color: #0284c7 !important;
+        color: #38bdf8 !important;
+    }
+    [data-theme="dark"] .timer-badge.warning {
+        color: #fbbf24 !important;
+        background: rgba(245, 158, 11, 0.2) !important;
+        border-color: #f59e0b !important;
+    }
+    [data-theme="dark"] .timer-badge.danger {
+        color: #f87171 !important;
+        background: rgba(239, 68, 68, 0.25) !important;
+        border-color: #ef4444 !important;
+    }
+    [data-theme="dark"] .bg-light {
+        background-color: #1e293b !important;
+        border-color: #334155 !important;
+        color: #e2e8f0 !important;
+    }
+    [data-theme="dark"] .text-dark {
+        color: #f1f5f9 !important;
+    }
+    [data-theme="dark"] .text-secondary, [data-theme="dark"] .text-muted {
+        color: #94a3b8 !important;
+    }
+    [data-theme="dark"] .form-control, [data-theme="dark"] .form-select {
+        background-color: #0b1120 !important;
+        border-color: #334155 !important;
+        color: #f8fafc !important;
+    }
+
+    /* ─── MOBILE RESPONSIVE TABS & CONTAINER ─── */
+    .take-mobile-nav {
+        display: none;
+    }
+    @media (max-width: 991.98px) {
+        .take-mobile-nav {
+            display: flex !important;
+            margin-bottom: 12px;
+            position: sticky;
+            top: 60px;
+            z-index: 1015;
+        }
+        .take-container {
+            flex-direction: column !important;
+            height: auto !important;
+            min-height: auto !important;
+            gap: 12px;
+        }
+        .take-left, .take-right {
+            width: 100% !important;
+            height: calc(100vh - 210px) !important;
+            min-height: 460px !important;
+            border-radius: 12px;
+        }
+        .take-left.mobile-hidden, .take-right.mobile-hidden {
+            display: none !important;
+        }
+        .take-topbar {
+            padding: 8px 0;
+            gap: 8px !important;
+        }
+    }
 </style>
 
 <?php if ($isPracticeMode): ?>
@@ -229,25 +364,36 @@ $isPracticeMode = $isPracticeMode ?? false;
 <?php endif; ?>
 
 <!-- Sticky Top bar -->
-<div class="take-topbar d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">
-    <div class="d-flex align-items-center gap-3">
+<div class="take-topbar d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+    <div class="d-flex align-items-center gap-2">
+        <a href="<?= url('student/quizzes') ?>" id="btnExitQuiz" class="btn btn-outline-secondary rounded-pill px-3 py-1 fw-bold d-flex align-items-center gap-1 shadow-sm" style="font-size: 0.85rem;" title="Rời phòng thi">
+            <span class="material-symbols-outlined fs-6">arrow_back</span> Thoát
+        </a>
         <div>
-            <h4 class="fw-bold text-dark m-0">
+            <h5 class="fw-bold text-dark m-0 d-flex align-items-center gap-2 flex-wrap">
                 <?php if ($skill === 'listening'): ?>🎧 Listening
                 <?php elseif ($skill === 'reading'): ?>📖 Reading
                 <?php else: ?>✍️ Writing<?php endif; ?>
-                : <?= e($quiz['title']) ?>
-            </h4>
-            <div class="text-secondary small mt-1">
-                <span class="material-symbols-outlined align-middle fs-6 me-1">assignment</span>
-                Số câu hỏi: <strong><?= $skill === 'writing' ? (int)($quiz['writing_task_count'] ?? 1) . ' Tasks' : (int)($quiz['total_questions'] ?? 0) . ' Câu' ?></strong>
+                : <span class="d-inline-block text-truncate" style="max-width: 320px;"><?= e($quiz['title']) ?></span>
+            </h5>
+            <div class="text-secondary small mt-0.5 d-flex align-items-center gap-2">
+                <span><i class="fas fa-list-check me-1"></i><?= $skill === 'writing' ? (int)($quiz['writing_task_count'] ?? 1) . ' Tasks' : (int)($quiz['total_questions'] ?? 0) . ' Câu' ?></span>
+                <?php if ($skill !== 'writing'): ?>
+                    <span class="text-muted">•</span>
+                    <div class="d-inline-flex align-items-center gap-1">
+                        <div class="progress" style="width: 70px; height: 6px; border-radius: 99px; background: rgba(0,0,0,0.08);">
+                            <div id="quizProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%; border-radius: 99px; transition: width 0.3s ease;"></div>
+                        </div>
+                        <span id="quizProgressPercent" class="fw-bold text-success" style="font-size: 0.72rem;">0%</span>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>
     
-    <div class="d-flex align-items-center gap-3">
+    <div class="d-flex align-items-center gap-2 flex-wrap ms-auto">
         <?php if ($isTest && $duration > 0): ?>
-            <div class="timer-badge" id="timerContainer">
+            <div class="timer-badge" id="timerContainer" title="Thời gian còn lại">
                 <span class="material-symbols-outlined align-middle fs-5">schedule</span>
                 <span id="timerText">--:--</span>
             </div>
@@ -256,9 +402,9 @@ $isPracticeMode = $isPracticeMode ?? false;
         <?php if ($skill !== 'writing'): ?>
             <!-- Progress Navigator Dropdown -->
             <div class="dropdown" id="progressDropdownWrapper">
-                <button class="btn btn-outline-primary dropdown-toggle rounded-pill px-3 py-2 fw-bold d-flex align-items-center gap-1 shadow-sm" type="button" id="progressDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                <button class="btn btn-outline-primary dropdown-toggle rounded-pill px-3 py-1.5 fw-bold d-flex align-items-center gap-1 shadow-sm" type="button" id="progressDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside" style="font-size: 0.85rem;">
                     <span class="material-symbols-outlined fs-5">assignment_turned_in</span>
-                    Tiến trình: <span id="progressCompletedCount">0</span>/<span id="progressTotalCount">0</span>
+                    <span class="d-none d-sm-inline">Tiến trình: </span><span id="progressCompletedCount">0</span>/<span id="progressTotalCount">0</span>
                 </button>
                 <div class="dropdown-menu dropdown-menu-end p-3 shadow" aria-labelledby="progressDropdownBtn" style="width: 290px; max-height: 400px; overflow-y: auto; border-radius: 12px; border-color: var(--outline-variant);">
                     <h6 class="fw-bold mb-3 pb-2 border-bottom text-dark d-flex align-items-center gap-1">
@@ -272,8 +418,20 @@ $isPracticeMode = $isPracticeMode ?? false;
             </div>
         <?php endif; ?>
         
-        <button type="button" onclick="confirmQuizSubmit()" class="btn btn-success rounded-pill px-4 py-2 fw-bold d-flex align-items-center gap-1 shadow-sm">
+        <button type="button" onclick="confirmQuizSubmit()" class="btn btn-success rounded-pill px-3 py-1.5 fw-bold d-flex align-items-center gap-1 shadow-sm" style="font-size: 0.88rem;">
             <span class="material-symbols-outlined fs-5">send</span> Nộp bài
+        </button>
+    </div>
+</div>
+
+<!-- Mobile Tab Switcher (Visible on screens < 992px) -->
+<div class="take-mobile-nav w-100">
+    <div class="btn-group w-100 shadow-sm rounded-pill p-1 bg-white border" id="takeMobileTabGroup" style="border-radius: 50px;">
+        <button type="button" class="btn btn-sm rounded-pill fw-bold active btn-primary" id="btnMobilePaneLeft" onclick="switchMobilePane('left')">
+            <span class="material-symbols-outlined align-middle fs-6 me-1">menu_book</span> Đề bài & Audio
+        </button>
+        <button type="button" class="btn btn-sm rounded-pill fw-bold text-secondary" id="btnMobilePaneRight" onclick="switchMobilePane('right')">
+            <span class="material-symbols-outlined align-middle fs-6 me-1">edit_note</span> Phiếu làm bài (<span id="mobileAnsweredCount">0</span>)
         </button>
     </div>
 </div>
@@ -723,7 +881,7 @@ $isPracticeMode = $isPracticeMode ?? false;
             }
         });
 
-        // Update counts
+        // Update counts & progress bar
         let answeredCount = 0;
         for (let i = 1; i <= totalQ; i++) {
             const btn = document.getElementById(`progressBtn_${i}`);
@@ -739,16 +897,150 @@ $isPracticeMode = $isPracticeMode ?? false;
             }
         }
 
-        // Update badge and text
+        // Update badges & progress bar
         const badgeSpan = document.getElementById('progressCompletedCount');
         if (badgeSpan) badgeSpan.textContent = answeredCount;
         
         const badgeSpanTotal = document.getElementById('progressTotalCount');
         if (badgeSpanTotal) badgeSpanTotal.textContent = totalQ;
 
+        const mobileBadge = document.getElementById('mobileAnsweredCount');
+        if (mobileBadge) mobileBadge.textContent = `${answeredCount}/${totalQ}`;
+
+        const progressPercent = totalQ > 0 ? Math.round((answeredCount / totalQ) * 100) : 0;
+        const progressBar = document.getElementById('quizProgressBar');
+        if (progressBar) progressBar.style.width = `${progressPercent}%`;
+        const percentText = document.getElementById('quizProgressPercent');
+        if (percentText) percentText.textContent = `${progressPercent}%`;
+
         const progressBadge = document.getElementById('quizAnswersProgress');
         if (progressBadge) {
-            progressBadge.textContent = `Đã trả lời: ${answeredCount} / ${totalQ} câu`;
+            progressBadge.textContent = `Đã trả lời: ${answeredCount} / ${totalQ} câu (${progressPercent}%)`;
+        }
+    }
+
+    // ─── AUTO-SAVE SYSTEM (localStorage) ───
+    const QUIZ_STORAGE_KEY = `quiz_autosave_<?= $quiz['id'] ?>_<?= Session::get('user_id') ?? '0' ?>`;
+    let isSubmitting = false;
+
+    function saveAnswers() {
+        if (isSubmitting) return;
+        const data = {
+            inputs: {},
+            radios: {},
+            textareas: {},
+            savedAt: Date.now()
+        };
+
+        // Text inputs
+        document.querySelectorAll('#answersFormContainer input[type="text"]').forEach(inp => {
+            if (inp.name) data.inputs[inp.name] = inp.value;
+        });
+
+        // Radio inputs
+        document.querySelectorAll('#answersFormContainer input[type="radio"]:checked').forEach(rad => {
+            if (rad.name) data.radios[rad.name] = rad.value;
+        });
+
+        // Writing textarea
+        document.querySelectorAll('.writing-area').forEach(ta => {
+            if (ta.name) data.textareas[ta.name] = ta.value;
+        });
+
+        try {
+            localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+            console.warn('Không thể lưu tự động vào localStorage', e);
+        }
+    }
+
+    function restoreAnswers() {
+        try {
+            const raw = localStorage.getItem(QUIZ_STORAGE_KEY);
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            if (!data) return;
+
+            let restoredCount = 0;
+
+            // Restore radios
+            if (data.radios) {
+                Object.keys(data.radios).forEach(name => {
+                    const val = data.radios[name];
+                    const radio = document.querySelector(`input[type="radio"][name="${CSS.escape(name)}"][value="${CSS.escape(val)}"]`);
+                    if (radio) {
+                        radio.checked = true;
+                        radio.dispatchEvent(new Event('change'));
+                        restoredCount++;
+                    }
+                });
+            }
+
+            // Restore text inputs
+            if (data.inputs) {
+                Object.keys(data.inputs).forEach(name => {
+                    const val = data.inputs[name];
+                    const inp = document.querySelector(`input[type="text"][name="${CSS.escape(name)}"]`);
+                    if (inp && val) {
+                        inp.value = val;
+                        inp.dispatchEvent(new Event('input'));
+                        restoredCount++;
+                    }
+                });
+            }
+
+            // Restore textareas
+            if (data.textareas) {
+                Object.keys(data.textareas).forEach(name => {
+                    const val = data.textareas[name];
+                    const ta = document.querySelector(`textarea[name="${CSS.escape(name)}"]`);
+                    if (ta && val) {
+                        ta.value = val;
+                        ta.dispatchEvent(new Event('input'));
+                        restoredCount++;
+                    }
+                });
+            }
+
+            if (restoredCount > 0) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'info',
+                        title: 'Đã tự động khôi phục bài làm từ phiên trước',
+                        showConfirmButton: false,
+                        timer: 3000
+                    });
+                }
+            }
+        } catch (e) {
+            console.warn('Lỗi khi khôi phục bài làm từ localStorage', e);
+        }
+    }
+
+    // ─── MOBILE PANE SWITCHER ───
+    function switchMobilePane(pane) {
+        const left = document.querySelector('.take-left');
+        const right = document.querySelector('.take-right');
+        const btnLeft = document.getElementById('btnMobilePaneLeft');
+        const btnRight = document.getElementById('btnMobilePaneRight');
+        if (!left || !right) return;
+
+        if (pane === 'left') {
+            left.classList.remove('mobile-hidden');
+            right.classList.add('mobile-hidden');
+            btnLeft.classList.add('active', 'btn-primary');
+            btnLeft.classList.remove('text-secondary');
+            btnRight.classList.remove('active', 'btn-primary');
+            btnRight.classList.add('text-secondary');
+        } else {
+            left.classList.add('mobile-hidden');
+            right.classList.remove('mobile-hidden');
+            btnRight.classList.add('active', 'btn-primary');
+            btnRight.classList.remove('text-secondary');
+            btnLeft.classList.remove('active', 'btn-primary');
+            btnLeft.classList.add('text-secondary');
         }
     }
 
@@ -756,22 +1048,84 @@ $isPracticeMode = $isPracticeMode ?? false;
     document.addEventListener('DOMContentLoaded', () => {
         initProgressGrid();
         
+        // Restore saved answers from previous session if any
+        restoreAnswers();
+
         // Listen to all text input events
         document.querySelectorAll('#answersFormContainer input[type="text"]').forEach(input => {
-            input.addEventListener('input', updateProgress);
+            input.addEventListener('input', () => {
+                updateProgress();
+                saveAnswers();
+            });
         });
 
         // Listen to all radio changes
         document.querySelectorAll('#answersFormContainer input[type="radio"]').forEach(radio => {
-            radio.addEventListener('change', updateProgress);
+            radio.addEventListener('change', () => {
+                updateProgress();
+                saveAnswers();
+            });
         });
 
         // Listen to all checkbox changes (MCQ multiple)
         document.querySelectorAll('.mcq-multi-opts-container input[type="checkbox"]').forEach(checkbox => {
-            checkbox.addEventListener('change', updateProgress);
+            checkbox.addEventListener('change', () => {
+                updateProgress();
+                saveAnswers();
+            });
+        });
+
+        // Listen to writing textarea changes
+        document.querySelectorAll('.writing-area').forEach(ta => {
+            ta.addEventListener('input', saveAnswers);
         });
 
         updateProgress();
+
+        // Responsive initial state on mobile
+        if (window.innerWidth < 992) {
+            const right = document.querySelector('.take-right');
+            if (right) right.classList.add('mobile-hidden');
+        }
+
+        // Prevent accidental tab closing
+        window.addEventListener('beforeunload', (e) => {
+            if (!isSubmitting) {
+                e.preventDefault();
+                e.returnValue = 'Bạn đang làm bài thi. Dữ liệu có thể chưa được gửi đi!';
+            }
+        });
+
+        // Intercept exit link with SweetAlert2
+        const exitBtn = document.getElementById('btnExitQuiz');
+        if (exitBtn) {
+            exitBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetUrl = exitBtn.getAttribute('href');
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Rời phòng thi?',
+                        text: 'Bạn đang trong thời gian làm bài. Kết quả chưa nộp sẽ không được chấm điểm. Bạn có chắc chắn muốn rời đi?',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Đồng ý, rời đi',
+                        cancelButtonText: 'Ở lại làm tiếp'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            isSubmitting = true;
+                            window.location.href = targetUrl;
+                        }
+                    });
+                } else {
+                    if (confirm('Bạn đang trong thời gian làm bài. Bạn có chắc chắn muốn rời đi?')) {
+                        isSubmitting = true;
+                        window.location.href = targetUrl;
+                    }
+                }
+            });
+        }
     });
 
     // Countdown Timer for Test
@@ -798,8 +1152,23 @@ $isPracticeMode = $isPracticeMode ?? false;
             if (remaining <= 0) {
                 clearInterval(timerInterval);
                 sessionStorage.removeItem(endTimeKey);
-                alert('Thời gian làm bài đã kết thúc! Hệ thống tự động nộp bài.');
-                document.getElementById('takeQuizForm').submit();
+                try { localStorage.removeItem(QUIZ_STORAGE_KEY); } catch(e) {}
+                isSubmitting = true;
+                
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: 'Hết giờ làm bài!',
+                        text: 'Thời gian thi đã kết thúc. Hệ thống đang tự động gửi bài làm của bạn...',
+                        icon: 'info',
+                        timer: 2000,
+                        showConfirmButton: false
+                    }).then(() => {
+                        document.getElementById('takeQuizForm').submit();
+                    });
+                } else {
+                    alert('Thời gian làm bài đã kết thúc! Hệ thống tự động nộp bài.');
+                    document.getElementById('takeQuizForm').submit();
+                }
                 return;
             }
 
@@ -807,23 +1176,30 @@ $isPracticeMode = $isPracticeMode ?? false;
             const m = Math.floor(totalSeconds / 60);
             const s = totalSeconds % 60;
             
-            timerText.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            if (timerText) {
+                timerText.textContent = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            }
 
-            // Warn when <= 60 seconds
-            if (totalSeconds <= 60) {
-                timerContainer.classList.add('warning');
+            // Progressive visual urgency
+            if (timerContainer) {
+                if (totalSeconds <= 60) {
+                    timerContainer.classList.remove('warning');
+                    timerContainer.classList.add('danger');
+                } else if (totalSeconds <= 300) {
+                    timerContainer.classList.add('warning');
+                    timerContainer.classList.remove('danger');
+                }
             }
         }, 1000);
     }
 
     // Confirm Submission
     function confirmQuizSubmit() {
-        // Warning if questions left blank (L/R)
         const skill = '<?= $skill ?>';
+        let total = <?= (int)($quiz['total_questions'] ?? 0) ?>;
+        let answered = 0;
+        
         if (skill !== 'writing') {
-            let total = <?= (int)($quiz['total_questions'] ?? 0) ?>;
-            let answered = 0;
-            
             document.querySelectorAll('#answersFormContainer select').forEach(select => {
                 if (select.value) answered++;
             });
@@ -839,20 +1215,70 @@ $isPracticeMode = $isPracticeMode ?? false;
                 if (hidden.value !== '') answered++;
             });
 
-            if (answered < total) {
-                if (!confirm(`Bạn còn bỏ sót ${total - answered} câu hỏi chưa trả lời. Vẫn muốn nộp bài chứ?`)) {
-                    return;
+            const uncompleted = Math.max(0, total - answered);
+
+            if (typeof Swal !== 'undefined') {
+                if (uncompleted > 0) {
+                    Swal.fire({
+                        title: 'Xác nhận nộp bài?',
+                        html: `Bạn vẫn còn <strong>${uncompleted} câu hỏi chưa trả lời</strong>.<br>Bạn có chắc chắn muốn nộp bài ngay lúc này?`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#16538E',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Vẫn nộp bài',
+                        cancelButtonText: 'Tiếp tục làm bài'
+                    }).then((result) => {
+                        if (result.isConfirmed) doSubmit();
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Tuyệt vời!',
+                        text: 'Bạn đã hoàn thành tất cả câu hỏi. Xác nhận nộp bài thi?',
+                        icon: 'success',
+                        showCancelButton: true,
+                        confirmButtonColor: '#198754',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Xác nhận nộp bài',
+                        cancelButtonText: 'Kiểm tra lại'
+                    }).then((result) => {
+                        if (result.isConfirmed) doSubmit();
+                    });
                 }
             } else {
-                if (!confirm('Bạn đã hoàn thành toàn bộ bài làm. Xác nhận nộp bài?')) return;
+                if (uncompleted > 0) {
+                    if (!confirm(`Bạn còn bỏ sót ${uncompleted} câu hỏi chưa trả lời. Vẫn muốn nộp bài chứ?`)) return;
+                } else {
+                    if (!confirm('Bạn đã hoàn thành toàn bộ bài làm. Xác nhận nộp bài?')) return;
+                }
+                doSubmit();
             }
         } else {
             // Writing confirmation
-            if (!confirm('Xác nhận hoàn tất và nộp bài viết luận?')) return;
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'Nộp bài viết luận?',
+                    text: 'Sau khi nộp, giáo viên sẽ chấm điểm và gửi nhận xét chi tiết cho bạn.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#198754',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Xác nhận nộp bài',
+                    cancelButtonText: 'Viết tiếp'
+                }).then((result) => {
+                    if (result.isConfirmed) doSubmit();
+                });
+            } else {
+                if (!confirm('Xác nhận hoàn tất và nộp bài viết luận?')) return;
+                doSubmit();
+            }
         }
 
-        // Clear session timer on successful manual submit
-        sessionStorage.removeItem(`quiz_end_time_<?= $quiz['id'] ?>`);
-        document.getElementById('takeQuizForm').submit();
+        function doSubmit() {
+            isSubmitting = true;
+            sessionStorage.removeItem(`quiz_end_time_<?= $quiz['id'] ?>`);
+            try { localStorage.removeItem(QUIZ_STORAGE_KEY); } catch(e) {}
+            document.getElementById('takeQuizForm').submit();
+        }
     }
 </script>

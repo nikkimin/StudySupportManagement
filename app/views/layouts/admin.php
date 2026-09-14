@@ -1414,12 +1414,13 @@ if (empty($_SESSION[CSRF_TOKEN_NAME])) {
 .footer-custom .footer-links-list a {
     color: #cbd5e1 !important;
     text-decoration: none;
+    display: inline-block;
     transition: all 0.2s ease;
 }
 
 .footer-custom .footer-links-list a:hover {
     color: #F49819 !important; /* Đổi màu sang cam khi hover */
-    padding-left: 4px;
+    transform: translateX(4px);
 }
 
 /* Đồng bộ Dark Mode cho Footer */

@@ -160,12 +160,13 @@
         .footer-custom .footer-links-list a {
             color: #cbd5e1 !important;
             text-decoration: none;
+            display: inline-block;
             transition: all 0.2s ease;
         }
 
         .footer-custom .footer-links-list a:hover {
             color: #F49819 !important; /* Đổi màu sang cam khi hover */
-            padding-left: 4px;
+            transform: translateX(4px);
         }
 
         /* ============================================================
@@ -468,7 +469,11 @@
         $isFullBleed = $isLogin || $isHome || $isRoadmap;
 
         // Tạo một mảng chứa các trang muốn hiển thị FULL màn hình public rộng rãi
-        $fullWidthPages = ['tin-tuc', 'news', 'tai-lieu', 'document', 'courses', 'lo-trinh', 'giao-vien', 'gioi-thieu'];
+        $fullWidthPages = [
+            'tin-tuc', 'news', 'tai-lieu', 'document', 'courses', 'lo-trinh', 
+            'giao-vien', 'gioi-thieu', 'course-registration', 'thank-you', 
+            'support', 'dang-ky', 'cam-on'
+        ];
         $isFullWidth = false;
 
         foreach ($fullWidthPages as $page) {

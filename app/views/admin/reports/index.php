@@ -70,6 +70,10 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
         </li>
     </ul>
     <div class="d-flex align-items-center gap-2">
+        <a href="<?= url($reportPrefix . '/reports/export?' . http_build_query($_GET)) ?>" class="btn btn-sm btn-success rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 no-print text-white shadow-sm" title="Tải file Excel (CSV)">
+            <span class="material-symbols-outlined fs-6">download</span>
+            <span class="d-none d-sm-inline">Xuất CSV</span>
+        </a>
         <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 no-print" onclick="window.print()" title="In hoặc xuất PDF báo cáo">
             <span class="material-symbols-outlined fs-6">print</span>
             <span class="d-none d-sm-inline">In báo cáo</span>

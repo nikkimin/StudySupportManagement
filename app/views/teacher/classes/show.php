@@ -331,7 +331,9 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                         $endTime     = $l['end_time'] ?? '';
                         $orderNum = $l['order_num'] ?? ($i + 1);
                         $attCheck = ClassSessionModel::canTakeAttendance($sessionDate, $startTime);
-                        $canTakeAttendance = $attCheck['allowed'];
+                        $userRole = currentRole();
+                        $isAttendanceLocked = ClassSessionModel::isAttendanceLocked($sessionDate, $userRole);
+                        $canTakeAttendance = $attCheck['allowed'] && !$isAttendanceLocked;
                     ?>
                         <div class="lesson-pane p-4" id="lesson-pane-<?= $l['id'] ?>" style="display: none; height: 100%; overflow-y: auto;">
                             <!-- Header bài học -->
@@ -348,7 +350,11 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                         <span class="badge rounded-pill fw-bold" id="pane-badge-<?= $l['id'] ?>" style="background:<?= $lsBg ?>;color:<?= $lsClr ?>;font-size:0.65rem;padding:3px 8px;">
                                             <?= $statusLabel[$lst] ?? $lst ?>
                                         </span>
-                                        <?php if (!$canTakeAttendance): ?>
+                                        <?php if ($isAttendanceLocked): ?>
+                                            <span class="badge rounded-pill fw-bold" style="background:#FFEBEE;color:#C62828;font-size:0.65rem;padding:3px 8px;border:1px solid #FFCDD2;">
+                                                <i class="fa-solid fa-lock me-1"></i>Đã khóa (Quá 7 ngày)
+                                            </span>
+                                        <?php elseif (!$canTakeAttendance): ?>
                                             <span class="badge rounded-pill fw-bold" style="background:#FFF3E0;color:#E65100;font-size:0.65rem;padding:3px 8px;border:1px solid #FFE0B2;">
                                                 <i class="fa-solid fa-lock me-1"></i>Chưa đến giờ điểm danh
                                             </span>
@@ -410,7 +416,18 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
 
                                 <!-- PANE 1: Điểm danh -->
                                 <div id="subtab-attendance-<?= $l['id'] ?>" class="subtab-content-<?= $l['id'] ?>" <?= $currentSubTab === 'attendance' ? '' : 'style="display: none;"' ?>>
-                                    <?php if (!$canTakeAttendance): ?>
+                                    <?php if ($isAttendanceLocked): ?>
+                                        <div class="alert border-0 rounded-3 p-3 mb-3 d-flex align-items-center gap-3" style="background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2 !important;">
+                                            <span class="material-symbols-outlined fs-2 text-danger flex-shrink-0">lock</span>
+                                            <div>
+                                                <div class="fw-bold mb-1" style="font-size: 0.88rem;">Điểm danh đã bị khóa (Quy tắc cuốn chiếu 7 ngày)</div>
+                                                <div class="small" style="font-size: 0.8rem; line-height: 1.4;">
+                                                    Buổi học này đã diễn ra quá 7 ngày trước (<?= !empty($sessionDate) ? date('d/m/Y', strtotime($sessionDate)) : '' ?>). Giáo viên không được phép thay đổi điểm danh để bảo đảm tính minh bạch dữ liệu.
+                                                    <br><span class="text-muted">Vui lòng liên hệ Admin hoặc Manager nếu cần mở khóa điều chỉnh kèm lý do giải trình.</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php elseif (!$canTakeAttendance): ?>
                                         <div class="alert border-0 rounded-3 p-3 mb-3 d-flex align-items-center gap-3" style="background: #FFF8E1; color: #8C5800; border: 1px solid #FFE082 !important;">
                                             <span class="material-symbols-outlined fs-2 text-warning flex-shrink-0">lock_clock</span>
                                             <div>
@@ -549,7 +566,12 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                     <div class="mt-4 pt-3 border-top d-flex justify-content-between align-items-center" style="border-color: var(--outline-variant)!important;">
                                         <span class="small text-outline" id="counts-summary-<?= $l['id'] ?>">0 có mặt / 0 vắng / 0 muộn</span>
                                         <div class="d-flex align-items-center gap-2">
-                                            <?php if ($canTakeAttendance): ?>
+                                            <?php if ($isAttendanceLocked): ?>
+                                                <button type="button" class="btn btn-secondary fw-bold px-4 py-2" disabled style="font-size: 0.8rem; border-radius: 50px; cursor: not-allowed;">
+                                                    <span class="material-symbols-outlined fs-6 align-middle me-1">lock</span>
+                                                    Đã khóa điểm danh (Quá 7 ngày)
+                                                </button>
+                                            <?php elseif ($canTakeAttendance): ?>
                                                 <button type="submit" class="btn text-white fw-bold px-4 py-2" style="background:var(--primary); font-size: 0.8rem; border-radius: 50px; box-shadow: 0 4px 12px rgba(26,52,100,0.2);">
                                                     <span class="material-symbols-outlined fs-6 align-middle me-1">save</span>
                                                     Lưu điểm danh & bài học

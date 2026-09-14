@@ -48,7 +48,7 @@
     }
 
     .doc-detail-title {
-        color: #1A3464;
+        color: var(--primary, #16538E);
         font-size: 2.3rem;
         font-weight: bold;
         margin-bottom: 20px;
@@ -60,21 +60,21 @@
         font-size: 0.95rem;
         margin-bottom: 30px;
         padding-bottom: 20px;
-        border-bottom: 2px solid rgba(26, 52, 100, 0.1);
+        border-bottom: 2px solid rgba(22, 83, 142, 0.1);
     }
 
     /* Khung bao bọc file đính kèm */
     .doc-embed-wrapper {
         width: 100%;
         margin-bottom: 35px;
-        border-radius: 8px;
+        border-radius: 12px;
         overflow: hidden;
         background-color: #0d1c38;
-        border: 1px solid rgba(26,52,100,0.2);
+        border: 1px solid rgba(22, 83, 142, 0.2);
         display: block;
         position: relative;
         clear: both;
-        box-shadow: 0 4px 20px rgba(26,52,100,0.15);
+        box-shadow: 0 4px 20px rgba(22, 83, 142, 0.15);
     }
 
     .doc-detail-body {
@@ -84,14 +84,14 @@
         clear: both;
     }
     .doc-detail-body p        { margin-bottom: 15px; color: #1e293b; }
-    .doc-detail-body strong   { color: #1A3464; }
+    .doc-detail-body strong   { color: var(--primary, #16538E); }
 
     .doc-detail-body img {
         max-width: 100%;
         height: auto;
-        border-radius: 8px;
+        border-radius: 12px;
         margin: 20px 0;
-        box-shadow: 0 4px 16px rgba(26,52,100,0.1);
+        box-shadow: 0 4px 16px rgba(22, 83, 142, 0.1);
     }
 
     /* Video youtube trong nội dung */
@@ -103,12 +103,12 @@
         max-width: 100%;
         margin: 20px 0;
         display: block;
-        border-radius: 8px;
+        border-radius: 12px;
     }
     .doc-detail-body .inner-video-youtube iframe {
         position: absolute;
         top: 0; left: 0; width: 100%; height: 100%; border: 0;
-        border-radius: 8px;
+        border-radius: 12px;
     }
 
     /* Bảng */
@@ -121,20 +121,20 @@
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         background: #ffffff;
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(26,52,100,0.08);
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(22, 83, 142, 0.08);
     }
     .doc-detail-body table th {
-        background-color: #1A3464;
+        background-color: #16538E;
         color: #ffffff;
         font-weight: 600;
         padding: 12px 16px;
-        border: 1px solid rgba(26,52,100,0.2);
+        border: 1px solid rgba(22, 83, 142, 0.2);
         min-width: 140px;
     }
     .doc-detail-body table td {
         padding: 12px 16px;
-        border: 1px solid rgba(26,52,100,0.1);
+        border: 1px solid rgba(22, 83, 142, 0.1);
         color: #1e293b;
         min-width: 140px;
     }
@@ -146,19 +146,19 @@
         align-items: center;
         gap: 8px;
         margin-top: 30px;
-        padding: 10px 20px;
-        color: #1A3464;
+        padding: 10px 24px;
+        color: var(--primary, #16538E);
         text-decoration: none;
         font-weight: 600;
-        border: 2px solid rgba(26,52,100,0.2);
-        border-radius: 8px;
+        border: 2px solid rgba(22, 83, 142, 0.25);
+        border-radius: 50px;
         transition: all 0.25s ease;
         clear: both;
     }
     .back-link:hover {
-        background: #1A3464;
+        background: var(--primary, #16538E);
         color: #ffffff;
-        border-color: #1A3464;
+        border-color: var(--primary, #16538E);
         transform: translateX(-3px);
     }
 
@@ -256,7 +256,7 @@
                 </span>
 
                 <span class="ms-3"><i class="fas fa-user-edit me-1"></i>Tạo bởi: <strong><?php echo empty($document['created_by']) ? 'Hệ thống' : 'Admin'; ?></strong></span>
-                <span class="badge ms-3" style="background-color: #1A3464; color: #ffffff; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem;">
+                <span class="badge ms-3" style="background-color: var(--primary, #16538E); color: #ffffff; padding: 6px 12px; border-radius: 50px; font-size: 0.8rem;">
                     <?php echo $document['status'] === 'published' ? 'Chính thức' : 'Nháp'; ?>
                 </span>
             </div>

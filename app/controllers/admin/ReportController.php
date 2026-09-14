@@ -128,4 +128,109 @@ class ReportController extends Controller
             ],
         ], 'admin');
     }
+
+    /**
+     * GET admin/reports/export hoặc manager/reports/export
+     * Xuất dữ liệu báo cáo thống kê chỉ số trung tâm ra file CSV (UTF-8 BOM)
+     */
+    public function export(): void
+    {
+        $preset = $_GET['date_preset'] ?? '';
+        $startDate = null;
+        $endDate = null;
+
+        if ($preset === 'today') {
+            $startDate = date('Y-m-d 00:00:00');
+            $endDate = date('Y-m-d 23:59:59');
+        } elseif ($preset === 'week') {
+            $startDate = date('Y-m-d 00:00:00', strtotime('monday this week'));
+            $endDate = date('Y-m-d 23:59:59', strtotime('sunday this week'));
+        } elseif ($preset === 'month') {
+            $startDate = date('Y-m-01 00:00:00');
+            $endDate = date('Y-m-t 23:59:59');
+        } elseif ($preset === 'custom') {
+            $startInput = $_GET['start_date'] ?? '';
+            $endInput = $_GET['end_date'] ?? '';
+            if ($startInput && $endInput) {
+                $startDate = date('Y-m-d 00:00:00', strtotime($startInput));
+                $endDate = date('Y-m-d 23:59:59', strtotime($endInput));
+            }
+        }
+
+        $report = $this->reportModel->getDetailedReportStats($startDate, $endDate);
+
+        audit_log(
+            'REPORT_EXPORT',
+            'Report',
+            "Xuất báo cáo thống kê chỉ số hoạt động trung tâm ra file CSV (" . ($preset ?: 'toàn thời gian') . ")",
+            'Report',
+            null,
+            null,
+            ['preset' => $preset, 'start_date' => $startDate, 'end_date' => $endDate]
+        );
+
+        $filename = 'Bao_cao_trung_tam_' . date('Ymd_His') . '.csv';
+
+        if (!headers_sent()) {
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename="' . $filename . '"');
+            header('Pragma: no-cache');
+            header('Expires: 0');
+        }
+
+        $out = fopen('php://output', 'w');
+        // Ghi UTF-8 BOM
+        fprintf($out, chr(0xEF).chr(0xBB).chr(0xBF));
+
+        fputcsv($out, ['BÁO CÁO THỐNG KÊ HOẠT ĐỘNG & CHỈ SỐ HỌC VỤ TRUNG TÂM']);
+        fputcsv($out, ['Thời gian xuất:', date('d/m/Y H:i:s')]);
+        fputcsv($out, ['Kỳ báo cáo:', $preset ? $preset : 'Toàn thời gian']);
+        if ($startDate && $endDate) {
+            fputcsv($out, ['Khoảng ngày:', date('d/m/Y', strtotime($startDate)) . ' - ' . date('d/m/Y', strtotime($endDate))]);
+        }
+        fputcsv($out, []); // Blank
+
+        // 1. Chỉ số tổng quan
+        fputcsv($out, ['1. CHỈ SỐ TỔNG QUAN HỆ THỐNG']);
+        fputcsv($out, ['Chỉ số', 'Giá trị']);
+        $overview = $report['overview'] ?? [];
+        fputcsv($out, ['Tổng số người dùng', $overview['total_users'] ?? 0]);
+        fputcsv($out, ['Tổng số học viên', $overview['total_students'] ?? 0]);
+        fputcsv($out, ['Tổng số giảng viên', $overview['total_teachers'] ?? 0]);
+        fputcsv($out, ['Tổng số lớp đang mở', $overview['total_active_classes'] ?? 0]);
+        fputcsv($out, ['Tổng lượt ghi danh (Enrollments)', $overview['total_enrollments'] ?? 0]);
+        fputcsv($out, ['Tỷ lệ đạt trung bình (Pass Rate)', ($overview['pass_rate'] ?? 0) . '%']);
+        fputcsv($out, ['Tỷ lệ chuyên cần trung bình (Attendance Rate)', ($overview['attendance_rate'] ?? 0) . '%']);
+        fputcsv($out, []);
+
+        // 2. Chuyên cần
+        fputcsv($out, ['2. THỐNG KÊ ĐIỂM DANH CHUYÊN CẦN']);
+        fputcsv($out, ['Trạng thái', 'Số lượt', 'Tỷ lệ']);
+        $academic = $report['academic'] ?? [];
+        $att = $academic['attendance'] ?? [];
+        $totalAtt = max(1, $att['total'] ?? 0);
+        fputcsv($out, ['Có mặt (Present)', $att['present'] ?? 0, round((($att['present'] ?? 0) / $totalAtt) * 100, 1) . '%']);
+        fputcsv($out, ['Đi học muộn (Late)', $att['late'] ?? 0, round((($att['late'] ?? 0) / $totalAtt) * 100, 1) . '%']);
+        fputcsv($out, ['Vắng mặt (Absent)', $att['absent'] ?? 0, round((($att['absent'] ?? 0) / $totalAtt) * 100, 1) . '%']);
+        fputcsv($out, ['Tổng số lượt điểm danh', $att['total'] ?? 0, '100%']);
+        fputcsv($out, []);
+
+        // 3. Khóa học
+        fputcsv($out, ['3. PHÂN TÍCH KHÓA HỌC']);
+        fputcsv($out, ['Mã khóa', 'Tên khóa học', 'Số lớp', 'Học viên']);
+        foreach (($report['course_analytics'] ?? []) as $ca) {
+            fputcsv($out, [
+                $ca['id'] ?? '',
+                $ca['name'] ?? '',
+                $ca['class_count'] ?? 0,
+                $ca['student_count'] ?? 0
+            ]);
+        }
+
+        fclose($out);
+        if (php_sapi_name() !== 'cli') {
+            exit;
+        }
+    }
 }
+

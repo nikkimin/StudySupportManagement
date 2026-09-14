@@ -1026,12 +1026,13 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
 .footer-custom .footer-links-list a {
     color: #cbd5e1 !important;
     text-decoration: none;
+    display: inline-block;
     transition: all 0.2s ease;
 }
 
 .footer-custom .footer-links-list a:hover {
     color: #F49819 !important; /* Đổi màu sang cam khi hover */
-    padding-left: 4px;
+    transform: translateX(4px);
 }
 
 /* Đồng bộ Dark Mode cho Footer */
@@ -1153,9 +1154,13 @@ body.modal-open .sidebar-collapse-btn {
                     <span class="material-symbols-outlined fs-6">auto_stories</span>
                     <span>Bài học</span>
                 </a>
-                <a href="<?= url('teacher/quizzes') ?>" class="sidebar-sub-link <?= activeGroup('teacher/quizzes') ? 'active' : '' ?>">
-                    <span class="material-symbols-outlined fs-6">assignment</span>
-                    <span>Bài tập</span>
+                <a href="<?= url('teacher/quizzes') ?>" class="sidebar-sub-link <?= activeGroup('teacher/quizzes') && !activeGroup('teacher/quizzes/pending-writing') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">quiz</span>
+                    <span>Bài kiểm tra & Đề thi</span>
+                </a>
+                <a href="<?= url('teacher/quizzes/pending-writing') ?>" class="sidebar-sub-link <?= activeGroup('teacher/quizzes/pending-writing') ? 'active' : '' ?>">
+                    <span class="material-symbols-outlined fs-6">rate_review</span>
+                    <span>Chấm bài tự luận</span>
                 </a>
                 <a href="<?= url('tai-lieu') ?>" class="sidebar-sub-link <?= (activeGroup('teacher/documents') || activeGroup('tai-lieu')) ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">folder_managed</span>
@@ -1229,7 +1234,7 @@ body.modal-open .sidebar-collapse-btn {
                 </a>
                 <a href="<?= url('teacher/quizzes/create') ?>" class="sidebar-sub-link">
                     <span class="material-symbols-outlined fs-6">quiz</span>
-                    <span>Thêm bài tập</span>
+                    <span>Tạo đề thi mới</span>
                 </a>
                 <a href="<?= url('assessments/create') ?>" class="sidebar-sub-link">
                     <span class="material-symbols-outlined fs-6">psychology</span>
