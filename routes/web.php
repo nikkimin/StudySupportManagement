@@ -270,6 +270,7 @@ $router->post('teacher/quizzes/{id}/grant-attempt', 'Teacher\QuizController', 'g
 $router->get('teacher/quizzes/review/{id}',     'Teacher\QuizController', 'review');
 $router->post('teacher/quizzes/attempts/{id}/disqualify', 'Teacher\QuizController', 'disqualifyAttempt');
 $router->post('teacher/quizzes/attempts/{id}/reset',      'Teacher\QuizController', 'resetAttempt');
+$router->post('teacher/quizzes/attempts/{id}/delete',     'Teacher\QuizController', 'deleteAttempt');
 $router->post('teacher/quizzes/attempts/{id}/start-appeal', 'Teacher\QuizController', 'startAppeal');
 $router->post('teacher/quizzes/appeals/propose',            'Teacher\QuizController', 'proposeGradeAppeal');
 $router->get('teacher/quizzes/api-info/{id}',           'Teacher\QuizController', 'apiInfo');
@@ -291,6 +292,7 @@ $router->post('admin/quizzes/{id}/grant-attempt', 'Teacher\QuizController', 'gra
 $router->get('admin/quizzes/review/{id}',     'Teacher\QuizController', 'review');
 $router->post('admin/quizzes/attempts/{id}/disqualify', 'Teacher\QuizController', 'disqualifyAttempt');
 $router->post('admin/quizzes/attempts/{id}/reset',      'Teacher\QuizController', 'resetAttempt');
+$router->post('admin/quizzes/attempts/{id}/delete',     'Teacher\QuizController', 'deleteAttempt');
 $router->post('admin/quizzes/attempts/{id}/start-appeal', 'Teacher\QuizController', 'startAppeal');
 $router->post('admin/quizzes/appeals/propose',            'Teacher\QuizController', 'proposeGradeAppeal');
 $router->get('admin/quizzes/api-info/{id}',             'Teacher\QuizController', 'apiInfo');

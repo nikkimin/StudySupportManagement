@@ -7,10 +7,11 @@
  * @var string $className
  * @var array $writingSubmissions
  */
-$score   = (float) $attempt['score'];
-$total   = (int) $attempt['total_questions'];
-$correct = (int) $attempt['correct_count'];
-$passed  = $score >= (float) $attempt['pass_score'];
+$className = $className ?? 'Chung / Tự do';
+$score   = (float) ($attempt['score'] ?? 0);
+$total   = (int) ($attempt['total_questions'] ?? 0);
+$correct = (int) ($attempt['correct_count'] ?? 0);
+$passed  = $score >= (float) ($attempt['pass_score'] ?? 5.0);
 $pct     = $total > 0 ? round(($correct / $total) * 100) : 0;
 $skill   = $quiz['skill_type'] ?? '';
 ?>

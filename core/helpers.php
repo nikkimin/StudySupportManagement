@@ -148,6 +148,11 @@ function avatar(?string $path, ?string $role = null): string
     return get_image($path, $default);
 }
 
+function avatarUrl(?string $path, ?string $role = null): string
+{
+    return avatar($path, $role);
+}
+
 /** Render avatar theo role */
 function renderAvatar(?string $avatar, string $fullName, int $size = 36, string $fontSize = '0.75rem', string $extraClass = '', ?string $role = null): string
 {
