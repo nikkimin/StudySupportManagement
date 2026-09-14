@@ -205,7 +205,7 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
         <a href="<?= url('manager/students') ?>" class="text-decoration-none text-body">
             <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
                 <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Tổng Học viên Active</span>
+                    <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Học viên đang học</span>
                     <div class="p-2 rounded-3 bg-primary-subtle text-primary-emphasis">
                         <span class="material-symbols-outlined fs-5">school</span>
                     </div>

@@ -337,7 +337,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                             <!-- Header bài học -->
                             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3 pb-3 border-bottom" style="border-color: var(--outline-variant)!important;">
                                 <div>
-                                    <h5 class="fw-bolder mb-1">Buổi <?= $orderNum ?>: <span id="pane-title-<?= $l['id'] ?>"><?= $hasRealLesson ? e($displayTitle) : ('Lesson ' . $orderNum) ?></span></h5>
+                                    <h5 class="fw-bolder mb-1">Buổi <?= $orderNum ?><span id="pane-title-<?= $l['id'] ?>"><?= $hasRealLesson ? (': ' . e($displayTitle)) : '' ?></span></h5>
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
                                         <span class="text-outline small">
                                             <?= !empty($sessionDate) ? date('d/m/Y', strtotime($sessionDate)) : 'Chưa xếp ngày' ?>

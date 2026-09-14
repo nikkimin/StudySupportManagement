@@ -108,9 +108,18 @@ function homeCourseBadge(string $name): array
                             ROLE_TEACHER => 'teacher/dashboard',
                             default      => 'student/dashboard',
                         };
+                        $dashboardLabel = match($userRole) {
+                            ROLE_STUDENT => 'Vào góc học tập',
+                            default      => 'Vào bàn làm việc',
+                        };
+                        $dashboardIcon = match($userRole) {
+                            ROLE_STUDENT => 'school',
+                            default      => 'dashboard',
+                        };
                     ?>
-                    <a href="<?= url($dashboardUrl) ?>" class="btn btn-hero-login px-3.5 py-2.5 fw-bold">
-                        <i class="fas fa-gauge-high me-2"></i>Vào trang quản lý
+                    <a href="<?= url($dashboardUrl) ?>" class="btn btn-hero-login px-3.5 py-2.5 fw-bold d-inline-flex align-items-center gap-1.5">
+                        <span class="material-symbols-outlined fs-5"><?= $dashboardIcon ?></span>
+                        <span><?= $dashboardLabel ?></span>
                     </a>
                     <a href="<?= url('lo-trinh') ?>" class="btn btn-hero-outline px-3.5 py-2.5 fw-bold">
                         <i class="fas fa-route me-2"></i>Xem lộ trình

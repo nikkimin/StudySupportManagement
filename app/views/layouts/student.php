@@ -1382,7 +1382,7 @@ body.modal-open .sidebar-collapse-btn {
         <?php
         $isStudyActive    = activeGroup('student/schedule') || activeGroup('student/courses') || activeGroup('student/quizzes');
         $isLibraryActive  = activeGroup('tai-lieu') || activeGroup('tin-tuc');
-        $isProgressActive = activeGroup('student/grades') || activeGroup('student/reports') || activeGroup('assessments');
+        $isProgressActive = activeGroup('student/grades') || activeGroup('student/reports');
         ?>
         <nav class="flex-grow-1 d-flex flex-column mt-2">
             <!-- 1. TỔNG QUAN -->
@@ -1468,14 +1468,16 @@ body.modal-open .sidebar-collapse-btn {
                         <span class="material-symbols-outlined fs-6">route</span>
                         <span>Lộ trình học</span>
                     </a>
-                    <a href="<?= url('assessments') ?>" class="sidebar-sub-link <?= activeGroup('assessments') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">psychology</span>
-                        <span>Phiếu đánh giá</span>
-                    </a>
                 </div>
             </div>
 
-            <!-- 5. HỖ TRỢ -->
+            <!-- 5. PHIẾU ĐÁNH GIÁ -->
+            <a href="<?= url('assessments') ?>" class="s-nav-link <?= activeGroup('assessments') ? 'active' : '' ?>" data-label="Phiếu đánh giá">
+                <span class="material-symbols-outlined">psychology</span>
+                <span class="nav-label">Phiếu đánh giá</span>
+            </a>
+
+            <!-- 6. HỖ TRỢ -->
             <a href="<?= url('support/requests') ?>" class="s-nav-link <?= activeGroup('support/requests') ? 'active' : '' ?>" data-label="Hỗ trợ">
                 <span class="material-symbols-outlined">support_agent</span>
                 <span class="nav-label">Hỗ trợ</span>
@@ -1561,7 +1563,7 @@ body.modal-open .sidebar-collapse-btn {
             <?= flashMessage() ?>
             <?= $content ?>
         </main>
-        <?php require_once __DIR__ . '/../partials/footer.php'; ?>
+        <?php require_once __DIR__ . '/../partials/dashboard_footer.php'; ?>
         <script>
             (function(){
                 const topbarTitle = document.getElementById('topbarPageTitle');

@@ -193,20 +193,22 @@ $exerciseCount  = $exerciseCount  ?? 0;
      style="background: var(--surface-container-lowest); box-shadow: 0 4px 20px rgba(25,29,18,.05);">
 
     <!-- Header bar & Filter controls -->
-    <div class="p-4 pb-3 border-bottom d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3">
-        <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="material-symbols-outlined text-primary fs-4">fact_check</span>
-                <h4 class="fw-bolder mb-0 text-dark" style="font-size: 1.25rem;">Kết quả làm bài kiểm tra & bài tập</h4>
+    <div class="p-4 pb-3 border-bottom">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="material-symbols-outlined text-primary fs-4">fact_check</span>
+                    <h4 class="fw-bolder mb-0 text-dark" style="font-size: 1.25rem;">Kết quả làm bài kiểm tra & bài tập</h4>
+                </div>
+                <p class="mb-0 text-outline small fw-medium">
+                    Theo dõi điểm số, xem lại chi tiết bài làm, đáp án đúng/sai và nhận xét chi tiết của giáo viên
+                </p>
             </div>
-            <p class="mb-0 text-outline small fw-medium">
-                Theo dõi điểm số, xem lại chi tiết bài làm, đáp án đúng/sai và nhận xét chi tiết của giáo viên
-            </p>
         </div>
 
-        <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pt-1">
             <!-- 1. Bộ lọc Kỹ năng (Skill Type) -->
-            <div class="d-inline-flex gap-1 p-1 rounded-pill" style="background: var(--surface-container-low);">
+            <div class="d-inline-flex flex-wrap gap-1 p-1 rounded-pill" style="background: var(--surface-container-low);">
                 <button type="button" class="grade-filter-pill active" data-skill="all" onclick="filterGradesSkill('all', this)">
                     <span class="material-symbols-outlined" style="font-size: 1rem;">view_list</span>
                     <span>Tất cả</span>
@@ -230,7 +232,7 @@ $exerciseCount  = $exerciseCount  ?? 0;
             </div>
 
             <!-- 2. Bộ lọc Phân loại (Category: Test vs Exercise) -->
-            <div class="d-inline-flex gap-1">
+            <div class="d-inline-flex flex-wrap gap-1">
                 <button type="button" class="category-filter-btn active" data-cat="all" onclick="filterGradesCat('all', this)">
                     Tất cả loại
                 </button>

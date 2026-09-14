@@ -1598,7 +1598,13 @@ body.modal-open .sidebar-collapse-btn {
                 </div>
             </div>
 
-            <!-- 5. PHIẾU ĐÁNH GIÁ -->
+            <!-- 5. HỢP ĐỒNG -->
+            <a href="<?= url('manager/contracts') ?>" class="sidebar-nav-link <?= activeGroup('manager/contracts') ? 'active' : '' ?>" data-label="Hợp đồng">
+                <span class="material-symbols-outlined">description</span>
+                <span class="nav-label">Hợp đồng</span>
+            </a>
+
+            <!-- 6. PHIẾU ĐÁNH GIÁ -->
             <a href="<?= url('assessments') ?>" class="sidebar-nav-link <?= activeGroup('assessments') ? 'active' : '' ?>" data-label="Phiếu đánh giá">
                 <span class="material-symbols-outlined">psychology</span>
                 <span class="nav-label">Phiếu đánh giá</span>
@@ -1915,7 +1921,7 @@ body.modal-open .sidebar-collapse-btn {
             <?= $content ?>
         </main>
         <!-- Footer -->
-        <?php require_once __DIR__ . '/../partials/footer.php'; ?>
+        <?php require_once __DIR__ . '/../partials/dashboard_footer.php'; ?>
         
         <script>
             (function(){

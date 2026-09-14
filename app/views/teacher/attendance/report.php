@@ -21,6 +21,49 @@ $avgPct = $totalStudents > 0
     : 0;
 ?>
 
+<style>
+.att-badge-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+}
+.att-cell-present {
+    background: #C8E6C9;
+    color: #1B5E20;
+}
+.att-cell-late {
+    background: #FFECB3;
+    color: #E65100;
+}
+.att-cell-absent {
+    background: #FFCDD2;
+    color: #B71C1C;
+}
+.att-cell-none {
+    background: var(--surface-container-low);
+    color: var(--outline);
+}
+[data-theme="dark"] .att-cell-present {
+    background: rgba(46, 125, 50, 0.28) !important;
+    color: #81C784 !important;
+}
+[data-theme="dark"] .att-cell-late {
+    background: rgba(230, 81, 0, 0.28) !important;
+    color: #FFB74D !important;
+}
+[data-theme="dark"] .att-cell-absent {
+    background: rgba(198, 40, 40, 0.28) !important;
+    color: #E57373 !important;
+}
+[data-theme="dark"] .att-cell-none {
+    background: var(--surface-container) !important;
+    color: var(--outline-variant) !important;
+}
+</style>
+
 <div class="mb-4">
     <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill" style="font-size: .85rem;">
         <?= (strpos(mb_strtolower($class['name']), 'lớp') === 0 ? '' : 'Lớp ') . e($class['name']) ?>
@@ -144,10 +187,10 @@ $avgPct = $totalStudents > 0
             Ma trận điểm danh
         </h6>
         <div class="d-flex gap-3" style="font-size:.72rem;font-weight:700;">
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#C8E6C9;margin-right:4px;"></span>Có mặt</span>
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#FFECB3;margin-right:4px;"></span>Muộn</span>
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#FFCDD2;margin-right:4px;"></span>Vắng</span>
-            <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--surface-container);margin-right:4px;"></span>Chưa ghi</span>
+            <span><span class="att-badge-dot att-cell-present"></span>Có mặt</span>
+            <span><span class="att-badge-dot att-cell-late"></span>Muộn</span>
+            <span><span class="att-badge-dot att-cell-absent"></span>Vắng</span>
+            <span><span class="att-badge-dot att-cell-none"></span>Chưa ghi</span>
         </div>
     </div>
     <div class="table-responsive">
@@ -172,14 +215,14 @@ $avgPct = $totalStudents > 0
                 <?php foreach ($lessons as $l):
                     $lid    = (int) $l['id'];
                     $status = $matrix[$sid][$lid] ?? null;
-                    [$cell, $bg, $title] = match($status) {
-                        'present' => ['P', '#C8E6C9', 'Có mặt'],
-                        'late'    => ['M', '#FFECB3', 'Muộn'],
-                        'absent'  => ['V', '#FFCDD2', 'Vắng'],
-                        default   => ['—', 'var(--surface-container-low)', 'Chưa ghi'],
+                    [$cell, $cellClass, $title] = match($status) {
+                        'present' => ['P', 'att-cell-present', 'Có mặt'],
+                        'late'    => ['M', 'att-cell-late', 'Muộn'],
+                        'absent'  => ['V', 'att-cell-absent', 'Vắng'],
+                        default   => ['—', 'att-cell-none', 'Chưa ghi'],
                     };
                 ?>
-                <td class="text-center py-2" style="background:<?= $bg ?>;font-size:.7rem;font-weight:800;" title="<?= $title ?>">
+                <td class="text-center py-2 <?= $cellClass ?>" style="font-size:.7rem;font-weight:800;" title="<?= $title ?>">
                     <?= $cell ?>
                 </td>
                 <?php endforeach; ?>

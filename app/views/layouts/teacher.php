@@ -1099,7 +1099,7 @@ body.modal-open .sidebar-collapse-btn {
     <?php
     $isTrainingActive = activeGroup('teacher/classes') || activeGroup('teacher/schedule') || activeGroup('teacher/attendance');
     $isLibraryActive  = activeGroup('teacher/lessons') || activeGroup('teacher/quizzes') || activeGroup('teacher/documents') || activeGroup('tai-lieu') || activeGroup('tin-tuc');
-    $isReportsActive  = activeGroup('teacher/reports') || activeGroup('teacher/grades') || activeGroup('assessments');
+    $isReportsActive  = activeGroup('teacher/reports') || activeGroup('teacher/grades');
     ?>
     <nav class="d-flex flex-column flex-grow-1 overflow-auto mt-2">
         <!-- 1. TỔNG QUAN -->
@@ -1168,23 +1168,19 @@ body.modal-open .sidebar-collapse-btn {
             </div>
         </div>
 
-        <!-- 4. ĐÁNH GIÁ -->
+        <!-- 4. BÁO CÁO -->
         <div class="sidebar-dropdown-wrapper position-relative">
             <a href="javascript:void(0)" 
                class="sidebar-nav-link sidebar-dropdown-toggle <?= $isReportsActive ? 'active-parent expanded-open' : '' ?>" 
                id="reportsDropdownToggle" 
-               data-label="Đánh giá" 
+               data-label="Báo cáo" 
                onclick="toggleSidebarDropdown(event, 'reportsDropdown')">
                 <span class="material-symbols-outlined">insights</span>
-                <span class="nav-label">Đánh giá và báo cáo</span>
+                <span class="nav-label">Báo cáo thống kê</span>
                 <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
             </a>
             <div class="sidebar-submenu <?= $isReportsActive ? 'show' : '' ?>" id="reportsDropdown">
-                <div class="floating-menu-title">Đánh giá và báo cáo</div>
-                <a href="<?= url('assessments') ?>" class="sidebar-sub-link <?= activeGroup('assessments') ? 'active' : '' ?>">
-                    <span class="material-symbols-outlined fs-6">psychology</span>
-                    <span>Phiếu đánh giá</span>
-                </a>
+                <div class="floating-menu-title">Báo cáo thống kê</div>
                 <a href="<?= url('teacher/reports/grades') ?>" class="sidebar-sub-link <?= activeGroup('teacher/reports/grades') || activeGroup('teacher/grades') ? 'active' : '' ?>">
                     <span class="material-symbols-outlined fs-6">military_tech</span>
                     <span>Báo cáo điểm số</span>
@@ -1196,7 +1192,13 @@ body.modal-open .sidebar-collapse-btn {
             </div>
         </div>
 
-        <!-- 5. HỖ TRỢ -->
+        <!-- 5. PHIẾU ĐÁNH GIÁ -->
+        <a href="<?= url('assessments') ?>" class="sidebar-nav-link <?= activeGroup('assessments') ? 'active' : '' ?>" data-label="Phiếu đánh giá">
+            <span class="material-symbols-outlined">psychology</span>
+            <span class="nav-label">Phiếu đánh giá</span>
+        </a>
+
+        <!-- 6. HỖ TRỢ -->
         <a href="<?= url('support/requests') ?>" class="sidebar-nav-link <?= activeGroup('support/requests') ? 'active' : '' ?>" data-label="Hỗ trợ">
             <span class="material-symbols-outlined">support_agent</span>
             <span class="nav-label">Hỗ trợ</span>
@@ -1296,7 +1298,7 @@ body.modal-open .sidebar-collapse-btn {
         <?= $content ?>
     </main>
     <!-- Footer -->
-    <?php require_once __DIR__ . '/../partials/footer.php'; ?>
+    <?php require_once __DIR__ . '/../partials/dashboard_footer.php'; ?>
     
     <script>
             (function(){

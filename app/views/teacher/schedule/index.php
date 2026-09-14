@@ -274,6 +274,46 @@ foreach ($scheduleData as $dateStr => $events) {
     background: var(--surface-container-low) !important;
     border-color: var(--outline-variant) !important;
 }
+[data-theme="dark"] .cal-day-num {
+    color: var(--on-surface) !important;
+}
+[data-theme="dark"] .cal-session-chip.upcoming {
+    background-color: rgba(37, 99, 235, 0.18) !important;
+    border-color: rgba(37, 99, 235, 0.35) !important;
+    border-left-color: #60a5fa !important;
+}
+[data-theme="dark"] .cal-session-chip.upcoming .chip-title {
+    color: #93c5fd !important;
+}
+[data-theme="dark"] .cal-session-chip.upcoming .chip-meta {
+    color: #bfdbfe !important;
+}
+[data-theme="dark"] .cal-session-chip.completed {
+    background-color: rgba(22, 163, 74, 0.18) !important;
+    border-color: rgba(22, 163, 74, 0.35) !important;
+    border-left-color: #4ade80 !important;
+}
+[data-theme="dark"] .cal-session-chip.completed .chip-title {
+    color: #86efac !important;
+}
+[data-theme="dark"] .cal-session-chip.completed .chip-meta {
+    color: #bbf7d0 !important;
+}
+[data-theme="dark"] .cal-session-chip.cancelled {
+    background-color: rgba(220, 38, 38, 0.18) !important;
+    border-color: rgba(220, 38, 38, 0.35) !important;
+    border-left-color: #f87171 !important;
+}
+[data-theme="dark"] .cal-session-chip.cancelled .chip-title {
+    color: #fca5a5 !important;
+}
+[data-theme="dark"] .cal-session-chip.cancelled .chip-meta {
+    color: #fecaca !important;
+}
+[data-theme="dark"] .more-chip-badge {
+    background: var(--surface-container-high) !important;
+    color: var(--outline) !important;
+}
 </style>
 
 

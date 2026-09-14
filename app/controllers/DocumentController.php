@@ -7,7 +7,7 @@ class DocumentController extends Controller
         $role = $this->session->get('user_role');
         if ($role === 'teacher') return 'teacher';
         if ($role === 'student') return 'student';
-        if ($role === 'admin') return 'admin';
+        if ($role === 'admin' || $role === 'manager') return 'admin';
         return 'auth';
     }
 
