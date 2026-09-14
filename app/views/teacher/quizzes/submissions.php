@@ -187,7 +187,7 @@ if ($targetStudentId > 0) {
                         <td class="px-3 py-3">
                             <div class="d-flex align-items-center gap-3">
                                 <?php if (!empty($s['avatar'])): ?>
-                                    <img src="<?= url($s['avatar']) ?>" alt="Avatar" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
+                                    <img src="<?= avatar($s['avatar'], 'student') ?>" alt="Avatar" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
                                 <?php else: 
                                     $name = $s['full_name'] ?? 'Học viên';
                                     $words = explode(' ', trim($name));
