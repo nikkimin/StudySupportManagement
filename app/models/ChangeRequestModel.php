@@ -358,11 +358,11 @@ class ChangeRequestModel extends Model
                         if ($studentCount > 0) {
                             throw new RuntimeException("Không thể xóa khóa học vì hiện có {$studentCount} học viên đang theo học.");
                         }
-                        $courseModel->delete($targetId);
+                        $courseModel->softDelete($targetId);
                         audit_log(
-                            'COURSE_DELETE',
+                            'COURSE_SOFT_DELETE',
                             'Course',
-                            "Manager [{$managerName}] phê duyệt xóa khóa học #{$targetId} (Đề xuất bởi Admin: {$request['requested_by_name']})",
+                            "Manager [{$managerName}] phê duyệt chuyển khóa học #{$targetId} vào thùng rác (Đề xuất bởi Admin: {$request['requested_by_name']})",
                             'Course',
                             (string)$targetId,
                             $beforeData,
@@ -402,16 +402,11 @@ class ChangeRequestModel extends Model
                         if ($studentCount > 0) {
                             throw new RuntimeException("Không thể xóa lớp học vì hiện có {$studentCount} học viên trong lớp.");
                         }
-                        $materials = $classModel->getMaterials($targetId);
-                        foreach ($materials as $mat) {
-                            $fullPath = BASE_PATH . '/public/' . $mat['file_path'];
-                            if (file_exists($fullPath)) @unlink($fullPath);
-                        }
-                        $classModel->delete($targetId);
+                        $classModel->softDelete($targetId);
                         audit_log(
-                            'CLASS_DELETE',
+                            'CLASS_SOFT_DELETE',
                             'Class',
-                            "Manager [{$managerName}] phê duyệt xóa lớp học #{$targetId} (Đề xuất bởi Admin: {$request['requested_by_name']})",
+                            "Manager [{$managerName}] phê duyệt chuyển lớp học #{$targetId} vào thùng rác (Đề xuất bởi Admin: {$request['requested_by_name']})",
                             'Class',
                             (string)$targetId,
                             $beforeData,

@@ -512,17 +512,17 @@ class UserController extends Controller
         }
 
         audit_log(
-            'USER_DELETE',
+            'USER_SOFT_DELETE',
             'User',
-            "Xóa tài khoản người dùng: {$user['full_name']} ({$user['email']}) - Vai trò: {$user['role']}",
+            "Chuyển tài khoản người dùng vào thùng rác: {$user['full_name']} ({$user['email']}) - Vai trò: {$user['role']}",
             'User',
             (string)$id,
             ['full_name' => $user['full_name'], 'email' => $user['email'], 'role' => $user['role']],
             null
         );
 
-        $this->userModel->delete((int) $id);
-        $this->session->flash('success', 'Đã xóa tài khoản "' . e($user['full_name']) . '".');
+        $this->userModel->softDelete((int) $id);
+        $this->session->flash('success', 'Đã chuyển tài khoản "' . e($user['full_name']) . '" vào Thùng rác. Bạn có thể khôi phục lại bất kỳ lúc nào.');
         $this->redirect($user['role'] === ROLE_STUDENT ? 'admin/users/students' : 'admin/users/staff');
     }
 

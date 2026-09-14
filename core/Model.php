@@ -80,6 +80,46 @@ abstract class Model
         );
     }
 
+    public function softDelete(int|string $id): int
+    {
+        return $this->db->execute(
+            "UPDATE `{$this->table}` SET `deleted_at` = NOW() WHERE `{$this->primaryKey}` = ?",
+            [$id]
+        );
+    }
+
+    public function restore(int|string $id): int
+    {
+        return $this->db->execute(
+            "UPDATE `{$this->table}` SET `deleted_at` = NULL WHERE `{$this->primaryKey}` = ?",
+            [$id]
+        );
+    }
+
+    public function forceDelete(int|string $id): int
+    {
+        return $this->delete($id);
+    }
+
+    public function allTrash(string $orderBy = 'id', string $dir = 'DESC'): array
+    {
+        $cleanOrder = preg_replace('/[^a-zA-Z0-9_]/', '', $orderBy) ?: 'id';
+        $cleanDir   = strtoupper($dir) === 'ASC' ? 'ASC' : 'DESC';
+        return $this->db->query(
+            "SELECT * FROM `{$this->table}` WHERE `deleted_at` IS NOT NULL ORDER BY `{$cleanOrder}` {$cleanDir}"
+        );
+    }
+
+    public function countTrash(): int
+    {
+        try {
+            $row = $this->db->queryOne("SELECT COUNT(*) as total FROM `{$this->table}` WHERE `deleted_at` IS NOT NULL");
+            return (int) ($row['total'] ?? 0);
+        } catch (Throwable) {
+            return 0;
+        }
+    }
+
     public function count(): int
     {
         $row = $this->db->queryOne("SELECT COUNT(*) as total FROM `{$this->table}`");
