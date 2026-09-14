@@ -10,7 +10,15 @@ $isGuestPublicNav = !Session::isLoggedIn();
                     <img src="<?= url('default_images/logo.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="max-height:50px;width:auto;">
                 </a>
 
-                <?php if ($isGuestPublicNav): ?>
+                <?php
+                $curUserRole = Session::get('user_role') ?? 'student';
+                $dashRoute = match($curUserRole) {
+                    'admin'   => 'admin/dashboard',
+                    'manager' => 'manager/dashboard',
+                    'teacher' => 'teacher/dashboard',
+                    default   => 'student/dashboard',
+                };
+                ?>
                 <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Mở menu">
                     <i class="fas fa-bars fa-lg"></i>
                 </button>
@@ -37,11 +45,13 @@ $isGuestPublicNav = !Session::isLoggedIn();
                                 <i class="fas fa-book-open me-1.5 nav-item-icon"></i>Tài liệu
                             </a>
                         </li>
+                        <?php if ($isGuestPublicNav): ?>
                         <li class="nav-item">
                             <a class="nav-link nav-link-custom px-3 py-2" href="#" data-bs-toggle="modal" data-bs-target="#registerModal">
                                 <i class="fas fa-pen-to-square me-1.5 nav-item-icon"></i>Đăng ký học
                             </a>
                         </li>
+                        <?php endif; ?>
                     </ul>
 
                     <div class="d-flex align-items-center gap-2 gap-lg-3 flex-wrap ms-auto">
@@ -50,35 +60,19 @@ $isGuestPublicNav = !Session::isLoggedIn();
                             <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
                         </button>
 
-                        <?php if (!$isLoginPageFlag): ?>
-                            <a href="<?= url('auth/login') ?>" class="btn btn-header-login px-4 py-2">
-                                Đăng nhập
+                        <?php if ($isGuestPublicNav): ?>
+                            <?php if (!$isLoginPageFlag): ?>
+                                <a href="<?= url('auth/login') ?>" class="btn btn-header-login px-4 py-2">
+                                    Đăng nhập
+                                </a>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <a href="<?= url($dashRoute) ?>" class="btn btn-header-login px-4 py-2">
+                                <i class="fas fa-table-columns me-2"></i> Bàn làm việc
                             </a>
                         <?php endif; ?>
                     </div>
                 </div>
-
-                <?php else: ?>
-                <!-- Đã đăng nhập nhưng đang xem trang public (courses/tin-tuc/tai-lieu) -->
-                <?php
-                $curUserRole = Session::get('user')['role'] ?? 'student';
-                $dashRoute = match($curUserRole) {
-                    'admin'   => 'admin/dashboard',
-                    'manager' => 'manager/dashboard',
-                    'teacher' => 'teacher/dashboard',
-                    default   => 'student/dashboard',
-                };
-                ?>
-                <div class="d-flex align-items-center gap-3 ms-auto">
-                    <button id="themeToggleBtn" class="btn theme-toggle-btn" aria-label="Chuyển đổi chế độ sáng/tối" title="Chuyển đổi chế độ sáng/tối">
-                        <span class="theme-icon-sun"><i class="fas fa-sun"></i></span>
-                        <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
-                    </button>
-                    <a href="<?= url($dashRoute) ?>" class="btn btn-header-login px-4 py-2">
-                        <i class="fas fa-table-columns me-2"></i> Bàn làm việc
-                    </a>
-                </div>
-                <?php endif; ?>
             </div>
         </nav>
     </header>

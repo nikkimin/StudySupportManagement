@@ -113,8 +113,8 @@
                             </h6>
                             <div class="row g-3 mb-2">
                                 <div class="col-6 col-md-4">
-                                    <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Điểm số (ví dụ: 23/40)</label>
-                                    <input type="text" name="listening_score" class="form-control" placeholder="Điểm số">
+                                    <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Số câu đúng</label>
+                                    <input type="text" name="listening_score" class="form-control" placeholder="Ví dụ: 23/40">
                                 </div>
                                 <div class="col-6 col-md-4">
                                     <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">IELTS tương ứng</label>
@@ -144,8 +144,8 @@
                             </h6>
                             <div class="row g-3 mb-2">
                                 <div class="col-6 col-md-4">
-                                    <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Điểm số (ví dụ: 25/40)</label>
-                                    <input type="text" name="reading_score" class="form-control" placeholder="Điểm số">
+                                    <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">Số câu đúng</label>
+                                    <input type="text" name="reading_score" class="form-control" placeholder="Ví dụ: 25/40">
                                 </div>
                                 <div class="col-6 col-md-4">
                                     <label class="form-label text-outline fw-medium" style="font-size:0.8rem;">IELTS tương ứng</label>
@@ -210,7 +210,7 @@
                             </div>
 
                             <!-- Writing Task 1 Criteria -->
-                            <div class="p-2 border rounded bg-white mb-3">
+                            <div class="p-2 border rounded mb-3" style="background:var(--surface-container-lowest);">
                                 <span class="badge bg-secondary mb-2" style="font-size: 0.72rem;">Writing Task 1 Details</span>
                                 <?php
                                 $wt1_criteria = [
@@ -233,7 +233,7 @@
                             </div>
 
                             <!-- Writing Task 2 Criteria -->
-                            <div class="p-2 border rounded bg-white">
+                            <div class="p-2 border rounded" style="background:var(--surface-container-lowest);">
                                 <span class="badge bg-secondary mb-2" style="font-size: 0.72rem;">Writing Task 2 Details</span>
                                 <?php
                                 $wt2_criteria = [
@@ -287,7 +287,7 @@
                             </div>
 
                             <!-- Speaking Criteria -->
-                            <div class="p-2 border rounded bg-white">
+                            <div class="p-2 border rounded" style="background: var(--surface-container-lowest);">
                                 <span class="badge bg-secondary mb-2" style="font-size: 0.72rem;">Speaking Criteria Details</span>
                                 <?php
                                 $sp_criteria = [

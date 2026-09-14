@@ -42,8 +42,8 @@ $pendingCount = count($pendingMap ?? []);
                 Tìm kiếm
             </button>
             <?php if (!empty($keyword)): ?>
-            <a href="<?= url('assessments') ?>" class="btn rounded border fw-bold px-3 py-2" style="background:var(--surface-container-high);color:var(--on-surface);">
-                Reset
+            <a href="<?= url('assessments') ?>" class="btn rounded border fw-bold px-3 py-2 text-nowrap" style="background:var(--surface-container-high);color:var(--on-surface);">
+                Đặt lại
             </a>
             <?php endif; ?>
         </div>
@@ -62,7 +62,7 @@ $pendingCount = count($pendingMap ?? []);
                     <th class="px-3 py-3 text-outline text-uppercase fw-bolder text-center" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);">Overall Band</th>
                     <th class="px-3 py-3 text-outline text-uppercase fw-bolder text-center" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);">Xếp loại</th>
                     <th class="px-3 py-3 text-outline text-uppercase fw-bolder text-center" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày đánh giá</th>
-                    <th class="px-4 py-3 text-outline text-uppercase fw-bolder text-end" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);min-width:140px;">Thao tác</th>
+                    <th class="px-4 py-3 text-outline text-uppercase fw-bolder text-end text-nowrap" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);min-width:195px;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>

@@ -20,6 +20,7 @@ class AssignmentController extends Controller
             "SELECT a.id, a.title, a.description, a.due_date, a.max_score, a.file_path,
                     cl.name AS course, u.full_name AS teacher,
                     s.id AS submission_id, s.score, s.feedback, s.submitted_at,
+                    s.file_path AS submission_file, s.note AS submission_content,
                     CASE 
                         WHEN s.id IS NULL THEN 'pending'
                         WHEN s.score IS NOT NULL THEN 'graded'
@@ -43,19 +44,21 @@ class AssignmentController extends Controller
                 $score = ($rawScore !== null && $maxScore > 0) ? round(($rawScore / $maxScore) * 9.0, 1) : null;
 
                 $assignments[] = [
-                    'id'           => (int)$row['id'],
-                    'submission_id'=> !empty($row['submission_id']) ? (int)$row['submission_id'] : null,
-                    'title'        => $row['title'],
-                    'course'       => $row['course'] ?? 'Khóa học',
-                    'teacher'      => $row['teacher'] ?? 'Giảng viên',
-                    'description'  => $row['description'] ?? '',
-                    'deadline'     => $row['due_date'] ? date('Y-m-d H:i', strtotime($row['due_date'])) : date('Y-m-d H:i', strtotime('+7 days')),
-                    'status'       => $row['status'],
-                    'type'         => 'writing',
-                    'max_score'    => $maxScore,
-                    'score'        => $score,
-                    'submitted_at' => $row['submitted_at'],
-                    'feedback'     => $row['feedback'] ?? null,
+                    'id'                 => (int)$row['id'],
+                    'submission_id'      => !empty($row['submission_id']) ? (int)$row['submission_id'] : null,
+                    'title'              => $row['title'],
+                    'course'             => $row['course'] ?? 'Khóa học',
+                    'teacher'            => $row['teacher'] ?? 'Giảng viên',
+                    'description'        => $row['description'] ?? '',
+                    'deadline'           => $row['due_date'] ? date('Y-m-d H:i', strtotime($row['due_date'])) : date('Y-m-d H:i', strtotime('+7 days')),
+                    'status'             => $row['status'],
+                    'type'               => 'writing',
+                    'max_score'          => $maxScore,
+                    'score'              => $score,
+                    'submitted_at'       => $row['submitted_at'],
+                    'feedback'           => $row['feedback'] ?? null,
+                    'submission_file'    => $row['submission_file'] ?? null,
+                    'submission_content' => $row['submission_content'] ?? null,
                 ];
             }
         }
@@ -111,9 +114,95 @@ class AssignmentController extends Controller
 
     public function submit(int $id): void
     {
-        // TODO: Xử lý nộp bài (POST)
-        header('Location: ' . url('student/assignments'));
-        exit;
+        if (!$this->isPost()) {
+            $this->redirect('student/assignments');
+            return;
+        }
+
+        $token = $_POST[CSRF_TOKEN_NAME] ?? $_POST['_csrf_token'] ?? '';
+        if (!$this->verifyCsrf($token)) {
+            $this->session->flash('error', 'Phiên gửi biểu mẫu hết hạn hoặc không hợp lệ. Vui lòng thử lại.');
+            $this->redirect('student/assignments');
+            return;
+        }
+
+        $currentUser = $this->session->currentUser();
+        $studentId   = (int)($currentUser['id'] ?? 0);
+        $db = Database::getInstance();
+
+        $content = trim($_POST['content'] ?? '');
+        $filePath = null;
+
+        if (isset($_FILES['attachment']) && $_FILES['attachment']['error'] === UPLOAD_ERR_OK) {
+            $allowedExts = ['pdf', 'doc', 'docx', 'txt', 'zip', 'rar', 'png', 'jpg', 'jpeg'];
+            $file = $_FILES['attachment'];
+            $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+
+            if (!in_array($ext, $allowedExts)) {
+                $this->session->flash('error', 'Định dạng tệp không được hỗ trợ. Chỉ chấp nhận: PDF, Word, TXT, ZIP, ảnh.');
+                $this->redirect('student/assignments');
+                return;
+            }
+
+            if ($file['size'] > 20 * 1024 * 1024) { // 20MB
+                $this->session->flash('error', 'Dung lượng tệp vượt quá giới hạn 20MB.');
+                $this->redirect('student/assignments');
+                return;
+            }
+
+            $uploadDir = BASE_PATH . '/public/uploads/assignments';
+            if (!is_dir($uploadDir)) {
+                @mkdir($uploadDir, 0777, true);
+            }
+
+            $fileName = 'submission_' . $id . '_' . $studentId . '_' . time() . '.' . $ext;
+            $destination = $uploadDir . '/' . $fileName;
+
+            if (move_uploaded_file($file['tmp_name'], $destination)) {
+                $filePath = 'uploads/assignments/' . $fileName;
+            }
+        }
+
+        if (empty($content) && empty($filePath)) {
+            $this->session->flash('error', 'Vui lòng nhập bài viết hoặc đính kèm tệp bài làm trước khi nộp.');
+            $this->redirect('student/assignments');
+            return;
+        }
+
+        // Kiểm tra xem đã có bản ghi submission trong DB chưa
+        $existing = $db->queryOne(
+            "SELECT id FROM submissions WHERE assignment_id = ? AND student_id = ?",
+            [$id, $studentId]
+        );
+
+        if ($existing) {
+            $db->execute(
+                "UPDATE submissions SET note = ?, file_path = COALESCE(?, file_path), submitted_at = NOW() WHERE id = ?",
+                [$content, $filePath, $existing['id']]
+            );
+            $submissionId = $existing['id'];
+        } else {
+            $submissionId = $db->insert('submissions', [
+                'assignment_id' => $id,
+                'student_id'    => $studentId,
+                'note'          => $content,
+                'file_path'     => $filePath,
+                'submitted_at'  => date('Y-m-d H:i:s'),
+            ]);
+        }
+
+        audit_log(
+            'ASSIGNMENT_SUBMIT',
+            'Assignment',
+            "Học viên {$currentUser['full_name']} nộp bài tập #{$id}",
+            'Submission',
+            (string)$submissionId,
+            null,
+            ['assignment_id' => $id, 'has_file' => !empty($filePath)]
+        );
+
+        $this->session->flash('success', 'Nộp bài tập thành công! Bài làm của bạn đã được ghi nhận và đang chờ giáo viên chấm.');
+        $this->redirect('student/assignments?tab=submitted');
     }
 
     private function getMockAssignments(): array

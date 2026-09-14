@@ -37,7 +37,10 @@ $appealsMap = $appealsMap ?? [];
                 <?= e($quiz['title']) ?>
             </div>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 flex-wrap">
+            <button type="button" onclick="exportGradesToCSV()" class="btn btn-success rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="font-size:0.85rem;" title="Tải về file Excel / CSV danh sách điểm của lớp">
+                <span class="material-symbols-outlined fs-5">download</span> Xuất bảng điểm (CSV)
+            </button>
             <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>" class="btn btn-outline-secondary rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="font-size:0.85rem;">
                 <span class="material-symbols-outlined fs-5">visibility</span> Xem chi tiết đề
             </a>
@@ -556,5 +559,53 @@ function openProposeAppealModal(attemptId, studentName, currentScore, reason) {
     document.getElementById('appealNewScore').value = Number(currentScore).toFixed(1);
     const modal = new bootstrap.Modal(document.getElementById('proposeAppealModal'));
     modal.show();
+}
+
+function exportGradesToCSV() {
+    const studentsData = <?= json_encode(array_values(array_map(function($s) use ($passScore) {
+        $done = $s['attempt_count'] > 0;
+        $passed = $s['best_score'] !== null && (float)$s['best_score'] >= $passScore;
+        $eval = !$done ? 'Chưa nộp' : ($passed ? 'Đạt' : 'Chưa đạt');
+        $lastAttemptDate = !empty($s['attempts'][0]['created_at']) ? date('d/m/Y H:i', strtotime($s['attempts'][0]['created_at'])) : '—';
+        return [
+            'name' => $s['full_name'] ?? '',
+            'email' => $s['email'] ?? '',
+            'status' => $done ? 'Đã nộp bài' : 'Chưa nộp',
+            'attempts' => (int)($s['attempt_count'] ?? 0),
+            'best_score' => $s['best_score'] !== null ? (string)$s['best_score'] : '—',
+            'evaluation' => $eval,
+            'last_submitted' => $lastAttemptDate
+        ];
+    }, $students)), JSON_UNESCAPED_UNICODE) ?>;
+
+    let csvContent = "\uFEFF"; // UTF-8 BOM for Microsoft Excel Vietnamese support
+    csvContent += "STT,Họ và tên,Email,Trạng thái,Số lượt làm,Điểm cao nhất,Đánh giá,Lần nộp gần nhất\r\n";
+
+    studentsData.forEach((st, idx) => {
+        const row = [
+            idx + 1,
+            `"${(st.name || '').replace(/"/g, '""')}"`,
+            `"${(st.email || '').replace(/"/g, '""')}"`,
+            `"${st.status}"`,
+            st.attempts,
+            `"${st.best_score}"`,
+            `"${st.evaluation}"`,
+            `"${st.last_submitted}"`
+        ];
+        csvContent += row.join(",") + "\r\n";
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    const quizTitle = <?= json_encode(preg_replace('/[^a-zA-Z0-9_\-]/u', '_', $quiz['title'] ?? 'Quiz')) ?>;
+    const now = new Date();
+    const dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    link.setAttribute("href", url);
+    link.setAttribute("download", "Bang_diem_" + quizTitle + "_" + dateStr + ".csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 }
 </script>

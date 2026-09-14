@@ -10,9 +10,9 @@ $levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=
 ?>
 
 <!-- Header -->
-<div class="d-flex justify-content-end mb-5">
+<div class="d-flex justify-content-end mb-4">
     <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
-    <a href="<?= url('admin/classes/create') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2" style="background: linear-gradient(135deg, #1A3464, #1565C0); box-shadow: 0 4px 15px rgba(26,52,100,0.3);">
+    <a href="<?= url('admin/classes/create') ?>" class="btn px-4 py-2.5 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2" style="background-color: var(--primary); box-shadow: 0 4px 15px rgba(26,52,100,0.2);">
         <span class="material-symbols-outlined fs-5">add_circle</span> Thêm lớp học
     </a>
     <?php endif; ?>

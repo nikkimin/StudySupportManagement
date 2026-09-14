@@ -395,7 +395,7 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                                 <div class="flex-grow-1 text-start overflow-hidden">
                                     <div class="d-flex align-items-center gap-2">
                                         <span class="fw-bold text-truncate" style="font-size:0.82rem; color: var(--on-surface);">
-                                            Buổi <?= $orderNum ?>: <span id="sidebar-title-<?= $l['id'] ?>"><?= $hasRealLesson ? e($displayTitle) : ('Lesson ' . $orderNum) ?></span>
+                                            Buổi <?= $orderNum ?><span id="sidebar-title-<?= $l['id'] ?>"><?= $hasRealLesson ? (': ' . e($displayTitle)) : '' ?></span>
                                         </span>
                                     </div>
                                     <div class="text-outline" style="font-size:0.72rem;">
@@ -437,7 +437,7 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                             <!-- Header buổi học -->
                             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3 pb-3 border-bottom" style="border-color: var(--outline-variant)!important;">
                                 <div>
-                                    <h5 class="fw-bolder mb-1">Buổi <?= $orderNum ?>: <span><?= $hasRealLesson ? e($displayTitle) : ('Lesson ' . $orderNum) ?></span></h5>
+                                    <h5 class="fw-bolder mb-1">Buổi <?= $orderNum ?><span id="pane-title-<?= $l['id'] ?>"><?= $hasRealLesson ? (': ' . e($displayTitle)) : '' ?></span></h5>
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
                                         <span class="text-outline small">
                                             <?= !empty($sessionDate) ? date('d/m/Y', strtotime($sessionDate)) : 'Chưa xếp ngày' ?>

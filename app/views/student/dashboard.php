@@ -298,7 +298,7 @@ function markNotifRead(id) {
                             <span class="badge bg-danger rounded-pill px-2 py-1 small" style="font-size: 0.65rem;">Cần nộp</span>
                         <?php endif; ?>
                     </div>
-                    <p class="mb-0 text-outline small fw-semibold">Bài tập / Test chưa nộp</p>
+                    <p class="mb-0 text-outline small fw-semibold">Bài tập cần hoàn thành</p>
                 </div>
             </div>
         </a>
@@ -332,7 +332,7 @@ function markNotifRead(id) {
                 </div>
                 <div>
                     <h3 class="mb-0 fw-bolder text-on-surface" style="line-height: 1.1; font-size: 1.6rem;"><?= $gpa ?><span class="fs-6 text-outline fw-medium">/9.0</span></h3>
-                    <p class="mb-0 text-outline small fw-semibold">Điểm TB tích lũy (Band 9.0)</p>
+                    <p class="mb-0 text-outline small fw-semibold">Điểm TB tích lũy</p>
                 </div>
             </div>
         </a>
