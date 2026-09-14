@@ -55,11 +55,17 @@ class QuizController extends Controller
             });
         }
 
+        $attemptsHistory = $this->quizModel->getAttemptsHistoryForTeacher(
+            $this->isAdmin() ? 0 : $teacherId,
+            $_GET
+        );
+
         $this->view('teacher/quizzes/index', [
-            'title'       => 'Quản lý bài kiểm tra',
-            'currentUser' => $this->session->currentUser(),
-            'quizzes'     => array_values($quizzes),
-            'classes'     => $this->getAvailableClasses($teacherId),
+            'title'           => 'Quản lý bài kiểm tra',
+            'currentUser'     => $this->session->currentUser(),
+            'quizzes'         => array_values($quizzes),
+            'classes'         => $this->getAvailableClasses($teacherId),
+            'attemptsHistory' => $attemptsHistory,
         ], $this->getLayout());
     }
 
@@ -543,6 +549,46 @@ class QuizController extends Controller
         $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
     }
 
+    // ═══════════════════════════════════════════════════════════
+    // GRANT ATTEMPT — Cấp thêm 1 lượt làm bài cho học viên
+    // ═══════════════════════════════════════════════════════════
+
+    public function grantAttempt(string $id): void
+    {
+        if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
+        }
+        $quizId    = (int) $id;
+        $studentId = (int) ($_POST['student_id'] ?? 0);
+        $quiz      = $this->quizModel->find($quizId);
+
+        if (!$quiz || $studentId <= 0) {
+            $this->session->flash('error', 'Không tìm thấy bài kiểm tra hoặc học viên.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$quizId}/submissions");
+            return;
+        }
+
+        $teacherId = (int) $this->session->currentUser()['id'];
+        if (!$this->canAccessQuiz(['class_ids' => $this->quizModel->getClassIds($quizId)], $teacherId)) {
+            $this->abort(403, 'Bạn không có quyền cấp lượt làm cho bài kiểm tra này.');
+        }
+
+        $this->quizModel->grantExtraAttempt($quizId, $studentId, $teacherId);
+
+        audit_log(
+            'QUIZ_GRANT_ATTEMPT',
+            'Quiz',
+            "Cấp thêm 1 lượt làm bài \"{$quiz['title']}\" cho học viên (ID: {$studentId})",
+            'Quiz',
+            (string)$quizId,
+            null,
+            ['student_id' => $studentId]
+        );
+
+        $this->session->flash('success', 'Đã cấp thêm 1 lượt làm bài cho học viên.');
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$quizId}/submissions");
+    }
+
     public function destroy(string $id): void
     {
         if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
@@ -650,12 +696,21 @@ class QuizController extends Controller
             $writingSubmissions = $this->quizModel->getWritingSubmissionsByAttempt((int) $id);
         }
 
+        // Lấy tên lớp
+        $classNames = [];
+        foreach ($quizClassIds as $cid) {
+            $c = $this->classModel->find((int) $cid);
+            if ($c) $classNames[] = $c['name'];
+        }
+        $className = !empty($classNames) ? implode(', ', $classNames) : 'Chung / Tự do';
+
         $this->view('teacher/quizzes/review', [
             'title'              => 'Bài làm: ' . ($student['full_name'] ?? 'Học viên'),
             'currentUser'        => $this->session->currentUser(),
             'attempt'            => $attempt,
             'quiz'               => $quiz,
             'studentName'        => $student['full_name'] ?? 'Học viên',
+            'className'          => $className,
             'writingSubmissions' => $writingSubmissions,
         ], $this->getLayout());
     }
@@ -853,6 +908,42 @@ class QuizController extends Controller
 
         $this->session->flash('success', 'Đã đặt lại lượt thi thành công. Học viên có thể làm lại bài.');
         $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$quizId}/submissions");
+    }
+
+    /**
+     * Admin xóa lịch sử làm bài (Delete Attempt)
+     */
+    public function deleteAttempt(string $attemptId): void
+    {
+        if (!$this->isAdmin()) {
+            $this->session->flash('error', 'Chỉ Quản trị viên (Admin) mới có quyền xóa lịch sử làm bài.');
+            $this->redirect('teacher/quizzes#history');
+            return;
+        }
+
+        $id = (int)$attemptId;
+        $attempt = $this->quizModel->getAttemptResult($id);
+        if (!$attempt) {
+            $this->session->flash('error', 'Không tìm thấy bài làm.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes#history');
+            return;
+        }
+
+        $adminId = (int) $this->session->currentUser()['id'];
+        $this->quizModel->deleteAttempt($id, $adminId);
+
+        audit_log(
+            'QUIZ_ATTEMPT_DELETE',
+            'Quiz',
+            "Admin xóa lịch sử làm bài attempt #{$id} của học viên #{$attempt['student_id']}",
+            'QuizAttempt',
+            (string)$id,
+            ['attempt' => $attempt],
+            null
+        );
+
+        $this->session->flash('success', 'Đã xóa lịch sử làm bài thành công.');
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes#history');
     }
 
     /**

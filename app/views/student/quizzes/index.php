@@ -16,7 +16,8 @@ $expiredCount = 0;
 foreach ($quizzes as $q) {
     $attemptCount = (int)$q['attempt_count'];
     $maxAttempts  = (int)$q['max_attempts'];
-    $canTake = ($maxAttempts === 0 || $attemptCount < $maxAttempts);
+    $effectiveMax = $maxAttempts === 0 ? 0 : ($maxAttempts + (int)($q['extra_attempts'] ?? 0));
+    $canTake = ($effectiveMax === 0 || $attemptCount < $effectiveMax);
     $isExpired = !empty($q['due_date']) && strtotime($q['due_date']) < time();
     
     if ($isExpired) {
@@ -242,8 +243,10 @@ foreach ($quizzes as $q) {
             $skill = $quiz['skill_type'] ?? '';
             $attemptCount = (int)$quiz['attempt_count'];
             $maxAttempts  = (int)$quiz['max_attempts'];
-            
-            $canTake = ($maxAttempts === 0 || $attemptCount < $maxAttempts);
+            $extraAttempts = (int)($quiz['extra_attempts'] ?? 0);
+            $effectiveMax = $maxAttempts === 0 ? 0 : ($maxAttempts + $extraAttempts);
+
+            $canTake = ($effectiveMax === 0 || $attemptCount < $effectiveMax);
             $isExpired = !empty($quiz['due_date']) && strtotime($quiz['due_date']) < time();
 
             // Config thumb bg & icon
@@ -310,8 +313,8 @@ foreach ($quizzes as $q) {
                             </div>
                         <?php endif; ?>
                         <div class="stat-item">
-                            <div class="stat-val"><?= $attemptCount ?> / <?= $maxAttempts === 0 ? 'Tự do' : $maxAttempts ?></div>
-                            <div class="stat-lbl">Đã làm</div>
+                            <div class="stat-val"><?= $attemptCount ?> / <?= $maxAttempts === 0 ? 'Tự do' : $effectiveMax ?></div>
+                            <div class="stat-lbl">Đã làm<?= $extraAttempts > 0 ? ' (+' . $extraAttempts . ' được cấp)' : '' ?></div>
                         </div>
                     </div>
 
@@ -322,25 +325,33 @@ foreach ($quizzes as $q) {
                                 <span class="material-symbols-outlined fs-5">event_busy</span> Hết hạn nộp
                             </button>
                         <?php elseif (!$canTake): ?>
-                            <!-- Tìm attempt id gần nhất để xem kết quả -->
+                            <!-- Đã hết lượt chính thức: xem kết quả gần nhất + cho luyện tập lại (không tính điểm) -->
                             <?php 
                                 $studentAttemptId = null;
                                 foreach ($attempts as $att) {
-                                    if ((int)$att['quiz_id'] === (int)$quiz['id']) {
+                                    if ((int)$att['quiz_id'] === (int)$quiz['id'] && empty($att['is_practice'])) {
                                         $studentAttemptId = $att['id'];
                                         break;
                                     }
                                 }
                             ?>
-                            <?php if ($studentAttemptId && $quiz['show_result']): ?>
-                                <a href="<?= url("student/quizzes/result/{$studentAttemptId}") ?>" class="btn-action btn-result w-100">
-                                    <span class="material-symbols-outlined fs-5">assessment</span> Xem kết quả
-                                </a>
-                            <?php else: ?>
-                                <button class="btn-action btn-result w-100" disabled>
-                                    <span class="material-symbols-outlined fs-5">lock</span> Đã hết lượt làm
-                                </button>
-                            <?php endif; ?>
+                            <div class="d-flex flex-column gap-2 w-100">
+                                <?php if ($studentAttemptId && $quiz['show_result']): ?>
+                                    <a href="<?= url("student/quizzes/result/{$studentAttemptId}") ?>" class="btn-action btn-result w-100">
+                                        <span class="material-symbols-outlined fs-5">assessment</span> Xem kết quả
+                                    </a>
+                                <?php endif; ?>
+                                <?php if ($isTest): ?>
+                                    <button type="button" class="btn-action btn-take w-100" style="background:#78909C;" onclick="openAccessCodeModal(<?= $quiz['id'] ?>, '<?= e($quiz['title']) ?>')">
+                                        <span class="material-symbols-outlined fs-5">refresh</span> Luyện tập lại
+                                    </button>
+                                <?php else: ?>
+                                    <a href="<?= url("student/quizzes/{$quiz['id']}") ?>" class="btn-action btn-take w-100" style="background:#78909C;">
+                                        <span class="material-symbols-outlined fs-5">refresh</span> Luyện tập lại
+                                    </a>
+                                <?php endif; ?>
+                                <small class="text-muted text-center" style="font-size:0.7rem;">Đã hết lượt chính thức — điểm luyện tập không tính vào kết quả</small>
+                            </div>
                         <?php else: ?>
                             <!-- Làm bài -->
                             <?php if ($isTest): ?>

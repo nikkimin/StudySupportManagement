@@ -73,6 +73,73 @@ $appealsMap = $appealsMap ?? [];
     </div>
 </div>
 
+<style>
+    @keyframes rowHighlightPulse {
+        0% { background-color: rgba(244, 152, 25, 0.45); box-shadow: 0 0 16px rgba(244, 152, 25, 0.6); }
+        50% { background-color: rgba(244, 152, 25, 0.15); box-shadow: 0 0 8px rgba(244, 152, 25, 0.3); }
+        100% { background-color: transparent; box-shadow: none; }
+    }
+    .row-highlight-flash {
+        animation: rowHighlightPulse 1.2s ease-in-out 3;
+        border-left: 4px solid var(--primary-container, #F49819) !important;
+        position: relative;
+        z-index: 2;
+    }
+    .row-highlight-flash td {
+        background-color: rgba(244, 152, 25, 0.09) !important;
+    }
+
+    @keyframes attemptItemFlash {
+        0% { background-color: rgba(244, 152, 25, 0.5); box-shadow: inset 0 0 10px rgba(244, 152, 25, 0.4); }
+        50% { background-color: rgba(244, 152, 25, 0.15); box-shadow: none; }
+        100% { background-color: transparent; }
+    }
+    .attempt-item-flash {
+        animation: attemptItemFlash 1.2s ease-in-out 3;
+        background-color: rgba(244, 152, 25, 0.12) !important;
+        border-radius: 6px;
+    }
+    tr.student-row-hidden { display: none !important; }
+</style>
+
+<?php 
+$targetStudentId = (int)($_GET['student_id'] ?? 0);
+$targetAttemptId = (int)($_GET['attempt_id'] ?? 0);
+$targetStudent = null;
+if ($targetStudentId > 0) {
+    foreach ($students as $st) {
+        if ((int)$st['id'] === $targetStudentId) {
+            $targetStudent = $st;
+            break;
+        }
+    }
+}
+?>
+
+<?php if ($targetStudent): ?>
+<div class="alert alert-warning border-0 rounded-4 shadow-sm mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 p-3" id="filterStudentBanner" style="background: rgba(244,152,25,0.12); border: 1.5px solid rgba(244,152,25,0.3) !important;">
+    <div class="d-flex align-items-center gap-3">
+        <span class="material-symbols-outlined text-warning fs-3">filter_alt</span>
+        <div>
+            <div class="fw-bold text-dark" style="font-size:0.95rem;">
+                Đang mở bài làm của học viên: <span class="text-primary"><?= e($targetStudent['full_name']) ?></span> (<?= e($targetStudent['email']) ?>)
+            </div>
+            <div class="text-secondary small">
+                Hệ thống tự động lọc và mở chi tiết bài làm của học viên này theo yêu cầu từ Lịch sử đề bài.
+                <?php if ($targetAttemptId > 0): ?>
+                    <span class="badge bg-white text-dark border ms-1">Mã lượt thi: #<?= $targetAttemptId ?></span>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+    <div class="d-flex gap-2 align-self-end align-self-md-center">
+        <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3 py-1.5 fw-bold" id="btnShowAllStudents">
+            <span class="material-symbols-outlined fs-6 align-middle">visibility</span> Xem toàn bộ lớp (<?= $totalStudents ?>)
+        </button>
+    </div>
+</div>
+<?php endif; ?>
+
 <!-- Bảng kết quả -->
 <div class="card card-body border-0 shadow-sm rounded-4 p-0 overflow-hidden mb-4">
     <div class="table-responsive">
@@ -99,6 +166,8 @@ $appealsMap = $appealsMap ?? [];
                     </tr>
                 <?php else: ?>
                     <?php foreach ($students as $idx => $s): 
+                        $isTarget = ($targetStudentId > 0 && (int)$s['id'] === $targetStudentId);
+                        $isHidden = ($targetStudentId > 0 && !$isTarget);
                         $done = $s['attempt_count'] > 0;
                         $passed = $s['best_score'] !== null && (float)$s['best_score'] >= $passScore;
                         $lastAttempt = $done ? $s['attempts'][0] : null;
@@ -111,7 +180,9 @@ $appealsMap = $appealsMap ?? [];
                             }
                         }
                     ?>
-                    <tr>
+                    <tr id="student-row-<?= (int)$s['id'] ?>" 
+                        data-student-id="<?= (int)$s['id'] ?>" 
+                        class="student-submission-row <?= $isHidden ? 'student-row-hidden' : '' ?>">
                         <td class="px-4 py-3 text-secondary fw-semibold"><?= $idx + 1 ?></td>
                         <td class="px-3 py-3">
                             <div class="d-flex align-items-center gap-3">
@@ -155,7 +226,13 @@ $appealsMap = $appealsMap ?? [];
                             <?php endif; ?>
                         </td>
                         <td class="px-3 py-3 text-center fw-semibold">
-                            <?= $s['attempt_count'] ?> / <?= $maxAttempts === 0 ? 'Tự do' : $maxAttempts ?>
+                            <?= $s['attempt_count'] ?> / <?= $maxAttempts === 0 ? 'Tự do' : ($maxAttempts + (int)($s['extra_attempts'] ?? 0)) ?>
+                            <?php if (!empty($s['extra_attempts'])): ?>
+                                <div class="text-success" style="font-size:0.7rem;font-weight:700;">+<?= (int)$s['extra_attempts'] ?> được cấp</div>
+                            <?php endif; ?>
+                            <?php if (!empty($s['practice_count'])): ?>
+                                <div class="text-warning" style="font-size:0.7rem;font-weight:700;"><?= (int)$s['practice_count'] ?> lượt luyện tập</div>
+                            <?php endif; ?>
                         </td>
                         <td class="px-3 py-3 text-center">
                             <?php if ($s['best_score'] !== null): ?>
@@ -188,6 +265,7 @@ $appealsMap = $appealsMap ?? [];
                             <?= $lastAttempt && $lastAttempt['submitted_at'] ? date('d/m/Y H:i', strtotime($lastAttempt['submitted_at'])) : '—' ?>
                         </td>
                         <td class="px-3 py-3 text-center">
+                            <div class="d-flex align-items-center justify-content-center gap-2">
                             <?php if ($done): ?>
                                 <div class="dropdown">
                                     <button class="btn btn-sm btn-outline-primary rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown">
@@ -196,12 +274,16 @@ $appealsMap = $appealsMap ?? [];
                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="min-width: 250px;">
                                         <?php foreach ($s['attempts'] as $ai => $att): 
                                             $isDisq = ($att['status'] ?? '') === 'disqualified';
+                                            $isPractice = !empty($att['is_practice']);
                                             $attemptNum = $s['attempt_count'] - $ai;
                                             $attAppeal = $appealsMap[(int)$att['id']] ?? null;
+                                            $isTargetAttempt = ($targetAttemptId > 0 && (int)$att['id'] === $targetAttemptId);
                                         ?>
-                                            <li class="p-2 <?= $ai > 0 ? 'border-top' : '' ?>">
+                                            <li id="attempt-item-<?= (int)$att['id'] ?>" 
+                                                data-attempt-id="<?= (int)$att['id'] ?>" 
+                                                class="p-2 <?= $ai > 0 ? 'border-top' : '' ?> attempt-item <?= $isTargetAttempt ? 'attempt-item-flash' : '' ?>">
                                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                                    <span class="fw-bold small">Lượt <?= $attemptNum ?></span>
+                                                    <span class="fw-bold small"><?= $isPractice ? '🔁 Luyện tập' : 'Lượt ' . $attemptNum ?></span>
                                                     <div>
                                                         <?php if ($attAppeal): ?>
                                                             <?php if ($attAppeal['status'] === 'sent'): ?>
@@ -258,6 +340,16 @@ $appealsMap = $appealsMap ?? [];
                             <?php else: ?>
                                 <span class="text-muted">—</span>
                             <?php endif; ?>
+                            <?php if (currentRole() !== ROLE_MANAGER): ?>
+                                <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}/grant-attempt") ?>" class="form-grant-attempt" data-name="<?= e($s['full_name']) ?>">
+                                    <?= csrfField() ?>
+                                    <input type="hidden" name="student_id" value="<?= (int)$s['id'] ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width:32px;height:32px;padding:0;" title="Cấp thêm 1 lượt làm bài">
+                                        <span class="material-symbols-outlined" style="font-size:1.1rem;">add_task</span>
+                                    </button>
+                                </form>
+                            <?php endif; ?>
+                            </div>
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -385,6 +477,61 @@ $appealsMap = $appealsMap ?? [];
 </div>
 
 <script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.form-grant-attempt').forEach(f => {
+        f.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!confirm(`Cấp thêm 1 lượt làm bài cho "${this.dataset.name}"?\nHọc viên sẽ có thêm 1 lượt làm bài chính thức (tính điểm) cho bài kiểm tra này.`)) return;
+            this.submit();
+        });
+    // Deep-linking: tự động mở và nháy sáng đúng bài làm của học viên
+    const targetStudentId = <?= (int)$targetStudentId ?>;
+    const targetAttemptId = <?= (int)$targetAttemptId ?>;
+
+    if (targetStudentId > 0) {
+        const studentRow = document.getElementById('student-row-' + targetStudentId);
+        if (studentRow) {
+            studentRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            studentRow.classList.add('row-highlight-flash');
+
+            // Chỉ mở dropdown của đúng học viên đó
+            const dropdownToggle = studentRow.querySelector('.dropdown-toggle');
+            if (dropdownToggle && window.bootstrap && bootstrap.Dropdown) {
+                setTimeout(() => {
+                    const dd = bootstrap.Dropdown.getOrCreateInstance(dropdownToggle);
+                    dd.show();
+
+                    // Nháy sáng lượt làm bài trong dropdown nếu có
+                    if (targetAttemptId > 0) {
+                        const attemptItem = document.getElementById('attempt-item-' + targetAttemptId);
+                        if (attemptItem) {
+                            attemptItem.classList.remove('attempt-item-flash');
+                            void attemptItem.offsetWidth;
+                            attemptItem.classList.add('attempt-item-flash');
+                        }
+                    }
+                }, 300);
+            }
+
+            setTimeout(() => {
+                studentRow.classList.remove('row-highlight-flash');
+            }, 4500);
+        }
+    }
+
+    // Xử lý nút xem toàn bộ danh sách lớp
+    const btnShowAll = document.getElementById('btnShowAllStudents');
+    if (btnShowAll) {
+        btnShowAll.addEventListener('click', function() {
+            document.querySelectorAll('.student-row-hidden').forEach(r => {
+                r.classList.remove('student-row-hidden');
+            });
+            const banner = document.getElementById('filterStudentBanner');
+            if (banner) banner.style.display = 'none';
+        });
+    }
+});
+
 function openDisqualifyModal(attemptId, studentName, attemptNum) {
     document.getElementById('disqStudentName').textContent = studentName;
     document.getElementById('disqAttemptLabel').textContent = 'Lượt ' + attemptNum;

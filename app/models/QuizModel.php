@@ -316,22 +316,49 @@ class QuizModel extends Model
     // ATTEMPTS (Lượt làm bài)
     // ═══════════════════════════════════════════════════════════
 
-    /** Đếm số lần đã làm */
+    /** Đếm số lần đã làm CHÍNH THỨC (không tính lượt luyện tập) */
     public function countAttempts(int $quizId, int $studentId): int
     {
         $row = $this->db->queryOne(
-            "SELECT COUNT(*) as cnt FROM quiz_attempts WHERE quiz_id = ? AND student_id = ?",
+            "SELECT COUNT(*) as cnt FROM quiz_attempts WHERE quiz_id = ? AND student_id = ? AND is_practice = 0",
             [$quizId, $studentId]
         );
         return (int) ($row['cnt'] ?? 0);
     }
 
-    /** Tạo lượt làm bài mới */
-    public function createAttempt(int $quizId, int $studentId, int $totalQuestions = 0): string
+    /** Số lượt bổ sung mà giáo viên đã cấp thêm cho học viên với bài này */
+    public function countExtraAttempts(int $quizId, int $studentId): int
+    {
+        $row = $this->db->queryOne(
+            "SELECT COUNT(*) as cnt FROM quiz_extra_attempts WHERE quiz_id = ? AND student_id = ?",
+            [$quizId, $studentId]
+        );
+        return (int) ($row['cnt'] ?? 0);
+    }
+
+    /** Giới hạn lượt làm hiệu lực = max_attempts gốc + số lượt được cấp thêm (0 = không giới hạn) */
+    public function getEffectiveMaxAttempts(int $quizId, int $studentId, int $baseMax): int
+    {
+        if ($baseMax === 0) return 0; // vốn đã không giới hạn
+        return $baseMax + $this->countExtraAttempts($quizId, $studentId);
+    }
+
+    /** Giáo viên cấp thêm 1 lượt làm bài cho học viên */
+    public function grantExtraAttempt(int $quizId, int $studentId, ?int $grantedBy = null, ?string $note = null): string
     {
         $this->db->execute(
-            "INSERT INTO quiz_attempts (quiz_id, student_id, total_questions) VALUES (?, ?, ?)",
-            [$quizId, $studentId, $totalQuestions]
+            "INSERT INTO quiz_extra_attempts (quiz_id, student_id, granted_by, note) VALUES (?, ?, ?, ?)",
+            [$quizId, $studentId, $grantedBy, $note]
+        );
+        return $this->db->lastInsertId();
+    }
+
+    /** Tạo lượt làm bài mới. $isPractice = true khi học viên đã hết lượt chính thức và đang luyện tập lại. */
+    public function createAttempt(int $quizId, int $studentId, int $totalQuestions = 0, bool $isPractice = false): string
+    {
+        $this->db->execute(
+            "INSERT INTO quiz_attempts (quiz_id, student_id, total_questions, is_practice) VALUES (?, ?, ?, ?)",
+            [$quizId, $studentId, $totalQuestions, $isPractice ? 1 : 0]
         );
         return $this->db->lastInsertId();
     }
@@ -644,7 +671,8 @@ class QuizModel extends Model
                     cs.session_date,
                     cs.topic AS session_topic,
                     (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count,
-                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ?) AS attempt_count,
+                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND is_practice = 0) AS attempt_count,
+                    (SELECT COUNT(*) FROM quiz_extra_attempts WHERE quiz_id = q.id AND student_id = ?) AS extra_attempts,
                     (SELECT score FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1) AS score,
                     (SELECT id FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1) AS submission_id
              FROM enrollments e
@@ -655,7 +683,7 @@ class QuizModel extends Model
              LEFT JOIN class_sessions cs ON cs.id = l.class_session_id
              WHERE e.student_id = ? AND e.status = 'active'
              ORDER BY q.created_at DESC",
-            [$studentId, $studentId, $studentId, $studentId]
+            [$studentId, $studentId, $studentId, $studentId, $studentId]
         );
     }
 
@@ -671,7 +699,8 @@ class QuizModel extends Model
                     cs.session_date,
                     cs.topic AS session_topic,
                     (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count,
-                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ?) AS attempt_count,
+                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND is_practice = 0) AS attempt_count,
+                    (SELECT COUNT(*) FROM quiz_extra_attempts WHERE quiz_id = q.id AND student_id = ?) AS extra_attempts,
                     (SELECT score FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1) AS score,
                     (SELECT id FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1) AS submission_id
              FROM enrollments e
@@ -682,7 +711,7 @@ class QuizModel extends Model
              LEFT JOIN class_sessions cs ON cs.id = l.class_session_id
              WHERE e.student_id = ? AND e.status = 'active' AND c.id = ?
              ORDER BY q.created_at DESC",
-            [$studentId, $studentId, $studentId, $studentId, $classId]
+            [$studentId, $studentId, $studentId, $studentId, $studentId, $classId]
         );
     }
 
@@ -696,7 +725,7 @@ class QuizModel extends Model
                     l.order_num AS lesson_order_num,
                     l.title AS lesson_title,
                     (SELECT COALESCE(SUM(s.question_count), 0) FROM quiz_sections s WHERE s.quiz_id = q.id) AS question_count,
-                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ?) AS attempt_count,
+                    (SELECT COUNT(*) FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND is_practice = 0) AS attempt_count,
                     (SELECT score FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1) AS score,
                     (SELECT id FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL ORDER BY submitted_at DESC LIMIT 1) AS submission_id
              FROM quiz_classes qc
@@ -733,20 +762,25 @@ class QuizModel extends Model
 
         foreach ($students as &$s) {
             $s['attempts'] = $this->db->query(
-                "SELECT id, started_at, submitted_at, score, correct_count, total_questions,
+                "SELECT id, started_at, submitted_at, score, correct_count, total_questions, is_practice,
                         status, disqualification_reason, disqualified_by, disqualified_at
                  FROM quiz_attempts
                  WHERE quiz_id = ? AND student_id = ?
                  ORDER BY started_at DESC",
                 [$quizId, $s['id']]
             );
-            $s['attempt_count'] = count($s['attempts']);
+            // Chỉ tính lượt & điểm CHÍNH THỨC (bỏ qua các lượt luyện tập lại - is_practice = 1)
+            $officialAttempts   = array_filter($s['attempts'], fn($a) => empty($a['is_practice']));
+            $practiceAttempts   = array_filter($s['attempts'], fn($a) => !empty($a['is_practice']));
+            $s['attempt_count'] = count($officialAttempts);
+            $s['practice_count'] = count($practiceAttempts);
             $s['best_score'] = null;
-            if ($s['attempt_count'] > 0) {
-                $validAttempts = array_filter($s['attempts'], fn($a) => ($a['status'] ?? 'submitted') !== 'disqualified');
+            if (!empty($officialAttempts)) {
+                $validAttempts = array_filter($officialAttempts, fn($a) => ($a['status'] ?? 'submitted') !== 'disqualified');
                 $scores = array_filter(array_column($validAttempts, 'score'), fn($v) => $v !== null);
                 $s['best_score'] = !empty($scores) ? max($scores) : null;
             }
+            $s['extra_attempts'] = $this->countExtraAttempts($quizId, (int) $s['id']);
         }
 
         return $students;
@@ -826,6 +860,17 @@ class QuizModel extends Model
         $this->db->execute("DELETE FROM writing_submissions WHERE attempt_id = ?", [$attemptId]);
         
         // 2. Xóa attempt để hoàn trả lượt làm bài
+        return $this->db->execute("DELETE FROM quiz_attempts WHERE id = ?", [$attemptId]);
+    }
+
+    /** Xóa vĩnh viễn lượt làm bài (Chỉ Admin) */
+    public function deleteAttempt(int $attemptId, int $actorId = 0): bool
+    {
+        // 1. Xóa chi tiết answers & writing submissions phụ thuộc
+        $this->db->execute("DELETE FROM quiz_attempt_answers WHERE attempt_id = ?", [$attemptId]);
+        $this->db->execute("DELETE FROM writing_submissions WHERE attempt_id = ?", [$attemptId]);
+        
+        // 2. Xóa attempt
         return $this->db->execute("DELETE FROM quiz_attempts WHERE id = ?", [$attemptId]);
     }
 
@@ -932,5 +977,85 @@ class QuizModel extends Model
                 [$quizId, $classId]
             );
         }
+    }
+
+    /**
+     * Lấy danh sách lịch sử làm bài theo mốc thời gian (cho Giáo viên / Admin / Manager)
+     * Sắp xếp theo mốc thời gian nộp / bắt đầu mới nhất
+     */
+    public function getAttemptsHistoryForTeacher(int $teacherId = 0, array $filters = []): array
+    {
+        $params = [];
+        $where = [];
+
+        if ($teacherId > 0) {
+            $where[] = "(q.created_by = ? OR EXISTS (
+                SELECT 1 FROM quiz_classes qc2 
+                JOIN classes c2 ON c2.id = qc2.class_id 
+                WHERE qc2.quiz_id = q.id AND c2.teacher_id = ?
+            ))";
+            $params[] = $teacherId;
+            $params[] = $teacherId;
+        }
+
+        if (!empty($filters['category'])) {
+            $where[] = "q.category = ?";
+            $params[] = $filters['category'];
+        }
+
+        if (!empty($filters['skill_type'])) {
+            $where[] = "q.skill_type = ?";
+            $params[] = $filters['skill_type'];
+        }
+
+        if (!empty($filters['status'])) {
+            if ($filters['status'] === 'active') {
+                $where[] = "q.is_active = 1";
+            } elseif ($filters['status'] === 'inactive') {
+                $where[] = "q.is_active = 0";
+            }
+        }
+
+        if (!empty($filters['class_ids'])) {
+            $classIds = array_filter(array_map('intval', (array)$filters['class_ids']));
+            if (!empty($classIds)) {
+                $cPlaceholders = implode(',', array_fill(0, count($classIds), '?'));
+                $where[] = "EXISTS (
+                    SELECT 1 FROM quiz_classes qc3 
+                    WHERE qc3.quiz_id = q.id AND qc3.class_id IN ({$cPlaceholders})
+                )";
+                foreach ($classIds as $cid) {
+                    $params[] = $cid;
+                }
+            }
+        }
+
+        if (!empty($filters['keyword'])) {
+            $kw = '%' . trim($filters['keyword']) . '%';
+            $where[] = "(u.full_name LIKE ? OR u.email LIKE ? OR q.title LIKE ?)";
+            $params[] = $kw;
+            $params[] = $kw;
+            $params[] = $kw;
+        }
+
+        $whereClause = !empty($where) ? "WHERE " . implode(" AND ", $where) : "";
+
+        $sql = "SELECT a.id, a.quiz_id, a.student_id, a.total_questions, a.correct_count, a.score, 
+                       a.status, a.disqualification_reason, a.is_practice, a.started_at, a.submitted_at,
+                       u.full_name AS student_name, u.email AS student_email, u.avatar AS student_avatar,
+                       q.title AS quiz_title, q.category, q.skill_type, q.pass_score, q.duration_minutes,
+                       (SELECT c.name 
+                        FROM quiz_classes qc 
+                        JOIN enrollments e ON e.class_id = qc.class_id AND e.student_id = a.student_id 
+                        JOIN classes c ON c.id = qc.class_id 
+                        WHERE qc.quiz_id = a.quiz_id 
+                        LIMIT 1) AS class_name
+                FROM quiz_attempts a
+                JOIN users u ON u.id = a.student_id
+                JOIN quizzes q ON q.id = a.quiz_id
+                {$whereClause}
+                ORDER BY COALESCE(a.submitted_at, a.started_at) DESC";
+
+        return $this->db->query($sql, $params);
     }
 }

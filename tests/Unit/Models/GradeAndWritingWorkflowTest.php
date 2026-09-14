@@ -273,4 +273,21 @@ class GradeAndWritingWorkflowTest extends TestCase
         $this->assertNotNull($studentStatus);
         $this->assertEquals(0, $studentStatus['attempt_count']);
     }
+
+    public function testAttemptDeleteByAdmin(): void
+    {
+        $stmt = $this->pdo->prepare("INSERT INTO quiz_attempts (quiz_id, student_id, total_questions, correct_count, score, status, started_at, submitted_at, is_practice) VALUES (?, ?, 1, 1, 8.0, 'completed', NOW(), NOW(), 0)");
+        $stmt->execute([$this->quizId, $this->studentId]);
+        $newAttemptId = (int)$this->pdo->lastInsertId();
+
+        $stmtAns = $this->pdo->prepare("INSERT INTO writing_submissions (attempt_id, task_num, answer_text, word_count, score, graded_at, submitted_at) VALUES (?, 1, 'Sample Essay text', 180, 8.0, NOW(), NOW())");
+        $stmtAns->execute([$newAttemptId]);
+        $newSubId = (int)$this->pdo->lastInsertId();
+
+        $deleteRes = $this->quizModel->deleteAttempt($newAttemptId, 1);
+        $this->assertTrue($deleteRes);
+
+        $this->assertFalse($this->quizModel->getAttemptResult($newAttemptId));
+        $this->assertFalse($this->quizModel->getWritingSubmissionById($newSubId));
+    }
 }
