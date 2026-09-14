@@ -352,6 +352,15 @@ if (!empty($linkedQuiz['parts'])) {
 
 <div class="take-viewport">
     
+    <!-- Offline Alert Banner -->
+    <div id="practiceOfflineBanner" class="alert alert-danger d-none align-items-center gap-2 rounded-3 border-0 shadow mb-2 py-2 px-3" style="background:#dc2626; color:#ffffff;">
+        <span class="material-symbols-outlined fs-5">wifi_off</span>
+        <div class="small fw-semibold flex-grow-1">
+            <strong>Mất kết nối Internet!</strong> Bài luyện thi của bạn đang được tự động lưu an toàn trên máy tính này. Vui lòng kiểm tra lại đường truyền và không tải lại trang!
+        </div>
+        <span class="badge bg-white text-danger fw-bold px-2 py-1">OFFLINE</span>
+    </div>
+
     <!-- Topbar chuẩn học viên -->
     <div class="take-topbar d-flex justify-content-between align-items-center gap-2 flex-wrap">
         <div class="d-flex align-items-center gap-2">
@@ -373,7 +382,8 @@ if (!empty($linkedQuiz['parts'])) {
                 </h5>
                 <div class="text-secondary small mt-0.5 d-flex align-items-center gap-2">
                     <span>
-                        <i class="fas fa-list-check me-1"></i>Số câu: <strong><?= $isWriting ? ((int)($linkedQuiz['writing_task_count'] ?? 1) . ' Tasks') : ($totalQuestions . ' Câu') ?></strong>
+                        <i class="fas fa-list-check me-1"></i>
+                        <?= $isWriting ? '2 Tasks Writing' : "{$totalQuestions} Câu hỏi" ?>
                     </span>
                     <?php if (!$isWriting): ?>
                         <span class="text-muted">•</span>
@@ -398,6 +408,12 @@ if (!empty($linkedQuiz['parts'])) {
         </div>
         
         <div class="d-flex align-items-center gap-2 flex-wrap ms-auto">
+            <!-- Network status badge -->
+            <div id="practiceNetworkBadge" class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 d-flex align-items-center gap-1" title="Trạng thái kết nối mạng">
+                <span id="practiceNetworkDot" class="spinner-grow spinner-grow-sm text-success" style="width: 7px; height: 7px;" role="status"></span>
+                <span id="practiceNetworkText" class="small fw-bold">Online</span>
+            </div>
+
             <!-- Timer Badge -->
             <div class="timer-badge" id="timerContainer" title="Thời gian làm bài">
                 <span class="material-symbols-outlined align-middle fs-5">schedule</span>
@@ -1220,9 +1236,25 @@ if (!empty($linkedQuiz['parts'])) {
     }
 
     // ═══════════════════════════════════════════════════════════
-    // 6. XÁC NHẬN VÀ NỘP BÀI
+    // 6. XÁC NHẬN NỘP BÀI & THU BÀI
     // ═══════════════════════════════════════════════════════════
     function confirmPracticeSubmit() {
+        // Kiểm tra kết nối mạng trước khi nộp
+        if (!navigator.onLine) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'Không thể nộp bài!',
+                    text: 'Thiết bị của bạn hiện đang mất kết nối Internet. Bài luyện thi đã được lưu an toàn trên máy. Vui lòng kết nối lại mạng trước khi nộp bài để không bị mất dữ liệu!',
+                    icon: 'error',
+                    confirmButtonColor: '#16538E',
+                    confirmButtonText: 'Đã hiểu'
+                });
+            } else {
+                alert('Không thể nộp bài do mất kết nối mạng! Vui lòng kết nối lại Internet trước khi nộp bài.');
+            }
+            return;
+        }
+
         // Kiểm tra thông tin khách nếu chưa đăng nhập
         if (!IS_LOGGED_IN) {
             const guestName = document.getElementById('guest_name');
@@ -1356,6 +1388,65 @@ if (!empty($linkedQuiz['parts'])) {
         document.querySelectorAll('.writing-area').forEach(ta => {
             ta.addEventListener('input', savePracticeAnswers);
         });
+
+        // ─── NETWORK CONNECTIVITY MONITOR & PERIODIC AUTOSAVE ───
+        function updatePracticeNetworkStatus() {
+            const isOnline = navigator.onLine;
+            const badge = document.getElementById('practiceNetworkBadge');
+            const dot = document.getElementById('practiceNetworkDot');
+            const text = document.getElementById('practiceNetworkText');
+            const banner = document.getElementById('practiceOfflineBanner');
+
+            if (isOnline) {
+                if (badge) {
+                    badge.className = 'badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2.5 py-1 d-flex align-items-center gap-1';
+                }
+                if (dot) dot.className = 'spinner-grow spinner-grow-sm text-success';
+                if (text) text.textContent = 'Online';
+                if (banner) banner.classList.add('d-none');
+            } else {
+                if (badge) {
+                    badge.className = 'badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-2.5 py-1 d-flex align-items-center gap-1 animate-pulse';
+                }
+                if (dot) dot.className = 'spinner-grow spinner-grow-sm text-danger';
+                if (text) text.textContent = 'Mất mạng!';
+                if (banner) {
+                    banner.classList.remove('d-none');
+                    banner.classList.add('d-flex');
+                }
+            }
+        }
+        window.addEventListener('online', () => {
+            updatePracticeNetworkStatus();
+            savePracticeAnswers();
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: 'Đã khôi phục kết nối mạng!',
+                    showConfirmButton: false,
+                    timer: 2500
+                });
+            }
+        });
+        window.addEventListener('offline', () => {
+            updatePracticeNetworkStatus();
+            savePracticeAnswers();
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'Mất kết nối Internet!',
+                    text: 'Bài luyện thi của bạn đang được tự động lưu an toàn trên máy tính này. Vui lòng kiểm tra lại đường truyền và không tải lại trang!',
+                    icon: 'warning',
+                    confirmButtonColor: '#16538E',
+                    confirmButtonText: 'Đã hiểu'
+                });
+            }
+        });
+        updatePracticeNetworkStatus();
+
+        // Tự động lưu định kỳ mỗi 15 giây
+        setInterval(savePracticeAnswers, 15000);
 
         updateProgress();
 

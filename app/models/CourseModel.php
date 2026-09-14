@@ -22,8 +22,8 @@ class CourseModel extends Model
                           (SELECT COUNT(*) FROM `enrollments` e WHERE e.course_id = c.id AND e.status = 'active') as student_count,
                           (SELECT COUNT(*) FROM `classes` cl WHERE cl.course_id = c.id) AS class_count,
                           (SELECT COUNT(DISTINCT cl.teacher_id) FROM `classes` cl WHERE cl.course_id = c.id AND cl.teacher_id IS NOT NULL AND cl.teacher_id > 0) AS teacher_count
-                   FROM `courses` c
-                   WHERE 1=1";
+                    FROM `courses` c
+                    WHERE c.`deleted_at` IS NULL";
         $params = [];
 
         if ($keyword !== '') {
@@ -80,6 +80,7 @@ class CourseModel extends Model
                 SUM(CASE WHEN status = 'inactive' THEN 1 ELSE 0 END) as inactive,
                 SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END) as draft
             FROM `courses`
+            WHERE `deleted_at` IS NULL
         ");
         return [
             'total'    => (int)($row['total'] ?? 0),
@@ -96,7 +97,15 @@ class CourseModel extends Model
         return $this->db->query(
             "SELECT c.*
              FROM `courses` c
+             WHERE c.`deleted_at` IS NULL
              ORDER BY c.created_at DESC"
+        );
+    }
+
+    public function getTrashCourses(): array
+    {
+        return $this->db->query(
+            "SELECT * FROM `courses` WHERE `deleted_at` IS NOT NULL ORDER BY `deleted_at` DESC"
         );
     }
 
@@ -117,7 +126,7 @@ class CourseModel extends Model
         return $this->db->query(
             "SELECT c.*
              FROM `courses` c
-             WHERE c.`status` = 'active'
+             WHERE c.`status` = 'active' AND c.`deleted_at` IS NULL
              ORDER BY c.`name` ASC"
         );
     }
@@ -133,7 +142,7 @@ class CourseModel extends Model
         return $this->db->query(
             "SELECT c.*
              FROM `courses` c
-             WHERE c.`status` = 'active'
+             WHERE c.`status` = 'active' AND c.`deleted_at` IS NULL
              ORDER BY (c.`entry_score` + 0) ASC, c.`price` ASC, c.`id` ASC"
         );
     }
