@@ -561,9 +561,19 @@ $selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['cla
                 <div>
                     <label class="form-label fw-bold small">Đề bài PDF (Chọn để đổi PDF mới)</label>
                     <input type="file" name="pdf_file" id="pdfFileInput" class="form-control form-control-custom" accept="application/pdf" onchange="previewPdfFile(this)">
-                    <?php if (!empty($quiz['pdf_url'])): ?>
+                    <?php if (has_valid_pdf($quiz['pdf_url'] ?? '')): ?>
                         <div class="mt-2 text-muted small">
-                            Đã đính kèm: <a href="<?= url($quiz['pdf_url']) ?>" target="_blank" class="fw-bold">Xem PDF hiện tại</a>
+                            Đã đính kèm: <a href="<?= url($quiz['pdf_url']) ?>" target="_blank" class="fw-bold text-primary">Xem PDF hiện tại</a>
+                        </div>
+                    <?php elseif (!empty($quiz['pdf_url'])): ?>
+                        <div class="mt-2 small text-danger d-flex align-items-center gap-1">
+                            <span class="material-symbols-outlined fs-6">warning</span>
+                            <span>File PDF cũ không tồn tại trên hệ thống. Vui lòng chọn file mới.</span>
+                        </div>
+                    <?php else: ?>
+                        <div class="mt-2 small text-warning d-flex align-items-center gap-1">
+                            <span class="material-symbols-outlined fs-6">info</span>
+                            <span>Bài tập này chưa có file PDF đính kèm.</span>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -579,8 +589,8 @@ $selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['cla
 
                 <!-- PDF Preview Box -->
                 <div class="preview-box" id="pdfPreviewBox">
-                    <?php if (!empty($quiz['pdf_url'])): ?>
-                        <embed src="<?= url($quiz['pdf_url']) ?>" type="application/pdf">
+                    <?php if (has_valid_pdf($quiz['pdf_url'] ?? '')): ?>
+                        <iframe src="<?= url($quiz['pdf_url']) ?>#toolbar=1" width="100%" height="100%" style="border:none;"></iframe>
                     <?php else: ?>
                         <div class="text-center p-3" id="pdfPlaceholder">
                             <span class="material-symbols-outlined fs-1 mb-2">picture_as_pdf</span>

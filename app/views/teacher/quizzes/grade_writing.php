@@ -97,9 +97,17 @@ $pdfUrl = $sub['pdf_url'] ?? '';
             <h6 class="fw-bold mb-2 d-flex align-items-center gap-2 border-bottom pb-2">
                 <span class="material-symbols-outlined">description</span> Đề bài đính kèm
             </h6>
-            <div class="embed-box mb-3">
-                <embed src="<?= url($pdfUrl) ?>" type="application/pdf" width="100%" height="100%">
-            </div>
+            <?php if (has_valid_pdf($pdfUrl)): ?>
+                <div class="embed-box mb-3">
+                    <iframe src="<?= url($pdfUrl) ?>#toolbar=1" width="100%" height="100%" style="border:none;"></iframe>
+                </div>
+            <?php else: ?>
+                <div class="border border-dashed rounded-4 p-3 text-center bg-light mb-3">
+                    <span class="material-symbols-outlined text-warning mb-1" style="font-size: 2rem;">file_present</span>
+                    <div class="fw-bold text-dark small">Không tìm thấy file đề bài PDF</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Đề bài chưa có file PDF đính kèm hoặc file không còn tồn tại trên hệ thống.</div>
+                </div>
+            <?php endif; ?>
 
             <!-- Bài viết của học sinh -->
             <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mt-2">
