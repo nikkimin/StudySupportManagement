@@ -151,18 +151,6 @@ $router->get('admin/change-requests/show/{id}',      'Admin\ApprovalController',
 // Gửi nhắc nhở khẩn cấp cho GV (Admin -> Teacher Action Center)
 $router->post('admin/reminders/send',                 'Admin\ReminderController', 'send');
 
-// Thùng rác hệ thống (Soft Delete & Restore)
-$router->get('admin/trash',                      'Admin\TrashController', 'index');
-$router->post('admin/trash/restore/{type}/{id}', 'Admin\TrashController', 'restore');
-$router->post('admin/trash/purge/{type}/{id}',   'Admin\TrashController', 'purge');
-
-// Sao lưu & Phục hồi CSDL 1-Click (Backup & Restore)
-$router->get('admin/backup',                     'Admin\BackupController', 'index');
-$router->post('admin/backup/create',             'Admin\BackupController', 'create');
-$router->get('admin/backup/download/{filename}', 'Admin\BackupController', 'download');
-$router->post('admin/backup/delete/{filename}',  'Admin\BackupController', 'delete');
-$router->post('admin/backup/restore',            'Admin\BackupController', 'restore');
-
 
 // ==========================================
 // MANAGER - Giám đốc Điều hành & Học vụ

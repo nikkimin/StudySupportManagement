@@ -28,7 +28,7 @@ class ClassModel extends Model
                 LEFT JOIN `users`       u ON cl.teacher_id = u.id
                 LEFT JOIN `enrollments` e ON e.class_id    = cl.id
                                          AND e.status = 'active'
-                WHERE cl.`deleted_at` IS NULL";
+                WHERE 1=1";
         $params = [];
 
         if ($keyword !== '') {
@@ -211,22 +211,12 @@ class ClassModel extends Model
         );
     }
 
+    // ── Đếm lớp theo trạng thái ──────────────────────────────────
+
     public function countByStatus(): array
     {
         return $this->db->query(
-            "SELECT `status`, COUNT(*) AS total FROM `classes` WHERE `deleted_at` IS NULL GROUP BY `status`"
-        );
-    }
-
-    public function getTrashClasses(): array
-    {
-        return $this->db->query(
-            "SELECT cl.*, c.name AS course_name, u.full_name AS teacher_name
-             FROM `classes` cl
-             LEFT JOIN `courses` c ON cl.course_id = c.id
-             LEFT JOIN `users` u ON cl.teacher_id = u.id
-             WHERE cl.`deleted_at` IS NOT NULL
-             ORDER BY cl.`deleted_at` DESC"
+            "SELECT `status`, COUNT(*) AS total FROM `classes` GROUP BY `status`"
         );
     }
 

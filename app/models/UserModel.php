@@ -6,7 +6,7 @@ class UserModel extends Model
     public function findByEmail(string $email): array|false
     {
         return $this->db->queryOne(
-            "SELECT * FROM `users` WHERE `email` = ? AND `deleted_at` IS NULL LIMIT 1",
+            "SELECT * FROM `users` WHERE `email` = ? LIMIT 1",
             [strtolower(trim($email))]
         );
     }
@@ -86,7 +86,7 @@ class UserModel extends Model
         string $address = '',
         string $birthDate = ''
     ): array {
-        $sql    = "SELECT * FROM `{$this->table}` WHERE `deleted_at` IS NULL";
+        $sql    = "SELECT * FROM `{$this->table}` WHERE 1=1";
         $params = [];
 
         if ($keyword !== '') {
@@ -178,7 +178,6 @@ class UserModel extends Model
                 SUM(CASE WHEN role = 'manager' THEN 1 ELSE 0 END) as manager_count,
                 SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active
             FROM `users`
-            WHERE `deleted_at` IS NULL
         ");
         return [
             'total'         => (int)($row['total'] ?? 0),
@@ -193,22 +192,15 @@ class UserModel extends Model
     public function countByRole(): array
     {
         return $this->db->query(
-            "SELECT `role`, COUNT(*) as total FROM `users` WHERE `deleted_at` IS NULL GROUP BY `role`"
+            "SELECT `role`, COUNT(*) as total FROM `users` GROUP BY `role`"
         );
     }
 
     public function getByRole(string $role): array
     {
         return $this->db->query(
-            "SELECT * FROM `users` WHERE `role` = ? AND `deleted_at` IS NULL ORDER BY `full_name` ASC",
+            "SELECT * FROM `users` WHERE `role` = ? ORDER BY `full_name` ASC",
             [$role]
-        );
-    }
-
-    public function getTrashUsers(): array
-    {
-        return $this->db->query(
-            "SELECT * FROM `users` WHERE `deleted_at` IS NOT NULL ORDER BY `deleted_at` DESC"
         );
     }
 

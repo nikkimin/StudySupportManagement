@@ -1804,18 +1804,6 @@ body.modal-open .sidebar-collapse-btn {
                 <span class="material-symbols-outlined">manage_history</span>
                 <span class="nav-label">Nhật ký hệ thống</span>
             </a>
-
-            <!-- 9. THÙNG RÁC HỆ THỐNG -->
-            <a href="<?= url('admin/trash') ?>" class="sidebar-nav-link <?= activeGroup('admin/trash') ? 'active' : '' ?>" data-label="Thùng rác">
-                <span class="material-symbols-outlined">auto_delete</span>
-                <span class="nav-label">Thùng rác & Khôi phục</span>
-            </a>
-
-            <!-- 10. SAO LƯU CSDL -->
-            <a href="<?= url('admin/backup') ?>" class="sidebar-nav-link <?= activeGroup('admin/backup') ? 'active' : '' ?>" data-label="Sao lưu CSDL">
-                <span class="material-symbols-outlined">database</span>
-                <span class="nav-label">Sao lưu & Phục hồi CSDL</span>
-            </a>
         </nav>
         <?php endif; ?>
         
