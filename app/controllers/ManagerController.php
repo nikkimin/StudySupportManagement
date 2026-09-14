@@ -59,11 +59,25 @@ class ManagerController extends Controller
             } catch (\Throwable $e) {}
         }
 
+        $chartRange = (int)($_GET['chart_range'] ?? 6);
+        if (!in_array($chartRange, [1, 3, 6, 12], true)) {
+            $chartRange = 6;
+        }
+
+        $allTrends = [
+            1  => $this->reportModel->getEnrollmentTrend(1),
+            3  => $this->reportModel->getEnrollmentTrend(3),
+            6  => $this->reportModel->getEnrollmentTrend(6),
+            12 => $this->reportModel->getEnrollmentTrend(12),
+        ];
+
         $this->view('manager/dashboard', [
             'title'         => 'Tổng quan',
             'currentUser'   => $currentUser,
             'overview'      => $this->reportModel->getOverviewStats($startDate, $endDate),
-            'trend'         => $this->reportModel->getEnrollmentTrend(6),
+            'trend'         => $allTrends[$chartRange],
+            'allTrends'     => $allTrends,
+            'chartRange'    => $chartRange,
             'managerData'   => $this->reportModel->getManagerDashboardData($startDate, $endDate),
             'assessments'   => $this->reportModel->getAssessmentReportAnalytics($startDate, $endDate),
             'approvalStats' => $approvalStats,

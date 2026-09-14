@@ -19,7 +19,7 @@
     .news-detail-wrapper { padding: 40px 0; }
 
     .news-detail-title {
-        color: #1A3464;
+        color: var(--primary, #16538E);
         font-size: 2.6rem;
         font-weight: bold;
         margin-bottom: 20px;
@@ -31,7 +31,7 @@
         font-size: 0.95rem;
         margin-bottom: 40px;
         padding-bottom: 20px;
-        border-bottom: 2px solid rgba(26, 52, 100, 0.1);
+        border-bottom: 2px solid rgba(22, 83, 142, 0.1);
     }
     .news-detail-meta span { margin-right: 4px; }
 
@@ -44,16 +44,16 @@
         word-break: break-word;
     }
     .news-detail-body p { margin-bottom: 20px; color: #1e293b; }
-    .news-detail-body strong { color: #1A3464; }
+    .news-detail-body strong { color: var(--primary, #16538E); }
 
     /* Hình ảnh */
     .news-detail-body img {
         max-width: 100% !important;
         height: auto !important;
-        border-radius: 8px;
+        border-radius: 12px;
         margin: 25px 0;
         display: block;
-        box-shadow: 0 4px 16px rgba(26,52,100,0.12);
+        box-shadow: 0 4px 16px rgba(22, 83, 142, 0.12);
     }
 
     /* Bảng */
@@ -66,18 +66,18 @@
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         background: #ffffff;
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(26,52,100,0.08);
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(22, 83, 142, 0.08);
     }
     .news-detail-body table td,
     .news-detail-body table th {
-        border: 1px solid rgba(26,52,100,0.12);
+        border: 1px solid rgba(22, 83, 142, 0.12);
         padding: 12px 16px;
         min-width: 140px;
         color: #1e293b;
     }
     .news-detail-body table th {
-        background-color: #1A3464;
+        background-color: #16538E;
         color: #ffffff;
         font-weight: 600;
     }
@@ -93,19 +93,19 @@
         align-items: center;
         gap: 8px;
         margin-top: 40px;
-        padding: 10px 20px;
-        color: #1A3464;
+        padding: 10px 24px;
+        color: var(--primary, #16538E);
         text-decoration: none;
         font-weight: 600;
-        border: 2px solid rgba(26,52,100,0.2);
-        border-radius: 8px;
+        border: 2px solid rgba(22, 83, 142, 0.25);
+        border-radius: 50px;
         transition: all 0.25s ease;
         background: transparent;
     }
     .back-link:hover {
-        background: #1A3464;
+        background: var(--primary, #16538E);
         color: #ffffff;
-        border-color: #1A3464;
+        border-color: var(--primary, #16538E);
         transform: translateX(-3px);
     }
 
@@ -167,7 +167,7 @@
                 <span><i class="far fa-calendar me-1"></i><?php echo date('d/m/Y', strtotime($article['created_at'])); ?></span>
                 <span class="ms-3"><i class="far fa-folder me-1"></i><?php echo htmlspecialchars($article['category'] ?? 'Không xác định'); ?></span>
                 <span class="ms-3"><i class="fas fa-user-edit me-1"></i>Tạo bởi: <strong><?php echo empty($article['created_by']) ? 'Hệ thống' : 'Admin'; ?></strong></span>
-                <span class="badge ms-3" style="background-color: #1A3464; color: #ffffff; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem;">
+                <span class="badge ms-3" style="background-color: var(--primary, #16538E); color: #ffffff; padding: 6px 12px; border-radius: 50px; font-size: 0.8rem;">
                     <?php echo $article['status'] === 'published' ? 'Chính thức' : 'Nháp'; ?>
                 </span>
                 <?php 

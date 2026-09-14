@@ -484,9 +484,9 @@
                   <span class="material-symbols-outlined align-middle fs-6">add</span> Thêm nhân viên khác
               </button>
           </div>
-          <div class="modal-footer border-top">
-            <button type="button" class="btn btn-outline-secondary rounded-pill fw-bold" data-bs-dismiss="modal">Hủy</button>
-            <button type="submit" class="btn btn-primary rounded-pill fw-bold">Thêm ngay</button>
+          <div class="modal-footer border-top gap-2 px-4 py-3">
+            <button type="button" class="btn btn-outline-secondary rounded-pill fw-bold px-4" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4">Thêm ngay</button>
           </div>
       </form>
     </div>

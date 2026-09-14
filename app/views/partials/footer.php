@@ -359,15 +359,72 @@ if (!$footerIsLoggedIn) {
                         data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#registerModal">
                     Đăng ký học ngay
                 </button>
-                <a href="<?= url('auth/login') ?>" class="btn btn-link text-primary text-decoration-none fw-medium p-0 m-0" style="font-size:0.9rem;">
+                <button type="button" class="btn btn-link text-primary text-decoration-none fw-medium p-0 m-0" style="font-size:0.9rem;"
+                        data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#footerForgotPasswordModal">
                     Quên mật khẩu?
-                </a>
+                </button>
             </div>
         </form>
 
         <p class="text-center text-secondary small mt-4 mb-0">
             Vui lòng liên hệ <strong>Quản lý / Admin</strong> nếu bạn chưa có tài khoản.
         </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL HƯỚNG DẪN QUÊN MẬT KHẨU -->
+<!-- ============================================================ -->
+<div class="modal fade" id="footerForgotPasswordModal" tabindex="-1" aria-labelledby="footerForgotPasswordModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:18px;">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold text-primary-custom" id="footerForgotPasswordModalLabel">
+            <i class="fas fa-unlock-keyhole me-2"></i>Quên mật khẩu
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body pt-2">
+        <div class="alert alert-info border-0 rounded-3 small mb-3">
+            <i class="fas fa-shield-halved me-1"></i>
+            Tài khoản học viên và giảng viên được cấp và quản lý trực tiếp bởi <strong>Phòng Đào tạo / Học vụ</strong> nhằm bảo mật kết quả học tập.
+        </div>
+        <p class="text-secondary small mb-3">
+            Nếu quên mật khẩu hoặc chưa được cấp lại tài khoản, bạn vui lòng liên hệ ngay với trung tâm qua các kênh sau để được hỗ trợ cấp lại ngay:
+        </p>
+
+        <div class="d-flex flex-column gap-2 mb-3">
+            <a href="tel:0358648258" class="btn btn-outline-warning text-dark fw-bold text-start p-2.5 rounded-3 d-flex align-items-center gap-3">
+                <span class="d-inline-flex align-items-center justify-content-center bg-warning text-dark rounded-circle" style="width:36px;height:36px;">
+                    <i class="fas fa-phone"></i>
+                </span>
+                <div>
+                    <div class="small fw-bold">Hotline Học vụ & Đào tạo</div>
+                    <div class="fs-6 fw-bold text-primary-custom">0358 648 258</div>
+                </div>
+            </a>
+            <a href="https://zalo.me/0358648258" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary fw-bold text-start p-2.5 rounded-3 d-flex align-items-center gap-3">
+                <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle" style="width:36px;height:36px;">
+                    <i class="fas fa-comment-dots"></i>
+                </span>
+                <div>
+                    <div class="small fw-bold">Nhắn tin Zalo hỗ trợ trực tiếp</div>
+                    <div class="small text-secondary">Zalo OA: 0358 648 258 (Trực tuyến 08:00 - 21:00)</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="p-3 bg-light rounded-3 text-secondary small">
+            <i class="fas fa-envelope me-1 text-primary"></i>Email hỗ trợ kỹ thuật: <strong>support@englishcenter.edu.vn</strong>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light fw-medium px-4" data-bs-dismiss="modal">Đóng</button>
+        <button type="button" class="btn btn-primary-custom fw-medium px-4" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#loginModal">
+            Quay lại Đăng nhập
+        </button>
       </div>
     </div>
   </div>

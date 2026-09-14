@@ -56,8 +56,8 @@
                 </div>
 
                 <!-- Nút CTA đăng ký -->
-                <a href="<?= url('course-registration?course_id=' . (int)$course['id']) ?>" class="btn btn-primary-custom w-100 py-2.5 rounded-pill fw-bold text-uppercase shadow-sm">
-                    Đăng ký tư vấn ngay
+                <a href="<?= url('course-registration?course_id=' . (int)$course['id']) ?>" class="btn btn-hero-primary w-100 py-3 rounded-pill fw-bold text-uppercase shadow d-inline-flex align-items-center justify-content-center gap-2">
+                    <i class="fas fa-pen-to-square"></i> Đăng ký tư vấn ngay
                 </a>
             </div>
         </div>
@@ -73,6 +73,22 @@
 }
 .text-orange {
     color: #F49819 !important;
+}
+.btn-hero-primary {
+    background: linear-gradient(135deg, #F49819 0%, #e65c00 100%);
+    color: #fff !important;
+    border: 1px solid #F49819;
+    border-radius: 50px;
+    box-shadow: 0 4px 16px rgba(244, 152, 25, 0.35);
+    transition: all 0.25s ease;
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+.btn-hero-primary:hover {
+    background: linear-gradient(135deg, #d9840f 0%, #cf5200 100%);
+    color: #fff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(244, 152, 25, 0.45);
 }
 .course-description h4 {
     font-size: 1.15rem;

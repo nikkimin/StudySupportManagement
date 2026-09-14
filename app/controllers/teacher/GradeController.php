@@ -72,6 +72,91 @@ class GradeController extends Controller
         ], 'teacher');
     }
 
+    /**
+     * GET teacher/grades/{classId}/export
+     * Xuất danh sách bảng điểm chi tiết của lớp ra file CSV (UTF-8 BOM cho Excel)
+     */
+    public function export(string $classId): void
+    {
+        $classId = (int)$classId;
+        $class = $this->classModel->find($classId);
+        $user = $this->session->currentUser();
+        $isTeacher = ($user['role'] ?? '') === ROLE_TEACHER;
+        
+        if (!$class || ($isTeacher && (int)$class['teacher_id'] !== (int)$user['id'])) {
+            $this->redirect('teacher/grades');
+            return;
+        }
+
+        $studentsData = $this->gradeModel->getClassGradesSummary($classId);
+        $classNameClean = preg_replace('/[^a-zA-Z0-9_-]/', '_', $class['name'] ?? 'lop');
+        $filename = 'Bang_diem_' . $classNameClean . '_' . date('Ymd_His') . '.csv';
+
+        if (!headers_sent()) {
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename="' . $filename . '"');
+            header('Pragma: no-cache');
+            header('Expires: 0');
+        }
+
+        $out = fopen('php://output', 'w');
+        // Ghi UTF-8 BOM để Excel hiển thị đúng tiếng Việt
+        fprintf($out, chr(0xEF).chr(0xBB).chr(0xBF));
+
+        // Tiêu đề bảng điểm
+        fputcsv($out, ['BẢNG ĐIỂM CHI TIẾT - ' . ($class['name'] ?? '')]);
+        fputcsv($out, ['Thời gian xuất:', date('d/m/Y H:i:s')]);
+        fputcsv($out, ['Tổng số học viên:', count($studentsData)]);
+        fputcsv($out, []); // Dòng trống
+
+        // Headers
+        fputcsv($out, [
+            'STT',
+            'Mã học viên',
+            'Họ và tên',
+            'Email',
+            'Điểm Nghe (Listening)',
+            'Điểm Đọc (Reading)',
+            'Điểm Viết (Writing)',
+            'Điểm Trung bình',
+            'Xếp loại / Đánh giá'
+        ]);
+
+        $stt = 1;
+        foreach ($studentsData as $st) {
+            $avgTotal = $st['avg_total_score'] !== null ? round((float)$st['avg_total_score'], 1) : null;
+            $rating = 'Chưa có điểm';
+            if ($avgTotal !== null) {
+                if ($avgTotal < 5.0) {
+                    $rating = 'Báo động (< 5.0)';
+                } elseif ($avgTotal >= 8.0) {
+                    $rating = 'Giỏi (>= 8.0)';
+                } elseif ($avgTotal >= 6.5) {
+                    $rating = 'Khá (6.5 - 7.9)';
+                } else {
+                    $rating = 'Trung bình (5.0 - 6.4)';
+                }
+            }
+
+            fputcsv($out, [
+                $stt++,
+                'HV' . str_pad((string)($st['student_id'] ?? $st['id']), 4, '0', STR_PAD_LEFT),
+                $st['full_name'] ?? $st['name'] ?? '',
+                $st['email'] ?? '',
+                $st['avg_listening'] !== null ? number_format((float)$st['avg_listening'], 1) : '—',
+                $st['avg_reading'] !== null ? number_format((float)$st['avg_reading'], 1) : '—',
+                $st['avg_writing'] !== null ? number_format((float)$st['avg_writing'], 1) : '—',
+                $avgTotal !== null ? number_format($avgTotal, 1) : '—',
+                $rating
+            ]);
+        }
+
+        fclose($out);
+        if (php_sapi_name() !== 'cli') {
+            exit;
+        }
+    }
+
     // POST teacher/grades/save — (placeholder)
     public function save(): void
     {

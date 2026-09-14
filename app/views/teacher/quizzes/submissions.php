@@ -22,7 +22,7 @@ $avgScore = $scoreCount > 0 ? round($totalScore / $scoreCount, 1) : 0;
 $notDone = $totalStudents - $doneCount;
 $passScore = (float)$quiz['pass_score'];
 $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
-$baseRole = currentRole() === 'admin' ? 'admin' : 'teacher';
+$baseRole = in_array(currentRole(), ['admin', 'manager'], true) ? currentRole() : 'teacher';
 $appealsMap = $appealsMap ?? [];
 ?>
 
@@ -303,6 +303,8 @@ if ($targetStudentId > 0) {
                                                         <?php endif; ?>
                                                         <?php if ($isDisq): ?>
                                                             <span class="badge bg-danger text-white small" style="font-size:0.65rem;" title="<?= e($att['disqualification_reason'] ?? '') ?>">Bị hủy</span>
+                                                        <?php elseif (!empty($att['status']) && $att['status'] === 'archived'): ?>
+                                                            <span class="badge bg-secondary text-white small" style="font-size:0.65rem;" title="<?= e($att['disqualification_reason'] ?? '') ?>">Đã reset</span>
                                                         <?php else: ?>
                                                             <span class="fw-bold font-monospace text-primary small">
                                                                 <?= $att['score'] !== null ? $att['score'] . '/9.0' : 'Chờ chấm ✍️' ?>
@@ -327,14 +329,16 @@ if ($targetStudentId > 0) {
                                                             <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">rate_review</span> Sửa điểm
                                                         </button>
                                                     <?php endif; ?>
-                                                    <?php if (!$isDisq): ?>
+                                                    <?php if (!$isDisq && ($att['status'] ?? '') !== 'archived'): ?>
                                                         <button type="button" class="btn btn-xs btn-outline-danger py-0.5 px-2 rounded small" style="font-size:0.75rem;" onclick="openDisqualifyModal(<?= (int)$att['id'] ?>, '<?= e(addslashes($s['full_name'])) ?>', <?= $attemptNum ?>)">
                                                             <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">gavel</span> Hủy
                                                         </button>
                                                     <?php endif; ?>
-                                                    <button type="button" class="btn btn-xs btn-outline-warning py-0.5 px-2 rounded small text-dark" style="font-size:0.75rem;" onclick="openResetModal(<?= (int)$att['id'] ?>, '<?= e(addslashes($s['full_name'])) ?>', <?= $attemptNum ?>)">
-                                                        <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">restart_alt</span> Reset
-                                                    </button>
+                                                    <?php if (($att['status'] ?? '') !== 'archived'): ?>
+                                                        <button type="button" class="btn btn-xs btn-outline-warning py-0.5 px-2 rounded small text-dark" style="font-size:0.75rem;" onclick="openResetModal(<?= (int)$att['id'] ?>, '<?= e(addslashes($s['full_name'])) ?>', <?= $attemptNum ?>)">
+                                                            <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">restart_alt</span> Reset
+                                                        </button>
+                                                    <?php endif; ?>
                                                 </div>
                                             </li>
                                         <?php endforeach; ?>
@@ -343,15 +347,13 @@ if ($targetStudentId > 0) {
                             <?php else: ?>
                                 <span class="text-muted">—</span>
                             <?php endif; ?>
-                            <?php if (currentRole() !== ROLE_MANAGER): ?>
-                                <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}/grant-attempt") ?>" class="form-grant-attempt" data-name="<?= e($s['full_name']) ?>">
-                                    <?= csrfField() ?>
-                                    <input type="hidden" name="student_id" value="<?= (int)$s['id'] ?>">
-                                    <button type="submit" class="btn btn-sm btn-outline-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width:32px;height:32px;padding:0;" title="Cấp thêm 1 lượt làm bài">
-                                        <span class="material-symbols-outlined" style="font-size:1.1rem;">add_task</span>
-                                    </button>
-                                </form>
-                            <?php endif; ?>
+                            <form method="POST" action="<?= url($baseRole . "/quizzes/{$quiz['id']}/grant-attempt") ?>" class="form-grant-attempt" data-name="<?= e($s['full_name']) ?>">
+                                <?= csrfField() ?>
+                                <input type="hidden" name="student_id" value="<?= (int)$s['id'] ?>">
+                                <button type="submit" class="btn btn-sm btn-outline-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width:32px;height:32px;padding:0;" title="Cấp thêm 1 lượt làm bài">
+                                    <span class="material-symbols-outlined" style="font-size:1.1rem;">add_task</span>
+                                </button>
+                            </form>
                             </div>
                         </td>
                     </tr>
@@ -385,7 +387,7 @@ if ($targetStudentId > 0) {
                         <textarea name="reason" class="form-control" rows="3" required placeholder="VD: Nhờ người làm bài hộ, mở tab tra cứu tài liệu trái phép, sử dụng công cụ AI..."></textarea>
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0">
+                <div class="modal-footer border-0 pt-0 gap-2">
                     <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Hủy bỏ</button>
                     <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">
                         Xác nhận Hủy bài thi
@@ -419,7 +421,7 @@ if ($targetStudentId > 0) {
                         <input type="text" name="reason" class="form-control" placeholder="VD: Gặp sự cố mất kết nối mạng, cho phép thi lại có giám sát...">
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0">
+                <div class="modal-footer border-0 pt-0 gap-2">
                     <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Đóng</button>
                     <button type="submit" class="btn btn-warning rounded-pill px-4 fw-bold shadow-sm text-dark">
                         Xác nhận Đặt lại lượt thi
@@ -468,7 +470,7 @@ if ($targetStudentId > 0) {
                         <span>Đề xuất này sẽ được gửi lên <strong>Quản lý (Manager)</strong> để thẩm định và phê duyệt chính thức.</span>
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0">
+                <div class="modal-footer border-0 pt-0 gap-2">
                     <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Hủy bỏ</button>
                     <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
                         Gửi Đề Xuất Lên Manager

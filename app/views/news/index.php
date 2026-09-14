@@ -1,30 +1,29 @@
 <?php /* views/news/index.php */ ?>
 <style>
     /* ── LIGHT MODE ── */
-    body { background-color: #F0F6FC !important; color: #0d1c38; }
-
     .news-card {
         background: #ffffff;
-        border-radius: 12px;
-        box-shadow: 0px 10px 30px rgba(26, 52, 100, 0.07);
+        border-radius: 16px;
+        box-shadow: 0px 10px 30px rgba(22, 83, 142, 0.07);
         transition: all 0.3s ease;
-        border: 1px solid rgba(26, 52, 100, 0.08) !important;
+        border: 1px solid rgba(22, 83, 142, 0.08) !important;
+        overflow: hidden;
     }
     .news-card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0px 20px 40px rgba(26, 52, 100, 0.15);
+        transform: translateY(-6px);
+        box-shadow: 0px 20px 40px rgba(22, 83, 142, 0.15);
     }
 
     /* Banner */
-    .news-banner h1 { color: #F49819; }
+    .news-banner h1 { color: var(--secondary, #F49819); }
 
     /* Search section */
     .search-section {
         background: #ffffff !important;
-        border: 1px solid rgba(26, 52, 100, 0.1) !important;
-        box-shadow: 0px 8px 24px rgba(26, 52, 100, 0.06);
+        border: 1px solid rgba(22, 83, 142, 0.1) !important;
+        box-shadow: 0px 8px 24px rgba(22, 83, 142, 0.06);
         color: #0d1c38 !important;
-        border-radius: 10px;
+        border-radius: 16px;
         position: sticky;
         top: 85px;
         z-index: 1020;
@@ -33,13 +32,14 @@
     .search-section .form-control,
     .search-section .form-select {
         background-color: #f0f4ff !important;
-        border: 1px solid rgba(26, 52, 100, 0.15) !important;
+        border: 1px solid rgba(22, 83, 142, 0.15) !important;
         color: #0d1c38 !important;
+        border-radius: 10px;
     }
     .search-section .form-control::placeholder { color: #94a3b8; }
     .search-section .input-group-text {
         background-color: #f0f4ff !important;
-        border-color: rgba(26, 52, 100, 0.15) !important;
+        border-color: rgba(22, 83, 142, 0.15) !important;
         color: #6b7280;
     }
 
@@ -49,20 +49,20 @@
         height: 220px;
         object-fit: cover;
         object-position: center;
-        border-radius: 12px 12px 0 0;
+        border-radius: 16px 16px 0 0;
         background: #e8eef8;
     }
-    .news-card .card-title { color: #1A3464; }
+    .news-card .card-title { color: var(--primary, #16538E); }
     .news-card .card-text  { color: #4a5568; }
     .news-card .text-muted { color: #6b7280 !important; }
 
     /* Nút "Xem chi tiết" */
     .btn-news-detail {
-        background: linear-gradient(135deg, #1A3464, #0d1c38);
+        background: linear-gradient(135deg, var(--primary, #16538E), #0d3a66);
         color: #ffffff !important;
         border: none;
-        border-radius: 6px;
-        padding: 6px 16px;
+        border-radius: 50px;
+        padding: 7px 18px;
         font-size: 0.85rem;
         font-weight: 600;
         transition: all 0.25s ease;
@@ -74,17 +74,17 @@
     .btn-news-detail:hover {
         background: linear-gradient(135deg, #F49819, #D9800A);
         color: #ffffff !important;
-        transform: translateY(-1px);
+        transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(244, 152, 25, 0.35);
     }
 
     /* Nút "Áp dụng" */
     .btn-search-apply {
-        background: linear-gradient(135deg, #16538E, #0d1c38);
+        background: linear-gradient(135deg, #16538E, #0d3a66);
         color: #ffffff;
         border: none;
         height: 45px;
-        border-radius: 6px;
+        border-radius: 50px;
         font-weight: 600;
         transition: all 0.25s ease;
     }
@@ -92,11 +92,10 @@
         background: linear-gradient(135deg, #F49819, #D9800A);
         color: #ffffff;
         box-shadow: 0 4px 12px rgba(244, 152, 25, 0.35);
+        transform: translateY(-2px);
     }
 
     /* ── DARK MODE ── */
-    [data-theme="dark"] body { background-color: #0d1117 !important; color: #e2e8f0 !important; }
-
     [data-theme="dark"] .news-card {
         background: #161b27 !important;
         border-color: rgba(255,255,255,0.08) !important;

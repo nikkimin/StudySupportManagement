@@ -25,24 +25,25 @@ $pendingCount = count($pendingMap ?? []);
 
 <!-- Bộ lọc tìm kiếm -->
 <div class="card-custom p-3 mb-4">
-    <form action="<?= url('assessments') ?>" method="GET" class="row g-3 align-items-center">
+    <form action="<?= url('assessments') ?>" method="GET" class="row g-2 align-items-center">
         <div class="col-12 col-md-8 col-lg-9">
             <div class="input-group">
-                <span class="input-group-text" style="background:transparent;border-right:none;border-color:var(--outline-variant);">
+                <span class="input-group-text bg-transparent border-end-0" style="border-color:var(--outline-variant);border-radius:50px 0 0 50px;">
                     <span class="material-symbols-outlined fs-5" style="color:var(--outline);">search</span>
                 </span>
-                <input type="text" name="keyword" class="form-control" 
+                <input type="text" name="keyword" class="form-control border-start-0" 
                        placeholder="Tìm theo tên học viên hoặc lớp học..." 
                        value="<?= e($keyword) ?>"
-                       style="border-left:none;border-color:var(--outline-variant);font-size:0.9rem;">
+                       style="border-color:var(--outline-variant);border-radius:0 50px 50px 0;font-size:0.9rem;min-height:42px;">
             </div>
         </div>
         <div class="col-12 col-md-4 col-lg-3 d-flex gap-2">
-            <button type="submit" class="btn text-white fw-bold px-4 py-2 w-100" style="background:var(--primary);">
+            <button type="submit" class="btn text-white fw-bold rounded-pill px-4 py-2 w-100 d-inline-flex align-items-center justify-content-center gap-1.5 shadow-xs" style="background:var(--primary);min-height:42px;">
+                <span class="material-symbols-outlined fs-5">search</span>
                 Tìm kiếm
             </button>
             <?php if (!empty($keyword)): ?>
-            <a href="<?= url('assessments') ?>" class="btn rounded border fw-bold px-3 py-2 text-nowrap" style="background:var(--surface-container-high);color:var(--on-surface);">
+            <a href="<?= url('assessments') ?>" class="btn rounded-pill border fw-bold px-3 py-2 text-nowrap d-inline-flex align-items-center justify-content-center" style="background:var(--surface-container-high);color:var(--on-surface);min-height:42px;">
                 Đặt lại
             </a>
             <?php endif; ?>

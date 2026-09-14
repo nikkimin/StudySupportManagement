@@ -83,6 +83,7 @@ class GradeAndWritingWorkflowTest extends TestCase
             $this->pdo->exec("DELETE FROM change_requests WHERE entity_type = 'grade_appeal'");
             $this->pdo->exec("DELETE FROM support_requests WHERE user_id = {$this->studentId}");
             $this->pdo->exec("DELETE FROM writing_submissions WHERE attempt_id IN (SELECT id FROM quiz_attempts WHERE student_id = {$this->studentId})");
+            $this->pdo->exec("DELETE FROM quiz_extra_attempts WHERE student_id = {$this->studentId}");
             $this->pdo->exec("DELETE FROM quiz_attempts WHERE student_id = {$this->studentId}");
             $this->pdo->exec("DELETE FROM quiz_classes WHERE quiz_id = {$this->quizId}");
             $this->pdo->exec("DELETE FROM quizzes WHERE id = {$this->quizId}");
@@ -257,10 +258,10 @@ class GradeAndWritingWorkflowTest extends TestCase
         $this->assertTrue($result);
 
         $attempt = $this->quizModel->getAttemptResult($this->attemptId);
-        $this->assertFalse($attempt);
-
-        $submission = $this->quizModel->getWritingSubmissionById($this->submissionId);
-        $this->assertFalse($submission);
+        $this->assertNotEmpty($attempt);
+        $this->assertEquals('archived', $attempt['status']);
+        $this->assertStringContainsString('Sự cố mất điện máy chủ', $attempt['disqualification_reason']);
+        $this->assertEquals(1, $this->quizModel->countExtraAttempts($this->quizId, $this->studentId));
 
         $studentStatuses = $this->quizModel->getStudentStatusByQuiz($this->quizId);
         $studentStatus = null;

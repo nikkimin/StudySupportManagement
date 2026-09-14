@@ -47,6 +47,24 @@ class ClassSessionModel extends Model
     }
 
     /**
+     * Kiểm tra xem điểm danh của buổi học có bị khóa theo quy tắc cuốn chiếu 7 ngày (Rolling 7-day Lock) hay không.
+     * - ROLE_TEACHER: Bị khóa nếu ngày học diễn ra quá 7 ngày trước.
+     * - ROLE_ADMIN & ROLE_MANAGER: Luôn được phép override điều chỉnh (kèm audit log).
+     */
+    public static function isAttendanceLocked(?string $sessionDate, string $role = ROLE_TEACHER): bool
+    {
+        if (in_array($role, [ROLE_ADMIN, ROLE_MANAGER], true)) {
+            return false;
+        }
+        if (empty($sessionDate)) {
+            return false;
+        }
+        $cutoff = strtotime('-7 days 00:00:00');
+        $sessionTs = strtotime($sessionDate . ' 23:59:59');
+        return $sessionTs < $cutoff;
+    }
+
+    /**
      * Kiểm tra xem ca học đã đến giờ dạy để điểm danh hay chưa.
      * Quy tắc:
      * - Chưa tới ngày học => Không cho điểm danh.
@@ -84,15 +102,16 @@ class ClassSessionModel extends Model
             ];
         }
 
-        // Đúng ngày hôm nay nhưng chưa tới giờ bắt đầu dạy
-        if ($sessionDate === $todayStr && $now < $sessionStartTs) {
+        // Đúng ngày hôm nay nhưng chưa tới khung giờ cho phép điểm danh (trước giờ dạy 15 phút)
+        $bufferSeconds = 15 * 60;
+        if ($sessionDate === $todayStr && $now < ($sessionStartTs - $bufferSeconds)) {
             $formattedTime = !empty($startTime) ? date('H:i', strtotime($startTime)) : '00:00';
             return [
                 'allowed'      => false,
                 'reason'       => 'not_yet_time',
                 'session_date' => $sessionDate,
                 'start_time'   => $startTime,
-                'message'      => "Chưa tới giờ dạy buổi học (bắt đầu lúc {$formattedTime} hôm nay). Chỉ cho phép điểm danh khi đến đúng giờ dạy."
+                'message'      => "Chưa tới giờ dạy buổi học (bắt đầu lúc {$formattedTime} hôm nay). Hệ thống cho phép điểm danh trước giờ học 15 phút."
             ];
         }
 
@@ -386,14 +405,14 @@ class ClassSessionModel extends Model
         // Tổng số buổi chuẩn (không tính buổi học bù để giữ nguyên cam kết thời lượng)
         $total = $this->db->queryOne("SELECT COUNT(*) as cnt FROM class_sessions WHERE class_id = ? AND is_makeup = 0", [$classId])['cnt'] ?? 0;
         
-        // Số buổi đã dạy (không tính các buổi bị hủy, có tính các buổi học bù đã dạy)
+        // Số buổi đã dạy (không tính các buổi bị hủy, chỉ tính các ca đã có dữ liệu thực dạy hoặc hoàn thành)
         $taught = $this->db->queryOne(
             "SELECT COUNT(DISTINCT cs.id) as cnt 
              FROM class_sessions cs 
              LEFT JOIN lessons l ON (l.class_session_id = cs.id OR (l.class_id = cs.class_id AND l.lesson_date = cs.session_date))
              WHERE cs.class_id = ? 
                AND cs.status != 'cancelled'
-               AND (cs.status = 'completed' OR cs.status = 'taught' OR l.status = 'taught' OR CONCAT(cs.session_date, ' ', COALESCE(cs.end_time, '23:59:59')) < NOW())",
+               AND (cs.status IN ('completed', 'taught') OR l.status = 'taught' OR (SELECT COUNT(*) FROM attendances a WHERE a.class_id = cs.class_id AND a.lesson_id = cs.id) > 0)",
             [$classId]
         )['cnt'] ?? 0;
         

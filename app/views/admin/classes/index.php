@@ -264,7 +264,7 @@ if (class_exists('ChangeRequestModel')) {
                     $tName  = $c['teacher_name'] ?? '';
                     $tWords = explode(' ', trim($tName));
                     $tInit  = $tName ? (count($tWords)>=2 ? mb_strtoupper(mb_substr($tWords[0],0,1).mb_substr(end($tWords),0,1)) : mb_strtoupper(mb_substr($tName,0,2))) : '?';
-                    $tColors= ['#1A3464','#1565C0','#D4A800','#7B1FA2','#0277BD'];
+                    $tColors= ['#16538E','#1565C0','#D4A800','#7B1FA2','#0277BD'];
                     $tBg    = $tName ? $tColors[crc32($tName)%count($tColors)] : '#aaa';
                 ?>
                 <tr style="border-bottom:1px solid var(--surface-container-high);transition:background .15s;"
