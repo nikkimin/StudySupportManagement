@@ -55,6 +55,28 @@ function get_image(?string $path, string $default = 'default_images/default.jpg'
     return asset($default);
 }
 
+function has_valid_pdf(?string $path): bool
+{
+    if (empty($path)) {
+        return false;
+    }
+    $cleanPath = ltrim(trim($path), '/');
+    if (str_starts_with($cleanPath, 'http://') || str_starts_with($cleanPath, 'https://')) {
+        return str_ends_with(strtolower((string)parse_url($cleanPath, PHP_URL_PATH)), '.pdf');
+    }
+    $base = defined('BASE_PATH') ? BASE_PATH : dirname(__DIR__);
+    $realPath = $base . '/public/' . $cleanPath;
+    return file_exists($realPath) && !is_dir($realPath) && strtolower(pathinfo($realPath, PATHINFO_EXTENSION)) === 'pdf';
+}
+
+function get_pdf_url(?string $path): ?string
+{
+    if (!has_valid_pdf($path)) {
+        return null;
+    }
+    return url($path);
+}
+
 function e(mixed $value): string
 {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');

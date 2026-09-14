@@ -385,7 +385,7 @@ if (!empty($linkedQuiz['parts'])) {
                 <div class="d-flex align-items-center gap-2">
                     <span class="material-symbols-outlined text-primary">picture_as_pdf</span> Tài liệu đề thi
                 </div>
-                <?php if (!empty($pdfUrl)): ?>
+                <?php if (has_valid_pdf($pdfUrl ?? '')): ?>
                     <a href="<?= asset($pdfUrl) ?>" target="_blank" class="btn btn-xs btn-outline-primary rounded-pill px-3 py-1 fw-bold" style="font-size:0.75rem;">
                         <span class="material-symbols-outlined align-middle fs-6 me-1">open_in_new</span> Mở tab mới
                     </a>
@@ -393,8 +393,8 @@ if (!empty($linkedQuiz['parts'])) {
             </h6>
 
             <div class="embed-box">
-                <?php if (!empty($pdfUrl)): ?>
-                    <embed src="<?= asset($pdfUrl) ?>" type="application/pdf" width="100%" height="100%">
+                <?php if (has_valid_pdf($pdfUrl ?? '')): ?>
+                    <iframe src="<?= asset($pdfUrl) ?>#toolbar=1" width="100%" height="100%" style="border:none;"></iframe>
                 <?php else: ?>
                     <div class="p-4 text-white overflow-auto h-100">
                         <div class="card bg-dark text-white p-4 border-0">

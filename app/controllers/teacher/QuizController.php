@@ -417,6 +417,11 @@ class QuizController extends Controller
                 return;
             }
             $pdfUrl = $uploadedPdf;
+        } elseif (!has_valid_pdf($pdfUrl)) {
+            $_SESSION['_errors'] = ['pdf' => 'Đề thi cần có file PDF tài liệu đính kèm. Vui lòng chọn tệp PDF.'];
+            $this->session->flash('error', 'Vui lòng đính kèm file PDF cho đề thi.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/edit/{$id}");
+            return;
         }
 
         $audioUrl = null;

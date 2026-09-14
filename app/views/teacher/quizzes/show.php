@@ -123,9 +123,26 @@ $isTest    = ($quiz['category'] ?? '') === 'test';
                 </div>
             <?php endif; ?>
 
-            <div class="ratio ratio-4x3 border rounded-3 overflow-hidden" style="min-height: 500px;">
-                <embed src="<?= url($quiz['pdf_url']) ?>" type="application/pdf" width="100%" height="100%">
-            </div>
+            <?php if (has_valid_pdf($quiz['pdf_url'] ?? '')): ?>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-muted small">Xem trực tiếp tài liệu đề bài hoặc tải về máy.</span>
+                    <a href="<?= url($quiz['pdf_url']) ?>" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3 d-inline-flex align-items-center gap-1">
+                        <span class="material-symbols-outlined fs-6">open_in_new</span> Mở tab mới
+                    </a>
+                </div>
+                <div class="ratio ratio-4x3 border rounded-3 overflow-hidden shadow-sm" style="min-height: 550px;">
+                    <iframe src="<?= url($quiz['pdf_url']) ?>#toolbar=1" width="100%" height="100%" style="border:none;"></iframe>
+                </div>
+            <?php else: ?>
+                <div class="border border-dashed rounded-4 p-5 text-center bg-light">
+                    <span class="material-symbols-outlined text-warning mb-2" style="font-size: 3rem;">file_present</span>
+                    <h6 class="fw-bold text-dark mb-1">Chưa có file PDF đề bài đính kèm</h6>
+                    <p class="text-muted small mb-3">Tài liệu PDF đề bài chưa được tải lên hoặc tệp tin không còn tồn tại trên hệ thống.</p>
+                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes/edit/' . (int)$quiz['id']) ?>" class="btn btn-sm btn-primary rounded-pill px-3 d-inline-flex align-items-center gap-1 shadow-sm">
+                        <span class="material-symbols-outlined fs-6">upload_file</span> Cập nhật / Đính kèm file PDF
+                    </a>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 
