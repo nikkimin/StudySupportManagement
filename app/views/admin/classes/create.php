@@ -14,7 +14,7 @@
                 <div class="mb-4">
                     <label class="form-label fw-bold text-on-surface-variant mb-2">Tên lớp học <span class="text-danger">*</span></label>
                     <input type="text" name="name" class="form-control form-control-custom form-control-lg px-4"
-                           placeholder="VD: A1-K01, IELTS-Advanced-01..."
+                           placeholder="VD: IELTS-BEG-K01 (Tối 2-4-6)"
                            value="<?= old('name') ?>" required>
                 </div>
 
