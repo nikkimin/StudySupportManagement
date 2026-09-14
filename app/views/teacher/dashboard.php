@@ -387,7 +387,7 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
                             <?php endforeach; ?>
                         </div>
                     <?php else: ?>
-                        <p class="text-muted small mb-0 py-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Tất cả các ca học đều đã được cập nhật giáo án đầy đủ.</p>
+                        <p class="text-muted small mb-0 py-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Tất cả các ca học đều đã được cập nhật bài học đầy đủ.</p>
                     <?php endif; ?>
                 </div>
 

@@ -22,7 +22,7 @@
         <?php foreach ($teachers as $t): ?>
             <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
                 <div class="teacher-page-card h-100 p-4 text-center">
-                    <?= renderAvatar($t['avatar'] ?? null, $t['full_name'], 110, '1.6rem', 'mx-auto mb-3') ?>
+                    <?= renderAvatar($t['avatar'] ?? null, $t['full_name'], 110, '1.6rem', 'mx-auto mb-3', 'teacher') ?>
                     <h5 class="fw-bold mb-1"><?= e($t['full_name']) ?></h5>
                     <p class="text-primary-custom fw-semibold small mb-2">
                         <?= e($t['specialization'] ?: 'Giảng viên IELTS') ?>

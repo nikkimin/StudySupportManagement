@@ -31,7 +31,7 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                 <div class="position-relative d-inline-block mb-3">
                     <?php
                         $role = $user['role'] ?? null;
-                        $defaultAvatar = 'default_images/default.jpg';
+                        $defaultAvatar = default_avatar($role);
                     ?>
                     <img src="<?= get_image($user['avatar'] ?? '', $defaultAvatar) ?>" alt="Avatar"
                          class="rounded-circle border border-3"

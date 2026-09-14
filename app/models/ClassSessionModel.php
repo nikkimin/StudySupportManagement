@@ -196,13 +196,63 @@ class ClassSessionModel extends Model
             ];
         }
 
-        // Hệ thống tự xác định trạng thái dựa trên lịch học
-        $status = self::determineStatus(['session_date' => $session['session_date'], 'start_time' => $session['start_time'], 'status' => $session['status']]);
+        // Lấy thông tin bài học của buổi này nếu có
+        $lesson = $this->db->queryOne("SELECT * FROM lessons WHERE class_session_id = ? LIMIT 1", [$sessionId]);
+        if (!$lesson && !empty($lessonTitle)) {
+            // Tự động tạo bài học nếu chưa có và có truyền title
+            $class = $this->db->queryOne("SELECT course_id FROM classes WHERE id = ?", [(int)$session['class_id']]);
+            $courseId = $class['course_id'] ?? 0;
+            $this->db->execute(
+                "INSERT INTO lessons (class_id, course_id, class_session_id, title, content, lesson_date, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                [(int)$session['class_id'], (int)$courseId, $sessionId, $lessonTitle, $lessonContent ?? '', $session['session_date'], 'upcoming']
+            );
+            $lesson = $this->db->queryOne("SELECT * FROM lessons WHERE class_session_id = ? LIMIT 1", [$sessionId]);
+        } elseif ($lesson && (!empty($lessonTitle) || !empty($lessonContent))) {
+            $updateSql = "UPDATE lessons SET ";
+            $updates = [];
+            $params = [];
+            if (!empty($lessonTitle)) {
+                $updates[] = "title = ?";
+                $params[] = $lessonTitle;
+            }
+            if (!empty($lessonContent)) {
+                $updates[] = "content = ?";
+                $params[] = $lessonContent;
+            }
+            if (!empty($updates)) {
+                $params[] = (int)$lesson['id'];
+                $this->db->execute($updateSql . implode(', ', $updates) . " WHERE id = ?", $params);
+                $lesson = $this->db->queryOne("SELECT * FROM lessons WHERE id = ?", [(int)$lesson['id']]);
+            }
+        }
+
+        $hasLesson = $lesson && !empty(trim($lesson['title'] ?? ''));
+        $warningMessage = null;
+
+        if ($status === 'taught' || $status === 'completed') {
+            $attCheck = self::canTakeAttendance($session['session_date'] ?? null, $session['start_time'] ?? null);
+            if (!$attCheck['allowed']) {
+                return [
+                    'success' => false,
+                    'status'  => $session['status'] ?? 'upcoming',
+                    'message' => 'Không thể chuyển sang trạng thái "Đã dạy" do chưa tới giờ học của buổi này (' . $attCheck['message'] . ').'
+                ];
+            }
+
+            if (!$hasLesson) {
+                $status = 'upcoming';
+                $warningMessage = 'Không thể đặt trạng thái "Đã dạy" do buổi học chưa có nội dung bài học. Đã chuyển về "Sắp dạy".';
+            } else {
+                $status = 'taught';
+            }
+        } elseif ($status !== 'cancelled') {
+            $status = 'upcoming';
+        }
 
         // Cập nhật class_sessions
         $this->db->execute("UPDATE class_sessions SET status = ? WHERE id = ?", [$status, $sessionId]);
 
-        $lesson = $this->db->queryOne("SELECT * FROM lessons WHERE class_session_id = ? LIMIT 1", [$sessionId]);
+        // Cập nhật lessons nếu có
         if ($lesson) {
             $this->db->execute("UPDATE lessons SET status = ? WHERE id = ?", [$status, (int)$lesson['id']]);
         }
@@ -227,7 +277,8 @@ class ClassSessionModel extends Model
             'label'       => $labels[$status] ?? $status,
             'badge_bg'    => $styles[$status]['bg'] ?? '#f5f5f5',
             'badge_color' => $styles[$status]['color'] ?? '#333333',
-            'message'     => 'Trạng thái buổi học được hệ thống tự động xác định dựa trên lịch học.'
+            'warning'     => $warningMessage,
+            'message'     => $warningMessage ?: 'Cập nhật trạng thái buổi học thành công.'
         ];
     }
 
@@ -332,14 +383,20 @@ class ClassSessionModel extends Model
 
     public function getProgress(int $classId): array
     {
-        $total = $this->db->queryOne("SELECT COUNT(*) as cnt FROM class_sessions WHERE class_id = ?", [$classId])['cnt'] ?? 0;
+        // Tổng số buổi chuẩn (không tính buổi học bù để giữ nguyên cam kết thời lượng)
+        $total = $this->db->queryOne("SELECT COUNT(*) as cnt FROM class_sessions WHERE class_id = ? AND is_makeup = 0", [$classId])['cnt'] ?? 0;
+        
+        // Số buổi đã dạy (không tính các buổi bị hủy, có tính các buổi học bù đã dạy)
         $taught = $this->db->queryOne(
             "SELECT COUNT(DISTINCT cs.id) as cnt 
              FROM class_sessions cs 
              LEFT JOIN lessons l ON (l.class_session_id = cs.id OR (l.class_id = cs.class_id AND l.lesson_date = cs.session_date))
-             WHERE cs.class_id = ? AND (cs.status = 'completed' OR cs.status = 'taught' OR l.status = 'taught' OR CONCAT(cs.session_date, ' ', cs.end_time) < NOW())",
+             WHERE cs.class_id = ? 
+               AND cs.status != 'cancelled'
+               AND (cs.status = 'completed' OR cs.status = 'taught' OR l.status = 'taught' OR CONCAT(cs.session_date, ' ', COALESCE(cs.end_time, '23:59:59')) < NOW())",
             [$classId]
         )['cnt'] ?? 0;
+        
         return ['total' => (int)$total, 'taught' => (int)$taught];
     }
 

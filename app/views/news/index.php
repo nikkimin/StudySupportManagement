@@ -204,13 +204,13 @@
             <?php 
                 $thumb = !empty($news['thumbnail']) ? trim($news['thumbnail']) : '';
                 if ($thumb === '' || strtolower($thumb) === 'null') {
-                    $thumb = asset('default_images/default.jpg');
+                    $thumb = default_news_image();
                 } elseif (preg_match('~^(https?://|data:)~i', $thumb)) {
                     // Giữ nguyên URL đầy đủ hoặc data URI
                 } elseif (preg_match('~^([\\/]?storage|[\\/]?uploads?)[\\/].+~i', $thumb)) {
-                    $thumb = get_image(ltrim($thumb, '/'));
+                    $thumb = get_image(ltrim($thumb, '/'), 'default_images/news-default.jpg');
                 } else {
-                    $thumb = get_image('uploads/news/' . ltrim($thumb, '/'));
+                    $thumb = get_image('uploads/news/' . ltrim($thumb, '/'), 'default_images/news-default.jpg');
                 }
                 $aType = $news['access_type'] ?? ($news['is_internal'] ? 'internal' : 'public');
             ?>

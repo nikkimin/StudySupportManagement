@@ -29,6 +29,7 @@ if (!function_exists('getShowTypeLabel')) {
             'class_opening' => 'Khai giảng khóa/lớp học',
             'feedback' => 'Góp ý',
             'leave_request' => 'Xin nghỉ học',
+            'grade_appeal' => 'Phúc khảo điểm thi',
             'other' => 'Khác',
         ];
         return $labels[$type] ?? 'Khác';
@@ -183,11 +184,11 @@ if (!empty($request['attachments'])) {
 
                             <?php if (!empty($request['page_url'])): ?>
                                 <div class="col-12 col-sm-6">
-                                    <div class="info-label">Trang gặp lỗi</div>
+                                    <div class="info-label"><?= $request['request_type'] === 'grade_appeal' ? 'Trang kết quả bài thi' : 'Trang gặp lỗi' ?></div>
                                     <div class="info-value text-break">
-                                        <a href="<?= e($request['page_url']) ?>" target="_blank" class="text-decoration-none">
-                                            <?= e($request['page_url']) ?>
-                                            <span class="material-symbols-outlined fs-6 align-middle">open_in_new</span>
+                                        <a href="<?= e($request['page_url']) ?>" target="_blank" class="text-decoration-none btn btn-sm btn-outline-primary rounded-pill px-3 py-1 mt-1">
+                                            <span><?= $request['request_type'] === 'grade_appeal' ? 'Xem lại bài làm & kết quả' : e($request['page_url']) ?></span>
+                                            <span class="material-symbols-outlined fs-6 align-middle ms-1">open_in_new</span>
                                         </a>
                                     </div>
                                 </div>

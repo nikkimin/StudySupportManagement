@@ -36,9 +36,13 @@ function get_image(?string $path, string $default = 'default_images/default.jpg'
     }
     $cleanPath = ltrim($path, '/');
     if (str_starts_with($cleanPath, 'http')) {
+        if (str_contains($cleanPath, 'ui-avatars.com')) {
+            return asset($default);
+        }
         return $path;
     }
-    $realPath = BASE_PATH . '/public/' . $cleanPath;
+    $base = defined('BASE_PATH') ? BASE_PATH : dirname(__DIR__);
+    $realPath = $base . '/public/' . $cleanPath;
     if (file_exists($realPath) && !is_dir($realPath)) {
         return asset($cleanPath);
     }
@@ -127,16 +131,27 @@ function slugify(string $text): string
     return $text;
 }
 
+function default_avatar(?string $role = null): string
+{
+    return match (strtolower((string)$role)) {
+        'admin'   => 'default_images/avatar-admin.jpg',
+        'teacher' => 'default_images/avatar-teacher.jpg',
+        'student' => 'default_images/avatar-student.jpg',
+        'manager' => 'default_images/avatar-manager.jpg',
+        default   => 'default_images/default.jpg',
+    };
+}
+
 function avatar(?string $path, ?string $role = null): string
 {
-    $default = 'default_images/default.jpg';
+    $default = default_avatar($role);
     return get_image($path, $default);
 }
 
 /** Render avatar theo role */
 function renderAvatar(?string $avatar, string $fullName, int $size = 36, string $fontSize = '0.75rem', string $extraClass = '', ?string $role = null): string
 {
-    $default = 'default_images/default.jpg';
+    $default = default_avatar($role);
     $src = get_image($avatar, $default);
     return sprintf(
         '<img src="%s" alt="%s" class="rounded-circle object-fit-cover flex-shrink-0 %s" style="width:%dpx;height:%dpx;border:1px solid var(--outline-variant);" />',
@@ -146,6 +161,36 @@ function renderAvatar(?string $avatar, string $fullName, int $size = 36, string 
         $size,
         $size
     );
+}
+
+function default_course_image(): string
+{
+    return asset('default_images/course-default.jpg');
+}
+
+function default_document_image(): string
+{
+    return asset('default_images/document-default.jpg');
+}
+
+function default_news_image(): string
+{
+    return asset('default_images/news-default.jpg');
+}
+
+function course_image(?string $path): string
+{
+    return get_image($path, 'default_images/course-default.jpg');
+}
+
+function document_image(?string $path): string
+{
+    return get_image($path, 'default_images/document-default.jpg');
+}
+
+function news_image(?string $path): string
+{
+    return get_image($path, 'default_images/news-default.jpg');
 }
 
 

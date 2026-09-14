@@ -280,6 +280,12 @@ foreach ($quizzes as $q) {
                             <span class="material-symbols-outlined" style="font-size: 0.8rem;">school</span>
                             <?= e($quiz['class_name']) ?>
                         </span>
+                        <?php if (!empty($quiz['lesson_order_num']) || !empty($quiz['lesson_title'])): ?>
+                            <span class="meta-chip" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;font-weight:700;">
+                                <span class="material-symbols-outlined" style="font-size: 0.8rem;">event_available</span>
+                                Buổi <?= $quiz['lesson_order_num'] ?? '—' ?><?= !empty($quiz['lesson_title']) ? ': ' . e($quiz['lesson_title']) : '' ?>
+                            </span>
+                        <?php endif; ?>
                         <?php if (!empty($quiz['due_date'])): ?>
                             <span class="meta-chip <?= $isExpired ? 'chip-danger' : 'chip-warning' ?>">
                                 <span class="material-symbols-outlined" style="font-size: 0.8rem;">event_busy</span>

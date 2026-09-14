@@ -631,6 +631,17 @@ class QuizController extends Controller
 
         $students = $this->quizModel->getStudentStatusByQuiz((int) $id);
 
+        // Lấy thông tin đơn phúc khảo cho tất cả các attempts
+        $attemptIds = [];
+        foreach ($students as $s) {
+            foreach ($s['attempts'] ?? [] as $a) {
+                $attemptIds[] = (int)$a['id'];
+            }
+        }
+        require_once __DIR__ . '/../../models/SupportRequestModel.php';
+        $supportModel = new SupportRequestModel();
+        $appealsMap = $supportModel->getAppealsForAttempts($attemptIds);
+
         // Lấy tên lớp
         $classNames = [];
         foreach ($quiz['class_ids'] as $cid) {
@@ -644,6 +655,7 @@ class QuizController extends Controller
             'quiz'        => $quiz,
             'className'   => implode(', ', $classNames),
             'students'    => $students,
+            'appealsMap'  => $appealsMap,
         ], $this->getLayout());
     }
 
@@ -697,13 +709,19 @@ class QuizController extends Controller
         if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
             $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
         }
-        $teacherId = (int) $this->session->currentUser()['id'];
-        $pending   = $this->quizModel->getPendingWritingByTeacher($teacherId);
+        $teacherId = $this->isAdmin() ? 0 : (int) $this->session->currentUser()['id'];
+        $tab = trim($_GET['tab'] ?? 'pending');
+        if ($tab !== 'graded') $tab = 'pending';
+
+        $pending = $this->quizModel->getPendingWritingByTeacher($teacherId);
+        $graded  = $this->quizModel->getGradedWritingByTeacher($teacherId);
 
         $this->view('teacher/quizzes/pending_writing', [
-            'title'       => 'Bài viết chờ chấm',
+            'title'       => $tab === 'graded' ? 'Bài viết đã chấm' : 'Bài viết chờ chấm',
             'currentUser' => $this->session->currentUser(),
             'pending'     => $pending,
+            'graded'      => $graded,
+            'currentTab'  => $tab,
         ], $this->getLayout());
     }
 
@@ -719,10 +737,13 @@ class QuizController extends Controller
             return;
         }
 
+        $isEdit = !empty($submission['graded_at']);
+
         $this->view('teacher/quizzes/grade_writing', [
-            'title'       => 'Chấm bài: ' . ($submission['student_name'] ?? ''),
+            'title'       => ($isEdit ? 'Sửa điểm bài viết: ' : 'Chấm bài: ') . ($submission['student_name'] ?? ''),
             'currentUser' => $this->session->currentUser(),
             'submission'  => $submission,
+            'isEdit'      => $isEdit,
         ], $this->getLayout());
     }
 
@@ -756,23 +777,267 @@ class QuizController extends Controller
             return;
         }
 
+        $isEdit = !empty($submission['graded_at']);
+        $oldScores = [
+            'task_achievement' => (float)($submission['score_task_achievement'] ?? 0),
+            'coherence'        => (float)($submission['score_coherence'] ?? 0),
+            'lexical'          => (float)($submission['score_lexical'] ?? 0),
+            'grammar'          => (float)($submission['score_grammar'] ?? 0),
+            'score'            => (float)($submission['score'] ?? 0),
+        ];
+
         $this->quizModel->gradeWriting($submissionId, $scores, $feedback);
         $this->quizModel->checkAndUpdateAttemptScore((int) $submission['attempt_id']);
 
         $avgScore = round(array_sum($scores) / 4, 1);
 
+        if ($isEdit) {
+            audit_log(
+                'WRITING_GRADE_UPDATE',
+                'Grade',
+                "Cập nhật điểm Writing của học viên {$submission['student_name']}: {$oldScores['score']} -> {$avgScore}/9",
+                'WritingSubmission',
+                (string)$submissionId,
+                $oldScores,
+                ['scores' => $scores, 'avg_score' => $avgScore, 'feedback' => truncate($feedback, 100)]
+            );
+            $this->session->flash('success', "Đã cập nhật lại điểm {$avgScore}/9 cho bài của {$submission['student_name']}.");
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/pending-writing?tab=graded');
+        } else {
+            audit_log(
+                'WRITING_GRADE',
+                'Grade',
+                "Chấm bài tự luận (Writing) của học viên {$submission['student_name']}: Điểm {$avgScore}/9",
+                'WritingSubmission',
+                (string)$submissionId,
+                null,
+                ['scores' => $scores, 'avg_score' => $avgScore, 'feedback' => truncate($feedback, 100)]
+            );
+            $this->session->flash('success', "Đã chấm điểm {$avgScore}/9 cho bài của {$submission['student_name']}.");
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/pending-writing');
+        }
+    }
+
+    /**
+     * Hủy bài nộp do vi phạm quy chế (Disqualify)
+     */
+    public function disqualifyAttempt(string $attemptId): void
+    {
+        $id = (int)$attemptId;
+        $attempt = $this->quizModel->getAttemptResult($id);
+        if (!$attempt) {
+            $this->session->flash('error', 'Không tìm thấy bài làm.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            return;
+        }
+
+        $teacherId = (int) $this->session->currentUser()['id'];
+        $quizClassIds = $this->quizModel->getClassIds((int) $attempt['quiz_id']);
+        if (!$this->isAdmin() && !$this->canAccessQuiz(['class_ids' => $quizClassIds], $teacherId)) {
+            $this->session->flash('error', 'Bạn không có quyền thao tác trên bài làm này.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            return;
+        }
+
+        $reason = trim($this->input('reason', 'Vi phạm quy chế thi cử'));
+        $this->quizModel->disqualifyAttempt($id, $reason, $teacherId);
+
         audit_log(
-            'WRITING_GRADE',
+            'QUIZ_ATTEMPT_DISQUALIFY',
             'Grade',
-            "Chấm bài tự luận (Writing) của học viên {$submission['student_name']}: Điểm {$avgScore}/9",
-            'WritingSubmission',
-            (string)$submissionId,
-            null,
-            ['scores' => $scores, 'avg_score' => $avgScore, 'feedback' => truncate($feedback, 100)]
+            "Hủy bài làm #{$id} của học viên do vi phạm quy chế. Lý do: {$reason}",
+            'QuizAttempt',
+            (string)$id,
+            ['score' => $attempt['score']],
+            ['status' => 'disqualified', 'score' => 0.0, 'reason' => $reason]
         );
 
-        $this->session->flash('success', "Đã chấm điểm {$avgScore}/9 cho bài của {$submission['student_name']}.");
-        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes/pending-writing');
+        $this->session->flash('warning', 'Đã hủy bài thi (Disqualify) do vi phạm quy chế.');
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$attempt['quiz_id']}/submissions");
+    }
+
+    /**
+     * Đặt lại bài thi / lượt thi (Reset Attempt)
+     */
+    public function resetAttempt(string $attemptId): void
+    {
+        $id = (int)$attemptId;
+        $attempt = $this->quizModel->getAttemptResult($id);
+        if (!$attempt) {
+            $this->session->flash('error', 'Không tìm thấy bài làm.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            return;
+        }
+
+        $teacherId = (int) $this->session->currentUser()['id'];
+        $quizClassIds = $this->quizModel->getClassIds((int) $attempt['quiz_id']);
+        if (!$this->isAdmin() && !$this->canAccessQuiz(['class_ids' => $quizClassIds], $teacherId)) {
+            $this->session->flash('error', 'Bạn không có quyền thao tác trên bài làm này.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            return;
+        }
+
+        $quizId = (int)$attempt['quiz_id'];
+        $reason = trim($this->input('reason', 'Cho phép thi lại'));
+        $this->quizModel->resetAttempt($id, $teacherId, $reason);
+
+        audit_log(
+            'QUIZ_ATTEMPT_RESET',
+            'Grade',
+            "Đặt lại lượt thi attempt #{$id} cho học viên. Lý do: {$reason}",
+            'QuizAttempt',
+            (string)$id,
+            ['attempt' => $attempt],
+            null
+        );
+
+        $this->session->flash('success', 'Đã đặt lại lượt thi thành công. Học viên có thể làm lại bài.');
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$quizId}/submissions");
+    }
+
+    /**
+     * Giáo viên / Admin tiếp nhận đơn phúc khảo của bài thi
+     */
+    public function startAppeal(string $attemptId): void
+    {
+        $id = (int)$attemptId;
+        $attempt = $this->quizModel->getAttemptResult($id);
+        if (!$attempt) {
+            $this->session->flash('error', 'Không tìm thấy bài làm.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            return;
+        }
+
+        $teacherId = (int) $this->session->currentUser()['id'];
+        $quizClassIds = $this->quizModel->getClassIds((int) $attempt['quiz_id']);
+        if (!$this->isAdmin() && !$this->canAccessQuiz(['class_ids' => $quizClassIds], $teacherId)) {
+            $this->session->flash('error', 'Bạn không có quyền thao tác trên bài làm này.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            return;
+        }
+
+        require_once __DIR__ . '/../../models/SupportRequestModel.php';
+        $supportModel = new SupportRequestModel();
+        $appeal = $supportModel->getAppealByAttemptId($id);
+
+        if (!$appeal) {
+            $this->session->flash('error', 'Không tìm thấy đơn phúc khảo cho bài thi này.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$attempt['quiz_id']}/submissions");
+            return;
+        }
+
+        $supportModel->startProcessing((int)$appeal['id'], $teacherId);
+
+        audit_log(
+            'GRADE_APPEAL_START',
+            'Support',
+            "Giáo viên/Admin tiếp nhận đơn phúc khảo bài thi attempt #{$id} [{$attempt['quiz_title']}].",
+            'QuizAttempt',
+            (string)$id,
+            ['status' => $appeal['status']],
+            ['status' => 'processing']
+        );
+
+        $this->session->flash('info', 'Đã tiếp nhận đơn phúc khảo. Bạn có thể tiến hành chấm lại hoặc gửi đề xuất sửa điểm.');
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$attempt['quiz_id']}/submissions");
+    }
+
+    /**
+     * Giáo viên / Admin đề xuất sửa điểm phúc khảo gửi lên Manager
+     */
+    public function proposeGradeAppeal(): void
+    {
+        $attemptId = (int)($_POST['attempt_id'] ?? 0);
+        $newScore = isset($_POST['new_score']) && is_numeric($_POST['new_score']) ? (float)$_POST['new_score'] : null;
+        $note = trim($_POST['teacher_note'] ?? '');
+
+        $attempt = $this->quizModel->getAttemptResult($attemptId);
+        if (!$attempt || $newScore === null) {
+            $this->session->flash('error', 'Thông tin điểm hoặc bài thi không hợp lệ.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            return;
+        }
+
+        $currentUser = $this->session->currentUser();
+        $teacherId = (int)$currentUser['id'];
+        $teacherName = $currentUser['full_name'] ?? 'Giáo viên';
+
+        $quizClassIds = $this->quizModel->getClassIds((int) $attempt['quiz_id']);
+        if (!$this->isAdmin() && !$this->canAccessQuiz(['class_ids' => $quizClassIds], $teacherId)) {
+            $this->session->flash('error', 'Bạn không có quyền thao tác trên bài làm này.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            return;
+        }
+
+        require_once __DIR__ . '/../../models/SupportRequestModel.php';
+        $supportModel = new SupportRequestModel();
+        $appeal = $supportModel->getAppealByAttemptId($attemptId);
+
+        require_once __DIR__ . '/../../models/ChangeRequestModel.php';
+        $changeRequestModel = new ChangeRequestModel();
+
+        $beforeData = [
+            'attempt_id'    => $attemptId,
+            'student_id'    => (int)$attempt['student_id'],
+            'student_name'  => $attempt['student_name'] ?? 'Học viên',
+            'quiz_id'       => (int)$attempt['quiz_id'],
+            'quiz_title'    => $attempt['quiz_title'],
+            'skill_type'    => $attempt['skill_type'] ?? '',
+            'current_score' => (float)$attempt['score'],
+        ];
+
+        $afterData = [
+            'attempt_id'    => $attemptId,
+            'student_id'    => (int)$attempt['student_id'],
+            'student_name'  => $attempt['student_name'] ?? 'Học viên',
+            'quiz_id'       => (int)$attempt['quiz_id'],
+            'quiz_title'    => $attempt['quiz_title'],
+            'skill_type'    => $attempt['skill_type'] ?? '',
+            'current_score' => (float)$attempt['score'],
+            'score'         => $newScore,
+            'desired_score' => $newScore,
+            'reason'        => $appeal['reason'] ?? 'Phúc khảo điểm',
+            'proposer_note' => $note,
+        ];
+
+        $title = "Đề xuất sửa điểm phúc khảo: {$attempt['quiz_title']} (HV: {$beforeData['student_name']})";
+
+        $reqId = $changeRequestModel->createRequest(
+            ChangeRequestModel::ENTITY_GRADE_APPEAL,
+            ChangeRequestModel::ACTION_APPEAL,
+            $attemptId,
+            $title,
+            $beforeData,
+            $afterData,
+            null,
+            $teacherId,
+            $teacherName,
+            "Đề xuất sửa điểm từ {$beforeData['current_score']} -> {$newScore}. Nhận xét chuyên môn: {$note}"
+        );
+
+        if ($appeal) {
+            $db = Database::getInstance();
+            $db->execute(
+                "UPDATE support_requests 
+                 SET status = 'pending_approval', 
+                     admin_note = ? 
+                 WHERE id = ?",
+                ["Giáo viên [{$teacherName}] đề xuất điểm mới: {$newScore}. Nhận xét: {$note}", (int)$appeal['id']]
+            );
+        }
+
+        audit_log(
+            'GRADE_APPEAL_PROPOSE',
+            'Grade',
+            "Giáo viên [{$teacherName}] gửi đề xuất sửa điểm phúc khảo bài thi #{$attemptId}: {$beforeData['current_score']} -> {$newScore} lên Quản lý.",
+            'QuizAttempt',
+            (string)$attemptId,
+            $beforeData,
+            $afterData
+        );
+
+        $this->session->flash('success', "Đã gửi đề xuất điều chỉnh điểm ({$beforeData['current_score']} -> {$newScore}) lên Quản lý (Manager) xét duyệt thành công!");
+        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$attempt['quiz_id']}/submissions");
     }
 
     // ═══════════════════════════════════════════════════════════

@@ -267,11 +267,96 @@ class QuizController extends Controller
             $writingSubmissions = $this->quizModel->getWritingSubmissionsByAttempt((int) $id);
         }
 
+        $changeRequestModel = new ChangeRequestModel();
+        $latestAppeal = $changeRequestModel->getLatestRequestForTarget(ChangeRequestModel::ENTITY_GRADE_APPEAL, (int) $id);
+
+        $supportModel = new SupportRequestModel();
+        $supportAppeal = $supportModel->getAppealByAttemptId((int) $id);
+
         $this->view('student/quizzes/result', [
             'title'              => 'Kết quả: ' . $attempt['quiz_title'],
             'currentUser'        => $this->session->currentUser(),
             'attempt'            => $attempt,
             'writingSubmissions' => $writingSubmissions,
+            'latestAppeal'       => $latestAppeal,
+            'supportAppeal'      => $supportAppeal,
         ], 'student');
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // GRADE APPEAL — Gửi đơn phúc khảo điểm
+    // ═══════════════════════════════════════════════════════════
+
+    public function submitAppeal(): void
+    {
+        $attemptId = (int) ($_POST['attempt_id'] ?? 0);
+        $reason = trim($_POST['reason'] ?? '');
+        $desiredScore = isset($_POST['desired_score']) && is_numeric($_POST['desired_score']) ? (float)$_POST['desired_score'] : null;
+
+        $student = $this->session->currentUser();
+        $studentId = (int) $student['id'];
+
+        $attempt = $this->quizModel->getAttemptResult($attemptId);
+        if (!$attempt || (int)$attempt['student_id'] !== $studentId) {
+            $this->session->flash('error', 'Không tìm thấy bài làm hợp lệ.');
+            $this->redirect('student/quizzes');
+            return;
+        }
+
+        if (($attempt['status'] ?? '') === 'disqualified') {
+            $this->session->flash('error', 'Bài thi đã bị hủy do vi phạm quy chế, không thể gửi đơn phúc khảo.');
+            $this->redirect("student/quizzes/result/{$attemptId}");
+            return;
+        }
+
+        if ($reason === '') {
+            $this->session->flash('error', 'Vui lòng nhập lý do phúc khảo cụ thể.');
+            $this->redirect("student/quizzes/result/{$attemptId}");
+            return;
+        }
+
+        $supportModel = new SupportRequestModel();
+        $existingAppeal = $supportModel->getAppealByAttemptId($attemptId);
+        if ($existingAppeal && in_array($existingAppeal['status'], ['sent', 'processing', 'pending_approval'], true)) {
+            $this->session->flash('warning', 'Bài thi này đã có đơn phúc khảo đang được xử lý.');
+            $this->redirect("student/quizzes/result/{$attemptId}");
+            return;
+        }
+
+        $title = "Đơn phúc khảo điểm bài thi: {$attempt['quiz_title']} (HV: {$student['full_name']})";
+        $supportContent = "Yêu cầu phúc khảo điểm bài thi \"{$attempt['quiz_title']}\".\n"
+            . "- Điểm hiện tại: " . number_format((float)$attempt['score'], 1) . "/9.0\n"
+            . ($desiredScore !== null ? "- Điểm mong muốn xem lại: " . number_format($desiredScore, 1) . "/9.0\n" : "")
+            . "- Lý do phúc khảo: " . $reason;
+
+        // Lấy class_id của quiz nếu có
+        $db = Database::getInstance();
+        $quizClass = $db->queryOne("SELECT class_id FROM quiz_classes WHERE quiz_id = ? LIMIT 1", [(int)$attempt['quiz_id']]);
+        $classId = !empty($quizClass['class_id']) ? (int)$quizClass['class_id'] : null;
+
+        // Tạo đơn hỗ trợ với trạng thái ban đầu 'sent' để Admin/Giáo viên tiếp nhận
+        $supportModel->createGeneral($studentId, [
+            'account_type'       => 'student',
+            'title'              => $title,
+            'content'            => $supportContent,
+            'reason'             => $reason,
+            'request_type'       => 'grade_appeal',
+            'current_class_id'   => $classId,
+            'page_url'           => url("student/quizzes/result/{$attemptId}"),
+            'contract_reference' => "ATTEMPT-{$attemptId}"
+        ]);
+
+        audit_log(
+            'GRADE_APPEAL_SUBMIT',
+            'Grade',
+            "Học viên {$student['full_name']} gửi đơn phúc khảo bài thi #{$attemptId} [{$attempt['quiz_title']}]. Lý do: {$reason}",
+            'QuizAttempt',
+            (string)$attemptId,
+            ['current_score' => (float)$attempt['score']],
+            ['desired_score' => $desiredScore, 'reason' => $reason]
+        );
+
+        $this->session->flash('success', 'Đã gửi đơn phúc khảo thành công. Quản trị viên hoặc Giáo viên phụ trách sẽ tiếp nhận và xử lý bài thi của bạn.');
+        $this->redirect("student/quizzes/result/{$attemptId}");
     }
 }

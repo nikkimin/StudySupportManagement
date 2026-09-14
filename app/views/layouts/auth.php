@@ -173,10 +173,21 @@
            Nguyên tắc: nền tối → chữ sáng | nền sáng → chữ tối
            ============================================================ */
 
-        /* Smooth transition */
-        *, *::before, *::after {
-            transition: background-color 0.3s ease, color 0.3s ease,
-                        border-color 0.3s ease, box-shadow 0.3s ease;
+        /* Targeted smooth transition without layout thrashing */
+        body, header, footer, .card, .main-card, .btn, .nav-link,
+        .feature-card, .teacher-card, .home-news-card, .home-doc-card,
+        .about-intro-section, .about-value-box, .proof-stat-card,
+        .achievement-card, .testimonial-card, .course-public-card,
+        .home-edu-container, .login-edu-container {
+            transition: background-color 0.25s ease, color 0.2s ease,
+                        border-color 0.25s ease;
+        }
+
+        /* Khi đang chuyển theme (theme-transitioning): tạm tắt transition các phần tử phức tạp để tránh lag giật */
+        html.theme-transitioning *,
+        html.theme-transitioning *::before,
+        html.theme-transitioning *::after {
+            transition: none !important;
         }
 
         /* ── Body ── */
@@ -450,16 +461,18 @@
 
     <?php require_once __DIR__ . '/../partials/header.php'; ?>
 
-    <?php $isLogin = isset($isLoginPage) && $isLoginPage; ?>
-    <main class="flex-grow-1 d-flex <?= $isLogin ? 'align-items-start pt-2 pt-md-3' : 'align-items-center' ?> justify-content-center px-3 pb-3 <?= $isLogin ? 'px-md-2 pb-md-2' : 'p-md-5' ?>">
-        <?php 
+    <?php 
+        $isLogin = isset($isLoginPage) && $isLoginPage; 
+        $isHome  = isset($isHomePage) && $isHomePage;
+        $isRoadmap = isset($isRoadmapPage) && $isRoadmapPage;
+        $isFullBleed = $isLogin || $isHome || $isRoadmap;
+
         // Tạo một mảng chứa các trang muốn hiển thị FULL màn hình public rộng rãi
-        // Tự động kiểm tra dựa trên biến kiểm tra từ Controller hoặc URL URI hiện tại
-        $fullWidthPages = ['tin-tuc', 'news', 'tai-lieu', 'document', 'courses'];
+        $fullWidthPages = ['tin-tuc', 'news', 'tai-lieu', 'document', 'courses', 'lo-trinh', 'giao-vien', 'gioi-thieu'];
         $isFullWidth = false;
 
         foreach ($fullWidthPages as $page) {
-            if (strpos($_SERVER['REQUEST_URI'], $page) !== false) {
+            if (strpos($_SERVER['REQUEST_URI'] ?? '', $page) !== false) {
                 $isFullWidth = true;
                 break;
             }
@@ -474,11 +487,19 @@
         if (isset($isAboutPage) && $isAboutPage === true) $isFullWidth = true;
         if (isset($isTeachersPage) && $isTeachersPage === true) $isFullWidth = true;
         if (isset($isRoadmapPage) && $isRoadmapPage === true) $isFullWidth = true;
-        ?>
 
+        if ($isFullBleed) {
+            $mainClass = 'flex-grow-1 d-flex align-items-stretch p-0';
+        } elseif ($isFullWidth) {
+            $mainClass = 'flex-grow-1 w-100 d-block p-0';
+        } else {
+            $mainClass = 'flex-grow-1 d-flex align-items-center px-3 pb-3 p-md-5 justify-content-center';
+        }
+    ?>
+    <main class="<?= $mainClass ?>">
         <?php if ($isFullWidth): ?>
             
-            <div class="container-fluid <?= $isLogin ? 'py-0' : 'py-4' ?>">
+            <div class="<?= $isFullBleed ? 'container-fluid p-0' : 'w-100' ?>">
                 <?= $content ?>
             </div>
 

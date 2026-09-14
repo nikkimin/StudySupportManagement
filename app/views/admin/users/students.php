@@ -228,7 +228,7 @@
                 <?php $stt = isset($page, $limit) ? ($page - 1) * $limit + 1 : (isset($stt) ? $stt : 1); ?>
                 <?php if (!empty($users)): ?>
                     <?php foreach ($users as $u): ?>
-                    <tr class="hover-bg-surface-low border-bottom">
+                    <tr class="hover-bg-surface-low border-bottom" id="user-<?= $u['id'] ?>" data-highlight-id="<?= $u['id'] ?>">
 
                         <!-- ID -->
                         <td class="px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">

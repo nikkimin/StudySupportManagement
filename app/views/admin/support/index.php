@@ -234,7 +234,7 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
                         $accType = $req['account_type'] ?? $req['role'] ?? 'guest';
                         $accTypeLabel = $roleLabels[$accType] ?? 'Khách';
                     ?>
-                    <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low" data-req-id="<?= (int)$req['id'] ?>">
+                    <tr style="border-color:var(--outline-variant);" class="hover-bg-surface-low" id="ticket-<?= (int)$req['id'] ?>" data-highlight-id="<?= (int)$req['id'] ?>" data-req-id="<?= (int)$req['id'] ?>">
                         <td class="px-4 py-3">
                             <input type="checkbox" class="form-check-input select-req-checkbox" value="<?= (int)$req['id'] ?>" 
                                    data-status="<?= e($req['status']) ?>" data-type="<?= e($req['request_type']) ?>">
@@ -461,6 +461,10 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
                                 <option value="">Chọn lớp học...</option>
                             </select>
                         </div>
+                        <div class="mb-2 d-none" id="adminGradeAppealArea">
+                            <label class="form-label small fw-semibold text-muted mb-1">Điểm mới đề xuất <span class="text-danger">*</span> (Thang 0.0 - 9.0)</label>
+                            <input type="number" step="0.1" min="0" max="9" id="adminProposedScore" class="form-control" placeholder="VD: 7.5" style="font-size:0.85rem;">
+                        </div>
                         <div class="mb-2">
                             <label class="form-label small fw-semibold text-muted mb-1" id="responseLabel">Nội dung phản hồi / Lý do từ chối <span class="text-danger">*</span></label>
                             <textarea id="processAdminNote" class="form-control" rows="3" placeholder="Nhập phản hồi gửi đến người dùng..." style="font-size:0.85rem;"></textarea>
@@ -469,6 +473,7 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
                              <button type="button" id="modalApproveBtn" class="btn btn-success btn-sm rounded-pill px-3 fw-bold d-none" onclick="approveCurrentRequest()">Duyệt yêu cầu</button>
                              <button type="button" id="modalRejectBtn" class="btn btn-danger btn-sm rounded-pill px-3 fw-bold d-none" onclick="rejectCurrentRequest()">Từ chối đơn</button>
                              <button type="button" id="modalCompleteBtn" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold d-none" onclick="completeCurrentRequest()">Hoàn tất đơn</button>
+                             <button type="button" id="modalProposeGradeBtn" class="btn btn-warning btn-sm rounded-pill px-3 fw-bold d-none text-dark" onclick="proposeGradeChangeCurrentRequest()">Đề xuất sửa điểm lên Manager</button>
                         </div>
                     </div>
                 </div>
@@ -767,27 +772,74 @@ function viewDetails(req) {
         }
         
         if (canComplete) {
-            modalCompleteBtn.classList.remove('d-none');
-            
-            // Hiển thị chọn lớp nếu là xếp lớp / chuyển lớp
-            const needsClass = ['course_registration', 'class_transfer'].includes(req.request_type);
-            if (needsClass && isAdmin) {
-                adminClassSelectionArea.classList.remove('d-none');
-                const classSelect = document.getElementById('processClassId');
-                classSelect.innerHTML = '<option value="">Chọn lớp học...</option>';
-                classSelect.required = true;
+            // Đơn phúc khảo không hoàn tất trực tiếp mà gửi đề xuất lên Manager
+            if (req.request_type === 'grade_appeal') {
+                modalCompleteBtn.classList.add('d-none');
+                if (isAdmin && ['sent', 'processing'].includes(req.status)) {
+                    document.getElementById('adminGradeAppealArea').classList.remove('d-none');
+                    document.getElementById('modalProposeGradeBtn').classList.remove('d-none');
+                    document.getElementById('adminProposedScore').value = '';
+                    processAdminNote.placeholder = "Nhập nhận xét chuyên môn hoặc lý do đề xuất sửa điểm...";
+                }
+            } else {
+                modalCompleteBtn.classList.remove('d-none');
                 
-                activeClasses
-                    .filter(item => !req.course_id || Number(item.course_id) === Number(req.course_id))
-                    .forEach(item => {
-                        const option = new Option(item.name + (item.schedule ? ' - ' + item.schedule : ''), item.id);
-                        classSelect.add(option);
-                    });
+                // Hiển thị chọn lớp nếu là xếp lớp / chuyển lớp
+                const needsClass = ['course_registration', 'class_transfer'].includes(req.request_type);
+                if (needsClass && isAdmin) {
+                    adminClassSelectionArea.classList.remove('d-none');
+                    const classSelect = document.getElementById('processClassId');
+                    classSelect.innerHTML = '<option value="">Chọn lớp học...</option>';
+                    classSelect.required = true;
+                    
+                    activeClasses
+                        .filter(item => !req.course_id || Number(item.course_id) === Number(req.course_id))
+                        .forEach(item => {
+                            const option = new Option(item.name + (item.schedule ? ' - ' + item.schedule : ''), item.id);
+                            classSelect.add(option);
+                        });
+                }
             }
         }
     }
 
     new bootstrap.Modal(document.getElementById('detailModal')).show();
+}
+
+function proposeGradeChangeCurrentRequest() {
+    if (!currentRequest) return;
+    const scoreInput = document.getElementById('adminProposedScore');
+    const newScore = parseFloat(scoreInput.value);
+    const note = document.getElementById('processAdminNote').value.trim();
+
+    if (isNaN(newScore) || newScore < 0 || newScore > 9) {
+        alert('Vui lòng nhập điểm số đề xuất hợp lệ (từ 0.0 đến 9.0).');
+        scoreInput.focus();
+        return;
+    }
+
+    if (!note) {
+        alert('Vui lòng nhập nhận xét chuyên môn hoặc lý do đề xuất sửa điểm.');
+        document.getElementById('processAdminNote').focus();
+        return;
+    }
+
+    if (!confirm(`Xác nhận gửi đề xuất sửa điểm (${newScore}/9.0) lên Quản lý (Manager) xét duyệt?`)) return;
+
+    fetch('<?= url('admin/support/propose-grade-change') ?>', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'id=' + currentRequest.id + '&new_score=' + encodeURIComponent(newScore) + '&admin_note=' + encodeURIComponent(note) + '&_csrf_token=' + encodeURIComponent(csrfToken)
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.success) {
+            alert(d.message);
+            window.location.reload();
+        } else {
+            alert(d.message || 'Lỗi khi gửi đề xuất.');
+        }
+    });
 }
 
 function completeCurrentRequest() {

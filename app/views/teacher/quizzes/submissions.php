@@ -22,6 +22,8 @@ $avgScore = $scoreCount > 0 ? round($totalScore / $scoreCount, 1) : 0;
 $notDone = $totalStudents - $doneCount;
 $passScore = (float)$quiz['pass_score'];
 $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
+$baseRole = currentRole() === 'admin' ? 'admin' : 'teacher';
+$appealsMap = $appealsMap ?? [];
 ?>
 
 <!-- Header -->
@@ -100,6 +102,14 @@ $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
                         $done = $s['attempt_count'] > 0;
                         $passed = $s['best_score'] !== null && (float)$s['best_score'] >= $passScore;
                         $lastAttempt = $done ? $s['attempts'][0] : null;
+                        
+                        $hasActiveAppeal = false;
+                        foreach ($s['attempts'] ?? [] as $a) {
+                            if (isset($appealsMap[(int)$a['id']]) && in_array($appealsMap[(int)$a['id']]['status'], ['sent', 'processing', 'pending_approval'], true)) {
+                                $hasActiveAppeal = true;
+                                break;
+                            }
+                        }
                     ?>
                     <tr>
                         <td class="px-4 py-3 text-secondary fw-semibold"><?= $idx + 1 ?></td>
@@ -136,6 +146,13 @@ $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
                                     ✗ Chưa nộp
                                 </span>
                             <?php endif; ?>
+                            <?php if ($hasActiveAppeal): ?>
+                                <div class="mt-1">
+                                    <span class="badge bg-warning text-dark px-2.5 py-1 rounded-pill fw-bold" style="font-size:0.68rem;" title="Học viên đã gửi đơn phúc khảo điểm">
+                                        <span class="material-symbols-outlined align-middle" style="font-size:0.8rem;">rate_review</span> Có phúc khảo
+                                    </span>
+                                </div>
+                            <?php endif; ?>
                         </td>
                         <td class="px-3 py-3 text-center fw-semibold">
                             <?= $s['attempt_count'] ?> / <?= $maxAttempts === 0 ? 'Tự do' : ($maxAttempts + (int)($s['extra_attempts'] ?? 0)) ?>
@@ -151,14 +168,18 @@ $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
                                 <span class="fw-bold fs-6 <?= $passed ? 'text-success' : 'text-danger' ?>">
                                     <?= $s['best_score'] ?>
                                 </span>
-                                <span class="text-secondary small">/10</span>
+                                <span class="text-secondary small">/9.0</span>
                             <?php else: ?>
                                 <span class="text-muted">—</span>
                             <?php endif; ?>
                         </td>
                         <td class="px-3 py-3 text-center">
                             <?php if ($done): ?>
-                                <?php if ($s['best_score'] === null): ?>
+                                <?php if ($lastAttempt && ($lastAttempt['status'] ?? '') === 'disqualified'): ?>
+                                    <span class="badge bg-danger text-white px-3 py-2 rounded-pill fw-bold" style="font-size:0.75rem;" title="<?= e($lastAttempt['disqualification_reason'] ?? 'Vi phạm quy chế') ?>">
+                                        ⚠️ Bị hủy (Vi phạm)
+                                    </span>
+                                <?php elseif ($s['best_score'] === null): ?>
                                     <span class="badge bg-warning-container text-warning px-3 py-2 rounded-pill fw-bold" style="font-size:0.75rem;">Chờ chấm</span>
                                 <?php elseif ($passed): ?>
                                     <span class="badge bg-success-container text-success px-3 py-2 rounded-pill fw-bold" style="font-size:0.75rem;">Đạt</span>
@@ -177,17 +198,67 @@ $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
                             <?php if ($done): ?>
                                 <div class="dropdown">
                                     <button class="btn btn-sm btn-outline-primary rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                        Xem bài làm
+                                        Xem bài &amp; Xử lý
                                     </button>
-                                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
-                                        <?php foreach ($s['attempts'] as $ai => $att): ?>
-                                            <li>
-                                                <a class="dropdown-item rounded-3 d-flex justify-content-between align-items-center gap-3 py-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/review/{$att['id']}") ?>">
-                                                    <span><?= !empty($att['is_practice']) ? '🔁 Luyện tập' : 'Lượt ' . ($s['attempt_count'] - $ai) ?></span>
-                                                    <span class="fw-bold font-monospace text-primary">
-                                                        <?= $att['score'] !== null ? $att['score'] . '/10' : 'Chờ chấm ✍️' ?>
-                                                    </span>
-                                                </a>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="min-width: 250px;">
+                                        <?php foreach ($s['attempts'] as $ai => $att): 
+                                            $isDisq = ($att['status'] ?? '') === 'disqualified';
+                                            $isPractice = !empty($att['is_practice']);
+                                            $attemptNum = $s['attempt_count'] - $ai;
+                                            $attAppeal = $appealsMap[(int)$att['id']] ?? null;
+                                        ?>
+                                            <li class="p-2 <?= $ai > 0 ? 'border-top' : '' ?>">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <span class="fw-bold small"><?= $isPractice ? '🔁 Luyện tập' : 'Lượt ' . $attemptNum ?></span>
+                                                    <div>
+                                                        <?php if ($attAppeal): ?>
+                                                            <?php if ($attAppeal['status'] === 'sent'): ?>
+                                                                <span class="badge bg-warning text-dark small me-1" style="font-size:0.65rem;">Phúc khảo mới</span>
+                                                            <?php elseif ($attAppeal['status'] === 'processing'): ?>
+                                                                <span class="badge bg-info text-dark small me-1" style="font-size:0.65rem;">Đang xử lý</span>
+                                                            <?php elseif ($attAppeal['status'] === 'pending_approval'): ?>
+                                                                <span class="badge bg-primary text-white small me-1" style="font-size:0.65rem;">Chờ duyệt</span>
+                                                            <?php elseif ($attAppeal['status'] === 'completed'): ?>
+                                                                <span class="badge bg-success text-white small me-1" style="font-size:0.65rem;">Đã duyệt</span>
+                                                            <?php elseif ($attAppeal['status'] === 'rejected'): ?>
+                                                                <span class="badge bg-danger text-white small me-1" style="font-size:0.65rem;">Từ chối</span>
+                                                            <?php endif; ?>
+                                                        <?php endif; ?>
+                                                        <?php if ($isDisq): ?>
+                                                            <span class="badge bg-danger text-white small" style="font-size:0.65rem;" title="<?= e($att['disqualification_reason'] ?? '') ?>">Bị hủy</span>
+                                                        <?php else: ?>
+                                                            <span class="fw-bold font-monospace text-primary small">
+                                                                <?= $att['score'] !== null ? $att['score'] . '/9.0' : 'Chờ chấm ✍️' ?>
+                                                            </span>
+                                                        <?php endif; ?>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex gap-1 mt-1 flex-wrap">
+                                                    <a class="btn btn-xs btn-outline-primary py-0.5 px-2 rounded small" style="font-size:0.75rem;" href="<?= url($baseRole . "/quizzes/review/{$att['id']}") ?>">
+                                                        <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">visibility</span> Xem
+                                                    </a>
+                                                    <?php if ($attAppeal && $attAppeal['status'] === 'sent'): ?>
+                                                        <form method="POST" action="<?= url($baseRole . "/quizzes/attempts/{$att['id']}/start-appeal") ?>" class="d-inline">
+                                                            <?= csrfField() ?>
+                                                            <button type="submit" class="btn btn-xs btn-outline-info py-0.5 px-2 rounded small text-dark" style="font-size:0.75rem;" title="Tiếp nhận đơn phúc khảo">
+                                                                <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">pending_actions</span> Tiếp nhận
+                                                            </button>
+                                                        </form>
+                                                    <?php endif; ?>
+                                                    <?php if ($attAppeal && in_array($attAppeal['status'], ['processing', 'sent'], true)): ?>
+                                                        <button type="button" class="btn btn-xs btn-outline-success py-0.5 px-2 rounded small" style="font-size:0.75rem;" onclick="openProposeAppealModal(<?= (int)$att['id'] ?>, '<?= e(addslashes($s['full_name'])) ?>', <?= (float)($att['score'] ?? 0) ?>, '<?= e(addslashes($attAppeal['reason'] ?? '')) ?>')">
+                                                            <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">rate_review</span> Sửa điểm
+                                                        </button>
+                                                    <?php endif; ?>
+                                                    <?php if (!$isDisq): ?>
+                                                        <button type="button" class="btn btn-xs btn-outline-danger py-0.5 px-2 rounded small" style="font-size:0.75rem;" onclick="openDisqualifyModal(<?= (int)$att['id'] ?>, '<?= e(addslashes($s['full_name'])) ?>', <?= $attemptNum ?>)">
+                                                            <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">gavel</span> Hủy
+                                                        </button>
+                                                    <?php endif; ?>
+                                                    <button type="button" class="btn btn-xs btn-outline-warning py-0.5 px-2 rounded small text-dark" style="font-size:0.75rem;" onclick="openResetModal(<?= (int)$att['id'] ?>, '<?= e(addslashes($s['full_name'])) ?>', <?= $attemptNum ?>)">
+                                                        <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">restart_alt</span> Reset
+                                                    </button>
+                                                </div>
                                             </li>
                                         <?php endforeach; ?>
                                     </ul>
@@ -214,6 +285,123 @@ $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
     </div>
 </div>
 
+<!-- Modal Hủy Bài Làm Vi Phạm (Disqualify) -->
+<div class="modal fade" id="disqualifyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="POST" id="disqualifyForm" action="">
+                <?= csrfField() ?>
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-danger d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined">gavel</span>
+                        Hủy Bài Thi Do Vi Phạm Quy Chế
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <p class="text-secondary small mb-3">
+                        Bạn đang hủy kết quả bài làm <strong id="disqAttemptLabel"></strong> của học viên <strong id="disqStudentName" class="text-dark"></strong>.
+                        Bài thi sẽ bị gán <strong>0.0 điểm</strong> và học viên sẽ nhận được thông báo cảnh báo kỷ luật.
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Lý do vi phạm quy chế <span class="text-danger">*</span></label>
+                        <textarea name="reason" class="form-control" rows="3" required placeholder="VD: Nhờ người làm bài hộ, mở tab tra cứu tài liệu trái phép, sử dụng công cụ AI..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">
+                        Xác nhận Hủy bài thi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Đặt Lại Lượt Thi (Reset Attempt) -->
+<div class="modal fade" id="resetModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="POST" id="resetForm" action="">
+                <?= csrfField() ?>
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-warning-emphasis d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined">restart_alt</span>
+                        Đặt Lại Lượt Thi (Reset Attempt)
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <p class="text-secondary small mb-3">
+                        Hành động này sẽ xóa dữ liệu lượt làm bài <strong id="resetAttemptLabel"></strong> của học viên <strong id="resetStudentName" class="text-dark"></strong>.
+                        Lượt làm bài sẽ được hoàn trả để học viên có thể thi lại từ đầu.
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Ghi chú / Lý do cho phép thi lại (Tùy chọn)</label>
+                        <input type="text" name="reason" class="form-control" placeholder="VD: Gặp sự cố mất kết nối mạng, cho phép thi lại có giám sát...">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-warning rounded-pill px-4 fw-bold shadow-sm text-dark">
+                        Xác nhận Đặt lại lượt thi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Đề Xuất Sửa Điểm Phúc Khảo -->
+<div class="modal fade" id="proposeAppealModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="POST" id="proposeAppealForm" action="<?= url($baseRole . '/quizzes/appeals/propose') ?>">
+                <?= csrfField() ?>
+                <input type="hidden" name="attempt_id" id="appealAttemptId" value="0">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined">rate_review</span>
+                        Đề Xuất Sửa Điểm Phúc Khảo
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body py-3">
+                    <div class="p-3 bg-light rounded-3 mb-3 border">
+                        <div class="row g-2 small">
+                            <div class="col-6"><strong>Học viên:</strong> <span id="appealStudentName"></span></div>
+                            <div class="col-6"><strong>Điểm hiện tại:</strong> <span id="appealCurrentScore" class="fw-bold text-primary"></span>/9.0</div>
+                            <div class="col-12 mt-2">
+                                <strong>Lý do khiếu nại của học viên:</strong>
+                                <div id="appealReasonText" class="text-secondary fst-italic mt-1"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Điểm mới đề xuất <span class="text-danger">*</span> (Thang 0.0 - 9.0)</label>
+                        <input type="number" step="0.1" min="0" max="9" name="new_score" id="appealNewScore" class="form-control" required placeholder="VD: 7.5">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Nhận xét chuyên môn / Ghi chú khảo thí <span class="text-danger">*</span></label>
+                        <textarea name="teacher_note" class="form-control" rows="3" required placeholder="VD: Đã chấm lại tiêu chí Task Response và Coherence, học viên đáp ứng đủ ý..."></textarea>
+                    </div>
+                    <div class="alert alert-info border-0 rounded-3 p-2.5 small mb-0 d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined fs-5 text-info">info</span>
+                        <span>Đề xuất này sẽ được gửi lên <strong>Quản lý (Manager)</strong> để thẩm định và phê duyệt chính thức.</span>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                        Gửi Đề Xuất Lên Manager
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.form-grant-attempt').forEach(f => {
@@ -224,4 +412,30 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+
+function openDisqualifyModal(attemptId, studentName, attemptNum) {
+    document.getElementById('disqStudentName').textContent = studentName;
+    document.getElementById('disqAttemptLabel').textContent = 'Lượt ' + attemptNum;
+    document.getElementById('disqualifyForm').action = '<?= url($baseRole . '/quizzes/attempts/') ?>' + attemptId + '/disqualify';
+    const modal = new bootstrap.Modal(document.getElementById('disqualifyModal'));
+    modal.show();
+}
+
+function openResetModal(attemptId, studentName, attemptNum) {
+    document.getElementById('resetStudentName').textContent = studentName;
+    document.getElementById('resetAttemptLabel').textContent = 'Lượt ' + attemptNum;
+    document.getElementById('resetForm').action = '<?= url($baseRole . '/quizzes/attempts/') ?>' + attemptId + '/reset';
+    const modal = new bootstrap.Modal(document.getElementById('resetModal'));
+    modal.show();
+}
+
+function openProposeAppealModal(attemptId, studentName, currentScore, reason) {
+    document.getElementById('appealAttemptId').value = attemptId;
+    document.getElementById('appealStudentName').textContent = studentName;
+    document.getElementById('appealCurrentScore').textContent = Number(currentScore).toFixed(1);
+    document.getElementById('appealReasonText').textContent = reason || 'Không có lý do chi tiết';
+    document.getElementById('appealNewScore').value = Number(currentScore).toFixed(1);
+    const modal = new bootstrap.Modal(document.getElementById('proposeAppealModal'));
+    modal.show();
+}
 </script>

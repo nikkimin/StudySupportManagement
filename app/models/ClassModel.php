@@ -440,4 +440,15 @@ class ClassModel extends Model
             $searchDay++;
         }
     }
+
+    public function getDisplayName(array $class): string
+    {
+        $name = trim($class['name'] ?? '');
+        $room = trim($class['room'] ?? '');
+        
+        if ($room !== '') {
+            return "{$name} - {$room}";
+        }
+        return $name;
+    }
 }

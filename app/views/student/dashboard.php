@@ -30,7 +30,9 @@ $attendanceStats = $attendanceStats ?? ['health' => ['status' => 'safe', 'label'
 $gpa             = $gpa ?? '—';
 $progress        = $progress ?? 0;
 $gradeHistory    = $gradeHistory ?? ['listening' => [], 'reading' => [], 'writing' => []];
+$latestAssessment= $latestAssessment ?? null;
 $recentFeedbacks = $recentFeedbacks ?? [];
+$unreadNotifications = $unreadNotifications ?? [];
 ?>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -194,6 +196,74 @@ $recentFeedbacks = $recentFeedbacks ?? [];
 </div>
 
 <!-- ══════════════════════════════════════════
+     THÔNG BÁO QUAN TRỌNG & KẾT QUẢ PHÚC KHẢO
+══════════════════════════════════════════ -->
+<?php if (!empty($unreadNotifications)): ?>
+<div class="mb-4" id="studentNotificationSection">
+    <?php foreach ($unreadNotifications as $notif): 
+        $isAppeal = ($notif['type'] ?? '') === 'grade_appeal_result';
+        $bgStyle = $isAppeal 
+            ? 'background: linear-gradient(135deg, rgba(244, 152, 25, 0.08) 0%, rgba(22, 83, 142, 0.06) 100%); border: 1.5px solid rgba(244, 152, 25, 0.35);' 
+            : 'background: #ffffff; border: 1px solid var(--outline-variant);';
+        $iconName = $isAppeal ? 'rate_review' : 'notifications';
+        $iconColor = $isAppeal ? '#E65100' : '#16538E';
+    ?>
+    <div class="card border-0 rounded-4 shadow-sm p-3 p-md-3 mb-2.5 position-relative notif-card-<?= (int)$notif['id'] ?>" style="<?= $bgStyle ?>">
+        <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
+            <div class="d-flex align-items-start gap-3 flex-grow-1">
+                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 mt-1" style="width: 44px; height: 44px; background: <?= $isAppeal ? '#FFE0B2' : '#E3F2FD' ?>;">
+                    <span class="material-symbols-outlined fs-4" style="color: <?= $iconColor ?>;"><?= $iconName ?></span>
+                </div>
+                <div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                        <h6 class="fw-bolder mb-0 text-dark" style="font-size: 0.98rem;"><?= e($notif['title']) ?></h6>
+                        <?php if ($isAppeal): ?>
+                            <span class="badge bg-warning text-dark fw-bold rounded-pill px-2.5 py-0.5 small" style="font-size: 0.7rem;">Kết quả phúc khảo</span>
+                        <?php endif; ?>
+                        <span class="text-muted small" style="font-size: 0.75rem;">• <?= date('d/m/Y H:i', strtotime($notif['created_at'])) ?></span>
+                    </div>
+                    <p class="mb-0 text-secondary small" style="line-height: 1.45;"><?= nl2br(e($notif['content'])) ?></p>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 align-self-center mt-2 mt-md-0">
+                <?php if (!empty($notif['link_url'])): ?>
+                    <a href="<?= url($notif['link_url']) ?>" class="btn btn-primary rounded-pill px-3 py-1.5 small fw-bold d-inline-flex align-items-center gap-1.5" style="font-size: 0.8rem;">
+                        <span class="material-symbols-outlined fs-5">visibility</span> Xem bài làm & điểm mới
+                    </a>
+                <?php endif; ?>
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-2.5 py-1.5 small d-inline-flex align-items-center gap-1" style="font-size: 0.75rem;" onclick="markNotifRead(<?= (int)$notif['id'] ?>)">
+                    <span class="material-symbols-outlined fs-6">check</span> Đã xem
+                </button>
+            </div>
+        </div>
+    </div>
+    <?php endforeach; ?>
+</div>
+
+<script>
+function markNotifRead(id) {
+    fetch('<?= url('student/notifications') ?>/' + id + '/read', {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Content-Type': 'application/json'
+        }
+    }).then(r => r.json()).then(res => {
+        if (res.success) {
+            const card = document.querySelector('.notif-card-' + id);
+            if (card) {
+                card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(-10px)';
+                setTimeout(() => card.remove(), 300);
+            }
+        }
+    });
+}
+</script>
+<?php endif; ?>
+
+<!-- ══════════════════════════════════════════
      2. BENTO STATS CARDS
 ══════════════════════════════════════════ -->
 <div class="row g-3 mb-4">
@@ -236,7 +306,7 @@ $recentFeedbacks = $recentFeedbacks ?? [];
 
     <!-- Card 3: Chuyên cần -->
     <div class="col-6 col-lg-3">
-        <a href="<?= url('student/grades') ?>#paneAttendance" class="text-decoration-none">
+        <a href="<?= url('student/reports/learning-path') ?>#paneAttendance" class="text-decoration-none">
             <div class="bento-stat-card h-100 d-flex align-items-center gap-3">
                 <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
                      style="width: 48px; height: 48px; background: #E8F5E9;">
@@ -261,8 +331,8 @@ $recentFeedbacks = $recentFeedbacks ?? [];
                     <span class="material-symbols-outlined fs-4" style="color: #F49819;">military_tech</span>
                 </div>
                 <div>
-                    <h3 class="mb-0 fw-bolder text-on-surface" style="line-height: 1.1; font-size: 1.6rem;"><?= $gpa ?></h3>
-                    <p class="mb-0 text-outline small fw-semibold">Điểm TB tích lũy</p>
+                    <h3 class="mb-0 fw-bolder text-on-surface" style="line-height: 1.1; font-size: 1.6rem;"><?= $gpa ?><span class="fs-6 text-outline fw-medium">/9.0</span></h3>
+                    <p class="mb-0 text-outline small fw-semibold">Điểm TB tích lũy (Band 9.0)</p>
                 </div>
             </div>
         </a>
@@ -428,19 +498,27 @@ $recentFeedbacks = $recentFeedbacks ?? [];
     <div class="col-12 col-lg-6">
         <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
             <div class="d-flex align-items-center justify-content-between mb-4">
-                <a href="<?= url('student/schedule') ?>" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
+                <a href="<?= url('student/schedule') ?>#today" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
                     <span class="material-symbols-outlined text-primary-custom">today</span>
                     <h5 class="fw-bolder mb-0">Lịch học sắp tới</h5>
                 </a>
-                <a href="<?= url('student/schedule') ?>" class="badge rounded-pill fw-bold px-3 py-2 text-decoration-none" style="background: var(--surface-container-high); color: var(--on-surface-variant); font-size: 0.75rem;">
+                <a href="<?= url('student/schedule') ?>#today" class="badge rounded-pill fw-bold px-3 py-2 text-decoration-none" style="background: var(--surface-container-high); color: var(--on-surface-variant); font-size: 0.75rem;">
                     Xem lịch biểu
                 </a>
             </div>
             
             <?php if (!empty($upcomingEvents)): ?>
                 <div class="d-flex flex-column gap-3">
-                    <?php foreach (array_slice($upcomingEvents, 0, 4) as $event): ?>
-                    <div class="d-flex align-items-center gap-3 p-3 rounded-3 border clickable-row hover-elevate" style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important; cursor: pointer;" onclick="window.location.href='<?= url('student/schedule') ?>'">
+                    <?php foreach (array_slice($upcomingEvents, 0, 4) as $event): 
+                        $sessDate = !empty($event['session_date']) ? $event['session_date'] : null;
+                        $sessUrl = url('student/schedule') . '#today';
+                        if ($sessDate) {
+                            $sMonth = (int)date('n', strtotime($sessDate));
+                            $sYear  = (int)date('Y', strtotime($sessDate));
+                            $sessUrl = url("student/schedule?month={$sMonth}&year={$sYear}") . '#day-' . $sessDate;
+                        }
+                    ?>
+                    <div class="d-flex align-items-center gap-3 p-3 rounded-3 border clickable-row hover-elevate" style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important; cursor: pointer;" onclick="window.location.href='<?= $sessUrl ?>'">
                         <div class="schedule-time-box flex-shrink-0">
                             <span style="font-size: 0.68rem; opacity: 0.85;"><?= e($event['date_label'] ?? 'Lịch') ?></span>
                             <span style="font-size: 0.85rem; font-weight: 800;"><?= explode(' - ', $event['time'])[0] ?? '' ?></span>
@@ -466,46 +544,168 @@ $recentFeedbacks = $recentFeedbacks ?? [];
         </div>
     </div>
 
-    <!-- Cột 2: Nhận xét gần nhất từ Giáo viên & Khóa học -->
+    <!-- Cột 2: Đánh giá định kỳ 4 kỹ năng từ Giáo viên -->
     <div class="col-12 col-lg-6">
-        <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
-            <div class="d-flex align-items-center justify-content-between mb-4">
-                <a href="<?= url('student/grades') ?>#paneGrades" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
-                    <span class="material-symbols-outlined text-primary-custom">reviews</span>
-                    <h5 class="fw-bolder mb-0">Phản hồi mới nhất từ Giáo viên</h5>
-                </a>
-                <a href="<?= url('student/grades') ?>#paneGrades" class="badge rounded-pill fw-bold px-3 py-2 text-decoration-none" style="background: var(--surface-container-high); color: var(--on-surface-variant); font-size: 0.75rem;">
-                    Tất cả nhận xét
-                </a>
-            </div>
+        <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4 d-flex flex-column justify-content-between" style="background: var(--surface-container-lowest);">
+            <div>
+                <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+                    <a href="<?= url('student/reports/analytics') ?>#assessmentReportsSection" class="text-decoration-none text-dark d-flex align-items-center gap-2 hover-elevate">
+                        <span class="material-symbols-outlined text-primary-custom">fact_check</span>
+                        <h5 class="fw-bolder mb-0">Đánh giá 4 kỹ năng từ Giáo viên</h5>
+                    </a>
+                    <a href="<?= url('student/reports/analytics') ?>#assessmentReportsSection" class="badge rounded-pill fw-bold px-3 py-2 text-decoration-none" style="background: var(--surface-container-high); color: var(--on-surface-variant); font-size: 0.75rem;">
+                        Tất cả phiếu đánh giá
+                    </a>
+                </div>
 
-            <?php if (!empty($recentFeedbacks)): ?>
-                <div class="d-flex flex-column gap-3">
-                    <?php foreach ($recentFeedbacks as $fb): ?>
-                    <div class="feedback-bubble clickable-row hover-elevate" style="cursor: pointer;" onclick="window.location.href='<?= url('student/grades') ?>#paneGrades'">
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="material-symbols-outlined text-primary fs-5">account_circle</span>
-                                <span class="fw-bold text-on-surface small"><?= e($fb['teacher_name'] ?? 'Giáo viên') ?></span>
-                                <span class="text-outline small">· <?= e($fb['class_name'] ?? '') ?></span>
+                <?php if (!empty($latestAssessment)): ?>
+                    <!-- Thông tin phiếu đánh giá mới nhất -->
+                    <div class="p-3 rounded-3 mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2 border" 
+                         style="background: var(--surface-container-low); border-color: rgba(195,201,176,.25) !important;">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center"
+                                 style="width: 36px; height: 36px; background: rgba(26,52,100,.1); color: var(--primary);">
+                                <span class="material-symbols-outlined fs-5">assignment_turned_in</span>
                             </div>
-                            <span class="badge bg-success rounded-pill px-2 py-1 fw-bold" style="font-size: 0.75rem;">
-                                <?= e($fb['score']) ?>/<?= e($fb['max_score'] ?? 10) ?> đ
-                            </span>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark" style="font-size: 0.88rem;">
+                                    <?= e($latestAssessment['class_name'] ?? 'Lớp học') ?>
+                                    <?php if (!empty($latestAssessment['level'])): ?>
+                                        <span class="badge bg-light text-dark border ms-1" style="font-size: .68rem;"><?= e($latestAssessment['level']) ?></span>
+                                    <?php endif; ?>
+                                </h6>
+                                <p class="mb-0 text-outline small" style="font-size: 0.75rem;">
+                                    GV: <span class="fw-semibold text-dark"><?= e($latestAssessment['teacher_display_name'] ?? 'Giáo viên phụ trách') ?></span>
+                                    · Ngày: <?= !empty($latestAssessment['report_date']) ? date('d/m/Y', strtotime($latestAssessment['report_date'])) : date('d/m/Y', strtotime($latestAssessment['created_at'])) ?>
+                                </p>
+                            </div>
                         </div>
-                        <h6 class="fw-bold text-on-surface small mb-1"><?= e($fb['title']) ?></h6>
-                        <p class="text-outline small mb-0 fst-italic">
-                            "<?= e(mb_strimwidth($fb['feedback'], 0, 160, '...')) ?>"
-                        </p>
+                        <?php if (!empty($latestAssessment['overall_band'])): ?>
+                            <span class="badge rounded-pill px-3 py-1 fw-bold text-white shadow-sm" style="background: var(--primary); font-size: 0.82rem;">
+                                Overall <?= e($latestAssessment['overall_band']) ?>
+                            </span>
+                        <?php endif; ?>
                     </div>
-                    <?php endforeach; ?>
-                </div>
-            <?php else: ?>
-                <div class="text-center py-5">
-                    <span class="material-symbols-outlined text-outline d-block mb-2" style="font-size: 3rem;">rate_review</span>
-                    <p class="fw-medium text-outline mb-0 small">Chưa có phản hồi bài nộp mới từ giáo viên</p>
-                </div>
-            <?php endif; ?>
+
+                    <!-- Lưới nhận xét 4 kỹ năng -->
+                    <div class="row g-2 mb-3">
+                        <!-- 1. Listening -->
+                        <div class="col-12 col-sm-6">
+                            <div class="p-2 px-3 rounded-3 h-100 border" style="background: rgba(26,52,100,.02); border-color: rgba(26,52,100,.12) !important;">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <span class="material-symbols-outlined fs-6 text-primary">headphones</span>
+                                        <span class="fw-bold small text-dark">Listening</span>
+                                    </div>
+                                    <span class="badge bg-primary-subtle text-primary fw-bold px-2 py-0" style="font-size: .72rem;">
+                                        <?= !empty($latestAssessment['listening_ielts']) ? 'Band ' . e($latestAssessment['listening_ielts']) : (!empty($latestAssessment['listening_score']) ? e($latestAssessment['listening_score']) : '—') ?>
+                                    </span>
+                                </div>
+                                <p class="mb-0 text-outline small fst-italic text-truncate" style="font-size: .78rem;" title="<?= e($latestAssessment['listening_comment'] ?? 'Chưa có nhận xét') ?>">
+                                    "<?= !empty($latestAssessment['listening_comment']) ? e(mb_strimwidth($latestAssessment['listening_comment'], 0, 75, '...')) : 'Chưa có nhận xét' ?>"
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 2. Reading -->
+                        <div class="col-12 col-sm-6">
+                            <div class="p-2 px-3 rounded-3 h-100 border" style="background: rgba(46,125,80,.02); border-color: rgba(46,125,80,.15) !important;">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <span class="material-symbols-outlined fs-6 text-success">menu_book</span>
+                                        <span class="fw-bold small text-dark">Reading</span>
+                                    </div>
+                                    <span class="badge bg-success-subtle text-success fw-bold px-2 py-0" style="font-size: .72rem;">
+                                        <?= !empty($latestAssessment['reading_ielts']) ? 'Band ' . e($latestAssessment['reading_ielts']) : (!empty($latestAssessment['reading_score']) ? e($latestAssessment['reading_score']) : '—') ?>
+                                    </span>
+                                </div>
+                                <p class="mb-0 text-outline small fst-italic text-truncate" style="font-size: .78rem;" title="<?= e($latestAssessment['reading_comment'] ?? 'Chưa có nhận xét') ?>">
+                                    "<?= !empty($latestAssessment['reading_comment']) ? e(mb_strimwidth($latestAssessment['reading_comment'], 0, 75, '...')) : 'Chưa có nhận xét' ?>"
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 3. Writing -->
+                        <div class="col-12 col-sm-6">
+                            <div class="p-2 px-3 rounded-3 h-100 border" style="background: rgba(245,124,0,.02); border-color: rgba(245,124,0,.15) !important;">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <span class="material-symbols-outlined fs-6" style="color: #F57C00;">draw</span>
+                                        <span class="fw-bold small text-dark">Writing</span>
+                                    </div>
+                                    <span class="badge bg-warning-subtle text-dark fw-bold px-2 py-0" style="font-size: .72rem;">
+                                        <?= !empty($latestAssessment['writing_ielts']) ? 'Band ' . e($latestAssessment['writing_ielts']) : (!empty($latestAssessment['writing_score']) ? e($latestAssessment['writing_score']) : '—') ?>
+                                    </span>
+                                </div>
+                                <p class="mb-0 text-outline small fst-italic text-truncate" style="font-size: .78rem;" title="<?= e($latestAssessment['writing_comment'] ?? 'Chưa có nhận xét') ?>">
+                                    "<?= !empty($latestAssessment['writing_comment']) ? e(mb_strimwidth($latestAssessment['writing_comment'], 0, 75, '...')) : 'Chưa có nhận xét' ?>"
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 4. Speaking -->
+                        <div class="col-12 col-sm-6">
+                            <div class="p-2 px-3 rounded-3 h-100 border" style="background: rgba(142,36,170,.02); border-color: rgba(142,36,170,.15) !important;">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <div class="d-flex align-items-center gap-1">
+                                        <span class="material-symbols-outlined fs-6" style="color: #8E24AA;">record_voice_over</span>
+                                        <span class="fw-bold small text-dark">Speaking</span>
+                                    </div>
+                                    <span class="badge bg-purple-subtle text-secondary fw-bold px-2 py-0" style="font-size: .72rem;">
+                                        <?= !empty($latestAssessment['speaking_ielts']) ? 'Band ' . e($latestAssessment['speaking_ielts']) : (!empty($latestAssessment['speaking_score']) ? e($latestAssessment['speaking_score']) : '—') ?>
+                                    </span>
+                                </div>
+                                <p class="mb-0 text-outline small fst-italic text-truncate" style="font-size: .78rem;" title="<?= e($latestAssessment['speaking_comment'] ?? 'Chưa có nhận xét') ?>">
+                                    "<?= !empty($latestAssessment['speaking_comment']) ? e(mb_strimwidth($latestAssessment['speaking_comment'], 0, 75, '...')) : 'Chưa có nhận xét' ?>"
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Action Button -->
+                    <div class="pt-2">
+                        <a href="<?= url('assessments/show/' . $latestAssessment['id']) ?>" 
+                           class="btn btn-sm btn-light w-100 rounded-pill fw-bold text-primary py-2 d-flex align-items-center justify-content-center gap-1 border">
+                            <span class="material-symbols-outlined fs-6">visibility</span>
+                            <span>Xem chi tiết phiếu đánh giá & lời khuyên chi tiết</span>
+                            <span class="material-symbols-outlined fs-6">arrow_forward</span>
+                        </a>
+                    </div>
+
+                <?php elseif (!empty($recentFeedbacks)): ?>
+                    <!-- Fallback: Hiển thị nhận xét từ bài nộp tự luận nếu chưa có phiếu định kỳ -->
+                    <div class="d-flex flex-column gap-3">
+                        <?php foreach ($recentFeedbacks as $fb): ?>
+                        <div class="feedback-bubble clickable-row hover-elevate" style="cursor: pointer;" onclick="window.location.href='<?= url('student/grades') ?>#grade-row-sub_<?= $fb['id'] ?>'">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="material-symbols-outlined text-primary fs-5">account_circle</span>
+                                    <span class="fw-bold text-on-surface small"><?= e($fb['teacher_name'] ?? 'Giáo viên') ?></span>
+                                    <span class="text-outline small">· <?= e($fb['class_name'] ?? '') ?></span>
+                                </div>
+                                <?php
+                                $fbMax = (float)($fb['max_score'] ?? 10);
+                                $fbScore = (float)$fb['score'];
+                                $fbBand = $fbMax > 0 ? round(($fbScore / $fbMax) * 9.0, 1) : $fbScore;
+                                ?>
+                                <span class="badge bg-success rounded-pill px-2 py-1 fw-bold" style="font-size: 0.75rem;">
+                                    Band <?= $fbBand ?>/9.0
+                                </span>
+                            </div>
+                            <h6 class="fw-bold text-on-surface small mb-1"><?= e($fb['title']) ?></h6>
+                            <p class="text-outline small mb-0 fst-italic">
+                                "<?= e(mb_strimwidth($fb['feedback'], 0, 160, '...')) ?>"
+                            </p>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else: ?>
+                    <div class="text-center py-5">
+                        <span class="material-symbols-outlined text-outline d-block mb-2" style="font-size: 3rem;">rate_review</span>
+                        <p class="fw-medium text-outline mb-0 small">Chưa có phiếu đánh giá hoặc phản hồi mới từ giáo viên</p>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
     </div>
 </div>
@@ -585,9 +785,9 @@ document.addEventListener('DOMContentLoaded', function () {
             scales: {
                 y: {
                     beginAtZero: true,
-                    max: 10,
+                    max: 9.0,
                     ticks: {
-                        stepSize: 2,
+                        stepSize: 1.5,
                         font: { family: 'Plus Jakarta Sans', size: 10 }
                     },
                     grid: {
