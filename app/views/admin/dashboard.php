@@ -249,17 +249,21 @@ $totalActionItems = count($notRecordedSessions) + $cntContentGaps + $pendingSupp
             <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4 position-relative overflow-hidden hover-elevate transition-all" 
                  style="background: var(--surface-container-lowest);">
                 <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div>
+                    <div class="flex-grow-1 min-w-0 pe-2">
                         <span class="text-outline text-uppercase fw-bold small" style="letter-spacing: .05em; font-size: .72rem;">Học vụ &amp; Kỷ luật</span>
-                        <div class="d-flex align-items-baseline gap-2 mt-1">
-                            <h4 class="fw-extrabold mb-0 text-success"><?= (int)($overview['pass_rate'] ?? 0) ?>%</h4>
-                            <span class="text-outline small" style="font-size: .75rem;">Đạt chuẩn</span>
-                            <span class="text-outline mx-1">·</span>
-                            <h4 class="fw-extrabold mb-0 text-primary"><?= (int)($overview['attendance_rate'] ?? 0) ?>%</h4>
-                            <span class="text-outline small" style="font-size: .75rem;">Chuyên cần</span>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <div>
+                                <div class="h4 fw-extrabold mb-0 text-success lh-1"><?= (int)($overview['pass_rate'] ?? 0) ?>%</div>
+                                <span class="text-outline extra-small text-nowrap" style="font-size: .68rem;">Đạt chuẩn</span>
+                            </div>
+                            <div class="vr my-1 opacity-25"></div>
+                            <div>
+                                <div class="h4 fw-extrabold mb-0 text-primary lh-1"><?= (int)($overview['attendance_rate'] ?? 0) ?>%</div>
+                                <span class="text-outline extra-small text-nowrap" style="font-size: .68rem;">Chuyên cần</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="rounded-3 d-flex align-items-center justify-content-center" 
+                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" 
                          style="width: 44px; height: 44px; background: rgba(5, 150, 105, 0.12); color: #059669;">
                         <span class="material-symbols-outlined fs-4">verified</span>
                     </div>
@@ -280,7 +284,7 @@ $totalActionItems = count($notRecordedSessions) + $cntContentGaps + $pendingSupp
                     </div>
                 </div>
                 <div class="d-flex align-items-center justify-content-between pt-1 border-top text-outline small" style="border-color: var(--outline-variant) !important; font-size: .75rem;">
-                    <span>Chuẩn: \(\ge 5.0\) &amp; \(\ge 85\%\)</span>
+                    <span>Chuẩn: &ge; 5.0 &amp; &ge; 85%</span>
                     <span class="fw-bold <?= ((int)($overview['pass_rate'] ?? 0) >= 70 && (int)($overview['attendance_rate'] ?? 0) >= 85) ? 'text-success' : 'text-warning' ?>">
                         <?= ((int)($overview['pass_rate'] ?? 0) >= 70 && (int)($overview['attendance_rate'] ?? 0) >= 85) ? 'Đạt chuẩn' : 'Cần đôn đốc' ?>
                     </span>

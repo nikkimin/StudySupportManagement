@@ -20,12 +20,18 @@ function old(string $key, string $default = ''): string
 
 function url(string $path = ''): string
 {
+    if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '//')) {
+        return $path;
+    }
     $cleanPath = ltrim($path, '/');
     return BASE_URL . '/' . $cleanPath;
 }
 
 function asset(string $path): string
 {
+    if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '//')) {
+        return $path;
+    }
     return BASE_URL . '/' . ltrim($path, '/');
 }
 

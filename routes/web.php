@@ -185,6 +185,7 @@ $router->get('manager/enrollments',             'Admin\EnrollmentController', 'i
 
 // Danh sách Học viên & Nhân sự (View mode)
 $router->get('manager/users/students',          'Admin\UserController', 'students');
+$router->get('manager/students',                'Admin\UserController', 'students');
 $router->get('manager/users/staff',             'Admin\UserController', 'staff');
 
 // Nhật ký hệ thống (Audit Logs)

@@ -76,7 +76,7 @@ $requiresAdminConfirmation = ($user['role'] ?? '') === 'admin' || ($old['role'] 
                 <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện (Chọn file ảnh mới)</label>
                 <?php if (!empty($user['avatar'])): ?>
                     <div class="mb-2">
-                        <img src="<?= url(e($user['avatar'])) ?>" alt="Avatar" class="rounded-circle shadow-sm" style="width: 80px; height: 80px; object-fit: cover; border: 2px solid var(--outline-variant);">
+                        <img src="<?= avatar($user['avatar'], $user['role'] ?? null) ?>" alt="Avatar" class="rounded-circle shadow-sm" style="width: 80px; height: 80px; object-fit: cover; border: 2px solid var(--outline-variant);">
                     </div>
                 <?php endif; ?>
                 <input type="file" name="avatar" class="form-control form-control-custom shadow-sm <?= isset($errors['avatar']) ? 'is-invalid' : '' ?>" accept="image/*">

@@ -80,6 +80,7 @@
                                         'game'     => 'Game',
                                         'empty'    => 'Trống (Không có)'
                                     ];
+                                    $selected = (array)($category ?? []);
                                     $selectedNames = [];
                                     foreach ($selected as $s) {
                                         if (isset($labels[$s])) $selectedNames[] = $labels[$s];

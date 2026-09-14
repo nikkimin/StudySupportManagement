@@ -226,21 +226,25 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
         <a href="<?= url('manager/reports') ?>" class="text-decoration-none text-body">
             <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
                 <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div>
+                    <div class="flex-grow-1 min-w-0 pe-2">
                         <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Học vụ &amp; Kỷ luật</span>
-                        <div class="d-flex align-items-baseline gap-2 mt-1">
-                            <h4 class="fw-extrabold mb-0 <?= $passRate >= 80 ? 'text-success' : ($passRate >= 65 ? 'text-warning-emphasis' : 'text-danger') ?>">
-                                <?= number_format($passRate, 1) ?>%
-                            </h4>
-                            <span class="text-outline small" style="font-size: .75rem;">Đạt chuẩn</span>
-                            <span class="text-outline mx-1">·</span>
-                            <h4 class="fw-extrabold mb-0 <?= $attendanceRate >= 85 ? 'text-primary' : 'text-warning-emphasis' ?>">
-                                <?= number_format($attendanceRate, 1) ?>%
-                            </h4>
-                            <span class="text-outline small" style="font-size: .75rem;">Chuyên cần</span>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <div>
+                                <div class="h4 fw-extrabold mb-0 <?= $passRate >= 80 ? 'text-success' : ($passRate >= 65 ? 'text-warning-emphasis' : 'text-danger') ?> lh-1">
+                                    <?= number_format($passRate, 1) ?>%
+                                </div>
+                                <span class="text-outline extra-small text-nowrap" style="font-size: .68rem;">Đạt chuẩn</span>
+                            </div>
+                            <div class="vr my-1 opacity-25"></div>
+                            <div>
+                                <div class="h4 fw-extrabold mb-0 <?= $attendanceRate >= 85 ? 'text-primary' : 'text-warning-emphasis' ?> lh-1">
+                                    <?= number_format($attendanceRate, 1) ?>%
+                                </div>
+                                <span class="text-outline extra-small text-nowrap" style="font-size: .68rem;">Chuyên cần</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="p-2 rounded-3 bg-success-subtle text-success">
+                    <div class="p-2 rounded-3 bg-success-subtle text-success flex-shrink-0">
                         <span class="material-symbols-outlined fs-5">verified</span>
                     </div>
                 </div>
@@ -260,7 +264,7 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
                     </div>
                 </div>
                 <div class="d-flex align-items-center justify-content-between pt-1 border-top text-outline small" style="border-color: var(--outline-variant) !important; font-size: .75rem;">
-                    <span>Chuẩn: \(\ge 5.0\) &amp; \(\ge 85\%\)</span>
+                    <span>Chuẩn: &ge; 5.0 &amp; &ge; 85%</span>
                     <span class="fw-bold <?= ($passRate >= 70 && $attendanceRate >= 85) ? 'text-success' : 'text-warning' ?>">
                         <?= ($passRate >= 70 && $attendanceRate >= 85) ? 'Đạt chuẩn' : 'Cần đôn đốc' ?>
                     </span>
