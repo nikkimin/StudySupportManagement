@@ -17,6 +17,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="<?= e(asset('css/dashboard.css')) ?>" rel="stylesheet">
     <style>
         :root {
             --primary: #16538E;
@@ -1526,7 +1527,6 @@ body.modal-open .sidebar-collapse-btn {
         <?= $content ?>
     </main>
     <!-- Footer -->
-    <?php require_once __DIR__ . '/../partials/dashboard_footer.php'; ?>
     
     <script>
             (function(){
@@ -1953,4 +1953,3 @@ document.addEventListener('DOMContentLoaded', function() {
     <?php require_once __DIR__ . '/../partials/deep_linking_helper.php'; ?>
 </body>
 </html>
-

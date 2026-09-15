@@ -25,6 +25,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     <!-- Fonts & Material Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="<?= e(asset('css/dashboard.css')) ?>" rel="stylesheet">
 
     <style>
         /* ─── Design Tokens (giống HocVienDashBoard) ─── */
@@ -1707,7 +1708,6 @@ body.modal-open .sidebar-collapse-btn {
             <?php endif; ?>
             <?= $content ?>
         </main>
-        <?php require_once __DIR__ . '/../partials/dashboard_footer.php'; ?>
         <script>
             (function(){
                 const topbarTitle = document.getElementById('topbarPageTitle');

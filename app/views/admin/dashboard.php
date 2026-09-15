@@ -1488,18 +1488,18 @@ document.addEventListener('DOMContentLoaded', function () {
                         label: 'Học viên ghi danh',
                         data: trend.values || [],
                         borderColor: primaryColor,
-                        borderWidth: 2.5,
+                        borderWidth: 2,
                         backgroundColor: (context) => {
                             const ctx = context.chart.ctx;
                             const gradient = ctx.createLinearGradient(0, 0, 0, 200);
-                            gradient.addColorStop(0, 'rgba(22, 83, 142, 0.28)');
-                            gradient.addColorStop(1, 'rgba(22, 83, 142, 0.01)');
+                            gradient.addColorStop(0, 'rgba(22, 83, 142, 0.18)');
+                            gradient.addColorStop(1, 'rgba(22, 83, 142, 0.02)');
                             return gradient;
                         },
                         fill: true,
                         tension: 0.35,
-                        pointRadius: 4,
-                        pointHoverRadius: 6,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
                         pointBackgroundColor: primaryColor,
                         pointBorderColor: '#ffffff',
                         pointBorderWidth: 2
@@ -1537,7 +1537,8 @@ document.addEventListener('DOMContentLoaded', function () {
                             precision: 0,
                             stepSize: 20,
                             color: outlineColor,
-                            font: { size: 11 }
+                            font: { size: 12, weight: '500' },
+                            padding: 8
                         },
                         grid: {
                             color: gridColor
@@ -1546,7 +1547,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     x: {
                         ticks: {
                             color: outlineColor,
-                            font: { size: 11 }
+                            font: { size: 12, weight: '500' },
+                            padding: 8
                         },
                         grid: {
                             display: false

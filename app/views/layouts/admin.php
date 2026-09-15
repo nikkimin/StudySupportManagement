@@ -29,6 +29,7 @@ if (empty($_SESSION[CSRF_TOKEN_NAME])) {
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="<?= e(asset('css/dashboard.css')) ?>" rel="stylesheet">
     
     <style>
         :root {
@@ -2095,7 +2096,6 @@ body.modal-open .sidebar-collapse-btn {
             <?= $content ?>
         </main>
         <!-- Footer -->
-        <?php require_once __DIR__ . '/../partials/dashboard_footer.php'; ?>
         
         <script>
             (function(){
