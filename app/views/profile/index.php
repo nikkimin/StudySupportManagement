@@ -21,9 +21,9 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
 <div class="card-custom border-0 mb-4">
     <div class="d-flex flex-column flex-sm-row align-items-center align-items-sm-start gap-4">
 
-        <!-- Cột trái: Avatar + tên + role -->
-        <div class="text-center flex-shrink-0">
-            <form action="<?= url('profile/avatar') ?>" method="POST" enctype="multipart/form-data" id="quickAvatarForm">
+        <!-- Cột trái: Avatar + tên + role + tiện ích -->
+        <div class="text-center flex-shrink-0 d-flex flex-column align-items-center" style="min-width: 190px; max-width: 230px;">
+            <form action="<?= url('profile/avatar') ?>" method="POST" enctype="multipart/form-data" id="quickAvatarForm" class="w-100">
                 <?= csrfField() ?>
                 <!-- File input ẩn cho đổi avatar nhanh ở phần ảnh đại diện -->
                 <input type="file" id="quickAvatarInput" name="avatar" accept="image/*" class="d-none"
@@ -45,9 +45,10 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                         <span class="material-symbols-outlined" style="font-size:0.9rem;">photo_camera</span>
                     </label>
                 </div>
-                <h4 class="fw-black mb-1" style="font-size:1.15rem;white-space:nowrap;"><?= e($name) ?></h4>
-                <span class="badge rounded-pill fw-bold"
-                      style="background:var(--primary-container);color:var(--on-primary-container);font-size:0.75rem;padding:5px 14px;">
+                <h4 class="fw-black mb-1 text-truncate w-100" style="font-size:1.15rem;" title="<?= e($name) ?>"><?= e(clean_user_name($name)) ?></h4>
+                <?php $roleBadge = role_badge_info($user['role'] ?? 'student'); ?>
+                <span class="<?= $roleBadge['class'] ?>"
+                      style="<?= $roleBadge['style'] ?> font-size:0.75rem; padding:4px 14px;">
                     <?= $roleLabel[$user['role'] ?? 'student'] ?? 'Người dùng' ?>
                 </span>
 
@@ -69,6 +70,38 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                     </button>
                 </div>
             </form>
+
+            <!-- Divider ngang mờ -->
+            <hr class="w-100 my-3" style="border-color: var(--outline-variant); opacity: 0.4;">
+
+            <!-- Quick Profile Controls: Đổi chế độ Sáng / Tối & Đăng xuất -->
+            <div class="w-100 d-flex flex-column gap-2">
+                <!-- Nút đổi chế độ Sáng / Tối -->
+                <button type="button" 
+                        id="profileThemeToggleBtn" 
+                        class="btn btn-sm w-100 rounded-pill d-flex align-items-center justify-content-between px-3 py-2 border shadow-none" 
+                        style="background:var(--surface-container-low); color:var(--on-surface); border-color:var(--outline-variant) !important; transition:all 0.2s ease;"
+                        title="Chuyển chế độ sáng / tối">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined fs-5" id="profileThemeIcon">dark_mode</span>
+                        <span class="fw-semibold" style="font-size:0.82rem;" id="profileThemeText">Chế độ tối</span>
+                    </div>
+                    <div class="form-check form-switch m-0 p-0 d-flex align-items-center">
+                        <input class="form-check-input ms-0 cursor-pointer" type="checkbox" role="switch" id="profileThemeSwitch" style="cursor:pointer;">
+                    </div>
+                </button>
+
+                <!-- Nút Đăng xuất -->
+                <a href="<?= url('auth/logout') ?>" 
+                   class="btn btn-sm w-100 rounded-pill d-flex align-items-center justify-content-center gap-2 px-3 py-2 fw-semibold text-danger border" 
+                   style="background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.2) !important; font-size:0.82rem; transition:all 0.2s ease;"
+                   onmouseover="this.style.background='rgba(239,68,68,0.18)'" 
+                   onmouseout="this.style.background='rgba(239,68,68,0.08)'"
+                   title="Đăng xuất khỏi hệ thống">
+                    <span class="material-symbols-outlined fs-5 text-danger">logout</span>
+                    <span>Đăng xuất</span>
+                </a>
+            </div>
         </div>
 
         <!-- Divider dọc (chỉ hiện trên sm+) -->
@@ -566,4 +599,58 @@ document.getElementById('pwForm')?.addEventListener('submit', function(e) {
         if (sp) sp.classList.remove('d-none');
     }
 });
+
+// ═══ Profile Theme Toggle & Switch Sync ═══
+(function () {
+    const toggleBtn = document.getElementById('profileThemeToggleBtn');
+    const themeSwitch = document.getElementById('profileThemeSwitch');
+    const icon = document.getElementById('profileThemeIcon');
+    const text = document.getElementById('profileThemeText');
+    const html = document.documentElement;
+
+    function syncProfileTheme(theme) {
+        const isDark = theme === 'dark';
+        if (themeSwitch) themeSwitch.checked = isDark;
+        if (icon) {
+            icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+            icon.className = isDark ? 'material-symbols-outlined fs-5 text-warning' : 'material-symbols-outlined fs-5 text-secondary';
+        }
+        if (text) {
+            text.textContent = isDark ? 'Giao diện tối' : 'Chế độ tối';
+        }
+    }
+
+    const currentTheme = localStorage.getItem('site-theme') || html.getAttribute('data-theme') || 'light';
+    syncProfileTheme(currentTheme);
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', (e) => {
+            const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('site-theme', next);
+            syncProfileTheme(next);
+            window.dispatchEvent(new CustomEvent('siteThemeChanged', { detail: { theme: next } }));
+        });
+    }
+
+    if (themeSwitch) {
+        themeSwitch.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+        themeSwitch.addEventListener('change', (e) => {
+            e.stopPropagation();
+            const next = themeSwitch.checked ? 'dark' : 'light';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('site-theme', next);
+            syncProfileTheme(next);
+            window.dispatchEvent(new CustomEvent('siteThemeChanged', { detail: { theme: next } }));
+        });
+    }
+
+    window.addEventListener('siteThemeChanged', (e) => {
+        if (e.detail && e.detail.theme) {
+            syncProfileTheme(e.detail.theme);
+        }
+    });
+})();
 </script>

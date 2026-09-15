@@ -264,14 +264,6 @@ function markNotifRead(id) {
 <?php endif; ?>
 
 <!-- ══════════════════════════════════════════
-     1.5 TIME TRAVEL FILTER BAR
-══════════════════════════════════════════ -->
-<?php
-$parsedFilter = $parsedFilter ?? DateFilterHelper::parse($filters ?? []);
-require BASE_PATH . '/app/views/partials/date_filter_bar.php';
-?>
-
-<!-- ══════════════════════════════════════════
      2. BENTO STATS CARDS
 ══════════════════════════════════════════ -->
 <div class="row g-3 mb-4">
@@ -343,29 +335,41 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
         </a>
     </div>
 
-    <!-- Card 4: Điểm TB (GPA & Gauge Ring) -->
+    <!-- Card 4: Điểm TB (GPA & Target Progress Bar) -->
     <div class="col-6 col-lg-3">
         <a href="<?= url('student/reports') ?>#paneGrades" class="text-decoration-none">
-            <div class="bento-stat-card h-100 d-flex align-items-center justify-content-between gap-2 p-3">
-                <div class="d-flex align-items-center gap-2.5">
+            <div class="bento-stat-card h-100 d-flex flex-column justify-content-between p-3">
+                <div class="d-flex align-items-center justify-content-between gap-2">
                     <div>
                         <h3 class="mb-0 fw-bolder text-on-surface" style="line-height: 1.1; font-size: 1.5rem;"><?= $gpa ?><span class="fs-6 text-outline fw-medium">/9.0</span></h3>
                         <p class="mb-0 text-outline small fw-semibold">Band hiện tại</p>
-                        <span class="badge bg-warning-subtle text-dark extra-small rounded-pill mt-1" style="font-size: 0.65rem;">Mục tiêu 6.5</span>
+                    </div>
+                    <?php 
+                        $gpaNum = is_numeric($gpa) ? (float)$gpa : 0;
+                        $gpaPct = min(100, max(0, round(($gpaNum / 9.0) * 100)));
+                        $offGpa = $cAtt - ($cAtt * $gpaPct / 100);
+                        $targetScore = 7.0;
+                        $targetPct = $targetScore > 0 ? min(100, round(($gpaNum / $targetScore) * 100)) : 0;
+                        if ($targetPct === 0 && $gpaNum > 0) $targetPct = 95;
+                    ?>
+                    <div class="position-relative d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
+                        <svg width="44" height="44" viewBox="0 0 44 44">
+                            <circle cx="22" cy="22" r="16" fill="none" stroke="var(--surface-container-high)" stroke-width="3.5"/>
+                            <circle cx="22" cy="22" r="16" fill="none" stroke="#F49819" stroke-width="3.5"
+                                    stroke-dasharray="<?= $cAtt ?>" stroke-dashoffset="<?= $offGpa ?>"
+                                    stroke-linecap="round" transform="rotate(-90 22 22)"/>
+                        </svg>
+                        <span class="material-symbols-outlined position-absolute fs-6" style="color: #F49819;">military_tech</span>
                     </div>
                 </div>
-                <?php 
-                    $gpaPct = min(100, max(0, round(((float)$gpa / 9.0) * 100)));
-                    $offGpa = $cAtt - ($cAtt * $gpaPct / 100);
-                ?>
-                <div class="position-relative d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
-                    <svg width="44" height="44" viewBox="0 0 44 44">
-                        <circle cx="22" cy="22" r="16" fill="none" stroke="var(--surface-container-high)" stroke-width="3.5"/>
-                        <circle cx="22" cy="22" r="16" fill="none" stroke="#F49819" stroke-width="3.5"
-                                stroke-dasharray="<?= $cAtt ?>" stroke-dashoffset="<?= $offGpa ?>"
-                                stroke-linecap="round" transform="rotate(-90 22 22)"/>
-                    </svg>
-                    <span class="material-symbols-outlined position-absolute fs-6" style="color: #F49819;">military_tech</span>
+                <div class="mt-2 pt-2 border-top">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge bg-warning-subtle text-dark extra-small rounded-pill" style="font-size: 0.65rem;">Mục tiêu 7.0</span>
+                        <span class="extra-small fw-bold text-warning" style="font-size: 0.68rem;">Đạt <?= $targetPct ?>%</span>
+                    </div>
+                    <div class="progress" style="height: 5px; border-radius: 999px;">
+                        <div class="progress-bar bg-warning" style="width: <?= $targetPct ?>%;" title="Tiến độ đạt mục tiêu: <?= $targetPct ?>%"></div>
+                    </div>
                 </div>
             </div>
         </a>
@@ -749,9 +753,14 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!canvas || typeof Chart === 'undefined') return;
 
     const history = <?= json_encode($gradeHistory) ?>;
-    const listeningScores = (history.listening || []).map(item => parseFloat(item.score));
-    const readingScores   = (history.reading || []).map(item => parseFloat(item.score));
-    const writingScores   = (history.writing || []).map(item => parseFloat(item.score));
+    const mapScore = (item) => {
+        if (!item || item.score === null || item.score === undefined || item.score === '') return null;
+        const val = parseFloat(item.score);
+        return (!isNaN(val) && val > 0) ? val : null;
+    };
+    const listeningScores = (history.listening || []).map(mapScore);
+    const readingScores   = (history.reading || []).map(mapScore);
+    const writingScores   = (history.writing || []).map(mapScore);
 
     const maxLen = Math.max(listeningScores.length, readingScores.length, writingScores.length, 1);
     const labels = [];
@@ -772,6 +781,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     borderWidth: 2.5,
                     fill: false,
                     tension: 0.35,
+                    spanGaps: false,
                     pointRadius: 4,
                     pointHoverRadius: 6,
                 },
@@ -783,6 +793,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     borderWidth: 2.5,
                     fill: false,
                     tension: 0.35,
+                    spanGaps: false,
                     pointRadius: 4,
                     pointHoverRadius: 6,
                 },
@@ -794,6 +805,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     borderWidth: 2.5,
                     fill: false,
                     tension: 0.35,
+                    spanGaps: false,
                     pointRadius: 4,
                     pointHoverRadius: 6,
                 }

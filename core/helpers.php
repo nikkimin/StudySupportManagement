@@ -355,4 +355,67 @@ function audit_log(
         $userName,
         $userRole
     );
-}
+}
+
+/**
+ * Chuyển chuỗi họ và tên thành Title Case (chữ hoa đầu từ) chuẩn tiếng Việt
+ */
+function to_title_case(?string $str): string {
+    if (empty($str)) return '';
+    return mb_convert_case(trim($str), MB_CASE_TITLE, 'UTF-8');
+}
+
+/**
+ * Làm sạch tên hiển thị: Loại bỏ phần mở ngoặc vai trò (Học Viên), (Quản Trị Viên), etc.
+ */
+function clean_user_name(?string $name): string {
+    if (empty($name)) return '';
+    // Xóa các ghi chú vai trò trong dấu ngoặc ở cuối chuỗi
+    $cleaned = preg_replace('/\s*\([^)]*(?:học viên|quản trị|giảng viên|admin|manager|giám đốc|quản lý|teacher|student)[^)]*\)\s*$/iu', '', $name);
+    return trim($cleaned ?? $name);
+}
+
+/**
+ * Cung cấp thông tin hiển thị Badge vai trò chuẩn tương phản WCAG (>= 4.5:1)
+ */
+function role_badge_info(?string $role): array {
+    $role = strtolower((string)$role);
+    return match ($role) {
+        'admin' => [
+            'label' => 'Quản trị viên',
+            'bg'    => '#DBEAFE',
+            'color' => '#1E40AF',
+            'class' => 'badge rounded-pill',
+            'style' => 'background-color: #DBEAFE !important; color: #1E40AF !important; font-weight: 600; font-size: 0.72rem; padding: 4px 10px; border: 1px solid #BFDBFE;',
+        ],
+        'manager' => [
+            'label' => 'Giám đốc / Quản lý',
+            'bg'    => '#F3E8FF',
+            'color' => '#6B21A8',
+            'class' => 'badge rounded-pill',
+            'style' => 'background-color: #F3E8FF !important; color: #6B21A8 !important; font-weight: 600; font-size: 0.72rem; padding: 4px 10px; border: 1px solid #E9D5FF;',
+        ],
+        'teacher' => [
+            'label' => 'Giảng viên',
+            'bg'    => '#DCFCE7',
+            'color' => '#15803D',
+            'class' => 'badge rounded-pill',
+            'style' => 'background-color: #DCFCE7 !important; color: #15803D !important; font-weight: 600; font-size: 0.72rem; padding: 4px 10px; border: 1px solid #BBF7D0;',
+        ],
+        'student' => [
+            'label' => 'Học viên',
+            'bg'    => '#E0E7FF',
+            'color' => '#3730A3',
+            'class' => 'badge rounded-pill',
+            'style' => 'background-color: #E0E7FF !important; color: #3730A3 !important; font-weight: 600; font-size: 0.72rem; padding: 4px 10px; border: 1px solid #C7D2FE;',
+        ],
+        default => [
+            'label' => 'Người dùng',
+            'bg'    => '#F1F5F9',
+            'color' => '#334155',
+            'class' => 'badge rounded-pill',
+            'style' => 'background-color: #F1F5F9 !important; color: #334155 !important; font-weight: 600; font-size: 0.72rem; padding: 4px 10px; border: 1px solid #E2E8F0;',
+        ],
+    };
+}
+

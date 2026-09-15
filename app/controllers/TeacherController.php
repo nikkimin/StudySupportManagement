@@ -167,6 +167,7 @@ class TeacherController extends Controller
              LEFT JOIN lessons l ON cs.id = l.class_session_id
              WHERE cl.teacher_id = ?
                AND cs.status != 'cancelled'
+               AND cs.session_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)
                AND (l.id IS NULL OR TRIM(COALESCE(l.title, '')) = '' OR TRIM(COALESCE(l.content, '')) = '')
              ORDER BY cs.session_date ASC, cs.start_time ASC",
             [$teacherId]

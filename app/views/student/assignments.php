@@ -129,6 +129,23 @@ function timeLeft(string $deadline): string {
 .score-bar-fill.mid { background: var(--tertiary-container); }
 </style>
 
+<!-- ═══ Module Header Tabs: Bài tập & Kiểm tra ═══ -->
+<div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4 pb-2 border-bottom">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:var(--on-surface);">Bài tập &amp; Kiểm tra</h4>
+        <p class="text-muted small mb-0">Theo dõi bài tập về nhà được giao và các bài kiểm tra, thi thử trực tuyến</p>
+    </div>
+    <div class="d-inline-flex p-1 rounded-pill border" style="background:var(--surface-container-low, #f1f5f9);">
+        <a href="<?= url('student/assignments') ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 btn-primary text-white shadow-sm">
+            <span class="material-symbols-outlined" style="font-size:1.1rem;">assignment</span>
+            <span>Bài tập về nhà</span>
+        </a>
+        <a href="<?= url('student/quizzes') ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 text-secondary border-0">
+            <span class="material-symbols-outlined" style="font-size:1.1rem;">quiz</span>
+            <span>Bài kiểm tra &amp; Thi thử</span>
+        </a>
+    </div>
+</div>
 
 <!-- ═══ Stat Mini Cards ═══ -->
 <div class="row g-3 mb-4">
