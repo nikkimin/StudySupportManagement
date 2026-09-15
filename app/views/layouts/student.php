@@ -1392,29 +1392,33 @@ body.modal-open .sidebar-collapse-btn {
                 <span class="nav-label">Tổng quan</span>
             </a>
 
-            <!-- 2. HỌC TẬP -->
+            <!-- 2. LỚP CỦA TÔI -->
+            <a href="<?= url('student/courses') ?>" class="s-nav-link <?= activeGroup('student/courses') ? 'active' : '' ?>" data-label="Lớp của tôi">
+                <span class="material-symbols-outlined">school</span>
+                <span class="nav-label">Lớp của tôi</span>
+            </a>
+
+            <!-- 3. LỊCH HỌC -->
+            <a href="<?= url('student/schedule') ?>" class="s-nav-link <?= activeGroup('student/schedule') ? 'active' : '' ?>" data-label="Lịch học">
+                <span class="material-symbols-outlined">event_note</span>
+                <span class="nav-label">Lịch học</span>
+            </a>
+
+            <!-- 4. BÀI TẬP & ĐỀ THI -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
-                   class="s-nav-link sidebar-dropdown-toggle <?= $isStudyActive ? 'active-parent expanded-open' : '' ?>" 
+                   class="s-nav-link sidebar-dropdown-toggle <?= (activeGroup('student/assignments') || activeGroup('student/quizzes')) ? 'active-parent expanded-open' : '' ?>" 
                    id="studyDropdownToggle" 
-                   data-label="Học tập" 
+                   data-label="Bài tập & Đề thi" 
                    onclick="toggleSidebarDropdown(event, 'studyDropdown')">
-                    <span class="material-symbols-outlined">school</span>
-                    <span class="nav-label">Góc học tập</span>
+                    <span class="material-symbols-outlined">task</span>
+                    <span class="nav-label">Bài tập & Đề thi</span>
                     <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
                 </a>
-                <div class="sidebar-submenu <?= $isStudyActive ? 'show' : '' ?>" id="studyDropdown">
-                    <div class="floating-menu-title">Góc học tập</div>
-                    <a href="<?= url('student/schedule') ?>" class="sidebar-sub-link <?= activeGroup('student/schedule') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">event_note</span>
-                        <span>Lịch học</span>
-                    </a>
-                    <a href="<?= url('student/courses') ?>" class="sidebar-sub-link <?= activeGroup('student/courses') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">local_library</span>
-                        <span>Khóa học</span>
-                    </a>
+                <div class="sidebar-submenu <?= (activeGroup('student/assignments') || activeGroup('student/quizzes')) ? 'show' : '' ?>" id="studyDropdown">
+                    <div class="floating-menu-title">Bài tập & Đề thi</div>
                     <a href="<?= url('student/assignments') ?>" class="sidebar-sub-link <?= activeGroup('student/assignments') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">task</span>
+                        <span class="material-symbols-outlined fs-6">assignment</span>
                         <span>Bài tập về nhà</span>
                     </a>
                     <a href="<?= url('student/quizzes') ?>" class="sidebar-sub-link <?= activeGroup('student/quizzes') ? 'active' : '' ?>">
@@ -1424,66 +1428,50 @@ body.modal-open .sidebar-collapse-btn {
                 </div>
             </div>
 
-            <!-- 3. HỌC LIỆU -->
+            <!-- 5. KHO TÀI LIỆU -->
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)" 
                    class="s-nav-link sidebar-dropdown-toggle <?= $isLibraryActive ? 'active-parent expanded-open' : '' ?>" 
                    id="libraryDropdownToggle" 
-                   data-label="Học liệu" 
+                   data-label="Kho tài liệu" 
                    onclick="toggleSidebarDropdown(event, 'libraryDropdown')">
                     <span class="material-symbols-outlined">folder_special</span>
-                    <span class="nav-label">Kho học liệu</span>
+                    <span class="nav-label">Kho tài liệu</span>
                     <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
                 </a>
                 <div class="sidebar-submenu <?= $isLibraryActive ? 'show' : '' ?>" id="libraryDropdown">
-                    <div class="floating-menu-title">Kho học liệu</div>
+                    <div class="floating-menu-title">Kho tài liệu</div>
                     <a href="<?= url('tai-lieu') ?>" class="sidebar-sub-link <?= activeGroup('tai-lieu') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">folder_open</span>
-                        <span>Tài liệu</span>
+                        <span>Tài liệu học tập</span>
                     </a>
                     <a href="<?= url('tin-tuc') ?>" class="sidebar-sub-link <?= activeGroup('tin-tuc') ? 'active' : '' ?>">
                         <span class="material-symbols-outlined fs-6">article</span>
-                        <span>Tin tức</span>
+                        <span>Tin tức trung tâm</span>
                     </a>
                 </div>
             </div>
 
-            <!-- 4. KẾT QUẢ & BÁO CÁO (Hồ Sơ Học Tập Toàn Diện) -->
+            <!-- 6. TIẾN ĐỘ HỌC TẬP -->
             <a href="<?= url('student/reports') ?>" 
                class="s-nav-link <?= (activeGroup('student/reports') || activeGroup('student/grades')) ? 'active' : '' ?>" 
-               data-label="Hồ sơ học tập">
+               data-label="Tiến độ học tập">
                 <span class="material-symbols-outlined">insights</span>
-                <span class="nav-label">Hồ sơ học tập</span>
+                <span class="nav-label">Tiến độ học tập</span>
             </a>
 
-            <!-- 5. PHIẾU ĐÁNH GIÁ -->
-            <a href="<?= url('assessments') ?>" class="s-nav-link <?= activeGroup('assessments') ? 'active' : '' ?>" data-label="Phiếu đánh giá">
-                <span class="material-symbols-outlined">psychology</span>
-                <span class="nav-label">Phiếu đánh giá</span>
-            </a>
-
-            <!-- 6. HỖ TRỢ -->
+            <!-- 7. HỖ TRỢ -->
             <a href="<?= url('support/requests') ?>" class="s-nav-link <?= activeGroup('support/requests') ? 'active' : '' ?>" data-label="Hỗ trợ">
                 <span class="material-symbols-outlined">support_agent</span>
                 <span class="nav-label">Hỗ trợ</span>
             </a>
         </nav>
 
-        <!-- CTA -->
+        <!-- CTA & Bottom -->
         <div class="mt-auto pt-3 sidebar-bottom-section" style="border-top: 1px solid rgba(255,255,255,.12);">
-            <a href="<?= url('student/courses') ?>" class="sidebar-cta-btn mb-3" data-label="Vào học ngay">
-                <span class="cta-icon-wrapper">
-                    <span class="material-symbols-outlined">rocket_launch</span>
-                </span>
-                <span class="cta-text">
-                    <span class="cta-title">Vào học ngay</span>
-                    <span class="cta-subtitle">Khóa học của bạn</span>
-                </span>
-                <span class="material-symbols-outlined cta-arrow">arrow_forward</span>
-            </a>
-            <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
-                <span class="material-symbols-outlined">logout</span>
-                <span class="nav-label">Đăng xuất</span>
+            <a href="<?= url('profile') ?>" class="sidebar-user-quick-link d-flex align-items-center gap-2 text-decoration-none px-3 py-2 rounded-3 text-outline small" title="Hồ sơ cá nhân">
+                <span class="material-symbols-outlined fs-5">account_circle</span>
+                <span class="nav-label text-truncate"><?= e($currentUser['full_name'] ?? 'Hồ sơ cá nhân') ?></span>
             </a>
         </div>
     </aside>
@@ -1516,30 +1504,43 @@ body.modal-open .sidebar-collapse-btn {
             <!-- Phải: Notif + User -->
             <div class="d-flex align-items-center gap-3">
 
-
                 <!-- Theme Toggle -->
                 <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
                     <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
                 </button>
 
-
                 <div class="topbar-divider"></div>
 
-
-
-
-
-
-
-
-                <div class="d-flex align-items-center gap-3">
-                    <div class="text-end">
-                        <div class="topbar-user-name"><?= e($currentUser['full_name'] ?? $currentUser['name'] ?? 'Học viên') ?></div>
-                        <div class="topbar-user-role">Học viên</div>
+                <!-- User Dropdown Menu -->
+                <?php $studentName = $currentUser['full_name'] ?? $currentUser['name'] ?? 'Học viên'; ?>
+                <div class="dropdown">
+                    <div class="d-flex align-items-center gap-2.5 cursor-pointer dropdown-toggle no-chevron" data-bs-toggle="dropdown" aria-expanded="false" style="cursor:pointer;" id="studentProfileDropdown">
+                        <div class="text-end d-none d-sm-block">
+                            <div class="topbar-user-name fw-bold"><?= e($studentName) ?></div>
+                            <span class="badge rounded-pill bg-primary-subtle text-primary fw-bold px-2 py-0.5" style="font-size:0.68rem; letter-spacing:0.3px;">Học viên</span>
+                        </div>
+                        <?= renderAvatar($currentUser['avatar'] ?? null, $studentName, 40, '0.85rem', '', 'student') ?>
                     </div>
-                    <a href="<?= url('profile') ?>">
-                        <?= renderAvatar($currentUser['avatar'] ?? null, $currentUser['full_name'] ?? $currentUser['name'] ?? 'Học viên', 40, '0.85rem', '', 'student') ?>
-                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2 p-2" aria-labelledby="studentProfileDropdown" style="min-width: 220px;">
+                        <li class="px-3 py-2 border-bottom mb-1">
+                            <div class="fw-bold text-dark text-truncate"><?= e($studentName) ?></div>
+                            <div class="text-muted small text-truncate"><?= e($currentUser['email'] ?? '') ?></div>
+                            <span class="badge bg-primary-subtle text-primary rounded-pill mt-1" style="font-size:0.7rem;">Học viên</span>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2" href="<?= url('profile') ?>">
+                                <span class="material-symbols-outlined fs-5 text-primary">account_circle</span>
+                                <span>Hồ sơ cá nhân</span>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2 text-danger fw-semibold" href="<?= url('auth/logout') ?>">
+                                <span class="material-symbols-outlined fs-5 text-danger">logout</span>
+                                <span>Đăng xuất</span>
+                            </a>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </header>

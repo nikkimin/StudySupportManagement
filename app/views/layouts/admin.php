@@ -1833,9 +1833,9 @@ body.modal-open .sidebar-collapse-btn {
                 </div>
             </div>
             <?php endif; ?>
-             <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
-                <span class="material-symbols-outlined">logout</span>
-                <span class="nav-label">Đăng xuất</span>
+            <a href="<?= url('profile') ?>" class="sidebar-user-quick-link d-flex align-items-center gap-2 text-decoration-none px-3 py-2 rounded-3 text-outline small mt-1" title="Hồ sơ cá nhân">
+                <span class="material-symbols-outlined fs-5">account_circle</span>
+                <span class="nav-label text-truncate"><?= e($currentUser['full_name'] ?? 'Hồ sơ cá nhân') ?></span>
             </a>
         </div>
     </aside>
@@ -1865,18 +1865,42 @@ body.modal-open .sidebar-collapse-btn {
             </div>
             
             <!-- User Menu -->
-            <div class="d-flex align-items-center gap-4">
+            <div class="d-flex align-items-center gap-3">
 
                 <!-- Theme Toggle -->
                 <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Chuyển chế độ sáng/tối">
                     <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
                 </button>
-                <div class="d-flex align-items-center gap-3" style="cursor:pointer;" onclick="window.location.href='<?= url('profile') ?>'">
-                    <div class="text-end d-none d-sm-block">
-                        <div class="fw-bold" style="font-size:0.9rem; color:var(--on-surface);"><?= e($currentUser['full_name'] ?? $currentUser['name'] ?? 'Admin') ?></div>
-                        <div style="font-size:0.65rem; color:var(--outline); text-transform:uppercase; letter-spacing:0.5px; font-weight:700;"><?= e($roleLabel) ?></div>
+                
+                <!-- Avatar & Profile Dropdown -->
+                <div class="dropdown">
+                    <div class="d-flex align-items-center gap-2.5 cursor-pointer dropdown-toggle no-chevron" data-bs-toggle="dropdown" aria-expanded="false" style="cursor:pointer;" id="userProfileDropdown">
+                        <div class="text-end d-none d-sm-block">
+                            <div class="fw-bold" style="font-size:0.9rem; color:var(--on-surface);"><?= e($currentUser['full_name'] ?? $currentUser['name'] ?? 'Admin') ?></div>
+                            <span class="badge rounded-pill bg-primary-subtle text-primary fw-bold px-2 py-0.5" style="font-size:0.68rem; letter-spacing:0.3px;"><?= e($roleLabel) ?></span>
+                        </div>
+                        <?= renderAvatar($currentUser['avatar'] ?? null, $currentUser['full_name'] ?? $currentUser['name'] ?? 'Admin', 40, '0.75rem', '', $currentUser['role'] ?? 'admin') ?>
                     </div>
-                    <?= renderAvatar($currentUser['avatar'] ?? null, $currentUser['full_name'] ?? $currentUser['name'] ?? 'Admin', 40, '0.75rem', '', $currentUser['role'] ?? 'admin') ?>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2 p-2" aria-labelledby="userProfileDropdown" style="min-width: 220px;">
+                        <li class="px-3 py-2 border-bottom mb-1">
+                            <div class="fw-bold text-dark text-truncate"><?= e($currentUser['full_name'] ?? $currentUser['name'] ?? 'Admin') ?></div>
+                            <div class="text-muted small text-truncate"><?= e($currentUser['email'] ?? '') ?></div>
+                            <span class="badge bg-primary-subtle text-primary rounded-pill mt-1" style="font-size:0.7rem;"><?= e($roleLabel) ?></span>
+                        </li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2" href="<?= url('profile') ?>">
+                                <span class="material-symbols-outlined fs-5 text-primary">account_circle</span>
+                                <span>Hồ sơ cá nhân</span>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2 text-danger fw-semibold" href="<?= url('auth/logout') ?>">
+                                <span class="material-symbols-outlined fs-5 text-danger">logout</span>
+                                <span>Đăng xuất</span>
+                            </a>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </header>

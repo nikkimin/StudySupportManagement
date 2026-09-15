@@ -355,4 +355,13 @@ function audit_log(
         $userName,
         $userRole
     );
-}
+}
+
+/**
+ * Chuyển chuỗi họ và tên thành Title Case (chữ hoa đầu từ) chuẩn tiếng Việt
+ */
+function to_title_case(?string $str): string {
+    if (empty($str)) return '';
+    return mb_convert_case(trim($str), MB_CASE_TITLE, 'UTF-8');
+}
+

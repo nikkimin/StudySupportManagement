@@ -1230,10 +1230,11 @@ body.modal-open .sidebar-collapse-btn {
                 </a>
             </div>
         </div>
-        <a href="<?= url('auth/logout') ?>" class="sidebar-logout-btn" data-label="Đăng xuất">
-            <span class="material-symbols-outlined">logout</span>
-            <span class="nav-label">Đăng xuất</span>
-        </a>
+            <a href="<?= url('profile') ?>" class="sidebar-user-quick-link d-flex align-items-center gap-2 text-decoration-none px-3 py-2 rounded-3 text-outline small mt-1" title="Hồ sơ cá nhân">
+                <span class="material-symbols-outlined fs-5">account_circle</span>
+                <span class="nav-label text-truncate"><?= e($currentUser['full_name'] ?? 'Hồ sơ cá nhân') ?></span>
+            </a>
+        </div>
     </div>
 </aside>
 
@@ -1265,20 +1266,37 @@ body.modal-open .sidebar-collapse-btn {
                 <span class="material-symbols-outlined" id="themeToggleIcon">dark_mode</span>
             </button>
 
-            <!-- User info — click vào để vào profile -->
-            <a href="<?= url('profile') ?>" class="d-flex align-items-center gap-3 text-decoration-none"
-               style="cursor:pointer;padding:6px 12px 6px 8px;border-radius:50px;border:1px solid var(--outline-variant);background:white;transition:all .18s;"
-               onmouseover="this.style.borderColor='var(--primary-container)';this.style.boxShadow='0 2px 8px rgba(26,52,100,0.1)'"
-               onmouseout="this.style.borderColor='var(--outline-variant)';this.style.boxShadow=''">
-                <?php
-                $name = $currentUser['full_name'] ?? $currentUser['name'] ?? 'GV';
-                echo renderAvatar($currentUser['avatar'] ?? null, $name, 32, '0.72rem', '', 'teacher');
-                ?>
-                <div class="text-end d-none d-sm-block">
-                    <div class="fw-bold" style="font-size:0.82rem;color:var(--on-surface);"><?= e($name) ?></div>
-                    <div style="font-size:0.6rem;color:var(--outline);text-transform:uppercase;letter-spacing:0.5px;font-weight:700;">Teacher</div>
+            <!-- User Dropdown Menu -->
+            <?php $teacherName = $currentUser['full_name'] ?? $currentUser['name'] ?? 'Giảng viên'; ?>
+            <div class="dropdown">
+                <div class="d-flex align-items-center gap-2.5 cursor-pointer dropdown-toggle no-chevron" data-bs-toggle="dropdown" aria-expanded="false" style="cursor:pointer;" id="teacherProfileDropdown">
+                    <div class="text-end d-none d-sm-block">
+                        <div class="fw-bold" style="font-size:0.9rem; color:var(--on-surface);"><?= e($teacherName) ?></div>
+                        <span class="badge rounded-pill bg-success-subtle text-success fw-bold px-2 py-0.5" style="font-size:0.68rem; letter-spacing:0.3px;">Giảng viên</span>
+                    </div>
+                    <?= renderAvatar($currentUser['avatar'] ?? null, $teacherName, 40, '0.75rem', '', 'teacher') ?>
                 </div>
-            </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2 p-2" aria-labelledby="teacherProfileDropdown" style="min-width: 220px;">
+                    <li class="px-3 py-2 border-bottom mb-1">
+                        <div class="fw-bold text-dark text-truncate"><?= e($teacherName) ?></div>
+                        <div class="text-muted small text-truncate"><?= e($currentUser['email'] ?? '') ?></div>
+                        <span class="badge bg-success-subtle text-success rounded-pill mt-1" style="font-size:0.7rem;">Giảng viên</span>
+                    </li>
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2" href="<?= url('profile') ?>">
+                            <span class="material-symbols-outlined fs-5 text-primary">account_circle</span>
+                            <span>Hồ sơ cá nhân</span>
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider my-1"></li>
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center gap-2 py-2 rounded-2 text-danger fw-semibold" href="<?= url('auth/logout') ?>">
+                            <span class="material-symbols-outlined fs-5 text-danger">logout</span>
+                            <span>Đăng xuất</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </div>
     </header>
 

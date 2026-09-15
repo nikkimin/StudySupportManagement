@@ -193,32 +193,75 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
     </div>
 </div>
 
-<!-- ═══ HEADER BAR: Quick Actions ═══ -->
-<div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3">
-    <div class="d-flex align-items-center gap-2">
-        <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-1.5 rounded-pill fw-bold" style="font-size: 0.78rem;">
-            <span class="material-symbols-outlined align-middle me-1" style="font-size: 0.95rem;">shield_person</span>
-            Giám đốc / Manager
-        </span>
-    </div>
+<!-- ═══ EXECUTIVE HEADER AREA ═══ -->
+<div class="mb-4">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+        <div>
+            <h1 class="fs-4 fw-bolder mb-1 text-on-surface">Bảng Điều Hành Quản Trị &amp; Học Vụ</h1>
+            <?php
+            $vietnameseDays = [
+                1 => 'Thứ Hai', 2 => 'Thứ Ba', 3 => 'Thứ Tư',
+                4 => 'Thứ Năm', 5 => 'Thứ Sáu', 6 => 'Thứ Bảy', 7 => 'Chủ Nhật'
+            ];
+            $dayOfWeek = $vietnameseDays[(int)date('N')] ?? 'Hôm nay';
+            $todayFormatted = $dayOfWeek . ', ' . date('d/m/Y');
+            ?>
+            <p class="text-outline mb-0 small">
+                Xin chào, <strong class="text-on-surface"><?= e($currentUser['full_name'] ?? 'Quản lý') ?></strong> • <?= $todayFormatted ?>
+            </p>
+        </div>
 
-    <div class="d-flex align-items-center gap-2 no-print">
-        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1.5 fw-bold d-flex align-items-center gap-1 shadow-xs" onclick="window.print()" title="In hoặc xuất PDF toàn bộ báo cáo">
-            <span class="material-symbols-outlined fs-6">print</span>
-            <span class="d-none d-sm-inline">In / Xuất PDF</span>
-        </button>
-        <a href="<?= url('manager/change-requests') ?>" class="btn btn-primary btn-sm rounded-pill px-3 py-1.5 fw-bold d-flex align-items-center gap-1 shadow-xs">
-            <span class="material-symbols-outlined fs-6">rule</span>
-            <span>Hàng đợi duyệt</span>
-        </a>
+        <div class="d-flex align-items-center gap-2 flex-wrap w-100 w-lg-auto justify-content-lg-end no-print">
+            <!-- Compact Quick Date Filter Dropdown -->
+            <form method="GET" action="<?= url('manager/dashboard') ?>" class="d-flex align-items-center gap-1.5 m-0" id="managerHeaderDateFilterForm">
+                <?php foreach ($_GET as $key => $val): ?>
+                    <?php if (!in_array($key, ['date_preset', 'specific_date', 'start_date', 'end_date'])): ?>
+                        <input type="hidden" name="<?= e($key) ?>" value="<?= e((string)$val) ?>">
+                    <?php endif; ?>
+                <?php endforeach; ?>
+                
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-surface-container-high border-0 rounded-start-pill text-outline px-2.5">
+                        <span class="material-symbols-outlined fs-6 text-primary">calendar_month</span>
+                    </span>
+                    <select name="date_preset" id="managerHeaderDateSelect" class="form-select form-select-sm bg-surface-container-high border-0 fw-semibold rounded-end-pill px-2.5" style="max-width: 170px; font-size: 0.8rem;" onchange="this.form.submit()">
+                        <option value="" <?= empty($preset) ? 'selected' : '' ?>>Toàn bộ thời gian</option>
+                        <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
+                        <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
+                        <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
+                        <option value="3months" <?= $preset === '3months' ? 'selected' : '' ?>>3 tháng qua (Quý)</option>
+                        <option value="year" <?= $preset === 'year' ? 'selected' : '' ?>>Năm nay (<?= date('Y') ?>)</option>
+                    </select>
+                </div>
+
+                <?php if (!empty($preset)): ?>
+                    <?php
+                    $resetParams = $_GET;
+                    unset($resetParams['date_preset'], $resetParams['specific_date'], $resetParams['start_date'], $resetParams['end_date']);
+                    $resetUrl = explode('?', $_SERVER['REQUEST_URI'] ?? '')[0] . (!empty($resetParams) ? '?' . http_build_query($resetParams) : '');
+                    ?>
+                    <a href="<?= e($resetUrl) ?>" class="btn btn-outline-secondary btn-sm rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;" title="Xóa bộ lọc để xem toàn thời gian">
+                        <span class="material-symbols-outlined fs-6">close</span>
+                    </a>
+                <?php endif; ?>
+            </form>
+
+            <div class="vr mx-1 d-none d-sm-block" style="height: 24px; opacity: 0.15;"></div>
+
+            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1.5 fw-bold d-flex align-items-center gap-1 shadow-xs" onclick="window.print()" title="In hoặc xuất PDF toàn bộ báo cáo">
+                <span class="material-symbols-outlined fs-6">print</span>
+                <span class="d-none d-sm-inline">In / Xuất PDF</span>
+            </button>
+            <a href="<?= url('manager/change-requests') ?>" class="btn btn-primary btn-sm rounded-pill px-3 py-1.5 fw-bold d-flex align-items-center gap-1.5 shadow-xs">
+                <span class="material-symbols-outlined fs-6">rule</span>
+                <span>Hàng đợi duyệt</span>
+                <?php if ($changeRequestsCount > 0): ?>
+                    <span class="badge bg-danger rounded-pill ms-1" style="font-size: 0.7rem;"><?= $changeRequestsCount ?></span>
+                <?php endif; ?>
+            </a>
+        </div>
     </div>
 </div>
-
-<!-- ═══ TIME TRAVEL FILTER BAR ═══ -->
-<?php
-$parsedFilter = $parsedFilter ?? DateFilterHelper::parse($filters);
-require BASE_PATH . '/app/views/partials/date_filter_bar.php';
-?>
 
 <!-- ═══ UNIFIED EXECUTIVE KPI ROW (6 BENTO CARDS) ═══ -->
 <div class="row g-3 mb-4" id="managerUnifiedBentoRow">
@@ -764,13 +807,17 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
 
 
 <!-- ═══ BIỂU ĐỒ VẬN HÀNH & PHỔ ĐIỂM (Interactive Analytics) ═══ -->
+<!-- ═══ BIỂU ĐỒ VẬN HÀNH & PHỔ ĐIỂM (Interactive Analytics) ═══ -->
 <div class="row g-4 mb-4">
     <!-- Biểu đồ Tuyển sinh 6 tháng -->
     <div class="col-12 col-lg-8">
         <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <div>
-                    <h5 class="fw-bolder mb-0">Xu hướng Tuyển sinh & Ghi danh mới</h5>
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h5 class="fw-bolder mb-0">Xu hướng Tuyển sinh &amp; Ghi danh mới</h5>
+                    <span class="badge bg-light text-muted border fw-normal extra-small">
+                        <i class="fa-solid fa-clock-rotate-left me-1"></i>Tháng hiện tại đang cập nhật
+                    </span>
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <span class="text-muted extra-small d-none d-sm-inline">Khoảng thời gian:</span>
@@ -800,10 +847,10 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                 <canvas id="gradeDistChart"></canvas>
             </div>
             <div class="d-flex justify-content-around text-center pt-2 border-top mt-2" style="font-size:0.75rem;">
-                <div><span class="d-inline-block rounded-circle bg-success me-1" style="width:8px;height:8px;"></span>Giỏi (8-10)</div>
-                <div><span class="d-inline-block rounded-circle bg-primary me-1" style="width:8px;height:8px;"></span>Khá (6.5-7.9)</div>
-                <div><span class="d-inline-block rounded-circle bg-warning me-1" style="width:8px;height:8px;"></span>TB (5-6.4)</div>
-                <div><span class="d-inline-block rounded-circle bg-danger me-1" style="width:8px;height:8px;"></span>Yếu (&lt;5)</div>
+                <div><span class="d-inline-block rounded-circle me-1" style="width:9px;height:9px;background-color:#10b981;"></span>Giỏi (8-10)</div>
+                <div><span class="d-inline-block rounded-circle me-1" style="width:9px;height:9px;background-color:#16538E;"></span>Khá (6.5-7.9)</div>
+                <div><span class="d-inline-block rounded-circle me-1" style="width:9px;height:9px;background-color:#f59e0b;"></span>TB (5-6.4)</div>
+                <div><span class="d-inline-block rounded-circle me-1" style="width:9px;height:9px;background-color:#ef4444;"></span>Yếu (&lt;5)</div>
             </div>
         </div>
     </div>
@@ -817,7 +864,7 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                 <span class="material-symbols-outlined fs-4">psychology</span>
             </div>
             <div>
-                <h5 class="fw-bolder mb-0">Khảo sát Năng lực 4 Kỹ năng & Thi thử định kỳ</h5>
+                <h5 class="fw-bolder mb-0">Khảo sát Năng lực 4 Kỹ năng &amp; Thi thử định kỳ</h5>
             </div>
         </div>
         <div class="d-flex align-items-center gap-2 no-print">
@@ -829,62 +876,94 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
     </div>
     
     <div class="p-4">
-        <!-- 4 Kỹ năng KPI Mini-Boxes -->
+        <!-- 4 Kỹ năng KPI Mini-Boxes (Standardized Slate Color, Alert only if < 5.0) -->
+        <?php
+        $avgL = (float)($assessStats['avg_listening'] ?? 0);
+        $avgR = (float)($assessStats['avg_reading'] ?? 0);
+        $avgS = (float)($assessStats['avg_speaking'] ?? 0);
+        $avgW = (float)($assessStats['avg_writing'] ?? 0);
+        ?>
         <div class="row g-3 mb-4">
             <div class="col-6 col-md-3">
                 <div class="p-3 rounded-3 border bg-light text-center">
                     <span class="text-outline small fw-semibold d-block mb-1">Nghe (Listening)</span>
-                    <h4 class="fw-bolder text-primary-emphasis mb-0"><?= number_format((float)($assessStats['avg_listening'] ?? 0), 1) ?> <span class="small text-muted fw-normal">/ 9.0</span></h4>
+                    <h4 class="fw-bolder mb-0" style="color: <?= ($avgL > 0 && $avgL < 5.0) ? '#ef4444' : '#1e293b' ?>;">
+                        <?= number_format($avgL, 1) ?> <span class="small text-muted fw-normal">/ 9.0</span>
+                        <?php if ($avgL > 0 && $avgL < 5.0): ?>
+                            <span class="badge bg-danger-subtle text-danger extra-small ms-1">Cảnh báo</span>
+                        <?php endif; ?>
+                    </h4>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="p-3 rounded-3 border bg-light text-center">
                     <span class="text-outline small fw-semibold d-block mb-1">Đọc (Reading)</span>
-                    <h4 class="fw-bolder text-success mb-0"><?= number_format((float)($assessStats['avg_reading'] ?? 0), 1) ?> <span class="small text-muted fw-normal">/ 9.0</span></h4>
+                    <h4 class="fw-bolder mb-0" style="color: <?= ($avgR > 0 && $avgR < 5.0) ? '#ef4444' : '#1e293b' ?>;">
+                        <?= number_format($avgR, 1) ?> <span class="small text-muted fw-normal">/ 9.0</span>
+                        <?php if ($avgR > 0 && $avgR < 5.0): ?>
+                            <span class="badge bg-danger-subtle text-danger extra-small ms-1">Cảnh báo</span>
+                        <?php endif; ?>
+                    </h4>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="p-3 rounded-3 border bg-light text-center">
                     <span class="text-outline small fw-semibold d-block mb-1">Nói (Speaking)</span>
-                    <h4 class="fw-bolder text-warning-emphasis mb-0"><?= number_format((float)($assessStats['avg_speaking'] ?? 0), 1) ?> <span class="small text-muted fw-normal">/ 9.0</span></h4>
+                    <h4 class="fw-bolder mb-0" style="color: <?= ($avgS > 0 && $avgS < 5.0) ? '#ef4444' : '#1e293b' ?>;">
+                        <?= number_format($avgS, 1) ?> <span class="small text-muted fw-normal">/ 9.0</span>
+                        <?php if ($avgS > 0 && $avgS < 5.0): ?>
+                            <span class="badge bg-danger-subtle text-danger extra-small ms-1">Cảnh báo</span>
+                        <?php endif; ?>
+                    </h4>
                 </div>
             </div>
             <div class="col-6 col-md-3">
                 <div class="p-3 rounded-3 border bg-light text-center">
                     <span class="text-outline small fw-semibold d-block mb-1">Viết (Writing)</span>
-                    <h4 class="fw-bolder text-danger mb-0"><?= number_format((float)($assessStats['avg_writing'] ?? 0), 1) ?> <span class="small text-muted fw-normal">/ 9.0</span></h4>
+                    <h4 class="fw-bolder mb-0" style="color: <?= ($avgW > 0 && $avgW < 5.0) ? '#ef4444' : '#1e293b' ?>;">
+                        <?= number_format($avgW, 1) ?> <span class="small text-muted fw-normal">/ 9.0</span>
+                        <?php if ($avgW > 0 && $avgW < 5.0): ?>
+                            <span class="badge bg-danger-subtle text-danger extra-small ms-1">Cảnh báo</span>
+                        <?php endif; ?>
+                    </h4>
                 </div>
             </div>
         </div>
 
         <!-- Bảng 5 Bài Đánh Giá Gần Nhất -->
         <?php if (!empty($recentMock)): ?>
-        <h6 class="fw-bold mb-3 text-dark">Các đợt thi thử & Đánh giá gần nhất</h6>
+        <h6 class="fw-bold mb-3 text-dark">Các đợt thi thử &amp; Đánh giá gần nhất</h6>
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0" style="font-size:0.875rem;">
                 <thead class="table-light">
                     <tr>
-                        <th class="px-3 py-2">Học viên</th>
-                        <th class="px-3 py-2">Lớp</th>
-                        <th class="px-2 py-2 text-center">Listening</th>
-                        <th class="px-2 py-2 text-center">Reading</th>
-                        <th class="px-2 py-2 text-center">Speaking</th>
-                        <th class="px-2 py-2 text-center">Writing</th>
-                        <th class="px-2 py-2 text-center">Band IELTS</th>
+                        <th class="px-3 py-2 text-start">Học viên</th>
+                        <th class="px-3 py-2 text-start">Lớp</th>
+                        <th class="px-2 py-2 text-end">Listening</th>
+                        <th class="px-2 py-2 text-end">Reading</th>
+                        <th class="px-2 py-2 text-end">Speaking</th>
+                        <th class="px-2 py-2 text-end">Writing</th>
+                        <th class="px-2 py-2 text-end">Band IELTS</th>
                         <th class="px-3 py-2 text-end">Ngày tạo</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($recentMock as $mock): ?>
+                    <?php foreach ($recentMock as $mock): 
+                        $lScore = is_numeric($mock['listening_ielts'] ?? null) ? (float)$mock['listening_ielts'] : (is_numeric($mock['listening_score'] ?? null) ? (float)$mock['listening_score'] : null);
+                        $rScore = is_numeric($mock['reading_ielts'] ?? null) ? (float)$mock['reading_ielts'] : (is_numeric($mock['reading_score'] ?? null) ? (float)$mock['reading_score'] : null);
+                        $sScore = is_numeric($mock['speaking_ielts'] ?? null) ? (float)$mock['speaking_ielts'] : (is_numeric($mock['speaking_score'] ?? null) ? (float)$mock['speaking_score'] : null);
+                        $wScore = is_numeric($mock['writing_ielts'] ?? null) ? (float)$mock['writing_ielts'] : (is_numeric($mock['writing_score'] ?? null) ? (float)$mock['writing_score'] : null);
+                        $bandVal = is_numeric($mock['overall_band'] ?? null) ? (float)$mock['overall_band'] : (is_numeric($mock['overall_ielts'] ?? null) ? (float)$mock['overall_ielts'] : null);
+                    ?>
                     <tr>
-                        <td class="px-3 py-2 fw-bold text-dark"><?= e($mock['student_name']) ?></td>
-                        <td class="px-3 py-2 text-outline"><?= e($mock['class_name']) ?></td>
-                        <td class="px-2 py-2 text-center fw-semibold text-primary-emphasis"><?= $mock['listening_ielts'] ?? $mock['listening_score'] ?? '—' ?></td>
-                        <td class="px-2 py-2 text-center fw-semibold text-success"><?= $mock['reading_ielts'] ?? $mock['reading_score'] ?? '—' ?></td>
-                        <td class="px-2 py-2 text-center fw-semibold text-warning-emphasis"><?= $mock['speaking_ielts'] ?? $mock['speaking_score'] ?? '—' ?></td>
-                        <td class="px-2 py-2 text-center fw-semibold text-danger"><?= $mock['writing_ielts'] ?? $mock['writing_score'] ?? '—' ?></td>
-                        <td class="px-2 py-2 text-center">
-                            <span class="badge bg-primary rounded-pill px-2 py-1 fw-bold"><?= !empty($mock['overall_band']) ? e($mock['overall_band']) : (!empty($mock['overall_ielts']) ? number_format((float)$mock['overall_ielts'], 1) : '—') ?></span>
+                        <td class="px-3 py-2 text-start fw-bold text-dark"><?= to_title_case($mock['student_name']) ?></td>
+                        <td class="px-3 py-2 text-start text-outline"><?= e($mock['class_name']) ?></td>
+                        <td class="px-2 py-2 text-end fw-semibold text-secondary"><?= $lScore !== null ? number_format($lScore, 1) : '—' ?></td>
+                        <td class="px-2 py-2 text-end fw-semibold text-secondary"><?= $rScore !== null ? number_format($rScore, 1) : '—' ?></td>
+                        <td class="px-2 py-2 text-end fw-semibold text-secondary"><?= $sScore !== null ? number_format($sScore, 1) : '—' ?></td>
+                        <td class="px-2 py-2 text-end fw-semibold text-secondary"><?= $wScore !== null ? number_format($wScore, 1) : '—' ?></td>
+                        <td class="px-2 py-2 text-end">
+                            <span class="badge bg-primary rounded-pill px-2.5 py-1 fw-bold"><?= $bandVal !== null ? number_format($bandVal, 1) : (!empty($mock['overall_band']) ? e($mock['overall_band']) : '—') ?></span>
                         </td>
                         <td class="px-3 py-2 text-end text-outline small"><?= date('d/m/Y', strtotime($mock['created_at'])) ?></td>
                     </tr>
@@ -915,18 +994,18 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                 <table class="table table-hover align-middle mb-0" style="font-size:0.875rem;">
                     <thead class="table-light">
                         <tr>
-                            <th>Giảng viên</th>
-                            <th class="text-center">Số lớp</th>
-                            <th class="text-center">Điểm TB lớp</th>
+                            <th class="text-start">Giảng viên</th>
+                            <th class="text-end">Số lớp</th>
+                            <th class="text-end">Điểm TB lớp</th>
                             <th class="text-end">Chuyên cần</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach (array_slice($topTeachers, 0, 5) as $t): ?>
                         <tr>
-                            <td class="fw-bold text-dark"><?= e($t['full_name']) ?></td>
-                            <td class="text-center"><?= (int)$t['active_classes_count'] ?></td>
-                            <td class="text-center fw-bold text-success"><?= number_format((float)$t['avg_class_gpa'], 1) ?></td>
+                            <td class="text-start fw-bold text-dark"><?= to_title_case($t['full_name']) ?></td>
+                            <td class="text-end text-secondary"><?= (int)$t['active_classes_count'] ?></td>
+                            <td class="text-end fw-bold text-success"><?= number_format((float)$t['avg_class_gpa'], 1) ?></td>
                             <td class="text-end">
                                 <span class="badge rounded-pill bg-success-subtle text-success px-2 py-1 fw-bold"><?= (int)$t['avg_attendance_rate'] ?>%</span>
                             </td>
@@ -956,22 +1035,22 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                 <table class="table table-hover align-middle mb-0" style="font-size:0.875rem;">
                     <thead class="table-light">
                         <tr>
-                            <th>Học viên</th>
-                            <th class="text-center">Chuyên cần</th>
-                            <th class="text-center">GPA</th>
+                            <th class="text-start">Học viên</th>
+                            <th class="text-end">Chuyên cần</th>
+                            <th class="text-end">GPA</th>
                             <th class="text-end">Tình trạng</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach (array_slice($atRisk, 0, 5) as $s): ?>
                         <tr>
-                            <td class="fw-bold text-dark"><?= e($s['full_name']) ?></td>
-                            <td class="text-center">
+                            <td class="text-start fw-bold text-dark"><?= to_title_case($s['full_name']) ?></td>
+                            <td class="text-end">
                                 <span class="badge rounded-pill <?= (int)$s['attendance_rate'] < 75 ? 'bg-danger text-white' : 'bg-success text-white' ?>">
                                     <?= (int)$s['attendance_rate'] ?>%
                                 </span>
                             </td>
-                            <td class="text-center">
+                            <td class="text-end">
                                 <span class="badge rounded-pill <?= (float)$s['gpa'] < 5.0 ? 'bg-danger text-white' : 'bg-success text-white' ?>">
                                     <?= number_format((float)$s['gpa'], 1) ?>
                                 </span>
@@ -1181,12 +1260,28 @@ document.addEventListener('DOMContentLoaded', function () {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { display: false }
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        titleColor: '#f8fafc',
+                        bodyColor: '#f8fafc',
+                        padding: 10,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: function(context) {
+                                return ' ' + context.parsed.y + ' học viên đăng ký mới';
+                            }
+                        }
+                    }
                 },
                 scales: {
                     y: {
                         beginAtZero: true,
-                        ticks: { stepSize: 1, precision: 0 }
+                        suggestedMax: 50,
+                        ticks: {
+                            precision: 0,
+                            stepSize: 25
+                        }
                     }
                 }
             }

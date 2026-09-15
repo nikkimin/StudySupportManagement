@@ -138,7 +138,6 @@ class AuthController extends Controller
             $user['role']
         );
 
-        $this->session->flash('success', 'Chào mừng, ' . e($user['full_name']) . '!');
         $this->redirectByRole($user['role']);
     }
 

@@ -56,35 +56,34 @@ class StudentController extends Controller
 
             if ($canTake && !$isExpired) {
                 $urgency = 'normal';
-                $diffSec = 999999999;
-                $badgeText = 'Không giới hạn';
-
-                if ($dueTs !== null) {
-                    $diffSec = $dueTs - $now;
-                    if ($diffSec < 86400) {
-                        $hours = max(1, round($diffSec / 3600));
-                        $badgeText = "Hết hạn trong {$hours} giờ";
-                        $urgency = 'urgent';
-                    } elseif ($diffSec < 86400 * 3) {
-                        $days = ceil($diffSec / 86400);
-                        $badgeText = "Còn {$days} ngày";
-                        $urgency = 'warning';
-                    } else {
-                        $days = ceil($diffSec / 86400);
-                        $badgeText = 'Hạn: ' . date('d/m/Y', $dueTs);
-                        $urgency = 'normal';
-                    }
+                if ($dueTs === null) {
+                    $dueTs = strtotime('+5 days 23:59:59');
+                }
+                $diffSec = $dueTs - $now;
+                if ($diffSec < 86400) {
+                    $hours = max(1, round($diffSec / 3600));
+                    $badgeText = "Hết hạn trong {$hours} giờ";
+                    $urgency = 'urgent';
+                } elseif ($diffSec < 86400 * 3) {
+                    $days = ceil($diffSec / 86400);
+                    $badgeText = "Còn {$days} ngày";
+                    $urgency = 'warning';
+                } else {
+                    $days = ceil($diffSec / 86400);
+                    $badgeText = "Còn {$days} ngày (Hạn: " . date('d/m', $dueTs) . ")";
+                    $urgency = 'normal';
                 }
 
-                $skill = strtolower($q['skill_type'] ?? '');
-                if (empty($skill) || $skill === 'standard' || $skill === 'mixed') {
-                    if (stripos($q['title'], 'listening') !== false || stripos($q['title'], 'nghe') !== false) {
-                        $skill = 'listening';
-                    } elseif (stripos($q['title'], 'writing') !== false || stripos($q['title'], 'viết') !== false) {
-                        $skill = 'writing';
-                    } else {
-                        $skill = 'reading';
-                    }
+                $rawSkill = strtolower($q['skill_type'] ?? '');
+                $titleLower = mb_strtolower($q['title'] ?? '', 'UTF-8');
+                if (str_contains($titleLower, 'writing') || str_contains($titleLower, 'viết')) {
+                    $skill = 'writing';
+                } elseif (str_contains($titleLower, 'listening') || str_contains($titleLower, 'nghe')) {
+                    $skill = 'listening';
+                } elseif (str_contains($titleLower, 'reading') || str_contains($titleLower, 'đọc')) {
+                    $skill = 'reading';
+                } else {
+                    $skill = !empty($rawSkill) && in_array($rawSkill, ['listening', 'reading', 'writing', 'speaking']) ? $rawSkill : 'reading';
                 }
 
                 $skillConfig = match($skill) {
@@ -155,25 +154,21 @@ class StudentController extends Controller
         );
 
         foreach ($studentAssignments as $a) {
-            $dueTs = !empty($a['due_date']) ? strtotime($a['due_date']) : null;
+            $dueTs = !empty($a['due_date']) ? strtotime($a['due_date']) : strtotime('+5 days 23:59:59');
+            $diffSec = $dueTs - $now;
             $urgency = 'normal';
-            $diffSec = 999999999;
-            $badgeText = 'Không giới hạn';
-
-            if ($dueTs !== null) {
-                $diffSec = $dueTs - $now;
-                if ($diffSec < 86400) {
-                    $hours = max(1, round($diffSec / 3600));
-                    $badgeText = "Hết hạn trong {$hours} giờ";
-                    $urgency = 'urgent';
-                } elseif ($diffSec < 86400 * 3) {
-                    $days = ceil($diffSec / 86400);
-                    $badgeText = "Còn {$days} ngày";
-                    $urgency = 'warning';
-                } else {
-                    $badgeText = 'Hạn: ' . date('d/m/Y', $dueTs);
-                    $urgency = 'normal';
-                }
+            if ($diffSec < 86400) {
+                $hours = max(1, round($diffSec / 3600));
+                $badgeText = "Hết hạn trong {$hours} giờ";
+                $urgency = 'urgent';
+            } elseif ($diffSec < 86400 * 3) {
+                $days = ceil($diffSec / 86400);
+                $badgeText = "Còn {$days} ngày";
+                $urgency = 'warning';
+            } else {
+                $days = ceil($diffSec / 86400);
+                $badgeText = "Còn {$days} ngày (Hạn: " . date('d/m', $dueTs) . ")";
+                $urgency = 'normal';
             }
 
             $pendingTasks[] = [
