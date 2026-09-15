@@ -67,14 +67,9 @@ class DocumentController extends Controller
     {
         $this->requireRole(ROLE_ADMIN);
 
-        require_once __DIR__ . '/../../models/QuizModel.php';
-        $quizModel = new QuizModel();
-        $quizzes = $quizModel->all('title', 'ASC');
-
         $this->view('admin/documents/create', [
             'title'       => 'Thêm Tài Liệu',
             'currentUser' => $this->session->currentUser(),
-            'quizzes'     => $quizzes,
             'old'         => $_SESSION['_old_input'] ?? [],
             'errors'      => $_SESSION['_errors'] ?? [],
         ], 'admin');
@@ -90,7 +85,9 @@ class DocumentController extends Controller
             return;
         }
         $data = $this->collectFormData();
-        $errors = $this->validateDocument($data);
+        // Reading/Listening/Writing documents are created only by publishing a quiz.
+        $data['quiz_id'] = null;
+        $errors = $this->validateDocument($data, true);
 
         if (!empty($errors)) {
             $_SESSION['_errors']    = $errors;
@@ -375,11 +372,13 @@ class DocumentController extends Controller
         return null;
     }
 
-    private function validateDocument(array $data): array
+    private function validateDocument(array $data, bool $isCreate = false): array
     {
         $errors = [];
         if (mb_strlen($data['title']) < 3) $errors['title'] = 'Tiêu đề phải từ 3 ký tự trở lên.';
-        $validCategories = ['tai-lieu', 'bieu-mau', 'bo-de-r', 'bo-de-l', 'bo-de-w', 'bo-de-s', 'video', 'game'];
+        $validCategories = $isCreate
+            ? ['tai-lieu', 'bieu-mau', 'bo-de-s']
+            : ['tai-lieu', 'bieu-mau', 'bo-de-r', 'bo-de-l', 'bo-de-w', 'bo-de-s', 'video', 'game'];
         if (!in_array($data['category'], $validCategories)) {
             $errors['category'] = 'Danh mục lựa chọn không chính xác.';
         }

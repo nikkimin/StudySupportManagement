@@ -58,15 +58,8 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
                     <select class="form-select form-control-custom shadow-sm" name="category" id="docCategorySelect" onchange="handleCategoryChange()">
                         <option value="tai-lieu" <?= ($oldCategory === 'tai-lieu') ? 'selected' : '' ?>>Tài Liệu</option>
                         <option value="bieu-mau" <?= ($oldCategory === 'bieu-mau') ? 'selected' : '' ?>>Biểu Mẫu</option>
-                        <optgroup label="Bộ đề tự luyện mô phỏng">
-                            <option value="bo-de-r" <?= ($oldCategory === 'bo-de-r') ? 'selected' : '' ?>>Reading (R)</option>
-                            <option value="bo-de-l" <?= ($oldCategory === 'bo-de-l') ? 'selected' : '' ?>>Listening (L)</option>
-                            <option value="bo-de-w" <?= ($oldCategory === 'bo-de-w') ? 'selected' : '' ?>>Writing (W)</option>
+                        <optgroup label="Speaking">
                             <option value="bo-de-s" <?= ($oldCategory === 'bo-de-s') ? 'selected' : '' ?>>Speaking (S)</option>
-                        </optgroup>
-                        <optgroup label="Khác (Legacy)">
-                            <option value="video" <?= ($oldCategory === 'video') ? 'selected' : '' ?>>Video</option>
-                            <option value="game" <?= ($oldCategory === 'game') ? 'selected' : '' ?>>Game</option>
                         </optgroup>
                     </select>
                 </div>
@@ -110,7 +103,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
                     </p>
                 </div>
 
-                <!-- Cấu hình Bộ Đề Tự Luyện Mô Phỏng (Thay thế cho editor Nội dung chi tiết khi chọn đề mô phỏng) -->
+                <!-- Cấu hình tài liệu Speaking -->
                 <div class="card p-4 mb-4 rounded-4 shadow-sm <?= strpos($oldCategory, 'bo-de-') === 0 ? '' : 'd-none' ?>" id="practiceSettingsCard" style="border: 1.5px solid rgba(244,152,25,0.4); background: #fffcf8;">
                     <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
                         <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2" style="color: #b45309;">
@@ -120,59 +113,6 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
                         <span class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold" style="font-size:0.75rem;">
                             <i class="fas fa-bolt me-1"></i>Thay thế trình soạn thảo văn bản
                         </span>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-bold small mb-1">Thời gian làm bài (Phút)</label>
-                            <input type="number" name="duration_minutes" class="form-control form-control-custom" min="0" max="300" placeholder="VD: 60" value="<?= e($old['duration_minutes'] ?? 0) ?>">
-                            <small class="text-muted">Nhập 0 nếu không giới hạn thời gian.</small>
-                        </div>
-                        <div class="col-12 col-md-6">
-                            <label class="form-label fw-bold small mb-1">Tổng số câu hỏi</label>
-                            <input type="number" name="total_questions" class="form-control form-control-custom" min="0" max="100" placeholder="VD: 40" value="<?= e($old['total_questions'] ?? 0) ?>">
-                            <small class="text-muted">Áp dụng cho Reading / Listening.</small>
-                        </div>
-                    </div>
-
-                    <!-- File Audio cho Listening -->
-                    <div class="mb-3 <?= $oldCategory === 'bo-de-l' ? '' : 'd-none' ?>" id="audioConfigGroup">
-                        <label class="form-label fw-bold small mb-1">File Audio Nghe</label>
-                        <input type="file" name="audio_file" class="form-control form-control-custom mb-2" accept="audio/*">
-                        <input type="text" name="audio_url" class="form-control form-control-custom" placeholder="Hoặc dán URL Audio trực tiếp (VD: uploads/... hoặc https://...)" value="<?= e($old['audio_url'] ?? '') ?>">
-                    </div>
-
-                    <!-- Đáp án tự động chấm điểm cho Reading & Listening -->
-                    <div class="mb-3 <?= in_array($oldCategory, ['bo-de-r', 'bo-de-l']) ? '' : 'd-none' ?>" id="answerKeysConfigGroup">
-                        <label class="form-label fw-bold small mb-1">Đáp án chấm điểm tự động</label>
-                        <textarea name="answer_keys" rows="5" class="form-control form-control-custom" placeholder="Nhập đáp án từng dòng theo mẫu:
-1. A
-2. B
-3. TRUE / FALSE / NOT GIVEN
-4. 150 / one hundred and fifty
-hoặc dạng JSON: {&quot;1&quot;:&quot;A&quot;, &quot;2&quot;:&quot;B&quot;}"><?= e($old['answer_keys'] ?? '') ?></textarea>
-                        <small class="text-muted">Nếu đáp án có nhiều lựa chọn chấp nhận được, dùng dấu gạch đứng / hoặc | (VD: TRUE/T hoặc 15/fifteen).</small>
-
-                        <?php if (!empty($quizzes)): ?>
-                        <div class="mt-3">
-                            <label class="form-label fw-bold small mb-1">Hoặc Liên kết Quiz ngân hàng đề thi có sẵn</label>
-                            <select name="quiz_id" class="form-select form-control-custom">
-                                <option value="">-- Không liên kết Quiz --</option>
-                                <?php foreach ($quizzes as $q): ?>
-                                    <option value="<?= $q['id'] ?>" <?= (!empty($old['quiz_id']) && (int)$old['quiz_id'] === (int)$q['id']) ? 'selected' : '' ?>>
-                                        [#<?= $q['id'] ?>] <?= e($q['title']) ?> (<?= e($q['skill_type'] ?? '') ?>)
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <?php endif; ?>
-                    </div>
-
-                    <!-- Gợi ý dàn ý & Bài viết mẫu Band 8.0+ cho Writing -->
-                    <div class="mb-3 <?= $oldCategory === 'bo-de-w' ? '' : 'd-none' ?>" id="writingGuideConfigGroup">
-                        <label class="form-label fw-bold small mb-1">Gợi ý làm bài, Tiêu chí & Bài viết mẫu Band 8.0+</label>
-                        <textarea name="writing_guide" rows="6" class="form-control form-control-custom" placeholder="Nhập dàn ý phân tích đề, các cấu trúc câu đắt giá, tiêu chí chấm và bài viết mẫu hoàn chỉnh để học viên/khách đối chiếu sau khi nộp bài..."><?= e($old['writing_guide'] ?? '') ?></textarea>
-                        <small class="text-success"><i class="fas fa-info-circle me-1"></i>Kỹ năng Writing không chấm điểm tự động. Nội dung này sẽ được hiển thị ngay sau khi khách nộp bài.</small>
                     </div>
 
                     <!-- Hướng dẫn Speaking cho bo-de-s -->
@@ -577,9 +517,6 @@ function handleCategoryChange() {
     var cat = catEl.value;
     var editorBlock = document.getElementById('editorContentBlock');
     var practiceCard = document.getElementById('practiceSettingsCard');
-    var audioGroup = document.getElementById('audioConfigGroup');
-    var answersGroup = document.getElementById('answerKeysConfigGroup');
-    var writingGroup = document.getElementById('writingGuideConfigGroup');
     var speakingGroup = document.getElementById('speakingGuideConfigGroup');
     var isSimulation = (cat.indexOf('bo-de-') === 0);
 
@@ -589,30 +526,6 @@ function handleCategoryChange() {
     } else {
         if (editorBlock) editorBlock.style.display = '';
         if (practiceCard) practiceCard.classList.add('d-none');
-    }
-
-    if (audioGroup) {
-        if (cat === 'bo-de-l') {
-            audioGroup.classList.remove('d-none');
-        } else {
-            audioGroup.classList.add('d-none');
-        }
-    }
-
-    if (answersGroup) {
-        if (cat === 'bo-de-r' || cat === 'bo-de-l') {
-            answersGroup.classList.remove('d-none');
-        } else {
-            answersGroup.classList.add('d-none');
-        }
-    }
-
-    if (writingGroup) {
-        if (cat === 'bo-de-w') {
-            writingGroup.classList.remove('d-none');
-        } else {
-            writingGroup.classList.add('d-none');
-        }
     }
 
     if (speakingGroup) {
