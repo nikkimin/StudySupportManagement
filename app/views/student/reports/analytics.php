@@ -96,6 +96,38 @@ $assessmentReports = $assessmentReports ?? [];
 </style>
 
 <!-- ══════════════════════════════════════════
+     0. UNIFIED TAB NAVIGATION (HỒ SƠ HỌC TẬP)
+══════════════════════════════════════════ -->
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 no-print">
+    <div class="d-flex align-items-center gap-2">
+        <a href="<?= url('student/reports/analytics') ?>" class="btn btn-primary rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-xs" style="font-size: 0.88rem;">
+            <span class="material-symbols-outlined fs-6">radar</span>
+            <span>Năng lực 4 kỹ năng</span>
+        </a>
+        <a href="<?= url('student/reports/learning-path') ?>" class="btn btn-outline-secondary rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-xs" style="font-size: 0.88rem;">
+            <span class="material-symbols-outlined fs-6">route</span>
+            <span>Lộ trình &amp; Chuyên cần</span>
+        </a>
+        <a href="<?= url('student/grades') ?>" class="btn btn-outline-secondary rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-xs" style="font-size: 0.88rem;">
+            <span class="material-symbols-outlined fs-6">military_tech</span>
+            <span>Bảng điểm chi tiết</span>
+        </a>
+    </div>
+    <div>
+        <button onclick="window.print()" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 py-1.5 shadow-xs d-inline-flex align-items-center gap-1">
+            <span class="material-symbols-outlined fs-6">print</span>
+            <span>In / Xuất PDF</span>
+        </button>
+    </div>
+</div>
+
+<!-- Bộ lọc thời gian Time Travel -->
+<?php
+$parsedFilter = $parsedFilter ?? DateFilterHelper::parse($_GET);
+require BASE_PATH . '/app/views/partials/date_filter_bar.php';
+?>
+
+<!-- ══════════════════════════════════════════
      1. REPORT HEADER & HERO
 ══════════════════════════════════════════ -->
 <div class="report-hero-card mb-4 position-relative">

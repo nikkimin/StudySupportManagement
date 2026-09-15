@@ -55,6 +55,9 @@ class AuditLogger
             $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
             $device    = self::detectDevice($userAgent);
 
+            // Chuẩn hóa userId: nếu <= 0 thì gán null để tránh lỗi khóa ngoại/dữ liệu mồ côi
+            $userId = ($userId !== null && (int)$userId > 0) ? (int)$userId : null;
+
             $data = [
                 'user_id'     => $userId,
                 'user_name'   => $userName,

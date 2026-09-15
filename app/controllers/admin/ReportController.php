@@ -12,88 +12,85 @@ class ReportController extends Controller
 
     public function index(): void
     {
-        $preset = $_GET['date_preset'] ?? '';
-        $startDate = null;
-        $endDate = null;
-
-        if ($preset === 'today') {
-            $startDate = date('Y-m-d 00:00:00');
-            $endDate = date('Y-m-d 23:59:59');
-        } elseif ($preset === 'week') {
-            $startDate = date('Y-m-d 00:00:00', strtotime('monday this week'));
-            $endDate = date('Y-m-d 23:59:59', strtotime('sunday this week'));
-        } elseif ($preset === 'month') {
-            $startDate = date('Y-m-01 00:00:00');
-            $endDate = date('Y-m-t 23:59:59');
-        } elseif ($preset === 'custom') {
-            $startInput = $_GET['start_date'] ?? '';
-            $endInput = $_GET['end_date'] ?? '';
-            if ($startInput && $endInput) {
-                $startDate = date('Y-m-d 00:00:00', strtotime($startInput));
-                $endDate = date('Y-m-d 23:59:59', strtotime($endInput));
-            }
-        }
+        $dateFilter = DateFilterHelper::parse($_GET);
+        $startDate  = $dateFilter['start_date'];
+        $endDate    = $dateFilter['end_date'];
+        $preset     = $dateFilter['preset'];
 
         audit_log(
             'REPORT_VIEW',
             'Report',
-            "Xem báo cáo thống kê chỉ số hoạt động trung tâm (" . ($preset ?: 'toàn thời gian') . ")",
+            "Xem báo cáo thống kê chỉ số hoạt động trung tâm (" . ($dateFilter['label'] ?: 'toàn thời gian') . ")",
             'Report',
             null,
             null,
-            ['preset' => $preset, 'start_date' => $startDate, 'end_date' => $endDate]
+            ['preset' => $preset, 'start_date' => $startDate, 'end_date' => $endDate, 'label' => $dateFilter['label']]
         );
 
+        // Chuẩn bị dữ liệu tuân thủ (để phục vụ việc gộp Tab Tuân thủ trong Hub Báo cáo)
+        $attendanceModel = new AttendanceModel();
+        $lessonModel     = new LessonModel();
+        $complianceAudit = $attendanceModel->getComplianceAudit();
+        $notRecorded     = array_values(array_filter($complianceAudit, fn($r) => (int) $r['attendance_count'] === 0));
+        $lateRecorded    = array_values(array_filter($complianceAudit, fn($r) => (int) $r['attendance_count'] > 0));
+        $absenceStats    = $attendanceModel->getAbsenceStatsByClass($startDate, $endDate);
+        $contentGaps     = $lessonModel->getContentGapAlerts(7);
+        $todayMonitor    = $attendanceModel->getTodayAttendanceMonitor();
+
         $this->view('admin/reports/index', [
-            'title' => 'Thống kê báo cáo',
-            'currentUser' => $this->session->currentUser(),
-            'report' => $this->reportModel->getDetailedReportStats($startDate, $endDate),
-            'filters' => [
-                'date_preset' => $preset,
-                'start_date' => $_GET['start_date'] ?? '',
-                'end_date' => $_GET['end_date'] ?? '',
+            'title'        => 'Trung Tâm Báo Cáo & Thống Kê Học Vụ',
+            'currentUser'  => $this->session->currentUser(),
+            'report'       => $this->reportModel->getDetailedReportStats($startDate, $endDate),
+            'overview'     => $this->reportModel->getOverviewStats($startDate, $endDate),
+            'parsedFilter' => $dateFilter,
+            'compliance'   => [
+                'notRecorded'  => $notRecorded,
+                'lateRecorded' => $lateRecorded,
+                'absenceStats' => $absenceStats,
+                'contentGaps'  => $contentGaps,
+                'todayMonitor' => $todayMonitor,
+            ],
+            'filters'      => [
+                'date_preset'   => $preset,
+                'start_date'    => $dateFilter['raw_start'],
+                'end_date'      => $dateFilter['raw_end'],
+                'specific_date' => $dateFilter['specific_date'],
             ]
         ], 'admin');
     }
 
     public function revenue(): void
     {
-        $this->redirect('admin/reports');
+        $prefix = hasRole(ROLE_MANAGER) ? 'manager' : 'admin';
+        $this->redirect($prefix . '/reports');
     }
 
     public function students(): void
     {
-        $this->redirect('admin/reports');
+        $prefix = hasRole(ROLE_MANAGER) ? 'manager' : 'admin';
+        $this->redirect($prefix . '/reports#academicResultsSection');
     }
 
-    // ── GET admin/reports/compliance — Giám sát tuân thủ giảng viên ──
+    public function getChartDataApi(): void
+    {
+        $metric = $_GET['metric'] ?? 'students';
+        $range = $_GET['range'] ?? '1M';
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($this->reportModel->getDynamicChartData((string) $metric, (string) $range), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    // ── GET admin/reports/compliance — Giám sát tuân thủ giảng viên (Redirect sang Hub hoặc view) ──
     public function compliance(): void
     {
+        $dateFilter = DateFilterHelper::parse($_GET);
+        $startDate  = $dateFilter['start_date'];
+        $endDate    = $dateFilter['end_date'];
+        $preset     = $dateFilter['preset'];
+
         $attendanceModel = new AttendanceModel();
         $lessonModel     = new LessonModel();
-
-        // Bộ lọc khoảng thời gian cho phần "Thống kê chuyên cần"
-        $preset = $_GET['date_preset'] ?? 'month';
-        $startDate = null;
-        $endDate   = null;
-
-        if ($preset === 'today') {
-            $startDate = date('Y-m-d');
-            $endDate   = date('Y-m-d');
-        } elseif ($preset === 'week') {
-            $startDate = date('Y-m-d', strtotime('monday this week'));
-            $endDate   = date('Y-m-d', strtotime('sunday this week'));
-        } elseif ($preset === 'month') {
-            $startDate = date('Y-m-01');
-            $endDate   = date('Y-m-t');
-        } elseif ($preset === 'custom') {
-            $startInput = $_GET['start_date'] ?? '';
-            $endInput   = $_GET['end_date'] ?? '';
-            if ($startInput && $endInput) {
-                $startDate = date('Y-m-d', strtotime($startInput));
-                $endDate   = date('Y-m-d', strtotime($endInput));
-            }
-        }
 
         $complianceAudit = $attendanceModel->getComplianceAudit();
         $notRecorded = array_values(array_filter($complianceAudit, fn($r) => (int) $r['attendance_count'] === 0));
@@ -121,10 +118,12 @@ class ReportController extends Controller
             'absenceStats'  => $absenceStats,
             'contentGaps'   => $contentGaps,
             'todayMonitor'  => $todayMonitor,
+            'parsedFilter'  => $dateFilter,
             'filters'       => [
-                'date_preset' => $preset,
-                'start_date'  => $_GET['start_date'] ?? '',
-                'end_date'    => $_GET['end_date'] ?? '',
+                'date_preset'   => $preset,
+                'start_date'    => $dateFilter['raw_start'],
+                'end_date'      => $dateFilter['raw_end'],
+                'specific_date' => $dateFilter['specific_date'],
             ],
         ], 'admin');
     }
@@ -135,27 +134,10 @@ class ReportController extends Controller
      */
     public function export(): void
     {
-        $preset = $_GET['date_preset'] ?? '';
-        $startDate = null;
-        $endDate = null;
-
-        if ($preset === 'today') {
-            $startDate = date('Y-m-d 00:00:00');
-            $endDate = date('Y-m-d 23:59:59');
-        } elseif ($preset === 'week') {
-            $startDate = date('Y-m-d 00:00:00', strtotime('monday this week'));
-            $endDate = date('Y-m-d 23:59:59', strtotime('sunday this week'));
-        } elseif ($preset === 'month') {
-            $startDate = date('Y-m-01 00:00:00');
-            $endDate = date('Y-m-t 23:59:59');
-        } elseif ($preset === 'custom') {
-            $startInput = $_GET['start_date'] ?? '';
-            $endInput = $_GET['end_date'] ?? '';
-            if ($startInput && $endInput) {
-                $startDate = date('Y-m-d 00:00:00', strtotime($startInput));
-                $endDate = date('Y-m-d 23:59:59', strtotime($endInput));
-            }
-        }
+        $dateFilter = DateFilterHelper::parse($_GET);
+        $startDate  = $dateFilter['start_date'];
+        $endDate    = $dateFilter['end_date'];
+        $preset     = $dateFilter['preset'];
 
         $report = $this->reportModel->getDetailedReportStats($startDate, $endDate);
 

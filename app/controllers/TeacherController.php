@@ -38,27 +38,10 @@ class TeacherController extends Controller
         // Lấy danh sách học viên có nguy cơ cần can thiệp sớm
         $atRiskStudents = $this->reportModel->getTeacherAtRiskStudents($teacherId, 6);
 
-        $preset = $_GET['date_preset'] ?? '';
-        $startDate = null;
-        $endDate = null;
-
-        if ($preset === 'today') {
-            $startDate = date('Y-m-d 00:00:00');
-            $endDate = date('Y-m-d 23:59:59');
-        } elseif ($preset === 'week') {
-            $startDate = date('Y-m-d 00:00:00', strtotime('monday this week'));
-            $endDate = date('Y-m-d 23:59:59', strtotime('sunday this week'));
-        } elseif ($preset === 'month') {
-            $startDate = date('Y-m-01 00:00:00');
-            $endDate = date('Y-m-t 23:59:59');
-        } elseif ($preset === 'custom') {
-            $startInput = $_GET['start_date'] ?? '';
-            $endInput = $_GET['end_date'] ?? '';
-            if ($startInput && $endInput) {
-                $startDate = date('Y-m-d 00:00:00', strtotime($startInput));
-                $endDate = date('Y-m-d 23:59:59', strtotime($endInput));
-            }
-        }
+        $dateFilter = DateFilterHelper::parse($_GET);
+        $startDate  = $dateFilter['start_date'];
+        $endDate    = $dateFilter['end_date'];
+        $preset     = $dateFilter['preset'];
 
         // 1. Phân bổ học viên theo lớp (Top 5 lớp đông nhất)
         $db = Database::getInstance();
@@ -302,15 +285,20 @@ class TeacherController extends Controller
             'totalAlertsCount'          => $totalAlertsCount,
             'totalActionItems'          => $totalAlertsCount,
             'quizStats'                 => $quizStats,
+            'parsedFilter'              => $dateFilter,
             'filters'                   => [
-                'date_preset' => $preset,
-                'start_date' => $_GET['start_date'] ?? '',
-                'end_date' => $_GET['end_date'] ?? '',
+                'date_preset'   => $preset,
+                'start_date'    => $dateFilter['raw_start'],
+                'end_date'      => $dateFilter['raw_end'],
+                'specific_date' => $dateFilter['specific_date'],
             ]
         ], 'teacher');
     }
 
-    public function gradesAnalytics(): void
+    /**
+     * Trung tâm Báo cáo Lớp học Thống nhất (Single Report Hub with Tabs)
+     */
+    public function reports(): void
     {
         $teacherId = (int) $this->session->currentUser()['id'];
         $classes   = $this->classModel->getByTeacher($teacherId);
@@ -319,40 +307,12 @@ class TeacherController extends Controller
         if (!$classId && !empty($classes)) {
             $classId = (int)$classes[0]['id'];
         }
+
+        $activeTab = $_GET['tab'] ?? 'attendance';
 
         $class = null;
         $analytics = [];
         $skills = [];
-        if ($classId) {
-            $class = $this->classModel->find($classId);
-            if ($class && (int)$class['teacher_id'] === $teacherId) {
-                $analytics = $this->reportModel->getGradebookAnalytics($classId);
-                $skills = $this->reportModel->getTeacherSkillsAnalytics($classId);
-            }
-        }
-
-        $this->view('teacher/reports/grades_analytics', [
-            'title'       => 'Báo cáo điểm số',
-            'currentUser' => $this->session->currentUser(),
-            'classes'     => $classes,
-            'classId'     => $classId,
-            'class'       => $class,
-            'analytics'   => $analytics,
-            'skills'      => $skills,
-        ], 'teacher');
-    }
-
-    public function attendanceReport(): void
-    {
-        $teacherId = (int) $this->session->currentUser()['id'];
-        $classes   = $this->classModel->getByTeacher($teacherId);
-
-        $classId = (int)($_GET['class_id'] ?? 0);
-        if (!$classId && !empty($classes)) {
-            $classId = (int)$classes[0]['id'];
-        }
-
-        $class = null;
         $lessons = [];
         $summary = [];
         $matrix = [];
@@ -362,6 +322,11 @@ class TeacherController extends Controller
         if ($classId) {
             $class = $this->classModel->find($classId);
             if ($class && (int)$class['teacher_id'] === $teacherId) {
+                // 1. Dữ liệu sổ điểm & 4 kỹ năng IELTS
+                $analytics = $this->reportModel->getGradebookAnalytics($classId);
+                $skills = $this->reportModel->getTeacherSkillsAnalytics($classId);
+
+                // 2. Dữ liệu chuyên cần & ma trận
                 require_once __DIR__ . '/../models/AttendanceModel.php';
                 $attendanceModel = new AttendanceModel();
                 
@@ -372,29 +337,52 @@ class TeacherController extends Controller
                 $summary = $attendanceModel->getSummaryByClass($classId);
                 $records = $attendanceModel->getByClass($classId);
 
-                // Matrix: matrix[student_id][lesson_id] = status
                 foreach ($records as $r) {
                     $matrix[(int) $r['student_id']][(int) $r['lesson_id']] = $r['status'];
                 }
 
                 $recordedLessonIds = array_unique(array_column($records, 'lesson_id'));
                 $recordedCount     = count($recordedLessonIds);
-                $atRiskCount   = count(array_filter($summary, fn($s) => (int)($s['attendance_pct'] ?? 100) < 80));
+                $atRiskCount       = count(array_filter($summary, fn($s) => (int)($s['attendance_pct'] ?? 100) < 80));
             }
         }
 
-        $this->view('teacher/reports/attendance_report', [
-            'title'         => 'Báo cáo chuyên cần lớp học',
+        $dateFilter = DateFilterHelper::parse($_GET);
+
+        $this->view('teacher/reports/index', [
+            'title'         => 'Trung Tâm Báo Cáo Học Vụ Lớp Học',
             'currentUser'   => $this->session->currentUser(),
             'classes'       => $classes,
             'classId'       => $classId,
             'class'         => $class,
+            'activeTab'     => $activeTab,
+            'analytics'     => $analytics,
+            'skills'        => $skills,
             'lessons'       => $lessons,
             'summary'       => $summary,
             'matrix'        => $matrix,
             'recordedCount' => $recordedCount,
             'atRiskCount'   => $atRiskCount,
+            'parsedFilter'  => $dateFilter,
+            'filters'       => [
+                'date_preset'   => $dateFilter['preset'],
+                'start_date'    => $dateFilter['raw_start'],
+                'end_date'      => $dateFilter['raw_end'],
+                'specific_date' => $dateFilter['specific_date'],
+            ]
         ], 'teacher');
+    }
+
+    public function gradesAnalytics(): void
+    {
+        $classId = (int)($_GET['class_id'] ?? 0);
+        $this->redirect('teacher/reports?tab=grades' . ($classId ? '&class_id=' . $classId : ''));
+    }
+
+    public function attendanceReport(): void
+    {
+        $classId = (int)($_GET['class_id'] ?? 0);
+        $this->redirect('teacher/reports?tab=attendance' . ($classId ? '&class_id=' . $classId : ''));
     }
 
     /**

@@ -1611,29 +1611,13 @@ body.modal-open .sidebar-collapse-btn {
                 <span class="nav-label">Phiếu đánh giá</span>
             </a>
 
-            <!-- 6. THỐNG KÊ BÁO CÁO -->
-            <div class="sidebar-dropdown-wrapper position-relative">
-                <a href="javascript:void(0)" 
-                   class="sidebar-nav-link sidebar-dropdown-toggle <?= $isManagerReportsActive ? 'active-parent expanded-open' : '' ?>" 
-                   id="managerReportsDropdownToggle" 
-                   data-label="Báo cáo" 
-                   onclick="toggleSidebarDropdown(event, 'managerReportsDropdown')">
-                    <span class="material-symbols-outlined">insights</span>
-                    <span class="nav-label">Thống kê báo cáo</span>
-                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
-                </a>
-                <div class="sidebar-submenu <?= $isManagerReportsActive ? 'show' : '' ?>" id="managerReportsDropdown">
-                    <div class="floating-menu-title">Thống kê báo cáo</div>
-                    <a href="<?= url('manager/reports') ?>" class="sidebar-sub-link <?= (activeGroup('manager/reports') || activeGroup('admin/reports')) && !activeGroup('admin/reports/compliance') && !activeGroup('manager/reports/compliance') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">trending_up</span>
-                        <span>Chỉ số KPI</span>
-                    </a>
-                    <a href="<?= url('manager/reports/compliance') ?>" class="sidebar-sub-link <?= activeGroup('manager/reports/compliance') || activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">fact_check</span>
-                        <span>Tuân thủ giảng dạy</span>
-                    </a>
-                </div>
-            </div>
+            <!-- 6. THỐNG KÊ BÁO CÁO (Trung tâm Báo cáo Thống nhất) -->
+            <a href="<?= url('manager/reports') ?>" 
+               class="sidebar-nav-link <?= (activeGroup('manager/reports') || activeGroup('admin/reports')) ? 'active' : '' ?>" 
+               data-label="Báo cáo">
+                <span class="material-symbols-outlined">insights</span>
+                <span class="nav-label">Báo cáo &amp; Giám sát</span>
+            </a>
 
             <!-- 7. NHẬT KÝ HỆ THỐNG -->
             <a href="<?= url('manager/audit-logs') ?>" class="sidebar-nav-link <?= activeGroup('manager/audit-logs') ? 'active' : '' ?>" data-label="Nhật ký">
@@ -1775,29 +1759,13 @@ body.modal-open .sidebar-collapse-btn {
                 <span class="nav-label">Hợp đồng</span>
             </a>
 
-            <!-- 7. THỐNG KÊ BÁO CÁO -->
-            <div class="sidebar-dropdown-wrapper position-relative">
-                <a href="javascript:void(0)" 
-                   class="sidebar-nav-link sidebar-dropdown-toggle <?= $isAdminReportsActive ? 'active-parent expanded-open' : '' ?>" 
-                   id="adminReportsDropdownToggle" 
-                   data-label="Báo cáo" 
-                   onclick="toggleSidebarDropdown(event, 'adminReportsDropdown')">
-                    <span class="material-symbols-outlined">insights</span>
-                    <span class="nav-label">Thống kê báo cáo</span>
-                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
-                </a>
-                <div class="sidebar-submenu <?= $isAdminReportsActive ? 'show' : '' ?>" id="adminReportsDropdown">
-                    <div class="floating-menu-title">Thống kê báo cáo</div>
-                    <a href="<?= url('admin/reports') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports') && !activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">analytics</span>
-                        <span>Báo cáo chung</span>
-                    </a>
-                    <a href="<?= url('admin/reports/compliance') ?>" class="sidebar-sub-link <?= activeGroup('admin/reports/compliance') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">fact_check</span>
-                        <span>Tuân thủ giảng dạy</span>
-                    </a>
-                </div>
-            </div>
+            <!-- 7. THỐNG KÊ BÁO CÁO (Trung tâm Báo cáo Thống nhất) -->
+            <a href="<?= url('admin/reports') ?>" 
+               class="sidebar-nav-link <?= activeGroup('admin/reports') ? 'active' : '' ?>" 
+               data-label="Báo cáo">
+                <span class="material-symbols-outlined">insights</span>
+                <span class="nav-label">Báo cáo &amp; Giám sát</span>
+            </a>
 
             <!-- 8. NHẬT KÝ HỆ THỐNG -->
             <a href="<?= url('admin/audit-logs') ?>" class="sidebar-nav-link <?= activeGroup('admin/audit-logs') ? 'active' : '' ?>" data-label="Nhật ký">

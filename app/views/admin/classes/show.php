@@ -1,5 +1,4 @@
 <?php
-$levelLabel = ['beginner' => 'Sơ cấp', 'intermediate' => 'Trung cấp', 'advanced' => 'Nâng cao'];
 $statusLabel = ['active' => 'Đang mở', 'inactive' => 'Tạm đóng', 'completed' => 'Hoàn thành', 'pending' => 'Chờ mở'];
 $statusColor = [
     'active'    => ['dot' => '#2E7D32', 'txt' => '#2E7D32', 'bg' => '#E8F5E9'],
@@ -166,9 +165,6 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
             </div>
             <p class="text-on-surface-variant fw-medium mb-0 mt-1" style="font-size:0.88rem;">
                 <?= e($class['course_name'] ?? 'Chưa rõ khóa học') ?>
-                <?php if (!empty($class['course_level'])): ?>
-                · <span class="fw-bold"><?= $levelLabel[$class['course_level']] ?? '' ?></span>
-                <?php endif; ?>
                 <?php if ($courseDuration > 0): ?>
                 · Chuẩn khóa học: <span class="fw-bold text-primary"><?= $courseDuration ?> buổi</span>
                 <?php endif; ?>

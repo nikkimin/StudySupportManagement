@@ -18,27 +18,10 @@ class ManagerController extends Controller
      */
     public function dashboard(): void
     {
-        $preset = $_GET['date_preset'] ?? '';
-        $startDate = null;
-        $endDate = null;
-
-        if ($preset === 'today') {
-            $startDate = date('Y-m-d 00:00:00');
-            $endDate = date('Y-m-d 23:59:59');
-        } elseif ($preset === 'week') {
-            $startDate = date('Y-m-d 00:00:00', strtotime('monday this week'));
-            $endDate = date('Y-m-d 23:59:59', strtotime('sunday this week'));
-        } elseif ($preset === 'month') {
-            $startDate = date('Y-m-01 00:00:00');
-            $endDate = date('Y-m-t 23:59:59');
-        } elseif ($preset === 'custom') {
-            $startInput = $_GET['start_date'] ?? '';
-            $endInput = $_GET['end_date'] ?? '';
-            if ($startInput && $endInput) {
-                $startDate = date('Y-m-d 00:00:00', strtotime($startInput));
-                $endDate = date('Y-m-d 23:59:59', strtotime($endInput));
-            }
-        }
+        $dateFilter = DateFilterHelper::parse($_GET);
+        $startDate  = $dateFilter['start_date'];
+        $endDate    = $dateFilter['end_date'];
+        $preset     = $dateFilter['preset'];
 
         $currentUser = $this->session->currentUser();
 
@@ -49,7 +32,7 @@ class ManagerController extends Controller
             'Dashboard',
             null,
             null,
-            ['preset' => $preset, 'start_date' => $startDate, 'end_date' => $endDate]
+            ['preset' => $preset, 'start_date' => $startDate, 'end_date' => $endDate, 'label' => $dateFilter['label']]
         );
 
         $approvalStats = ['total' => 0, 'pending' => 0, 'approved' => 0, 'rejected' => 0];
@@ -81,10 +64,12 @@ class ManagerController extends Controller
             'managerData'   => $this->reportModel->getManagerDashboardData($startDate, $endDate),
             'assessments'   => $this->reportModel->getAssessmentReportAnalytics($startDate, $endDate),
             'approvalStats' => $approvalStats,
+            'parsedFilter'  => $dateFilter,
             'filters'     => [
-                'date_preset' => $preset,
-                'start_date'  => $_GET['start_date'] ?? '',
-                'end_date'    => $_GET['end_date'] ?? '',
+                'date_preset'   => $preset,
+                'start_date'    => $dateFilter['raw_start'],
+                'end_date'      => $dateFilter['raw_end'],
+                'specific_date' => $dateFilter['specific_date'],
             ],
         ], 'admin');
     }

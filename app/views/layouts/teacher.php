@@ -1173,29 +1173,13 @@ body.modal-open .sidebar-collapse-btn {
             </div>
         </div>
 
-        <!-- 4. BÁO CÁO -->
-        <div class="sidebar-dropdown-wrapper position-relative">
-            <a href="javascript:void(0)" 
-               class="sidebar-nav-link sidebar-dropdown-toggle <?= $isReportsActive ? 'active-parent expanded-open' : '' ?>" 
-               id="reportsDropdownToggle" 
-               data-label="Báo cáo" 
-               onclick="toggleSidebarDropdown(event, 'reportsDropdown')">
-                <span class="material-symbols-outlined">insights</span>
-                <span class="nav-label">Báo cáo thống kê</span>
-                <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
-            </a>
-            <div class="sidebar-submenu <?= $isReportsActive ? 'show' : '' ?>" id="reportsDropdown">
-                <div class="floating-menu-title">Báo cáo thống kê</div>
-                <a href="<?= url('teacher/reports/grades') ?>" class="sidebar-sub-link <?= activeGroup('teacher/reports/grades') || activeGroup('teacher/grades') ? 'active' : '' ?>">
-                    <span class="material-symbols-outlined fs-6">military_tech</span>
-                    <span>Báo cáo điểm số</span>
-                </a>
-                <a href="<?= url('teacher/reports/attendance') ?>" class="sidebar-sub-link <?= activeGroup('teacher/reports/attendance') ? 'active' : '' ?>">
-                    <span class="material-symbols-outlined fs-6">calendar_month</span>
-                    <span>Báo cáo chuyên cần</span>
-                </a>
-            </div>
-        </div>
+        <!-- 4. BÁO CÁO (Trung tâm Báo cáo Lớp học) -->
+        <a href="<?= url('teacher/reports') ?>" 
+           class="sidebar-nav-link <?= activeGroup('teacher/reports') ? 'active' : '' ?>" 
+           data-label="Báo cáo">
+            <span class="material-symbols-outlined">insights</span>
+            <span class="nav-label">Báo cáo lớp học</span>
+        </a>
 
         <!-- 5. PHIẾU ĐÁNH GIÁ -->
         <a href="<?= url('assessments') ?>" class="sidebar-nav-link <?= activeGroup('assessments') ? 'active' : '' ?>" data-label="Phiếu đánh giá">

@@ -129,6 +129,41 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
     border-right: 7px solid transparent;
     border-top: 7px solid #2563eb;
 }
+.bento-target-active {
+    outline: 2px solid rgba(37, 99, 235, 0.45);
+    outline-offset: 2px;
+}
+#managerActionCenter > .p-3 {
+    padding: 1rem !important;
+}
+#managerActionCenter h5 {
+    font-size: 1.05rem;
+}
+#managerActionCenter .text-outline.small {
+    max-width: 44rem;
+    line-height: 1.35;
+}
+#managerActionCenter .rounded-circle {
+    width: 38px !important;
+    height: 38px !important;
+}
+#managerActionCenter #actionCenterCards {
+    margin-top: .75rem !important;
+    padding-top: .75rem !important;
+}
+#managerActionCenter .action-card-tab {
+    padding: .55rem .65rem !important;
+}
+#managerActionCenter .action-card-tab .fw-bold {
+    font-size: .78rem !important;
+}
+#managerActionCenter .action-card-tab .extra-small {
+    font-size: .66rem !important;
+}
+#managerActionCenter #alertDetailsCollapse {
+    margin-top: .75rem !important;
+    padding-top: .75rem !important;
+}
 </style>
 
 <!-- ═══ OFFICIAL PRINTABLE EXECUTIVE REPORT HEADER (Chỉ hiện khi In/Xuất PDF) ═══ -->
@@ -158,135 +193,140 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
     </div>
 </div>
 
-<!-- ═══ HEADER BAR: Date Filter & Quick Export ═══ -->
-<div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3 mb-4">
-    <div>
-        <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-1 rounded-pill fw-bold" style="font-size: 0.75rem;">
-            <span class="material-symbols-outlined align-middle me-1" style="font-size: 0.9rem;">shield_person</span>
+<!-- ═══ HEADER BAR: Quick Actions ═══ -->
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3">
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-1.5 rounded-pill fw-bold" style="font-size: 0.78rem;">
+            <span class="material-symbols-outlined align-middle me-1" style="font-size: 0.95rem;">shield_person</span>
             Giám đốc / Manager
         </span>
     </div>
 
-    <div class="d-flex flex-wrap align-items-center gap-2 no-print">
-        <!-- Bộ lọc thời gian -->
-        <form method="GET" action="<?= url('manager/dashboard') ?>" class="d-flex flex-wrap align-items-center gap-2" id="managerFilterForm">
-            <select name="date_preset" id="datePresetSelect" class="form-select form-select-sm rounded-pill px-3 fw-semibold" onchange="toggleCustomDates(this.value)" style="min-width: 150px;">
-                <option value="" <?= empty($preset) ? 'selected' : '' ?>>Toàn thời gian</option>
-                <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
-                <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
-                <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
-                <option value="custom" <?= $preset === 'custom' ? 'selected' : '' ?>>Tùy chỉnh ngày</option>
-            </select>
-            
-            <div id="customDateRange" class="d-flex align-items-center gap-1 <?= $preset === 'custom' ? '' : 'd-none' ?>">
-                <input type="date" name="start_date" id="global_start_date" class="form-control form-control-sm rounded-pill px-2" value="<?= e($filters['start_date'] ?? '') ?>" onchange="validateDates()">
-                <span class="text-outline small">-</span>
-                <input type="date" name="end_date" id="global_end_date" class="form-control form-control-sm rounded-pill px-2" value="<?= e($filters['end_date'] ?? '') ?>" onchange="validateDates()">
-            </div>
-            
-            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm d-flex align-items-center gap-1">
-                <span class="material-symbols-outlined fs-6">filter_alt</span>
-                <span>Lọc</span>
-            </button>
-        </form>
-
-        <!-- In / Xuất PDF -->
-        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="window.print()" title="In hoặc xuất PDF toàn bộ báo cáo">
+    <div class="d-flex align-items-center gap-2 no-print">
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1.5 fw-bold d-flex align-items-center gap-1 shadow-xs" onclick="window.print()" title="In hoặc xuất PDF toàn bộ báo cáo">
             <span class="material-symbols-outlined fs-6">print</span>
             <span class="d-none d-sm-inline">In / Xuất PDF</span>
         </button>
+        <a href="<?= url('manager/change-requests') ?>" class="btn btn-primary btn-sm rounded-pill px-3 py-1.5 fw-bold d-flex align-items-center gap-1 shadow-xs">
+            <span class="material-symbols-outlined fs-6">rule</span>
+            <span>Hàng đợi duyệt</span>
+        </a>
     </div>
 </div>
 
-<!-- ═══ UNIFIED EXECUTIVE KPI ROW (3 MASTER CARDS) ═══ -->
+<!-- ═══ TIME TRAVEL FILTER BAR ═══ -->
+<?php
+$parsedFilter = $parsedFilter ?? DateFilterHelper::parse($filters);
+require BASE_PATH . '/app/views/partials/date_filter_bar.php';
+?>
+
+<!-- ═══ UNIFIED EXECUTIVE KPI ROW (6 BENTO CARDS) ═══ -->
 <div class="row g-3 mb-4" id="managerUnifiedBentoRow">
-    <!-- Card 1: Quy mô & Học viên -->
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-sm-6 col-xl-2" id="bento-manager-students">
         <a href="<?= url('manager/students') ?>" class="text-decoration-none text-body">
-            <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
                 <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Quy mô &amp; Học viên</span>
-                    <div class="p-2 rounded-3 bg-primary-subtle text-primary-emphasis">
-                        <span class="material-symbols-outlined fs-5">school</span>
+                    <div>
+                        <div class="text-outline text-uppercase fw-bold" style="font-size: .68rem; letter-spacing: .05em;">Học viên</div>
+                        <h4 class="fw-extrabold mb-0 mt-1 text-primary"><?= number_format($totalStudents) ?></h4>
                     </div>
+                    <span class="material-symbols-outlined fs-5 text-primary">school</span>
                 </div>
-                <div class="d-flex align-items-baseline gap-2 mb-1">
-                    <h3 class="fs-2 fw-bolder mb-0 text-dark"><?= number_format($totalStudents) ?></h3>
-                    <span class="badge bg-success-subtle text-success rounded-pill px-2 py-0.5 small fw-bold">+<?= $newStudents ?> tháng này</span>
-                </div>
-                <div class="d-flex align-items-center justify-content-between my-2 text-outline small" style="font-size: 0.75rem;">
-                    <span>Lấp đầy lớp: <strong><?= number_format($utilizationRate, 1) ?>%</strong></span>
-                    <span>(<?= (int)$capacity['total_active_enrolled'] ?>/<?= (int)$capacity['total_max_capacity'] ?> chỗ)</span>
-                </div>
-                <div class="progress mb-2" style="height: 6px; border-radius: 4px;">
-                    <div class="progress-bar <?= $utilizationRate >= 70 ? 'bg-success' : ($utilizationRate >= 40 ? 'bg-warning' : 'bg-danger') ?>" style="width: <?= min(100, $utilizationRate) ?>%"></div>
-                </div>
-                <div class="pt-2 border-top text-outline small" style="border-color: var(--outline-variant) !important;">
-                    Học viên đang theo học trên toàn hệ thống
-                </div>
+                <div class="small text-outline mb-1">Tuyển mới: +<?= $newStudents ?></div>
+                <svg width="100%" height="28" viewBox="0 0 120 28" fill="none" class="w-100" role="img" aria-label="Xu hướng tuyển sinh, tuyển mới tháng này: +<?= $newStudents ?> học viên" title="Xu hướng tuyển sinh, tuyển mới tháng này: +<?= $newStudents ?> học viên">
+                    <path d="M2 18Q22 16 35 12T62 15T86 9T118 5" stroke="#2563eb" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                </svg>
             </div>
         </a>
     </div>
 
-    <!-- Card 2: Đánh giá -->
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-sm-6 col-xl-2" id="bento-manager-evaluation">
         <a href="<?= url('manager/reports') ?>" class="text-decoration-none text-body">
-            <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
                 <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Đánh giá</span>
-                    <div class="p-2 rounded-3 bg-success-subtle text-success">
-                        <span class="material-symbols-outlined fs-5">grade</span>
+                    <div>
+                        <div class="text-outline text-uppercase fw-bold" style="font-size: .68rem; letter-spacing: .05em;">Đánh giá</div>
+                        <h4 class="fw-extrabold mb-0 mt-1 text-success"><?= number_format($passRate, 1) ?>%</h4>
                     </div>
+                    <span class="material-symbols-outlined fs-5 text-success">verified</span>
                 </div>
-                <div class="d-flex align-items-baseline gap-2 mb-1">
-                    <h3 class="fs-2 fw-bolder mb-0 <?= $passRate >= 80 ? 'text-success' : ($passRate >= 65 ? 'text-warning-emphasis' : 'text-danger') ?>">
-                        <?= number_format($passRate, 1) ?>%
-                    </h3>
-                    <span class="badge <?= $passRate >= 70 ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis' ?> rounded-pill px-2 py-0.5 small fw-bold">
-                        <?= $passRate >= 70 ? 'Đạt chuẩn' : 'Cần đôn đốc' ?>
-                    </span>
-                </div>
-                <div class="d-flex align-items-center justify-content-between my-2 text-outline small" style="font-size: 0.75rem;">
-                    <span>Tỷ lệ đạt chuẩn điểm số (&ge; 5.0)</span>
-                    <span class="fw-semibold">Mục tiêu: &ge; 75%</span>
-                </div>
-                <div class="progress mb-2" style="height: 6px; border-radius: 4px;">
-                    <div class="progress-bar <?= $passRate >= 80 ? 'bg-success' : ($passRate >= 65 ? 'bg-warning' : 'bg-danger') ?>" style="width: <?= min(100, $passRate) ?>%"></div>
-                </div>
-                <div class="pt-2 border-top text-outline small" style="border-color: var(--outline-variant) !important;">
-                    Chất lượng khảo sát 4 kỹ năng &amp; thi thử
+                <div class="small text-outline mb-1">Đạt chuẩn</div>
+                <div class="progress" style="height: 6px; border-radius: 999px;">
+                    <div class="progress-bar bg-success" style="width: <?= min(100, $passRate) ?>%" title="Tỷ lệ đánh giá đạt chuẩn: <?= number_format($passRate, 1) ?>%" aria-label="Tỷ lệ đánh giá đạt chuẩn: <?= number_format($passRate, 1) ?>%"></div>
                 </div>
             </div>
         </a>
     </div>
 
-    <!-- Card 3: Điểm danh -->
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-sm-6 col-xl-2" id="bento-manager-attendance">
         <a href="<?= url('manager/reports/compliance') ?>" class="text-decoration-none text-body">
-            <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
                 <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Điểm danh</span>
-                    <div class="p-2 rounded-3 bg-info-subtle text-info-emphasis">
-                        <span class="material-symbols-outlined fs-5">how_to_reg</span>
+                    <div>
+                        <div class="text-outline text-uppercase fw-bold" style="font-size: .68rem; letter-spacing: .05em;">Điểm danh</div>
+                        <h4 class="fw-extrabold mb-0 mt-1 text-primary"><?= number_format($attendanceRate, 1) ?>%</h4>
                     </div>
+                    <span class="material-symbols-outlined fs-5 text-primary">event_busy</span>
                 </div>
-                <div class="d-flex align-items-baseline gap-2 mb-1">
-                    <h3 class="fs-2 fw-bolder mb-0 <?= $attendanceRate >= 85 ? 'text-primary' : 'text-warning-emphasis' ?>">
-                        <?= number_format($attendanceRate, 1) ?>%
-                    </h3>
-                    <span class="badge <?= $attendanceRate >= 85 ? 'bg-primary-subtle text-primary' : 'bg-warning-subtle text-warning-emphasis' ?> rounded-pill px-2 py-0.5 small fw-bold">
-                        <?= $attendanceRate >= 85 ? 'Chuyên cần tốt' : 'Cần nhắc nhở' ?>
-                    </span>
+                <div class="small text-outline mb-1">Chuyên cần trung bình</div>
+                <div class="progress" style="height: 6px; border-radius: 999px;">
+                    <div class="progress-bar bg-primary" style="width: <?= min(100, $attendanceRate) ?>%" title="Tỷ lệ chuyên cần trung bình: <?= number_format($attendanceRate, 1) ?>%" aria-label="Tỷ lệ chuyên cần trung bình: <?= number_format($attendanceRate, 1) ?>%"></div>
                 </div>
-                <div class="d-flex align-items-center justify-content-between my-2 text-outline small" style="font-size: 0.75rem;">
-                    <span>Chuyên cần trung bình toàn trung tâm</span>
-                    <span class="fw-semibold">Chuẩn: &ge; 85%</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-2" id="bento-manager-lessons">
+        <a href="<?= url('manager/reports/compliance#contentGapSection') ?>" class="text-decoration-none text-body">
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <div class="text-outline text-uppercase fw-bold" style="font-size: .68rem; letter-spacing: .05em;">Bài học</div>
+                        <h4 class="fw-extrabold mb-0 mt-1 text-warning"><?= $cntContentGaps ?></h4>
+                    </div>
+                    <span class="material-symbols-outlined fs-5 text-warning">menu_book</span>
                 </div>
-                <div class="progress mb-2" style="height: 6px; border-radius: 4px;">
-                    <div class="progress-bar <?= $attendanceRate >= 85 ? 'bg-primary' : ($attendanceRate >= 75 ? 'bg-info' : 'bg-danger') ?>" style="width: <?= min(100, $attendanceRate) ?>%"></div>
+                <div class="small text-outline mb-2">Bài chưa cập nhật</div>
+                <div class="d-flex gap-1 align-items-end" style="height: 30px;" role="img" aria-label="Số bài học chưa cập nhật: <?= $cntContentGaps ?>" title="Số bài học chưa cập nhật: <?= $cntContentGaps ?>">
+                    <?php for ($i = 0; $i < 5; $i++): ?>
+                        <span class="flex-grow-1 rounded-top" style="height: <?= 10 + (($i + 1) * 4) ?>px; background: <?= $i % 2 === 0 ? '#f59e0b' : '#fbbf24' ?>;"></span>
+                    <?php endfor; ?>
                 </div>
-                <div class="pt-2 border-top text-outline small" style="border-color: var(--outline-variant) !important;">
-                    Kỷ luật điểm danh học viên &amp; giảng dạy
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-2" id="bento-manager-approval">
+        <a href="<?= url('manager/change-requests') ?>" class="text-decoration-none text-body">
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <div class="text-outline text-uppercase fw-bold" style="font-size: .68rem; letter-spacing: .05em;">Phê duyệt</div>
+                        <h4 class="fw-extrabold mb-0 mt-1 text-warning-emphasis"><?= $changeRequestsCount ?></h4>
+                    </div>
+                    <span class="material-symbols-outlined fs-5 text-warning">pending_actions</span>
+                </div>
+                <div class="small text-outline">Yêu cầu cần xử lý</div>
+                <div class="progress mt-2" style="height: 6px; border-radius: 999px;">
+                    <div class="progress-bar bg-warning" style="width: <?= min(100, ($changeRequestsCount * 25)) ?>%" title="Yêu cầu phê duyệt cần xử lý: <?= $changeRequestsCount ?>" aria-label="Yêu cầu phê duyệt cần xử lý: <?= $changeRequestsCount ?>"></div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-2" id="bento-manager-complaints">
+        <a href="<?= url('manager/support') ?>" class="text-decoration-none text-body">
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <div class="text-outline text-uppercase fw-bold" style="font-size: .68rem; letter-spacing: .05em;">Khiếu nại</div>
+                        <h4 class="fw-extrabold mb-0 mt-1 text-secondary"><?= $supportCount + $contractsCount ?></h4>
+                    </div>
+                    <span class="material-symbols-outlined fs-5 text-secondary">description</span>
+                </div>
+                <div class="small text-outline">Khiếu nại / hợp đồng</div>
+                <div class="progress mt-2" style="height: 6px; border-radius: 999px;">
+                    <div class="progress-bar bg-secondary" style="width: <?= min(100, (($supportCount + $contractsCount) * 20)) ?>%" title="Khiếu nại và hợp đồng cần xử lý: <?= $supportCount + $contractsCount ?>" aria-label="Khiếu nại và hợp đồng cần xử lý: <?= $supportCount + $contractsCount ?>"></div>
                 </div>
             </div>
         </a>
@@ -296,9 +336,9 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
 <!-- ═══ SMART EXECUTIVE ACTION CENTER (Trung tâm Xử lý Khẩn cấp & Cần Phê duyệt) ═══ -->
 <div class="card-custom border-0 shadow-sm rounded-4 overflow-hidden mb-4" id="managerActionCenter" 
      style="background: linear-gradient(135deg, var(--surface-container-lowest) 0%, var(--surface-container-low) 100%); border-left: 5px solid <?= $totalActionItems > 0 ? '#DC2626' : '#059669' ?> !important;">
-    <div class="p-3 p-md-4">
+    <div class="p-3">
         <!-- Compact Header -->
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
             <div class="d-flex align-items-center gap-3">
                 <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 <?= $totalActionItems > 0 ? 'bg-danger-subtle text-danger pulse-badge' : 'bg-success-subtle text-success' ?>" style="width: 44px; height: 44px;">
                     <span class="material-symbols-outlined fs-4"><?= $totalActionItems > 0 ? 'crisis_alert' : 'task_alt' ?></span>
@@ -341,7 +381,7 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
             <!-- 1. Chờ duyệt (Ưu tiên #1) -->
             <div class="col-6 col-md-4 col-xl-2">
                 <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $changeRequestsCount > 0 ? 'border-warning-subtle bg-warning-subtle bg-opacity-25 active-card' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-approvals" data-target-tab="tab-approvals" onclick="openAlertTab('tab-approvals')" role="button" title="Yêu cầu phê duyệt thay đổi">
+                     id="card-tab-approvals" data-target-tab="tab-approvals" data-bento-target="bento-manager-approval" onclick="openAlertTab('tab-approvals')" role="button" title="Yêu cầu phê duyệt thay đổi">
                     <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $changeRequestsCount > 0 ? 'text-warning-emphasis' : 'text-success' ?> fs-5 flex-shrink-0"><?= $changeRequestsCount > 0 ? 'pending_actions' : 'check_circle' ?></span>
@@ -358,7 +398,7 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
             <!-- 2. Học viên nguy cơ cao (Ưu tiên #2) -->
             <div class="col-6 col-md-4 col-xl-2">
                 <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $atRiskCount > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-at-risk" data-target-tab="tab-at-risk" onclick="openAlertTab('tab-at-risk')" role="button" title="Học viên nguy cơ cao: Dưới chuẩn cần can thiệp">
+                     id="card-tab-at-risk" data-target-tab="tab-at-risk" data-bento-target="bento-manager-students" onclick="openAlertTab('tab-at-risk')" role="button" title="Học viên nguy cơ cao: Dưới chuẩn cần can thiệp">
                     <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $atRiskCount > 0 ? 'text-danger pulse-badge' : 'text-success' ?> fs-5 flex-shrink-0"><?= $atRiskCount > 0 ? 'warning' : 'check_circle' ?></span>
@@ -375,7 +415,7 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
             <!-- 3. Bài học chưa cập nhật (Ưu tiên #3) -->
             <div class="col-6 col-md-4 col-xl-2">
                 <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $cntContentGaps > 0 ? 'border-warning-subtle bg-warning-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-content-gaps" data-target-tab="tab-content-gaps" onclick="openAlertTab('tab-content-gaps')" role="button" title="Cảnh báo bài học chưa cập nhật: Chưa soạn giáo án">
+                     id="card-tab-content-gaps" data-target-tab="tab-content-gaps" data-bento-target="bento-manager-lessons" onclick="openAlertTab('tab-content-gaps')" role="button" title="Cảnh báo bài học chưa cập nhật: Chưa soạn giáo án">
                     <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $cntContentGaps > 0 ? 'text-warning-emphasis' : 'text-success' ?> fs-5 flex-shrink-0"><?= $cntContentGaps > 0 ? 'menu_book' : 'check_circle' ?></span>
@@ -393,7 +433,7 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
             <?php $cntAttendanceViolations = $lateCount + $unrecordedCount; ?>
             <div class="col-6 col-md-4 col-xl-2">
                 <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $cntAttendanceViolations > 0 ? 'border-danger-subtle bg-danger-subtle bg-opacity-20' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-late-recorded" data-target-tab="tab-late-recorded" onclick="openAlertTab('tab-late-recorded')" role="button" title="Vi phạm kỷ luật điểm danh: Quá hạn quy định">
+                     id="card-tab-late-recorded" data-target-tab="tab-late-recorded" data-bento-target="bento-manager-attendance" onclick="openAlertTab('tab-late-recorded')" role="button" title="Vi phạm kỷ luật điểm danh: Quá hạn quy định">
                     <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $cntAttendanceViolations > 0 ? 'text-danger' : 'text-success' ?> fs-5 flex-shrink-0"><?= $cntAttendanceViolations > 0 ? 'event_busy' : 'check_circle' ?></span>
@@ -410,7 +450,7 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
             <!-- 5. Đơn khiếu nại học vụ (Ưu tiên #5) -->
             <div class="col-6 col-md-4 col-xl-2">
                 <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $supportCount > 0 ? 'border-info-subtle bg-info-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-support" data-target-tab="tab-support" onclick="openAlertTab('tab-support')" role="button" title="Đơn khiếu nại & hỗ trợ học vụ cần xử lý">
+                     id="card-tab-support" data-target-tab="tab-support" data-bento-target="bento-manager-complaints" onclick="openAlertTab('tab-support')" role="button" title="Đơn khiếu nại & hỗ trợ học vụ cần xử lý">
                     <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $supportCount > 0 ? 'text-info-emphasis' : 'text-success' ?> fs-5 flex-shrink-0"><?= $supportCount > 0 ? 'support_agent' : 'check_circle' ?></span>
@@ -427,7 +467,7 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
             <!-- 6. Hợp đồng chờ ký (Ưu tiên #6) -->
             <div class="col-6 col-md-4 col-xl-2">
                 <div class="action-card-tab p-2 px-2.5 rounded-3 border h-100 <?= $contractsCount > 0 ? 'border-secondary-subtle bg-secondary-subtle bg-opacity-25' : 'border-success-subtle bg-success-subtle bg-opacity-10' ?>" 
-                     id="card-tab-contracts" data-target-tab="tab-contracts" onclick="openAlertTab('tab-contracts')" role="button" title="Hợp đồng đào tạo chờ ký duyệt">
+                     id="card-tab-contracts" data-target-tab="tab-contracts" data-bento-target="bento-manager-complaints" onclick="openAlertTab('tab-contracts')" role="button" title="Hợp đồng đào tạo chờ ký duyệt">
                     <div class="d-flex align-items-center justify-content-between gap-1.5">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
                             <span class="material-symbols-outlined <?= $contractsCount > 0 ? 'text-secondary-emphasis' : 'text-success' ?> fs-5 flex-shrink-0"><?= $contractsCount > 0 ? 'draw' : 'check_circle' ?></span>
@@ -1005,6 +1045,13 @@ function openAlertTab(tabId) {
             card.classList.remove('active-card');
         }
     });
+
+    // 1b. Keep the operational pill visually tied to its Bento card.
+    document.querySelectorAll('.bento-target-active').forEach(card => card.classList.remove('bento-target-active'));
+    const bentoTargetId = document.querySelector('#actionCenterCards [data-target-tab="' + tabId + '"]')?.dataset.bentoTarget;
+    if (bentoTargetId) {
+        document.getElementById(bentoTargetId)?.classList.add('bento-target-active');
+    }
 
     // 2. Open collapse section if not already open
     const collapseEl = document.getElementById('alertDetailsCollapse');

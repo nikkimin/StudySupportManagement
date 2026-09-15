@@ -85,36 +85,11 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
     </div>
 </div>
 
-<!-- Bộ lọc thời gian toàn cục -->
-<form method="GET" action="" class="card-custom p-3 mb-4 bg-surface-container-low border-0 shadow-sm rounded-4">
-    <div class="row g-3 align-items-center">
-        <div class="col-auto">
-            <div class="d-flex align-items-center gap-1">
-                <span class="material-symbols-outlined text-primary-custom">filter_alt</span>
-                <span class="fw-bold text-on-surface">Bộ lọc thời gian:</span>
-            </div>
-        </div>
-        <div class="col-sm-3">
-            <select name="date_preset" id="datePresetSelect" class="form-select form-select-sm rounded-pill px-3" onchange="toggleCustomDates(this.value)">
-                <option value="" <?= $preset === '' ? 'selected' : '' ?>>Tất cả thời gian</option>
-                <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
-                <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
-                <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
-                <option value="custom" <?= $preset === 'custom' ? 'selected' : '' ?>>Tự chọn khoảng ngày</option>
-            </select>
-        </div>
-        <div class="col-sm-auto d-none" id="customDateInputs">
-            <div class="d-flex align-items-center gap-2">
-                <input type="date" id="global_start_date" name="start_date" min="2020-01-01" max="<?= date('Y-m-d') ?>" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['start_date'] ?? '') ?>" onchange="validateGlobalReportDates()">
-                <span class="text-outline small">đến</span>
-                <input type="date" id="global_end_date" name="end_date" min="2020-01-01" max="<?= date('Y-m-d') ?>" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['end_date'] ?? '') ?>" onchange="validateGlobalReportDates()">
-            </div>
-        </div>
-        <div class="col-auto">
-            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold shadow-sm">Áp dụng</button>
-        </div>
-    </div>
-</form>
+<!-- Bộ lọc thời gian toàn cục (Time Travel Filter Engine) -->
+<?php
+$parsedFilter = $parsedFilter ?? DateFilterHelper::parse($filters);
+require BASE_PATH . '/app/views/partials/date_filter_bar.php';
+?>
 
 <!-- KPIs Row -->
 <div class="row g-3 mb-4">
@@ -875,7 +850,9 @@ function exportTableToCSV(tableId, filename) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-    toggleCustomDates(document.getElementById('datePresetSelect').value);
+    if (typeof toggleCustomDates === 'function' && document.getElementById('datePresetSelect')) {
+        toggleCustomDates(document.getElementById('datePresetSelect').value);
+    }
     
     initTableControls('teacherTable', 'teacherSearchInput', 'teacherPagination', 'teacherTableInfo');
     initTableControls('studentTable', 'studentSearchInput', 'studentPagination', 'studentTableInfo', 'studentAlertFilter');

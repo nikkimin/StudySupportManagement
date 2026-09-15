@@ -1448,33 +1448,13 @@ body.modal-open .sidebar-collapse-btn {
                 </div>
             </div>
 
-            <!-- 4. KẾT QUẢ -->
-            <div class="sidebar-dropdown-wrapper position-relative">
-                <a href="javascript:void(0)" 
-                   class="s-nav-link sidebar-dropdown-toggle <?= $isProgressActive ? 'active-parent expanded-open' : '' ?>" 
-                   id="progressDropdownToggle" 
-                   data-label="Kết quả" 
-                   onclick="toggleSidebarDropdown(event, 'progressDropdown')">
-                    <span class="material-symbols-outlined">insights</span>
-                    <span class="nav-label">Tiến độ học tập</span>
-                    <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
-                </a>
-                <div class="sidebar-submenu <?= $isProgressActive ? 'show' : '' ?>" id="progressDropdown">
-                    <div class="floating-menu-title">Tiến độ học tập</div>
-                    <a href="<?= url('student/grades') ?>" class="sidebar-sub-link <?= activeGroup('student/grades') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">military_tech</span>
-                        <span>Bảng điểm</span>
-                    </a>
-                    <a href="<?= url('student/reports/analytics') ?>" class="sidebar-sub-link <?= (activeGroup('student/reports/analytics') || activeGroup('student/reports')) && !activeGroup('student/reports/learning-path') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">radar</span>
-                        <span>Phân tích kỹ năng</span>
-                    </a>
-                    <a href="<?= url('student/reports/learning-path') ?>" class="sidebar-sub-link <?= activeGroup('student/reports/learning-path') ? 'active' : '' ?>">
-                        <span class="material-symbols-outlined fs-6">route</span>
-                        <span>Lộ trình học</span>
-                    </a>
-                </div>
-            </div>
+            <!-- 4. KẾT QUẢ & BÁO CÁO (Hồ Sơ Học Tập Toàn Diện) -->
+            <a href="<?= url('student/reports') ?>" 
+               class="s-nav-link <?= (activeGroup('student/reports') || activeGroup('student/grades')) ? 'active' : '' ?>" 
+               data-label="Hồ sơ học tập">
+                <span class="material-symbols-outlined">insights</span>
+                <span class="nav-label">Hồ sơ học tập</span>
+            </a>
 
             <!-- 5. PHIẾU ĐÁNH GIÁ -->
             <a href="<?= url('assessments') ?>" class="s-nav-link <?= activeGroup('assessments') ? 'active' : '' ?>" data-label="Phiếu đánh giá">
