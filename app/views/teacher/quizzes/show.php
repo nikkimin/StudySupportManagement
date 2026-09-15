@@ -35,7 +35,7 @@ $isTest    = ($quiz['category'] ?? '') === 'test';
                 </span>
 
                 <span class="text-secondary small fw-semibold ms-1">
-                    Lớp: <?= e($className) ?>
+                    Phạm vi: <?= e($className ?: 'Dùng chung') ?>
                 </span>
             </div>
             

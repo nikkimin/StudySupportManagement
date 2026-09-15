@@ -20,13 +20,13 @@ class QuizModel extends Model
                     GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names,
                     d.id AS document_id, d.slug AS document_slug, d.access_type AS document_access_type
              FROM quizzes q
-             JOIN quiz_classes qc ON qc.quiz_id = q.id
-             JOIN classes c ON c.id = qc.class_id
+             LEFT JOIN quiz_classes qc ON qc.quiz_id = q.id
+             LEFT JOIN classes c ON c.id = qc.class_id
              LEFT JOIN documents d ON d.quiz_id = q.id
-             WHERE c.teacher_id = ?
+             WHERE c.teacher_id = ? OR q.created_by = ?
              GROUP BY q.id
              ORDER BY q.created_at DESC",
-            [$teacherId]
+            [$teacherId, $teacherId]
         );
     }
 
@@ -675,13 +675,13 @@ class QuizModel extends Model
                     (SELECT COUNT(*) FROM quiz_extra_attempts WHERE quiz_id = q.id AND student_id = ?) AS extra_attempts,
                     (SELECT score FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL AND status != 'archived' ORDER BY submitted_at DESC LIMIT 1) AS score,
                     (SELECT id FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL AND status != 'archived' ORDER BY submitted_at DESC LIMIT 1) AS submission_id
-             FROM enrollments e
-             JOIN classes c ON c.id = e.class_id
-             JOIN quiz_classes qc ON qc.class_id = c.id
-             JOIN quizzes q ON q.id = qc.quiz_id AND q.is_active = 1
+             FROM quizzes q
+             LEFT JOIN quiz_classes qc ON qc.quiz_id = q.id
+             LEFT JOIN classes c ON c.id = qc.class_id
+             LEFT JOIN enrollments e ON e.class_id = c.id AND e.student_id = ? AND e.status = 'active'
              LEFT JOIN lessons l ON l.id = qc.lesson_id
              LEFT JOIN class_sessions cs ON cs.id = l.class_session_id
-             WHERE e.student_id = ? AND e.status = 'active'
+             WHERE q.is_active = 1 AND (e.student_id IS NOT NULL OR qc.quiz_id IS NULL)
              ORDER BY q.created_at DESC",
             [$studentId, $studentId, $studentId, $studentId, $studentId]
         );
@@ -703,13 +703,15 @@ class QuizModel extends Model
                     (SELECT COUNT(*) FROM quiz_extra_attempts WHERE quiz_id = q.id AND student_id = ?) AS extra_attempts,
                     (SELECT score FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL AND status != 'archived' ORDER BY submitted_at DESC LIMIT 1) AS score,
                     (SELECT id FROM quiz_attempts WHERE quiz_id = q.id AND student_id = ? AND submitted_at IS NOT NULL AND status != 'archived' ORDER BY submitted_at DESC LIMIT 1) AS submission_id
-             FROM enrollments e
-             JOIN classes c ON c.id = e.class_id
-             JOIN quiz_classes qc ON qc.class_id = c.id
-             JOIN quizzes q ON q.id = qc.quiz_id AND q.is_active = 1
+             FROM quizzes q
+             LEFT JOIN quiz_classes qc ON qc.quiz_id = q.id
+             LEFT JOIN classes c ON c.id = qc.class_id
+             LEFT JOIN enrollments e ON e.class_id = c.id AND e.student_id = ? AND e.status = 'active'
              LEFT JOIN lessons l ON l.id = qc.lesson_id
              LEFT JOIN class_sessions cs ON cs.id = l.class_session_id
-             WHERE e.student_id = ? AND e.status = 'active' AND c.id = ?
+             WHERE q.is_active = 1
+               AND (NOT EXISTS (SELECT 1 FROM quiz_classes qc_all WHERE qc_all.quiz_id = q.id)
+                    OR (c.id = ? AND e.student_id IS NOT NULL))
              ORDER BY q.created_at DESC",
             [$studentId, $studentId, $studentId, $studentId, $studentId, $classId]
         );

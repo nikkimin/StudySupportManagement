@@ -113,8 +113,6 @@ class QuizController extends Controller
         // ── Validate ──
         $errors = [];
         if (empty($title))     $errors['title']    = 'Vui lòng nhập tiêu đề.';
-        if (empty($classIds))  $errors['class_id'] = 'Vui lòng chọn ít nhất 1 lớp học.';
-
         // PDF required
         if (empty($_FILES['pdf_file']['tmp_name']) || $_FILES['pdf_file']['error'] !== UPLOAD_ERR_OK) {
             $errors['pdf'] = 'Vui lòng upload file PDF đề bài.';
@@ -385,8 +383,6 @@ class QuizController extends Controller
         // Validate
         $errors = [];
         if (empty($title))    $errors['title']    = 'Vui lòng nhập tiêu đề.';
-        if (empty($classIds)) $errors['class_id'] = 'Vui lòng chọn ít nhất 1 lớp.';
-
         if ($skillType !== 'writing') {
             $parts = $_POST['parts'] ?? [];
             $totalQuestions = 0;

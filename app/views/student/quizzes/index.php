@@ -309,7 +309,7 @@ foreach ($quizzes as $q) {
                     <div class="meta-chips">
                         <span class="meta-chip">
                             <span class="material-symbols-outlined" style="font-size: 0.8rem;">school</span>
-                            <?= e($quiz['class_name']) ?>
+                            <?= e($quiz['class_name'] ?: 'Dùng chung') ?>
                         </span>
                         <?php if (!empty($quiz['lesson_order_num']) || !empty($quiz['lesson_title'])): ?>
                             <span class="meta-chip" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;font-weight:700;">

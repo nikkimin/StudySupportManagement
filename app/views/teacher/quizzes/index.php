@@ -857,9 +857,9 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                                 <a href="<?= url($baseRole . "/quizzes/{$aq['id']}") ?>" class="fw-bold text-dark text-decoration-none">
                                     <?= e($aq['title']) ?>
                                 </a>
-                                <?php if (!empty($aq['class_names'])): ?>
-                                    <div class="text-muted small">Lớp: <?= e($aq['class_names']) ?></div>
-                                <?php endif; ?>
+                                <div class="text-muted small">
+                                    <?= !empty($aq['class_names']) ? 'Lớp: ' . e($aq['class_names']) : 'Dùng chung' ?>
+                                </div>
                             </td>
                             <td>
                                 <?php if ($isTest): ?>
