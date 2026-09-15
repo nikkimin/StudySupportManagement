@@ -69,6 +69,12 @@ $activeTab = $_GET['tab'] ?? 'not_recorded';
     </div>
 </div>
 
+<!-- Bộ lọc thời gian toàn cục (Time Travel Filter Engine) -->
+<?php
+$parsedFilter = $parsedFilter ?? DateFilterHelper::parse($filters ?? []);
+require BASE_PATH . '/app/views/partials/date_filter_bar.php';
+?>
+
 <!-- KPI tổng quan -->
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">

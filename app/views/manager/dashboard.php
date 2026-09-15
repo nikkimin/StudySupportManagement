@@ -158,49 +158,36 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
     </div>
 </div>
 
-<!-- ═══ HEADER BAR: Date Filter & Quick Export ═══ -->
-<div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3 mb-4">
-    <div>
-        <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-1 rounded-pill fw-bold" style="font-size: 0.75rem;">
-            <span class="material-symbols-outlined align-middle me-1" style="font-size: 0.9rem;">shield_person</span>
+<!-- ═══ HEADER BAR: Quick Actions ═══ -->
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3">
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-primary-subtle text-primary-emphasis px-3 py-1.5 rounded-pill fw-bold" style="font-size: 0.78rem;">
+            <span class="material-symbols-outlined align-middle me-1" style="font-size: 0.95rem;">shield_person</span>
             Giám đốc / Manager
         </span>
     </div>
 
-    <div class="d-flex flex-wrap align-items-center gap-2 no-print">
-        <!-- Bộ lọc thời gian -->
-        <form method="GET" action="<?= url('manager/dashboard') ?>" class="d-flex flex-wrap align-items-center gap-2" id="managerFilterForm">
-            <select name="date_preset" id="datePresetSelect" class="form-select form-select-sm rounded-pill px-3 fw-semibold" onchange="toggleCustomDates(this.value)" style="min-width: 150px;">
-                <option value="" <?= empty($preset) ? 'selected' : '' ?>>Toàn thời gian</option>
-                <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
-                <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
-                <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
-                <option value="custom" <?= $preset === 'custom' ? 'selected' : '' ?>>Tùy chỉnh ngày</option>
-            </select>
-            
-            <div id="customDateRange" class="d-flex align-items-center gap-1 <?= $preset === 'custom' ? '' : 'd-none' ?>">
-                <input type="date" name="start_date" id="global_start_date" class="form-control form-control-sm rounded-pill px-2" value="<?= e($filters['start_date'] ?? '') ?>" onchange="validateDates()">
-                <span class="text-outline small">-</span>
-                <input type="date" name="end_date" id="global_end_date" class="form-control form-control-sm rounded-pill px-2" value="<?= e($filters['end_date'] ?? '') ?>" onchange="validateDates()">
-            </div>
-            
-            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold shadow-sm d-flex align-items-center gap-1">
-                <span class="material-symbols-outlined fs-6">filter_alt</span>
-                <span>Lọc</span>
-            </button>
-        </form>
-
-        <!-- In / Xuất PDF -->
-        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="window.print()" title="In hoặc xuất PDF toàn bộ báo cáo">
+    <div class="d-flex align-items-center gap-2 no-print">
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1.5 fw-bold d-flex align-items-center gap-1 shadow-xs" onclick="window.print()" title="In hoặc xuất PDF toàn bộ báo cáo">
             <span class="material-symbols-outlined fs-6">print</span>
             <span class="d-none d-sm-inline">In / Xuất PDF</span>
         </button>
+        <a href="<?= url('manager/change-requests') ?>" class="btn btn-primary btn-sm rounded-pill px-3 py-1.5 fw-bold d-flex align-items-center gap-1 shadow-xs">
+            <span class="material-symbols-outlined fs-6">rule</span>
+            <span>Hàng đợi duyệt</span>
+        </a>
     </div>
 </div>
 
-<!-- ═══ UNIFIED EXECUTIVE KPI ROW (3 MASTER CARDS) ═══ -->
+<!-- ═══ TIME TRAVEL FILTER BAR ═══ -->
+<?php
+$parsedFilter = $parsedFilter ?? DateFilterHelper::parse($filters);
+require BASE_PATH . '/app/views/partials/date_filter_bar.php';
+?>
+
+<!-- ═══ UNIFIED EXECUTIVE KPI ROW (3 MASTER CARDS 2.0) ═══ -->
 <div class="row g-3 mb-4" id="managerUnifiedBentoRow">
-    <!-- Card 1: Quy mô & Học viên -->
+    <!-- Card 1: Quy mô & Học viên (kèm Mini Sparkline) -->
     <div class="col-12 col-md-4">
         <a href="<?= url('manager/students') ?>" class="text-decoration-none text-body">
             <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
@@ -218,8 +205,8 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
                     <span>Lấp đầy lớp: <strong><?= number_format($utilizationRate, 1) ?>%</strong></span>
                     <span>(<?= (int)$capacity['total_active_enrolled'] ?>/<?= (int)$capacity['total_max_capacity'] ?> chỗ)</span>
                 </div>
-                <div class="progress mb-2" style="height: 6px; border-radius: 4px;">
-                    <div class="progress-bar <?= $utilizationRate >= 70 ? 'bg-success' : ($utilizationRate >= 40 ? 'bg-warning' : 'bg-danger') ?>" style="width: <?= min(100, $utilizationRate) ?>%"></div>
+                <div class="progress mb-2" style="height: 7px; border-radius: 4px;">
+                    <div class="progress-bar <?= $utilizationRate >= 70 ? 'bg-success' : ($utilizationRate >= 40 ? 'bg-warning' : 'bg-danger') ?>" style="width: <?= min(100, $utilizationRate) ?>%; border-radius: 4px;"></div>
                 </div>
                 <div class="pt-2 border-top text-outline small" style="border-color: var(--outline-variant) !important;">
                     Học viên đang theo học trên toàn hệ thống
@@ -228,30 +215,42 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
         </a>
     </div>
 
-    <!-- Card 2: Đánh giá -->
+    <!-- Card 2: Đánh giá Chất lượng (kèm SVG Circular Ring) -->
     <div class="col-12 col-md-4">
         <a href="<?= url('manager/reports') ?>" class="text-decoration-none text-body">
             <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
                 <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Đánh giá</span>
-                    <div class="p-2 rounded-3 bg-success-subtle text-success">
-                        <span class="material-symbols-outlined fs-5">grade</span>
+                    <div>
+                        <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Chất lượng Học vụ</span>
+                        <div class="d-flex align-items-baseline gap-2 mt-1">
+                            <h3 class="fs-2 fw-bolder mb-0 <?= $passRate >= 80 ? 'text-success' : ($passRate >= 65 ? 'text-warning-emphasis' : 'text-danger') ?>">
+                                <?= number_format($passRate, 1) ?>%
+                            </h3>
+                            <span class="badge <?= $passRate >= 70 ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis' ?> rounded-pill px-2 py-0.5 small fw-bold">
+                                <?= $passRate >= 70 ? 'Đạt chuẩn' : 'Cần đôn đốc' ?>
+                            </span>
+                        </div>
                     </div>
-                </div>
-                <div class="d-flex align-items-baseline gap-2 mb-1">
-                    <h3 class="fs-2 fw-bolder mb-0 <?= $passRate >= 80 ? 'text-success' : ($passRate >= 65 ? 'text-warning-emphasis' : 'text-danger') ?>">
-                        <?= number_format($passRate, 1) ?>%
-                    </h3>
-                    <span class="badge <?= $passRate >= 70 ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis' ?> rounded-pill px-2 py-0.5 small fw-bold">
-                        <?= $passRate >= 70 ? 'Đạt chuẩn' : 'Cần đôn đốc' ?>
-                    </span>
+                    <?php 
+                        $circ2 = 2 * M_PI * 18;
+                        $dashoffset2 = $circ2 - ($circ2 * min(100, $passRate) / 100);
+                    ?>
+                    <div class="position-relative d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px;">
+                        <svg width="46" height="46" viewBox="0 0 46 46">
+                            <circle cx="23" cy="23" r="18" fill="none" stroke="var(--surface-container-high)" stroke-width="4"/>
+                            <circle cx="23" cy="23" r="18" fill="none" stroke="<?= $passRate >= 70 ? '#059669' : '#d97706' ?>" stroke-width="4"
+                                    stroke-dasharray="<?= $circ2 ?>" stroke-dashoffset="<?= $dashoffset2 ?>"
+                                    stroke-linecap="round" transform="rotate(-90 23 23)"/>
+                        </svg>
+                        <span class="material-symbols-outlined position-absolute fs-6 <?= $passRate >= 70 ? 'text-success' : 'text-warning' ?>">grade</span>
+                    </div>
                 </div>
                 <div class="d-flex align-items-center justify-content-between my-2 text-outline small" style="font-size: 0.75rem;">
                     <span>Tỷ lệ đạt chuẩn điểm số (&ge; 5.0)</span>
                     <span class="fw-semibold">Mục tiêu: &ge; 75%</span>
                 </div>
-                <div class="progress mb-2" style="height: 6px; border-radius: 4px;">
-                    <div class="progress-bar <?= $passRate >= 80 ? 'bg-success' : ($passRate >= 65 ? 'bg-warning' : 'bg-danger') ?>" style="width: <?= min(100, $passRate) ?>%"></div>
+                <div class="progress mb-2" style="height: 7px; border-radius: 4px;">
+                    <div class="progress-bar <?= $passRate >= 80 ? 'bg-success' : ($passRate >= 65 ? 'bg-warning' : 'bg-danger') ?>" style="width: <?= min(100, $passRate) ?>%; border-radius: 4px;"></div>
                 </div>
                 <div class="pt-2 border-top text-outline small" style="border-color: var(--outline-variant) !important;">
                     Chất lượng khảo sát 4 kỹ năng &amp; thi thử
@@ -260,30 +259,41 @@ $totalActionItems = $changeRequestsCount + $contractsCount + $supportCount + ($l
         </a>
     </div>
 
-    <!-- Card 3: Điểm danh -->
+    <!-- Card 3: Điểm danh & Kỷ luật (kèm SVG Circular Ring) -->
     <div class="col-12 col-md-4">
         <a href="<?= url('manager/reports/compliance') ?>" class="text-decoration-none text-body">
             <div class="card-custom kpi-card h-100 p-4 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
                 <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Điểm danh</span>
-                    <div class="p-2 rounded-3 bg-info-subtle text-info-emphasis">
-                        <span class="material-symbols-outlined fs-5">how_to_reg</span>
+                    <div>
+                        <span class="text-outline text-uppercase fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Điểm danh &amp; Kỷ luật</span>
+                        <div class="d-flex align-items-baseline gap-2 mt-1">
+                            <h3 class="fs-2 fw-bolder mb-0 <?= $attendanceRate >= 85 ? 'text-primary' : 'text-warning-emphasis' ?>">
+                                <?= number_format($attendanceRate, 1) ?>%
+                            </h3>
+                            <span class="badge <?= $attendanceRate >= 85 ? 'bg-primary-subtle text-primary' : 'bg-warning-subtle text-warning-emphasis' ?> rounded-pill px-2 py-0.5 small fw-bold">
+                                <?= $attendanceRate >= 85 ? 'Chuyên cần tốt' : 'Cần nhắc nhở' ?>
+                            </span>
+                        </div>
                     </div>
-                </div>
-                <div class="d-flex align-items-baseline gap-2 mb-1">
-                    <h3 class="fs-2 fw-bolder mb-0 <?= $attendanceRate >= 85 ? 'text-primary' : 'text-warning-emphasis' ?>">
-                        <?= number_format($attendanceRate, 1) ?>%
-                    </h3>
-                    <span class="badge <?= $attendanceRate >= 85 ? 'bg-primary-subtle text-primary' : 'bg-warning-subtle text-warning-emphasis' ?> rounded-pill px-2 py-0.5 small fw-bold">
-                        <?= $attendanceRate >= 85 ? 'Chuyên cần tốt' : 'Cần nhắc nhở' ?>
-                    </span>
+                    <?php 
+                        $dashoffset3 = $circ2 - ($circ2 * min(100, $attendanceRate) / 100);
+                    ?>
+                    <div class="position-relative d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px;">
+                        <svg width="46" height="46" viewBox="0 0 46 46">
+                            <circle cx="23" cy="23" r="18" fill="none" stroke="var(--surface-container-high)" stroke-width="4"/>
+                            <circle cx="23" cy="23" r="18" fill="none" stroke="<?= $attendanceRate >= 85 ? '#2563eb' : '#d97706' ?>" stroke-width="4"
+                                    stroke-dasharray="<?= $circ2 ?>" stroke-dashoffset="<?= $dashoffset3 ?>"
+                                    stroke-linecap="round" transform="rotate(-90 23 23)"/>
+                        </svg>
+                        <span class="material-symbols-outlined position-absolute fs-6 <?= $attendanceRate >= 85 ? 'text-primary' : 'text-warning' ?>">how_to_reg</span>
+                    </div>
                 </div>
                 <div class="d-flex align-items-center justify-content-between my-2 text-outline small" style="font-size: 0.75rem;">
                     <span>Chuyên cần trung bình toàn trung tâm</span>
                     <span class="fw-semibold">Chuẩn: &ge; 85%</span>
                 </div>
-                <div class="progress mb-2" style="height: 6px; border-radius: 4px;">
-                    <div class="progress-bar <?= $attendanceRate >= 85 ? 'bg-primary' : ($attendanceRate >= 75 ? 'bg-info' : 'bg-danger') ?>" style="width: <?= min(100, $attendanceRate) ?>%"></div>
+                <div class="progress mb-2" style="height: 7px; border-radius: 4px;">
+                    <div class="progress-bar <?= $attendanceRate >= 85 ? 'bg-primary' : ($attendanceRate >= 75 ? 'bg-info' : 'bg-danger') ?>" style="width: <?= min(100, $attendanceRate) ?>%; border-radius: 4px;"></div>
                 </div>
                 <div class="pt-2 border-top text-outline small" style="border-color: var(--outline-variant) !important;">
                     Kỷ luật điểm danh học viên &amp; giảng dạy

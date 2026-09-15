@@ -676,16 +676,16 @@ class QuizController extends Controller
         $attempt = $this->quizModel->getAttemptResult((int) $id);
         if (!$attempt) {
             $this->session->flash('error', 'Không tìm thấy bài làm.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 
         $quiz = $this->quizModel->find((int) $attempt['quiz_id']);
         $teacherId = (int) $this->session->currentUser()['id'];
         $quizClassIds = $this->quizModel->getClassIds((int) $attempt['quiz_id']);
-        if (!$this->canAccessQuiz(['class_ids' => $quizClassIds], $teacherId)) {
+        if (!$this->canAccessQuiz(array_merge($quiz ?: [], ['class_ids' => $quizClassIds]), $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền xem bài làm này.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 
@@ -844,7 +844,6 @@ class QuizController extends Controller
         $attempt = $this->quizModel->getAttemptResult($id);
         if (!$attempt) {
             $this->session->flash('error', 'Không tìm thấy bài làm.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
             $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
@@ -966,9 +965,10 @@ class QuizController extends Controller
 
         $teacherId = (int) $this->session->currentUser()['id'];
         $quizClassIds = $this->quizModel->getClassIds((int) $attempt['quiz_id']);
-        if (!$this->isAdmin() && !$this->canAccessQuiz(['class_ids' => $quizClassIds], $teacherId)) {
+        $attemptQuiz = $this->quizModel->find((int)$attempt['quiz_id']);
+        if (!$this->isAdmin() && !$this->canAccessQuiz(array_merge($attemptQuiz ?: [], ['class_ids' => $quizClassIds]), $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền thao tác trên bài làm này.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 
@@ -978,7 +978,7 @@ class QuizController extends Controller
 
         if (!$appeal) {
             $this->session->flash('error', 'Không tìm thấy đơn phúc khảo cho bài thi này.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$attempt['quiz_id']}/submissions");
+            $this->redirect($this->getRolePrefix() . "/quizzes/{$attempt['quiz_id']}/submissions");
             return;
         }
 
@@ -995,7 +995,7 @@ class QuizController extends Controller
         );
 
         $this->session->flash('info', 'Đã tiếp nhận đơn phúc khảo. Bạn có thể tiến hành chấm lại hoặc gửi đề xuất sửa điểm.');
-        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$attempt['quiz_id']}/submissions");
+        $this->redirect($this->getRolePrefix() . "/quizzes/{$attempt['quiz_id']}/submissions");
     }
 
     /**
@@ -1010,7 +1010,7 @@ class QuizController extends Controller
         $attempt = $this->quizModel->getAttemptResult($attemptId);
         if (!$attempt || $newScore === null) {
             $this->session->flash('error', 'Thông tin điểm hoặc bài thi không hợp lệ.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 
@@ -1019,9 +1019,10 @@ class QuizController extends Controller
         $teacherName = $currentUser['full_name'] ?? 'Giáo viên';
 
         $quizClassIds = $this->quizModel->getClassIds((int) $attempt['quiz_id']);
-        if (!$this->isAdmin() && !$this->canAccessQuiz(['class_ids' => $quizClassIds], $teacherId)) {
+        $attemptQuiz = $this->quizModel->find((int)$attempt['quiz_id']);
+        if (!$this->isAdmin() && !$this->canAccessQuiz(array_merge($attemptQuiz ?: [], ['class_ids' => $quizClassIds]), $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền thao tác trên bài làm này.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 

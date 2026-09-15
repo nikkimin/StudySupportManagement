@@ -95,6 +95,32 @@ $attendanceStats = $attendanceStats ?? ['total' => 0, 'present' => 0, 'absent' =
 }
 </style>
 
+<!-- ══════════════════════════════════════════
+     0. UNIFIED TAB NAVIGATION (HỒ SƠ HỌC TẬP)
+══════════════════════════════════════════ -->
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 no-print">
+    <div class="d-flex align-items-center gap-2">
+        <a href="<?= url('student/reports/analytics') ?>" class="btn btn-outline-secondary rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-xs" style="font-size: 0.88rem;">
+            <span class="material-symbols-outlined fs-6">radar</span>
+            <span>Năng lực 4 kỹ năng</span>
+        </a>
+        <a href="<?= url('student/reports/learning-path') ?>" class="btn btn-primary rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-xs" style="font-size: 0.88rem;">
+            <span class="material-symbols-outlined fs-6">route</span>
+            <span>Lộ trình &amp; Chuyên cần</span>
+        </a>
+        <a href="<?= url('student/grades') ?>" class="btn btn-outline-secondary rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-xs" style="font-size: 0.88rem;">
+            <span class="material-symbols-outlined fs-6">military_tech</span>
+            <span>Bảng điểm chi tiết</span>
+        </a>
+    </div>
+    <div>
+        <button onclick="window.print()" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 py-1.5 shadow-xs d-inline-flex align-items-center gap-1">
+            <span class="material-symbols-outlined fs-6">print</span>
+            <span>In / Xuất PDF</span>
+        </button>
+    </div>
+</div>
+
 <!-- Header -->
 <div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">

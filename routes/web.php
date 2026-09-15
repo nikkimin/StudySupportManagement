@@ -274,7 +274,8 @@ $router->get('teacher/grades/{classId}/export', 'Teacher\GradeController', 'expo
 $router->get('teacher/grades/{classId}',        'Teacher\GradeController', 'index');
 $router->post('teacher/grades/save',            'Teacher\GradeController', 'save');
 
-// Báo cáo chuyên sâu
+// Báo cáo chuyên sâu (Trung tâm Báo cáo Lớp học Thống nhất)
+$router->get('teacher/reports',                   'TeacherController', 'reports');
 $router->get('teacher/reports/grades',            'TeacherController', 'gradesAnalytics');
 $router->get('teacher/reports/attendance',        'TeacherController', 'attendanceReport');
 
@@ -336,6 +337,12 @@ $router->post('admin/quizzes/attempts/{id}/start-appeal', 'Teacher\QuizControlle
 $router->post('admin/quizzes/appeals/propose',            'Teacher\QuizController', 'proposeGradeAppeal');
 $router->get('admin/quizzes/api-info/{id}',             'Teacher\QuizController', 'apiInfo');
 $router->post('admin/quizzes/publish-to-document/{id}',   'Teacher\QuizController', 'publishToDocument');
+
+// Alias routes cho Quizzes (hỗ trợ truy cập trực tiếp /quizzes/{id}/submissions)
+$router->get('quizzes/{id}/submissions',          'Teacher\QuizController', 'submissions');
+$router->get('quizzes/review/{id}',              'Teacher\QuizController', 'review');
+$router->post('quizzes/attempts/{id}/disqualify', 'Teacher\QuizController', 'disqualifyAttempt');
+$router->post('quizzes/attempts/{id}/reset',       'Teacher\QuizController', 'resetAttempt');
 
 // ==========================================
 // STUDENT - Học viên

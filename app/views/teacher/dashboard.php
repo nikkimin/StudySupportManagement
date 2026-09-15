@@ -64,36 +64,11 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<!-- Bộ lọc thời gian toàn cục -->
-<form method="GET" action="" class="card-custom p-3 mb-4 bg-surface-container-low border-0 shadow-sm rounded-4">
-    <div class="row g-3 align-items-center">
-        <div class="col-auto">
-            <div class="d-flex align-items-center gap-1">
-                <span class="material-symbols-outlined text-primary-custom">filter_alt</span>
-                <span class="fw-bold text-on-surface">Bộ lọc thời gian:</span>
-            </div>
-        </div>
-        <div class="col-sm-3">
-            <select name="date_preset" id="datePresetSelect" class="form-select form-select-sm rounded-pill px-3" onchange="toggleCustomDates(this.value)">
-                <option value="" <?= $preset === '' ? 'selected' : '' ?>>Tất cả thời gian</option>
-                <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
-                <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
-                <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
-                <option value="custom" <?= $preset === 'custom' ? 'selected' : '' ?>>Tự chọn khoảng ngày</option>
-            </select>
-        </div>
-        <div class="col-sm-auto d-none" id="customDateInputs">
-            <div class="d-flex align-items-center gap-2">
-                <input type="date" name="start_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['start_date'] ?? '') ?>">
-                <span class="text-outline small">đến</span>
-                <input type="date" name="end_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['end_date'] ?? '') ?>">
-            </div>
-        </div>
-        <div class="col-auto">
-            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold shadow-sm">Áp dụng</button>
-        </div>
-    </div>
-</form>
+<!-- Bộ lọc thời gian toàn cục (Time Travel Filter Engine) -->
+<?php
+$parsedFilter = $parsedFilter ?? DateFilterHelper::parse($filters);
+require BASE_PATH . '/app/views/partials/date_filter_bar.php';
+?>
 
 <!-- Stats Row -->
 <div class="row g-3 mb-4">

@@ -29,6 +29,8 @@ class StudentController extends Controller
         $currentUser = $this->session->currentUser();
         $currentUser['created_at'] = $userRow['created_at'] ?? null;
 
+        $dateFilter = DateFilterHelper::parse($_GET);
+
         // Lời chào theo thời gian trong ngày
         $hour = (int)date('G');
         if ($hour < 12) {
@@ -332,6 +334,13 @@ class StudentController extends Controller
             'latestAssessment'    => $latestAssessment,
             'recentFeedbacks'     => $recentFeedbacks,
             'unreadNotifications' => $unreadNotifications,
+            'parsedFilter'        => $dateFilter,
+            'filters'             => [
+                'date_preset'   => $dateFilter['preset'],
+                'start_date'    => $dateFilter['raw_start'],
+                'end_date'      => $dateFilter['raw_end'],
+                'specific_date' => $dateFilter['specific_date'],
+            ],
         ], 'student');
     }
 

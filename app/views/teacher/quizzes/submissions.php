@@ -489,6 +489,8 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!confirm(`Cấp thêm 1 lượt làm bài cho "${this.dataset.name}"?\nHọc viên sẽ có thêm 1 lượt làm bài chính thức (tính điểm) cho bài kiểm tra này.`)) return;
             this.submit();
         });
+    });
+
     // Deep-linking: tự động mở và nháy sáng đúng bài làm của học viên
     const targetStudentId = <?= (int)$targetStudentId ?>;
     const targetAttemptId = <?= (int)$targetAttemptId ?>;
@@ -541,16 +543,22 @@ function openDisqualifyModal(attemptId, studentName, attemptNum) {
     document.getElementById('disqStudentName').textContent = studentName;
     document.getElementById('disqAttemptLabel').textContent = 'Lượt ' + attemptNum;
     document.getElementById('disqualifyForm').action = '<?= url($baseRole . '/quizzes/attempts/') ?>' + attemptId + '/disqualify';
-    const modal = new bootstrap.Modal(document.getElementById('disqualifyModal'));
-    modal.show();
+    const modalEl = document.getElementById('disqualifyModal');
+    if (modalEl && window.bootstrap && bootstrap.Modal) {
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+    }
 }
 
 function openResetModal(attemptId, studentName, attemptNum) {
     document.getElementById('resetStudentName').textContent = studentName;
     document.getElementById('resetAttemptLabel').textContent = 'Lượt ' + attemptNum;
     document.getElementById('resetForm').action = '<?= url($baseRole . '/quizzes/attempts/') ?>' + attemptId + '/reset';
-    const modal = new bootstrap.Modal(document.getElementById('resetModal'));
-    modal.show();
+    const modalEl = document.getElementById('resetModal');
+    if (modalEl && window.bootstrap && bootstrap.Modal) {
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+    }
 }
 
 function openProposeAppealModal(attemptId, studentName, currentScore, reason) {
@@ -559,8 +567,11 @@ function openProposeAppealModal(attemptId, studentName, currentScore, reason) {
     document.getElementById('appealCurrentScore').textContent = Number(currentScore).toFixed(1);
     document.getElementById('appealReasonText').textContent = reason || 'Không có lý do chi tiết';
     document.getElementById('appealNewScore').value = Number(currentScore).toFixed(1);
-    const modal = new bootstrap.Modal(document.getElementById('proposeAppealModal'));
-    modal.show();
+    const modalEl = document.getElementById('proposeAppealModal');
+    if (modalEl && window.bootstrap && bootstrap.Modal) {
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+    }
 }
 
 function exportGradesToCSV() {

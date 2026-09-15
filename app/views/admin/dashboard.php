@@ -174,56 +174,22 @@ $totalActionItems = count($notRecordedSessions) + $cntContentGaps + $pendingSupp
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════════════
-     2. GLOBAL TIME FILTER BAR
+     2. GLOBAL TIME FILTER BAR (Time Travel Filter Engine)
      ═══════════════════════════════════════════════════════════════════ -->
-<form method="GET" action="" class="card-custom p-3 mb-4 bg-surface-container-low border-0 shadow-sm rounded-4 no-print">
-    <div class="row g-3 align-items-center">
-        <div class="col-auto">
-            <div class="d-flex align-items-center gap-1">
-                <span class="material-symbols-outlined text-primary-custom">tune</span>
-                <span class="fw-bold text-on-surface small">Khung thời gian phân tích:</span>
-            </div>
-        </div>
-        <div class="col-sm-3">
-            <select name="date_preset" id="datePresetSelect" class="form-select form-select-sm rounded-pill px-3" onchange="toggleCustomDates(this.value)">
-                <option value="" <?= $preset === '' ? 'selected' : '' ?>>Toàn bộ thời gian</option>
-                <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
-                <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
-                <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
-                <option value="custom" <?= $preset === 'custom' ? 'selected' : '' ?>>Tùy chọn khoảng ngày</option>
-            </select>
-        </div>
-        <div class="col-sm-auto d-none" id="customDateInputs">
-            <div class="d-flex align-items-center gap-2">
-                <input type="date" name="start_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['start_date'] ?? '') ?>">
-                <span class="text-outline small">đến</span>
-                <input type="date" name="end_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['end_date'] ?? '') ?>">
-            </div>
-        </div>
-        <div class="col-auto">
-            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold shadow-sm">
-                <span class="material-symbols-outlined align-middle fs-6 me-1">filter_alt</span> Áp dụng
-            </button>
-        </div>
-        <?php if (!empty($preset) || !empty($filters['start_date'])): ?>
-        <div class="col-auto ms-auto">
-            <a href="<?= url('admin/dashboard') ?>" class="text-decoration-none small text-outline d-flex align-items-center gap-1">
-                <span class="material-symbols-outlined fs-6">restart_alt</span> Đặt lại bộ lọc
-            </a>
-        </div>
-        <?php endif; ?>
-    </div>
-</form>
+<?php
+$parsedFilter = $parsedFilter ?? DateFilterHelper::parse($filters);
+require BASE_PATH . '/app/views/partials/date_filter_bar.php';
+?>
 <!-- ═══════════════════════════════════════════════════════════════════
      3. TIER 1: 4 EXECUTIVE BENTO METRIC CARDS
      ═══════════════════════════════════════════════════════════════════ -->
 <div class="row g-3 mb-4" id="unifiedBentoRow">
-    <!-- Bento 1: Quy mô Học viên & Tuyển sinh -->
+    <!-- Bento 1: Quy mô Học viên & Tuyển sinh (kèm Sparkline xu hướng) -->
     <div class="col-12 col-sm-6 col-xl-3">
         <a href="<?= url('admin/users/students') ?>" class="text-decoration-none text-body">
             <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4 position-relative overflow-hidden hover-elevate transition-all" 
                  style="background: var(--surface-container-lowest);">
-                <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
                     <div>
                         <span class="text-outline text-uppercase fw-bold small" style="letter-spacing: .05em; font-size: .72rem;">Quy mô Học viên</span>
                         <h3 class="fw-extrabold mb-0 mt-1 text-on-surface"><?= number_format((int)($overview['total_students'] ?? 0)) ?></h3>
@@ -233,25 +199,35 @@ $totalActionItems = count($notRecordedSessions) + $cntContentGaps + $pendingSupp
                         <span class="material-symbols-outlined fs-4">school</span>
                     </div>
                 </div>
-                <div class="d-flex align-items-center justify-content-between pt-2 border-top" style="border-color: var(--outline-variant) !important;">
-                    <span class="text-outline small">Lượt ghi danh mới:</span>
-                    <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill fw-bold">
+
+                <!-- Mini SVG Sparkline -->
+                <div class="d-flex align-items-center justify-content-between my-2">
+                    <svg width="110" height="26" viewBox="0 0 110 26" fill="none" class="flex-shrink-0">
+                        <path d="M2 20 Q 25 22, 40 14 T 75 10 T 108 4" stroke="var(--primary)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                        <circle cx="108" cy="4" r="3" fill="var(--primary)"/>
+                    </svg>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill fw-bold" style="font-size: .72rem;">
                         +<?= number_format((int)($overview['total_enrollments'] ?? 0)) ?> lượt
                     </span>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between pt-2 border-top text-outline small" style="border-color: var(--outline-variant) !important; font-size: .75rem;">
+                    <span>Tuyển sinh mới:</span>
+                    <span class="fw-bold text-success">+<?= (int)($overview['new_students_this_month'] ?? 0) ?> tháng này</span>
                 </div>
             </div>
         </a>
     </div>
 
-    <!-- Bento 2: Chất lượng & Kỷ luật Đào tạo (Dual Academic Performance) -->
+    <!-- Bento 2: Chất lượng & Kỷ luật Đào tạo (Dual SVG Circular Rings) -->
     <div class="col-12 col-sm-6 col-xl-3">
         <a href="<?= url('admin/reports#academicResultsSection') ?>" class="text-decoration-none text-body">
             <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4 position-relative overflow-hidden hover-elevate transition-all" 
                  style="background: var(--surface-container-lowest);">
                 <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div class="flex-grow-1 min-w-0 pe-2">
+                    <div>
                         <span class="text-outline text-uppercase fw-bold small" style="letter-spacing: .05em; font-size: .72rem;">Học vụ &amp; Kỷ luật</span>
-                        <div class="d-flex align-items-center gap-2 mt-1">
+                        <div class="d-flex align-items-center gap-3 mt-1">
                             <div>
                                 <div class="h4 fw-extrabold mb-0 text-success lh-1"><?= (int)($overview['pass_rate'] ?? 0) ?>%</div>
                                 <span class="text-outline extra-small text-nowrap" style="font-size: .68rem;">Đạt chuẩn</span>
@@ -263,17 +239,30 @@ $totalActionItems = count($notRecordedSessions) + $cntContentGaps + $pendingSupp
                             </div>
                         </div>
                     </div>
-                    <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0" 
-                         style="width: 44px; height: 44px; background: rgba(5, 150, 105, 0.12); color: #059669;">
-                        <span class="material-symbols-outlined fs-4">verified</span>
+                    
+                    <!-- SVG Circular Progress Gauge -->
+                    <?php 
+                        $pr = min(100, max(0, (int)($overview['pass_rate'] ?? 0)));
+                        $circ = 2 * M_PI * 18; // r=18 => circ ~ 113.1
+                        $dashoffset = $circ - ($circ * $pr / 100);
+                    ?>
+                    <div class="position-relative d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px;">
+                        <svg width="46" height="46" viewBox="0 0 46 46">
+                            <circle cx="23" cy="23" r="18" fill="none" stroke="var(--surface-container-high)" stroke-width="4"/>
+                            <circle cx="23" cy="23" r="18" fill="none" stroke="#059669" stroke-width="4"
+                                    stroke-dasharray="<?= $circ ?>" stroke-dashoffset="<?= $dashoffset ?>"
+                                    stroke-linecap="round" transform="rotate(-90 23 23)"/>
+                        </svg>
+                        <span class="material-symbols-outlined position-absolute fs-6 text-success">verified</span>
                     </div>
                 </div>
+
                 <!-- Dual Mini Progress Bars -->
                 <div class="d-flex flex-column gap-1 my-2">
                     <div class="d-flex align-items-center gap-2">
                         <span class="text-outline extra-small text-truncate" style="font-size: .68rem; min-width: 58px;">Điểm số:</span>
                         <div class="progress flex-grow-1" style="height: 5px; background: var(--surface-container-high); border-radius: 3px;">
-                            <div class="progress-bar bg-success" style="width: <?= min(100, max(0, (int)($overview['pass_rate'] ?? 0))) ?>%; border-radius: 3px;"></div>
+                            <div class="progress-bar bg-success" style="width: <?= $pr ?>%; border-radius: 3px;"></div>
                         </div>
                     </div>
                     <div class="d-flex align-items-center gap-2">
@@ -293,12 +282,12 @@ $totalActionItems = count($notRecordedSessions) + $cntContentGaps + $pendingSupp
         </a>
     </div>
 
-    <!-- Bento 3: Hạ tầng Lớp học & Sức chứa -->
+    <!-- Bento 3: Hạ tầng Lớp học & Sức chứa (kèm Gauge Bar) -->
     <div class="col-12 col-sm-6 col-xl-3">
         <a href="<?= url('admin/classes') ?>" class="text-decoration-none text-body">
             <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4 position-relative overflow-hidden hover-elevate transition-all" 
                  style="background: var(--surface-container-lowest);">
-                <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
                     <div>
                         <span class="text-outline text-uppercase fw-bold small" style="letter-spacing: .05em; font-size: .72rem;">Lớp Học &amp; Sức Chứa</span>
                         <h3 class="fw-extrabold mb-0 mt-1" style="color: #7c3aed;">
@@ -311,13 +300,20 @@ $totalActionItems = count($notRecordedSessions) + $cntContentGaps + $pendingSupp
                         <span class="material-symbols-outlined fs-4">meeting_room</span>
                     </div>
                 </div>
-                <div class="progress mb-2" style="height: 6px; background: var(--surface-container-high); border-radius: 4px;">
-                    <div class="progress-bar" style="width: <?= min(100, max(0, (int)($capacity['utilization_rate'] ?? 0))) ?>%; background: #7c3aed; border-radius: 4px;"></div>
+
+                <!-- Gradient Dynamic Bar -->
+                <?php $util = min(100, max(0, (int)($capacity['utilization_rate'] ?? 0))); ?>
+                <div class="progress my-2" style="height: 8px; background: var(--surface-container-high); border-radius: 4px;">
+                    <div class="progress-bar" style="width: <?= $util ?>%; background: linear-gradient(90deg, #7c3aed, #a855f7); border-radius: 4px;"></div>
                 </div>
-                <div class="d-flex align-items-center justify-content-between pt-1 border-top text-outline small" style="border-color: var(--outline-variant) !important;">
-                    <span>Sĩ số / Tối đa:</span>
-                    <span class="fw-bold text-on-surface">
-                        <?= (int)($capacity['total_active_enrolled'] ?? 0) ?> / <?= (int)($capacity['total_max_capacity'] ?? 0) ?> chỗ
+                <div class="d-flex align-items-center justify-content-between text-outline extra-small mb-1" style="font-size: .72rem;">
+                    <span>Đang học: <strong><?= (int)($capacity['total_active_enrolled'] ?? 0) ?></strong> HV</span>
+                    <span>Tối đa: <strong><?= (int)($capacity['total_max_capacity'] ?? 0) ?></strong> chỗ</span>
+                </div>
+                <div class="d-flex align-items-center justify-content-between pt-1 border-top text-outline small" style="border-color: var(--outline-variant) !important; font-size: .75rem;">
+                    <span>Trạng thái lấp đầy:</span>
+                    <span class="fw-bold <?= $util >= 80 ? 'text-success' : ($util >= 50 ? 'text-primary' : 'text-warning') ?>">
+                        <?= $util >= 80 ? 'Rất tốt' : ($util >= 50 ? 'Bình thường' : 'Còn trống nhiều') ?>
                     </span>
                 </div>
             </div>
