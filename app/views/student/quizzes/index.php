@@ -163,40 +163,52 @@ foreach ($quizzes as $q) {
 
     .quiz-card-stats {
         display: flex;
+        align-items: center;
         border-top: 1px solid var(--outline-variant);
         margin-top: auto;
         padding-top: 12px;
         margin-bottom: 12px;
+        background: rgba(0,0,0,0.015);
+        border-radius: 8px;
     }
     .quiz-card-stats .stat-item {
-        flex: 1;
+        flex: 1 1 0;
         text-align: center;
-        padding: 2px 0;
+        padding: 4px 6px;
+        min-width: 0;
     }
     .quiz-card-stats .stat-item + .stat-item {
         border-left: 1px solid var(--outline-variant);
     }
-    .quiz-card-stats .stat-val { font-size: 1rem; font-weight: 800; color: var(--on-surface); }
-    .quiz-card-stats .stat-lbl { font-size: 0.62rem; font-weight: 600; color: var(--outline); text-transform: uppercase; }
+    .quiz-card-stats .stat-val { font-size: 0.96rem; font-weight: 800; color: var(--on-surface); line-height: 1.2; }
+    .quiz-card-stats .stat-lbl { 
+        font-size: 0.72rem; 
+        font-weight: 600; 
+        color: var(--outline); 
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 
     .quiz-card-actions {
         display: flex;
-        gap: 8px;
+        width: 100%;
     }
     .btn-action {
-        flex: 1;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 4px;
-        padding: 8px 16px;
+        gap: 6px;
+        padding: 8px 14px;
         border-radius: 50px;
-        font-size: 0.8rem;
+        font-size: 0.82rem;
         font-weight: 700;
         text-decoration: none;
         transition: all 0.2s;
         border: none;
         cursor: pointer;
+        white-space: nowrap;
     }
     .btn-take {
         background: var(--primary);
@@ -205,13 +217,16 @@ foreach ($quizzes as $q) {
     .btn-take:hover {
         background-color: #114173;
         box-shadow: 0 4px 10px rgba(22,83,142,0.2);
+        color: white;
     }
     .btn-result {
         background: var(--surface-container-high);
         color: var(--on-surface-variant);
+        border: 1px solid var(--outline-variant);
     }
     .btn-result:hover {
         background: var(--outline-variant);
+        color: var(--on-surface);
     }
 
     /* Access Code Modal custom styles */
@@ -272,7 +287,7 @@ foreach ($quizzes as $q) {
                 default     => ['icon' => 'edit_note', 'bg' => 'linear-gradient(135deg, #78909C 0%, #455A64 100%)', 'label' => 'Writing'],
             };
         ?>
-        <div class="col-12 col-md-6 col-lg-4">
+        <div class="col-12 col-md-6 col-xl-4">
             <div class="quiz-card shadow-sm">
                 <!-- Thumbnail -->
                 <div class="quiz-card-thumb" style="background: <?= $skillConfig['bg'] ?>;">
@@ -323,14 +338,16 @@ foreach ($quizzes as $q) {
                             <div class="stat-lbl"><?= $skill === 'writing' ? 'Tasks' : 'Câu hỏi' ?></div>
                         </div>
                         <?php if ($isTest): ?>
-                            <div class="col-4 stat-item">
+                            <div class="stat-item">
                                 <div class="stat-val"><?= (int)($quiz['duration_minutes'] ?? 0) ?>'</div>
                                 <div class="stat-lbl">Thời gian</div>
                             </div>
                         <?php endif; ?>
                         <div class="stat-item">
                             <div class="stat-val"><?= $attemptCount ?> / <?= $maxAttempts === 0 ? 'Tự do' : $effectiveMax ?></div>
-                            <div class="stat-lbl">Đã làm<?= $extraAttempts > 0 ? ' (+' . $extraAttempts . ' được cấp)' : '' ?></div>
+                            <div class="stat-lbl" title="<?= $extraAttempts > 0 ? 'Đã được cấp thêm ' . $extraAttempts . ' lượt' : 'Lượt làm bài' ?>">
+                                <?= $extraAttempts > 0 ? 'Đã làm (+' . $extraAttempts . ')' : 'Lượt làm' ?>
+                            </div>
                         </div>
                     </div>
 

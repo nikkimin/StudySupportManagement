@@ -519,6 +519,9 @@ document.addEventListener('DOMContentLoaded', function () {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: {
+                    padding: { top: 12, bottom: 12, left: 16, right: 16 }
+                },
                 plugins: {
                     legend: {
                         position: 'bottom',
@@ -533,7 +536,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         angleLines: { color: 'rgba(0,0,0,0.08)' },
                         grid: { color: 'rgba(0,0,0,0.08)' },
                         suggestedMin: 0,
-                        suggestedMax: 9.0,
+                        suggestedMax: 9.5,
                         ticks: {
                             stepSize: 2,
                             backdropColor: 'transparent',
@@ -541,7 +544,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         },
                         pointLabels: {
                             font: { family: 'Plus Jakarta Sans', size: 12, weight: '700' },
-                            color: '#16538E'
+                            color: '#16538E',
+                            padding: 16
                         }
                     }
                 }
@@ -553,10 +557,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const scoreCanvas = document.getElementById('scoreEvolutionChart');
     if (scoreCanvas && typeof Chart !== 'undefined') {
         const history = <?= json_encode($gradeHistory) ?>;
-        const listeningScores = (history.listening || []).map(item => parseFloat(item.score));
-        const readingScores   = (history.reading || []).map(item => parseFloat(item.score));
-        const writingScores   = (history.writing || []).map(item => parseFloat(item.score));
-        const speakingScores  = (history.speaking || []).map(item => parseFloat(item.score));
+        const sanitizeScore = item => {
+            const val = parseFloat(item.score);
+            return (isNaN(val) || val <= 0) ? null : val;
+        };
+        const listeningScores = (history.listening || []).map(sanitizeScore);
+        const readingScores   = (history.reading || []).map(sanitizeScore);
+        const writingScores   = (history.writing || []).map(sanitizeScore);
+        const speakingScores  = (history.speaking || []).map(sanitizeScore);
 
         const maxLen = Math.max(listeningScores.length, readingScores.length, writingScores.length, speakingScores.length, 1);
         const labels = [];
@@ -577,7 +585,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         borderWidth: 2.5,
                         fill: false,
                         tension: 0.35,
-                        pointRadius: 4
+                        pointRadius: 4,
+                        spanGaps: true
                     },
                     {
                         label: 'Kỹ năng Đọc (Reading)',
@@ -587,7 +596,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         borderWidth: 2.5,
                         fill: false,
                         tension: 0.35,
-                        pointRadius: 4
+                        pointRadius: 4,
+                        spanGaps: true
                     },
                     {
                         label: 'Kỹ năng Viết (Writing)',
@@ -597,7 +607,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         borderWidth: 2.5,
                         fill: false,
                         tension: 0.35,
-                        pointRadius: 4
+                        pointRadius: 4,
+                        spanGaps: true
                     },
                     {
                         label: 'Kỹ năng Nói (Speaking - GV)',
@@ -607,7 +618,8 @@ document.addEventListener('DOMContentLoaded', function () {
                         borderWidth: 2.5,
                         fill: false,
                         tension: 0.35,
-                        pointRadius: 4
+                        pointRadius: 4,
+                        spanGaps: true
                     }
                 ]
             },
@@ -625,7 +637,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 scales: {
                     y: {
-                        beginAtZero: true,
+                        suggestedMin: 3.0,
                         max: 9.0,
                         ticks: { stepSize: 1.5, font: { size: 10 } },
                         grid: { color: 'rgba(0,0,0,0.05)' }

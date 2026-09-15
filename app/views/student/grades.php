@@ -73,18 +73,26 @@ $exerciseCount  = $exerciseCount  ?? 0;
 }
 
 /* ── Grade Table ── */
+.grade-table {
+    min-width: 980px;
+    width: 100%;
+    table-layout: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+}
 .grade-table th {
-    font-size: .68rem;
+    font-size: .72rem;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 1.2px;
+    letter-spacing: 0.8px;
     color: var(--outline);
     padding: 14px 16px;
-    border-bottom: 1px solid rgba(195,201,176,.25) !important;
+    border-bottom: 1.5px solid rgba(195,201,176,.3) !important;
     white-space: nowrap;
+    background: var(--surface-container-low);
 }
 .grade-table td {
-    padding: 16px;
+    padding: 14px 16px;
     border-bottom: 1px solid rgba(195,201,176,.15) !important;
     vertical-align: middle;
 }
@@ -92,7 +100,7 @@ $exerciseCount  = $exerciseCount  ?? 0;
     transition: background-color .15s ease;
 }
 .grade-table tbody tr.grade-row-item:hover {
-    background: rgba(242,245,227,.45);
+    background: rgba(22, 83, 142, 0.04);
 }
 
 /* ── KPI Stat Cards ── */
@@ -130,8 +138,8 @@ $exerciseCount  = $exerciseCount  ?? 0;
             </div>
             <div>
                 <div class="d-flex align-items-baseline gap-1">
-                    <h3 class="mb-0 fw-bolder text-dark" style="font-size: 1.6rem; line-height: 1.1;">
-                        <?= number_format((float)$avgScore, 1) ?>
+                    <h3 class="mb-0 fw-bolder" style="font-size: 1.6rem; line-height: 1.1; color: var(--on-surface);">
+                        <?= number_format((float)($avgScore ?? 0), 1) ?>
                     </h3>
                     <span class="text-outline fw-bold small">/9.0</span>
                 </div>
@@ -261,14 +269,14 @@ $exerciseCount  = $exerciseCount  ?? 0;
             <table class="table grade-table mb-0 align-middle">
                 <thead>
                     <tr>
-                        <th style="min-width: 250px;">Bài kiểm tra / Bài tập</th>
-                        <th>Kỹ năng</th>
-                        <th>Phân loại</th>
-                        <th>Lớp học & Buổi</th>
-                        <th style="min-width: 140px;">Điểm số (Band 9.0)</th>
-                        <th>Kết quả</th>
-                        <th>Ngày nộp</th>
-                        <th class="text-end pe-3" style="min-width: 150px;">Chi tiết bài làm</th>
+                        <th style="width: 25%; min-width: 230px;">Bài kiểm tra / Bài tập</th>
+                        <th style="width: 11%; min-width: 105px;">Kỹ năng</th>
+                        <th style="width: 9%; min-width: 95px;">Phân loại</th>
+                        <th style="width: 18%; min-width: 160px;">Lớp học & Buổi</th>
+                        <th style="width: 13%; min-width: 130px;">Điểm số (Band 9.0)</th>
+                        <th style="width: 11%; min-width: 115px;">Kết quả</th>
+                        <th style="width: 11%; min-width: 115px;">Ngày nộp</th>
+                        <th class="text-end pe-3" style="width: 12%; min-width: 120px;">Chi tiết</th>
                     </tr>
                 </thead>
                 <tbody id="gradesTableBody">
