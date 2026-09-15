@@ -137,6 +137,7 @@ $router->get('admin/reports/export',        'Admin\ReportController', 'export');
 $router->get('admin/reports/compliance',    'Admin\ReportController', 'compliance');
 $router->get('admin/reports/revenue',       'Admin\ReportController', 'revenue');
 $router->get('admin/reports/students',      'Admin\ReportController', 'students');
+$router->get('api/reports/chart-data',       'Admin\ReportController', 'getChartDataApi');
 
 // Nhật ký kiểm toán hệ thống (Audit Logs)
 $router->get('admin/audit-logs',            'Admin\AuditLogController', 'index');

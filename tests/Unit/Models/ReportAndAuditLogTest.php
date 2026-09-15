@@ -31,6 +31,21 @@ class ReportAndAuditLogTest extends TestCase
         $this->assertLessThanOrEqual(6, count($trend));
     }
 
+    public function testBentoChartDataContract(): void
+    {
+        $chart = $this->reportModel->getBentoMiniChartData('students', '1M');
+        $this->assertIsArray($chart);
+        $this->assertArrayHasKey('labels', $chart);
+        $this->assertArrayHasKey('values', $chart);
+        $this->assertCount(count($chart['labels']), $chart['values']);
+
+        $dynamic = $this->reportModel->getDynamicChartData('students', '1M');
+        $this->assertIsArray($dynamic);
+        $this->assertArrayHasKey('type', $dynamic);
+        $this->assertArrayHasKey('labels', $dynamic);
+        $this->assertArrayHasKey('values', $dynamic);
+    }
+
     public function testAuditLogPaginationAndStats(): void
     {
         $stats = $this->auditLogModel->getStats();

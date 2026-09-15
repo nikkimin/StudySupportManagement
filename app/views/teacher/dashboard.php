@@ -72,80 +72,111 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
 
 <!-- Stats Row -->
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-4 col-xl">
+    <div class="col-12 col-sm-6 col-xl-2">
         <a href="<?= url('teacher/classes') ?>" class="text-decoration-none">
-            <div class="card-custom h-100 p-3 position-relative border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest); transition: transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#E3F2FD;">
-                        <span class="material-symbols-outlined" style="color:#1565C0;font-size:1.4rem;">school</span>
-                    </div>
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
                     <div>
-                        <p class="mb-0 fw-bolder text-dark" style="font-size:1.5rem;line-height:1.2;"><?= count($classes) ?></p>
-                        <p class="mb-0 text-outline small">Lớp đang dạy</p>
+                        <div class="text-outline text-uppercase fw-bold" style="font-size: .68rem; letter-spacing: .05em;">Lớp</div>
+                        <h4 class="fw-extrabold mb-0 mt-1 text-primary"><?= count($classes) ?></h4>
                     </div>
+                    <span class="material-symbols-outlined fs-5 text-primary">school</span>
+                </div>
+                <div class="small text-outline">Đang dạy</div>
+                <div class="progress mt-2" style="height: 6px; border-radius: 999px;">
+                    <div class="progress-bar bg-primary" style="width: <?= min(100, count($classes) * 20) ?>%" title="Số lớp đang dạy: <?= count($classes) ?>" aria-label="Số lớp đang dạy: <?= count($classes) ?>"></div>
                 </div>
             </div>
         </a>
     </div>
-    <div class="col-6 col-md-4 col-xl">
+
+    <div class="col-12 col-sm-6 col-xl-2">
         <a href="<?= url('teacher/reports/grades') ?>" class="text-decoration-none">
-            <div class="card-custom h-100 p-3 position-relative border-0 shadow-sm rounded-4 clickable-interactive" style="background: var(--surface-container-lowest); transition: transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#E8F5E9;">
-                        <span class="material-symbols-outlined" style="color:#2E7D32;font-size:1.4rem;">groups</span>
-                    </div>
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
                     <div>
-                        <p class="mb-0 fw-bolder text-dark" style="font-size:1.5rem;line-height:1.2;"><?= $totalStudents ?></p>
-                        <p class="mb-0 text-outline small">Học viên quản lý</p>
+                        <div class="text-outline text-uppercase fw-bold" style="font-size: .68rem; letter-spacing: .05em;">Học viên</div>
+                        <h4 class="fw-extrabold mb-0 mt-1 text-success"><?= $totalStudents ?></h4>
                     </div>
+                    <span class="material-symbols-outlined fs-5 text-success">groups</span>
                 </div>
+                <div class="small text-outline mb-1">Quản lý</div>
+                <svg width="100%" height="28" viewBox="0 0 120 28" fill="none" class="w-100" role="img" aria-label="Tổng học viên đang quản lý: <?= $totalStudents ?>" title="Tổng học viên đang quản lý: <?= $totalStudents ?>">
+                    <path d="M2 18Q22 16 35 12T62 15T86 9T118 5" stroke="#2e7d32" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                </svg>
             </div>
         </a>
     </div>
-    <div class="col-6 col-md-4 col-xl">
+
+    <div class="col-12 col-sm-6 col-xl-2">
         <a href="<?= url('teacher/quizzes/pending-writing') ?>" class="text-decoration-none">
-            <div class="card-custom h-100 p-3 position-relative border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest); transition: transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center position-relative" style="width:48px;height:48px;background:#FFF3E0;">
-                        <span class="material-symbols-outlined" style="color:#E65100;font-size:1.4rem;">rate_review</span>
-                        <?php if ($pendingGrading > 0): ?>
-                            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
-                        <?php endif; ?>
-                    </div>
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
                     <div>
-                        <p class="mb-0 fw-bolder text-danger" style="font-size:1.5rem;line-height:1.2;"><?= $pendingGrading ?></p>
-                        <p class="mb-0 text-outline small">Bài chờ chấm</p>
+                        <div class="text-outline text-uppercase fw-bold" style="font-size: .68rem; letter-spacing: .05em;">Bài chấm</div>
+                        <h4 class="fw-extrabold mb-0 mt-1 text-warning"><?= $pendingGrading ?></h4>
                     </div>
+                    <span class="material-symbols-outlined fs-5 text-warning">rate_review</span>
+                </div>
+                <div class="small text-outline">Chờ xử lý</div>
+                <div class="progress mt-2" style="height: 6px; border-radius: 999px;">
+                    <div class="progress-bar bg-warning" style="width: <?= min(100, $pendingGrading * 20) ?>%" title="Bài đang chờ chấm: <?= $pendingGrading ?>" aria-label="Bài đang chờ chấm: <?= $pendingGrading ?>"></div>
                 </div>
             </div>
         </a>
     </div>
-    <div class="col-6 col-md-6 col-xl">
+
+    <div class="col-12 col-sm-6 col-xl-2">
         <a href="<?= url('teacher/reports/attendance') ?>" class="text-decoration-none">
-            <div class="card-custom h-100 p-3 position-relative border-0 shadow-sm rounded-4 clickable-interactive" style="background: var(--surface-container-lowest); transition: transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#F3E5F5;">
-                        <span class="material-symbols-outlined" style="color:#6A1B9A;font-size:1.4rem;">calendar_month</span>
-                    </div>
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
                     <div>
-                        <p class="mb-0 fw-bolder text-dark" style="font-size:1.5rem;line-height:1.2;"><?= (int)$performance['sessions_taught'] ?></p>
-                        <p class="mb-0 text-outline small">Buổi đã dạy</p>
+                        <div class="text-outline text-uppercase fw-bold" style="font-size: .68rem; letter-spacing: .05em;">Buổi dạy</div>
+                        <h4 class="fw-extrabold mb-0 mt-1 text-dark"><?= (int)$performance['sessions_taught'] ?></h4>
                     </div>
+                    <span class="material-symbols-outlined fs-5 text-dark">calendar_month</span>
+                </div>
+                <div class="small text-outline">Đã dạy</div>
+                <div class="d-flex gap-1 align-items-end" style="height: 30px; margin-top: .7rem;" role="img" aria-label="Số buổi đã dạy: <?= (int)$performance['sessions_taught'] ?>" title="Số buổi đã dạy: <?= (int)$performance['sessions_taught'] ?>">
+                    <?php for ($i = 0; $i < 5; $i++): ?>
+                        <span class="flex-grow-1 rounded-top" style="height: <?= 10 + (($i + 1) * 4) ?>px; background: <?= $i % 2 === 0 ? '#6A1B9A' : '#8e24aa' ?>;"></span>
+                    <?php endfor; ?>
                 </div>
             </div>
         </a>
     </div>
-    <div class="col-6 col-md-6 col-xl">
+
+    <div class="col-12 col-sm-6 col-xl-2">
         <a href="<?= url('teacher/reports/grades') ?>" class="text-decoration-none">
-            <div class="card-custom h-100 p-3 position-relative border-0 shadow-sm rounded-4 clickable-interactive" style="background: var(--surface-container-lowest); transition: transform .15s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:48px;height:48px;background:#E3F2FD;">
-                        <span class="material-symbols-outlined" style="color:#0288D1;font-size:1.4rem;">fact_check</span>
-                    </div>
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
                     <div>
-                        <p class="mb-0 fw-bolder text-dark" style="font-size:1.5rem;line-height:1.2;"><?= (int)$performance['assignments_graded'] ?></p>
-                        <p class="mb-0 text-outline small">Bài đã chấm</p>
+                        <div class="text-outline text-uppercase fw-bold" style="font-size: .68rem; letter-spacing: .05em;">Bài đã chấm</div>
+                        <h4 class="fw-extrabold mb-0 mt-1 text-info"><?= (int)$performance['assignments_graded'] ?></h4>
                     </div>
+                    <span class="material-symbols-outlined fs-5 text-info">fact_check</span>
+                </div>
+                <div class="small text-outline">Đã hoàn thành</div>
+                <div class="progress mt-2" style="height: 6px; border-radius: 999px;">
+                    <div class="progress-bar bg-info" style="width: <?= min(100, ((int)$performance['assignments_graded'] * 10)) ?>%" title="Bài đã chấm: <?= (int)$performance['assignments_graded'] ?>" aria-label="Bài đã chấm: <?= (int)$performance['assignments_graded'] ?>"></div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-2">
+        <a href="<?= url('teacher/reports/attendance') ?>" class="text-decoration-none">
+            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 hover-elevate transition-all" style="background: var(--surface-container-lowest);">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <div class="text-outline text-uppercase fw-bold" style="font-size: .68rem; letter-spacing: .05em;">Điểm danh</div>
+                        <h4 class="fw-extrabold mb-0 mt-1 text-danger"><?= $avgAttRate ?>%</h4>
+                    </div>
+                    <span class="material-symbols-outlined fs-5 text-danger">calendar_month</span>
+                </div>
+                <div class="small text-outline">Chuyên cần</div>
+                <div class="progress mt-2" style="height: 6px; border-radius: 999px;">
+                    <div class="progress-bar bg-danger" style="width: <?= min(100, $avgAttRate) ?>%" title="Tỷ lệ chuyên cần: <?= $avgAttRate ?>%" aria-label="Tỷ lệ chuyên cần: <?= $avgAttRate ?>%"></div>
                 </div>
             </div>
         </a>

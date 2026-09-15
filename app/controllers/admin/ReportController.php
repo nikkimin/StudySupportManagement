@@ -71,6 +71,16 @@ class ReportController extends Controller
         $this->redirect($prefix . '/reports#academicResultsSection');
     }
 
+    public function getChartDataApi(): void
+    {
+        $metric = $_GET['metric'] ?? 'students';
+        $range = $_GET['range'] ?? '1M';
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($this->reportModel->getDynamicChartData((string) $metric, (string) $range), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     // ── GET admin/reports/compliance — Giám sát tuân thủ giảng viên (Redirect sang Hub hoặc view) ──
     public function compliance(): void
     {
