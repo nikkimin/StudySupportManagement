@@ -88,10 +88,10 @@ class NewsController extends Controller
         }
 
         // Xử lý upload ảnh từ form nếu có
-        if (!empty($_FILES['thumbnail_file']['name'])) {
+        if (isset($_FILES['thumbnail_file']) && $_FILES['thumbnail_file']['error'] !== UPLOAD_ERR_NO_FILE) {
             $data['thumbnail'] = $this->handleThumbnailUpload($_FILES['thumbnail_file']);
             if (!$data['thumbnail']) {
-                $errors['thumbnail_file'] = 'Upload ảnh thất bại.';
+                $errors['thumbnail_file'] = $this->getThumbnailUploadError($_FILES['thumbnail_file']);
                 $_SESSION['_errors']    = $errors;
                 $_SESSION['_old_input'] = $data;
                 $this->redirect('admin/news/create');
@@ -179,10 +179,10 @@ class NewsController extends Controller
         }
 
         // Xử lý upload ảnh từ form nếu có
-        if (!empty($_FILES['thumbnail_file']['name'])) {
+        if (isset($_FILES['thumbnail_file']) && $_FILES['thumbnail_file']['error'] !== UPLOAD_ERR_NO_FILE) {
             $data['thumbnail'] = $this->handleThumbnailUpload($_FILES['thumbnail_file']);
             if (!$data['thumbnail']) {
-                $errors['thumbnail_file'] = 'Upload ảnh thất bại.';
+                $errors['thumbnail_file'] = $this->getThumbnailUploadError($_FILES['thumbnail_file']);
                 $_SESSION['_errors']    = $errors;
                 $_SESSION['_old_input'] = $data;
                 $this->redirect('admin/news/edit/' . $id);
@@ -418,6 +418,17 @@ class NewsController extends Controller
         return null;
     }
 
+    private function getThumbnailUploadError(array $file): string
+    {
+        return match ((int)($file['error'] ?? UPLOAD_ERR_NO_FILE)) {
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'Ảnh vượt quá giới hạn kích thước cho phép.',
+            UPLOAD_ERR_PARTIAL => 'Ảnh chỉ được tải lên một phần. Vui lòng thử lại.',
+            UPLOAD_ERR_NO_TMP_DIR, UPLOAD_ERR_CANT_WRITE => 'Không thể lưu ảnh trên máy chủ.',
+            UPLOAD_ERR_NO_FILE => 'Vui lòng chọn ảnh đại diện.',
+            default => 'Upload ảnh thất bại.',
+        };
+    }
+
     private function validateNews(array $data): array
     {
         $errors = [];
@@ -426,7 +437,7 @@ class NewsController extends Controller
             $errors['title'] = 'Tiêu đề phải có ít nhất 3 ký tự.';
         }
 
-        if (mb_strlen($data['summary']) < 10) {
+        if ($data['summary'] !== '' && mb_strlen($data['summary']) < 10) {
             $errors['summary'] = 'Tóm tắt phải có ít nhất 10 ký tự.';
         }
 

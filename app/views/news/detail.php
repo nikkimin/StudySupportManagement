@@ -1,28 +1,49 @@
-<?php /* views/news/detail.php */ ?>
+<?php
+/* Normalize YouTube iframe URLs saved by older versions of the news editor. */
+$newsContent = (string)($article['content'] ?? '');
+$newsContent = preg_replace_callback(
+    '/(<iframe\b[^>]*\bsrc=["\'])([^"\']+)(["\'][^>]*>)/i',
+    static function (array $matches): string {
+        $src = html_entity_decode($matches[2], ENT_QUOTES, 'UTF-8');
+        if (!preg_match('/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i', $src, $videoMatch)) {
+            return $matches[0];
+        }
+
+        return '<iframe src="https://www.youtube-nocookie.com/embed/' . $videoMatch[1] . '?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen>';
+    },
+    $newsContent
+);
+?>
 <style>
+    /* The dashboard topbar must stay in normal flow on detail pages so it
+       cannot cover the article title while the page is scrolled. */
+    body:has(.news-detail-container) .topbar,
+    body:has(.news-detail-container) .student-topbar {
+        position: relative !important;
+    }
+
     /* ── LIGHT MODE ── */
     .news-detail-container {
         background-color: #F0F6FC;
         min-height: 100vh;
+        padding: 32px 0 56px;
     }
 
-    .news-detail-banner {
-        background: linear-gradient(rgba(13,28,56,0.75), rgba(13,28,56,0.85)), url('<?php echo asset('default_images/banner-bg.svg'); ?>'), linear-gradient(135deg, #0d1c38 0%, #16538E 100%);
-        background-size: cover;
-        background-position: center;
-        color: white;
-        padding: 60px 20px;
-        text-align: center;
+    .news-detail-wrapper {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 36px 48px 44px;
+        background: #ffffff;
+        border: 1px solid rgba(22, 83, 142, 0.1);
+        border-radius: 18px;
+        box-shadow: 0 8px 28px rgba(22, 83, 142, 0.08);
     }
-    .news-detail-banner h1 { color: #F49819; }
-
-    .news-detail-wrapper { padding: 40px 0; }
 
     .news-detail-title {
         color: var(--primary, #16538E);
-        font-size: 2.6rem;
+        font-size: clamp(1.8rem, 3vw, 2.6rem);
         font-weight: bold;
-        margin-bottom: 20px;
+        margin: 0 0 20px;
         line-height: 1.3;
     }
 
@@ -43,8 +64,31 @@
         word-wrap: break-word;
         word-break: break-word;
     }
+    .news-detail-body > :first-child { margin-top: 0; }
+    .news-detail-body h1,
+    .news-detail-body h2,
+    .news-detail-body h3,
+    .news-detail-body h4 {
+        color: var(--primary, #16538E);
+        line-height: 1.35;
+        margin: 28px 0 14px;
+    }
+    .news-detail-body ul,
+    .news-detail-body ol {
+        padding-left: 1.5rem;
+        margin-bottom: 20px;
+    }
+    .news-detail-body a { color: var(--primary, #16538E); }
     .news-detail-body p { margin-bottom: 20px; color: #1e293b; }
     .news-detail-body strong { color: var(--primary, #16538E); }
+    .news-detail-body iframe {
+        display: block;
+        width: min(100%, 800px);
+        min-height: 315px;
+        margin: 25px auto;
+        border: 0;
+        border-radius: 12px;
+    }
 
     /* Hình ảnh */
     .news-detail-body img {
@@ -113,6 +157,11 @@
     [data-theme="dark"] .news-detail-container {
         background-color: #0d1117 !important;
     }
+    [data-theme="dark"] .news-detail-wrapper {
+        background-color: #161b27 !important;
+        border-color: rgba(255,255,255,0.08) !important;
+        box-shadow: none !important;
+    }
     [data-theme="dark"] .news-detail-title  { color: #F49819 !important; }
     [data-theme="dark"] .news-detail-meta   {
         color: #94a3b8 !important;
@@ -150,15 +199,26 @@
         border-color: #F49819 !important;
         transform: translateX(-3px);
     }
+
+    @media (max-width: 767.98px) {
+        .news-detail-container { padding: 16px 0 32px; }
+        .news-detail-wrapper {
+            padding: 24px 20px 30px;
+            border-radius: 12px;
+        }
+        .news-detail-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            margin-bottom: 28px;
+        }
+        .news-detail-meta span { margin: 0 !important; }
+        .news-detail-body { font-size: 1rem; }
+    }
 </style>
 
-<div class="news-detail-banner">
-    <h1 class="display-4 fw-bold">Tin tức</h1>
-    <p class="text-light opacity-75">Chi tiết tin tức</p>
-</div>
-
 <div class="news-detail-container">
-    <div class="container py-5">
+    <div class="container">
         <div class="news-detail-wrapper">
             
             <h2 class="news-detail-title"><?php echo htmlspecialchars($article['title']); ?></h2>
@@ -182,7 +242,7 @@
             </div>
             
             <div class="news-detail-body">
-                <?php echo $article['content']; ?>
+                <?php echo $newsContent; ?>
             </div>
             
             <a href="<?php echo url('tin-tuc'); ?>" class="back-link">

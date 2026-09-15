@@ -413,11 +413,11 @@ document.addEventListener('DOMContentLoaded', function () {
             fileGroup.classList.add('d-none');
             linkGroup.classList.remove('d-none');
         } else if (type === 'pdf') {
-            title.textContent = 'Chèn File PDF';
-            fileLabel.textContent = 'Chọn file PDF';
+            title.textContent = 'Chèn File PDF/DOC/DOCX';
+            fileLabel.textContent = 'Chọn file PDF, DOC hoặc DOCX';
             fileGroup.classList.remove('d-none');
             linkGroup.classList.add('d-none');
-            document.getElementById('insertMediaFileInput').accept = '.pdf';
+            document.getElementById('insertMediaFileInput').accept = '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
         }
 
         insertModal.show();
@@ -440,39 +440,59 @@ document.addEventListener('DOMContentLoaded', function () {
             var file = document.getElementById('insertMediaFileInput').files[0];
             if (!file) return;
             var fd = new FormData();
-            fd.append('upload', file);
-            fd.append('_token', document.querySelector('input[name="_token"]') ? document.querySelector('input[name="_token"]').value : '');
-            fetch('/admin/upload/image', { method: 'POST', body: fd })
-                .then(r => r.json())
+            fd.append('image', file);
+            fetch('<?= url('admin/news/upload-image') ?>', { method: 'POST', body: fd })
+                .then(function (response) {
+                    return response.json().then(function (data) {
+                        if (!response.ok) throw new Error(data.message || 'Upload ảnh thất bại.');
+                        return data;
+                    });
+                })
                 .then(data => {
-                    if (data.url) {
+                    if (data.success && data.url) {
                         editor.insertHtml('<figure><img src="' + data.url + '" alt="' + titleVal + '" style="max-width:100%;"><figcaption>' + titleVal + '</figcaption></figure>');
+                    } else {
+                        throw new Error(data.message || 'Upload ảnh thất bại.');
                     }
                     insertModal.hide();
                 })
-                .catch(() => { insertModal.hide(); });
+                .catch(error => {
+                    alert(error.message || 'Upload ảnh thất bại.');
+                });
         } else if (currentType === 'video') {
             var link = document.getElementById('insertMediaLinkInput').value.trim();
             if (!link) return;
-            // Convert youtube link to embed
-            var embedUrl = link.replace('watch?v=', 'embed/').replace('youtu.be/', 'www.youtube.com/embed/');
+            var videoMatch = link.match(/(?:youtube\.com\/watch\?[^#]*v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/i);
+            if (!videoMatch) {
+                alert('Vui lòng nhập một liên kết YouTube hợp lệ.');
+                return;
+            }
+            var embedUrl = 'https://www.youtube-nocookie.com/embed/' + videoMatch[1] + '?rel=0';
             editor.insertHtml('<figure style="text-align:center;"><figcaption>' + titleVal + '</figcaption><iframe width="560" height="315" src="' + embedUrl + '" frameborder="0" allowfullscreen></iframe></figure>');
             insertModal.hide();
         } else if (currentType === 'pdf') {
             var pdfFile = document.getElementById('insertMediaFileInput').files[0];
             if (!pdfFile) return;
             var fd2 = new FormData();
-            fd2.append('upload', pdfFile);
-            fd2.append('_token', document.querySelector('input[name="_token"]') ? document.querySelector('input[name="_token"]').value : '');
-            fetch('/admin/upload/file', { method: 'POST', body: fd2 })
-                .then(r => r.json())
+            fd2.append('file', pdfFile);
+            fetch('<?= url('admin/news/upload-file') ?>', { method: 'POST', body: fd2 })
+                .then(function (response) {
+                    return response.json().then(function (data) {
+                        if (!response.ok) throw new Error(data.message || 'Upload file thất bại.');
+                        return data;
+                    });
+                })
                 .then(data => {
-                    if (data.url) {
+                    if (data.success && data.url) {
                         editor.insertHtml('<p><a href="' + data.url + '" target="_blank">📄 ' + titleVal + '</a></p>');
+                    } else {
+                        throw new Error(data.message || 'Upload file thất bại.');
                     }
                     insertModal.hide();
                 })
-                .catch(() => { insertModal.hide(); });
+                .catch(error => {
+                    alert(error.message || 'Upload file thất bại.');
+                });
         }
     });
 });
