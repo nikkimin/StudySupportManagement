@@ -24,6 +24,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             --on-primary: #ffffff;
             --on-primary-container: #0d1c38;
             --secondary: #F49819;
+            --secondary-bright: #F49819;
             --secondary-container: #E2EFFE;
             --on-secondary-container: #16538E;
             --tertiary: #D9800A;
@@ -89,7 +90,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .sidebar-nav-link.active:hover { transform: none; }
         .sidebar-nav-link.active .material-symbols-outlined {
             color: var(--secondary-bright) !important;
-            font-variation-settings: 'FILL' 1;
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         }
         
         /* ═══ Sidebar Dropdown & Submenu ═══ */
@@ -533,6 +534,66 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
         .sidebar-toggle-btn { border:none; background:var(--surface-container); color:var(--on-surface-variant); padding:6px; border-radius:6px; cursor:pointer; transition:background .15s; }
         .sidebar-toggle-btn:hover { background:var(--surface-container-high); }
 
+        /* ═══ Topbar Quick Create Button ═══ */
+        .topbar-quick-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            padding: 7px 18px !important;
+            font-size: 0.84rem !important;
+            font-weight: 600 !important;
+            border-radius: 50px !important;
+            border: none !important;
+            background: linear-gradient(135deg, #F49819 0%, #EA580C 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35) !important;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+            cursor: pointer;
+            text-decoration: none !important;
+            outline: none !important;
+        }
+        .topbar-quick-btn:hover,
+        .topbar-quick-btn:focus,
+        .topbar-quick-btn:active,
+        .topbar-quick-btn.show,
+        .dropdown.show > .topbar-quick-btn {
+            background: linear-gradient(135deg, #F6A83E 0%, #F49819 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 6px 18px rgba(244, 152, 25, 0.45) !important;
+            transform: translateY(-1px);
+        }
+        .topbar-quick-btn *,
+        .topbar-quick-btn .material-symbols-outlined,
+        .topbar-quick-btn:hover *,
+        .topbar-quick-btn:focus *,
+        .topbar-quick-btn:active *,
+        .topbar-quick-btn.show * {
+            color: #ffffff !important;
+            fill: currentColor !important;
+        }
+        [data-theme="dark"] .topbar-quick-btn {
+            background: linear-gradient(135deg, #F49819 0%, #EA580C 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 14px rgba(244, 152, 25, 0.4) !important;
+        }
+        [data-theme="dark"] .topbar-quick-btn:hover,
+        [data-theme="dark"] .topbar-quick-btn:focus,
+        [data-theme="dark"] .topbar-quick-btn:active,
+        [data-theme="dark"] .topbar-quick-btn.show,
+        [data-theme="dark"] .dropdown.show > .topbar-quick-btn {
+            background: linear-gradient(135deg, #F6A83E 0%, #F49819 100%) !important;
+            color: #ffffff !important;
+            box-shadow: 0 6px 20px rgba(244, 152, 25, 0.55) !important;
+        }
+        [data-theme="dark"] .topbar .topbar-quick-btn .material-symbols-outlined,
+        [data-theme="dark"] .topbar .topbar-quick-btn:hover .material-symbols-outlined,
+        [data-theme="dark"] .topbar .topbar-quick-btn:focus .material-symbols-outlined,
+        [data-theme="dark"] .topbar .topbar-quick-btn:active .material-symbols-outlined,
+        [data-theme="dark"] .topbar .topbar-quick-btn.show .material-symbols-outlined {
+            color: #ffffff !important;
+            fill: #ffffff !important;
+        }
+
         /* Alerts */
         .alert { border:none; border-radius:7px; }
         .alert-success { background: var(--secondary-container) !important; color: var(--on-secondary-container) !important; border-left: 3px solid var(--secondary) !important; }
@@ -615,6 +676,7 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
             --on-primary-container:     #DCEEFE;
             /* Secondary / Accent — orange stays vibrant */
             --secondary:                #F49819;
+            --secondary-bright:         #F6A83E;
             --secondary-container:      #3a2e00;
             --on-secondary-container:   #F49819;
             --tertiary:                 #F49819;
@@ -1202,32 +1264,43 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     top: 50%;
     left: var(--sidebar-width);
     transform: translateX(-50%) translateY(-50%);
-    width: 26px;
-    height: 26px;
-    border-radius: 4px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    background-color: #F49819;
-    color: #ffffff !important;
+    width: 22px;
+    height: 44px;
+    border-radius: 0 6px 6px 0;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-left: none;
+    background-color: rgba(13, 28, 56, 0.75);
+    color: rgba(255, 255, 255, 0.65) !important;
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 1045;
     cursor: pointer;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.35);
-    transition: left 0.3s cubic-bezier(.4,0,.2,1), background-color 0.2s ease, transform 0.2s ease;
+    box-shadow: 3px 0 12px rgba(0,0,0,0.25);
+    transition: left 0.3s cubic-bezier(.4,0,.2,1), background-color 0.2s ease, color 0.2s ease, width 0.2s ease;
+    backdrop-filter: blur(4px);
+    opacity: 0.7;
+}
+.sidebar-collapse-btn:hover {
+    background-color: #F49819 !important;
+    color: #ffffff !important;
+    border-color: #F49819 !important;
+    width: 26px;
+    opacity: 1;
+    box-shadow: 3px 0 16px rgba(244,152,25,0.45);
 }
 .sidebar.sidebar-collapsed ~ .sidebar-collapse-btn {
     left: var(--sidebar-collapsed-width);
 }
-.sidebar-collapse-btn:hover {
-    background-color: #e08510 !important;
-    color: #ffffff !important;
-    border-color: #e08510 !important;
-    transform: translateX(-50%) translateY(-50%) scale(1.12);
-}
 [data-theme="dark"] .sidebar-collapse-btn {
-    background-color: #F49819;
-    border-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(4, 8, 16, 0.85);
+    border-color: rgba(123, 174, 232, 0.15);
+    color: rgba(164, 184, 216, 0.7) !important;
+}
+[data-theme="dark"] .sidebar-collapse-btn:hover {
+    background-color: #F49819 !important;
+    border-color: #F49819 !important;
+    color: #ffffff !important;
 }
 body.modal-open .sidebar-collapse-btn {
     display: none !important;
@@ -1264,19 +1337,19 @@ body.modal-open .sidebar-collapse-btn {
             <span class="nav-label">Tổng quan</span>
         </a>
 
-        <!-- 2. GIẢNG DẠY -->
+        <!-- 2. LỚP PHỤ TRÁCH -->
         <div class="sidebar-dropdown-wrapper position-relative">
             <a href="javascript:void(0)" 
                class="sidebar-nav-link sidebar-dropdown-toggle <?= $isTrainingActive ? 'active-parent expanded-open' : '' ?>" 
                id="trainingDropdownToggle" 
-               data-label="Giảng dạy" 
+               data-label="Lớp phụ trách" 
                onclick="toggleSidebarDropdown(event, 'trainingDropdown')">
                 <span class="material-symbols-outlined">school</span>
-                <span class="nav-label">Hoạt động giảng dạy</span>
+                <span class="nav-label">Lớp phụ trách</span>
                 <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
             </a>
             <div class="sidebar-submenu <?= $isTrainingActive ? 'show' : '' ?>" id="trainingDropdown">
-                <div class="floating-menu-title">Hoạt động giảng dạy</div>
+                <div class="floating-menu-title">Lớp phụ trách</div>
                 <a href="<?= url('teacher/schedule') ?>" class="sidebar-sub-link <?= activeGroup('teacher/schedule') ? 'active' : '' ?>">
                     <span>Lịch dạy</span>
                 </a>
@@ -1297,11 +1370,11 @@ body.modal-open .sidebar-collapse-btn {
                data-label="Học liệu" 
                onclick="toggleSidebarDropdown(event, 'libraryDropdown')">
                 <span class="material-symbols-outlined">folder_special</span>
-                <span class="nav-label">Kho học liệu</span>
+                <span class="nav-label">Học liệu</span>
                 <span class="material-symbols-outlined nav-label ms-auto dropdown-chevron">expand_more</span>
             </a>
             <div class="sidebar-submenu <?= $isLibraryActive ? 'show' : '' ?>" id="libraryDropdown">
-                <div class="floating-menu-title">Kho học liệu</div>
+                <div class="floating-menu-title">Học liệu</div>
                 <a href="<?= url('teacher/lessons') ?>" class="sidebar-sub-link <?= activeGroup('teacher/lessons') ? 'active' : '' ?>">
                     <span>Bài học</span>
                 </a>
@@ -1320,18 +1393,18 @@ body.modal-open .sidebar-collapse-btn {
             </div>
         </div>
 
-        <!-- 4. BÁO CÁO (Trung tâm Báo cáo Lớp học) -->
+        <!-- 4. BÁO CÁO -->
         <a href="<?= url('teacher/reports') ?>" 
            class="sidebar-nav-link <?= activeGroup('teacher/reports') ? 'active' : '' ?>" 
            data-label="Báo cáo">
             <span class="material-symbols-outlined">insights</span>
-            <span class="nav-label">Báo cáo lớp học</span>
+            <span class="nav-label">Báo cáo</span>
         </a>
 
-        <!-- 5. PHIẾU ĐÁNH GIÁ -->
-        <a href="<?= url('assessments') ?>" class="sidebar-nav-link <?= activeGroup('assessments') ? 'active' : '' ?>" data-label="Phiếu đánh giá">
+        <!-- 5. ĐÁNH GIÁ -->
+        <a href="<?= url('assessments') ?>" class="sidebar-nav-link <?= activeGroup('assessments') ? 'active' : '' ?>" data-label="Đánh giá">
             <span class="material-symbols-outlined">psychology</span>
-            <span class="nav-label">Phiếu đánh giá</span>
+            <span class="nav-label">Đánh giá</span>
         </a>
 
         <!-- 6. HỖ TRỢ -->
@@ -1342,7 +1415,7 @@ body.modal-open .sidebar-collapse-btn {
     </nav>
 
     <!-- User Card Bottom (Thay thế nút Tạo Nhanh & link thô cũ) -->
-    <div class="mt-auto pt-3 border-top sidebar-bottom-section" style="border-color: rgba(255,255,255,0.1) !important;">
+    <div class="mt-auto pt-3 border-top sidebar-bottom-section" style="border-top: 1px solid rgba(255,255,255,0.1) !important; border-color: rgba(255,255,255,0.1) !important;">
         <a href="<?= url('profile') ?>" class="sidebar-user-card position-relative" data-label="<?= e($cleanUserName) ?> (Giảng viên)" title="Hồ sơ cá nhân">
             <?= renderAvatar($currentUser['avatar'] ?? null, $cleanUserName, 36, '0.75rem', 'sidebar-user-avatar', 'teacher') ?>
             <div class="sidebar-user-info">
@@ -1378,7 +1451,7 @@ body.modal-open .sidebar-collapse-btn {
 
             <!-- Quick Action CTA Dropdown on Topbar -->
             <div class="dropdown">
-                <button type="button" class="btn d-flex align-items-center gap-1.5 px-3 py-1.5 rounded-pill shadow-sm" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 0.84rem; font-weight: 600; background: linear-gradient(135deg, var(--secondary-bright), var(--secondary)); border: none; color: #fff;">
+                <button type="button" class="btn topbar-quick-btn shadow-sm" data-bs-toggle="dropdown" aria-expanded="false" title="Tạo nhanh">
                     <span class="material-symbols-outlined fs-5">add</span>
                     <span class="d-none d-md-inline">Tạo nhanh</span>
                     <span class="material-symbols-outlined fs-6 ms-0.5">expand_more</span>
