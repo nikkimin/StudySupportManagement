@@ -246,11 +246,13 @@ class StudentController extends Controller
             'badge_class' => $attendancePct >= 85 ? 'bg-success text-white' : ($attendancePct >= 75 ? 'bg-warning text-dark' : 'bg-danger text-white'),
         ];
 
-        // 4. Điểm TB tích lũy (GPA quy đổi về thang 9.0)
+        // 4. Điểm TB tích lũy (GPA quy đổi về thang 9.0 chuẩn)
         $gpaRow = $db->queryOne("
             SELECT AVG(
                 CASE 
+                    WHEN score > 10.0 THEN (score / 100.0) * 9.0
                     WHEN score > 9.0 THEN (score / 10.0) * 9.0 
+                    WHEN score < 0 THEN 0
                     ELSE score 
                 END
             ) as avg_score FROM (
@@ -259,7 +261,12 @@ class StudentController extends Controller
                 SELECT score FROM quiz_attempts WHERE student_id = ? AND score IS NOT NULL
             ) as scores
         ", [$studentId, $studentId]);
-        $gpa = $gpaRow['avg_score'] !== null ? number_format((float)$gpaRow['avg_score'], 1) : '—';
+        if ($gpaRow && $gpaRow['avg_score'] !== null) {
+            $gpaVal = min(9.0, max(0.0, (float)$gpaRow['avg_score']));
+            $gpa = number_format($gpaVal, 1);
+        } else {
+            $gpa = '—';
+        }
 
         // 5. Phiếu đánh giá định kỳ mới nhất (4 kỹ năng: Listening, Reading, Writing, Speaking)
         $latestAssessment = $db->queryOne(

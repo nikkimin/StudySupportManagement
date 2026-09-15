@@ -756,7 +756,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const mapScore = (item) => {
         if (!item || item.score === null || item.score === undefined || item.score === '') return null;
         const val = parseFloat(item.score);
-        return (!isNaN(val) && val > 0) ? val : null;
+        return (!isNaN(val) && val >= 1.0) ? val : null;
     };
     const listeningScores = (history.listening || []).map(mapScore);
     const readingScores   = (history.reading || []).map(mapScore);
@@ -781,7 +781,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     borderWidth: 2.5,
                     fill: false,
                     tension: 0.35,
-                    spanGaps: false,
+                    spanGaps: true,
                     pointRadius: 4,
                     pointHoverRadius: 6,
                 },
@@ -793,7 +793,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     borderWidth: 2.5,
                     fill: false,
                     tension: 0.35,
-                    spanGaps: false,
+                    spanGaps: true,
                     pointRadius: 4,
                     pointHoverRadius: 6,
                 },
@@ -805,7 +805,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     borderWidth: 2.5,
                     fill: false,
                     tension: 0.35,
-                    spanGaps: false,
+                    spanGaps: true,
                     pointRadius: 4,
                     pointHoverRadius: 6,
                 }
