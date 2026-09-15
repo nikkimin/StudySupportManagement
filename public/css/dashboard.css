@@ -1,0 +1,197 @@
+/*
+ * Shared dashboard foundation.
+ * Keep this file Bootstrap-friendly: utilities are opt-in and dashboard
+ * layouts may continue to provide role-specific styles inline.
+ */
+:root {
+    --dashboard-primary: #16538e;
+    --dashboard-primary-hover: #1e6ebc;
+    --dashboard-accent: #f49819;
+    --dashboard-surface: #f8faff;
+    --dashboard-surface-raised: #ffffff;
+    --dashboard-surface-muted: #eef1fa;
+    --dashboard-text: #0d1c38;
+    --dashboard-text-muted: #5f6f8d;
+    --dashboard-border: #d8dfed;
+    --dashboard-sidebar-width: 280px;
+    --dashboard-sidebar-collapsed-width: 72px;
+    --dashboard-header-height: 64px;
+    --dashboard-radius: 10px;
+    --dashboard-shadow: 0 4px 20px rgba(13, 28, 56, .06);
+    --dashboard-control-height: 36px;
+    --dashboard-control-height-lg: 40px;
+    --dashboard-success: #198754;
+    --dashboard-warning: #d9800a;
+    --dashboard-danger: #ba1a1a;
+    --dashboard-info: #1565c0;
+}
+
+[data-theme="dark"] {
+    --dashboard-surface: #101827;
+    --dashboard-surface-raised: #182235;
+    --dashboard-surface-muted: #202d43;
+    --dashboard-text: #edf3ff;
+    --dashboard-text-muted: #aab7cc;
+    --dashboard-border: #35445d;
+    --dashboard-shadow: 0 4px 20px rgba(0, 0, 0, .2);
+}
+
+body.dashboard-body,
+.dashboard-body {
+    background: var(--dashboard-surface);
+    color: var(--dashboard-text);
+}
+
+/* Semantic status utilities */
+.status-success { color: var(--dashboard-success) !important; }
+.status-warning { color: var(--dashboard-warning) !important; }
+.status-danger { color: var(--dashboard-danger) !important; }
+.status-info { color: var(--dashboard-info) !important; }
+.status-muted { color: var(--dashboard-text-muted) !important; }
+.status-bg-success { background: color-mix(in srgb, var(--dashboard-success) 12%, transparent) !important; }
+.status-bg-warning { background: color-mix(in srgb, var(--dashboard-warning) 14%, transparent) !important; }
+.status-bg-danger { background: color-mix(in srgb, var(--dashboard-danger) 12%, transparent) !important; }
+.status-bg-info { background: color-mix(in srgb, var(--dashboard-info) 12%, transparent) !important; }
+
+/* Consistent controls, without replacing Bootstrap's button styling. */
+.dashboard-control,
+.dashboard-control-sm,
+.dashboard-control-lg {
+    min-height: var(--dashboard-control-height);
+    display: inline-flex;
+    align-items: center;
+}
+.dashboard-control-lg { min-height: var(--dashboard-control-height-lg); }
+.dashboard-control-sm { min-height: 32px; }
+input.dashboard-control,
+select.dashboard-control,
+textarea.dashboard-control,
+.dashboard-control.form-control,
+.dashboard-control.form-select {
+    height: var(--dashboard-control-height);
+}
+.dashboard-control-lg.form-control,
+.dashboard-control-lg.form-select { height: var(--dashboard-control-height-lg); }
+
+/* Optional shell hooks shared by admin, teacher and student screens. */
+.dashboard-sidebar {
+    width: var(--dashboard-sidebar-width);
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1040;
+}
+.dashboard-sidebar.sidebar-collapsed {
+    width: var(--dashboard-sidebar-collapsed-width);
+}
+.dashboard-shell {
+    min-height: 100vh;
+    margin-left: var(--dashboard-sidebar-width);
+    display: flex;
+    flex-direction: column;
+}
+.dashboard-shell.main-collapsed {
+    margin-left: var(--dashboard-sidebar-collapsed-width);
+}
+.dashboard-header {
+    min-height: var(--dashboard-header-height);
+    display: flex;
+    align-items: center;
+    background: var(--dashboard-surface-raised);
+    border-bottom: 1px solid var(--dashboard-border);
+}
+.dashboard-content { flex: 1 1 auto; padding: 24px; }
+
+/* Light, readable tables and action menus. */
+.dashboard-table {
+    --bs-table-bg: var(--dashboard-surface-raised);
+    --bs-table-color: var(--dashboard-text);
+    border-color: var(--dashboard-border);
+}
+.dashboard-table thead th {
+    color: var(--dashboard-text-muted);
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.dashboard-table th,
+.dashboard-table td { padding: .75rem 1rem; vertical-align: middle; }
+.dashboard-table thead.sticky-top,
+.dashboard-table thead th.sticky-top { background: var(--dashboard-surface-raised); }
+.dashboard-table .col-number,
+.dashboard-table .text-number { text-align: right; font-variant-numeric: tabular-nums; }
+.dashboard-table .col-actions,
+.dashboard-table .text-actions { width: 1%; text-align: right; white-space: nowrap; }
+.dashboard-action-menu { min-width: 9rem; }
+.dashboard-action-menu .dropdown-item { display: flex; gap: .5rem; align-items: center; }
+
+/* Apply the same reading rules to existing Bootstrap tables while screens
+ * migrate to the opt-in dashboard-table class. */
+.main-wrapper main .table,
+.student-content .table {
+    --bs-table-border-color: var(--dashboard-border);
+    --bs-table-striped-bg: rgba(216, 223, 237, .18);
+    border-color: var(--dashboard-border);
+}
+.main-wrapper main .table > :not(caption) > * > *,
+.student-content .table > :not(caption) > * > * {
+    border-bottom-color: var(--dashboard-border);
+}
+.main-wrapper main .table thead th,
+.student-content .table thead th {
+    color: var(--dashboard-text-muted);
+    font-weight: 700;
+}
+.main-wrapper main .table-responsive > .table thead th,
+.student-content .table-responsive > .table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--dashboard-surface-raised);
+}
+.main-wrapper main .table .text-end,
+.student-content .table .text-end {
+    font-variant-numeric: tabular-nums;
+}
+.main-wrapper main .btn:not(.btn-link),
+.student-content .btn:not(.btn-link) {
+    min-height: var(--dashboard-control-height);
+}
+.dashboard-status,
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 24px;
+    padding: .25rem .625rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+@media (max-width: 991.98px) {
+    .dashboard-sidebar { transform: translateX(-100%); }
+    .dashboard-sidebar.show { transform: translateX(0); }
+    .dashboard-shell,
+    .dashboard-shell.main-collapsed { margin-left: 0; }
+    .dashboard-content { padding: 16px; }
+}
+
+@media (max-width: 575.98px) {
+    .dashboard-content { padding: 12px; }
+    .dashboard-table th,
+    .dashboard-table td { padding: .625rem .75rem; }
+}
+
+[data-theme="dark"] .main-wrapper main .table thead th,
+[data-theme="dark"] .student-content .table thead th {
+    background: var(--dashboard-surface-raised);
+    color: var(--dashboard-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-sidebar,
+    .dashboard-shell { transition: none !important; }
+}
