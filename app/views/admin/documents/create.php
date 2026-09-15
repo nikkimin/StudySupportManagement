@@ -58,7 +58,10 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
                     <select class="form-select form-control-custom shadow-sm" name="category" id="docCategorySelect" onchange="handleCategoryChange()">
                         <option value="tai-lieu" <?= ($oldCategory === 'tai-lieu') ? 'selected' : '' ?>>Tài Liệu</option>
                         <option value="bieu-mau" <?= ($oldCategory === 'bieu-mau') ? 'selected' : '' ?>>Biểu Mẫu</option>
-                        <optgroup label="Speaking">
+                        <optgroup label="Bộ đề tự luyện mô phỏng">
+                            <option value="bo-de-r" <?= ($oldCategory === 'bo-de-r') ? 'selected' : '' ?>>Reading (R)</option>
+                            <option value="bo-de-l" <?= ($oldCategory === 'bo-de-l') ? 'selected' : '' ?>>Listening (L)</option>
+                            <option value="bo-de-w" <?= ($oldCategory === 'bo-de-w') ? 'selected' : '' ?>>Writing (W)</option>
                             <option value="bo-de-s" <?= ($oldCategory === 'bo-de-s') ? 'selected' : '' ?>>Speaking (S)</option>
                         </optgroup>
                     </select>
@@ -74,15 +77,48 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
                            value="<?= $oldTitle ?>" required>
                 </div>
 
-                <div class="mb-4">
+                <div class="mb-4" id="summaryFieldBlock">
                     <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Mô tả ngắn / Tóm tắt</label>
                     <textarea name="summary" rows="3"
                               class="form-control form-control-custom shadow-sm"
                               placeholder="Mô tả ngắn gọn về tài liệu này..."><?= $oldSummary ?></textarea>
                 </div>
 
+                <?php if (!empty($quizzes)): ?>
+                <div class="mb-4 d-none" id="quizSyncBlock">
+                    <div class="card p-3 rounded-4 border border-primary border-opacity-25" style="background:linear-gradient(135deg, rgba(13,110,253,0.04), rgba(13,110,253,0.09));">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="material-symbols-outlined text-primary fs-3">sync</span>
+                            <div>
+                                <h6 class="fw-bold text-primary mb-0">Đồng bộ đề mô phỏng</h6>
+                                <small class="text-muted">Chọn đề thi để tự động nạp dữ liệu vào tài liệu.</small>
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-12 col-md-8">
+                                <select id="quickSyncQuizSelect" class="form-select form-control-custom">
+                                    <option value="">-- Chọn đề để đồng bộ --</option>
+                                    <?php foreach ($quizzes as $q): ?>
+                                        <option value="<?= (int)$q['id'] ?>" <?= (!empty($old['quiz_id']) && (int)$old['quiz_id'] === (int)$q['id']) ? 'selected' : '' ?>>
+                                            [#<?= (int)$q['id'] ?>] [<?= strtoupper(e($q['skill_type'] ?? 'R')) ?>] <?= e($q['title']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <button type="button" class="btn btn-primary rounded-pill w-100 fw-bold" id="btnQuickSyncQuiz" onclick="applyQuizSync(this)">
+                                    <span class="material-symbols-outlined fs-5 align-middle">sync</span> Chọn đề để đồng bộ
+                                </button>
+                            </div>
+                        </div>
+                        <div id="quickSyncQuizAlert" class="mt-2 small d-none"></div>
+                    </div>
+                </div>
+                <?php endif; ?>
+
+                <input type="hidden" name="quiz_id" id="selectedQuizId" value="<?= (int)($old['quiz_id'] ?? 0) ?>">
                 <!-- Editor Nội dung chi tiết (Hiển thị khi danh mục là Tài liệu, Biểu mẫu,...) -->
-                <div class="mb-4" id="editorContentBlock" style="<?= strpos($oldCategory, 'bo-de-') === 0 ? 'display:none;' : '' ?>">
+                <div class="mb-4" id="editorContentBlock" style="<?= in_array($oldCategory, ['bo-de-r', 'bo-de-l', 'bo-de-w'], true) ? 'display:none;' : '' ?>">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                         <label class="form-label fw-bold mb-0" style="font-size:0.9rem;">Nội dung chi tiết</label>
                         <div class="btn-group">
@@ -104,7 +140,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
                 </div>
 
                 <!-- Cấu hình tài liệu Speaking -->
-                <div class="card p-4 mb-4 rounded-4 shadow-sm <?= strpos($oldCategory, 'bo-de-') === 0 ? '' : 'd-none' ?>" id="practiceSettingsCard" style="border: 1.5px solid rgba(244,152,25,0.4); background: #fffcf8;">
+                <div class="card p-4 mb-4 rounded-4 shadow-sm <?= in_array($oldCategory, ['bo-de-r', 'bo-de-l', 'bo-de-w'], true) ? '' : 'd-none' ?>" id="practiceSettingsCard" style="border: 1.5px solid rgba(244,152,25,0.4); background: #fffcf8;">
                     <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
                         <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2" style="color: #b45309;">
                             <span class="material-symbols-outlined text-warning fs-3">timer</span>
@@ -115,12 +151,42 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
                         </span>
                     </div>
 
-                    <!-- Hướng dẫn Speaking cho bo-de-s -->
-                    <div class="mb-3 <?= $oldCategory === 'bo-de-s' ? '' : 'd-none' ?>" id="speakingGuideConfigGroup">
-                        <label class="form-label fw-bold small mb-1">Hướng dẫn chủ đề Speaking & Cue Cards</label>
-                        <textarea name="speaking_guide" id="speaking_guide_input" rows="5" class="form-control form-control-custom" placeholder="Nhập chủ đề luyện nói, các câu hỏi Part 1, Part 2 (Cue Card) và Part 3..."><?= e($old['content'] ?? '') ?></textarea>
-                        <small class="text-muted"><i class="fas fa-microphone me-1"></i>Tài liệu Speaking hướng dẫn đề bài và gợi ý câu trả lời.</small>
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold small mb-1">Thời gian làm bài (Phút)</label>
+                            <input type="number" name="duration_minutes" class="form-control form-control-custom" min="0" max="300" placeholder="VD: 60" value="<?= e($old['duration_minutes'] ?? 0) ?>">
+                            <small class="text-muted">Nhập 0 nếu không giới hạn thời gian.</small>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label fw-bold small mb-1">Tổng số câu hỏi</label>
+                            <input type="number" name="total_questions" class="form-control form-control-custom" min="0" max="100" placeholder="VD: 40" value="<?= e($old['total_questions'] ?? 0) ?>">
+                            <small class="text-muted">Áp dụng cho Reading / Listening.</small>
+                        </div>
                     </div>
+
+                    <div class="mb-3 d-none" id="audioConfigGroup">
+                        <label class="form-label fw-bold small mb-1">File Audio Nghe</label>
+                        <input type="file" name="audio_file" class="form-control form-control-custom mb-2" accept="audio/*">
+                        <input type="text" name="audio_url" class="form-control form-control-custom" placeholder="Hoặc dán URL Audio trực tiếp (VD: uploads/... hoặc https://...)" value="<?= e($old['audio_url'] ?? '') ?>">
+                    </div>
+
+                    <div class="mb-3 d-none" id="answerKeysConfigGroup">
+                        <label class="form-label fw-bold small mb-1">Đáp án chấm điểm tự động</label>
+                        <textarea name="answer_keys" rows="5" class="form-control form-control-custom" placeholder="Nhập đáp án từng dòng theo mẫu:
+1. A
+2. B
+3. TRUE / FALSE / NOT GIVEN
+4. 150 / one hundred and fifty
+hoặc dạng JSON: {&quot;1&quot;:&quot;A&quot;, &quot;2&quot;:&quot;B&quot;}"><?= e($old['answer_keys'] ?? '') ?></textarea>
+                        <small class="text-muted">Áp dụng cho Reading / Listening.</small>
+                    </div>
+
+                    <div class="mb-3 d-none" id="writingGuideConfigGroup">
+                        <label class="form-label fw-bold small mb-1">Gợi ý & Bài viết mẫu (Band 8.0+)</label>
+                        <textarea name="writing_guide" rows="6" class="form-control form-control-custom" placeholder="Nhập dàn ý phân tích đề, các cấu trúc câu đắt giá, tiêu chí chấm và bài viết mẫu hoàn chỉnh..."><?= e($old['writing_guide'] ?? '') ?></textarea>
+                        <small class="text-success"><i class="fas fa-info-circle me-1"></i>Bài tự luyện Writing không chấm điểm; học viên xem được gợi ý sau khi nộp bài.</small>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -139,7 +205,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
                 </div>
             </div>
 
-            <div class="card-custom p-4 mb-4">
+            <div class="card-custom p-4 mb-4" id="fileAttachmentCard">
                 <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
                     <span class="material-symbols-outlined text-primary-custom">attach_file</span>
                     File tài liệu / Đề thi đính kèm
@@ -516,9 +582,15 @@ function handleCategoryChange() {
     if (!catEl) return;
     var cat = catEl.value;
     var editorBlock = document.getElementById('editorContentBlock');
+    var summaryBlock = document.getElementById('summaryFieldBlock');
+    var fileAttachmentCard = document.getElementById('fileAttachmentCard');
+    var quizSyncBlock = document.getElementById('quizSyncBlock');
     var practiceCard = document.getElementById('practiceSettingsCard');
-    var speakingGroup = document.getElementById('speakingGuideConfigGroup');
-    var isSimulation = (cat.indexOf('bo-de-') === 0);
+    var audioGroup = document.getElementById('audioConfigGroup');
+    var answersGroup = document.getElementById('answerKeysConfigGroup');
+    var writingGroup = document.getElementById('writingGuideConfigGroup');
+    var isSimulation = ['bo-de-r', 'bo-de-l', 'bo-de-w'].indexOf(cat) !== -1;
+    var isQuizSimulation = ['bo-de-r', 'bo-de-l', 'bo-de-w'].indexOf(cat) !== -1;
 
     if (isSimulation) {
         if (editorBlock) editorBlock.style.display = 'none';
@@ -528,13 +600,91 @@ function handleCategoryChange() {
         if (practiceCard) practiceCard.classList.add('d-none');
     }
 
-    if (speakingGroup) {
-        if (cat === 'bo-de-s') {
-            speakingGroup.classList.remove('d-none');
-        } else {
-            speakingGroup.classList.add('d-none');
+    if (summaryBlock) summaryBlock.classList.toggle('d-none', isQuizSimulation);
+    if (fileAttachmentCard) fileAttachmentCard.classList.toggle('d-none', isQuizSimulation);
+    if (quizSyncBlock) quizSyncBlock.classList.toggle('d-none', !isQuizSimulation);
+    if (audioGroup) audioGroup.classList.toggle('d-none', cat !== 'bo-de-l');
+    if (answersGroup) answersGroup.classList.toggle('d-none', !['bo-de-r', 'bo-de-l'].includes(cat));
+    if (writingGroup) writingGroup.classList.toggle('d-none', cat !== 'bo-de-w');
+
+    if (speakingGroup) speakingGroup.classList.add('d-none');
+}
+
+function applyQuizSync(btn) {
+    var select = document.getElementById('quickSyncQuizSelect');
+    var alertBox = document.getElementById('quickSyncQuizAlert');
+    var quizId = select ? select.value : '';
+
+    if (!quizId) {
+        if (alertBox) {
+            alertBox.className = 'mt-2 small alert alert-warning py-1 px-2';
+            alertBox.textContent = 'Vui lòng chọn một bài tập / đề kiểm tra từ danh sách.';
+            alertBox.classList.remove('d-none');
         }
+        return;
     }
+
+    var originalText = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Đang nạp...';
+
+    fetch('<?= url("admin/quizzes/api-info/") ?>' + quizId, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(function (response) { return response.json(); })
+    .then(function (data) {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+
+        if (!data.success || !data.quiz) {
+            if (alertBox) {
+                alertBox.className = 'mt-2 small alert alert-danger py-1 px-2';
+                alertBox.textContent = data.message || 'Không thể lấy thông tin bài kiểm tra.';
+                alertBox.classList.remove('d-none');
+            }
+            return;
+        }
+
+        var quiz = data.quiz;
+        var titleInput = document.querySelector('input[name="title"]');
+        if (titleInput) titleInput.value = quiz.title;
+
+        var categorySelect = document.getElementById('docCategorySelect');
+        if (categorySelect) {
+            categorySelect.value = quiz.doc_category;
+        }
+
+        var fieldValues = {
+            quiz_id: quiz.id,
+            duration_minutes: quiz.duration_minutes || 60,
+            total_questions: quiz.total_questions || 0,
+            audio_url: quiz.audio_url || '',
+            answer_keys: quiz.answer_keys_text || ''
+        };
+        Object.keys(fieldValues).forEach(function (name) {
+            var field = document.querySelector('[name="' + name + '"]');
+            if (field) field.value = fieldValues[name];
+        });
+
+        var filePathInput = document.querySelector('input[name="file_path"]');
+        if (filePathInput) filePathInput.value = quiz.pdf_url || '';
+
+        handleCategoryChange();
+        if (alertBox) {
+            alertBox.className = 'mt-2 small alert alert-success py-1 px-2';
+            alertBox.innerHTML = '<i class="fas fa-check-circle me-1"></i> Đã nạp đề <strong>' + quiz.title + '</strong> vào form.';
+            alertBox.classList.remove('d-none');
+        }
+    })
+    .catch(function (error) {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        if (alertBox) {
+            alertBox.className = 'mt-2 small alert alert-danger py-1 px-2';
+            alertBox.textContent = 'Đã xảy ra lỗi khi kết nối server: ' + error.message;
+            alertBox.classList.remove('d-none');
+        }
+    });
 }
 
 </script>

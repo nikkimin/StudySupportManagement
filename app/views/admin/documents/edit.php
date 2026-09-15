@@ -133,7 +133,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                 </div>
 
                 <!-- Editor Nội dung chi tiết (Hiển thị khi danh mục là Tài liệu, Biểu mẫu,...) -->
-                <div class="mb-4" id="editorContentBlock" style="<?= strpos($oldCategory, 'bo-de-') === 0 ? 'display:none;' : '' ?>">
+                <div class="mb-4" id="editorContentBlock" style="<?= in_array($oldCategory, ['bo-de-r', 'bo-de-l', 'bo-de-w'], true) ? 'display:none;' : '' ?>">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                         <label class="form-label fw-bold mb-0" style="font-size:0.9rem;">Nội dung chi tiết</label>
                         <div class="btn-group">
@@ -155,7 +155,7 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
                 </div>
 
                 <!-- Cấu hình Bộ Đề Tự Luyện Mô Phỏng (Thay thế cho editor Nội dung chi tiết khi chọn đề mô phỏng) -->
-                <div class="card p-4 mb-4 rounded-4 shadow-sm <?= strpos($oldCategory, 'bo-de-') === 0 ? '' : 'd-none' ?>" id="practiceSettingsCard" style="border: 1.5px solid rgba(244,152,25,0.4); background: #fffcf8;">
+                <div class="card p-4 mb-4 rounded-4 shadow-sm <?= in_array($oldCategory, ['bo-de-r', 'bo-de-l', 'bo-de-w'], true) ? '' : 'd-none' ?>" id="practiceSettingsCard" style="border: 1.5px solid rgba(244,152,25,0.4); background: #fffcf8;">
                     <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
                         <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2" style="color: #b45309;">
                             <span class="material-symbols-outlined text-warning fs-3">timer</span>
@@ -222,12 +222,6 @@ hoặc dạng JSON: {&quot;1&quot;:&quot;A&quot;, &quot;2&quot;:&quot;B&quot;}">
                         <small class="text-success"><i class="fas fa-info-circle me-1"></i>Kỹ năng Writing không chấm điểm tự động. Nội dung này sẽ được hiển thị ngay sau khi khách nộp bài.</small>
                     </div>
 
-                    <!-- Hướng dẫn Speaking cho bo-de-s -->
-                    <div class="mb-3 <?= $oldCategory === 'bo-de-s' ? '' : 'd-none' ?>" id="speakingGuideConfigGroup">
-                        <label class="form-label fw-bold small mb-1">Hướng dẫn chủ đề Speaking & Cue Cards</label>
-                        <textarea name="speaking_guide" id="speaking_guide_input" rows="5" class="form-control form-control-custom" placeholder="Nhập chủ đề luyện nói, các câu hỏi Part 1, Part 2 (Cue Card) và Part 3..."><?= e($oldContent) ?></textarea>
-                        <small class="text-muted"><i class="fas fa-microphone me-1"></i>Tài liệu Speaking hướng dẫn đề bài và gợi ý câu trả lời.</small>
-                    </div>
                 </div>
             </div>
         </div>
@@ -633,8 +627,7 @@ function handleCategoryChange() {
     var audioGroup = document.getElementById('audioConfigGroup');
     var answersGroup = document.getElementById('answerKeysConfigGroup');
     var writingGroup = document.getElementById('writingGuideConfigGroup');
-    var speakingGroup = document.getElementById('speakingGuideConfigGroup');
-    var isSimulation = (cat.indexOf('bo-de-') === 0);
+    var isSimulation = ['bo-de-r', 'bo-de-l', 'bo-de-w'].indexOf(cat) !== -1;
 
     if (isSimulation) {
         if (editorBlock) editorBlock.style.display = 'none';
@@ -668,13 +661,6 @@ function handleCategoryChange() {
         }
     }
 
-    if (speakingGroup) {
-        if (cat === 'bo-de-s') {
-            speakingGroup.classList.remove('d-none');
-        } else {
-            speakingGroup.classList.add('d-none');
-        }
-    }
 }
 
 function applyQuizSync(btn) {
