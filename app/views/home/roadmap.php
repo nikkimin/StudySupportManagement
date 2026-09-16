@@ -825,56 +825,7 @@ if (!function_exists('getCourseRoadmapInfo')) {
             </div>
         </div>
 
-        <!-- Section: Full Roadmap Overview Matrix (8 Cards Grid) -->
-        <div class="roadmap-matrix-section mb-5">
-            <div class="text-center mb-4">
-                <span class="badge roadmap-pill-badge mb-2">TỔNG QUAN HỆ THỐNG</span>
-                <h2 class="fw-bolder text-primary-custom fs-3 mb-2">Bảng Tổng Quan 8 Cấp Độ Đào Tạo</h2>
-                <p class="text-secondary small mx-auto" style="max-width: 620px;">
-                    Tổng thể con đường chinh phục IELTS từ số 0 đến bậc thầy 7.5+. Nhấn vào khóa học bất kỳ để xem chi tiết lộ trình học.
-                </p>
-            </div>
 
-            <div class="row g-3">
-                <?php foreach ($roadmap as $index => $c): 
-                    $cid = (int)$c['id'];
-                    $info = getCourseRoadmapInfo($c, $courseDetails, $index);
-                    $rawEntry = !empty($c['entry_score']) ? $c['entry_score'] : '0.0';
-                    $rawTarget = !empty($c['target_score']) ? $c['target_score'] : '7.5+';
-                    $numEntry = is_numeric($rawEntry) ? (float)$rawEntry : 0.0;
-                    $badgeEntry = ($numEntry <= 0) ? '0.0' : $rawEntry;
-                ?>
-                <div class="col-sm-6 col-lg-3">
-                    <div class="matrix-card p-3 h-100 d-flex flex-column justify-content-between" data-target-course="<?= $cid ?>">
-                        <div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="matrix-level-tag" style="background: <?= $info['gradient'] ?>; color: #fff;">
-                                    <?= e($info['badge_label']) ?>
-                                </span>
-                                <span class="matrix-score-pill">
-                                    <?= e($badgeEntry) ?> &rarr; <?= e($rawTarget) ?>
-                                </span>
-                            </div>
-                            <h6 class="fw-bold text-primary-custom mb-1 text-truncate" title="<?= e($c['name']) ?>">
-                                <?= e($c['name']) ?>
-                            </h6>
-                            <p class="matrix-desc small mb-3">
-                                <?= e(truncate($info['summary'] ?? '', 85)) ?>
-                            </p>
-                        </div>
-                        <div class="pt-2 border-top border-secondary border-opacity-10 d-flex justify-content-between align-items-center">
-                            <span class="text-muted small">
-                                <i class="fas fa-clock me-1"></i><?= (int)$c['duration'] ?> buổi
-                            </span>
-                            <button type="button" class="btn btn-sm btn-link text-decoration-none fw-bold p-0 text-primary-custom btn-matrix-switch" data-course-id="<?= $cid ?>">
-                                Xem lộ trình &rarr;
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <?php endforeach; ?>
-            </div>
-        </div>
 
         <!-- Section: Bottom CTA Banner -->
         <div class="roadmap-bottom-cta p-4 p-md-5 text-center text-white mb-4">

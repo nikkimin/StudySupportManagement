@@ -235,8 +235,37 @@ foreach ($quizzes as $q) {
         <p class="text-secondary small">Khi giáo viên giao bài, chúng sẽ hiển thị ở đây.</p>
     </div>
 <?php else: ?>
+    <!-- Filters & Search -->
+    <div class="row mb-4 align-items-center">
+        <div class="col-12 col-md-5 mb-3 mb-md-0">
+            <div class="position-relative">
+                <span class="material-symbols-outlined position-absolute top-50 translate-middle-y text-muted" style="left: 12px; font-size: 1.2rem;">search</span>
+                <input type="text" id="quizSearch" class="form-control rounded-pill ps-5" placeholder="Tìm kiếm bài tập, đề thi...">
+            </div>
+        </div>
+        <div class="col-12 col-md-7 d-flex gap-2 flex-wrap justify-content-md-end">
+            <select id="filterCategory" class="form-select rounded-pill w-auto shadow-sm border-0">
+                <option value="all">Tất cả</option>
+                <option value="exercise">Bài tập</option>
+                <option value="test">Kiểm tra</option>
+            </select>
+            <select id="filterSkill" class="form-select rounded-pill w-auto shadow-sm border-0">
+                <option value="all">Tất cả kỹ năng</option>
+                <option value="listening">Listening</option>
+                <option value="reading">Reading</option>
+                <option value="writing">Writing</option>
+            </select>
+            <select id="filterStatus" class="form-select rounded-pill w-auto shadow-sm border-0">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="open">Đang mở</option>
+                <option value="completed">Đã làm</option>
+                <option value="expired">Hết hạn</option>
+            </select>
+        </div>
+    </div>
+
     <!-- Quizzes Grid -->
-    <div class="row g-4">
+    <div class="row g-4" id="quizzesContainer">
         <?php foreach ($quizzes as $quiz):
             $isTest = ($quiz['category'] ?? '') === 'test';
             $skill = $quiz['skill_type'] ?? '';
@@ -252,8 +281,16 @@ foreach ($quizzes as $q) {
                 'reading'   => ['icon' => 'auto_stories', 'bg' => 'linear-gradient(135deg, #16538E 0%, #1698DC 100%)', 'label' => 'Reading'],
                 default     => ['icon' => 'edit_note', 'bg' => 'linear-gradient(135deg, #78909C 0%, #455A64 100%)', 'label' => 'Writing'],
             };
+            
+            $status = 'open';
+            if ($isExpired) $status = 'expired';
+            elseif (!$canTake) $status = 'completed';
         ?>
-        <div class="col-12 col-md-6 col-lg-4">
+        <div class="col-12 col-md-6 col-lg-4 quiz-item" 
+             data-title="<?= strtolower(e($quiz['title'])) ?>"
+             data-category="<?= $isTest ? 'test' : 'exercise' ?>"
+             data-skill="<?= $skill ?>"
+             data-status="<?= $status ?>">
             <div class="quiz-card shadow-sm">
                 <!-- Thumbnail -->
                 <div class="quiz-card-thumb" style="background: <?= $skillConfig['bg'] ?>;">
@@ -412,4 +449,44 @@ foreach ($quizzes as $q) {
             document.getElementById('modalAccessCode').focus();
         }, 500);
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('quizSearch');
+        const filterCategory = document.getElementById('filterCategory');
+        const filterSkill = document.getElementById('filterSkill');
+        const filterStatus = document.getElementById('filterStatus');
+        const quizItems = document.querySelectorAll('.quiz-item');
+
+        function filterQuizzes() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            const category = filterCategory.value;
+            const skill = filterSkill.value;
+            const status = filterStatus.value;
+
+            quizItems.forEach(item => {
+                const itemTitle = item.getAttribute('data-title');
+                const itemCategory = item.getAttribute('data-category');
+                const itemSkill = item.getAttribute('data-skill');
+                const itemStatus = item.getAttribute('data-status');
+
+                const matchSearch = itemTitle.includes(searchTerm);
+                const matchCategory = category === 'all' || itemCategory === category;
+                const matchSkill = skill === 'all' || itemSkill === skill;
+                const matchStatus = status === 'all' || itemStatus === status;
+
+                if (matchSearch && matchCategory && matchSkill && matchStatus) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', filterQuizzes);
+            filterCategory.addEventListener('change', filterQuizzes);
+            filterSkill.addEventListener('change', filterQuizzes);
+            filterStatus.addEventListener('change', filterQuizzes);
+        }
+    });
 </script>

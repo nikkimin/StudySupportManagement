@@ -19,27 +19,27 @@ $isGuestPublicNav = !Session::isLoggedIn();
                     <ul class="navbar-nav mx-auto gap-lg-2 my-3 my-lg-0 nav-pills-custom header-nav-centered">
                         <li class="nav-item">
                             <a class="nav-link nav-link-custom px-3 py-2 <?= active('', 'nav-link-active') ?>" href="<?= url() ?>">
-                                <i class="fas fa-house me-1.5 nav-item-icon"></i>Trang chủ
+                                <i class="fas fa-house me-2 nav-item-icon"></i>Trang chủ
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link nav-link-custom px-3 py-2 <?= activeGroup('courses', 'nav-link-active') ?>" href="<?= url('courses') ?>">
-                                <i class="fas fa-graduation-cap me-1.5 nav-item-icon"></i>Khóa học
+                                <i class="fas fa-graduation-cap me-2 nav-item-icon"></i>Khóa học
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link nav-link-custom px-3 py-2 <?= activeGroup('tin-tuc', 'nav-link-active') ?><?= activeGroup('news', 'nav-link-active') ?>" href="<?= url('tin-tuc') ?>">
-                                <i class="fas fa-newspaper me-1.5 nav-item-icon"></i>Tin tức
+                                <i class="fas fa-newspaper me-2 nav-item-icon"></i>Tin tức
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link nav-link-custom px-3 py-2 <?= activeGroup('tai-lieu', 'nav-link-active') ?>" href="<?= url('tai-lieu') ?>">
-                                <i class="fas fa-book-open me-1.5 nav-item-icon"></i>Tài liệu
+                                <i class="fas fa-book-open me-2 nav-item-icon"></i>Tài liệu & Đề thi
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link nav-link-custom px-3 py-2" href="#" data-bs-toggle="modal" data-bs-target="#registerModal">
-                                <i class="fas fa-pen-to-square me-1.5 nav-item-icon"></i>Đăng ký học
+                                <i class="fas fa-pen-to-square me-2 nav-item-icon"></i>Đăng ký học
                             </a>
                         </li>
                     </ul>
@@ -129,6 +129,7 @@ $isGuestPublicNav = !Session::isLoggedIn();
             position: relative;
             display: inline-flex;
             align-items: center;
+            white-space: nowrap;
             letter-spacing: 0.2px;
             border: 1px solid transparent;
         }
