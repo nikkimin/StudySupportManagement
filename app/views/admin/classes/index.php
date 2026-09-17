@@ -346,13 +346,13 @@ if (class_exists('ChangeRequestModel')) {
 
                     <td class="px-3 py-4 column-extra">
                         <span class="fw-medium" style="font-size:0.875rem;color:var(--on-surface);">
-                            <?= !empty($c['created_at']) ? date('d/m/Y H:i', strtotime($c['created_at'])) : '—' ?>
+                            <?= !empty($c['created_at']) ? formatDateTime($c['created_at']) : '—' ?>
                         </span>
                     </td>
 
                     <td class="px-3 py-4 column-extra">
                         <span class="fw-medium" style="font-size:0.875rem;color:var(--on-surface);">
-                            <?= !empty($c['updated_at']) ? date('d/m/Y H:i', strtotime($c['updated_at'])) : '—' ?>
+                            <?= !empty($c['updated_at']) ? formatDateTime($c['updated_at']) : '—' ?>
                         </span>
                     </td>
 

@@ -399,7 +399,7 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                                         </span>
                                     </div>
                                     <div class="text-outline" style="font-size:0.72rem;">
-                                        <?= !empty($sessionDate) ? date('d/m/Y', strtotime($sessionDate)) : 'Chưa xếp ngày' ?>
+                                        <?= !empty($sessionDate) ? formatDate($sessionDate) : 'Chưa xếp ngày' ?>
                                         <?= !empty($l['start_time']) ? '· ' . substr($l['start_time'], 0, 5) : '' ?>
                                     </div>
                                 </div>
@@ -440,7 +440,7 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                                     <h5 class="fw-bolder mb-1">Buổi <?= $orderNum ?><span id="pane-title-<?= $l['id'] ?>"><?= $hasRealLesson ? (': ' . e($displayTitle)) : '' ?></span></h5>
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
                                         <span class="text-outline small">
-                                            <?= !empty($sessionDate) ? date('d/m/Y', strtotime($sessionDate)) : 'Chưa xếp ngày' ?>
+                                            <?= !empty($sessionDate) ? formatDate($sessionDate) : 'Chưa xếp ngày' ?>
                                             <?= !empty($startTime) ? ' (' . substr($startTime, 0, 5) . (!empty($endTime) ? ' - ' . substr($endTime, 0, 5) : '') . ')' : '' ?>
                                         </span>
                                         <span class="text-outline small">·</span>
@@ -650,8 +650,8 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
             <?php else: ?>
                 <div class="text-center py-5">
                     <span class="material-symbols-outlined fs-1 text-muted d-block mb-2">event_busy</span>
-                    <p class="fw-bold mb-1">Chưa có buổi học nào được tạo cho lớp này.</p>
-                    <p class="text-muted small mb-3">Bạn có thể tạo ca học đầu tiên cho lớp bằng nút bên dưới.</p>
+                    <h6 class="fw-bold mb-1 text-secondary">Chưa có lịch trình buổi học</h6>
+                    <p class="text-muted small mb-3">Khởi tạo ca học đầu tiên để thiết lập kế hoạch giảng dạy.</p>
                     <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                     <button type="button" class="btn btn-primary rounded-pill px-4 py-2 fw-bold" data-bs-toggle="modal" data-bs-target="#addSessionModal">
                         <span class="material-symbols-outlined align-middle fs-6 me-1">add</span>

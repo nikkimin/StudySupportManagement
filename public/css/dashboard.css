@@ -1,59 +1,169 @@
-/*
- * Shared dashboard foundation.
- * Keep this file Bootstrap-friendly: utilities are opt-in and dashboard
- * layouts may continue to provide role-specific styles inline.
- */
+/* ==========================================================================
+   IELTS Login Dashboard — Centralized Design System & Visual Tokens
+   WCAG 2.1 AA Compliant | 8pt Spacing Grid | Responsive & Theme Safe
+   ========================================================================== */
+
 :root {
+    /* ── Primary & Accent Colors ── */
     --dashboard-primary: #16538e;
     --dashboard-primary-hover: #1e6ebc;
+    --dashboard-primary-active: #0f3d6b;
+    --dashboard-primary-subtle: #dceefe;
     --dashboard-accent: #f49819;
+    --dashboard-accent-hover: #d9800a;
+    --dashboard-accent-subtle: #fff3e0;
+
+    /* ── Surface Hierarchy (Light Mode) ── */
     --dashboard-surface: #f8faff;
     --dashboard-surface-raised: #ffffff;
     --dashboard-surface-muted: #eef1fa;
+    --dashboard-surface-overlay: #ffffff;
+
+    /* ── Text & Typography ── */
     --dashboard-text: #0d1c38;
+    --dashboard-text-secondary: #3e4f6d;
     --dashboard-text-muted: #5f6f8d;
     --dashboard-border: #d8dfed;
+    --dashboard-border-light: #e8ecf4;
+
+    /* ── Semantic Status Colors (WCAG AA) ── */
+    --dashboard-success: #198754;
+    --dashboard-success-bg: rgba(25, 135, 84, 0.12);
+    --dashboard-warning: #b86a04;
+    --dashboard-warning-bg: rgba(217, 128, 10, 0.14);
+    --dashboard-danger: #ba1a1a;
+    --dashboard-danger-bg: rgba(186, 26, 26, 0.12);
+    --dashboard-info: #0d6efd;
+    --dashboard-info-bg: rgba(13, 110, 253, 0.12);
+
+    /* ── 8pt Spacing Grid Tokens ── */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 32px;
+    --space-8: 40px;
+    --space-9: 48px;
+
+    /* ── Typography Scale ── */
+    --font-size-xs: 0.75rem;     /* 12px */
+    --font-size-sm: 0.8125rem;   /* 13px */
+    --font-size-base: 0.875rem;  /* 14px */
+    --font-size-md: 1rem;        /* 16px */
+    --font-size-lg: 1.125rem;    /* 18px */
+    --font-size-xl: 1.25rem;     /* 20px */
+    --font-size-2xl: 1.5rem;     /* 24px */
+
+    /* ── Radii & Elevation ── */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+    --dashboard-radius: var(--radius-md);
+
+    --shadow-sm: 0 1px 3px rgba(13, 28, 56, 0.05);
+    --shadow-md: 0 4px 16px rgba(13, 28, 56, 0.08);
+    --shadow-lg: 0 8px 28px rgba(13, 28, 56, 0.12);
+    --dashboard-shadow: var(--shadow-md);
+
+    /* ── Component Layout Metrics ── */
     --dashboard-sidebar-width: 280px;
     --dashboard-sidebar-collapsed-width: 72px;
     --dashboard-header-height: 64px;
-    --dashboard-radius: 10px;
-    --dashboard-shadow: 0 4px 20px rgba(13, 28, 56, .06);
-    --dashboard-control-height: 36px;
-    --dashboard-control-height-lg: 40px;
-    --dashboard-success: #198754;
-    --dashboard-warning: #d9800a;
-    --dashboard-danger: #ba1a1a;
-    --dashboard-info: #1565c0;
+    --dashboard-control-height: 38px;
+    --dashboard-control-height-lg: 42px;
 }
 
+/* ==========================================================================
+   Dark Mode Visual Tokens
+   ========================================================================== */
 [data-theme="dark"] {
-    --dashboard-surface: #101827;
-    --dashboard-surface-raised: #182235;
-    --dashboard-surface-muted: #202d43;
+    --dashboard-primary: #7baee8;
+    --dashboard-primary-hover: #9bbfea;
+    --dashboard-primary-active: #5b92d6;
+    --dashboard-primary-subtle: rgba(123, 174, 232, 0.18);
+    --dashboard-accent: #f49819;
+    --dashboard-accent-hover: #f6a83e;
+    --dashboard-accent-subtle: rgba(244, 152, 25, 0.18);
+
+    /* Surfaces */
+    --dashboard-surface: #0a1120;
+    --dashboard-surface-raised: #111d33;
+    --dashboard-surface-muted: #172642;
+    --dashboard-surface-overlay: #1e3154;
+
+    /* Text & Borders */
     --dashboard-text: #edf3ff;
-    --dashboard-text-muted: #aab7cc;
-    --dashboard-border: #35445d;
-    --dashboard-shadow: 0 4px 20px rgba(0, 0, 0, .2);
+    --dashboard-text-secondary: #c5d4eb;
+    --dashboard-text-muted: #95a8c6;
+    --dashboard-border: #273854;
+    --dashboard-border-light: #1f2d45;
+
+    /* Semantic Status (Elevated contrast on dark backgrounds) */
+    --dashboard-success: #34d399;
+    --dashboard-success-bg: rgba(52, 211, 153, 0.16);
+    --dashboard-warning: #fbbf24;
+    --dashboard-warning-bg: rgba(251, 191, 36, 0.16);
+    --dashboard-danger: #f87171;
+    --dashboard-danger-bg: rgba(248, 113, 113, 0.16);
+    --dashboard-info: #60a5fa;
+    --dashboard-info-bg: rgba(96, 165, 250, 0.16);
+
+    /* Elevation */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.55);
 }
 
+/* ==========================================================================
+   Global Base & Typography
+   ========================================================================== */
 body.dashboard-body,
 .dashboard-body {
-    background: var(--dashboard-surface);
+    background-color: var(--dashboard-surface);
     color: var(--dashboard-text);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-size: var(--font-size-base);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
-/* Semantic status utilities */
+/* Accessibility Focus Ring (Keyboard Navigation) */
+:focus-visible {
+    outline: 2px solid var(--dashboard-primary) !important;
+    outline-offset: 2px !important;
+}
+
+/* ==========================================================================
+   Semantic Status Utilities
+   ========================================================================== */
 .status-success { color: var(--dashboard-success) !important; }
 .status-warning { color: var(--dashboard-warning) !important; }
-.status-danger { color: var(--dashboard-danger) !important; }
-.status-info { color: var(--dashboard-info) !important; }
-.status-muted { color: var(--dashboard-text-muted) !important; }
-.status-bg-success { background: color-mix(in srgb, var(--dashboard-success) 12%, transparent) !important; }
-.status-bg-warning { background: color-mix(in srgb, var(--dashboard-warning) 14%, transparent) !important; }
-.status-bg-danger { background: color-mix(in srgb, var(--dashboard-danger) 12%, transparent) !important; }
-.status-bg-info { background: color-mix(in srgb, var(--dashboard-info) 12%, transparent) !important; }
+.status-danger  { color: var(--dashboard-danger) !important; }
+.status-info    { color: var(--dashboard-info) !important; }
+.status-muted   { color: var(--dashboard-text-muted) !important; }
 
-/* Consistent controls, without replacing Bootstrap's button styling. */
+.status-bg-success { background: var(--dashboard-success-bg) !important; color: var(--dashboard-success) !important; }
+.status-bg-warning { background: var(--dashboard-warning-bg) !important; color: var(--dashboard-warning) !important; }
+.status-bg-danger  { background: var(--dashboard-danger-bg) !important; color: var(--dashboard-danger) !important; }
+.status-bg-info    { background: var(--dashboard-info-bg) !important; color: var(--dashboard-info) !important; }
+
+.dashboard-status,
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 24px;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+/* Consistent controls, without replacing Bootstrap's button styling */
 .dashboard-control,
 .dashboard-control-sm,
 .dashboard-control-lg {
@@ -73,76 +183,148 @@ textarea.dashboard-control,
 .dashboard-control-lg.form-control,
 .dashboard-control-lg.form-select { height: var(--dashboard-control-height-lg); }
 
-/* Optional shell hooks shared by admin, teacher and student screens. */
-.dashboard-sidebar {
-    width: var(--dashboard-sidebar-width);
-    position: fixed;
-    inset: 0 auto 0 0;
-    z-index: 1040;
-}
-.dashboard-sidebar.sidebar-collapsed {
-    width: var(--dashboard-sidebar-collapsed-width);
-}
-.dashboard-shell {
-    min-height: 100vh;
-    margin-left: var(--dashboard-sidebar-width);
-    display: flex;
-    flex-direction: column;
-}
-.dashboard-shell.main-collapsed {
-    margin-left: var(--dashboard-sidebar-collapsed-width);
-}
-.dashboard-header {
-    min-height: var(--dashboard-header-height);
-    display: flex;
+/* ==========================================================================
+   Buttons & Interactive States (WCAG AA & Consistent Radius)
+   ========================================================================== */
+.btn {
+    border-radius: var(--radius-md) !important;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    padding: 0.45rem 1rem;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
     align-items: center;
-    background: var(--dashboard-surface-raised);
-    border-bottom: 1px solid var(--dashboard-border);
+    justify-content: center;
+    gap: 0.5rem;
 }
-.dashboard-content { flex: 1 1 auto; padding: 24px; }
 
-/* Light, readable tables and action menus. */
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn:disabled,
+.btn.disabled {
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
+    pointer-events: none;
+    box-shadow: none !important;
+}
+
+/* Primary Button Standardization */
+.btn-primary {
+    background-color: var(--dashboard-primary) !important;
+    border-color: var(--dashboard-primary) !important;
+    color: #ffffff !important;
+}
+.btn-primary:hover {
+    background-color: var(--dashboard-primary-hover) !important;
+    border-color: var(--dashboard-primary-hover) !important;
+}
+.btn-primary:active {
+    background-color: var(--dashboard-primary-active) !important;
+    border-color: var(--dashboard-primary-active) !important;
+}
+
+/* Secondary Button Standardization */
+.btn-secondary {
+    background-color: var(--dashboard-surface-muted) !important;
+    border-color: var(--dashboard-border) !important;
+    color: var(--dashboard-text) !important;
+}
+.btn-secondary:hover {
+    background-color: var(--dashboard-border) !important;
+    color: var(--dashboard-text) !important;
+}
+
+/* Modal and Form Action Buttons Standardization */
+.modal-footer .btn + .btn,
+.card-footer .btn + .btn {
+    margin-left: var(--space-2);
+}
+
+/* ==========================================================================
+   Standardized Tables & Data Lists
+   ========================================================================== */
 .dashboard-table {
     --bs-table-bg: var(--dashboard-surface-raised);
     --bs-table-color: var(--dashboard-text);
     border-color: var(--dashboard-border);
+    margin-bottom: 0;
 }
+
 .dashboard-table thead th {
     color: var(--dashboard-text-muted);
-    font-size: .75rem;
+    background-color: var(--dashboard-surface-muted);
+    font-size: var(--font-size-xs);
     font-weight: 700;
-    letter-spacing: .04em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--dashboard-border);
     white-space: nowrap;
 }
+
 .dashboard-table th,
-.dashboard-table td { padding: .75rem 1rem; vertical-align: middle; }
+.dashboard-table td {
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+    border-color: var(--dashboard-border);
+}
+
 .dashboard-table thead.sticky-top,
-.dashboard-table thead th.sticky-top { background: var(--dashboard-surface-raised); }
+.dashboard-table thead th.sticky-top {
+    background: var(--dashboard-surface-raised);
+}
+
+.dashboard-table tbody tr {
+    transition: background-color 0.15s ease-in-out;
+}
+
+.dashboard-table tbody tr:hover {
+    background-color: rgba(22, 83, 142, 0.04);
+}
+
+[data-theme="dark"] .dashboard-table tbody tr:hover {
+    background-color: rgba(123, 174, 232, 0.06);
+}
+
+/* Standard column alignments */
 .dashboard-table .col-number,
-.dashboard-table .text-number { text-align: right; font-variant-numeric: tabular-nums; }
+.dashboard-table .text-number,
+.dashboard-table .text-end {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+}
+
 .dashboard-table .col-actions,
-.dashboard-table .text-actions { width: 1%; text-align: right; white-space: nowrap; }
+.dashboard-table .text-actions {
+    width: 1%;
+    text-align: right !important;
+    white-space: nowrap;
+}
+
 .dashboard-action-menu { min-width: 9rem; }
 .dashboard-action-menu .dropdown-item { display: flex; gap: .5rem; align-items: center; }
 
-/* Apply the same reading rules to existing Bootstrap tables while screens
- * migrate to the opt-in dashboard-table class. */
+/* Apply rules to existing Bootstrap tables */
 .main-wrapper main .table,
 .student-content .table {
     --bs-table-border-color: var(--dashboard-border);
-    --bs-table-striped-bg: rgba(216, 223, 237, .18);
+    --bs-table-striped-bg: rgba(216, 223, 237, 0.18);
     border-color: var(--dashboard-border);
 }
+
 .main-wrapper main .table > :not(caption) > * > *,
 .student-content .table > :not(caption) > * > * {
     border-bottom-color: var(--dashboard-border);
 }
+
 .main-wrapper main .table thead th,
 .student-content .table thead th {
     color: var(--dashboard-text-muted);
     font-weight: 700;
 }
+
 .main-wrapper main .table-responsive > .table thead th,
 .student-content .table-responsive > .table thead th {
     position: sticky;
@@ -150,25 +332,180 @@ textarea.dashboard-control,
     z-index: 2;
     background: var(--dashboard-surface-raised);
 }
+
 .main-wrapper main .table .text-end,
 .student-content .table .text-end {
     font-variant-numeric: tabular-nums;
 }
+
 .main-wrapper main .btn:not(.btn-link),
 .student-content .btn:not(.btn-link) {
     min-height: var(--dashboard-control-height);
 }
-.dashboard-status,
-.status-badge {
+
+/* Table Responsive Wrapper Defaults */
+.table-responsive {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--dashboard-border);
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================================================
+   Standardized Forms & Validation
+   ========================================================================== */
+.form-label {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--dashboard-text);
+    margin-bottom: 0.35rem;
     display: inline-flex;
     align-items: center;
-    gap: .35rem;
-    min-height: 24px;
-    padding: .25rem .625rem;
-    border-radius: 999px;
-    font-size: .75rem;
+}
+
+.required-star,
+.text-danger.ms-1 {
+    color: var(--dashboard-danger) !important;
     font-weight: 700;
-    line-height: 1.2;
+}
+
+.form-control,
+.form-select {
+    min-height: var(--dashboard-control-height);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--dashboard-border);
+    background-color: var(--dashboard-surface-raised);
+    color: var(--dashboard-text);
+    font-size: var(--font-size-base);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--dashboard-primary);
+    box-shadow: 0 0 0 3px var(--dashboard-primary-subtle);
+    background-color: var(--dashboard-surface-raised);
+    color: var(--dashboard-text);
+}
+
+.invalid-feedback {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--dashboard-danger);
+    margin-top: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+/* ==========================================================================
+   Iconography Standardization (Fixed Bounding Boxes)
+   ========================================================================== */
+.icon-box-sm {
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.icon-box-md {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.icon-box-lg {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    border-radius: var(--radius-md);
+    flex-shrink: 0;
+}
+
+.fa, .fas, .far, .fa-solid, .fa-regular {
+    vertical-align: -0.125em;
+    color: currentColor;
+}
+
+/* ==========================================================================
+   Empty States & System Feedback
+   ========================================================================== */
+.dashboard-empty-state {
+    padding: var(--space-8) var(--space-4);
+    text-align: center;
+    border-radius: var(--radius-lg);
+    background-color: var(--dashboard-surface-raised);
+    border: 1px dashed var(--dashboard-border);
+}
+
+.dashboard-empty-state .empty-state-icon {
+    font-size: 2.5rem;
+    color: var(--dashboard-text-muted);
+    opacity: 0.45;
+    margin-bottom: var(--space-3);
+}
+
+.dashboard-empty-state .empty-state-title {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    color: var(--dashboard-text);
+    margin-bottom: var(--space-1);
+}
+
+.dashboard-empty-state .empty-state-desc {
+    font-size: var(--font-size-base);
+    color: var(--dashboard-text-muted);
+    max-width: 440px;
+    margin: 0 auto var(--space-4);
+}
+
+/* ==========================================================================
+   Layout Shell Hooks & Responsive Breakpoints
+   ========================================================================== */
+.dashboard-sidebar {
+    width: var(--dashboard-sidebar-width);
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 1040;
+    transition: transform 0.25s ease;
+}
+
+.dashboard-sidebar.sidebar-collapsed {
+    width: var(--dashboard-sidebar-collapsed-width);
+}
+
+.dashboard-shell {
+    min-height: 100vh;
+    margin-left: var(--dashboard-sidebar-width);
+    display: flex;
+    flex-direction: column;
+    transition: margin-left 0.25s ease;
+}
+
+.dashboard-shell.main-collapsed {
+    margin-left: var(--dashboard-sidebar-collapsed-width);
+}
+
+.dashboard-header {
+    min-height: var(--dashboard-header-height);
+    display: flex;
+    align-items: center;
+    background: var(--dashboard-surface-raised);
+    border-bottom: 1px solid var(--dashboard-border);
+}
+
+.dashboard-content {
+    flex: 1 1 auto;
+    padding: var(--space-6);
 }
 
 @media (max-width: 991.98px) {
@@ -176,22 +513,64 @@ textarea.dashboard-control,
     .dashboard-sidebar.show { transform: translateX(0); }
     .dashboard-shell,
     .dashboard-shell.main-collapsed { margin-left: 0; }
-    .dashboard-content { padding: 16px; }
+    .dashboard-content { padding: var(--space-4); }
 }
 
 @media (max-width: 575.98px) {
-    .dashboard-content { padding: 12px; }
+    .dashboard-content { padding: var(--space-3); }
     .dashboard-table th,
-    .dashboard-table td { padding: .625rem .75rem; }
+    .dashboard-table td { padding: 0.6rem 0.75rem; }
 }
 
+/* ==========================================================================
+   Dark Mode Component Support Overrides
+   ========================================================================== */
 [data-theme="dark"] .main-wrapper main .table thead th,
 [data-theme="dark"] .student-content .table thead th {
     background: var(--dashboard-surface-raised);
     color: var(--dashboard-text-muted);
 }
 
+[data-theme="dark"] .card {
+    background-color: var(--dashboard-surface-raised);
+    border-color: var(--dashboard-border);
+}
+
+[data-theme="dark"] .card-header,
+[data-theme="dark"] .card-footer {
+    background-color: var(--dashboard-surface-muted);
+    border-color: var(--dashboard-border);
+}
+
+[data-theme="dark"] .modal-content {
+    background-color: var(--dashboard-surface-raised);
+    border-color: var(--dashboard-border);
+    color: var(--dashboard-text);
+}
+
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer {
+    border-color: var(--dashboard-border);
+}
+
+[data-theme="dark"] .dropdown-menu {
+    background-color: var(--dashboard-surface-overlay);
+    border-color: var(--dashboard-border);
+    box-shadow: var(--shadow-lg);
+}
+
+[data-theme="dark"] .dropdown-item {
+    color: var(--dashboard-text);
+}
+
+[data-theme="dark"] .dropdown-item:hover {
+    background-color: var(--dashboard-surface-muted);
+    color: var(--dashboard-primary);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .dashboard-sidebar,
-    .dashboard-shell { transition: none !important; }
+    .dashboard-shell,
+    .btn { transition: none !important; }
 }
+

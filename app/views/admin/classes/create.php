@@ -14,7 +14,7 @@
                 <div class="mb-4">
                     <label class="form-label fw-bold text-on-surface-variant mb-2">Tên lớp học <span class="text-danger">*</span></label>
                     <input type="text" name="name" class="form-control form-control-custom form-control-lg px-4"
-                           placeholder="VD: IELTS-BEG-K01 (Tối 2-4-6)"
+                           placeholder="VD: IELTS-BEG-K01"
                            value="<?= old('name') ?>" required>
                 </div>
 
@@ -30,7 +30,7 @@
                             </option>
                             <?php endforeach; ?>
                         </select>
-                        <div class="form-text mt-2 text-outline"><i class="fas fa-info-circle me-1"></i> Lớp học sẽ thuộc chương trình của khóa này.</div>
+                        <div class="form-text mt-1 text-muted small"><i class="fa-solid fa-circle-info me-1"></i> Chương trình đào tạo áp dụng theo khóa học được chọn.</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold text-on-surface-variant mb-2">Giáo viên phụ trách</label>
@@ -492,9 +492,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="d-flex gap-3 align-items-start">
                     <span class="material-symbols-outlined fs-4 text-secondary">lightbulb</span>
                     <div>
-                        <h6 class="fw-bold mb-1 text-on-surface">Lưu ý</h6>
+                        <h6 class="fw-bold mb-1 text-on-surface">Quy trình tiếp theo</h6>
                         <p class="mb-0 fw-medium text-on-surface-variant" style="font-size: 0.85rem;">
-                            Sau khi tạo lớp học thành công, bạn có thể chuyển đến <strong>Ghi danh</strong> để phân bổ học viên vào lớp này.
+                            Phân bổ học viên vào danh sách lớp được thực hiện tại phân hệ <strong>Ghi danh</strong> sau khi khởi tạo thành công.
                         </p>
                     </div>
                 </div>

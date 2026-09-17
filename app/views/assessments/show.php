@@ -131,6 +131,7 @@ function formatReportComment(?string $text): string {
     <!-- 1. BẢNG ĐIỂM CHI TIẾT CÁC KỸ NĂNG -->
     <div class="mt-4 mb-4">
         <h5 class="fw-bold text-uppercase" style="font-size: 12px; margin-bottom: 10px;">1. Bảng Điểm Chi Tiết Các Kỹ Năng</h5>
+        <div class="table-responsive">
         <table class="table table-bordered border-dark text-dark" style="border-collapse: collapse; width: 100%; border: 1.5px solid #000;">
             <thead>
                 <tr class="text-center" style="background-color: #f2f2f2;">
@@ -207,6 +208,7 @@ function formatReportComment(?string $text): string {
                 <?php endif; ?>
             </tbody>
         </table>
+        </div>
     </div>
 
     <!-- CHI TIẾT WRITING VÀ SPEAKING (NẾU CÓ) -->

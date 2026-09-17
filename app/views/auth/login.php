@@ -95,7 +95,7 @@
                                             type="email"
                                             value="<?= old('email') ?>"
                                             class="edu-pill-control flex-grow-1"
-                                            placeholder="Điền email đã được cấp"
+                                            placeholder="name@educentre.vn"
                                             autocomplete="email"
                                             required
                                             <?= old('email') ? '' : 'autofocus' ?>
@@ -141,7 +141,7 @@
                                 <!-- Link đăng ký & quên mật khẩu -->
                                 <div class="d-flex justify-content-between align-items-center mt-2 pt-1">
                                     <a href="<?= url('course-registration') ?>" class="btn btn-link text-primary-custom text-decoration-none fw-bold p-0 small">
-                                        <i class="fas fa-pen-nib me-1"></i>Đăng ký học ngay
+                                        <i class="fas fa-pen-nib me-1"></i>Đăng ký khóa học
                                     </a>
                                     <button type="button" class="btn btn-link text-secondary text-decoration-none fw-medium p-0 m-0 small" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
                                         <i class="fas fa-key me-1"></i>Quên mật khẩu?

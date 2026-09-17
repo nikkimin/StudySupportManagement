@@ -606,7 +606,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const topicStr = escapeHtml(session.topic || 'Chưa có thông tin bài học');
                 const classUrl = session.class_id ? `<?= url('student/courses/') ?>${Number(session.class_id)}` : '#';
 
-                const btnLink = session.class_id ? ('<div class="d-flex justify-content-end mt-3 pt-2 border-top"><a href="' + classUrl + '" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" style="font-size: 0.78rem;">Xem lớp học <i class="fa-solid fa-arrow-right ms-1"></i></a></div>') : '';
+                const btnLink = session.class_id ? `<div class="d-flex justify-content-end mt-3 pt-2 border-top"><a href="${encodeURI(classUrl)}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" style="font-size: 0.78rem;">Xem lớp học <i class="fa-solid fa-arrow-right ms-1"></i></a></div>` : '';
 
                 return `
                 <div class="card border rounded-3 overflow-hidden shadow-sm modal-session-card" style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important;">

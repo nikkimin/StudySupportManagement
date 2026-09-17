@@ -18,6 +18,14 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     <?php require_once BASE_PATH . '/app/views/partials/csrf_protection.php'; ?>
     <title><?= e($title ?? APP_NAME) ?></title>
 
+    <!-- Script áp dụng theme trước khi render (tránh chớp sáng FOUC) -->
+    <script>
+        (function() {
+            var t = localStorage.getItem('site-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">

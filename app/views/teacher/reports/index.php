@@ -224,8 +224,8 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                         <tr>
                             <td class="text-outline small"><?= $idx + 1 ?></td>
                             <td>
-                                <strong class="text-dark d-block"><?= e($s['student_name']) ?></strong>
-                                <small class="text-outline"><?= e($s['student_email']) ?></small>
+                                <strong class="text-dark d-block"><?= e($s['full_name'] ?? $s['student_name'] ?? 'Học viên') ?></strong>
+                                <small class="text-outline"><?= e($s['email'] ?? $s['student_email'] ?? '') ?></small>
                             </td>
                             <td class="text-center fw-bold text-success"><?= (int)($s['present_count'] ?? 0) ?></td>
                             <td class="text-center fw-bold text-warning"><?= (int)($s['late_count'] ?? 0) ?></td>
@@ -276,7 +276,7 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                     ?>
                     <tr>
                         <td class="text-start fw-bold text-dark text-truncate" style="max-width: 180px;">
-                            <?= e($s['student_name']) ?>
+                            <?= e($s['full_name'] ?? $s['student_name'] ?? 'Học viên') ?>
                         </td>
                         <?php foreach ($lessons as $l): 
                             $lId = (int)$l['id'];
@@ -422,14 +422,14 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                     <tbody>
                         <?php foreach ($atRiskList as $ar): ?>
                             <tr>
-                                <td><strong class="text-dark"><?= e($ar['student_name']) ?></strong></td>
-                                <td class="text-outline small"><?= e($ar['student_email']) ?></td>
+                                <td><strong class="text-dark"><?= e($ar['full_name'] ?? $ar['student_name'] ?? 'Học viên') ?></strong></td>
+                                <td class="text-outline small"><?= e($ar['email'] ?? $ar['student_email'] ?? '') ?></td>
                                 <td class="text-center text-danger fw-bold"><?= (int)($ar['absent_count'] ?? 0) ?> buổi</td>
                                 <td class="text-center">
                                     <span class="badge bg-danger text-white rounded-pill px-3 py-1"><?= (int)($ar['attendance_pct'] ?? 0) ?>%</span>
                                 </td>
                                 <td class="text-end">
-                                    <a href="mailto:<?= e($ar['student_email']) ?>?subject=<?= rawurlencode('Nhắc nhở chuyên cần lớp ' . ($class['name'] ?? '')) ?>" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-1">
+                                    <a href="mailto:<?= e($ar['email'] ?? $ar['student_email'] ?? '') ?>?subject=<?= rawurlencode('Nhắc nhở chuyên cần lớp ' . ($class['name'] ?? '')) ?>" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-1">
                                         <span class="material-symbols-outlined fs-6">mail</span>
                                         <span>Gửi mail đôn đốc</span>
                                     </a>

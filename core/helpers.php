@@ -131,6 +131,35 @@ function formatCurrency(int|float $amount): string
     return number_format($amount, 0, ',', '.') . ' đ';
 }
 
+function formatNumber(int|float $num, int $decimals = 0): string
+{
+    return number_format($num, $decimals, ',', '.');
+}
+
+function renderRequiredLabel(string $labelText, string $forId = ''): string
+{
+    $forAttr = !empty($forId) ? ' for="' . htmlspecialchars($forId, ENT_QUOTES, 'UTF-8') . '"' : '';
+    return '<label class="form-label fw-semibold mb-1"' . $forAttr . '>' 
+        . htmlspecialchars($labelText, ENT_QUOTES, 'UTF-8') 
+        . ' <span class="text-danger ms-1" aria-hidden="true" title="Bắt buộc">*</span>'
+        . '</label>';
+}
+
+function renderEmptyState(string $title, string $description = '', string $actionUrl = '', string $actionText = '', string $icon = 'fa-inbox'): string
+{
+    $html = '<div class="dashboard-empty-state text-center py-5 px-3 my-3">';
+    $html .= '<div class="empty-state-icon mb-3"><i class="fa-solid ' . htmlspecialchars($icon, ENT_QUOTES, 'UTF-8') . ' fa-3x text-muted opacity-50"></i></div>';
+    $html .= '<h5 class="empty-state-title fw-bold text-secondary mb-2">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h5>';
+    if (!empty($description)) {
+        $html .= '<p class="empty-state-desc text-muted mb-3 mx-auto" style="max-width: 480px;">' . htmlspecialchars($description, ENT_QUOTES, 'UTF-8') . '</p>';
+    }
+    if (!empty($actionUrl) && !empty($actionText)) {
+        $html .= '<a href="' . htmlspecialchars(url($actionUrl), ENT_QUOTES, 'UTF-8') . '" class="btn btn-primary btn-sm px-3">' . htmlspecialchars($actionText, ENT_QUOTES, 'UTF-8') . '</a>';
+    }
+    $html .= '</div>';
+    return $html;
+}
+
 
 function truncate(string $text, int $length = 100, string $suffix = '...'): string
 {
