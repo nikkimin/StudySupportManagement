@@ -284,10 +284,10 @@ if (class_exists('ChangeRequestModel')) {
 
                         <!-- Ngày tạo & Cập nhật -->
                         <td class="px-4 py-3 column-extra text-on-surface" style="font-size:0.85rem;">
-                            <?= !empty($c['created_at']) ? date('d/m/Y H:i', strtotime($c['created_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
+                            <?= !empty($c['created_at']) ? formatDateTime($c['created_at']) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
                         </td>
                         <td class="px-4 py-3 column-extra text-on-surface" style="font-size:0.85rem;">
-                            <?= !empty($c['updated_at']) ? date('d/m/Y H:i', strtotime($c['updated_at'])) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
+                            <?= !empty($c['updated_at']) ? formatDateTime($c['updated_at']) : '<span class="text-outline fst-italic">Chưa cập nhật</span>' ?>
                         </td>
 
                         <!-- Hành động -->

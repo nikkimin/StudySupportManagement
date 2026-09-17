@@ -185,9 +185,9 @@ $typeOptions = [
             <!-- Empty State Global -->
             <div class="text-center text-muted py-5 border-top" id="emptyRowGlobal">
                 <span class="material-symbols-outlined d-block mb-2 text-muted" style="font-size: 3.5rem;">support_agent</span>
-                <h5 class="fw-bold mb-1">Bạn chưa gửi yêu cầu nào</h5>
-                <p class="mb-3 small">Mọi đơn từ chuyển lớp, xin nghỉ phép, báo lỗi sẽ hiển thị tại đây.</p>
-                <a class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm" href="<?= url('support/create') ?>">Gửi yêu cầu ngay</a>
+                <h5 class="fw-bold mb-1 text-secondary">Danh sách yêu cầu hỗ trợ trống</h5>
+                <p class="mb-3 text-muted small">Chưa ghi nhận yêu cầu hỗ trợ nào trong hệ thống.</p>
+                <a class="btn btn-primary px-4 fw-semibold shadow-sm" href="<?= url('support/create') ?>">Tạo yêu cầu mới</a>
             </div>
         <?php else: ?>
 

@@ -61,23 +61,9 @@ $fieldDict = [
     'enrolled_at'   => ['label' => 'Thời gian ghi danh', 'icon' => 'event'],
 ];
 
-// Calculate changes count
-$changeCount = 0;
-foreach ($allKeys as $k) {
-    $vb = $before[$k] ?? null;
-    $va = $after[$k] ?? null;
-    if ($action === 'create' || $action === 'delete') {
-        $changeCount++;
-    } elseif ($action === 'add_student' || $action === 'remove_student') {
-        if (!empty($vb) || !empty($va)) $changeCount++;
-    } else {
-        if (is_array($vb) || is_array($va)) {
-            if (json_encode($vb) !== json_encode($va)) $changeCount++;
-        } else {
-            if ((string)($vb ?? '') !== (string)($va ?? '')) $changeCount++;
-        }
-    }
-}
+// Calculate changes count & get human readable diff summary
+$diffSummary = ChangeRequestModel::getHumanReadableDiffSummary($before, $after, $action, $entity, $extra);
+$changeCount = count($diffSummary);
 ?>
 
 <div class="container-fluid px-4 py-4">
@@ -178,167 +164,86 @@ foreach ($allKeys as $k) {
         </div>
     </div>
 
-    <!-- Comparison Table Card (Visual Diff Cards) -->
+    <!-- ═══ BẢNG SO SÁNH THAY ĐỔI 2 BÊN TRỰC QUAN (VISUAL DIFF 2-COLUMN) ═══ -->
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
-        <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div>
-                <h5 class="mb-0 fw-bold d-flex align-items-center gap-2 text-dark">
-                    <span class="material-symbols-outlined text-primary">compare</span>
-                    Chi tiết Thay đổi Dữ liệu (Visual Diff)
-                </h5>
-                <small class="text-muted">Mặc định chỉ hiển thị các thuộc tính có sự thay đổi giữa phiên bản cũ và mới</small>
-            </div>
+        <!-- Header -->
+        <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-1.5 rounded-pill fw-bold" id="changedCountBadge">
-                    <?= $changeCount ?> thuộc tính thay đổi
-                </span>
-                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-1 shadow-xs" id="btnToggleAllFields" onclick="toggleDiffMode()">
-                    <span class="material-symbols-outlined fs-6" id="toggleDiffIcon">visibility</span>
-                    <span id="toggleDiffText">Xem tất cả các thuộc tính (<?= count($allKeys) ?>)</span>
-                </button>
+                <span class="material-symbols-outlined text-primary fs-5">compare_arrows</span>
+                <h5 class="fw-bold mb-0 text-dark">So sánh Thay đổi Dữ liệu (Trước &amp; Sau)</h5>
+            </div>
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1.5 fw-bold">
+                <?= $changeCount ?> thuộc tính thay đổi
+            </span>
+        </div>
+
+        <!-- 2 Cột Tiêu đề Trước & Sau -->
+        <div class="row g-0 border-bottom bg-light">
+            <div class="col-12 col-md-6 p-3 border-end">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined text-danger fs-5">history</span>
+                        <span class="fw-bold text-danger text-uppercase small">Trước khi thay đổi</span>
+                    </div>
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-0.5 rounded-pill small fw-semibold">Dữ liệu ban đầu</span>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 p-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="material-symbols-outlined text-success fs-5">update</span>
+                        <span class="fw-bold text-success text-uppercase small">Sau khi thay đổi</span>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill small fw-semibold">Đề xuất mới</span>
+                </div>
             </div>
         </div>
+
+        <!-- Danh sách từng thuộc tính so sánh 2 bên -->
         <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-bordered align-middle mb-0" id="diffTable">
-                    <thead class="table-light">
-                        <tr class="text-muted small text-uppercase">
-                            <th style="width: 25%;">Thuộc tính</th>
-                            <th style="width: 35%;">Dữ liệu trước (Hiện tại)</th>
-                            <th style="width: 35%;">Dữ liệu sau (Đề xuất)</th>
-                            <th style="width: 5%;" class="text-center">Trạng thái</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if ($changeCount === 0 && ($action !== 'create' && $action !== 'delete')): ?>
-                            <tr id="noChangesRow">
-                                <td colspan="4" class="text-center py-4 text-muted">
-                                    <span class="material-symbols-outlined fs-2 text-secondary d-block mb-1">done_all</span>
-                                    Không có trường dữ liệu nào bị thay đổi.
-                                </td>
-                            </tr>
-                        <?php endif; ?>
+            <?php if (empty($diffSummary)): ?>
+                <div class="text-center py-5 text-muted">
+                    <span class="material-symbols-outlined fs-1 text-secondary opacity-50 d-block mb-2">done_all</span>
+                    <div class="fw-semibold">Không có thông tin nào bị thay đổi.</div>
+                </div>
+            <?php else: ?>
+                <div>
+                    <?php foreach ($diffSummary as $item): ?>
+                        <div class="border-bottom">
+                            <!-- Nhãn thuộc tính -->
+                            <div class="px-4 py-2 bg-light border-bottom d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="material-symbols-outlined text-primary fs-6"><?= $item['icon'] ?></span>
+                                    <span class="fw-bold text-dark small"><?= htmlspecialchars($item['label']) ?></span>
+                                </div>
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill extra-small fw-semibold">Có thay đổi</span>
+                            </div>
 
-                        <?php foreach ($allKeys as $key):
-                            $valBefore = $before[$key] ?? null;
-                            $valAfter  = $after[$key] ?? null;
-
-                            if ($action === 'create') {
-                                $isChanged = true;
-                                $changeLabel = '<span class="badge bg-success">Thêm mới</span>';
-                            } elseif ($action === 'delete') {
-                                $isChanged = true;
-                                $changeLabel = '<span class="badge bg-danger">Xóa bỏ</span>';
-                            } elseif ($action === 'add_student' || $action === 'remove_student') {
-                                $isChanged = !empty($valAfter) || !empty($valBefore);
-                                $changeLabel = '<span class="badge bg-info text-dark">Thành viên</span>';
-                            } else {
-                                if (is_array($valBefore) || is_array($valAfter)) {
-                                    $isChanged = json_encode($valBefore) !== json_encode($valAfter);
-                                } else {
-                                    $isChanged = (string)($valBefore ?? '') !== (string)($valAfter ?? '');
-                                }
-                                $changeLabel = $isChanged 
-                                    ? '<span class="badge bg-warning text-dark">Thay đổi</span>' 
-                                    : '<span class="badge bg-light text-muted border">Giữ nguyên</span>';
-                            }
-
-                            $fInfo = $fieldLabels[$key] ?? $fieldDict[$key] ?? ['label' => ucfirst(str_replace('_', ' ', $key)), 'icon' => 'info'];
-                        ?>
-                            <tr class="diff-row <?= $isChanged ? 'is-changed' : 'is-unchanged d-none' ?>">
-                                <td class="fw-semibold text-dark">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="material-symbols-outlined text-primary fs-5"><?= $fInfo['icon'] ?></span>
-                                        <span><?= htmlspecialchars($fInfo['label']) ?></span>
+                            <!-- 2 Cột dữ liệu Trước & Sau -->
+                            <div class="row g-0">
+                                <div class="col-12 col-md-6 p-3 border-end" style="background-color: #FEF2F2;">
+                                    <div class="text-muted small mb-1 d-flex align-items-center gap-1">
+                                        <span class="material-symbols-outlined fs-6 text-danger">remove_circle_outline</span>
+                                        <span class="text-danger fw-semibold">Trước:</span>
                                     </div>
-                                </td>
-
-                                <!-- Cột Trước -->
-                                <td class="align-top">
-                                    <?php if ($action === 'create'): ?>
-                                        <div class="p-2.5 rounded-3 border bg-light text-muted fst-italic small">
-                                            (Chưa có dữ liệu - Tạo mới)
-                                        </div>
-                                    <?php elseif ($isChanged && $action !== 'delete'): ?>
-                                        <div class="p-2.5 rounded-3 border" style="background-color: #FEF2F2; border-color: #FECACA !important;">
-                                            <div class="extra-small text-danger fw-bold mb-1 d-flex align-items-center gap-1">
-                                                <span class="material-symbols-outlined fs-6">remove_circle_outline</span>
-                                                <span>Trước khi thay đổi:</span>
-                                            </div>
-                                            <div class="text-decoration-line-through text-danger-emphasis small" style="opacity: 0.85;">
-                                                <?= ($valBefore === null || $valBefore === '') ? '<span class="fst-italic text-muted">(Trống)</span>' : ChangeRequestModel::formatDisplayValue($key, $valBefore, $entity, $extra) ?>
-                                            </div>
-                                        </div>
-                                    <?php else: ?>
-                                        <div class="p-2 small text-muted">
-                                            <?= ($valBefore === null || $valBefore === '') ? '<span class="fst-italic">(Trống)</span>' : ChangeRequestModel::formatDisplayValue($key, $valBefore, $entity, $extra) ?>
-                                        </div>
-                                    <?php endif; ?>
-                                </td>
-
-                                <!-- Cột Sau -->
-                                <td class="align-top">
-                                    <?php if ($action === 'delete'): ?>
-                                        <div class="p-2.5 rounded-3 border bg-danger-subtle text-danger fw-bold small">
-                                            <span class="material-symbols-outlined fs-6 align-middle me-1">delete_forever</span>
-                                            (Đề xuất xóa bản ghi khỏi hệ thống)
-                                        </div>
-                                    <?php elseif ($isChanged): ?>
-                                        <div class="p-2.5 rounded-3 border" style="background-color: #F0FDF4; border-color: #BBF7D0 !important;">
-                                            <div class="extra-small text-success fw-bold mb-1 d-flex align-items-center gap-1">
-                                                <span class="material-symbols-outlined fs-6">add_circle_outline</span>
-                                                <span>Sau khi thay đổi:</span>
-                                            </div>
-                                            <div class="fw-bold text-success-emphasis small">
-                                                <?= ($valAfter === null || $valAfter === '') ? '<span class="fst-italic text-muted">(Trống)</span>' : ChangeRequestModel::formatDisplayValue($key, $valAfter, $entity, $extra) ?>
-                                            </div>
-                                        </div>
-                                    <?php else: ?>
-                                        <div class="p-2 small text-muted">
-                                            <?= ($valAfter === null || $valAfter === '') ? '<span class="fst-italic">(Trống)</span>' : ChangeRequestModel::formatDisplayValue($key, $valAfter, $entity, $extra) ?>
-                                        </div>
-                                    <?php endif; ?>
-                                </td>
-
-                                <td class="text-center align-middle">
-                                    <?= $changeLabel ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
+                                    <div class="text-danger-emphasis small" style="line-height: 1.6;">
+                                        <?= $item['before_html'] ?>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-6 p-3" style="background-color: #F0FDF4;">
+                                    <div class="text-muted small mb-1 d-flex align-items-center gap-1">
+                                        <span class="material-symbols-outlined fs-6 text-success">add_circle_outline</span>
+                                        <span class="text-success fw-semibold">Sau:</span>
+                                    </div>
+                                    <div class="text-success-emphasis fw-bold small" style="line-height: 1.6;">
+                                        <?= $item['after_html'] ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 </div>
-
-<script>
-let showingAll = false;
-function toggleDiffMode() {
-    showingAll = !showingAll;
-    const unchangedRows = document.querySelectorAll('.diff-row.is-unchanged');
-    const icon = document.getElementById('toggleDiffIcon');
-    const text = document.getElementById('toggleDiffText');
-    const btn = document.getElementById('btnToggleAllFields');
-    
-    unchangedRows.forEach(row => {
-        if (showingAll) {
-            row.classList.remove('d-none');
-        } else {
-            row.classList.add('d-none');
-        }
-    });
-
-    if (showingAll) {
-        icon.textContent = 'filter_alt';
-        text.textContent = 'Chỉ xem trường thay đổi (<?= $changeCount ?>)';
-        btn.classList.remove('btn-outline-secondary');
-        btn.classList.add('btn-secondary');
-    } else {
-        icon.textContent = 'visibility';
-        text.textContent = 'Xem tất cả các thuộc tính (<?= count($allKeys) ?>)';
-        btn.classList.remove('btn-secondary');
-        btn.classList.add('btn-outline-secondary');
-    }
-}
-</script>
