@@ -217,6 +217,7 @@ $router->post('manager/quizzes/attempts/{id}/start-appeal', 'Teacher\QuizControl
 $router->post('manager/quizzes/appeals/propose',            'Teacher\QuizController', 'proposeGradeAppeal');
 $router->get('manager/quizzes/api-info/{id}',             'Teacher\QuizController', 'apiInfo');
 $router->post('manager/quizzes/publish-to-document/{id}',   'Teacher\QuizController', 'publishToDocument');
+$router->post('manager/quizzes/return-from-document/{id}',    'Teacher\QuizController', 'returnFromDocument');
 
 // Quản lý ca học & điểm danh (Manager)
 $router->post('manager/classes/{id}/sessions/add',                 'Admin\ClassController', 'addSession');
@@ -316,6 +317,7 @@ $router->post('teacher/quizzes/attempts/{id}/start-appeal', 'Teacher\QuizControl
 $router->post('teacher/quizzes/appeals/propose',            'Teacher\QuizController', 'proposeGradeAppeal');
 $router->get('teacher/quizzes/api-info/{id}',           'Teacher\QuizController', 'apiInfo');
 $router->post('teacher/quizzes/publish-to-document/{id}','Teacher\QuizController', 'publishToDocument');
+$router->post('teacher/quizzes/return-from-document/{id}', 'Teacher\QuizController', 'returnFromDocument');
 
 $router->get('admin/quizzes',                 'Teacher\QuizController', 'index');
 $router->get('admin/quizzes/create',          'Teacher\QuizController', 'create');
@@ -338,6 +340,7 @@ $router->post('admin/quizzes/attempts/{id}/start-appeal', 'Teacher\QuizControlle
 $router->post('admin/quizzes/appeals/propose',            'Teacher\QuizController', 'proposeGradeAppeal');
 $router->get('admin/quizzes/api-info/{id}',             'Teacher\QuizController', 'apiInfo');
 $router->post('admin/quizzes/publish-to-document/{id}',   'Teacher\QuizController', 'publishToDocument');
+$router->post('admin/quizzes/return-from-document/{id}',    'Teacher\QuizController', 'returnFromDocument');
 
 // Alias routes cho Quizzes (hỗ trợ truy cập trực tiếp /quizzes/{id}/submissions)
 $router->get('quizzes/{id}/submissions',          'Teacher\QuizController', 'submissions');
@@ -444,3 +447,8 @@ $router->post('admin/support/propose-grade-change', 'Admin\SupportController', '
 // Thông báo học viên (Student notifications)
 $router->post('student/notifications/read-all',  'StudentController', 'markAllNotificationsRead');
 $router->post('student/notifications/{id}/read', 'StudentController', 'markNotificationRead');
+
+// ==========================================
+// MEDIA & PRESET LIBRARY API
+// ==========================================
+$router->get('api/media/library', 'MediaController', 'library');

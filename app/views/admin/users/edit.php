@@ -73,17 +73,41 @@ $requiresAdminConfirmation = ($user['role'] ?? '') === 'admin' || ($old['role'] 
 
             <!-- Ảnh đại diện -->
             <div class="mb-4">
-                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện (Chọn file ảnh mới)</label>
-                <?php if (!empty($user['avatar'])): ?>
-                    <div class="mb-2">
-                        <img src="<?= avatar($user['avatar'], $user['role'] ?? null) ?>" alt="Avatar" class="rounded-circle shadow-sm" style="width: 80px; height: 80px; object-fit: cover; border: 2px solid var(--outline-variant);">
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện</label>
+                <?php
+                $curAvatar = avatar($user['avatar'] ?? null, $user['role'] ?? null);
+                ?>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <img id="editUserAvatarPreview" src="<?= $curAvatar ?>" alt="Avatar" class="rounded-circle shadow-sm flex-shrink-0" style="width: 70px; height: 70px; object-fit: cover; border: 2px solid var(--outline-variant);">
+                    <div class="flex-grow-1">
+                        <input type="hidden" name="avatar_preset" id="editUserAvatarPreset" value="<?= e($user['avatar'] ?? '') ?>">
+                        <input type="file" name="avatar" id="editUserAvatarFile" class="d-none" accept="image/*">
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold"
+                                    onclick="ImagePicker.open({
+                                        category: 'profile_pic',
+                                        lockCategory: true,
+                                        targetPresetInput: '#editUserAvatarPreset',
+                                        targetFileInput: '#editUserAvatarFile',
+                                        targetPreview: '#editUserAvatarPreview',
+                                        onSelect: function(item) {
+                                            document.getElementById('editUserAvatarPreview').src = item.url;
+                                        }
+                                    })">
+                                <span class="material-symbols-outlined fs-6 align-middle me-1">photo_library</span>
+                                Chọn avatar mẫu / Tải lên
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold"
+                                    onclick="ImagePicker.clear('#editUserAvatarPreview', '#editUserAvatarPreset', '#editUserAvatarFile', '<?= default_avatar($user['role'] ?? null) ?>')">
+                                Đặt lại mặc định
+                            </button>
+                        </div>
                     </div>
-                <?php endif; ?>
-                <input type="file" name="avatar" class="form-control form-control-custom shadow-sm <?= isset($errors['avatar']) ? 'is-invalid' : '' ?>" accept="image/*">
+                </div>
                 <?php if (isset($errors['avatar'])): ?>
-                    <div class="invalid-feedback"><?= e($errors['avatar']) ?></div>
+                    <div class="text-danger mt-1" style="font-size: 0.8rem;"><?= e($errors['avatar']) ?></div>
                 <?php else: ?>
-                    <div class="form-text">Chấp nhận ảnh JPG, PNG, GIF, WEBP. Tối đa 3MB.</div>
+                    <div class="form-text">Chọn từ 20 avatar mẫu có sẵn hoặc tải ảnh mới từ máy tính.</div>
                 <?php endif; ?>
             </div>
 

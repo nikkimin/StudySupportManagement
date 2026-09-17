@@ -137,6 +137,10 @@ class ProfileController extends Controller
 
         // Cập nhật session
         $this->session->set('user_name', $fullName);
+        if ($avatarPath !== null) {
+            $this->session->set('user_avatar', $avatarPath);
+            $_SESSION['user_avatar'] = $avatarPath;
+        }
 
         audit_log(
             'UPDATE_PROFILE',
@@ -167,27 +171,64 @@ class ProfileController extends Controller
             return;
         }
 
-        if (empty($_FILES['avatar']['tmp_name'])) {
+        // Kiểm tra xem có chọn avatar từ thư viện không
+        $presetPath = trim($_POST['avatar_preset'] ?? '');
+        $hasFile    = !empty($_FILES['avatar']['tmp_name']);
+
+        if (!$hasFile && empty($presetPath)) {
             $this->session->flash('error', 'Vui lòng chọn ảnh đại diện mới.');
             $this->redirect('profile');
             return;
         }
 
-        $result = $this->uploadAvatar($_FILES['avatar'], $userId);
-        if ($result['error']) {
-            $_SESSION['_errors'] = ['avatar' => $result['error']];
-            $this->session->flash('error', $result['error']);
-            $this->redirect('profile');
-            return;
+        $newAvatarPath = null;
+
+        if ($hasFile) {
+            // Upload file từ thiết bị
+            $result = $this->uploadAvatar($_FILES['avatar'], $userId);
+            if ($result['error']) {
+                $_SESSION['_errors'] = ['avatar' => $result['error']];
+                $this->session->flash('error', $result['error']);
+                $this->redirect('profile');
+                return;
+            }
+            $newAvatarPath = $result['path'];
+
+            // Xóa avatar cũ nếu là file uploaded (không xóa ảnh thư viện)
+            if (!empty($user['avatar']) && str_starts_with($user['avatar'], 'uploads/')) {
+                $oldFile = BASE_PATH . '/public/' . $user['avatar'];
+                if (file_exists($oldFile)) @unlink($oldFile);
+            }
+        } elseif ($presetPath !== '') {
+            // Chọn ảnh từ thư viện có sẵn — kiểm tra file tồn tại
+            $realFile = BASE_PATH . '/public/' . ltrim($presetPath, '/');
+
+            // ── Kiểm tra preset path bắt buộc thuộc thư mục avatar mẫu ──
+            $cleanPreset = ltrim($presetPath, '/');
+            if (!str_starts_with($cleanPreset, 'library_images/profile_pic/')) {
+                $this->session->flash('error', 'Ảnh đại diện phải thuộc danh mục Avatar mẫu.');
+                $this->redirect('profile');
+                return;
+            }
+
+            if (file_exists($realFile) && !is_dir($realFile)) {
+                $newAvatarPath = $presetPath;
+
+                // Xóa avatar cũ nếu là file uploaded
+                if (!empty($user['avatar']) && str_starts_with($user['avatar'], 'uploads/')) {
+                    $oldFile = BASE_PATH . '/public/' . $user['avatar'];
+                    if (file_exists($oldFile)) @unlink($oldFile);
+                }
+            } else {
+                $this->session->flash('error', 'Ảnh đại diện đã chọn không hợp lệ.');
+                $this->redirect('profile');
+                return;
+            }
         }
 
-        // Xóa avatar cũ nếu có
-        if (!empty($user['avatar'])) {
-            $oldFile = BASE_PATH . '/public/' . $user['avatar'];
-            if (file_exists($oldFile)) @unlink($oldFile);
-        }
-
-        $this->userModel->updateAvatar($userId, $result['path']);
+        $this->userModel->updateAvatar($userId, $newAvatarPath);
+        $this->session->set('user_avatar', $newAvatarPath);
+        $_SESSION['user_avatar'] = $newAvatarPath;
 
         audit_log(
             'UPDATE_AVATAR',
@@ -196,7 +237,7 @@ class ProfileController extends Controller
             'User',
             (string)$userId,
             ['avatar' => $user['avatar'] ?? null],
-            ['avatar' => $result['path']],
+            ['avatar' => $newAvatarPath],
             $userId,
             $user['full_name'],
             $user['role']

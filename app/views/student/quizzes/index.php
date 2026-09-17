@@ -290,8 +290,12 @@ foreach ($quizzes as $q) {
         <div class="col-12 col-md-6 col-xl-4">
             <div class="quiz-card shadow-sm">
                 <!-- Thumbnail -->
-                <div class="quiz-card-thumb" style="background: <?= $skillConfig['bg'] ?>;">
-                    <span class="material-symbols-outlined thumb-icon"><?= $skillConfig['icon'] ?></span>
+                <div class="quiz-card-thumb position-relative" style="height: 140px; background: <?= $skillConfig['bg'] ?>;">
+                    <img src="<?= quiz_image($quiz['image'] ?? $quiz['document_thumbnail'] ?? null, $skill) ?>"
+                         alt="<?= e($quiz['title']) ?>"
+                         class="w-100 h-100 object-fit-cover"
+                         loading="lazy">
+                    <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.55) 100%); pointer-events: none;"></div>
                     <span class="type-badge"><?= $skillConfig['label'] ?></span>
                     <div class="category-badge">
                         <?php if ($isTest): ?>
@@ -309,7 +313,7 @@ foreach ($quizzes as $q) {
                     <div class="meta-chips">
                         <span class="meta-chip">
                             <span class="material-symbols-outlined" style="font-size: 0.8rem;">school</span>
-                            <?= e($quiz['class_name']) ?>
+                            <?= e($quiz['class_name'] ?: 'Dùng chung') ?>
                         </span>
                         <?php if (!empty($quiz['lesson_order_num']) || !empty($quiz['lesson_title'])): ?>
                             <span class="meta-chip" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd;font-weight:700;">

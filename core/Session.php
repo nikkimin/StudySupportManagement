@@ -97,6 +97,22 @@ class Session
         self::set('user_avatar', $user['avatar'] ?? null);
     }
 
+    public static function refreshUser(array $user): void
+    {
+        if (isset($user['full_name'])) {
+            self::set('user_name', $user['full_name']);
+        }
+        if (isset($user['email'])) {
+            self::set('user_email', $user['email']);
+        }
+        if (isset($user['role'])) {
+            self::set('user_role', $user['role']);
+        }
+        if (array_key_exists('avatar', $user)) {
+            self::set('user_avatar', $user['avatar']);
+        }
+    }
+
     public static function logout(): void
     {
         self::destroy();

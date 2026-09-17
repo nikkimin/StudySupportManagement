@@ -40,7 +40,7 @@ function get_image(?string $path, string $default = 'default_images/default.jpg'
     if (empty($path)) {
         return asset($default);
     }
-    $cleanPath = ltrim($path, '/');
+    $cleanPath = ltrim(urldecode((string)$path), '/');
     if (str_starts_with($cleanPath, 'http')) {
         if (str_contains($cleanPath, 'ui-avatars.com')) {
             return asset($default);
@@ -225,6 +225,40 @@ function news_image(?string $path): string
 {
     return get_image($path, 'default_images/news-default.jpg');
 }
+
+function default_class_image(): string
+{
+    return asset('default_images/class-default.jpg');
+}
+
+function class_image(?string $path): string
+{
+    return get_image($path, 'default_images/class-default.jpg');
+}
+
+function default_quiz_image(?string $skill = null): string
+{
+    return match (strtolower((string)$skill)) {
+        'listening' => asset('library_images/work_sheet_image/L/L1.png'),
+        'reading'   => asset('library_images/work_sheet_image/R/R1.png'),
+        'writing'   => asset('library_images/work_sheet_image/W/W1.png'),
+        'speaking'  => asset('library_images/work_sheet_image/All/test placement.jpg'),
+        default     => asset('library_images/work_sheet_image/All/FINAL TEST - WRITING.jpg'),
+    };
+}
+
+function quiz_image(?string $path = null, ?string $skill = null): string
+{
+    if (!empty($path)) {
+        $cleanPath = ltrim(urldecode((string)$path), '/');
+        $base = defined('BASE_PATH') ? BASE_PATH : dirname(__DIR__);
+        if (file_exists($base . '/public/' . $cleanPath)) {
+            return asset($cleanPath);
+        }
+    }
+    return default_quiz_image($skill);
+}
+
 
 
 

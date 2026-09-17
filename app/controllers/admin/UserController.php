@@ -279,6 +279,12 @@ class UserController extends Controller
                 return;
             }
             $avatarPath = $result['path'];
+        } elseif (!empty($_POST['avatar_preset'])) {
+            $preset = trim($_POST['avatar_preset']);
+            $cleanPreset = ltrim(urldecode($preset), '/');
+            if (str_starts_with($cleanPreset, 'library_images/profile_pic/') && file_exists(BASE_PATH . '/public/' . $cleanPreset)) {
+                $avatarPath = $cleanPreset;
+            }
         }
 
         $newUserId = $this->userModel->create([
@@ -383,12 +389,22 @@ class UserController extends Controller
                 $this->redirect('admin/users/edit/' . $id);
                 return;
             }
-            // Xóa avatar cũ
-            if ($avatarPath) {
+            // Xóa avatar cũ nếu là file uploaded
+            if ($avatarPath && str_starts_with($avatarPath, 'uploads/')) {
                 $oldFile = BASE_PATH . '/public/' . $avatarPath;
                 if (file_exists($oldFile)) @unlink($oldFile);
             }
             $avatarPath = $result['path'];
+        } elseif (!empty($_POST['avatar_preset'])) {
+            $preset = trim($_POST['avatar_preset']);
+            $cleanPreset = ltrim(urldecode($preset), '/');
+            if (str_starts_with($cleanPreset, 'library_images/profile_pic/') && file_exists(BASE_PATH . '/public/' . $cleanPreset)) {
+                if ($avatarPath && str_starts_with($avatarPath, 'uploads/')) {
+                    $oldFile = BASE_PATH . '/public/' . $avatarPath;
+                    if (file_exists($oldFile)) @unlink($oldFile);
+                }
+                $avatarPath = $cleanPreset;
+            }
         }
 
         $updateData = [
@@ -418,6 +434,16 @@ class UserController extends Controller
         $diff = AuditLogger::diff($user, $updateData);
 
         $this->userModel->update((int) $id, $updateData);
+
+        // Nếu admin sửa chính tài khoản của mình, đồng bộ session ngay lập tức
+        if ((int)$id === (int)$this->session->get('user_id')) {
+            Session::refreshUser([
+                'full_name' => $data['full_name'],
+                'email'     => strtolower($data['email']),
+                'role'      => $data['role'],
+                'avatar'    => $avatarPath,
+            ]);
+        }
 
         if (($data['role'] ?? '') === ROLE_STUDENT || ($data['role'] ?? '') === 'student') {
             require_once __DIR__ . '/../../models/EnrollmentModel.php';

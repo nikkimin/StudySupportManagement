@@ -69,11 +69,37 @@ $errors = $errors ?? [];
             <!-- Ảnh đại diện -->
             <div class="mb-4">
                 <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện</label>
-                <input type="file" name="avatar" class="form-control form-control-custom shadow-sm <?= isset($errors['avatar']) ? 'is-invalid' : '' ?>" accept="image/*">
+                <div class="d-flex align-items-center gap-3">
+                    <img id="userAvatarPreview" src="<?= default_avatar() ?>" alt="Avatar" class="rounded-circle border border-2 shadow-sm flex-shrink-0" style="width: 58px; height: 58px; object-fit: cover;">
+                    <div class="flex-grow-1">
+                        <input type="hidden" name="avatar_preset" id="userAvatarPreset" value="<?= e($old['avatar_preset'] ?? '') ?>">
+                        <input type="file" name="avatar" id="userAvatarFile" class="d-none" accept="image/*">
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold"
+                                    onclick="ImagePicker.open({
+                                        category: 'profile_pic',
+                                        lockCategory: true,
+                                        targetPresetInput: '#userAvatarPreset',
+                                        targetFileInput: '#userAvatarFile',
+                                        targetPreview: '#userAvatarPreview',
+                                        onSelect: function(item) {
+                                            document.getElementById('userAvatarPreview').src = item.url;
+                                        }
+                                    })">
+                                <span class="material-symbols-outlined fs-6 align-middle me-1">photo_library</span>
+                                Chọn avatar mẫu / Tải lên
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold"
+                                    onclick="ImagePicker.clear('#userAvatarPreview', '#userAvatarPreset', '#userAvatarFile', '<?= default_avatar() ?>')">
+                                Xóa
+                            </button>
+                        </div>
+                    </div>
+                </div>
                 <?php if (isset($errors['avatar'])): ?>
-                    <div class="invalid-feedback"><?= e($errors['avatar']) ?></div>
+                    <div class="text-danger mt-1" style="font-size: 0.8rem;"><?= e($errors['avatar']) ?></div>
                 <?php else: ?>
-                    <div class="form-text">Chấp nhận ảnh JPG, PNG, GIF, WEBP. Tối đa 3MB.</div>
+                    <div class="form-text">Chọn từ 20 avatar mẫu có sẵn hoặc tải ảnh từ máy tính.</div>
                 <?php endif; ?>
             </div>
 

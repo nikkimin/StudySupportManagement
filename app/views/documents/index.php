@@ -321,6 +321,19 @@
     <div class="row">
         <!-- Main content -->
         <div class="col-12">
+            <?php if (Session::hasFlash('success')): ?>
+                <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4 shadow-sm" role="alert">
+                    <i class="fas fa-check-circle me-2"></i><?= Session::getFlash('success') ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
+            <?php if (Session::hasFlash('error')): ?>
+                <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-4 shadow-sm" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i><?= Session::getFlash('error') ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
+
             <?php
                 // Normalize currentCategory to array
                 $selectedCategories = is_array($currentCategory) ? $currentCategory : ($currentCategory && $currentCategory !== 'all' ? [$currentCategory] : []);
@@ -441,12 +454,31 @@
                                 <div class="d-flex flex-column flex-grow-1 position-relative" style="min-height: 110px;">
                                     
                                     <div class="d-flex justify-content-between align-items-start mb-2" style="padding-right: 5px;">
-                                        <h5 class="fw-bold mb-0" style="max-width: 70%; font-size: 17px; line-height: 1.4;">
+                                        <h5 class="fw-bold mb-0" style="max-width: 60%; font-size: 17px; line-height: 1.4;">
                                             <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="doc-title-link">
                                                 <?= htmlspecialchars($doc['title']) ?>
                                             </a>
                                         </h5>
-                                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                        <div class="d-flex align-items-center gap-2 flex-shrink-0 flex-wrap justify-content-end">
+                                            <?php if ($isStaff && !empty($doc['quiz_id'])): ?>
+                                                <?php $prefix = in_array($curRole, ['admin', 'manager']) ? 'admin' : 'teacher'; ?>
+                                                <a href="<?= url("{$prefix}/quizzes/edit/{$doc['quiz_id']}") ?>" class="btn btn-sm btn-outline-warning rounded-pill px-3 py-1 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="font-size: 12.5px;" title="Chỉnh sửa đề thi">
+                                                    <i class="fas fa-edit"></i> Sửa
+                                                </a>
+                                                <form method="POST" action="<?= url("{$prefix}/quizzes/return-from-document/{$doc['quiz_id']}") ?>" class="m-0 d-inline">
+                                                    <?= csrfField() ?>
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="font-size: 12.5px;" onclick="return confirm('Bạn có chắc muốn chuyển bài này trở lại menu Bài tập & Đề thi không? Bài sẽ biến mất khỏi menu Tài liệu.');" title="Chuyển bài thi trở lại menu Đề thi">
+                                                        <i class="fas fa-reply"></i> Chuyển về Đề thi
+                                                    </button>
+                                                </form>
+                                                <form method="POST" action="<?= url("{$prefix}/quizzes/delete/{$doc['quiz_id']}") ?>" class="m-0 d-inline">
+                                                    <?= csrfField() ?>
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="font-size: 12.5px;" onclick="return confirm('Bạn có chắc chắn muốn xóa bài thi này? Toàn bộ dữ liệu đề thi và tài liệu liên kết sẽ bị xóa hoàn toàn.');" title="Xóa đề thi">
+                                                        <i class="fas fa-trash-alt"></i> Xóa
+                                                    </button>
+                                                </form>
+                                            <?php endif; ?>
+
                                             <?php if ($isPracticeExam): ?>
                                                 <a href="<?= url('tai-lieu/' . $doc['slug'] . '/lam-bai') ?>" class="btn btn-success fw-bold text-nowrap rounded-pill px-3 py-1.5 shadow-sm d-inline-flex align-items-center gap-1" style="font-size: 13px;">
                                                     <i class="fas fa-play-circle"></i> Thi thử ngay
@@ -475,6 +507,12 @@
                                         <span class="badge bg-<?= $currentConfig['class'] ?> px-2 py-1 rounded" style="font-size: 11px; font-weight: 600;">
                                             <?= $currentConfig['label'] ?>
                                         </span>
+
+                                        <?php if (!empty($doc['quiz_id'])): ?>
+                                            <span class="badge text-white px-2 py-1 rounded shadow-sm" style="background: linear-gradient(135deg, #6366f1, #4f46e5); font-size: 11px; font-weight: 600;">
+                                                <i class="fas fa-file-invoice me-1"></i>Đề thi chuyển từ Đề thi
+                                            </span>
+                                        <?php endif; ?>
 
                                         <?php if ($aType === 'public'): ?>
                                             <span class="badge bg-success bg-opacity-75 px-2 py-1 rounded" style="font-size: 11px;"><i class="fas fa-globe me-1"></i>Công khai</span>

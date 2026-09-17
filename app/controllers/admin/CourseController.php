@@ -83,6 +83,23 @@ class CourseController extends Controller
         $data   = $this->collectFormData();
         $errors = $this->validateCourse($data);
 
+        // Xử lý ảnh thumbnail (upload từ file hoặc chọn từ thư viện có sẵn)
+        $thumbnail = null;
+        if (!empty($data['thumbnail'])) {
+            $cleanPreset = ltrim($data['thumbnail'], '/');
+            if (str_starts_with($cleanPreset, 'library_images/courses/') && file_exists(BASE_PATH . '/public/' . $cleanPreset)) {
+                $thumbnail = $cleanPreset;
+            }
+        }
+        if (isset($_FILES['thumbnail_file']) && $_FILES['thumbnail_file']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $uploaded = $this->handleThumbnailUpload($_FILES['thumbnail_file']);
+            if ($uploaded) {
+                $thumbnail = $uploaded;
+            } else {
+                $errors['thumbnail'] = 'Ảnh khóa học không hợp lệ hoặc quá kích thước (tối đa 10MB).';
+            }
+        }
+
         if (!empty($errors)) {
             $this->flashErrors($errors);
             $_SESSION['_errors']    = $errors;
@@ -95,6 +112,7 @@ class CourseController extends Controller
         $payload = [
             'name'        => $data['name'],
             'description' => $data['description'] ?: null,
+            'thumbnail'   => $thumbnail,
             'entry_score' => $data['entry_score'] ?: null,
             'target_score'=> $data['target_score'] ?: null,
             'price'       => $data['price'],
@@ -174,6 +192,23 @@ class CourseController extends Controller
         $data   = $this->collectFormData();
         $errors = $this->validateCourse($data);
 
+        // Xử lý ảnh thumbnail (upload từ file hoặc chọn từ thư viện có sẵn)
+        $thumbnail = $course['thumbnail'] ?? null;
+        if (!empty($data['thumbnail'])) {
+            $cleanPreset = ltrim($data['thumbnail'], '/');
+            if (str_starts_with($cleanPreset, 'library_images/courses/') && file_exists(BASE_PATH . '/public/' . $cleanPreset)) {
+                $thumbnail = $cleanPreset;
+            }
+        }
+        if (isset($_FILES['thumbnail_file']) && $_FILES['thumbnail_file']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $uploaded = $this->handleThumbnailUpload($_FILES['thumbnail_file']);
+            if ($uploaded) {
+                $thumbnail = $uploaded;
+            } else {
+                $errors['thumbnail'] = 'Ảnh khóa học không hợp lệ hoặc quá kích thước (tối đa 10MB).';
+            }
+        }
+
         if (!empty($errors)) {
             $this->flashErrors($errors);
             $_SESSION['_errors']    = $errors;
@@ -185,6 +220,7 @@ class CourseController extends Controller
         $updateData = [
             'name'        => $data['name'],
             'description' => $data['description'] ?: null,
+            'thumbnail'   => $thumbnail,
             'entry_score' => $data['entry_score'] ?: null,
             'target_score'=> $data['target_score'] ?: null,
             'price'       => $data['price'],
@@ -230,6 +266,7 @@ class CourseController extends Controller
         $this->session->flash('success', 'Đã cập nhật khóa học "' . e($data['name']) . '".');
         $this->redirect('admin/courses');
     }
+
 
 
     public function destroy(string $id): void
@@ -292,13 +329,33 @@ class CourseController extends Controller
         return [
             'name'        => trim($this->input('name', '')),
             'description' => trim($_POST['description'] ?? ''),
+            'thumbnail'   => trim($this->input('thumbnail_preset', '')), // đường dẫn preset từ thư viện
             'entry_score' => trim($this->input('entry_score', '')),
             'target_score'=> trim($this->input('target_score', '')),
             'price'       => (float) str_replace(',', '', $this->input('price', '0')),
             'duration'    => (int) $this->input('duration', '0'),
-            
             'status'      => $this->input('status', 'draft'),
         ];
+    }
+
+    private function handleThumbnailUpload(array $file): string|false
+    {
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) return false;
+        if (($file['size'] ?? 0) > 10 * 1024 * 1024) return false;
+        if (!is_uploaded_file($file['tmp_name'] ?? '')) return false;
+
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime  = $finfo->file($file['tmp_name']);
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) return false;
+
+        $extMap = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
+        $ext      = $extMap[$mime] ?? 'jpg';
+        $filename = 'course_' . uniqid('', true) . '.' . $ext;
+        $uploadDir = PUBLIC_PATH . '/uploads/courses/';
+        if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
+
+        $dest = $uploadDir . $filename;
+        return move_uploaded_file($file['tmp_name'], $dest) ? 'uploads/courses/' . $filename : false;
     }
 
     private function validateCourse(array $data): array

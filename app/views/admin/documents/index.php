@@ -315,8 +315,19 @@
                         <td class="column-extra px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
                             #D-<?= str_pad($doc['id'], 4, '0', STR_PAD_LEFT) ?>
                         </td>
-                        <td class="px-4 py-3 fw-bolder text-on-surface">
-                            <?= e($doc['title']) ?>
+                        <td class="px-4 py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="<?= document_image($doc['thumbnail'] ?? null) ?>" alt="Thumbnail"
+                                     class="rounded-3 border object-fit-cover flex-shrink-0"
+                                     style="width: 52px; height: 38px; background: var(--surface-container-high);"
+                                     loading="lazy">
+                                <div>
+                                    <div class="fw-bolder text-on-surface"><?= e($doc['title']) ?></div>
+                                    <?php if (!empty($doc['slug'])): ?>
+                                    <small class="text-muted" style="font-size: 0.75rem;">/<?= e($doc['slug']) ?></small>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
                         </td>
                         <td class="px-4 py-3 fw-medium" style="font-size:0.9rem;">
                             <?php 
@@ -360,10 +371,23 @@
                                 <button class="btn btn-link text-outline p-2 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Cài đặt">
                                     <span class="material-symbols-outlined fs-5">settings</span>
                                 </button>
-                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" style="min-width: 150px;">
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" style="min-width: 170px;">
                                     <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('tai-lieu') ?>" target="_blank"><span class="material-symbols-outlined" style="font-size: 1.1rem;">visibility</span> Xem</a></li>
                                     <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
+                                    <?php if (!empty($doc['quiz_id'])): ?>
+                                    <li><a class="dropdown-item d-flex align-items-center gap-2 text-warning" href="<?= url('admin/quizzes/edit/' . $doc['quiz_id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">edit_note</span> Sửa đề thi</a></li>
+                                    <li>
+                                        <form method="POST" action="<?= url('admin/quizzes/return-from-document/' . $doc['quiz_id']) ?>" class="m-0">
+                                            <?= csrfField() ?>
+                                            <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-primary border-0 bg-transparent w-100 text-start" onclick="return confirm('Bạn có chắc muốn chuyển bài thi này trở lại menu Đề thi không? Bài sẽ không còn hiển thị ở menu Tài liệu.');">
+                                                <span class="material-symbols-outlined" style="font-size: 1.1rem;">keyboard_return</span> Chuyển về Đề thi
+                                            </button>
+                                        </form>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <?php else: ?>
                                     <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/documents/edit/' . $doc['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">edit</span> Sửa</a></li>
+                                    <?php endif; ?>
                                     <li>
                                         <button type="button" class="dropdown-item d-flex align-items-center gap-2 text-danger border-0 bg-transparent w-100 text-start" onclick="deleteDocument(<?= $doc['id'] ?>)">
                                             <span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span> Xóa

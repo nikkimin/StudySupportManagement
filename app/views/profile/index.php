@@ -28,6 +28,7 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                 <!-- File input ẩn cho đổi avatar nhanh ở phần ảnh đại diện -->
                 <input type="file" id="quickAvatarInput" name="avatar" accept="image/*" class="d-none"
                        onchange="previewQuickAvatar(this)">
+                <input type="hidden" name="avatar_preset" id="avatarPresetInput" value="">
                 <div class="position-relative d-inline-block mb-3">
                     <?php
                         $role = $user['role'] ?? null;
@@ -37,13 +38,27 @@ $lastLogin = !empty($user['last_login_at']) ? date('d/m/Y H:i', strtotime($user[
                          class="rounded-circle border border-3"
                          style="width:110px;height:110px;object-fit:cover;border-color:var(--primary-container)!important;"
                          id="avatarPreview">
-                    <!-- Upload trigger -->
-                    <label for="quickAvatarInput"
-                           class="position-absolute bottom-0 end-0 rounded-circle d-flex align-items-center justify-content-center"
-                           style="width:32px;height:32px;background:var(--primary);color:white;cursor:pointer;border:2px solid white;box-shadow:0 2px 8px rgba(26,52,100,0.3);"
-                           title="Đổi ảnh đại diện">
-                        <span class="material-symbols-outlined" style="font-size:0.9rem;">photo_camera</span>
-                    </label>
+                    <!-- Single Avatar Change Trigger: Thư viện ảnh mẫu & Tải lên -->
+                    <button type="button"
+                           class="position-absolute bottom-0 end-0 rounded-circle d-flex align-items-center justify-content-center border-0"
+                           style="width:34px;height:34px;background:var(--primary);color:white;cursor:pointer;border:2.5px solid white!important;box-shadow:0 3px 10px rgba(26,52,100,0.35);transition:transform 0.15s ease;"
+                           onmouseover="this.style.transform='scale(1.1)'"
+                           onmouseout="this.style.transform='scale(1)'"
+                           title="Thay đổi ảnh đại diện"
+                           onclick="ImagePicker.open({
+                               category: 'profile_pic',
+                               lockCategory: true,
+                               targetPresetInput: '#avatarPresetInput',
+                               targetFileInput: '#quickAvatarInput',
+                               targetPreview: '#avatarPreview',
+                               onSelect: function(item) {
+                                   document.getElementById('avatarPreview').src = item.url;
+                                   document.getElementById('quickAvatarActions').style.display = 'flex';
+                                   document.getElementById('quickAvatarActions').style.cssText = 'display:flex!important';
+                               }
+                           })">
+                        <span class="material-symbols-outlined" style="font-size:1rem;">photo_camera</span>
+                    </button>
                 </div>
                 <h4 class="fw-black mb-1 text-truncate w-100" style="font-size:1.15rem;" title="<?= e($name) ?>"><?= e(clean_user_name($name)) ?></h4>
                 <?php $roleBadge = role_badge_info($user['role'] ?? 'student'); ?>

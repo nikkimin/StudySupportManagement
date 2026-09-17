@@ -288,11 +288,16 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
     }
 </style>
 <div class="quiz-tab-switch" id="quizTabSwitch">
-    <button type="button" class="quiz-tab-btn active" data-tab="current">
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes?tab=quizzes') ?>" class="quiz-tab-btn text-decoration-none <?= ($currentTab === 'quizzes') ? 'active' : '' ?>">
         <span class="material-symbols-outlined" style="font-size:1.1rem;">play_circle</span>
         Bài tập &amp; Đề thi hiện hành
-        <span class="badge bg-white text-primary rounded-pill ms-1" style="font-size:0.75rem;"><?= $activeCount ?></span>
-    </button>
+        <span class="badge bg-white text-primary rounded-pill ms-1" style="font-size:0.75rem;"><?= $quizzesCount ?? count($quizzes) ?></span>
+    </a>
+    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes?tab=library') ?>" class="quiz-tab-btn text-decoration-none <?= ($currentTab === 'library') ? 'active' : '' ?>">
+        <span class="material-symbols-outlined" style="font-size:1.1rem;">menu_book</span>
+        Đã chuyển sang Kho tài liệu
+        <span class="badge bg-white text-primary rounded-pill ms-1" style="font-size:0.75rem;"><?= $libraryCount ?? 0 ?></span>
+    </a>
     <button type="button" class="quiz-tab-btn" data-tab="history">
         <span class="material-symbols-outlined" style="font-size:1.1rem;">history</span>
         Lịch sử đề bài &amp; Kho lưu trữ
@@ -424,19 +429,28 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                         ?>
                         <tr data-active="<?= !empty($quiz['is_active']) ? '1' : '0' ?>">
                             <td>
-                                <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>" class="fw-bold text-decoration-none text-dark">
-                                    <?= e($quiz['title']) ?>
-                                </a>
-                                <?php if (!empty($quiz['document_slug'])): ?>
-                                    <div class="mt-1 d-flex align-items-center gap-1">
-                                        <a href="<?= url('tai-lieu/' . $quiz['document_slug']) ?>" target="_blank" class="badge rounded-pill text-decoration-none" style="background: rgba(13,110,253,0.1); color: #0d6efd; font-size: 0.68rem; font-weight: 700;">
-                                            <span class="material-symbols-outlined align-middle" style="font-size: 0.8rem;">menu_book</span> Kho tài liệu
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="<?= quiz_image($quiz['image'] ?? $quiz['document_thumbnail'] ?? null, $skill) ?>"
+                                         alt="Quiz Thumbnail"
+                                         class="rounded-3 border object-fit-cover flex-shrink-0"
+                                         style="width: 54px; height: 38px; background: var(--surface-container-high);"
+                                         loading="lazy">
+                                    <div>
+                                        <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>" class="fw-bold text-decoration-none text-dark">
+                                            <?= e($quiz['title']) ?>
                                         </a>
-                                        <a href="<?= url('tai-lieu/' . $quiz['document_slug'] . '/lam-bai') ?>" target="_blank" class="badge rounded-pill text-decoration-none" style="background: rgba(46,125,50,0.1); color: #2e7d32; font-size: 0.68rem; font-weight: 700;">
-                                            <span class="material-symbols-outlined align-middle" style="font-size: 0.8rem;">play_arrow</span> Tự luyện
-                                        </a>
+                                        <?php if (!empty($quiz['document_slug'])): ?>
+                                            <div class="mt-1 d-flex align-items-center gap-1">
+                                                <a href="<?= url('tai-lieu/' . $quiz['document_slug']) ?>" target="_blank" class="badge rounded-pill text-decoration-none" style="background: rgba(13,110,253,0.1); color: #0d6efd; font-size: 0.68rem; font-weight: 700;">
+                                                    <span class="material-symbols-outlined align-middle" style="font-size: 0.8rem;">menu_book</span> Kho tài liệu
+                                                </a>
+                                                <a href="<?= url('tai-lieu/' . $quiz['document_slug'] . '/lam-bai') ?>" target="_blank" class="badge rounded-pill text-decoration-none" style="background: rgba(46,125,50,0.1); color: #2e7d32; font-size: 0.68rem; font-weight: 700;">
+                                                    <span class="material-symbols-outlined align-middle" style="font-size: 0.8rem;">play_arrow</span> Tự luyện
+                                                </a>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
-                                <?php endif; ?>
+                                </div>
                             </td>
                             <td>
                                 <?php if ($isTest): ?>
@@ -513,8 +527,9 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                                                 <span class="material-symbols-outlined text-success">assessment</span> Sổ điểm kết quả
                                             </a>
                                         </li>
-                                        <?php if (!empty($quiz['document_slug'])): ?>
+                                        <?php if (!empty($quiz['is_in_library']) || $currentTab === 'library'): ?>
                                         <li><hr class="dropdown-divider"></li>
+                                        <?php if (!empty($quiz['document_slug'])): ?>
                                         <li>
                                             <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2 text-primary" href="<?= url('tai-lieu/' . $quiz['document_slug']) ?>" target="_blank">
                                                 <span class="material-symbols-outlined">menu_book</span> Xem trong Kho tài liệu
@@ -525,19 +540,22 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                                                 <span class="material-symbols-outlined">play_arrow</span> Làm thử bài tự luyện
                                             </a>
                                         </li>
+                                        <?php endif; ?>
+                                        <?php if (currentRole() !== ROLE_MANAGER): ?>
                                         <li>
-                                            <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/publish-to-document/{$quiz['id']}") ?>" class="m-0">
+                                            <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/return-from-document/{$quiz['id']}") ?>" class="m-0">
                                                 <?= csrfField() ?>
-                                                <button type="submit" class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2 text-info border-0 bg-transparent w-100 text-start">
-                                                    <span class="material-symbols-outlined">sync</span> Đồng bộ lại Kho tài liệu
+                                                <button type="submit" class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2 text-warning border-0 bg-transparent w-100 text-start" onclick="return confirm('Bạn có chắc muốn chuyển bài này trở lại menu Bài tập & Đề thi không? Bài sẽ không còn hiển thị ở menu Tài liệu.')">
+                                                    <span class="material-symbols-outlined">keyboard_return</span> Chuyển lại về Đề thi
                                                 </button>
                                             </form>
                                         </li>
+                                        <?php endif; ?>
                                         <?php elseif (currentRole() !== ROLE_MANAGER): ?>
                                         <li><hr class="dropdown-divider"></li>
                                         <li>
                                             <button type="button" class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2 text-primary border-0 bg-transparent w-100 text-start" onclick="openPublishModal(<?= $quiz['id'] ?>, <?= htmlspecialchars(json_encode($quiz['title'])) ?>, '<?= e($quiz['skill_type']) ?>', <?= (int)($quiz['duration_minutes'] ?: 60) ?>)">
-                                                <span class="material-symbols-outlined">library_add</span> Đưa vào Kho tài liệu
+                                                <span class="material-symbols-outlined">drive_file_move</span> Chuyển sang Kho tài liệu
                                             </button>
                                         </li>
                                         <?php endif; ?>
@@ -857,9 +875,9 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                                 <a href="<?= url($baseRole . "/quizzes/{$aq['id']}") ?>" class="fw-bold text-dark text-decoration-none">
                                     <?= e($aq['title']) ?>
                                 </a>
-                                <?php if (!empty($aq['class_names'])): ?>
-                                    <div class="text-muted small">Lớp: <?= e($aq['class_names']) ?></div>
-                                <?php endif; ?>
+                                <div class="text-muted small">
+                                    <?= !empty($aq['class_names']) ? 'Lớp: ' . e($aq['class_names']) : 'Dùng chung' ?>
+                                </div>
                             </td>
                             <td>
                                 <?php if ($isTest): ?>
@@ -1074,19 +1092,24 @@ function openPublishModal(quizId, title, skillType, duration) {
 }
 </script>
 
-<!-- Modal Đưa vào Kho tài liệu -->
+<!-- Modal Di chuyển sang Kho tài liệu -->
 <div class="modal fade" id="publishToDocModal" tabindex="-1" aria-labelledby="publishToDocModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form method="POST" id="formPublishToDoc" class="modal-content rounded-4 border-0 shadow-lg">
             <?= csrfField() ?>
             <div class="modal-header border-bottom py-3 px-4" style="background: var(--surface-container-low);">
                 <div class="d-flex align-items-center gap-2">
-                    <span class="material-symbols-outlined text-primary fs-4">library_add</span>
-                    <h5 class="modal-title fw-bold mb-0" id="publishToDocModalLabel">Đưa vào Kho tài liệu</h5>
+                    <span class="material-symbols-outlined text-primary fs-4">drive_file_move</span>
+                    <h5 class="modal-title fw-bold mb-0" id="publishToDocModalLabel">Chuyển sang Kho tài liệu</h5>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
+                <div class="alert alert-primary d-flex align-items-center gap-2 py-2 px-3 rounded-3 mb-3" style="font-size: 0.85rem;">
+                    <span class="material-symbols-outlined fs-5">info</span>
+                    <div>Khi chuyển sang Kho tài liệu, bài thi này sẽ <strong>biến mất</strong> khỏi menu Đề thi và hiển thị ở menu <strong>Tài liệu</strong> để học viên tự do luyện tập.</div>
+                </div>
+
                 <div class="mb-3">
                     <label class="form-label fw-bold small text-muted text-uppercase">Tên bài kiểm tra</label>
                     <div id="modalQuizTitle" class="fw-bold fs-6 text-dark p-2 rounded bg-light border"></div>
@@ -1114,14 +1137,14 @@ function openPublishModal(quizId, title, skillType, duration) {
                 </div>
 
                 <div class="p-3 rounded-3 bg-light border text-muted small">
-                    <i class="fas fa-info-circle text-primary me-1"></i>
-                    Toàn bộ file đề PDF, file âm thanh Audio và danh sách đáp án sẽ tự động được liên kết và thiết lập chấm điểm tự động.
+                    <i class="fas fa-shield-alt text-primary me-1"></i>
+                    Bạn có thể chuyển bài thi này trở lại menu Đề thi bất kỳ lúc nào từ menu Tài liệu hoặc tab "Đã chuyển sang Kho tài liệu".
                 </div>
             </div>
             <div class="modal-footer border-top p-3">
                 <button type="button" class="btn btn-outline-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Hủy</button>
                 <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold d-flex align-items-center gap-1">
-                    <span class="material-symbols-outlined fs-5">publish</span> Xuất bản ngay
+                    <span class="material-symbols-outlined fs-5">drive_file_move</span> Chuyển sang Kho tài liệu
                 </button>
             </div>
         </form>

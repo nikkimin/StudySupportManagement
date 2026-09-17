@@ -215,8 +215,13 @@ if (class_exists('ChangeRequestModel')) {
                         </td>
 
                         <!-- Tên khóa học -->
-                        <td class="px-4 py-3" style="max-width:280px;">
-                            <p class="mb-0 fw-bolder text-on-surface" style="font-size:0.95rem;"><?= e($c['name']) ?></p>
+                        <td class="px-4 py-3" style="max-width:320px;">
+                            <div class="d-flex align-items-center gap-2">
+                                <img src="<?= course_image($c['thumbnail'] ?? null) ?>" alt="" class="rounded-3 flex-shrink-0 object-fit-cover shadow-sm" style="width:42px;height:42px;border:1px solid var(--outline-variant);">
+                                <div>
+                                    <p class="mb-0 fw-bolder text-on-surface" style="font-size:0.95rem;"><?= e($c['name']) ?></p>
+                                </div>
+                            </div>
                         </td>
 
                         <!-- Lộ trình điểm -->

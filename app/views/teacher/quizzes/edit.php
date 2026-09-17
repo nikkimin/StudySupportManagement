@@ -358,12 +358,13 @@ $selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['cla
 
                 <!-- Classes (Dropdown Tickbox) -->
                 <div class="col-12">
-                    <label class="form-label fw-bold mb-2">Giao cho các lớp <span class="text-danger">*</span></label>
+                    <label class="form-label fw-bold mb-2">Giao cho các lớp <span class="text-muted fw-normal">(Tùy chọn)</span></label>
+                    <div class="form-text mb-2">Bỏ chọn tất cả lớp để chuyển thành đề thi/bài tập dùng chung cho tất cả học viên đang học.</div>
                     <div class="dropdown" id="quizClassDropdownWrapper">
                         <button class="btn form-control form-control-custom text-start d-flex justify-content-between align-items-center shadow-sm"
                                 type="button" id="quizClassDropdownBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
                                 style="border-radius: 8px; border-color: var(--outline-variant); font-size: 0.88rem; padding: 10px 16px; min-height: 44px; background: white;">
-                            <span id="selectedClassesText" class="text-truncate" style="max-width: 90%; line-height: 1.4;">Chọn lớp học...</span>
+                            <span id="selectedClassesText" class="text-truncate" style="max-width: 90%; line-height: 1.4;">Không chọn lớp (dùng chung)...</span>
                             <span class="material-symbols-outlined fs-5" style="color: var(--outline);">arrow_drop_down</span>
                         </button>
                         <div class="dropdown-menu p-3 shadow-lg rounded-3 w-100" aria-labelledby="quizClassDropdownBtn"
@@ -841,7 +842,7 @@ $selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['cla
         if (!label) return;
 
         if (checked.length === 0) {
-            label.textContent = 'Chọn lớp học...';
+            label.textContent = 'Không chọn lớp (dùng chung)...';
             label.style.color = 'var(--outline)';
             label.style.fontWeight = 'normal';
         } else {
@@ -888,10 +889,6 @@ $selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['cla
             
             if (!title) {
                 alert('Vui lòng nhập tiêu đề bài làm.');
-                return;
-            }
-            if (checkedClasses === 0) {
-                alert('Vui lòng chọn ít nhất 1 lớp học để giao bài.');
                 return;
             }
             if (document.getElementById('inputCategory').value === 'test') {
@@ -1801,16 +1798,7 @@ $selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['cla
             return;
         }
 
-        // 2. Lớp học
-        const checkedClasses = document.querySelectorAll('input[name="class_ids[]"]:checked').length;
-        if (checkedClasses === 0) {
-            e.preventDefault();
-            alert('Vui lòng chọn ít nhất 1 lớp học để giao bài.');
-            goToStep(1);
-            return;
-        }
-
-        // 3. Test config
+        // 2. Test config
         if (document.getElementById('inputCategory').value === 'test') {
             const duration = parseInt(document.getElementById('durationMinutes')?.value);
             const code = (document.getElementById('accessCode')?.value || '').trim();

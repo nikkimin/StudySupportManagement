@@ -2471,5 +2471,6 @@ body.modal-open .sidebar-collapse-btn {
     })();
     </script>
     <?php require_once __DIR__ . '/../partials/deep_linking_helper.php'; ?>
+    <?php require_once __DIR__ . '/../partials/image_picker_modal.php'; ?>
 </body>
 </html>

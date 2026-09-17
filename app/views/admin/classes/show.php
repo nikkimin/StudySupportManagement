@@ -199,6 +199,10 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                 Thông tin lớp
             </h6>
 
+            <div class="rounded-4 overflow-hidden mb-3 shadow-sm" style="height: 160px; background: var(--surface-container-high);">
+                <img src="<?= class_image($class['image'] ?? null) ?>" alt="<?= e($class['name']) ?>" class="w-100 h-100 object-fit-cover">
+            </div>
+
             <div class="d-flex flex-column gap-3">
                 <!-- Giáo viên -->
                 <div class="d-flex align-items-center gap-3">

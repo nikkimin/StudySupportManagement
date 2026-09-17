@@ -69,12 +69,11 @@ class DocumentController extends Controller
 
         require_once __DIR__ . '/../../models/QuizModel.php';
         $quizModel = new QuizModel();
-        $quizzes = $quizModel->all('title', 'ASC');
 
         $this->view('admin/documents/create', [
             'title'       => 'Thêm Tài Liệu',
             'currentUser' => $this->session->currentUser(),
-            'quizzes'     => $quizzes,
+            'quizzes'     => $quizModel->all('title', 'ASC'),
             'old'         => $_SESSION['_old_input'] ?? [],
             'errors'      => $_SESSION['_errors'] ?? [],
         ], 'admin');
@@ -90,13 +89,25 @@ class DocumentController extends Controller
             return;
         }
         $data = $this->collectFormData();
-        $errors = $this->validateDocument($data);
+        $errors = $this->validateDocument($data, true);
 
         if (!empty($errors)) {
             $_SESSION['_errors']    = $errors;
             $_SESSION['_old_input'] = $data;
             $this->redirect('admin/documents/create');
             return;
+        }
+
+        // Xử lý preset ảnh tài liệu từ thư viện nếu có
+        if (!empty($data['thumbnail'])) {
+            $cleanPreset = ltrim(urldecode($data['thumbnail']), '/');
+            if (str_starts_with($cleanPreset, 'library_images/')) {
+                $isAllowedPreset = (
+                    str_starts_with($cleanPreset, 'library_images/documents/') ||
+                    str_starts_with($cleanPreset, 'library_images/work_sheet_image/')
+                ) && file_exists(BASE_PATH . '/public/' . $cleanPreset);
+                $data['thumbnail'] = $isAllowedPreset ? $cleanPreset : null;
+            }
         }
 
         if (!empty($_FILES['thumbnail_file']['name'])) {
@@ -207,6 +218,18 @@ class DocumentController extends Controller
             $_SESSION['_old_input'] = $data;
             $this->redirect('admin/documents/edit/' . $id);
             return;
+        }
+
+        // Xử lý preset ảnh tài liệu từ thư viện nếu có
+        if (!empty($data['thumbnail'])) {
+            $cleanPreset = ltrim(urldecode($data['thumbnail']), '/');
+            if (str_starts_with($cleanPreset, 'library_images/')) {
+                $isAllowedPreset = (
+                    str_starts_with($cleanPreset, 'library_images/documents/') ||
+                    str_starts_with($cleanPreset, 'library_images/work_sheet_image/')
+                ) && file_exists(BASE_PATH . '/public/' . $cleanPreset);
+                $data['thumbnail'] = $isAllowedPreset ? $cleanPreset : ($document['thumbnail'] ?? null);
+            }
         }
 
         if (!empty($_FILES['thumbnail_file']['name'])) {
@@ -375,13 +398,18 @@ class DocumentController extends Controller
         return null;
     }
 
-    private function validateDocument(array $data): array
+    private function validateDocument(array $data, bool $isCreate = false): array
     {
         $errors = [];
         if (mb_strlen($data['title']) < 3) $errors['title'] = 'Tiêu đề phải từ 3 ký tự trở lên.';
-        $validCategories = ['tai-lieu', 'bieu-mau', 'bo-de-r', 'bo-de-l', 'bo-de-w', 'bo-de-s', 'video', 'game'];
+        $validCategories = $isCreate
+            ? ['tai-lieu', 'bieu-mau', 'bo-de-r', 'bo-de-l', 'bo-de-w', 'bo-de-s']
+            : ['tai-lieu', 'bieu-mau', 'bo-de-r', 'bo-de-l', 'bo-de-w', 'bo-de-s', 'video', 'game'];
         if (!in_array($data['category'], $validCategories)) {
             $errors['category'] = 'Danh mục lựa chọn không chính xác.';
+        }
+        if ($isCreate && in_array($data['category'], ['bo-de-r', 'bo-de-l', 'bo-de-w'], true) && empty($data['quiz_id'])) {
+            $errors['quiz_id'] = 'Vui lòng chọn đề để đồng bộ cho danh mục mô phỏng.';
         }
         if (!in_array($data['access_type'], ['public', 'student', 'internal'])) {
             $errors['access_type'] = 'Loại tài liệu không chính xác.';

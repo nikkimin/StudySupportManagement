@@ -246,7 +246,7 @@ class ClassModel extends Model
     public function getByTeacher(int $teacherId): array
     {
         return $this->db->query(
-            "SELECT cl.*, c.name AS course_name, c.level AS course_level,
+            "SELECT cl.*, c.name AS course_name, c.level AS course_level, c.thumbnail AS course_thumbnail,
                     (SELECT COUNT(*) FROM `enrollments` e WHERE e.class_id = cl.id AND e.status = 'active') AS student_count
              FROM `classes` cl
              JOIN `courses` c ON cl.course_id = c.id

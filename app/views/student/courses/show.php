@@ -3,22 +3,32 @@ $courseDetail = $courseDetail ?? [];
 $lessons      = $lessons      ?? [];
 ?>
 
-<!-- Header -->
-<div class="mb-4">
-    <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;letter-spacing:-0.5px;">
-        <?= e($courseDetail['class_name'] ?? 'Chi tiết lớp học') ?>
-    </h2>
-    <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.9rem;">
-        <?= e($courseDetail['course_name'] ?? '') ?>
-        · <span class="fw-bold" style="color:var(--primary);">Đầu vào: <?= e($courseDetail['entry_score'] ?: '—') ?></span>
-        · <span class="fw-bold" style="color:var(--primary);">Đầu ra: <?= e($courseDetail['target_score'] ?: '—') ?></span>
-    </p>
+<!-- Header & Back Button -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+        <a href="<?= url('student/courses') ?>" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold mb-2 d-inline-flex align-items-center gap-1">
+            <span class="material-symbols-outlined fs-6">arrow_back</span>
+            <span>Tất cả lớp học</span>
+        </a>
+        <h2 class="fw-bolder text-primary-custom mb-0" style="font-size:1.8rem;letter-spacing:-0.5px;">
+            <?= e($courseDetail['class_name'] ?? 'Chi tiết lớp học') ?>
+        </h2>
+        <p class="text-on-surface-variant fw-medium mb-0" style="font-size:0.9rem;">
+            <?= e($courseDetail['course_name'] ?? '') ?>
+            · <span class="fw-bold" style="color:var(--primary);">Đầu vào: <?= e($courseDetail['entry_score'] ?: '—') ?></span>
+            · <span class="fw-bold" style="color:var(--primary);">Đầu ra: <?= e($courseDetail['target_score'] ?: '—') ?></span>
+        </p>
+    </div>
 </div>
 
 <div class="row g-4">
 
     <!-- CỘT TRÁI: Thông tin lớp -->
     <div class="col-12 col-lg-4">
+        <!-- Ảnh bìa lớp học -->
+        <div class="rounded-4 overflow-hidden mb-4 shadow-sm" style="height: 160px; background: var(--surface-container-high);">
+            <img src="<?= class_image($courseDetail['class_image'] ?? null) ?>" alt="<?= e($courseDetail['class_name'] ?? '') ?>" class="w-100 h-100 object-fit-cover">
+        </div>
 
         <!-- Giáo viên -->
         <div class="card-custom p-4 mb-4 text-center">

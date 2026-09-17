@@ -107,14 +107,53 @@ $isViewMode = $isViewMode ?? false;
 
         <!-- CỘT PHẢI: Cài đặt -->
         <div class="col-12 d-none" id="section_settings">
-<div class="card-custom p-4 mb-4">
-                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bolder text-on-surface mb-3 d-flex align-items-center gap-2">
                     <span class="material-symbols-outlined text-primary-custom">image</span>
                     Hình ảnh đại diện
                 </h5>
                 <div>
-                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện</label>
-                    <input type="file" class="form-control form-control-custom shadow-sm" name="thumbnail_file" accept="image/*">
+                    <!-- Hidden inputs để lưu giá trị ảnh -->
+                    <input type="hidden" name="thumbnail" id="newsEditThumbnailPreset" value="<?= $oldThumbnail ?>">
+                    <input type="file" class="d-none" id="newsEditThumbnailFile" name="thumbnail_file" accept="image/*">
+
+                    <!-- Preview ảnh -->
+                    <?php
+                    $newsThumbSrc = !empty($oldThumbnail) ? get_image($oldThumbnail, 'default_images/news-default.jpg') : default_news_image();
+                    ?>
+                    <div class="rounded-3 overflow-hidden mb-3 border position-relative d-flex align-items-center justify-content-center" style="height: 180px; background: #f8fafc;">
+                        <img id="newsEditThumbnailPreview" src="<?= $newsThumbSrc ?>" alt="Ảnh tin tức"
+                             class="w-100 h-100 object-fit-contain" style="display: block;">
+                        <a href="<?= $newsThumbSrc ?>" target="_blank" id="newsEditThumbnailZoom" class="btn btn-sm btn-light position-absolute bottom-0 end-0 m-2 rounded-circle shadow-sm p-1 d-flex align-items-center justify-content-center" title="Xem ảnh gốc" style="width: 28px; height: 28px;">
+                            <span class="material-symbols-outlined" style="font-size: 1rem;">zoom_in</span>
+                        </a>
+                    </div>
+
+                    <?php if (!$isViewMode): ?>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill flex-grow-1 fw-bold"
+                                onclick="ImagePicker.open({
+                                    category: 'news',
+                                    lockCategory: true,
+                                    targetPresetInput: '#newsEditThumbnailPreset',
+                                    targetFileInput: '#newsEditThumbnailFile',
+                                    targetPreview: '#newsEditThumbnailPreview',
+                                    onSelect: function(item) {
+                                        document.getElementById('newsEditThumbnailPreview').src = item.url;
+                                        const zoom = document.getElementById('newsEditThumbnailZoom');
+                                        if (zoom) zoom.href = item.url;
+                                    }
+                                })">
+                            <span class="material-symbols-outlined fs-6 align-middle me-1">photo_library</span>
+                            Chọn từ thư viện / Tải lên
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold px-3"
+                                onclick="ImagePicker.clear('#newsEditThumbnailPreview','#newsEditThumbnailPreset','#newsEditThumbnailFile','<?= default_news_image() ?>'); const z = document.getElementById('newsEditThumbnailZoom'); if (z) z.href = '<?= default_news_image() ?>';"
+                                title="Xóa ảnh, trở về mặc định">
+                            <span class="material-symbols-outlined fs-6">delete</span>
+                        </button>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -303,7 +342,6 @@ $isViewMode = $isViewMode ?? false;
         })
         .then(function(response) { 
             if (!response.ok) throw new Error('Server error: ' + response.status);
-    <!--
             return response.json(); 
         })
         .then(function(result) {
@@ -432,11 +470,11 @@ document.addEventListener('DOMContentLoaded', function () {
             fileGroup.classList.add('d-none');
             linkGroup.classList.remove('d-none');
         } else if (type === 'pdf') {
-            title.textContent = 'Chèn File PDF';
-            fileLabel.textContent = 'Chọn file PDF';
+            title.textContent = 'Chèn File PDF/DOC/DOCX';
+            fileLabel.textContent = 'Chọn file PDF, DOC hoặc DOCX';
             fileGroup.classList.remove('d-none');
             linkGroup.classList.add('d-none');
-            document.getElementById('insertMediaFileInput').accept = '.pdf';
+            document.getElementById('insertMediaFileInput').accept = '.pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
         }
 
         insertModal.show();
@@ -459,39 +497,59 @@ document.addEventListener('DOMContentLoaded', function () {
             var file = document.getElementById('insertMediaFileInput').files[0];
             if (!file) return;
             var fd = new FormData();
-            fd.append('upload', file);
-            fd.append('_token', document.querySelector('input[name="_token"]') ? document.querySelector('input[name="_token"]').value : '');
-            fetch('/admin/upload/image', { method: 'POST', body: fd })
-                .then(r => r.json())
+            fd.append('image', file);
+            fetch('<?= url('admin/news/upload-image') ?>', { method: 'POST', body: fd })
+                .then(function (response) {
+                    return response.json().then(function (data) {
+                        if (!response.ok) throw new Error(data.message || 'Upload ảnh thất bại.');
+                        return data;
+                    });
+                })
                 .then(data => {
-                    if (data.url) {
+                    if (data.success && data.url) {
                         editor.insertHtml('<figure><img src="' + data.url + '" alt="' + titleVal + '" style="max-width:100%;"><figcaption>' + titleVal + '</figcaption></figure>');
+                    } else {
+                        throw new Error(data.message || 'Upload ảnh thất bại.');
                     }
                     insertModal.hide();
                 })
-                .catch(() => { insertModal.hide(); });
+                .catch(error => {
+                    alert(error.message || 'Upload ảnh thất bại.');
+                });
         } else if (currentType === 'video') {
             var link = document.getElementById('insertMediaLinkInput').value.trim();
             if (!link) return;
-            // Convert youtube link to embed
-            var embedUrl = link.replace('watch?v=', 'embed/').replace('youtu.be/', 'www.youtube.com/embed/');
+            var videoMatch = link.match(/(?:youtube\.com\/watch\?[^#]*v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/i);
+            if (!videoMatch) {
+                alert('Vui lòng nhập một liên kết YouTube hợp lệ.');
+                return;
+            }
+            var embedUrl = 'https://www.youtube-nocookie.com/embed/' + videoMatch[1] + '?rel=0';
             editor.insertHtml('<figure style="text-align:center;"><figcaption>' + titleVal + '</figcaption><iframe width="560" height="315" src="' + embedUrl + '" frameborder="0" allowfullscreen></iframe></figure>');
             insertModal.hide();
         } else if (currentType === 'pdf') {
             var pdfFile = document.getElementById('insertMediaFileInput').files[0];
             if (!pdfFile) return;
             var fd2 = new FormData();
-            fd2.append('upload', pdfFile);
-            fd2.append('_token', document.querySelector('input[name="_token"]') ? document.querySelector('input[name="_token"]').value : '');
-            fetch('/admin/upload/file', { method: 'POST', body: fd2 })
-                .then(r => r.json())
+            fd2.append('file', pdfFile);
+            fetch('<?= url('admin/news/upload-file') ?>', { method: 'POST', body: fd2 })
+                .then(function (response) {
+                    return response.json().then(function (data) {
+                        if (!response.ok) throw new Error(data.message || 'Upload file thất bại.');
+                        return data;
+                    });
+                })
                 .then(data => {
-                    if (data.url) {
+                    if (data.success && data.url) {
                         editor.insertHtml('<p><a href="' + data.url + '" target="_blank">📄 ' + titleVal + '</a></p>');
+                    } else {
+                        throw new Error(data.message || 'Upload file thất bại.');
                     }
                     insertModal.hide();
                 })
-                .catch(() => { insertModal.hide(); });
+                .catch(error => {
+                    alert(error.message || 'Upload file thất bại.');
+                });
         }
     });
 });
