@@ -23,9 +23,20 @@ class QuizController extends Controller
     public function index(): void
     {
         $teacherId = (int) $this->session->currentUser()['id'];
-        $quizzes   = $this->isAdmin()
-            ? $this->quizModel->getAllWithDetails()
-            : $this->quizModel->getByTeacher($teacherId);
+        $currentTab = $_GET['tab'] ?? 'quizzes'; // 'quizzes' hoặc 'library'
+
+        $activeQuizzes = $this->isAdmin()
+            ? $this->quizModel->getAllWithDetails(false)
+            : $this->quizModel->getByTeacher($teacherId, false);
+
+        $libraryQuizzes = $this->isAdmin()
+            ? $this->quizModel->getAllWithDetails(true)
+            : $this->quizModel->getByTeacher($teacherId, true);
+
+        $quizzesCount = count($activeQuizzes);
+        $libraryCount = count($libraryQuizzes);
+
+        $quizzes = ($currentTab === 'library') ? $libraryQuizzes : $activeQuizzes;
 
         // Thêm question_count cho mỗi quiz
         foreach ($quizzes as &$q) {
@@ -66,6 +77,9 @@ class QuizController extends Controller
             'quizzes'         => array_values($quizzes),
             'classes'         => $this->getAvailableClasses($teacherId),
             'attemptsHistory' => $attemptsHistory,
+            'currentTab'      => $currentTab,
+            'quizzesCount'    => $quizzesCount,
+            'libraryCount'    => $libraryCount,
         ], $this->getLayout());
     }
 
@@ -590,12 +604,16 @@ class QuizController extends Controller
     public function destroy(string $id): void
     {
         if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
+            if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+                $this->json(['success' => false, 'message' => 'Bạn không có quyền thực hiện hành động này.'], 403);
+                return;
+            }
             $this->abort(403, 'Bạn không có quyền thực hiện hành động này.');
         }
         $quiz = $this->quizModel->find((int) $id);
         if ($quiz) {
             $teacherId = (int) $this->session->currentUser()['id'];
-            if ($this->canAccessQuiz(['class_ids' => $this->quizModel->getClassIds((int) $id)], $teacherId)) {
+            if ($this->canAccessQuiz(['class_ids' => $this->quizModel->getClassIds((int) $id), 'created_by' => $quiz['created_by']], $teacherId)) {
                 audit_log(
                     'QUIZ_DELETE',
                     'Quiz',
@@ -606,11 +624,24 @@ class QuizController extends Controller
                     null
                 );
 
+                $db = Database::getInstance();
+                $db->execute("DELETE FROM documents WHERE quiz_id = ?", [(int)$id]);
                 $this->quizModel->delete((int) $id);
+
+                if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+                    header('Content-Type: application/json');
+                    echo json_encode(['success' => true, 'message' => 'Đã xóa bài kiểm tra.']);
+                    return;
+                }
                 $this->session->flash('success', 'Đã xóa bài kiểm tra.');
             }
         }
-        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+        $referer = $_SERVER['HTTP_REFERER'] ?? '';
+        if (str_contains($referer, 'tai-lieu')) {
+            $this->redirect('tai-lieu');
+        } else {
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+        }
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -1176,10 +1207,13 @@ class QuizController extends Controller
             'created_by'       => $currentUser['id'] ?? null,
         ]);
 
+        // Đánh dấu bài thi đã di chuyển sang Kho tài liệu (sẽ biến mất khỏi menu Đề thi)
+        $this->quizModel->update($quizId, ['is_in_library' => 1]);
+
         audit_log(
-            'QUIZ_PUBLISH_TO_DOCUMENT',
+            'QUIZ_MOVE_TO_DOCUMENT',
             'Quiz',
-            "Xuất bản đề thi \"{$quiz['title']}\" sang Kho tài liệu (Slug: {$result['slug']})",
+            "Di chuyển đề thi \"{$quiz['title']}\" sang Kho tài liệu (Slug: {$result['slug']})",
             'Document',
             (string)$result['id'],
             null,
@@ -1188,12 +1222,68 @@ class QuizController extends Controller
 
         if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
             header('Content-Type: application/json');
-            echo json_encode(['success' => true, 'slug' => $result['slug'], 'message' => 'Đã xuất bản thành công vào Kho tài liệu!']);
+            echo json_encode(['success' => true, 'slug' => $result['slug'], 'message' => 'Đã di chuyển bài kiểm tra sang Kho tài liệu thành công!']);
             return;
         }
 
-        $this->session->flash('success', 'Đã xuất bản bài kiểm tra sang Kho tài liệu (Đề tự luyện mô phỏng) thành công!');
+        $this->session->flash('success', 'Đã di chuyển bài kiểm tra sang Kho tài liệu thành công!');
         $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+    }
+
+    /** Di chuyển bài thi từ kho tài liệu trở về lại menu Bài tập & Đề thi */
+    public function returnFromDocument(string $id): void
+    {
+        $quizId = (int)$id;
+        $quiz = $this->quizModel->find($quizId);
+        if (!$quiz) {
+            if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+                $this->json(['success' => false, 'message' => 'Không tìm thấy bài kiểm tra.'], 404);
+                return;
+            }
+            $this->session->flash('error', 'Không tìm thấy bài kiểm tra.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            return;
+        }
+
+        $teacherId = (int) $this->session->currentUser()['id'];
+        if (!$this->canAccessQuiz(array_merge($quiz, ['class_ids' => $this->quizModel->getClassIds($quizId), 'created_by' => $quiz['created_by']]), $teacherId)) {
+            if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+                $this->json(['success' => false, 'message' => 'Bạn không có quyền thực hiện thao tác này.'], 403);
+                return;
+            }
+            $this->abort(403, 'Bạn không có quyền thực hiện thao tác này.');
+        }
+
+        // Đặt is_in_library = 0 (xuất hiện trở lại trong menu Bài kiểm tra & Đề thi)
+        $this->quizModel->update($quizId, ['is_in_library' => 0]);
+
+        // Xóa bản ghi trong bảng documents để biến mất khỏi menu Tài liệu
+        $db = Database::getInstance();
+        $db->execute("DELETE FROM documents WHERE quiz_id = ?", [$quizId]);
+
+        audit_log(
+            'QUIZ_RETURN_FROM_DOCUMENT',
+            'Quiz',
+            "Di chuyển đề thi \"{$quiz['title']}\" từ Kho tài liệu trở về menu Đề thi",
+            'Quiz',
+            (string)$quizId,
+            ['is_in_library' => 1],
+            ['is_in_library' => 0]
+        );
+
+        if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true, 'message' => 'Đã di chuyển bài thi trở lại menu Đề thi thành công!']);
+            return;
+        }
+
+        $this->session->flash('success', 'Đã di chuyển bài kiểm tra trở lại danh sách Đề thi thành công!');
+        $referer = $_SERVER['HTTP_REFERER'] ?? '';
+        if (str_contains($referer, 'tai-lieu')) {
+            $this->redirect('tai-lieu');
+        } else {
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+        }
     }
 
     // ═══════════════════════════════════════════════════════════
