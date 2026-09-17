@@ -145,9 +145,19 @@ $router->get('admin/audit-logs/detail/{id}','Admin\AuditLogController', 'detail'
 $router->get('admin/audit-logs/export',     'Admin\AuditLogController', 'export');
 $router->post('admin/audit-logs/prune',     'Admin\AuditLogController', 'prune');
 
+// Alias hỗ trợ truy cập /audit-logs
+$router->get('audit-logs',                  'Admin\AuditLogController', 'index');
+$router->get('audit-logs/detail/{id}',      'Admin\AuditLogController', 'detail');
+$router->get('audit-logs/export',           'Admin\AuditLogController', 'export');
+$router->post('audit-logs/prune',           'Admin\AuditLogController', 'prune');
+
 // Phê duyệt thay đổi dữ liệu (Maker-Checker)
 $router->get('admin/change-requests',                'Admin\ApprovalController', 'index');
 $router->get('admin/change-requests/show/{id}',      'Admin\ApprovalController', 'show');
+
+// Alias hỗ trợ truy cập /change-requests
+$router->get('change-requests',                      'Admin\ApprovalController', 'index');
+$router->get('change-requests/show/{id}',            'Admin\ApprovalController', 'show');
 
 // Gửi nhắc nhở khẩn cấp cho GV (Admin -> Teacher Action Center)
 $router->post('admin/reminders/send',                 'Admin\ReminderController', 'send');

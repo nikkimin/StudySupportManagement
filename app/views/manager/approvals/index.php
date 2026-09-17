@@ -16,18 +16,25 @@ $currentKeyword = $filters['keyword'] ?? '';
 ?>
 
 <div class="container-fluid px-4 py-4">
-    <!-- Actions bar -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <!-- Page Header & Action bar -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h4 class="fw-extrabold text-on-surface mb-1 d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary fs-3">fact_check</span>
+                <span>Trung Tâm Phê Duyệt Đề Xuất Thay Đổi</span>
+            </h4>
+            <div class="text-outline small">Xem xét và phê duyệt hoặc từ chối các đề xuất thay đổi dữ liệu từ Ban Quản trị</div>
+        </div>
         <div class="d-flex align-items-center gap-2">
-            <a href="<?= url('manager/change-requests') ?>" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold d-inline-flex align-items-center gap-1 shadow-xs" title="Tải lại danh sách">
+            <a href="<?= url('manager/change-requests') ?>" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1 shadow-xs" title="Tải lại danh sách">
                 <span class="material-symbols-outlined fs-6">refresh</span>
                 <span>Làm mới</span>
             </a>
+            <a href="<?= url('manager/dashboard') ?>" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1 shadow-xs">
+                <span class="material-symbols-outlined fs-6">arrow_back</span>
+                <span>Về Dashboard</span>
+            </a>
         </div>
-        <a href="<?= url('manager/dashboard') ?>" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-semibold d-inline-flex align-items-center gap-1 shadow-xs">
-            <span class="material-symbols-outlined fs-6">arrow_back</span>
-            <span>Về Dashboard</span>
-        </a>
     </div>
 
     <!-- ═══ 2. 4 INTERACTIVE BENTO KPI STATUS CARDS ═══ -->
@@ -178,9 +185,9 @@ $currentKeyword = $filters['keyword'] ?? '';
                 </div>
 
                 <!-- Row 2: Action Type & Search Input -->
-                <div class="row g-2 align-items-center">
-                    <div class="col-12 col-md-3">
-                        <select name="action_type" class="form-select rounded-pill border" onchange="this.form.submit()">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div style="min-width: 180px;">
+                        <select name="action_type" class="form-select rounded-pill border py-2" onchange="this.form.submit()">
                             <option value="">-- Tất cả thao tác --</option>
                             <option value="create" <?= $currentAction === 'create' ? 'selected' : '' ?>>Thêm mới</option>
                             <option value="update" <?= $currentAction === 'update' ? 'selected' : '' ?>>Cập nhật</option>
@@ -189,20 +196,16 @@ $currentKeyword = $filters['keyword'] ?? '';
                             <option value="remove_student" <?= $currentAction === 'remove_student' ? 'selected' : '' ?>>Xóa học viên</option>
                         </select>
                     </div>
-                    <div class="col-12 col-md-6">
-                        <div class="position-relative">
-                            <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3 text-outline fs-5" style="pointer-events: none;">search</span>
-                            <input type="text" name="search" class="form-control rounded-pill border py-2 ps-5 pe-3" 
-                                   placeholder="Tìm theo tiêu đề, người đề xuất, mã #ID..." 
-                                   value="<?= htmlspecialchars($currentKeyword) ?>">
-                        </div>
+                    <div class="position-relative flex-grow-1" style="min-width: 240px;">
+                        <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3 text-outline fs-5" style="pointer-events: none;">search</span>
+                        <input type="text" name="search" class="form-control rounded-pill border py-2 ps-5 pe-3" 
+                               placeholder="Tìm theo tiêu đề, người đề xuất, mã #ID..." 
+                               value="<?= htmlspecialchars($currentKeyword) ?>">
                     </div>
-                    <div class="col-12 col-md-3">
-                        <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold w-100 d-inline-flex align-items-center justify-content-center gap-1 shadow-xs">
-                            <span class="material-symbols-outlined fs-5">filter_alt</span>
-                            <span>Lọc kết quả</span>
-                        </button>
-                    </div>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-1 shadow-xs flex-shrink-0">
+                        <span class="material-symbols-outlined fs-5">filter_alt</span>
+                        <span>Lọc kết quả</span>
+                    </button>
                 </div>
             </form>
         </div>
@@ -232,7 +235,7 @@ $currentKeyword = $filters['keyword'] ?? '';
                         <th class="py-3" style="width: 140px;">Người Đề Xuất</th>
                         <th class="py-3" style="width: 140px;">Thời Gian</th>
                         <th class="py-3" style="width: 120px;">Trạng Thái</th>
-                        <th class="pe-4 py-3 text-end" style="width: 110px;">Hành Động</th>
+                        <th class="pe-4 py-3 text-end" style="width: 140px;">Hành Động</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -358,9 +361,9 @@ $currentKeyword = $filters['keyword'] ?? '';
                                 </td>
 
                                 <!-- Hành động -->
-                                <td class="pe-4 text-end">
+                                <td class="pe-4 text-end" style="width: 140px;">
                                     <a href="<?= url('manager/change-requests/show/' . $r['id']) ?>" 
-                                       class="btn btn-sm <?= $r['status'] === 'pending' ? 'btn-primary shadow-xs' : 'btn-outline-primary' ?> rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-1">
+                                       class="btn btn-sm <?= $r['status'] === 'pending' ? 'btn-primary shadow-xs' : 'btn-outline-primary' ?> rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1">
                                         <span><?= $r['status'] === 'pending' ? 'Xem &amp; Duyệt' : 'Chi tiết' ?></span>
                                         <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
                                     </a>

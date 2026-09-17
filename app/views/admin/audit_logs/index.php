@@ -138,30 +138,35 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
 ?>
 
 <div class="container-fluid py-4 px-4">
-    <!-- Actions bar -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-        <div class="d-flex align-items-center gap-2">
-            <span class="badge bg-secondary-subtle text-secondary border px-3 py-2 rounded-pill fw-semibold d-inline-flex align-items-center gap-1">
+    <!-- Page Header & Actions bar -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h4 class="fw-extrabold text-on-surface mb-1 d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary fs-3">history</span>
+                <span>Nhật Ký &amp; Giám Sát Hoạt Động Hệ Thống</span>
+            </h4>
+            <div class="text-outline small">Theo dõi toàn bộ các hoạt động, truy cập và can thiệp cơ sở dữ liệu để đảm bảo an ninh và tuân thủ</div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="badge bg-secondary-subtle text-secondary border px-3 py-1.5 rounded-pill fw-semibold d-inline-flex align-items-center gap-1">
                 <span class="material-symbols-outlined fs-6">policy</span>
-                <span>Chính sách lưu trữ: 90 ngày</span>
+                <span>Lưu trữ 90 ngày</span>
             </span>
             <?php if (($currentUser['role'] ?? '') === ROLE_ADMIN): ?>
                 <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1 shadow-xs" data-bs-toggle="modal" data-bs-target="#pruneLogsModal">
                     <span class="material-symbols-outlined fs-6">auto_delete</span>
-                    <span>Dọn dẹp nhật ký cũ (> 90 ngày)</span>
+                    <span>Dọn dẹp log cũ</span>
                     <?php if (!empty($oldLogsCount) && $oldLogsCount > 0): ?>
-                        <span class="badge bg-danger text-white rounded-pill px-2 py-0.5 ms-1" style="font-size:0.75rem;"><?= number_format($oldLogsCount) ?></span>
+                        <span class="badge bg-danger text-white rounded-pill px-1.5 py-0.5 ms-1" style="font-size:0.7rem;"><?= number_format($oldLogsCount) ?></span>
                     <?php endif; ?>
                 </button>
             <?php endif; ?>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-            <a href="<?= url('admin/audit-logs/export?' . http_build_query($_GET)) ?>" class="btn btn-outline-success d-inline-flex align-items-center gap-2 shadow-sm rounded-pill px-3">
-                <span class="material-symbols-outlined fs-5">file_download</span>
-                <span>Xuất báo cáo (CSV / Excel)</span>
+            <a href="<?= url('admin/audit-logs/export?' . http_build_query($_GET)) ?>" class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-1 shadow-xs rounded-pill px-3 py-1.5 fw-semibold">
+                <span class="material-symbols-outlined fs-6">file_download</span>
+                <span>Xuất báo cáo</span>
             </a>
-            <a href="<?= url('admin/audit-logs') ?>" class="btn btn-outline-secondary d-inline-flex align-items-center gap-1 shadow-sm rounded-pill" title="Tải lại danh sách">
-                <span class="material-symbols-outlined fs-5">refresh</span>
+            <a href="<?= url('admin/audit-logs') ?>" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center shadow-xs rounded-pill px-2.5 py-1.5" title="Tải lại danh sách">
+                <span class="material-symbols-outlined fs-6">refresh</span>
             </a>
         </div>
     </div>
@@ -307,22 +312,22 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
 
             <form action="<?= url('admin/audit-logs') ?>" method="GET" id="filterForm">
                 <input type="hidden" name="quick_filter" value="<?= e($filters['quick_filter'] ?? '') ?>">
-                <div class="row g-3 align-items-end">
+                <div class="row g-2 align-items-end">
                     <!-- Từ ngày -->
-                    <div class="col-12 col-sm-6 col-md-2">
-                        <label class="form-label small fw-semibold text-muted mb-1">Từ ngày</label>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label extra-small fw-semibold text-muted mb-1">Từ ngày</label>
                         <input type="date" name="from_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['from_date'] ?? '') ?>">
                     </div>
 
                     <!-- Đến ngày -->
-                    <div class="col-12 col-sm-6 col-md-2">
-                        <label class="form-label small fw-semibold text-muted mb-1">Đến ngày</label>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label extra-small fw-semibold text-muted mb-1">Đến ngày</label>
                         <input type="date" name="to_date" class="form-control form-control-sm rounded-pill px-3" value="<?= e($filters['to_date'] ?? '') ?>">
                     </div>
 
                     <!-- Vai trò người dùng -->
-                    <div class="col-12 col-sm-6 col-md-2">
-                        <label class="form-label small fw-semibold text-muted mb-1">Vai trò thực hiện</label>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label extra-small fw-semibold text-muted mb-1">Vai trò thực hiện</label>
                         <select name="role" class="form-select form-select-sm rounded-pill px-3">
                             <option value="">-- Tất cả vai trò --</option>
                             <option value="admin" <?= ($filters['role'] ?? '') === 'admin' ? 'selected' : '' ?>>Quản trị viên (Admin)</option>
@@ -334,8 +339,8 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                     </div>
 
                     <!-- Phân hệ nghiệp vụ -->
-                    <div class="col-12 col-sm-6 col-md-2">
-                        <label class="form-label small fw-semibold text-muted mb-1">Phân hệ nghiệp vụ</label>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label extra-small fw-semibold text-muted mb-1">Phân hệ</label>
                         <select name="module" class="form-select form-select-sm rounded-pill px-3">
                             <option value="">-- Tất cả phân hệ --</option>
                             <?php foreach ($modules as $m): ?>
@@ -348,8 +353,8 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                     </div>
 
                     <!-- Ô tìm kiếm từ khóa -->
-                    <div class="col-12 col-sm-6 col-md-3">
-                        <label class="form-label small fw-semibold text-muted mb-1">Tìm kiếm từ khóa</label>
+                    <div class="col-8 col-md-3">
+                        <label class="form-label extra-small fw-semibold text-muted mb-1">Tìm kiếm từ khóa</label>
                         <div class="input-group input-group-sm">
                             <span class="input-group-text bg-light border-end-0 rounded-start-pill ps-3"><span class="material-symbols-outlined fs-6 text-muted">search</span></span>
                             <input type="text" name="search" class="form-control rounded-end-pill border-start-0 pe-3" placeholder="Tên, Email, IP, Hành động..." value="<?= e($filters['search'] ?? '') ?>">
@@ -357,9 +362,9 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                     </div>
 
                     <!-- Nút lọc -->
-                    <div class="col-12 col-sm-6 col-md-1 d-flex gap-2">
-                        <button type="submit" class="btn btn-sm btn-primary w-100 rounded-pill d-flex align-items-center justify-content-center py-2 fw-semibold shadow-xs" title="Áp dụng bộ lọc">
-                            <span class="material-symbols-outlined fs-6 me-1">filter_alt</span> Lọc
+                    <div class="col-4 col-md-1 d-flex">
+                        <button type="submit" class="btn btn-sm btn-primary w-100 rounded-pill d-inline-flex align-items-center justify-content-center fw-semibold shadow-xs" style="min-height: 31px; height: 31px;" title="Áp dụng bộ lọc">
+                            <span class="material-symbols-outlined fs-6 me-0.5">filter_alt</span> Lọc
                         </button>
                     </div>
                 </div>
@@ -602,6 +607,7 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
 
 <script>
 // Từ điển dịch tên trường dữ liệu sang tiếng Việt thân thiện
+// Từ điển dịch tên trường dữ liệu sang tiếng Việt thân thiện
 const fieldDictionary = {
     'full_name': 'Họ và tên',
     'email': 'Địa chỉ Email',
@@ -661,28 +667,158 @@ const fieldDictionary = {
     'student_name': 'Tên học viên',
     'room': 'Phòng học',
     'schedule': 'Lịch học trong tuần',
-    'max_students': 'Sĩ số tối đa',
+    'max_students': 'Số lượng học viên (Sĩ số)',
     'enrolled_at': 'Thời gian ghi danh',
     'start_time': 'Giờ bắt đầu',
-    'end_time': 'Giờ kết thúc'
+    'end_time': 'Giờ kết thúc',
+    'rating_result': 'Kết quả xếp lớp / Đánh giá',
+    'overall_band': 'Điểm Overall Band',
+    'listening_score': 'Điểm Nghe (Listening)',
+    'reading_score': 'Điểm Đọc (Reading)',
+    'writing_score': 'Điểm Viết (Writing)',
+    'speaking_score': 'Điểm Nói (Speaking)',
+    'speaking_details': 'Chi tiết chấm thi Speaking',
+    'fluency': 'Độ trôi chảy (Fluency)',
+    'lexical': 'Vốn từ vựng (Lexical Resource)',
+    'grammar': 'Ngữ pháp (Grammar)',
+    'pronunciation': 'Phát âm (Pronunciation)',
+    'notes': 'Ghi chú bổ sung',
+    'criteria': 'Tiêu chí đánh giá',
+    'terms': 'Điều khoản hợp đồng'
 };
+
+function formatObjectAsFriendlyText(obj) {
+    if (!obj || (typeof obj === 'object' && Object.keys(obj).length === 0)) {
+        return '<span class="text-muted fst-italic">(trống)</span>';
+    }
+    const pairs = [];
+    for (const [k, v] of Object.entries(obj)) {
+        const label = fieldDictionary[k] || k.replace(/_/g, ' ');
+        let displayV = '';
+        if (v === null || v === undefined || v === '') {
+            displayV = '<span class="text-muted fst-italic">(trống)</span>';
+        } else if (typeof v === 'object') {
+            displayV = Array.isArray(v) ? (v.length ? escapeHtml(v.join(', ')) : '<span class="text-muted fst-italic">(trống)</span>') : formatObjectAsFriendlyText(v);
+        } else {
+            displayV = escapeHtml(String(v));
+        }
+        pairs.push(`<div class="py-0.5"><span class="text-secondary fw-semibold">${escapeHtml(label)}:</span> <span class="fw-medium">${displayV}</span></div>`);
+    }
+    return `<div class="p-2 rounded bg-white border small">${pairs.join('')}</div>`;
+}
+
+function getConciseStringValue(val, key) {
+    if (val === null || val === undefined || val === '' || (Array.isArray(val) && val.length === 0)) {
+        return '(trống)';
+    }
+    if (key === 'max_students') {
+        return `${val} học viên`;
+    }
+    if (typeof val === 'number' && key && (key.includes('price') || key.includes('amount'))) {
+        return new Intl.NumberFormat('vi-VN').format(val) + ' đ';
+    }
+    if (typeof val === 'boolean') {
+        return val ? 'Bật / Có' : 'Tắt / Không';
+    }
+    if (typeof val === 'object') {
+        if (Array.isArray(val)) {
+            return val.length ? val.join(', ') : '(trống)';
+        }
+        return Object.entries(val).map(([k, v]) => `${fieldDictionary[k] || k}: ${v}`).join('; ');
+    }
+    const plainMap = {
+        'active': 'Đang hoạt động',
+        'inactive': 'Đã khóa',
+        'locked': 'Đã khóa',
+        'draft': 'Bản nháp',
+        'approved': 'Đã phê duyệt',
+        'rejected': 'Đã từ chối',
+        'pending': 'Chờ duyệt',
+        'pending_approval': 'Chờ phê duyệt',
+        'in_progress': 'Đang xử lý',
+        'completed': 'Hoàn thành'
+    };
+    return plainMap[String(val)] || String(val);
+}
 
 // Từ điển dịch giá trị sang tiếng Việt
 function formatFriendlyValue(val, key) {
-    if (val === null || val === undefined || val === '') {
-        return '<span class="text-muted fst-italic">(Để trống)</span>';
+    if (val === null || val === undefined || val === '' || (Array.isArray(val) && val.length === 0)) {
+        return '<span class="text-muted fst-italic">(trống)</span>';
     }
     if (typeof val === 'boolean') {
         return val ? '<span class="badge bg-success-subtle text-success">Bật / Có</span>' : '<span class="badge bg-secondary-subtle text-secondary">Tắt / Không</span>';
     }
-    if (typeof val === 'number') {
-        if (key && (key.includes('price') || key.includes('amount'))) {
-            return '<strong>' + new Intl.NumberFormat('vi-VN').format(val) + ' đ</strong>';
+    if (key === 'max_students' && val !== null && val !== undefined) {
+        return `<strong>${escapeHtml(String(val))} học viên</strong>`;
+    }
+
+    // Tiền tệ / Học phí
+    if (key && (key.includes('price') || key.includes('amount')) && !isNaN(val)) {
+        return '<strong class="text-success">' + new Intl.NumberFormat('vi-VN').format(Number(val)) + ' đ</strong>';
+    }
+
+    // Thumbnail / Avatar Image Preview Card
+    if (['thumbnail', 'avatar'].includes(key)) {
+        const strVal = String(val);
+        const fileName = strVal.split('/').pop();
+        const baseUploadUrl = '<?= asset('') ?>';
+        const imgUrl = strVal.startsWith('http') ? strVal : (baseUploadUrl + strVal.replace(/^\//, ''));
+        return `<div class="d-inline-flex align-items-center gap-2 p-1.5 rounded-3 bg-white border shadow-xs">
+            <img src="${escapeHtml(imgUrl)}" alt="Thumbnail" class="rounded object-fit-cover" style="width: 44px; height: 44px;" onerror="this.src='<?= asset('default_images/default.jpg') ?>'">
+            <div class="small"><span class="fw-semibold text-dark d-block text-truncate" style="max-width: 180px;" title="${escapeHtml(fileName)}">${escapeHtml(fileName)}</span><span class="text-muted extra-small">Hình ảnh</span></div>
+        </div>`;
+    }
+
+    // Mô tả / Ghi chú / Text dài (loại bỏ HTML và decode entities, scroll container)
+    if (['description', 'note', 'reason', 'reject_reason', 'content'].includes(key)) {
+        const tmp = document.createElement('DIV');
+        tmp.innerHTML = String(val);
+        const cleanText = (tmp.textContent || tmp.innerText || '').trim().replace(/\s+/g, ' ');
+        if (!cleanText) return '<span class="text-muted fst-italic">(trống)</span>';
+        if (cleanText.length > 200) {
+            return `<div class="small text-body" style="max-height: 110px; overflow-y: auto; line-height: 1.5;">${escapeHtml(cleanText)}</div>`;
         }
+        return `<div class="small text-body">${escapeHtml(cleanText)}</div>`;
+    }
+
+    // Trình độ (level)
+    if (key === 'level') {
+        const levelMap = {
+            'beginner': '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Cơ bản (Beginner)</span>',
+            'intermediate': '<span class="badge bg-primary-subtle text-primary border border-primary-subtle">Trung cấp (Intermediate)</span>',
+            'advanced': '<span class="badge bg-purple-subtle text-purple border border-purple-subtle">Nâng cao (Advanced)</span>'
+        };
+        return levelMap[String(val)] || escapeHtml(String(val));
+    }
+
+    // Ngày tháng
+    if (['start_date', 'end_date', 'birthday', 'lesson_date'].includes(key)) {
+        const d = new Date(val);
+        if (!isNaN(d.getTime())) {
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear();
+            return `<span class="fw-medium text-dark">${day}/${month}/${year}</span>`;
+        }
+    }
+
+    if (typeof val === 'number') {
         return val.toString();
     }
+
     if (typeof val === 'object') {
-        return '<pre class="mb-0 small bg-light p-2 rounded">' + JSON.stringify(val, null, 2) + '</pre>';
+        if (Array.isArray(val)) {
+            if (val.length === 0) return '<span class="text-muted fst-italic">(trống)</span>';
+            const items = val.map(item => {
+                if (typeof item === 'object') {
+                    return `<li>${formatObjectAsFriendlyText(item)}</li>`;
+                }
+                return `<li>${escapeHtml(String(item))}</li>`;
+            }).join('');
+            return `<ul class="mb-0 ps-3 small">${items}</ul>`;
+        }
+        return formatObjectAsFriendlyText(val);
     }
 
     const str = String(val);
@@ -715,23 +851,12 @@ function formatFriendlyValue(val, key) {
 
 function escapeHtml(text) {
     if (!text) return '';
-    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
-
-let modalShowingAll = false;
-window.toggleModalDiffRows = function() {
-    modalShowingAll = !modalShowingAll;
-    const unchanged = document.querySelectorAll('.modal-diff-row.is-unchanged');
-    const btn = document.getElementById('btnToggleModalDiff');
-    unchanged.forEach(r => r.classList.toggle('d-none', !modalShowingAll));
-    if (btn) {
-        btn.textContent = modalShowingAll ? `Chỉ xem thay đổi (${window.modalChangedCount})` : `Xem tất cả thuộc tính (${window.modalAllKeysCount})`;
-    }
-};
 
 function viewLogDetail(id) {
     const modalEl = document.getElementById('logDetailModal');
-    const modal = new bootstrap.Modal(modalEl);
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
     const contentEl = document.getElementById('logDetailContent');
     
     contentEl.innerHTML = `
@@ -741,102 +866,237 @@ function viewLogDetail(id) {
         </div>
     `;
     modal.show();
-    modalShowingAll = false;
 
-    fetch('<?= url("admin/audit-logs/detail/") ?>' + id)
+    fetch('<?= url("admin/audit-logs/detail") ?>/' + encodeURIComponent(id))
         .then(res => res.json())
         .then(res => {
             if (!res.success) {
-                contentEl.innerHTML = `<div class="alert alert-danger mb-0">${res.message || 'Không thể tải thông tin.'}</div>`;
+                contentEl.innerHTML = `<div class="alert alert-danger mb-0">${escapeHtml(res.message || 'Không thể tải thông tin.')}</div>`;
                 return;
             }
 
             const data = res.data;
-            const oldData = data.old_data || {};
-            const newData = data.new_data || {};
-
-            // Bỏ qua các trường kỹ thuật không cần thiết
-            const techIgnored = ['password', 'created_at', 'updated_at', 'deleted_at', 'remember_token', 'token', 'email_verified_at', 'enrolled_month'];
-            const allKeys = Array.from(new Set([...Object.keys(oldData), ...Object.keys(newData)])).filter(k => !techIgnored.includes(k));
-
+            const diffSummary = data.diff_summary;
             let diffSection = '';
 
-            if (allKeys.length > 0) {
-                let diffRows = '';
-                let changedCount = 0;
-                allKeys.forEach(key => {
-                    const label = fieldDictionary[key] || (key.startsWith('student_') ? `Học viên #${key.replace('student_', '')}` : key.replace(/_/g, ' '));
-                    const oldValHtml = oldData[key] !== undefined ? formatFriendlyValue(oldData[key], key) : '<span class="text-muted fst-italic">(Chưa có dữ liệu)</span>';
-                    const newValHtml = newData[key] !== undefined ? formatFriendlyValue(newData[key], key) : '<span class="text-muted fst-italic">(Đã xóa)</span>';
-                    
-                    const isChanged = JSON.stringify(oldData[key]) !== JSON.stringify(newData[key]);
-                    if (isChanged) changedCount++;
-
-                    diffRows += `
-                        <tr class="modal-diff-row ${isChanged ? 'is-changed' : 'is-unchanged d-none'}">
-                            <td class="fw-semibold text-body" style="width: 28%;">
-                                <div class="d-flex align-items-center gap-1.5">
-                                    <span class="material-symbols-outlined fs-6 text-primary">label</span>
-                                    <span>${escapeHtml(label)}</span>
-                                </div>
-                            </td>
-                            <td style="width: 36%;">
-                                <div class="p-2.5 rounded-3 border" style="background-color: #FEF2F2; border-color: #FECACA !important;">
-                                    <div class="extra-small text-danger fw-bold mb-1 d-flex align-items-center gap-1">
-                                        <span class="material-symbols-outlined fs-6">remove_circle_outline</span>
-                                        <span>Trước khi sửa:</span>
+            // 1. Nếu có diff_summary chuẩn từ Backend API
+            if (Array.isArray(diffSummary)) {
+                if (diffSummary.length > 0) {
+                    let diffRows = '';
+                    diffSummary.forEach(item => {
+                        diffRows += `
+                            <div class="border-bottom">
+                                <div class="px-3 py-2 bg-light border-bottom d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined fs-6 text-primary">${escapeHtml(item.icon || 'label')}</span>
+                                        <span class="fw-bold text-dark small">${escapeHtml(item.label)}</span>
                                     </div>
-                                    <div class="${isChanged ? 'text-decoration-line-through text-danger-emphasis' : 'text-muted'} small">${oldValHtml}</div>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill extra-small fw-semibold">Thay đổi</span>
                                 </div>
-                            </td>
-                            <td style="width: 36%;">
-                                <div class="p-2.5 rounded-3 border" style="background-color: #F0FDF4; border-color: #BBF7D0 !important;">
-                                    <div class="extra-small text-success fw-bold mb-1 d-flex align-items-center gap-1">
-                                        <span class="material-symbols-outlined fs-6">add_circle_outline</span>
-                                        <span>Sau khi sửa:</span>
+                                <div class="row g-0">
+                                    <div class="col-6 p-3 border-end" style="background-color: #FEF2F2;">
+                                        <div class="text-danger small mb-1.5 d-flex align-items-center gap-1">
+                                            <span class="material-symbols-outlined fs-6">remove_circle_outline</span>
+                                            <span class="fw-semibold">Trước:</span>
+                                        </div>
+                                        <div class="text-danger-emphasis small" style="line-height: 1.6;">
+                                            ${item.before_html}
+                                        </div>
                                     </div>
-                                    <div class="${isChanged ? 'fw-bold text-success-emphasis' : 'text-muted'} small">${newValHtml}</div>
+                                    <div class="col-6 p-3" style="background-color: #F0FDF4;">
+                                        <div class="text-success small mb-1.5 d-flex align-items-center gap-1">
+                                            <span class="material-symbols-outlined fs-6">add_circle_outline</span>
+                                            <span class="fw-semibold">Sau:</span>
+                                        </div>
+                                        <div class="text-success-emphasis fw-bold small" style="line-height: 1.6;">
+                                            ${item.after_html}
+                                        </div>
+                                    </div>
                                 </div>
-                            </td>
-                        </tr>
-                    `;
-                });
+                            </div>
+                        `;
+                    });
 
-                window.modalAllKeysCount = allKeys.length;
-                window.modalChangedCount = changedCount;
+                    diffSection = `
+                        <div class="card border shadow-sm rounded-4 overflow-hidden mt-4">
+                            <!-- Header -->
+                            <div class="card-header bg-white border-bottom py-2.5 px-3.5 d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="material-symbols-outlined text-primary fs-5">compare_arrows</span>
+                                    <h6 class="fw-bold mb-0 text-dark">So sánh Thay đổi Dữ liệu (Trước &amp; Sau)</h6>
+                                </div>
+                                <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1 small fw-bold">
+                                    ${diffSummary.length} thuộc tính thay đổi
+                                </span>
+                            </div>
 
-                diffSection = `
-                    <div class="mt-4">
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <h6 class="fw-bold mb-0 d-flex align-items-center gap-2 text-primary">
-                                <span class="material-symbols-outlined fs-5">compare_arrows</span>
-                                <span>Bảng so sánh thông tin thay đổi (Visual Diff)</span>
-                            </h6>
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">${changedCount} trường thay đổi</span>
-                                ${allKeys.length > changedCount ? `
-                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 extra-small fw-bold" id="btnToggleModalDiff" onclick="toggleModalDiffRows()">
-                                    Xem tất cả thuộc tính (${allKeys.length})
-                                </button>` : ''}
+                            <!-- 2 Cột Tiêu đề Trước & Sau -->
+                            <div class="row g-0 border-bottom bg-light">
+                                <div class="col-6 p-2.5 px-3 border-end">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-1.5">
+                                            <span class="material-symbols-outlined text-danger fs-6">history</span>
+                                            <span class="fw-bold text-danger text-uppercase small">Trước khi thay đổi</span>
+                                        </div>
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-0.5 rounded-pill extra-small">Cũ</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 p-2.5 px-3">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div class="d-flex align-items-center gap-1.5">
+                                            <span class="material-symbols-outlined text-success fs-6">update</span>
+                                            <span class="fw-bold text-success text-uppercase small">Sau khi thay đổi</span>
+                                        </div>
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill extra-small">Mới</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Danh sách mục thay đổi -->
+                            <div class="card-body p-0">
+                                ${diffRows}
                             </div>
                         </div>
-                        <div class="table-responsive rounded-3 border">
-                            <table class="table table-bordered align-middle mb-0">
-                                <thead class="table-light small text-uppercase">
-                                    <tr>
-                                        <th>Thuộc tính</th>
-                                        <th>Dữ liệu cũ (Trước khi sửa)</th>
-                                        <th>Dữ liệu mới (Sau khi sửa)</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${changedCount === 0 ? '<tr><td colspan="3" class="text-center py-3 text-muted">Không có trường dữ liệu nào bị thay đổi.</td></tr>' : ''}
-                                    ${diffRows}
-                                </tbody>
-                            </table>
+                    `;
+                } else {
+                    diffSection = `
+                        <div class="alert alert-light border rounded-3 text-center text-muted small py-3 mt-3 mb-0">
+                            <span class="material-symbols-outlined fs-4 d-block mb-1 text-secondary opacity-50">info</span>
+                            Hoạt động này không làm thay đổi các trường dữ liệu (chỉ ghi nhận thao tác hệ thống).
                         </div>
-                    </div>
-                `;
+                    `;
+                }
+            } else {
+                // 2. Fallback dự phòng nếu backend không có diff_summary
+                let oldData = data.old_data;
+                let newData = data.new_data;
+                if (typeof oldData === 'string') {
+                    try { oldData = JSON.parse(oldData); } catch (e) { oldData = {}; }
+                }
+                if (typeof newData === 'string') {
+                    try { newData = JSON.parse(newData); } catch (e) { newData = {}; }
+                }
+                if (!oldData || typeof oldData !== 'object') oldData = {};
+                if (!newData || typeof newData !== 'object') newData = {};
+
+                const techIgnored = [
+                    'password', 'created_at', 'updated_at', 'deleted_at', 'remember_token',
+                    'token', 'email_verified_at', 'enrolled_month', 'id', 'user_id', '_csrf_token'
+                ];
+                
+                // Với update, chỉ so sánh các khóa có mặt trong newData
+                const isUpdateAction = String(data.action || '').toUpperCase().includes('UPDATE');
+                const candidateKeys = (isUpdateAction && Object.keys(newData).length > 0)
+                    ? Object.keys(newData)
+                    : Array.from(new Set([...Object.keys(oldData), ...Object.keys(newData)]));
+                
+                const allKeys = candidateKeys.filter(k => !techIgnored.includes(k));
+
+                if (allKeys.length > 0) {
+                    let diffRows = '';
+                    let changedCount = 0;
+
+                    allKeys.forEach(key => {
+                        const label = fieldDictionary[key] || (key.startsWith('student_') ? `Học viên #${key.replace('student_', '')}` : key.replace(/_/g, ' '));
+                        const isOldDefined = oldData[key] !== undefined && oldData[key] !== null && oldData[key] !== '';
+                        const isNewDefined = newData[key] !== undefined && newData[key] !== null && newData[key] !== '';
+                        const oldValHtml = isOldDefined ? formatFriendlyValue(oldData[key], key) : '<span class="text-muted fst-italic">(trống)</span>';
+                        const newValHtml = isNewDefined ? formatFriendlyValue(newData[key], key) : '<span class="text-muted fst-italic">(trống)</span>';
+                        
+                        // Làm sạch để so sánh trực quan (Visual Diff Check)
+                        const tmpB = document.createElement('DIV');
+                        tmpB.innerHTML = oldValHtml;
+                        const plainB = (tmpB.textContent || tmpB.innerText || '').trim().replace(/\s+/g, ' ');
+
+                        const tmpA = document.createElement('DIV');
+                        tmpA.innerHTML = newValHtml;
+                        const plainA = (tmpA.textContent || tmpA.innerText || '').trim().replace(/\s+/g, ' ');
+
+                        // Nếu giá trị trực quan trước và sau đều giống nhau -> BỎ QUA KHÔNG HIỂN THỊ
+                        if (plainB === plainA) {
+                            return;
+                        }
+
+                        changedCount++;
+                        diffRows += `
+                            <div class="border-bottom">
+                                <div class="px-3 py-2 bg-light border-bottom d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined fs-6 text-primary">label</span>
+                                        <span class="fw-bold text-dark small">${escapeHtml(label)}</span>
+                                    </div>
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill extra-small fw-semibold">Thay đổi</span>
+                                </div>
+                                <div class="row g-0">
+                                    <div class="col-6 p-3 border-end" style="background-color: #FEF2F2;">
+                                        <div class="text-danger small mb-1.5 d-flex align-items-center gap-1">
+                                            <span class="material-symbols-outlined fs-6">remove_circle_outline</span>
+                                            <span class="fw-semibold">Trước:</span>
+                                        </div>
+                                        <div class="text-danger-emphasis small" style="line-height: 1.6;">
+                                            ${oldValHtml}
+                                        </div>
+                                    </div>
+                                    <div class="col-6 p-3" style="background-color: #F0FDF4;">
+                                        <div class="text-success small mb-1.5 d-flex align-items-center gap-1">
+                                            <span class="material-symbols-outlined fs-6">add_circle_outline</span>
+                                            <span class="fw-semibold">Sau:</span>
+                                        </div>
+                                        <div class="text-success-emphasis fw-bold small" style="line-height: 1.6;">
+                                            ${newValHtml}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    if (changedCount > 0) {
+                        diffSection = `
+                            <div class="card border shadow-sm rounded-4 overflow-hidden mt-4">
+                                <div class="card-header bg-white border-bottom py-2.5 px-3.5 d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="material-symbols-outlined text-primary fs-5">compare_arrows</span>
+                                        <h6 class="fw-bold mb-0 text-dark">So sánh Thay đổi Dữ liệu (Trước &amp; Sau)</h6>
+                                    </div>
+                                    <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1 small fw-bold">
+                                        ${changedCount} thuộc tính thay đổi
+                                    </span>
+                                </div>
+                                <div class="row g-0 border-bottom bg-light">
+                                    <div class="col-6 p-2.5 px-3 border-end">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <div class="d-flex align-items-center gap-1.5">
+                                                <span class="material-symbols-outlined text-danger fs-6">history</span>
+                                                <span class="fw-bold text-danger text-uppercase small">Trước khi thay đổi</span>
+                                            </div>
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-0.5 rounded-pill extra-small">Cũ</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 p-2.5 px-3">
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <div class="d-flex align-items-center gap-1.5">
+                                                <span class="material-symbols-outlined text-success fs-6">update</span>
+                                                <span class="fw-bold text-success text-uppercase small">Sau khi thay đổi</span>
+                                            </div>
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 rounded-pill extra-small">Mới</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body p-0">
+                                    ${diffRows}
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        diffSection = `
+                            <div class="alert alert-light border rounded-3 text-center text-muted small py-3 mt-3 mb-0">
+                                <span class="material-symbols-outlined fs-4 d-block mb-1 text-secondary opacity-50">info</span>
+                                Hoạt động này không làm thay đổi các trường dữ liệu (chỉ ghi nhận thao tác hệ thống).
+                            </div>
+                        `;
+                    }
+                }
             }
 
             contentEl.innerHTML = `
@@ -855,7 +1115,7 @@ function viewLogDetail(id) {
                             <div class="text-muted small mb-1">Thời gian thực hiện:</div>
                             <div class="fw-bold text-body fs-6 d-flex align-items-center gap-2">
                                 <span class="material-symbols-outlined text-success fs-5">schedule</span>
-                                <span>${data.created_at}</span>
+                                <span>${escapeHtml(data.created_at)}</span>
                             </div>
                         </div>
                         <div class="col-12">
@@ -879,44 +1139,18 @@ function viewLogDetail(id) {
                             </tr>
                             <tr>
                                 <th class="table-light">Đối tượng tác động</th>
-                                <td colspan="3">${data.target_type ? `<strong>${escapeHtml(data.target_type)}</strong> ${data.target_id ? '#' + data.target_id : ''}` : '<span class="text-muted">Không áp dụng</span>'}</td>
+                                <td colspan="3">${data.target_type ? `<strong>${escapeHtml(data.target_type)}</strong> ${data.target_id ? '#' + escapeHtml(String(data.target_id)) : ''}` : '<span class="text-muted">Không áp dụng</span>'}</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Bảng So Sánh Thay Đổi (Diff) -->
+                <!-- Bảng So Sánh Thay Đổi (Diff) 2 Bên -->
                 ${diffSection}
-
-                <!-- Tab phụ: Dữ liệu thô (JSON) dành cho kỹ thuật -->
-                <div class="mt-4 pt-3 border-top">
-                    <button class="btn btn-sm btn-link text-decoration-none text-muted p-0 d-flex align-items-center gap-1" type="button" data-bs-toggle="collapse" data-bs-target="#rawJsonCollapse" aria-expanded="false">
-                        <span class="material-symbols-outlined fs-6">code</span>
-                        <span>Xem chi tiết chuỗi kỹ thuật (Raw JSON)</span>
-                        <span class="material-symbols-outlined fs-6">expand_more</span>
-                    </button>
-                    <div class="collapse mt-2" id="rawJsonCollapse">
-                        <div class="p-3 bg-dark text-light rounded-3 font-monospace small" style="max-height: 200px; overflow-y: auto; white-space: pre-wrap; font-size: 0.75rem;">
-                            ${JSON.stringify({
-                                id: data.id,
-                                user_name: data.user_name,
-                                user_role: data.user_role,
-                                module: data.module,
-                                action: data.action,
-                                description: data.description,
-                                target_type: data.target_type,
-                                target_id: data.target_id,
-                                old_data: data.old_data,
-                                new_data: data.new_data,
-                                created_at: data.created_at
-                            }, null, 2)}
-                        </div>
-                    </div>
-                </div>
             `;
         })
         .catch(err => {
-            contentEl.innerHTML = `<div class="alert alert-danger mb-0">Lỗi khi tải chi tiết: ${err.message}</div>`;
+            contentEl.innerHTML = `<div class="alert alert-danger mb-0">Lỗi khi tải chi tiết: ${escapeHtml(err.message)}</div>`;
         });
 }
 </script>

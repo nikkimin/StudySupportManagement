@@ -744,11 +744,15 @@ class ChangeRequestModel extends Model
             case self::ENTITY_COURSE:
                 return array_merge($common, [
                     'name'         => ['label' => 'Tên khóa học', 'icon' => 'school'],
-                    'description'  => ['label' => 'Mô tả khóa học', 'icon' => 'description'],
+                    'thumbnail'    => ['label' => 'Ảnh bìa khóa học', 'icon' => 'image'],
+                    'level'        => ['label' => 'Trình độ khóa học', 'icon' => 'bar_chart'],
                     'price'        => ['label' => 'Học phí', 'icon' => 'payments'],
                     'duration'     => ['label' => 'Thời lượng / Số buổi', 'icon' => 'schedule'],
+                    'start_date'   => ['label' => 'Ngày khai giảng', 'icon' => 'calendar_month'],
+                    'end_date'     => ['label' => 'Ngày kết thúc', 'icon' => 'calendar_month'],
                     'entry_score'  => ['label' => 'Điểm đầu vào yêu cầu', 'icon' => 'flag'],
                     'target_score' => ['label' => 'Mục tiêu đầu ra', 'icon' => 'sports_score'],
+                    'description'  => ['label' => 'Mô tả khóa học', 'icon' => 'description'],
                 ]);
 
             case self::ENTITY_CLASS:
@@ -759,8 +763,8 @@ class ChangeRequestModel extends Model
                     'teacher_id'   => ['label' => 'Giảng viên phụ trách', 'icon' => 'person'],
                     'teacher_name' => ['label' => 'Tên giảng viên', 'icon' => 'person'],
                     'room'         => ['label' => 'Phòng học', 'icon' => 'meeting_room'],
-                    'schedule'     => ['label' => 'Lịch học trong tuần', 'icon' => 'calendar_month'],
-                    'max_students' => ['label' => 'Sĩ số tối đa', 'icon' => 'groups'],
+                    'schedule'     => ['label' => 'Lịch học', 'icon' => 'calendar_month'],
+                    'max_students' => ['label' => 'Số lượng học viên (Sĩ số)', 'icon' => 'groups'],
                     'student_ids'  => ['label' => 'Danh sách học viên', 'icon' => 'people'],
                 ]);
 
@@ -852,37 +856,99 @@ class ChangeRequestModel extends Model
     }
 
     /**
-     * Định dạng giá trị hiển thị thân thiện trên Diff View
+     * Định dạng giá trị hiển thị thân thiện trên Diff View (chuẩn người dùng, không code hóa)
      */
     public static function formatDisplayValue(string $field, mixed $value, string $entityType, ?array $extra = null): string
     {
-        if ($value === null || $value === '') {
-            return '<span class="text-muted fst-italic">(Chưa thiết lập / Trống)</span>';
+        if ($value === null || $value === '' || (is_array($value) && empty($value))) {
+            return '<span class="text-muted fst-italic">(trống)</span>';
         }
 
-        // Định dạng tiền tệ
-        if ($field === 'price') {
+        // Mô tả / Ghi chú / Nội dung văn bản (loại bỏ thẻ HTML và decode entities, tránh hiển thị code thô <h4>)
+        if (in_array($field, ['description', 'note', 'reason', 'reject_reason'])) {
+            $clean = trim(strip_tags(html_entity_decode((string)$value, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            $clean = preg_replace('/\s+/', ' ', $clean);
+            if (empty($clean)) {
+                return '<span class="text-muted fst-italic">(trống)</span>';
+            }
+            if (mb_strlen($clean) > 220) {
+                return '<div class="small text-body" style="max-height: 120px; overflow-y: auto; line-height: 1.5;">' . htmlspecialchars($clean) . '</div>';
+            }
+            return '<div class="small text-body">' . htmlspecialchars($clean) . '</div>';
+        }
+
+        // Ảnh đại diện / Thumbnail
+        if (in_array($field, ['thumbnail', 'avatar'])) {
+            if (empty($value)) {
+                return '<span class="text-muted fst-italic">(trống)</span>';
+            }
+            $imgUrl = asset((string)$value);
+            $fileName = basename((string)$value);
+            return '<div class="d-inline-flex align-items-center gap-2 p-1.5 rounded-3 bg-white border shadow-xs">'
+                 . '<img src="' . htmlspecialchars($imgUrl) . '" alt="Thumbnail" class="rounded object-fit-cover" style="width: 44px; height: 44px;" onerror="this.src=\'' . asset('default_images/default.jpg') . '\'">'
+                 . '<div class="small"><span class="fw-semibold text-dark d-block text-truncate" style="max-width: 180px;" title="' . htmlspecialchars($fileName) . '">' . htmlspecialchars($fileName) . '</span><span class="text-muted extra-small">Hình ảnh</span></div>'
+                 . '</div>';
+        }
+
+        // Trình độ khóa học (Level)
+        if ($field === 'level') {
+            $levelMap = [
+                'beginner'     => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Cơ bản (Beginner)</span>',
+                'intermediate' => '<span class="badge bg-primary-subtle text-primary border border-primary-subtle">Trung cấp (Intermediate)</span>',
+                'advanced'     => '<span class="badge bg-purple-subtle text-purple border border-purple-subtle">Nâng cao (Advanced)</span>',
+            ];
+            return $levelMap[$value] ?? htmlspecialchars((string)$value);
+        }
+
+        // Ngày tháng
+        if (in_array($field, ['start_date', 'end_date', 'birthday', 'lesson_date'])) {
+            $ts = strtotime((string)$value);
+            if ($ts) {
+                return '<span class="fw-medium text-dark">' . date('d/m/Y', $ts) . '</span>';
+            }
+        }
+
+        // Thời lượng
+        if ($field === 'duration' && $entityType === self::ENTITY_COURSE) {
+            return '<strong>' . (int)$value . ' buổi</strong>';
+        }
+        if ($field === 'duration_minutes') {
+            return '<strong>' . (int)$value . ' phút</strong>';
+        }
+
+        // Điểm đầu vào / Điểm mục tiêu
+        if (in_array($field, ['target_score', 'entry_score'])) {
+            return '<span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold px-2.5 py-1">' . htmlspecialchars((string)$value) . '</span>';
+        }
+
+        // Tiêu chuẩn tiền tệ
+        if ($field === 'price' || $field === 'original_price') {
             return '<strong class="text-success">' . formatCurrency((float)$value) . '</strong>';
+        }
+
+        // Sĩ số học viên
+        if ($field === 'max_students') {
+            return '<strong>' . (int)$value . ' học viên</strong>';
         }
 
         // Định dạng trạng thái
         if ($field === 'status') {
             $statusMap = [
-                'active'    => '<span class="badge bg-success">Đang hoạt động</span>',
-                'inactive'  => '<span class="badge bg-secondary">Ngừng hoạt động</span>',
-                'draft'     => '<span class="badge bg-warning text-dark">Bản nháp</span>',
-                'completed' => '<span class="badge bg-info text-dark">Đã hoàn thành</span>',
-                'pending'   => '<span class="badge bg-warning text-dark">Chờ xếp lớp / Chờ xử lý</span>',
+                'active'    => '<span class="badge bg-success-subtle text-success border border-success-subtle">Đang hoạt động</span>',
+                'inactive'  => '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Ngừng hoạt động</span>',
+                'draft'     => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Bản nháp</span>',
+                'completed' => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Đã hoàn thành</span>',
+                'pending'   => '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Chờ xếp lớp / Chờ xử lý</span>',
             ];
-            return $statusMap[$value] ?? '<span class="badge bg-light text-dark">' . htmlspecialchars((string)$value) . '</span>';
+            return $statusMap[$value] ?? '<span class="badge bg-light text-dark border">' . htmlspecialchars((string)$value) . '</span>';
         }
 
         // Loại hợp đồng
         if ($field === 'type' && $entityType === self::ENTITY_CONTRACT) {
             $typeMap = [
-                'application' => '<span class="badge bg-primary">Đơn đăng ký học</span>',
-                'service'     => '<span class="badge bg-success">Hợp đồng dịch vụ đào tạo</span>',
-                'labor'       => '<span class="badge bg-info text-dark">Hợp đồng nhân sự / Giảng dạy</span>',
+                'application' => '<span class="badge bg-primary-subtle text-primary border border-primary-subtle">Đơn đăng ký học</span>',
+                'service'     => '<span class="badge bg-success-subtle text-success border border-success-subtle">Hợp đồng đào tạo</span>',
+                'labor'       => '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Hợp đồng giảng dạy</span>',
             ];
             return $typeMap[$value] ?? htmlspecialchars((string)$value);
         }
@@ -890,7 +956,7 @@ class ChangeRequestModel extends Model
         // Kết quả đánh giá
         if ($field === 'rating_result' && $entityType === self::ENTITY_ASSESSMENT) {
             $isPass = (strtoupper((string)$value) === 'PASS');
-            return '<span class="badge ' . ($isPass ? 'bg-success' : 'bg-danger') . '">' . ($isPass ? 'ĐẠT (Pass)' : 'CHƯA ĐẠT (Fail)') . '</span>';
+            return '<span class="badge ' . ($isPass ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle') . '">' . ($isPass ? 'ĐẠT (Pass)' : 'CHƯA ĐẠT (Fail)') . '</span>';
         }
 
         // Overall Band
@@ -898,17 +964,30 @@ class ChangeRequestModel extends Model
             return '<strong class="text-primary fs-6">' . htmlspecialchars((string)$value) . '</strong>';
         }
 
-        // JSON tiêu chí chấm điểm
+        // Tiêu chí chi tiết chấm thi IELTS (Speaking & Writing) - hiển thị thân thiện không dùng JSON/bảng code
         if (in_array($field, ['speaking_details', 'writing_task1_details', 'writing_task2_details']) && $entityType === self::ENTITY_ASSESSMENT) {
             $decoded = is_string($value) ? json_decode($value, true) : (is_array($value) ? $value : null);
             if (is_array($decoded)) {
-                $html = '<div class="table-responsive"><table class="table table-sm table-bordered bg-light mb-0 font-monospace small">';
+                $criteriaNames = [
+                    'fluency_coherence'   => 'Độ lưu loát & Mạch lạc',
+                    'lexical_resource'    => 'Vốn từ vựng',
+                    'grammatical_range'   => 'Ngữ pháp & Độ chính xác',
+                    'grammar'             => 'Ngữ pháp & Cấu trúc câu',
+                    'pronunciation'       => 'Phát âm & Ngữ điệu',
+                    'task_achievement'    => 'Đáp ứng yêu cầu (Task 1)',
+                    'task_response'       => 'Đáp ứng yêu cầu (Task 2)',
+                    'coherence_cohesion'  => 'Tính liên kết & Mạch lạc',
+                ];
+                $itemsHtml = [];
                 foreach ($decoded as $k => $v) {
-                    $valStr = is_array($v) ? json_encode($v, JSON_UNESCAPED_UNICODE) : (string)$v;
-                    $html .= '<tr><td class="text-muted fw-bold" style="width:35%">' . htmlspecialchars((string)$k) . '</td><td>' . htmlspecialchars($valStr) . '</td></tr>';
+                    $critLabel = $criteriaNames[$k] ?? ucfirst(str_replace('_', ' ', $k));
+                    $valStr = is_array($v) ? implode(', ', $v) : (string)$v;
+                    $itemsHtml[] = '<div class="d-inline-flex align-items-center gap-1 bg-light border rounded-pill px-2.5 py-1 small me-1 mb-1">'
+                                 . '<span class="text-muted">' . htmlspecialchars($critLabel) . ':</span> '
+                                 . '<strong class="text-primary">' . htmlspecialchars($valStr) . '</strong>'
+                                 . '</div>';
                 }
-                $html .= '</table></div>';
-                return $html;
+                return '<div class="d-flex flex-wrap gap-1 mt-1">' . implode('', $itemsHtml) . '</div>';
             }
         }
 
@@ -917,7 +996,7 @@ class ChangeRequestModel extends Model
             $nameKey = str_replace('_id', '_name', $field);
             $name = $extra[$nameKey] ?? null;
             if ($name) {
-                return '<strong>' . htmlspecialchars($name) . '</strong> <span class="text-muted">(ID: #' . (int)$value . ')</span>';
+                return '<strong>' . htmlspecialchars($name) . '</strong> <span class="text-muted small">(ID: #' . (int)$value . ')</span>';
             }
             return 'ID: #' . (int)$value;
         }
@@ -927,22 +1006,21 @@ class ChangeRequestModel extends Model
             $nameKey = str_replace('_id', '_name', $field);
             $name = $extra[$nameKey] ?? null;
             if ($name) {
-                return '<strong>' . htmlspecialchars($name) . '</strong> <span class="text-muted">(#' . (int)$value . ')</span>';
+                return '<strong>' . htmlspecialchars($name) . '</strong> <span class="text-muted small">(#' . (int)$value . ')</span>';
             }
             return 'ID: #' . (int)$value;
         }
 
-        // Nội dung hợp đồng JSON
+        // Nội dung hợp đồng (JSON -> danh sách thân thiện)
         if ($field === 'content') {
             $decoded = is_string($value) ? json_decode($value, true) : (is_array($value) ? $value : null);
             if (is_array($decoded)) {
-                $html = '<div class="table-responsive"><table class="table table-sm table-bordered bg-light mb-0 font-monospace small">';
+                $itemsHtml = [];
                 foreach ($decoded as $k => $v) {
-                    $valStr = is_array($v) ? json_encode($v, JSON_UNESCAPED_UNICODE) : (string)$v;
-                    $html .= '<tr><td class="text-muted fw-bold" style="width:30%">' . htmlspecialchars((string)$k) . '</td><td>' . htmlspecialchars($valStr) . '</td></tr>';
+                    $valStr = is_array($v) ? implode(', ', array_map(fn($item) => is_array($item) ? json_encode($item, JSON_UNESCAPED_UNICODE) : (string)$item, $v)) : (string)$v;
+                    $itemsHtml[] = '<div class="mb-1 small"><span class="fw-semibold text-secondary">• ' . htmlspecialchars((string)$k) . ':</span> ' . htmlspecialchars($valStr) . '</div>';
                 }
-                $html .= '</table></div>';
-                return $html;
+                return '<div class="p-2 bg-light rounded-3 border mt-1">' . implode('', $itemsHtml) . '</div>';
             }
         }
 
@@ -950,13 +1028,156 @@ class ChangeRequestModel extends Model
         if ($field === 'student_ids' && is_array($value)) {
             $studentNames = $extra['student_names'] ?? [];
             if (!empty($studentNames)) {
-                $items = array_map(fn($n) => '<span class="badge bg-light text-dark border me-1 mb-1">' . htmlspecialchars($n) . '</span>', $studentNames);
-                return implode(' ', $items);
+                $items = array_map(fn($n) => '<span class="badge bg-light text-body border me-1 mb-1 px-2 py-1"><span class="material-symbols-outlined fs-6 align-middle me-0.5 text-primary">person</span>' . htmlspecialchars($n) . '</span>', $studentNames);
+                return '<div class="d-flex flex-wrap align-items-center gap-1">' . implode(' ', $items) . '</div>';
             }
-            return count($value) . ' học viên';
+            return '<strong>' . count($value) . ' học viên</strong>';
+        }
+
+        // Nếu là mảng thông thường
+        if (is_array($value)) {
+            $cleanItems = array_map(fn($item) => is_scalar($item) ? (string)$item : json_encode($item, JSON_UNESCAPED_UNICODE), $value);
+            return htmlspecialchars(implode(', ', $cleanItems));
         }
 
         return htmlspecialchars((string)$value);
+    }
+
+    /**
+     * So sánh 2 giá trị một cách thông minh (bỏ qua khác biệt định dạng kỹ thuật số/HTML entity)
+     */
+    public static function isValuesEqual(mixed $valBefore, mixed $valAfter, string $key): bool
+    {
+        $emptyBefore = ($valBefore === null || $valBefore === '' || (is_array($valBefore) && empty($valBefore)));
+        $emptyAfter  = ($valAfter === null || $valAfter === '' || (is_array($valAfter) && empty($valAfter)));
+        if ($emptyBefore && $emptyAfter) return true;
+        if ($emptyBefore !== $emptyAfter) return false;
+
+        // So sánh số (ví dụ: price '2000000.00' vs 2000000, target_score '1.5' vs 1.5)
+        if (is_numeric($valBefore) && is_numeric($valAfter)) {
+            return (float)$valBefore == (float)$valAfter;
+        }
+
+        // So sánh mảng
+        if (is_array($valBefore) || is_array($valAfter)) {
+            return json_encode($valBefore) === json_encode($valAfter);
+        }
+
+        // So sánh văn bản phong phú / rich text / HTML (loại bỏ thẻ và khoảng trắng thừa để tránh báo sai do & vs &amp;)
+        if (in_array($key, ['description', 'content', 'note', 'reason', 'reject_reason'])) {
+            $cleanB = trim(strip_tags(html_entity_decode((string)$valBefore, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            $cleanA = trim(strip_tags(html_entity_decode((string)$valAfter, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            $cleanB = preg_replace('/\s+/', ' ', $cleanB);
+            $cleanA = preg_replace('/\s+/', ' ', $cleanA);
+            return $cleanB === $cleanA;
+        }
+
+        return (string)$valBefore === (string)$valAfter;
+    }
+
+    /**
+     * Tạo danh sách tóm tắt các thay đổi trực quan (Visual Diff Summary)
+     * Thân thiện với người dùng thường: "Số lượng học viên: 18 → 30"
+     */
+    public static function getHumanReadableDiffSummary(array|string|null $before, array|string|null $after, string $action, string $entityType, ?array $extra = null): array
+    {
+        if (is_string($before)) {
+            $before = json_decode($before, true) ?: [];
+        }
+        if (is_string($after)) {
+            $after = json_decode($after, true) ?: [];
+        }
+        $before = is_array($before) ? $before : [];
+        $after  = is_array($after) ? $after : [];
+
+        $fieldLabels = self::getFieldLabels($entityType);
+
+        // Với hành động Cập nhật (Update), chỉ so sánh các trường dữ liệu có mặt trong $after
+        // để tránh hiển thị sai các cột DB không nằm trong form cập nhật (như start_date, level,...)
+        if ($action === self::ACTION_UPDATE && !empty($after)) {
+            $allKeys = array_keys($after);
+        } else {
+            $allKeys = array_unique(array_merge(
+                array_keys($fieldLabels),
+                array_keys($before ?: []),
+                array_keys($after ?: [])
+            ));
+        }
+
+        $ignoredKeys = [
+            'password', 'created_at', 'updated_at', 'enrolled_month', 'id', 'deleted_at',
+            'remember_token', 'token', 'email_verified_at', 'user_id', '_csrf_token'
+        ];
+        $allKeys = array_diff($allKeys, $ignoredKeys);
+
+        $summary = [];
+
+        foreach ($allKeys as $key) {
+            $valBefore = $before[$key] ?? null;
+            $valAfter  = $after[$key] ?? null;
+
+            $isChanged = false;
+            if ($action === self::ACTION_CREATE || $action === self::ACTION_DELETE) {
+                $isChanged = true;
+            } elseif ($action === self::ACTION_ADD_STUDENT || $action === self::ACTION_REMOVE_STUDENT) {
+                $isChanged = !empty($valAfter) || !empty($valBefore);
+            } else {
+                $isChanged = !self::isValuesEqual($valBefore, $valAfter, $key);
+            }
+
+            if (!$isChanged) {
+                continue;
+            }
+
+            $fInfo = $fieldLabels[$key] ?? [
+                'label' => ucfirst(str_replace('_', ' ', $key)),
+                'icon'  => 'label'
+            ];
+
+            // Render trước và sau
+            $beforeHtml = ($valBefore === null || $valBefore === '' || (is_array($valBefore) && empty($valBefore)))
+                ? '<span class="text-muted fst-italic">(trống)</span>'
+                : self::formatDisplayValue($key, $valBefore, $entityType, $extra);
+
+            $afterHtml = ($valAfter === null || $valAfter === '' || (is_array($valAfter) && empty($valAfter)))
+                ? '<span class="text-muted fst-italic">(trống)</span>'
+                : self::formatDisplayValue($key, $valAfter, $entityType, $extra);
+
+            // Plain text cho tóm tắt & kiểm tra đối soát trực quan (Visual Diff Check)
+            $cleanBefore = trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string)$beforeHtml, ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
+            $cleanAfter  = trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode((string)$afterHtml, ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
+
+            // Nếu giá trị trực quan trước và sau đều giống nhau (hoặc cùng rỗng): KHÔNG HIỂN THỊ
+            if ($action !== self::ACTION_CREATE && $action !== self::ACTION_DELETE) {
+                if ($cleanBefore === $cleanAfter || $beforeHtml === $afterHtml) {
+                    continue;
+                }
+            }
+
+            $beforePlain = strip_tags($beforeHtml);
+            $afterPlain  = strip_tags($afterHtml);
+
+            if ($action === 'create') {
+                $diffText = "{$fInfo['label']}: (trống) → {$afterPlain}";
+            } elseif ($action === 'delete') {
+                $diffText = "{$fInfo['label']}: {$beforePlain} → (Đã xóa)";
+            } else {
+                $diffText = "{$fInfo['label']}: {$beforePlain} → {$afterPlain}";
+            }
+
+            $summary[] = [
+                'key'          => $key,
+                'label'        => $fInfo['label'],
+                'icon'         => $fInfo['icon'],
+                'before_html'  => $beforeHtml,
+                'after_html'   => $afterHtml,
+                'before_plain' => $beforePlain,
+                'after_plain'  => $afterPlain,
+                'diff_text'    => $diffText,
+            ];
+        }
+
+        return $summary;
     }
 }
 

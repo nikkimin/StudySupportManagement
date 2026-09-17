@@ -89,25 +89,73 @@ class AuditLogController extends Controller
         $oldData = $log['old_data'] ? json_decode($log['old_data'], true) : null;
         $newData = $log['new_data'] ? json_decode($log['new_data'], true) : null;
 
+        $targetType = strtolower(trim((string)($log['target_type'] ?? '')));
+        $module     = strtolower(trim((string)($log['module'] ?? '')));
+        $actionRaw  = strtoupper(trim((string)($log['action'] ?? '')));
+
+        // Map sang entityType tương thích
+        $entityType = 'course';
+        if (str_contains($targetType, 'course') || str_contains($module, 'course')) {
+            $entityType = 'course';
+        } elseif (str_contains($targetType, 'class') || str_contains($module, 'class')) {
+            $entityType = 'class';
+        } elseif (str_contains($targetType, 'contract') || str_contains($module, 'contract')) {
+            $entityType = 'contract';
+        } elseif (str_contains($targetType, 'enrollment') || str_contains($module, 'enrollment')) {
+            $entityType = 'enrollment';
+        } elseif (str_contains($targetType, 'assessment') || str_contains($module, 'assessment')) {
+            $entityType = 'assessment';
+        } elseif (str_contains($targetType, 'appeal') || str_contains($actionRaw, 'APPEAL')) {
+            $entityType = 'grade_appeal';
+        } elseif (str_contains($targetType, 'user') || str_contains($module, 'user') || str_contains($module, 'student') || str_contains($module, 'teacher')) {
+            $entityType = 'user';
+        } else {
+            $entityType = $targetType ?: ($module ?: 'general');
+        }
+
+        // Map sang actionType tương thích
+        $actionType = 'update';
+        if (str_ends_with($actionRaw, '_CREATE') || str_starts_with($actionRaw, 'CREATE_')) {
+            $actionType = 'create';
+        } elseif (str_ends_with($actionRaw, '_DELETE') || str_starts_with($actionRaw, 'DELETE_')) {
+            $actionType = 'delete';
+        } elseif (str_contains($actionRaw, 'ADD_STUDENT')) {
+            $actionType = 'add_student';
+        } elseif (str_contains($actionRaw, 'REMOVE_STUDENT')) {
+            $actionType = 'remove_student';
+        }
+
+        $diffSummary = [];
+        if (!empty($oldData) || !empty($newData)) {
+            require_once __DIR__ . '/../../models/ChangeRequestModel.php';
+            $diffSummary = ChangeRequestModel::getHumanReadableDiffSummary(
+                $oldData ?: [],
+                $newData ?: [],
+                $actionType,
+                $entityType
+            );
+        }
+
         $this->json([
             'success' => true,
             'data'    => [
-                'id'          => $log['id'],
-                'user_id'     => $log['user_id'],
-                'user_name'   => $log['user_name'] ?? 'Khách / Hệ thống',
-                'user_role'   => $log['user_role'] ?? 'guest',
-                'action'      => $log['action'],
-                'module'      => $log['module'],
-                'description' => $log['description'],
-                'target_type' => $log['target_type'],
-                'target_id'   => $log['target_id'],
-                'old_data'    => $oldData,
-                'new_data'    => $newData,
-                'ip_address'  => $log['ip_address'],
-                'user_agent'  => $log['user_agent'],
-                'device'      => $log['device'] ?? 'Máy tính bàn (Desktop)',
-                'created_at'  => formatDateTime($log['created_at']),
-                'raw_created' => $log['created_at'],
+                'id'           => $log['id'],
+                'user_id'      => $log['user_id'],
+                'user_name'    => $log['user_name'] ?? 'Khách / Hệ thống',
+                'user_role'    => $log['user_role'] ?? 'guest',
+                'action'       => $log['action'],
+                'module'       => $log['module'],
+                'description'  => $log['description'],
+                'target_type'  => $log['target_type'],
+                'target_id'    => $log['target_id'],
+                'old_data'     => $oldData,
+                'new_data'     => $newData,
+                'diff_summary' => $diffSummary,
+                'ip_address'   => $log['ip_address'],
+                'user_agent'   => $log['user_agent'],
+                'device'       => $log['device'] ?? 'Máy tính bàn (Desktop)',
+                'created_at'   => formatDateTime($log['created_at']),
+                'raw_created'  => $log['created_at'],
             ]
         ]);
     }
