@@ -17,81 +17,300 @@ if (!$footerIsLoggedIn && !isset($footerCourses)) {
     }
 }
 ?>
+<?php
+$currentUser = Session::currentUser();
+$role = $currentUser['role'] ?? null;
+
+// Lối tắt động theo phân quyền người dùng
+if (!$footerIsLoggedIn) {
+    $footerQuickLinks = [
+        ['label' => 'Khóa học IELTS', 'url' => url('courses')],
+        ['label' => 'Lộ trình đào tạo', 'url' => url('lo-trinh')],
+        ['label' => 'Kho tài liệu học tập', 'url' => url('tai-lieu')],
+        ['label' => 'Tin tức & Thông báo', 'url' => url('tin-tuc')],
+        ['label' => 'Đăng ký kiểm tra trình độ', 'url' => url('course-registration')],
+    ];
+} elseif ($role === 'student') {
+    $footerQuickLinks = [
+        ['label' => 'Góc học tập cá nhân', 'url' => url('student/dashboard')],
+        ['label' => 'Lịch học cá nhân', 'url' => url('student/schedule')],
+        ['label' => 'Bảng điểm & Kết quả', 'url' => url('student/grades')],
+        ['label' => 'Luyện đề thi & Bài tập', 'url' => url('student/quizzes')],
+        ['label' => 'Kho tài liệu ôn luyện', 'url' => url('tai-lieu')],
+    ];
+} elseif ($role === 'teacher') {
+    $footerQuickLinks = [
+        ['label' => 'Bàn làm việc giảng viên', 'url' => url('teacher/dashboard')],
+        ['label' => 'Lịch giảng dạy hôm nay', 'url' => url('teacher/schedule')],
+        ['label' => 'Lớp học phụ trách', 'url' => url('teacher/classes')],
+        ['label' => 'Bài viết chờ chấm', 'url' => url('teacher/quizzes/pending-writing')],
+        ['label' => 'Ngân hàng đề thi', 'url' => url('teacher/quizzes')],
+    ];
+} elseif ($role === 'manager') {
+    $footerQuickLinks = [
+        ['label' => 'Bàn làm việc Quản lý', 'url' => url('manager/dashboard')],
+        ['label' => 'Quản lý học viên', 'url' => url('manager/students')],
+        ['label' => 'Báo cáo & Thống kê', 'url' => url('manager/reports')],
+        ['label' => 'Phê duyệt thay đổi', 'url' => url('manager/change-requests')],
+        ['label' => 'Yêu cầu hỗ trợ', 'url' => url('manager/support')],
+    ];
+} else { // admin
+    $footerQuickLinks = [
+        ['label' => 'Bảng điều khiển Admin', 'url' => url('admin/dashboard')],
+        ['label' => 'Quản lý người dùng', 'url' => url('admin/users/students')],
+        ['label' => 'Quản lý lớp học', 'url' => url('admin/classes')],
+        ['label' => 'Báo cáo điều hành', 'url' => url('admin/reports')],
+        ['label' => 'Nhật ký hệ thống', 'url' => url('admin/audit-logs')],
+    ];
+}
+?>
+
 <style>
-    .bg-footer-custom { background-color: #033366; }
-    .footer-custom a { text-decoration: none; color: #fff; }
-    .footer-custom a:hover { text-decoration: underline; }
-    .footer-title { padding-bottom: 10px; margin-bottom: 15px; font-size: 14px; }
-    .footer-links-list li { margin-bottom: 10px; font-size: 14px; }
-    .footer-links-list li strong { font-weight: normal; } /* Bỏ in đậm Cơ sở 1,2,3 nếu muốn giống hình, nhưng để lại cho đẹp cũng được */
-    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; margin-top: 30px; font-size: 14px; }
+/* ── Unified Modern Footer ── */
+.app-footer {
+    background-color: var(--surface-container-low, #F0F3FC);
+    border-top: 1px solid var(--outline-variant, rgba(0, 0, 0, 0.08));
+    color: var(--on-surface, #0d1c38);
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    font-size: 0.88rem;
+}
+
+.footer-brand-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--primary, #16538E);
+    letter-spacing: -0.2px;
+}
+
+.footer-desc {
+    color: var(--outline, #6B7A99);
+    line-height: 1.6;
+    font-size: 0.85rem;
+    max-width: 360px;
+}
+
+.footer-heading {
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: var(--primary, #16538E);
+    margin-bottom: 1.25rem;
+}
+
+.footer-nav-list li {
+    margin-bottom: 0.65rem;
+}
+
+.footer-nav-link {
+    color: var(--outline, #6B7A99);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: inline-block;
+}
+
+.footer-nav-link:hover {
+    color: var(--secondary, #F49819);
+    transform: translateX(3px);
+}
+
+.footer-contact-item {
+    color: var(--outline, #6B7A99);
+    line-height: 1.6;
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+}
+
+.footer-contact-item strong {
+    color: var(--on-surface, #0d1c38);
+    font-weight: 600;
+}
+
+.footer-contact-item a {
+    color: var(--outline, #6B7A99);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.footer-contact-item a:hover {
+    color: var(--secondary, #F49819);
+    text-decoration: underline;
+}
+
+/* Circular Social Buttons */
+.footer-social-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-container-lowest, #ffffff);
+    border: 1.5px solid var(--outline-variant, rgba(0, 0, 0, 0.12));
+    color: var(--primary, #16538E);
+    text-decoration: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    font-size: 0.95rem;
+}
+
+.footer-social-btn:hover {
+    background: var(--primary, #16538E);
+    border-color: var(--primary, #16538E);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(22, 83, 142, 0.25);
+}
+
+.footer-substrip {
+    border-top: 1px solid var(--outline-variant, rgba(0, 0, 0, 0.08));
+    color: var(--outline, #6B7A99);
+    font-size: 0.78rem;
+}
+
+.footer-substrip a {
+    color: var(--outline, #6B7A99);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.footer-substrip a:hover {
+    color: var(--secondary, #F49819);
+}
+
+.status-dot-pulse {
+    width: 7px;
+    height: 7px;
+    background-color: #22c55e;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+}
+
+/* Dark Mode Overrides */
+[data-theme="dark"] .app-footer {
+    background-color: var(--surface-container-low, #0a1324) !important;
+    border-color: var(--outline-variant, #243450) !important;
+    color: var(--on-surface, #E2EAFF) !important;
+}
+[data-theme="dark"] .footer-brand-title,
+[data-theme="dark"] .footer-heading {
+    color: var(--primary, #7BAEE8) !important;
+}
+[data-theme="dark"] .footer-desc,
+[data-theme="dark"] .footer-nav-link,
+[data-theme="dark"] .footer-contact-item,
+[data-theme="dark"] .footer-contact-item a,
+[data-theme="dark"] .footer-substrip,
+[data-theme="dark"] .footer-substrip a {
+    color: var(--outline, #A4B8D8) !important;
+}
+[data-theme="dark"] .footer-contact-item strong {
+    color: var(--on-surface, #E2EAFF) !important;
+}
+[data-theme="dark"] .footer-social-btn {
+    background: var(--surface-container, #101d34) !important;
+    border-color: var(--outline-variant, #243450) !important;
+    color: var(--primary, #7BAEE8) !important;
+}
+[data-theme="dark"] .footer-social-btn:hover {
+    background: var(--primary, #7BAEE8) !important;
+    border-color: var(--primary, #7BAEE8) !important;
+    color: #0d1c38 !important;
+}
+[data-theme="dark"] .footer-nav-link:hover {
+    color: var(--secondary, #F6A83E) !important;
+}
 </style>
 
-<footer class="footer-custom bg-footer-custom py-5 text-white">
+<footer class="app-footer pt-5 pb-3">
     <div class="container">
-        <div class="row g-4 justify-content-between">
+        <!-- 3 Cột Chính Chuẩn Theo Mẫu Tham Khảo -->
+        <div class="row g-4 justify-content-between mb-4">
+            
+            <!-- CỘT 1: THƯƠNG HIỆU & MẠNG XÃ HỘI -->
             <div class="col-12 col-md-5 col-lg-4">
-                <div class="mb-4">
-                    <a href="<?= url() ?>">
-                        <img src="<?= url('default_images/logo.svg') ?>" alt="IELTS LOGIN" class="img-fluid" style="max-height: 60px;">
+                <div class="mb-3">
+                    <a href="<?= url() ?>" class="text-decoration-none d-inline-block">
+                        <img src="<?= url('default_images/logo.svg') ?>" alt="IELTS LOGIN" style="max-height: 48px; width: auto;">
                     </a>
                 </div>
-                <h6 class="footer-title text-uppercase fw-bold mb-3">Cơ sở tại Hải Phòng</h6>
-                <div class="footer-divider mb-3"></div>
-                <ul class="list-unstyled footer-links-list">
-                    <li class="mb-2"><strong class="text-orange">Cơ sở 1:</strong> Số 92 Nguyễn Đức Cảnh, phường Lê Chân, Hải Phòng</li>
-                    <li class="mb-2"><strong class="text-orange">Cơ sở 2:</strong> Số 59 Trần Thành Ngọ, phường Phù Liễn, Hải Phòng</li>
-                    <li class="mb-2"><strong class="text-orange">Cơ sở 3:</strong> Số 205 đường tỉnh 351, phường An Dương, Hải Phòng</li>
+                <p class="footer-desc mb-3">
+                    Hệ thống quản lý và hỗ trợ học tập IELTS Login – Unlock your success
+                </p>
+                <!-- Hàng nút icon tròn (Social Buttons) -->
+                <div class="d-flex align-items-center gap-2 pt-1">
+                    <a href="mailto:IELTSloginhaiphong@gmail.com" class="footer-social-btn" title="Gửi Email trực tiếp" aria-label="Email">
+                        <i class="fa-regular fa-envelope"></i>
+                    </a>
+                    <a href="https://www.facebook.com/ilv.education" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="Theo dõi Fanpage Facebook ILV Education" aria-label="Facebook">
+                        <i class="fa-brands fa-facebook-f"></i>
+                    </a>
+                    <a href="https://zalo.me/0358648258" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="Nhắn tin Zalo tư vấn (0358 648 258)" aria-label="Zalo">
+                        <i class="fa-solid fa-comment-dots"></i>
+                    </a>
+                    <a href="tel:0358648258" class="footer-social-btn" title="Gọi Hotline tư vấn" aria-label="Hotline">
+                        <i class="fa-solid fa-phone"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- CỘT 2: LỐI TẮT (ĐỘNG THEO PHÂN QUYỀN) -->
+            <div class="col-6 col-md-3 col-lg-3">
+                <h6 class="footer-heading text-uppercase">LỐI TẮT</h6>
+                <ul class="list-unstyled footer-nav-list">
+                    <?php foreach ($footerQuickLinks as $lnk): ?>
+                        <li>
+                            <a href="<?= $lnk['url'] ?>" class="footer-nav-link">
+                                <?= e($lnk['label']) ?>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                    <?php if (!$footerIsLoggedIn): ?>
+                        <li>
+                            <a href="#" class="footer-nav-link text-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#registerModal">
+                                + Đăng ký tư vấn học
+                            </a>
+                        </li>
+                    <?php endif; ?>
                 </ul>
             </div>
 
-            <!-- Cột 2: Khóa học IELTS & Danh mục khác -->
-            <div class="col-12 col-md-3 col-lg-3">
-                <!-- Khóa học IELTS -->
-                <div class="mb-4">
-                    <h6 class="footer-title text-uppercase fw-bold mb-3">Khóa học IELTS</h6>
-                    <div class="footer-divider mb-3"></div>
-                    <ul class="list-unstyled footer-links-list">
-                        <li><a href="<?= url('courses') ?>">Xem tất cả khóa học</a></li>
-                        <li><a href="<?= url('lo-trinh') ?>">Lộ trình học</a></li>
-                    </ul>
-                </div>
-                <!-- Danh mục khác -->
-                <div>
-                    <h6 class="footer-title text-uppercase fw-bold mb-3">Danh mục khác</h6>
-                    <div class="footer-divider mb-3"></div>
-                    <ul class="list-unstyled footer-links-list">
-                        <li><a href="<?= url('gioi-thieu') ?>">Về <?= e(APP_NAME) ?></a></li>
-                        <li><a href="<?= url('giao-vien') ?>">Góc giảng viên</a></li>
-                        <li><a href="<?= url('tin-tuc') ?>">Tin tức</a></li>
-                        <li><a href="<?= url('tai-lieu') ?>">Tài liệu</a></li>
-                        <?php if (!$footerIsLoggedIn): ?>
-                            <li><a href="#" data-bs-toggle="modal" data-bs-target="#registerModal">Đăng ký học</a></li>
-                        <?php endif; ?>
-                    </ul>
-                </div>
-            </div>
-
-            <!-- Cột 3: Thông tin liên hệ -->
+            <!-- CỘT 3: LIÊN HỆ & CƠ SỞ -->
             <div class="col-12 col-md-4 col-lg-4">
-                <h6 class="footer-title text-uppercase fw-bold mb-3">Thông tin liên hệ</h6>
-                <div class="footer-divider mb-3"></div>
-                <ul class="list-unstyled footer-links-list">
-                    <li class="mb-2">
-                        <i class="fa-solid fa-phone me-2 text-orange"></i>
-                        <strong>Số điện thoại:</strong>
-                        <a href="tel:0358648258" class="text-white text-decoration-none">0358648258</a>
-                    </li>
-                    <li class="mb-2">
-                        <i class="fa-regular fa-envelope me-2 text-orange"></i>
-                        <strong>Email:</strong>
-                        <a href="mailto:IELTSloginhaiphong@gmail.com" class="text-white text-decoration-none">IELTSloginhaiphong@gmail.com</a>
-                    </li>
-                </ul>
+                <h6 class="footer-heading text-uppercase">LIÊN HỆ</h6>
+                <div class="footer-contact-item">
+                    <strong>Trụ sở:</strong> 92 Nguyễn Đức Cảnh, P. An Biên, Q. Lê Chân, Hải Phòng, Việt Nam
+                </div>
+                <div class="footer-contact-item">
+                    <strong>Hotline:</strong> <a href="tel:0358648258">0358 648 258</a> &bull; <a href="tel:0934247374">0934 247 374</a>
+                </div>
+                <div class="footer-contact-item">
+                    <strong>Email:</strong> <a href="mailto:IELTSloginhaiphong@gmail.com">IELTSloginhaiphong@gmail.com</a>
+                </div>
+                <div class="footer-contact-item small text-muted">
+                    <span>Thời gian làm việc: Thứ 2 – CN (08:00 – 21:30)</span>
+                </div>
             </div>
 
         </div>
 
+        <!-- DẢI CHÂN TRANG PHỤ (SUB-FOOTER STRIP) -->
+        <div class="footer-substrip pt-3 mt-4 d-flex flex-column flex-md-row align-items-center justify-content-between gap-2">
+            <div>
+                &copy; <?= date('Y') ?> <strong><?= e(APP_NAME) ?></strong>. Tất cả quyền được bảo lưu.
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="status-dot-pulse"></span>
+                <span style="font-size: 0.75rem; font-weight: 500;">Hệ thống ổn định · v2.5</span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <a href="<?= url('gioi-thieu') ?>">Về chúng tôi</a>
+                <span>&bull;</span>
+                <a href="<?= url('tai-lieu') ?>">Tài liệu</a>
+                <span>&bull;</span>
+                <a href="<?= url('support/requests') ?>">Hỗ trợ</a>
+            </div>
+        </div>
     </div>
 </footer>
 
@@ -140,15 +359,72 @@ if (!$footerIsLoggedIn && !isset($footerCourses)) {
                         data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#registerModal">
                     Đăng ký học ngay
                 </button>
-                <a href="<?= url('auth/login') ?>" class="btn btn-link text-primary text-decoration-none fw-medium p-0 m-0" style="font-size:0.9rem;">
+                <button type="button" class="btn btn-link text-primary text-decoration-none fw-medium p-0 m-0" style="font-size:0.9rem;"
+                        data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#footerForgotPasswordModal">
                     Quên mật khẩu?
-                </a>
+                </button>
             </div>
         </form>
 
         <p class="text-center text-secondary small mt-4 mb-0">
             Vui lòng liên hệ <strong>Quản lý / Admin</strong> nếu bạn chưa có tài khoản.
         </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL HƯỚNG DẪN QUÊN MẬT KHẨU -->
+<!-- ============================================================ -->
+<div class="modal fade" id="footerForgotPasswordModal" tabindex="-1" aria-labelledby="footerForgotPasswordModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius:18px;">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold text-primary-custom" id="footerForgotPasswordModalLabel">
+            <i class="fas fa-unlock-keyhole me-2"></i>Quên mật khẩu
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body pt-2">
+        <div class="alert alert-info border-0 rounded-3 small mb-3">
+            <i class="fas fa-shield-halved me-1"></i>
+            Tài khoản học viên và giảng viên được cấp và quản lý trực tiếp bởi <strong>Phòng Đào tạo / Học vụ</strong> nhằm bảo mật kết quả học tập.
+        </div>
+        <p class="text-secondary small mb-3">
+            Nếu quên mật khẩu hoặc chưa được cấp lại tài khoản, bạn vui lòng liên hệ ngay với trung tâm qua các kênh sau để được hỗ trợ cấp lại ngay:
+        </p>
+
+        <div class="d-flex flex-column gap-2 mb-3">
+            <a href="tel:0358648258" class="btn btn-outline-warning text-dark fw-bold text-start p-2.5 rounded-3 d-flex align-items-center gap-3">
+                <span class="d-inline-flex align-items-center justify-content-center bg-warning text-dark rounded-circle" style="width:36px;height:36px;">
+                    <i class="fas fa-phone"></i>
+                </span>
+                <div>
+                    <div class="small fw-bold">Hotline Học vụ & Đào tạo</div>
+                    <div class="fs-6 fw-bold text-primary-custom">0358 648 258</div>
+                </div>
+            </a>
+            <a href="https://zalo.me/0358648258" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary fw-bold text-start p-2.5 rounded-3 d-flex align-items-center gap-3">
+                <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle" style="width:36px;height:36px;">
+                    <i class="fas fa-comment-dots"></i>
+                </span>
+                <div>
+                    <div class="small fw-bold">Nhắn tin Zalo hỗ trợ trực tiếp</div>
+                    <div class="small text-secondary">Zalo OA: 0358 648 258 (Trực tuyến 08:00 - 21:00)</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="p-3 bg-light rounded-3 text-secondary small">
+            <i class="fas fa-envelope me-1 text-primary"></i>Email hỗ trợ kỹ thuật: <strong>support@englishcenter.edu.vn</strong>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 pt-0">
+        <button type="button" class="btn btn-light fw-medium px-4" data-bs-dismiss="modal">Đóng</button>
+        <button type="button" class="btn btn-primary-custom fw-medium px-4" data-bs-dismiss="modal" data-bs-toggle="modal" data-bs-target="#loginModal">
+            Quay lại Đăng nhập
+        </button>
       </div>
     </div>
   </div>

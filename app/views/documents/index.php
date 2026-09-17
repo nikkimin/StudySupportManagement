@@ -1,13 +1,11 @@
 <?php /* views/documents/index.php */ ?>
 <style>
     /* ── LIGHT MODE ── */
-    body { background-color: #F0F6FC !important; color: #0d1c38; }
-
     .doc-sidebar {
         background: #ffffff;
-        border-radius: 12px;
-        box-shadow: 0px 8px 24px rgba(26, 52, 100, 0.07);
-        border: 1px solid rgba(26, 52, 100, 0.08);
+        border-radius: 16px;
+        box-shadow: 0px 8px 24px rgba(22, 83, 142, 0.07);
+        border: 1px solid rgba(22, 83, 142, 0.08);
     }
     .doc-sidebar h5 {
         color: #4a5568;
@@ -19,38 +17,39 @@
         padding: 12px 20px;
         font-weight: 600;
         color: #334155;
-        border-radius: 8px;
+        border-radius: 12px;
         margin-bottom: 4px;
         transition: all 0.2s ease;
         font-size: 0.95rem;
     }
     .doc-sidebar .list-group-item.active {
-        background-color: #1A3464 !important;
+        background-color: var(--primary, #16538E) !important;
         color: #ffffff !important;
-        box-shadow: 0 4px 12px rgba(26,52,100,0.25);
+        box-shadow: 0 4px 12px rgba(22, 83, 142, 0.25);
     }
     .doc-sidebar .list-group-item:hover:not(.active) {
         background-color: #eef2ff;
-        color: #1A3464;
+        color: var(--primary, #16538E);
     }
 
     .doc-card {
         background: #ffffff;
-        border-radius: 12px;
-        box-shadow: 0px 8px 24px rgba(26, 52, 100, 0.06);
+        border-radius: 16px;
+        box-shadow: 0px 8px 24px rgba(22, 83, 142, 0.06);
         transition: all 0.3s ease;
-        border: 1px solid rgba(26, 52, 100, 0.08) !important;
+        border: 1px solid rgba(22, 83, 142, 0.08) !important;
+        overflow: hidden;
     }
     .doc-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0px 16px 36px rgba(26, 52, 100, 0.12);
-        border-color: rgba(26, 52, 100, 0.2) !important;
+        transform: translateY(-4px);
+        box-shadow: 0px 16px 36px rgba(22, 83, 142, 0.12);
+        border-color: rgba(22, 83, 142, 0.2) !important;
     }
     .doc-thumb {
         width: 160px;
         height: 110px;
         object-fit: cover;
-        border-radius: 8px;
+        border-radius: 10px;
         background: #e8eef8;
     }
 
@@ -63,19 +62,19 @@
         line-height: 1.4;
         transition: color 0.2s ease;
     }
-    .doc-card .doc-title-link:hover { color: #1A3464; }
+    .doc-card .doc-title-link:hover { color: var(--primary, #16538E); }
 
     /* Nút Vào Học */
     .btn-enter-learning {
-        background: linear-gradient(135deg, #1A3464, #0d1c38);
+        background: linear-gradient(135deg, var(--primary, #16538E), #0d3a66);
         color: #ffffff !important;
         font-weight: 700;
         font-size: 13px;
-        padding: 8px 16px;
-        border-radius: 8px;
+        padding: 8px 20px;
+        border-radius: 50px;
         text-decoration: none;
         transition: all 0.25s ease;
-        box-shadow: 0 4px 12px rgba(26, 52, 100, 0.25);
+        box-shadow: 0 4px 12px rgba(22, 83, 142, 0.25);
         display: inline-flex;
         align-items: center;
         gap: 5px;
@@ -84,8 +83,8 @@
     .btn-enter-learning:hover {
         background: linear-gradient(135deg, #F49819, #D9800A);
         color: #ffffff !important;
-        box-shadow: 0 4px 12px rgba(244,152,25,0.35);
-        transform: scale(1.03);
+        box-shadow: 0 6px 16px rgba(244,152,25,0.4);
+        transform: translateY(-2px);
     }
 
     /* Badge */
@@ -117,8 +116,6 @@
     }
 
     /* ── DARK MODE ── */
-    [data-theme="dark"] body { background-color: #0d1117 !important; color: #e2e8f0 !important; }
-
     [data-theme="dark"] .doc-sidebar {
         background: #161b27 !important;
         border-color: rgba(255,255,255,0.08) !important;
@@ -130,9 +127,9 @@
         color: #cbd5e1 !important;
     }
     [data-theme="dark"] .doc-sidebar .list-group-item.active {
-        background-color: #1A3464 !important;
+        background-color: var(--primary, #16538E) !important;
         color: #ffffff !important;
-        box-shadow: 0 4px 12px rgba(26,52,100,0.4) !important;
+        box-shadow: 0 4px 12px rgba(22, 83, 142, 0.4) !important;
     }
     [data-theme="dark"] .doc-sidebar .list-group-item:hover:not(.active) {
         background-color: rgba(255,255,255,0.06) !important;
@@ -212,9 +209,115 @@
     }
 
     [data-theme="dark"] .text-muted { color: #94a3b8 !important; }
+
+    /* Hero Section */
+    .doc-hero-section {
+        background: linear-gradient(135deg, #0d1c38 0%, #16538E 100%);
+        border-radius: 0 0 24px 24px;
+        box-shadow: 0 8px 24px rgba(13, 28, 56, 0.15);
+    }
+    [data-theme="dark"] .doc-hero-section {
+        background: linear-gradient(135deg, #070d18 0%, #0f172a 100%);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Quick Filter Pills */
+    .quick-filter-wrapper {
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-bottom: 6px;
+        -webkit-overflow-scrolling: touch;
+    }
+    .quick-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 18px;
+        border-radius: 50px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-decoration: none;
+        background: #ffffff;
+        color: #334155;
+        border: 1.5px solid rgba(22, 83, 142, 0.12);
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .quick-pill:hover {
+        border-color: var(--primary, #16538E);
+        color: var(--primary, #16538E);
+        transform: translateY(-2px);
+    }
+    .quick-pill.active {
+        background: var(--primary, #16538E);
+        color: #ffffff !important;
+        border-color: var(--primary, #16538E);
+        box-shadow: 0 4px 12px rgba(22, 83, 142, 0.25);
+    }
+    [data-theme="dark"] .quick-pill {
+        background: #161b27;
+        color: #cbd5e1;
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+    [data-theme="dark"] .quick-pill:hover {
+        border-color: #38bdf8;
+        color: #38bdf8;
+    }
+    [data-theme="dark"] .quick-pill.active {
+        background: #38bdf8;
+        color: #0b1120 !important;
+        border-color: #38bdf8;
+        box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35);
+    }
+
+    @media (max-width: 575.98px) {
+        .doc-card .d-flex.align-items-start {
+            flex-direction: column !important;
+        }
+        .doc-thumb {
+            width: 100% !important;
+            height: 150px !important;
+        }
+        .doc-card .d-flex.justify-content-between {
+            flex-direction: column !important;
+            gap: 8px !important;
+        }
+        .doc-card .d-flex.justify-content-between h5 {
+            max-width: 100% !important;
+        }
+        .doc-card p {
+            padding-right: 0 !important;
+        }
+    }
 </style>
 
-<div class="container my-5">
+<!-- Hero Section -->
+<div class="doc-hero-section py-5 text-center text-white position-relative mb-4">
+    <div class="container position-relative">
+        <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-1.5 mb-3 shadow-sm" style="font-size: 0.8rem;">
+            <i class="fas fa-graduation-cap me-1"></i> KHO ĐỀ THI THỬ & TÀI LIỆU CHUẨN IELTS
+        </span>
+        <h1 class="fw-bold mb-3 text-white display-6" style="font-size: calc(1.35rem + 1.2vw);">
+            Bộ Đề Thi Thử IELTS & Tài Liệu Tự Luyện Online
+        </h1>
+        <p class="lead mx-auto mb-4 text-light px-3" style="max-width: 720px; font-size: 0.98rem; opacity: 0.92; line-height: 1.6;">
+            Trải nghiệm giao diện thi mô phỏng định dạng chuẩn Cambridge & Actual Tests. Tự động tính giờ, tự động chấm điểm Listening, Reading và gửi bài luận Writing cho giáo viên chấm theo 4 tiêu chí.
+        </p>
+        <div class="d-flex justify-content-center flex-wrap gap-2 gap-sm-3 px-2">
+            <span class="badge bg-white bg-opacity-10 text-white px-3 py-2 rounded-pill border border-white border-opacity-20 font-monospace">
+                <i class="fas fa-circle-check text-warning me-1"></i> Miễn phí 100%
+            </span>
+            <span class="badge bg-white bg-opacity-10 text-white px-3 py-2 rounded-pill border border-white border-opacity-20 font-monospace">
+                <i class="fas fa-bolt text-warning me-1"></i> Chấm điểm tức thì (L/R)
+            </span>
+            <span class="badge bg-white bg-opacity-10 text-white px-3 py-2 rounded-pill border border-white border-opacity-20 font-monospace">
+                <i class="fas fa-floppy-disk text-warning me-1"></i> Tự động lưu đáp án
+            </span>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
     <div class="row">
         <!-- Main content -->
         <div class="col-12">
@@ -225,7 +328,31 @@
                 $isStaff = in_array($curRole, ['admin', 'teacher', 'manager']);
                 $isStudent = ($curRole === 'student');
                 $curAccess = $_GET['access_type'] ?? 'all';
+                $isAllSelected = empty($selectedCategories) || in_array('all', $selectedCategories);
             ?>
+
+            <!-- Quick Filter Pills -->
+            <div class="quick-filter-wrapper d-flex gap-2 mb-3">
+                <a href="<?= url('tai-lieu') ?>" class="quick-pill <?= $isAllSelected ? 'active' : '' ?>">
+                    <i class="fas fa-layer-group"></i> Tất cả
+                </a>
+                <a href="<?= url('tai-lieu?category[]=bo-de-r') ?>" class="quick-pill <?= in_array('bo-de-r', $selectedCategories) ? 'active' : '' ?>">
+                    <i class="fas fa-book-open text-primary"></i> IELTS Reading
+                </a>
+                <a href="<?= url('tai-lieu?category[]=bo-de-l') ?>" class="quick-pill <?= in_array('bo-de-l', $selectedCategories) ? 'active' : '' ?>">
+                    <i class="fas fa-headphones text-info"></i> IELTS Listening
+                </a>
+                <a href="<?= url('tai-lieu?category[]=bo-de-w') ?>" class="quick-pill <?= in_array('bo-de-w', $selectedCategories) ? 'active' : '' ?>">
+                    <i class="fas fa-pen-nib text-warning"></i> IELTS Writing
+                </a>
+                <a href="<?= url('tai-lieu?category[]=tai-lieu') ?>" class="quick-pill <?= in_array('tai-lieu', $selectedCategories) ? 'active' : '' ?>">
+                    <i class="fas fa-file-pdf text-danger"></i> Tài liệu giáo trình
+                </a>
+                <a href="<?= url('tai-lieu?category[]=bieu-mau') ?>" class="quick-pill <?= in_array('bieu-mau', $selectedCategories) ? 'active' : '' ?>">
+                    <i class="fas fa-file-lines text-secondary"></i> Biểu mẫu
+                </a>
+            </div>
+
             <!-- Search bar -->
             <div class="doc-search-bar p-3 mb-4">
                 <form action="<?= url('tai-lieu') ?>" method="GET" class="row g-2 align-items-center">
@@ -253,22 +380,10 @@
                     <div class="col-auto ms-auto d-flex gap-2">
                         <div class="dropdown">
                             <button class="btn btn-filter dropdown-toggle px-4 d-flex align-items-center h-100 rounded-pill" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
-                                <i class="fas fa-filter me-2"></i>Danh mục
+                                <i class="fas fa-filter me-2"></i>Chi tiết bộ lọc
                             </button>
                             <div class="dropdown-menu dropdown-menu-end p-3 shadow border-0" aria-labelledby="filterDropdown" style="min-width: 280px; border-radius: 12px;">
-                                <h6 class="dropdown-header px-0 fw-bold text-uppercase small text-muted mb-2">Danh mục chính</h6>
-                                
-                                <div class="form-check mb-2">
-                                    <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="tai-lieu" id="cat-tai-lieu" <?= in_array('tai-lieu', $selectedCategories) ? 'checked' : '' ?>>
-                                    <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-tai-lieu">Tài liệu</label>
-                                </div>
-                                <div class="form-check mb-2">
-                                    <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="bieu-mau" id="cat-bieu-mau" <?= in_array('bieu-mau', $selectedCategories) ? 'checked' : '' ?>>
-                                    <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-bieu-mau">Biểu mẫu</label>
-                                </div>
-
-                                <hr class="dropdown-divider my-2 opacity-25">
-                                <h6 class="dropdown-header px-0 fw-bold text-uppercase small text-primary mb-2">Bộ đề tự luyện mô phỏng</h6>
+                                <h6 class="dropdown-header px-0 fw-bold text-uppercase small text-muted mb-2">Bộ đề tự luyện mô phỏng</h6>
                                 
                                 <div class="form-check mb-2">
                                     <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="bo-de-r" id="cat-bo-de-r" <?= in_array('bo-de-r', $selectedCategories) ? 'checked' : '' ?>>
@@ -282,16 +397,24 @@
                                     <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="bo-de-w" id="cat-bo-de-w" <?= in_array('bo-de-w', $selectedCategories) ? 'checked' : '' ?>>
                                     <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-bo-de-w">Writing (W)</label>
                                 </div>
+                                
+                                <hr class="dropdown-divider my-2 opacity-25">
+                                <h6 class="dropdown-header px-0 fw-bold text-uppercase small text-muted mb-2">Tài nguyên học tập</h6>
+                                
                                 <div class="form-check mb-2">
-                                    <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="bo-de-s" id="cat-bo-de-s" <?= in_array('bo-de-s', $selectedCategories) ? 'checked' : '' ?>>
-                                    <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-bo-de-s">Speaking (S)</label>
+                                    <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="tai-lieu" id="cat-tai-lieu" <?= in_array('tai-lieu', $selectedCategories) ? 'checked' : '' ?>>
+                                    <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-tai-lieu">Tài liệu giáo trình</label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="bieu-mau" id="cat-bieu-mau" <?= in_array('bieu-mau', $selectedCategories) ? 'checked' : '' ?>>
+                                    <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-bieu-mau">Biểu mẫu</label>
                                 </div>
                                 
                                 <hr class="dropdown-divider my-3 opacity-25">
                                 <button type="submit" class="btn btn-filter w-100 py-2 rounded-pill">Áp dụng bộ lọc</button>
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-primary rounded-pill px-4">Lọc</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">Tìm kiếm</button>
                     </div>
                 </form>
             </div>
@@ -317,16 +440,16 @@
                                 
                                 <div class="d-flex flex-column flex-grow-1 position-relative" style="min-height: 110px;">
                                     
-                                    <div class="d-flex justify-content-between align-items-start mb-1" style="padding-right: 5px;">
-                                        <h5 class="fw-bold mb-0" style="max-width: 72%; font-size: 17px; line-height: 1.4;">
+                                    <div class="d-flex justify-content-between align-items-start mb-2" style="padding-right: 5px;">
+                                        <h5 class="fw-bold mb-0" style="max-width: 70%; font-size: 17px; line-height: 1.4;">
                                             <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="doc-title-link">
                                                 <?= htmlspecialchars($doc['title']) ?>
                                             </a>
                                         </h5>
-                                        <div class="d-flex align-items-center gap-2">
+                                        <div class="d-flex align-items-center gap-2 flex-shrink-0">
                                             <?php if ($isPracticeExam): ?>
-                                                <a href="<?= url('tai-lieu/' . $doc['slug'] . '/lam-bai') ?>" class="btn btn-success fw-bold text-nowrap rounded-pill px-3 py-1 shadow-sm" style="font-size: 13px;">
-                                                    <i class="fas fa-play-circle me-1"></i> Làm bài ngay
+                                                <a href="<?= url('tai-lieu/' . $doc['slug'] . '/lam-bai') ?>" class="btn btn-success fw-bold text-nowrap rounded-pill px-3 py-1.5 shadow-sm d-inline-flex align-items-center gap-1" style="font-size: 13px;">
+                                                    <i class="fas fa-play-circle"></i> Thi thử ngay
                                                 </a>
                                             <?php endif; ?>
                                             <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="btn-enter-learning">
@@ -375,7 +498,7 @@
                                         </span>
                                     </div>
                                     
-                                    <p class="text-secondary small mb-0" style="font-size: 13.5px; padding-right: 140px; line-height: 1.5;">
+                                    <p class="text-secondary small mb-0" style="font-size: 13.5px; line-height: 1.5;">
                                         <?= htmlspecialchars($doc['summary'] ?? '') ?>
                                     </p>
                                     
@@ -384,9 +507,17 @@
                         </div>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <div class="text-center py-5 text-muted">
-                        <i class="fas fa-folder-open fa-3x mb-3" style="color: rgba(26,52,100,0.25);"></i>
-                        <p>Hiện không có tài liệu nào trong mục này.</p>
+                    <div class="card doc-card p-5 text-center text-muted border-0 shadow-sm rounded-4">
+                        <div class="mb-3">
+                            <i class="fas fa-folder-open fa-3x" style="color: rgba(26,52,100,0.3);"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Chưa tìm thấy đề thi hay tài liệu phù hợp</h5>
+                        <p class="text-muted small mb-3">Vui lòng thử từ khóa khác hoặc xóa bớt tiêu chí lọc.</p>
+                        <div>
+                            <a href="<?= url('tai-lieu') ?>" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-bold" style="font-size: 0.88rem;">
+                                <i class="fas fa-arrows-rotate me-1"></i> Xem tất cả tài liệu & bộ đề
+                            </a>
+                        </div>
                     </div>
                 <?php endif; ?>
             </div>

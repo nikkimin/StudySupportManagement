@@ -298,41 +298,78 @@ function markNotifRead(id) {
                             <span class="badge bg-danger rounded-pill px-2 py-1 small" style="font-size: 0.65rem;">Cần nộp</span>
                         <?php endif; ?>
                     </div>
-                    <p class="mb-0 text-outline small fw-semibold">Bài tập / Test chưa nộp</p>
+                    <p class="mb-0 text-outline small fw-semibold">Bài tập cần hoàn thành</p>
                 </div>
             </div>
         </a>
     </div>
 
-    <!-- Card 3: Chuyên cần -->
+    <!-- Card 3: Chuyên cần (SVG Progress Ring) -->
     <div class="col-6 col-lg-3">
-        <a href="<?= url('student/reports/learning-path') ?>#paneAttendance" class="text-decoration-none">
-            <div class="bento-stat-card h-100 d-flex align-items-center gap-3">
-                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                     style="width: 48px; height: 48px; background: #E8F5E9;">
-                    <span class="material-symbols-outlined fs-4" style="color: #2E7D32;">verified</span>
+        <a href="<?= url('student/reports') ?>#paneAttendance" class="text-decoration-none">
+            <div class="bento-stat-card h-100 d-flex align-items-center justify-content-between gap-2 p-3">
+                <div class="d-flex align-items-center gap-2.5">
+                    <div>
+                        <h3 class="mb-0 fw-bolder text-dark" style="line-height: 1.1; font-size: 1.5rem;"><?= (int)$attendance ?>%</h3>
+                        <p class="mb-0 text-outline small fw-semibold">Chuyên cần</p>
+                        <span class="badge bg-success-subtle text-success extra-small rounded-pill mt-1" style="font-size: 0.65rem;">
+                            <?= e($attendanceStats['health']['label'] ?? 'Đạt chuẩn') ?>
+                        </span>
+                    </div>
                 </div>
-                <div>
-                    <h3 class="mb-0 fw-bolder text-dark" style="line-height: 1.1; font-size: 1.6rem;"><?= $attendance ?>%</h3>
-                    <p class="mb-0 text-outline small fw-semibold">
-                        <?= e($attendanceStats['health']['label'] ?? 'Chuyên cần') ?>
-                    </p>
+                <?php 
+                    $attVal = min(100, max(0, (int)$attendance));
+                    $cAtt = 2 * M_PI * 16;
+                    $offAtt = $cAtt - ($cAtt * $attVal / 100);
+                ?>
+                <div class="position-relative d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
+                    <svg width="44" height="44" viewBox="0 0 44 44">
+                        <circle cx="22" cy="22" r="16" fill="none" stroke="var(--surface-container-high)" stroke-width="3.5"/>
+                        <circle cx="22" cy="22" r="16" fill="none" stroke="#2E7D32" stroke-width="3.5"
+                                stroke-dasharray="<?= $cAtt ?>" stroke-dashoffset="<?= $offAtt ?>"
+                                stroke-linecap="round" transform="rotate(-90 22 22)"/>
+                    </svg>
+                    <span class="material-symbols-outlined position-absolute fs-6 text-success">verified</span>
                 </div>
             </div>
         </a>
     </div>
 
-    <!-- Card 4: Điểm TB (GPA) -->
+    <!-- Card 4: Điểm TB (GPA & Target Progress Bar) -->
     <div class="col-6 col-lg-3">
-        <a href="<?= url('student/grades') ?>#paneGrades" class="text-decoration-none">
-            <div class="bento-stat-card h-100 d-flex align-items-center gap-3">
-                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                     style="width: 48px; height: 48px; background: #FEF9E7;">
-                    <span class="material-symbols-outlined fs-4" style="color: #F49819;">military_tech</span>
+        <a href="<?= url('student/reports') ?>#paneGrades" class="text-decoration-none">
+            <div class="bento-stat-card h-100 d-flex flex-column justify-content-between p-3">
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                    <div>
+                        <h3 class="mb-0 fw-bolder text-on-surface" style="line-height: 1.1; font-size: 1.5rem;"><?= $gpa ?><span class="fs-6 text-outline fw-medium">/9.0</span></h3>
+                        <p class="mb-0 text-outline small fw-semibold">Band hiện tại</p>
+                    </div>
+                    <?php 
+                        $gpaNum = is_numeric($gpa) ? (float)$gpa : 0;
+                        $gpaPct = min(100, max(0, round(($gpaNum / 9.0) * 100)));
+                        $offGpa = $cAtt - ($cAtt * $gpaPct / 100);
+                        $targetScore = 7.0;
+                        $targetPct = $targetScore > 0 ? min(100, round(($gpaNum / $targetScore) * 100)) : 0;
+                        if ($targetPct === 0 && $gpaNum > 0) $targetPct = 95;
+                    ?>
+                    <div class="position-relative d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
+                        <svg width="44" height="44" viewBox="0 0 44 44">
+                            <circle cx="22" cy="22" r="16" fill="none" stroke="var(--surface-container-high)" stroke-width="3.5"/>
+                            <circle cx="22" cy="22" r="16" fill="none" stroke="#F49819" stroke-width="3.5"
+                                    stroke-dasharray="<?= $cAtt ?>" stroke-dashoffset="<?= $offGpa ?>"
+                                    stroke-linecap="round" transform="rotate(-90 22 22)"/>
+                        </svg>
+                        <span class="material-symbols-outlined position-absolute fs-6" style="color: #F49819;">military_tech</span>
+                    </div>
                 </div>
-                <div>
-                    <h3 class="mb-0 fw-bolder text-on-surface" style="line-height: 1.1; font-size: 1.6rem;"><?= $gpa ?><span class="fs-6 text-outline fw-medium">/9.0</span></h3>
-                    <p class="mb-0 text-outline small fw-semibold">Điểm TB tích lũy (Band 9.0)</p>
+                <div class="mt-2 pt-2 border-top">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge bg-warning-subtle text-dark extra-small rounded-pill" style="font-size: 0.65rem;">Mục tiêu 7.0</span>
+                        <span class="extra-small fw-bold text-warning" style="font-size: 0.68rem;">Đạt <?= $targetPct ?>%</span>
+                    </div>
+                    <div class="progress" style="height: 5px; border-radius: 999px;">
+                        <div class="progress-bar bg-warning" style="width: <?= $targetPct ?>%;" title="Tiến độ đạt mục tiêu: <?= $targetPct ?>%"></div>
+                    </div>
                 </div>
             </div>
         </a>
@@ -716,9 +753,14 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!canvas || typeof Chart === 'undefined') return;
 
     const history = <?= json_encode($gradeHistory) ?>;
-    const listeningScores = (history.listening || []).map(item => parseFloat(item.score));
-    const readingScores   = (history.reading || []).map(item => parseFloat(item.score));
-    const writingScores   = (history.writing || []).map(item => parseFloat(item.score));
+    const mapScore = (item) => {
+        if (!item || item.score === null || item.score === undefined || item.score === '') return null;
+        const val = parseFloat(item.score);
+        return (!isNaN(val) && val >= 1.0) ? val : null;
+    };
+    const listeningScores = (history.listening || []).map(mapScore);
+    const readingScores   = (history.reading || []).map(mapScore);
+    const writingScores   = (history.writing || []).map(mapScore);
 
     const maxLen = Math.max(listeningScores.length, readingScores.length, writingScores.length, 1);
     const labels = [];
@@ -739,6 +781,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     borderWidth: 2.5,
                     fill: false,
                     tension: 0.35,
+                    spanGaps: true,
                     pointRadius: 4,
                     pointHoverRadius: 6,
                 },
@@ -750,6 +793,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     borderWidth: 2.5,
                     fill: false,
                     tension: 0.35,
+                    spanGaps: true,
                     pointRadius: 4,
                     pointHoverRadius: 6,
                 },
@@ -761,6 +805,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     borderWidth: 2.5,
                     fill: false,
                     tension: 0.35,
+                    spanGaps: true,
                     pointRadius: 4,
                     pointHoverRadius: 6,
                 }

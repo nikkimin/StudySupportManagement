@@ -1,10 +1,13 @@
 <div class="container py-5">
     <div class="text-center mb-5">
-        <h2 class="fw-bolder text-primary-custom" style="font-size: 2.2rem; letter-spacing: -1px;">
+        <span class="badge courses-page-badge mb-3">
+            <i class="fas fa-graduation-cap me-1.5 text-warning"></i> Lộ trình đào tạo chuẩn quốc tế
+        </span>
+        <h1 class="fw-bolder text-primary-custom mb-3" style="font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing: -1px;">
             CHƯƠNG TRÌNH ĐÀO TẠO IELTS
-        </h2>
-        <p class="text-secondary fw-medium max-w-2xl mx-auto">
-            Hệ thống khóa học IELTS chuẩn đầu ra từ mất gốc đến Master, được thiết kế tinh gọn giúp học viên bứt phá điểm số tối đa.
+        </h1>
+        <p class="text-secondary fw-medium mx-auto" style="max-width: 650px; font-size: 1.05rem;">
+            Hệ thống 8 cấp độ IELTS chuẩn đầu ra từ mất gốc đến Master 7.5+, được thiết kế tinh gọn theo phương pháp SCL giúp học viên bứt phá điểm số tối đa.
         </p>
     </div>
 
@@ -61,9 +64,48 @@
             </div>
         <?php endforeach; ?>
     </div>
+
+    <!-- CTA Section -->
+    <div class="text-center mt-5 pt-4">
+        <div class="p-4 p-md-5 rounded-4 text-white shadow-lg mx-auto" 
+             style="background: linear-gradient(135deg, #0d3a66 0%, #16538E 55%, #1698DC 100%); max-width: 900px; border-radius: 24px !important;">
+            <h3 class="fw-bolder mb-2 text-white" style="font-size: 1.6rem;">Bạn chưa rõ trình độ tiếng Anh hiện tại?</h3>
+            <p class="text-white-50 mb-4 mx-auto" style="max-width: 600px; font-size: 0.95rem;">
+                Đăng ký ngay để được giảng viên kiểm tra 4 kỹ năng miễn phí và nhận lộ trình học cá nhân hóa chinh phục mục tiêu IELTS.
+            </p>
+            <a href="<?= url('course-registration') ?>" class="btn btn-hero-primary px-5 py-3 fw-bold rounded-pill shadow d-inline-flex align-items-center gap-2">
+                <i class="fas fa-pen-to-square"></i> Đăng ký kiểm tra & Tư vấn miễn phí
+            </a>
+        </div>
+    </div>
 </div>
 
 <style>
+.courses-page-badge {
+    background: rgba(22, 83, 142, 0.08);
+    color: #16538E;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 8px 18px;
+    border-radius: 50px;
+    border: 1px solid rgba(22, 83, 142, 0.15);
+}
+.btn-hero-primary {
+    background: linear-gradient(135deg, #F49819 0%, #e65c00 100%);
+    color: #fff !important;
+    border: 1px solid #F49819;
+    border-radius: 50px;
+    box-shadow: 0 4px 16px rgba(244, 152, 25, 0.35);
+    transition: all 0.25s ease;
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+.btn-hero-primary:hover {
+    background: linear-gradient(135deg, #d9840f 0%, #cf5200 100%);
+    color: #fff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(244, 152, 25, 0.45);
+}
 .course-public-card {
     border-radius: 16px;
     background: #ffffff;
@@ -77,6 +119,11 @@
 }
 .course-public-card:hover .course-card-title {
     color: #16538E !important;
+}
+[data-theme="dark"] .courses-page-badge {
+    background: rgba(244, 152, 25, 0.12);
+    color: #F49819;
+    border-color: rgba(244, 152, 25, 0.2);
 }
 [data-theme="dark"] .course-public-card {
     background: #161b27;

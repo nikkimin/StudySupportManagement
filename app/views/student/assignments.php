@@ -129,6 +129,23 @@ function timeLeft(string $deadline): string {
 .score-bar-fill.mid { background: var(--tertiary-container); }
 </style>
 
+<!-- ═══ Module Header Tabs: Bài tập & Kiểm tra ═══ -->
+<div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4 pb-2 border-bottom">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:var(--on-surface);">Bài tập &amp; Kiểm tra</h4>
+        <p class="text-muted small mb-0">Theo dõi bài tập về nhà được giao và các bài kiểm tra, thi thử trực tuyến</p>
+    </div>
+    <div class="d-inline-flex p-1 rounded-pill border" style="background:var(--surface-container-low, #f1f5f9);">
+        <a href="<?= url('student/assignments') ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 btn-primary text-white shadow-sm">
+            <span class="material-symbols-outlined" style="font-size:1.1rem;">assignment</span>
+            <span>Bài tập về nhà</span>
+        </a>
+        <a href="<?= url('student/quizzes') ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 text-secondary border-0">
+            <span class="material-symbols-outlined" style="font-size:1.1rem;">quiz</span>
+            <span>Bài kiểm tra &amp; Thi thử</span>
+        </a>
+    </div>
+</div>
 
 <!-- ═══ Stat Mini Cards ═══ -->
 <div class="row g-3 mb-4">
@@ -228,13 +245,15 @@ function timeLeft(string $deadline): string {
                     <p class="mb-0" style="font-size:.82rem;"><?= timeLeft($a['deadline']) ?></p>
                 </div>
                 <div class="d-flex gap-2 flex-wrap justify-content-md-end">
-                    <button class="btn rounded-pill fw-bold px-4 py-2 text-white"
-                            style="background:var(--primary);font-size:.82rem;">
+                    <button type="button" class="btn rounded-pill fw-bold px-4 py-2 text-white"
+                            style="background:var(--primary);font-size:.82rem;"
+                            onclick='openSubmitAssignmentModal(<?= htmlspecialchars(json_encode($a), ENT_QUOTES, "UTF-8") ?>)'>
                         <span class="material-symbols-outlined" style="font-size:.9rem;vertical-align:-.1em;">upload</span>
                         Nộp bài
                     </button>
-                    <button class="btn rounded-pill fw-bold px-3 py-2"
-                            style="background:var(--surface-container);color:var(--on-surface-variant);font-size:.82rem;">
+                    <button type="button" class="btn rounded-pill fw-bold px-3 py-2"
+                            style="background:var(--surface-container);color:var(--on-surface-variant);font-size:.82rem;"
+                            onclick='openViewAssignmentModal(<?= htmlspecialchars(json_encode($a), ENT_QUOTES, "UTF-8") ?>)'>
                         Chi tiết
                     </button>
                 </div>
@@ -287,8 +306,9 @@ function timeLeft(string $deadline): string {
                     <span class="material-symbols-outlined" style="font-size:.9rem;vertical-align:-.1em;">hourglass_top</span>
                     Đang chờ chấm
                 </span>
-                <button class="btn rounded-pill fw-bold px-3 py-2"
-                        style="background:var(--surface-container);color:var(--on-surface-variant);font-size:.82rem;">
+                <button type="button" class="btn rounded-pill fw-bold px-3 py-2"
+                        style="background:var(--surface-container);color:var(--on-surface-variant);font-size:.82rem;"
+                        onclick='openViewAssignmentModal(<?= htmlspecialchars(json_encode($a), ENT_QUOTES, "UTF-8") ?>)'>
                     Xem bài đã nộp
                 </button>
             </div>
@@ -359,8 +379,9 @@ function timeLeft(string $deadline): string {
                             <span class="material-symbols-outlined" style="font-size:.9rem;vertical-align:-.1em;">check_circle</span>
                             Đã chấm
                         </span>
-                        <button class="btn rounded-pill fw-bold px-3 py-2"
-                                style="background:var(--surface-container);color:var(--on-surface-variant);font-size:.82rem;">
+                        <button type="button" class="btn rounded-pill fw-bold px-3 py-2"
+                                style="background:var(--surface-container);color:var(--on-surface-variant);font-size:.82rem;"
+                                onclick='openViewAssignmentModal(<?= htmlspecialchars(json_encode($a), ENT_QUOTES, "UTF-8") ?>)'>
                             Xem chi tiết
                         </button>
                     </div>
@@ -372,3 +393,253 @@ function timeLeft(string $deadline): string {
     <?php endif; ?>
 </div>
 <?php endif; ?>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- MODAL 1: NỘP BÀI TẬP (SUBMIT ASSIGNMENT)                     -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="submitAssignmentModal" tabindex="-1" aria-labelledby="submitAssignmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+            <div class="modal-header border-bottom-0 pb-0 px-4 pt-4">
+                <div>
+                    <h5 class="modal-title fw-bold text-primary" id="submitAssignmentModalLabel">
+                        <span class="material-symbols-outlined align-middle me-1">upload_file</span>
+                        Nộp bài tập
+                    </h5>
+                    <p class="text-secondary small mb-0" id="submitModalCourseInfo">Khóa học / Lớp học</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <form id="submitAssignmentForm" action="" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="<?= CSRF_TOKEN_NAME ?>" value="<?= e($_SESSION[CSRF_TOKEN_NAME] ?? '') ?>">
+                <div class="modal-body px-4 py-3">
+                    <!-- Assignment Info Card -->
+                    <div class="rounded-3 p-3 mb-3" style="background:var(--surface-container-low); border: 1px solid var(--outline-variant);">
+                        <h6 class="fw-bold mb-1" id="submitModalTitle">Tên bài tập</h6>
+                        <p class="small text-secondary mb-2" id="submitModalDesc" style="white-space: pre-line; line-height: 1.5;"></p>
+                        <div class="d-flex align-items-center gap-3 flex-wrap small text-outline">
+                            <div><i class="fa-regular fa-clock me-1 text-warning"></i>Hạn nộp: <strong id="submitModalDeadline" class="text-dark"></strong></div>
+                            <div><i class="fa-solid fa-chalkboard-user me-1 text-primary"></i>GV: <span id="submitModalTeacher"></span></div>
+                        </div>
+                    </div>
+
+                    <!-- Text Content Area -->
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small">
+                            Nội dung bài làm / Bài viết trực tiếp
+                        </label>
+                        <textarea name="content" id="submitModalContent" class="form-control" rows="6"
+                                  placeholder="Nhập nội dung bài luận, lời giải hoặc ghi chú cho giáo viên..."
+                                  style="border-radius:10px; font-size:0.9rem; line-height:1.6;"></textarea>
+                    </div>
+
+                    <!-- File Attachment -->
+                    <div class="mb-2">
+                        <label class="form-label fw-bold small">
+                            Đính kèm tệp bài làm (nếu có)
+                        </label>
+                        <input type="file" name="attachment" id="submitModalFile" class="form-control"
+                               accept=".pdf,.doc,.docx,.txt,.zip,.rar,.png,.jpg,.jpeg"
+                               style="border-radius:10px;">
+                        <div class="form-text small" style="font-size:0.75rem;">
+                            Chấp nhận định dạng: PDF, Word (.doc, .docx), TXT, ZIP, RAR, ảnh PNG/JPG. Dung lượng tối đa: 20MB.
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 px-4 pb-4 pt-1 gap-2">
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-medium" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold text-white shadow-sm" style="background:var(--primary); border:none;">
+                        <span class="material-symbols-outlined align-middle fs-6 me-1">send</span>
+                        Gửi bài nộp
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════ -->
+<!-- MODAL 2: XEM CHI TIẾT BÀI TẬP / BÀI ĐÃ NỘP                  -->
+<!-- ════════════════════════════════════════════════════════════ -->
+<div class="modal fade" id="viewAssignmentModal" tabindex="-1" aria-labelledby="viewAssignmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
+            <div class="modal-header border-bottom-0 pb-0 px-4 pt-4">
+                <div>
+                    <h5 class="modal-title fw-bold text-primary" id="viewAssignmentModalLabel">
+                        <span class="material-symbols-outlined align-middle me-1">assignment</span>
+                        Chi tiết bài tập
+                    </h5>
+                    <p class="text-secondary small mb-0" id="viewModalCourse">Khóa học / Lớp học</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body px-4 py-3">
+                <!-- Info Section -->
+                <div class="rounded-3 p-3 mb-3" style="background:var(--surface-container-low); border: 1px solid var(--outline-variant);">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h6 class="fw-bold mb-0 fs-6" id="viewModalTitle">Tiêu đề bài tập</h6>
+                        <span class="badge rounded-pill px-3 py-1.5 fw-bold" id="viewModalStatusBadge"></span>
+                    </div>
+                    <p class="small text-secondary mb-2" id="viewModalDesc" style="white-space: pre-line; line-height: 1.5;"></p>
+                    <div class="d-flex align-items-center gap-3 flex-wrap small text-outline">
+                        <div><i class="fa-regular fa-clock me-1 text-warning"></i>Hạn nộp: <strong id="viewModalDeadline" class="text-dark"></strong></div>
+                        <div><i class="fa-solid fa-chalkboard-user me-1 text-primary"></i>Giáo viên: <span id="viewModalTeacher"></span></div>
+                    </div>
+                </div>
+
+                <!-- Submission Content (if submitted or graded) -->
+                <div id="viewModalSubmittedSection" style="display:none;" class="mb-3">
+                    <h6 class="fw-bold small text-uppercase mb-2 text-primary">
+                        <span class="material-symbols-outlined align-middle fs-6 me-1">history_edu</span>
+                        Bài làm bạn đã nộp
+                    </h6>
+                    <div class="p-3 bg-white rounded-3 border mb-2" id="viewModalSubmittedContent" style="font-size:0.88rem; line-height:1.6; max-height:200px; overflow-y:auto; white-space:pre-line;">
+                    </div>
+                    <div id="viewModalFileBox" style="display:none;" class="d-flex align-items-center gap-2 p-2.5 rounded-3 bg-light border small">
+                        <span class="material-symbols-outlined text-primary fs-5">attachment</span>
+                        <span class="text-truncate flex-grow-1" id="viewModalFileName">Tệp đính kèm</span>
+                        <a href="#" id="viewModalFileDownload" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold">
+                            Tải về
+                        </a>
+                    </div>
+                    <div class="small text-muted mt-1" id="viewModalSubmittedAt"></div>
+                </div>
+
+                <!-- Teacher Feedback (if graded) -->
+                <div id="viewModalFeedbackSection" style="display:none;" class="p-3 rounded-3 mb-2" style="background:#E8F5E9; border:1px solid #C8E6C9;">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="fw-bold small text-uppercase mb-0 text-success">
+                            <span class="material-symbols-outlined align-middle fs-6 me-1">verified</span>
+                            Đánh giá từ giáo viên
+                        </h6>
+                        <span class="fw-black fs-5 text-success" id="viewModalScore"></span>
+                    </div>
+                    <p class="small text-dark fst-italic mb-0 mt-1" id="viewModalFeedbackText" style="line-height:1.5;"></p>
+                </div>
+            </div>
+            <div class="modal-footer border-top-0 px-4 pb-4 pt-1 gap-2">
+                <button type="button" class="btn btn-light rounded-pill px-4 fw-medium" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" id="viewModalBtnSwitchToSubmit" class="btn btn-primary rounded-pill px-4 fw-bold text-white shadow-sm" style="display:none; background:var(--primary); border:none;">
+                    <span class="material-symbols-outlined align-middle fs-6 me-1">upload</span>
+                    Nộp bài này ngay
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentSelectedAssignment = null;
+
+function openSubmitAssignmentModal(a) {
+    currentSelectedAssignment = a;
+    const form = document.getElementById('submitAssignmentForm');
+    if (form) {
+        form.action = '<?= url("student/assignments/") ?>' + a.id + '/submit';
+    }
+    document.getElementById('submitModalTitle').textContent = a.title || 'Bài tập';
+    document.getElementById('submitModalCourseInfo').textContent = (a.course || 'Khóa học') + ' · GV: ' + (a.teacher || '');
+    document.getElementById('submitModalDesc').textContent = a.description || 'Không có mô tả chi tiết.';
+    document.getElementById('submitModalDeadline').textContent = a.deadline || '';
+    document.getElementById('submitModalTeacher').textContent = a.teacher || '';
+    document.getElementById('submitModalContent').value = a.submission_content || '';
+    document.getElementById('submitModalFile').value = '';
+
+    const modalEl = document.getElementById('submitAssignmentModal');
+    if (modalEl && window.bootstrap) {
+        const viewModal = bootstrap.Modal.getInstance(document.getElementById('viewAssignmentModal'));
+        if (viewModal) viewModal.hide();
+        new bootstrap.Modal(modalEl).show();
+    }
+}
+
+function openViewAssignmentModal(a) {
+    currentSelectedAssignment = a;
+    document.getElementById('viewModalTitle').textContent = a.title || 'Bài tập';
+    document.getElementById('viewModalCourse').textContent = (a.course || 'Khóa học') + ' · GV: ' + (a.teacher || '');
+    document.getElementById('viewModalDesc').textContent = a.description || 'Không có mô tả chi tiết.';
+    document.getElementById('viewModalDeadline').textContent = a.deadline || '';
+    document.getElementById('viewModalTeacher').textContent = a.teacher || '';
+
+    const badge = document.getElementById('viewModalStatusBadge');
+    const switchBtn = document.getElementById('viewModalBtnSwitchToSubmit');
+    const submittedSec = document.getElementById('viewModalSubmittedSection');
+    const feedbackSec = document.getElementById('viewModalFeedbackSection');
+    const fileBox = document.getElementById('viewModalFileBox');
+
+    if (a.status === 'pending') {
+        badge.className = 'badge rounded-pill px-3 py-1.5 fw-bold bg-warning-subtle text-dark border border-warning-subtle';
+        badge.textContent = 'Chưa nộp';
+        switchBtn.style.display = 'inline-flex';
+        submittedSec.style.display = 'none';
+        feedbackSec.style.display = 'none';
+    } else if (a.status === 'submitted') {
+        badge.className = 'badge rounded-pill px-3 py-1.5 fw-bold bg-info-subtle text-info-emphasis border border-info-subtle';
+        badge.textContent = 'Đã nộp · Chờ chấm';
+        switchBtn.style.display = 'none';
+        submittedSec.style.display = 'block';
+        feedbackSec.style.display = 'none';
+    } else if (a.status === 'graded') {
+        badge.className = 'badge rounded-pill px-3 py-1.5 fw-bold bg-success-subtle text-success border border-success-subtle';
+        badge.textContent = 'Đã chấm điểm';
+        switchBtn.style.display = 'none';
+        submittedSec.style.display = 'block';
+        feedbackSec.style.display = 'block';
+    }
+
+    // Submitted content
+    const contentEl = document.getElementById('viewModalSubmittedContent');
+    if (a.submission_content) {
+        contentEl.textContent = a.submission_content;
+        contentEl.style.display = 'block';
+    } else {
+        contentEl.textContent = '(Không có văn bản bài làm trực tiếp)';
+    }
+
+    if (a.submitted_at) {
+        document.getElementById('viewModalSubmittedAt').textContent = 'Đã nộp vào lúc: ' + a.submitted_at;
+    } else {
+        document.getElementById('viewModalSubmittedAt').textContent = '';
+    }
+
+    // File download
+    if (a.submission_file) {
+        fileBox.style.display = 'flex';
+        document.getElementById('viewModalFileName').textContent = a.submission_file.split('/').pop();
+        document.getElementById('viewModalFileDownload').href = '<?= url("") ?>' + '/' + a.submission_file;
+    } else {
+        fileBox.style.display = 'none';
+    }
+
+    // Feedback
+    if (a.feedback) {
+        document.getElementById('viewModalFeedbackText').textContent = '"' + a.feedback + '"';
+    } else {
+        document.getElementById('viewModalFeedbackText').textContent = 'Chưa có nhận xét chi tiết.';
+    }
+
+    if (a.score !== null && a.score !== undefined) {
+        const sc = ((a.score / 100) * 9.0).toFixed(1);
+        document.getElementById('viewModalScore').textContent = sc + ' / 9.0';
+    } else {
+        document.getElementById('viewModalScore').textContent = '';
+    }
+
+    const modalEl = document.getElementById('viewAssignmentModal');
+    if (modalEl && window.bootstrap) {
+        new bootstrap.Modal(modalEl).show();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const switchBtn = document.getElementById('viewModalBtnSwitchToSubmit');
+    if (switchBtn) {
+        switchBtn.addEventListener('click', function() {
+            if (currentSelectedAssignment) {
+                openSubmitAssignmentModal(currentSelectedAssignment);
+            }
+        });
+    }
+});
+</script>

@@ -5,7 +5,7 @@
             <span class="material-symbols-outlined fs-5">person_add</span> Thêm Mới
         </button>
         <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-            <li><a class="dropdown-item py-2" href="<?= url('admin/users/create') ?>"><span class="material-symbols-outlined align-middle me-2 fs-6">person</span> Thêm bình thường</a></li>
+            <li><a class="dropdown-item py-2" href="<?= url('admin/users/create') ?>"><span class="material-symbols-outlined align-middle me-2 fs-6">person</span> Tạo biểu mẫu đầy đủ</a></li>
             <li><a class="dropdown-item py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#quickAddStudentModal"><span class="material-symbols-outlined align-middle me-2 fs-6">bolt</span> Thêm nhanh</a></li>
         </ul>
     </div>
@@ -214,7 +214,7 @@
                     <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Địa chỉ</th>
                     <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Ngày sinh</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Giới tính</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Số CCCD</th>
+                    <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Số CCCD</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Điểm đầu vào</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Điểm hiện tại</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Trạng thái</th>
@@ -283,7 +283,7 @@
                         </td>
 
                         <!-- Số CCCD -->
-                        <td class="px-4 py-3 text-on-surface" style="font-size:0.85rem;">
+                        <td class="column-extra px-4 py-3 text-on-surface" style="font-size:0.85rem;">
                             <?= !empty($u['identity_card']) ? e($u['identity_card']) : '<span class="text-outline fst-italic">—</span>' ?>
                         </td>
 
@@ -470,9 +470,9 @@
                   <span class="material-symbols-outlined align-middle fs-6">add</span> Thêm học viên khác
               </button>
           </div>
-          <div class="modal-footer border-top">
-            <button type="button" class="btn btn-outline-secondary rounded-pill fw-bold" data-bs-dismiss="modal">Hủy</button>
-            <button type="submit" class="btn btn-primary rounded-pill fw-bold">Thêm ngay</button>
+          <div class="modal-footer border-top gap-2 px-4 py-3">
+            <button type="button" class="btn btn-outline-secondary rounded-pill fw-bold px-4" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" class="btn btn-primary rounded-pill fw-bold px-4">Thêm ngay</button>
           </div>
       </form>
     </div>

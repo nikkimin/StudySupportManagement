@@ -7,10 +7,11 @@
  * @var string $className
  * @var array $writingSubmissions
  */
-$score   = (float) $attempt['score'];
-$total   = (int) $attempt['total_questions'];
-$correct = (int) $attempt['correct_count'];
-$passed  = $score >= (float) $attempt['pass_score'];
+$className = $className ?? 'Chung / Tự do';
+$score   = (float) ($attempt['score'] ?? 0);
+$total   = (int) ($attempt['total_questions'] ?? 0);
+$correct = (int) ($attempt['correct_count'] ?? 0);
+$passed  = $score >= (float) ($attempt['pass_score'] ?? 5.0);
 $pct     = $total > 0 ? round(($correct / $total) * 100) : 0;
 $skill   = $quiz['skill_type'] ?? '';
 ?>
@@ -146,9 +147,18 @@ $skill   = $quiz['skill_type'] ?? '';
             </div>
         <?php endif; ?>
 
-        <div class="embed-box">
-            <embed src="<?= url($attempt['pdf_url']) ?>" type="application/pdf" width="100%" height="100%">
-        </div>
+        <?php $reviewPdf = !empty($attempt['pdf_url']) ? $attempt['pdf_url'] : ($quiz['pdf_url'] ?? ''); ?>
+        <?php if (has_valid_pdf($reviewPdf)): ?>
+            <div class="embed-box">
+                <iframe src="<?= url($reviewPdf) ?>#toolbar=1" width="100%" height="100%" style="border:none;"></iframe>
+            </div>
+        <?php else: ?>
+            <div class="border border-dashed rounded-4 p-4 text-center bg-light my-auto">
+                <span class="material-symbols-outlined text-warning mb-2" style="font-size: 2.5rem;">file_present</span>
+                <h6 class="fw-bold text-dark mb-1">Chưa có file đề thi PDF</h6>
+                <p class="text-muted small mb-0">Tài liệu đề thi chưa được tải lên hoặc file không còn tồn tại trên hệ thống.</p>
+            </div>
+        <?php endif; ?>
     </div>
 
     <!-- Right column: Answers Review -->

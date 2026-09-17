@@ -1,5 +1,4 @@
 <?php
-$levelLabel = ['beginner' => 'Sơ cấp', 'intermediate' => 'Trung cấp', 'advanced' => 'Nâng cao'];
 $statusLabel = ['active' => 'Đang mở', 'inactive' => 'Tạm đóng', 'completed' => 'Hoàn thành', 'pending' => 'Chờ mở'];
 $statusColor = [
     'active'    => ['dot' => '#2E7D32', 'txt' => '#2E7D32', 'bg' => '#E8F5E9'],
@@ -166,9 +165,6 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
             </div>
             <p class="text-on-surface-variant fw-medium mb-0 mt-1" style="font-size:0.88rem;">
                 <?= e($class['course_name'] ?? 'Chưa rõ khóa học') ?>
-                <?php if (!empty($class['course_level'])): ?>
-                · <span class="fw-bold"><?= $levelLabel[$class['course_level']] ?? '' ?></span>
-                <?php endif; ?>
                 <?php if ($courseDuration > 0): ?>
                 · Chuẩn khóa học: <span class="fw-bold text-primary"><?= $courseDuration ?> buổi</span>
                 <?php endif; ?>
@@ -395,7 +391,7 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                                 <div class="flex-grow-1 text-start overflow-hidden">
                                     <div class="d-flex align-items-center gap-2">
                                         <span class="fw-bold text-truncate" style="font-size:0.82rem; color: var(--on-surface);">
-                                            Buổi <?= $orderNum ?>: <span id="sidebar-title-<?= $l['id'] ?>"><?= $hasRealLesson ? e($displayTitle) : ('Lesson ' . $orderNum) ?></span>
+                                            Buổi <?= $orderNum ?><span id="sidebar-title-<?= $l['id'] ?>"><?= $hasRealLesson ? (': ' . e($displayTitle)) : '' ?></span>
                                         </span>
                                     </div>
                                     <div class="text-outline" style="font-size:0.72rem;">
@@ -437,7 +433,7 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                             <!-- Header buổi học -->
                             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3 pb-3 border-bottom" style="border-color: var(--outline-variant)!important;">
                                 <div>
-                                    <h5 class="fw-bolder mb-1">Buổi <?= $orderNum ?>: <span><?= $hasRealLesson ? e($displayTitle) : ('Lesson ' . $orderNum) ?></span></h5>
+                                    <h5 class="fw-bolder mb-1">Buổi <?= $orderNum ?><span id="pane-title-<?= $l['id'] ?>"><?= $hasRealLesson ? (': ' . e($displayTitle)) : '' ?></span></h5>
                                     <div class="d-flex align-items-center gap-2 flex-wrap">
                                         <span class="text-outline small">
                                             <?= !empty($sessionDate) ? date('d/m/Y', strtotime($sessionDate)) : 'Chưa xếp ngày' ?>
@@ -616,12 +612,21 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                                         <h6 class="fw-bold text-primary mb-0"><?= $hasRealLesson ? e($displayTitle) : 'Chưa cập nhật tiêu đề bài học' ?></h6>
                                     </div>
 
-                                    <?php if (!empty($l['lesson_video'])): ?>
+                                    <?php if (!empty($l['lesson_video'])):
+                                        $lessonEmbed = embedUrl($l['lesson_video']);
+                                    ?>
                                         <div class="mb-3">
-                                            <span class="text-muted small fw-bold text-uppercase d-block mb-1">Link video bài giảng</span>
+                                            <span class="text-muted small fw-bold text-uppercase d-block mb-1">Video bài giảng</span>
+                                            <?php if ($lessonEmbed): ?>
+                                                <div class="ratio ratio-16x9 rounded-3 overflow-hidden shadow-sm mb-2" style="background:#000;max-width:560px;">
+                                                    <iframe src="<?= e($lessonEmbed) ?>" allowfullscreen loading="lazy"
+                                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                            style="border:none;"></iframe>
+                                                </div>
+                                            <?php endif; ?>
                                             <a href="<?= e($l['lesson_video']) ?>" target="_blank" class="text-decoration-none small d-inline-flex align-items-center gap-1 fw-bold text-primary">
-                                                <span class="material-symbols-outlined" style="font-size: 0.95rem;">videocam</span>
-                                                <?= e($l['lesson_video']) ?>
+                                                <span class="material-symbols-outlined" style="font-size: 0.95rem;">open_in_new</span>
+                                                Mở trong tab mới
                                             </a>
                                         </div>
                                     <?php endif; ?>

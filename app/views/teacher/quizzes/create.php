@@ -67,7 +67,7 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
     }
     .wizard-step:hover {
         border-color: var(--primary);
-        transform: scale(1.08);
+        box-shadow: 0 0 0 4px rgba(22, 83, 142, 0.18);
     }
     .wizard-step.active {
         background-color: var(--primary);
@@ -183,6 +183,7 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
     /* PDF preview wrapper */
     .preview-box {
         flex: 1;
+        min-height: 440px;
         border: 2px dashed var(--outline-variant);
         border-radius: 8px;
         background: var(--surface-container-lowest);
@@ -196,6 +197,7 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
     .preview-box iframe, .preview-box embed {
         width: 100%;
         height: 100%;
+        min-height: 440px;
         border: none;
     }
 
@@ -921,18 +923,21 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
         }
     }
 
-    // PDF Preview
+    // PDF & Image Preview
     function previewPdfFile(input) {
-        const file = input.files[0];
+        const file = input.files ? input.files[0] : null;
         const previewBox = document.getElementById('pdfPreviewBox');
-        if (file && (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))) {
-            const fileURL = URL.createObjectURL(file);
-            previewBox.innerHTML = `<embed src="${fileURL}" type="application/pdf">`;
+        if (!previewBox || !file) return;
+        const fileURL = URL.createObjectURL(file);
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+            previewBox.innerHTML = `<iframe src="${fileURL}#toolbar=1" width="100%" height="100%" style="border:none;min-height:440px;"></iframe>`;
+        } else if (file.type.startsWith('image/')) {
+            previewBox.innerHTML = `<div class="p-3 text-center w-100"><img src="${fileURL}" class="img-fluid rounded shadow-sm" style="max-height:420px;object-fit:contain;" alt="Preview"></div>`;
         } else {
             previewBox.innerHTML = `
                 <div class="text-center p-3" id="pdfPlaceholder">
                     <span class="material-symbols-outlined fs-1 mb-2 text-danger">error</span>
-                    <p class="mb-0 fw-medium text-muted small">Chỉ hỗ trợ file PDF. Vui lòng chọn lại.</p>
+                    <p class="mb-0 fw-medium text-muted small">Định dạng không hỗ trợ. Vui lòng chọn file PDF hoặc hình ảnh đề bài.</p>
                 </div>`;
         }
     }

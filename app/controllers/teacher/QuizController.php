@@ -55,11 +55,17 @@ class QuizController extends Controller
             });
         }
 
+        $attemptsHistory = $this->quizModel->getAttemptsHistoryForTeacher(
+            $this->isAdmin() ? 0 : $teacherId,
+            $_GET
+        );
+
         $this->view('teacher/quizzes/index', [
-            'title'       => 'Quản lý bài kiểm tra',
-            'currentUser' => $this->session->currentUser(),
-            'quizzes'     => array_values($quizzes),
-            'classes'     => $this->getAvailableClasses($teacherId),
+            'title'           => 'Quản lý bài kiểm tra',
+            'currentUser'     => $this->session->currentUser(),
+            'quizzes'         => array_values($quizzes),
+            'classes'         => $this->getAvailableClasses($teacherId),
+            'attemptsHistory' => $attemptsHistory,
         ], $this->getLayout());
     }
 
@@ -401,7 +407,7 @@ class QuizController extends Controller
         }
 
         // Upload PDF/Audio mới (nếu có), hoặc giữ cũ
-        $pdfUrl = $quiz['pdf_url'];
+        $pdfUrl = $quiz['pdf_url'] ?? '';
         if (!empty($_FILES['pdf_file']['tmp_name'])) {
             $uploadedPdf = $this->quizModel->uploadFile('pdf_file', 'pdf');
             if (!$uploadedPdf) {
@@ -411,6 +417,11 @@ class QuizController extends Controller
                 return;
             }
             $pdfUrl = $uploadedPdf;
+        } elseif (empty($pdfUrl) && $category === 'test' && in_array($skillType, ['listening', 'reading', 'writing'])) {
+            $_SESSION['_errors'] = ['pdf' => 'Đề thi cần có file PDF tài liệu đính kèm. Vui lòng chọn tệp PDF.'];
+            $this->session->flash('error', 'Vui lòng đính kèm file PDF cho đề thi.');
+            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/edit/{$id}");
+            return;
         }
 
         $audioUrl = null;
@@ -543,6 +554,43 @@ class QuizController extends Controller
         $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
     }
 
+    // ═══════════════════════════════════════════════════════════
+    // GRANT ATTEMPT — Cấp thêm 1 lượt làm bài cho học viên
+    // ═══════════════════════════════════════════════════════════
+
+    public function grantAttempt(string $id): void
+    {
+        $quizId    = (int) $id;
+        $studentId = (int) ($_POST['student_id'] ?? 0);
+        $quiz      = $this->quizModel->find($quizId);
+
+        if (!$quiz || $studentId <= 0) {
+            $this->session->flash('error', 'Không tìm thấy bài kiểm tra hoặc học viên.');
+            $this->redirect($this->getRolePrefix() . "/quizzes/{$quizId}/submissions");
+            return;
+        }
+
+        $teacherId = (int) $this->session->currentUser()['id'];
+        if (!$this->canAccessQuiz(array_merge($quiz, ['class_ids' => $this->quizModel->getClassIds($quizId)]), $teacherId)) {
+            $this->abort(403, 'Bạn không có quyền cấp lượt làm cho bài kiểm tra này.');
+        }
+
+        $this->quizModel->grantExtraAttempt($quizId, $studentId, $teacherId);
+
+        audit_log(
+            'QUIZ_GRANT_ATTEMPT',
+            'Quiz',
+            "Cấp thêm 1 lượt làm bài \"{$quiz['title']}\" cho học viên (ID: {$studentId})",
+            'Quiz',
+            (string)$quizId,
+            null,
+            ['student_id' => $studentId]
+        );
+
+        $this->session->flash('success', 'Đã cấp thêm 1 lượt làm bài cho học viên.');
+        $this->redirect($this->getRolePrefix() . "/quizzes/{$quizId}/submissions");
+    }
+
     public function destroy(string $id): void
     {
         if (($this->session->currentUser()['role'] ?? '') === ROLE_MANAGER) {
@@ -628,16 +676,16 @@ class QuizController extends Controller
         $attempt = $this->quizModel->getAttemptResult((int) $id);
         if (!$attempt) {
             $this->session->flash('error', 'Không tìm thấy bài làm.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 
         $quiz = $this->quizModel->find((int) $attempt['quiz_id']);
         $teacherId = (int) $this->session->currentUser()['id'];
         $quizClassIds = $this->quizModel->getClassIds((int) $attempt['quiz_id']);
-        if (!$this->canAccessQuiz(['class_ids' => $quizClassIds], $teacherId)) {
+        if (!$this->canAccessQuiz(array_merge($quiz ?: [], ['class_ids' => $quizClassIds]), $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền xem bài làm này.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 
@@ -650,12 +698,21 @@ class QuizController extends Controller
             $writingSubmissions = $this->quizModel->getWritingSubmissionsByAttempt((int) $id);
         }
 
+        // Lấy tên lớp
+        $classNames = [];
+        foreach ($quizClassIds as $cid) {
+            $c = $this->classModel->find((int) $cid);
+            if ($c) $classNames[] = $c['name'];
+        }
+        $className = !empty($classNames) ? implode(', ', $classNames) : 'Chung / Tự do';
+
         $this->view('teacher/quizzes/review', [
             'title'              => 'Bài làm: ' . ($student['full_name'] ?? 'Học viên'),
             'currentUser'        => $this->session->currentUser(),
             'attempt'            => $attempt,
             'quiz'               => $quiz,
             'studentName'        => $student['full_name'] ?? 'Học viên',
+            'className'          => $className,
             'writingSubmissions' => $writingSubmissions,
         ], $this->getLayout());
     }
@@ -787,15 +844,16 @@ class QuizController extends Controller
         $attempt = $this->quizModel->getAttemptResult($id);
         if (!$attempt) {
             $this->session->flash('error', 'Không tìm thấy bài làm.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 
         $teacherId = (int) $this->session->currentUser()['id'];
         $quizClassIds = $this->quizModel->getClassIds((int) $attempt['quiz_id']);
-        if (!$this->isAdmin() && !$this->canAccessQuiz(['class_ids' => $quizClassIds], $teacherId)) {
+        $attemptQuiz = $this->quizModel->find((int)$attempt['quiz_id']);
+        if (!$this->isAdmin() && !$this->canAccessQuiz(array_merge($attemptQuiz ?: [], ['class_ids' => $quizClassIds]), $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền thao tác trên bài làm này.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 
@@ -813,7 +871,7 @@ class QuizController extends Controller
         );
 
         $this->session->flash('warning', 'Đã hủy bài thi (Disqualify) do vi phạm quy chế.');
-        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$attempt['quiz_id']}/submissions");
+        $this->redirect($this->getRolePrefix() . "/quizzes/{$attempt['quiz_id']}/submissions");
     }
 
     /**
@@ -825,15 +883,16 @@ class QuizController extends Controller
         $attempt = $this->quizModel->getAttemptResult($id);
         if (!$attempt) {
             $this->session->flash('error', 'Không tìm thấy bài làm.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 
         $teacherId = (int) $this->session->currentUser()['id'];
         $quizClassIds = $this->quizModel->getClassIds((int) $attempt['quiz_id']);
-        if (!$this->isAdmin() && !$this->canAccessQuiz(['class_ids' => $quizClassIds], $teacherId)) {
+        $attemptQuiz = $this->quizModel->find((int)$attempt['quiz_id']);
+        if (!$this->isAdmin() && !$this->canAccessQuiz(array_merge($attemptQuiz ?: [], ['class_ids' => $quizClassIds]), $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền thao tác trên bài làm này.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 
@@ -852,7 +911,43 @@ class QuizController extends Controller
         );
 
         $this->session->flash('success', 'Đã đặt lại lượt thi thành công. Học viên có thể làm lại bài.');
-        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$quizId}/submissions");
+        $this->redirect($this->getRolePrefix() . "/quizzes/{$quizId}/submissions");
+    }
+
+    /**
+     * Admin xóa lịch sử làm bài (Delete Attempt)
+     */
+    public function deleteAttempt(string $attemptId): void
+    {
+        if (!$this->isAdmin()) {
+            $this->session->flash('error', 'Chỉ Quản trị viên (Admin) mới có quyền xóa lịch sử làm bài.');
+            $this->redirect($this->getRolePrefix() . '/quizzes#history');
+            return;
+        }
+
+        $id = (int)$attemptId;
+        $attempt = $this->quizModel->getAttemptResult($id);
+        if (!$attempt) {
+            $this->session->flash('error', 'Không tìm thấy bài làm.');
+            $this->redirect($this->getRolePrefix() . '/quizzes#history');
+            return;
+        }
+
+        $adminId = (int) $this->session->currentUser()['id'];
+        $this->quizModel->deleteAttempt($id, $adminId);
+
+        audit_log(
+            'QUIZ_ATTEMPT_DELETE',
+            'Quiz',
+            "Admin xóa lịch sử làm bài attempt #{$id} của học viên #{$attempt['student_id']}",
+            'QuizAttempt',
+            (string)$id,
+            ['attempt' => $attempt],
+            null
+        );
+
+        $this->session->flash('success', 'Đã xóa lịch sử làm bài thành công.');
+        $this->redirect($this->getRolePrefix() . '/quizzes#history');
     }
 
     /**
@@ -870,9 +965,10 @@ class QuizController extends Controller
 
         $teacherId = (int) $this->session->currentUser()['id'];
         $quizClassIds = $this->quizModel->getClassIds((int) $attempt['quiz_id']);
-        if (!$this->isAdmin() && !$this->canAccessQuiz(['class_ids' => $quizClassIds], $teacherId)) {
+        $attemptQuiz = $this->quizModel->find((int)$attempt['quiz_id']);
+        if (!$this->isAdmin() && !$this->canAccessQuiz(array_merge($attemptQuiz ?: [], ['class_ids' => $quizClassIds]), $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền thao tác trên bài làm này.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 
@@ -882,7 +978,7 @@ class QuizController extends Controller
 
         if (!$appeal) {
             $this->session->flash('error', 'Không tìm thấy đơn phúc khảo cho bài thi này.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$attempt['quiz_id']}/submissions");
+            $this->redirect($this->getRolePrefix() . "/quizzes/{$attempt['quiz_id']}/submissions");
             return;
         }
 
@@ -899,7 +995,7 @@ class QuizController extends Controller
         );
 
         $this->session->flash('info', 'Đã tiếp nhận đơn phúc khảo. Bạn có thể tiến hành chấm lại hoặc gửi đề xuất sửa điểm.');
-        $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . "/quizzes/{$attempt['quiz_id']}/submissions");
+        $this->redirect($this->getRolePrefix() . "/quizzes/{$attempt['quiz_id']}/submissions");
     }
 
     /**
@@ -914,7 +1010,7 @@ class QuizController extends Controller
         $attempt = $this->quizModel->getAttemptResult($attemptId);
         if (!$attempt || $newScore === null) {
             $this->session->flash('error', 'Thông tin điểm hoặc bài thi không hợp lệ.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 
@@ -923,9 +1019,10 @@ class QuizController extends Controller
         $teacherName = $currentUser['full_name'] ?? 'Giáo viên';
 
         $quizClassIds = $this->quizModel->getClassIds((int) $attempt['quiz_id']);
-        if (!$this->isAdmin() && !$this->canAccessQuiz(['class_ids' => $quizClassIds], $teacherId)) {
+        $attemptQuiz = $this->quizModel->find((int)$attempt['quiz_id']);
+        if (!$this->isAdmin() && !$this->canAccessQuiz(array_merge($attemptQuiz ?: [], ['class_ids' => $quizClassIds]), $teacherId)) {
             $this->session->flash('error', 'Bạn không có quyền thao tác trên bài làm này.');
-            $this->redirect(($this->isAdmin() ? 'admin' : 'teacher') . '/quizzes');
+            $this->redirect($this->getRolePrefix() . '/quizzes');
             return;
         }
 
@@ -1127,10 +1224,23 @@ class QuizController extends Controller
         return ($class && (int) $class['teacher_id'] === $teacherId);
     }
 
-    /** Kiểm tra quyền truy cập quiz thông qua class_ids */
+    private function getRolePrefix(): string
+    {
+        $role = $this->session->currentUser()['role'] ?? '';
+        if ($role === ROLE_ADMIN) return 'admin';
+        if ($role === ROLE_MANAGER) return 'manager';
+        return 'teacher';
+    }
+
+    /** Kiểm tra quyền truy cập quiz thông qua class_ids hoặc created_by */
     private function canAccessQuiz(array $quiz, int $teacherId): bool
     {
         if ($this->isAdmin()) return true;
+        if (isset($quiz['created_by']) && (int)$quiz['created_by'] === $teacherId) return true;
+        if (isset($quiz['id'])) {
+            $rawQuiz = $this->quizModel->find((int)$quiz['id']);
+            if ($rawQuiz && (int)($rawQuiz['created_by'] ?? 0) === $teacherId) return true;
+        }
         $classIds = $quiz['class_ids'] ?? [];
         foreach ($classIds as $cid) {
             $class = $this->classModel->find((int) $cid);

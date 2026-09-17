@@ -20,12 +20,18 @@ function old(string $key, string $default = ''): string
 
 function url(string $path = ''): string
 {
+    if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '//')) {
+        return $path;
+    }
     $cleanPath = ltrim($path, '/');
     return BASE_URL . '/' . $cleanPath;
 }
 
 function asset(string $path): string
 {
+    if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '//')) {
+        return $path;
+    }
     return BASE_URL . '/' . ltrim($path, '/');
 }
 
@@ -47,6 +53,28 @@ function get_image(?string $path, string $default = 'default_images/default.jpg'
         return asset($cleanPath);
     }
     return asset($default);
+}
+
+function has_valid_pdf(?string $path): bool
+{
+    if (empty($path)) {
+        return false;
+    }
+    $cleanPath = ltrim(trim($path), '/');
+    if (str_starts_with($cleanPath, 'http://') || str_starts_with($cleanPath, 'https://')) {
+        return str_ends_with(strtolower((string)parse_url($cleanPath, PHP_URL_PATH)), '.pdf');
+    }
+    $base = defined('BASE_PATH') ? BASE_PATH : dirname(__DIR__);
+    $realPath = $base . '/public/' . $cleanPath;
+    return file_exists($realPath) && !is_dir($realPath) && strtolower(pathinfo($realPath, PATHINFO_EXTENSION)) === 'pdf';
+}
+
+function get_pdf_url(?string $path): ?string
+{
+    if (!has_valid_pdf($path)) {
+        return null;
+    }
+    return url($path);
 }
 
 function e(mixed $value): string
@@ -146,6 +174,11 @@ function avatar(?string $path, ?string $role = null): string
 {
     $default = default_avatar($role);
     return get_image($path, $default);
+}
+
+function avatarUrl(?string $path, ?string $role = null): string
+{
+    return avatar($path, $role);
 }
 
 /** Render avatar theo role */
@@ -322,4 +355,67 @@ function audit_log(
         $userName,
         $userRole
     );
-}
+}
+
+/**
+ * Chuyển chuỗi họ và tên thành Title Case (chữ hoa đầu từ) chuẩn tiếng Việt
+ */
+function to_title_case(?string $str): string {
+    if (empty($str)) return '';
+    return mb_convert_case(trim($str), MB_CASE_TITLE, 'UTF-8');
+}
+
+/**
+ * Làm sạch tên hiển thị: Loại bỏ phần mở ngoặc vai trò (Học Viên), (Quản Trị Viên), etc.
+ */
+function clean_user_name(?string $name): string {
+    if (empty($name)) return '';
+    // Xóa các ghi chú vai trò trong dấu ngoặc ở cuối chuỗi
+    $cleaned = preg_replace('/\s*\([^)]*(?:học viên|quản trị|giảng viên|admin|manager|giám đốc|quản lý|teacher|student)[^)]*\)\s*$/iu', '', $name);
+    return trim($cleaned ?? $name);
+}
+
+/**
+ * Cung cấp thông tin hiển thị Badge vai trò chuẩn tương phản WCAG (>= 4.5:1)
+ */
+function role_badge_info(?string $role): array {
+    $role = strtolower((string)$role);
+    return match ($role) {
+        'admin' => [
+            'label' => 'Quản trị viên',
+            'bg'    => '#DBEAFE',
+            'color' => '#1E40AF',
+            'class' => 'badge rounded-pill',
+            'style' => 'background-color: #DBEAFE !important; color: #1E40AF !important; font-weight: 600; font-size: 0.72rem; padding: 4px 10px; border: 1px solid #BFDBFE;',
+        ],
+        'manager' => [
+            'label' => 'Giám đốc / Quản lý',
+            'bg'    => '#F3E8FF',
+            'color' => '#6B21A8',
+            'class' => 'badge rounded-pill',
+            'style' => 'background-color: #F3E8FF !important; color: #6B21A8 !important; font-weight: 600; font-size: 0.72rem; padding: 4px 10px; border: 1px solid #E9D5FF;',
+        ],
+        'teacher' => [
+            'label' => 'Giảng viên',
+            'bg'    => '#DCFCE7',
+            'color' => '#15803D',
+            'class' => 'badge rounded-pill',
+            'style' => 'background-color: #DCFCE7 !important; color: #15803D !important; font-weight: 600; font-size: 0.72rem; padding: 4px 10px; border: 1px solid #BBF7D0;',
+        ],
+        'student' => [
+            'label' => 'Học viên',
+            'bg'    => '#E0E7FF',
+            'color' => '#3730A3',
+            'class' => 'badge rounded-pill',
+            'style' => 'background-color: #E0E7FF !important; color: #3730A3 !important; font-weight: 600; font-size: 0.72rem; padding: 4px 10px; border: 1px solid #C7D2FE;',
+        ],
+        default => [
+            'label' => 'Người dùng',
+            'bg'    => '#F1F5F9',
+            'color' => '#334155',
+            'class' => 'badge rounded-pill',
+            'style' => 'background-color: #F1F5F9 !important; color: #334155 !important; font-weight: 600; font-size: 0.72rem; padding: 4px 10px; border: 1px solid #E2E8F0;',
+        ],
+    };
+}
+

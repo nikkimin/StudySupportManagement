@@ -118,4 +118,9 @@ class Session
             'avatar'    => self::get('user_avatar'),
         ];
     }
+
+    public static function getCurrentUser(): array
+    {
+        return self::currentUser();
+    }
 }

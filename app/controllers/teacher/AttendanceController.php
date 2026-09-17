@@ -96,6 +96,101 @@ class AttendanceController extends Controller
         ], 'teacher');
     }
 
+    // ── GET teacher/attendance/{classId}/export ───────────────────
+    // Xuất báo cáo chuyên cần lớp học ra CSV (UTF-8 BOM cho Excel)
+    public function export(string $classId): void
+    {
+        $teacherId = (int) $this->session->currentUser()['id'];
+        $class     = $this->findClassOr404((int) $classId, $teacherId);
+
+        $lessons = $this->lessonModel->getByClass((int) $classId);
+        $summary = $this->attendanceModel->getSummaryByClass((int) $classId);
+        $records = $this->attendanceModel->getByClass((int) $classId);
+
+        $matrix = [];
+        foreach ($records as $r) {
+            $matrix[(int) $r['student_id']][(int) $r['lesson_id']] = $r['status'];
+        }
+
+        $classNameClean = preg_replace('/[^a-zA-Z0-9_-]/', '_', $class['name'] ?? 'lop');
+        $filename = 'Chuyen_can_' . $classNameClean . '_' . date('Ymd_His') . '.csv';
+
+        if (!headers_sent()) {
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename="' . $filename . '"');
+            header('Pragma: no-cache');
+            header('Expires: 0');
+        }
+
+        $out = fopen('php://output', 'w');
+        // Ghi UTF-8 BOM
+        fprintf($out, chr(0xEF).chr(0xBB).chr(0xBF));
+
+        // Tiêu đề
+        fputcsv($out, ['BÁO CÁO CHUYÊN CẦN - ' . ($class['name'] ?? '')]);
+        fputcsv($out, ['Thời gian xuất:', date('d/m/Y H:i:s')]);
+        fputcsv($out, ['Tổng số buổi học:', count($lessons)]);
+        fputcsv($out, ['Tổng số học viên:', count($summary)]);
+        fputcsv($out, []); // Dòng trống
+
+        // Headers cơ bản + từng buổi học
+        $headerRow = [
+            'STT',
+            'Mã học viên',
+            'Họ và tên',
+            'Tổng buổi học',
+            'Có mặt (P)',
+            'Đi muộn (M)',
+            'Vắng mặt (V)',
+            'Tỷ lệ chuyên cần (%)',
+            'Đánh giá'
+        ];
+        foreach ($lessons as $li => $l) {
+            $orderNum = $l['order_num'] ?? ($li + 1);
+            $dateText = !empty($l['lesson_date']) ? ' (' . date('d/m', strtotime($l['lesson_date'])) . ')' : '';
+            $headerRow[] = 'B' . $orderNum . $dateText;
+        }
+        fputcsv($out, $headerRow);
+
+        $stt = 1;
+        foreach ($summary as $s) {
+            $sid = (int) $s['student_id'];
+            $pct = (int) ($s['attendance_pct'] ?? 0);
+            $eval = $pct >= 80 ? 'Đạt chuẩn (>=80%)' : 'Nguy cơ (<80%)';
+
+            $row = [
+                $stt++,
+                'HV' . str_pad((string)$sid, 4, '0', STR_PAD_LEFT),
+                $s['full_name'] ?? '',
+                count($lessons),
+                $s['present_count'] ?? 0,
+                $s['late_count'] ?? 0,
+                $s['absent_count'] ?? 0,
+                $pct . '%',
+                $eval
+            ];
+
+            // Từng buổi học
+            foreach ($lessons as $l) {
+                $lid = (int) $l['id'];
+                $status = $matrix[$sid][$lid] ?? null;
+                $row[] = match($status) {
+                    'present' => 'Có mặt (P)',
+                    'late'    => 'Đi muộn (M)',
+                    'absent'  => 'Vắng (V)',
+                    default   => '—',
+                };
+            }
+
+            fputcsv($out, $row);
+        }
+
+        fclose($out);
+        if (php_sapi_name() !== 'cli') {
+            exit;
+        }
+    }
+
     // ── POST teacher/attendance/save ─────────────────────────────
     // Xử lý lưu điểm danh từ form, có thể là điểm danh mới hoặc cập nhật lại điểm danh cũ
     public function save(): void
@@ -217,6 +312,23 @@ class AttendanceController extends Controller
             return;
         }
 
+        $currentUserRole = $this->session->currentUser()['role'] ?? ROLE_TEACHER;
+        if (ClassSessionModel::isAttendanceLocked($sessionDate, $currentUserRole)) {
+            $this->session->flash('error', 'Buổi học này đã diễn ra quá 7 ngày và đã bị khóa điểm danh theo quy định. Giáo viên không thể chỉnh sửa. Vui lòng liên hệ Admin/Manager nếu cần điều chỉnh.');
+            $this->redirect($redirectUrl);
+            return;
+        }
+
+        if (in_array($currentUserRole, [ROLE_ADMIN, ROLE_MANAGER], true) && ClassSessionModel::isAttendanceLocked($sessionDate, ROLE_TEACHER)) {
+            audit_log(
+                'ATTENDANCE_OVERRIDE_LOCKED',
+                'Attendance',
+                "Quản lý/Admin ({$currentUserRole}) mở khóa điều chỉnh điểm danh buổi học ngày {$sessionDate} (Lớp #{$classId})",
+                'ClassSession',
+                (string)$classSessionId
+            );
+        }
+
         $records = [];
         foreach ($statuses as $studentId => $status) {
             $records[] = [
@@ -239,16 +351,10 @@ class AttendanceController extends Controller
 
         $this->attendanceModel->saveAll($classId, $lessonId, $records);
 
-        // Xác định trạng thái theo yêu cầu và kiểm tra tính hợp lệ của bài học
+        // Xác định trạng thái buổi học (đã có điểm danh => xác nhận là 'taught')
         $requestedStatus = trim($_POST['session_status'] ?? 'taught');
-        $hasValidLesson  = ClassSessionModel::hasValidLesson($lessonTitle, $lessonContent);
         if ($requestedStatus === 'taught' || $requestedStatus === 'completed') {
-            if (!$hasValidLesson) {
-                $finalStatus = 'upcoming';
-                $this->session->flash('warning', 'Không thể đặt trạng thái "Đã dạy" do chưa có nội dung bài học. Đã chuyển về "Sắp dạy".');
-            } else {
-                $finalStatus = 'taught';
-            }
+            $finalStatus = 'taught';
         } elseif ($requestedStatus === 'cancelled') {
             $finalStatus = 'cancelled';
         } else {

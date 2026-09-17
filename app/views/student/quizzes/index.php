@@ -16,7 +16,8 @@ $expiredCount = 0;
 foreach ($quizzes as $q) {
     $attemptCount = (int)$q['attempt_count'];
     $maxAttempts  = (int)$q['max_attempts'];
-    $canTake = ($maxAttempts === 0 || $attemptCount < $maxAttempts);
+    $effectiveMax = $maxAttempts === 0 ? 0 : ($maxAttempts + (int)($q['extra_attempts'] ?? 0));
+    $canTake = ($effectiveMax === 0 || $attemptCount < $effectiveMax);
     $isExpired = !empty($q['due_date']) && strtotime($q['due_date']) < time();
     
     if ($isExpired) {
@@ -162,40 +163,52 @@ foreach ($quizzes as $q) {
 
     .quiz-card-stats {
         display: flex;
+        align-items: center;
         border-top: 1px solid var(--outline-variant);
         margin-top: auto;
         padding-top: 12px;
         margin-bottom: 12px;
+        background: rgba(0,0,0,0.015);
+        border-radius: 8px;
     }
     .quiz-card-stats .stat-item {
-        flex: 1;
+        flex: 1 1 0;
         text-align: center;
-        padding: 2px 0;
+        padding: 4px 6px;
+        min-width: 0;
     }
     .quiz-card-stats .stat-item + .stat-item {
         border-left: 1px solid var(--outline-variant);
     }
-    .quiz-card-stats .stat-val { font-size: 1rem; font-weight: 800; color: var(--on-surface); }
-    .quiz-card-stats .stat-lbl { font-size: 0.62rem; font-weight: 600; color: var(--outline); text-transform: uppercase; }
+    .quiz-card-stats .stat-val { font-size: 0.96rem; font-weight: 800; color: var(--on-surface); line-height: 1.2; }
+    .quiz-card-stats .stat-lbl { 
+        font-size: 0.72rem; 
+        font-weight: 600; 
+        color: var(--outline); 
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 
     .quiz-card-actions {
         display: flex;
-        gap: 8px;
+        width: 100%;
     }
     .btn-action {
-        flex: 1;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 4px;
-        padding: 8px 16px;
+        gap: 6px;
+        padding: 8px 14px;
         border-radius: 50px;
-        font-size: 0.8rem;
+        font-size: 0.82rem;
         font-weight: 700;
         text-decoration: none;
         transition: all 0.2s;
         border: none;
         cursor: pointer;
+        white-space: nowrap;
     }
     .btn-take {
         background: var(--primary);
@@ -204,13 +217,16 @@ foreach ($quizzes as $q) {
     .btn-take:hover {
         background-color: #114173;
         box-shadow: 0 4px 10px rgba(22,83,142,0.2);
+        color: white;
     }
     .btn-result {
         background: var(--surface-container-high);
         color: var(--on-surface-variant);
+        border: 1px solid var(--outline-variant);
     }
     .btn-result:hover {
         background: var(--outline-variant);
+        color: var(--on-surface);
     }
 
     /* Access Code Modal custom styles */
@@ -225,7 +241,23 @@ foreach ($quizzes as $q) {
     }
 </style>
 
-
+<!-- ═══ Module Header Tabs: Bài tập & Kiểm tra ═══ -->
+<div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4 pb-2 border-bottom">
+    <div>
+        <h4 class="fw-bold mb-1" style="color:var(--on-surface);">Bài tập &amp; Kiểm tra</h4>
+        <p class="text-muted small mb-0">Theo dõi bài tập về nhà được giao và các bài kiểm tra, thi thử trực tuyến</p>
+    </div>
+    <div class="d-inline-flex p-1 rounded-pill border" style="background:var(--surface-container-low, #f1f5f9);">
+        <a href="<?= url('student/assignments') ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 text-secondary border-0">
+            <span class="material-symbols-outlined" style="font-size:1.1rem;">assignment</span>
+            <span>Bài tập về nhà</span>
+        </a>
+        <a href="<?= url('student/quizzes') ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 btn-primary text-white shadow-sm">
+            <span class="material-symbols-outlined" style="font-size:1.1rem;">quiz</span>
+            <span>Bài kiểm tra &amp; Thi thử</span>
+        </a>
+    </div>
+</div>
 
 <?php if (empty($quizzes)): ?>
     <!-- Empty State -->
@@ -271,8 +303,10 @@ foreach ($quizzes as $q) {
             $skill = $quiz['skill_type'] ?? '';
             $attemptCount = (int)$quiz['attempt_count'];
             $maxAttempts  = (int)$quiz['max_attempts'];
-            
-            $canTake = ($maxAttempts === 0 || $attemptCount < $maxAttempts);
+            $extraAttempts = (int)($quiz['extra_attempts'] ?? 0);
+            $effectiveMax = $maxAttempts === 0 ? 0 : ($maxAttempts + $extraAttempts);
+
+            $canTake = ($effectiveMax === 0 || $attemptCount < $effectiveMax);
             $isExpired = !empty($quiz['due_date']) && strtotime($quiz['due_date']) < time();
 
             // Config thumb bg & icon
@@ -341,14 +375,16 @@ foreach ($quizzes as $q) {
                             <div class="stat-lbl"><?= $skill === 'writing' ? 'Tasks' : 'Câu hỏi' ?></div>
                         </div>
                         <?php if ($isTest): ?>
-                            <div class="col-4 stat-item">
+                            <div class="stat-item">
                                 <div class="stat-val"><?= (int)($quiz['duration_minutes'] ?? 0) ?>'</div>
                                 <div class="stat-lbl">Thời gian</div>
                             </div>
                         <?php endif; ?>
                         <div class="stat-item">
-                            <div class="stat-val"><?= $attemptCount ?> / <?= $maxAttempts === 0 ? 'Tự do' : $maxAttempts ?></div>
-                            <div class="stat-lbl">Đã làm</div>
+                            <div class="stat-val"><?= $attemptCount ?> / <?= $maxAttempts === 0 ? 'Tự do' : $effectiveMax ?></div>
+                            <div class="stat-lbl" title="<?= $extraAttempts > 0 ? 'Đã được cấp thêm ' . $extraAttempts . ' lượt' : 'Lượt làm bài' ?>">
+                                <?= $extraAttempts > 0 ? 'Đã làm (+' . $extraAttempts . ')' : 'Lượt làm' ?>
+                            </div>
                         </div>
                     </div>
 
@@ -359,25 +395,33 @@ foreach ($quizzes as $q) {
                                 <span class="material-symbols-outlined fs-5">event_busy</span> Hết hạn nộp
                             </button>
                         <?php elseif (!$canTake): ?>
-                            <!-- Tìm attempt id gần nhất để xem kết quả -->
+                            <!-- Đã hết lượt chính thức: xem kết quả gần nhất + cho luyện tập lại (không tính điểm) -->
                             <?php 
                                 $studentAttemptId = null;
                                 foreach ($attempts as $att) {
-                                    if ((int)$att['quiz_id'] === (int)$quiz['id']) {
+                                    if ((int)$att['quiz_id'] === (int)$quiz['id'] && empty($att['is_practice'])) {
                                         $studentAttemptId = $att['id'];
                                         break;
                                     }
                                 }
                             ?>
-                            <?php if ($studentAttemptId && $quiz['show_result']): ?>
-                                <a href="<?= url("student/quizzes/result/{$studentAttemptId}") ?>" class="btn-action btn-result w-100">
-                                    <span class="material-symbols-outlined fs-5">assessment</span> Xem kết quả
-                                </a>
-                            <?php else: ?>
-                                <button class="btn-action btn-result w-100" disabled>
-                                    <span class="material-symbols-outlined fs-5">lock</span> Đã hết lượt làm
-                                </button>
-                            <?php endif; ?>
+                            <div class="d-flex flex-column gap-2 w-100">
+                                <?php if ($studentAttemptId && $quiz['show_result']): ?>
+                                    <a href="<?= url("student/quizzes/result/{$studentAttemptId}") ?>" class="btn-action btn-result w-100">
+                                        <span class="material-symbols-outlined fs-5">assessment</span> Xem kết quả
+                                    </a>
+                                <?php endif; ?>
+                                <?php if ($isTest): ?>
+                                    <button type="button" class="btn-action btn-take w-100" style="background:#78909C;" onclick="openAccessCodeModal(<?= $quiz['id'] ?>, '<?= e($quiz['title']) ?>')">
+                                        <span class="material-symbols-outlined fs-5">refresh</span> Luyện tập lại
+                                    </button>
+                                <?php else: ?>
+                                    <a href="<?= url("student/quizzes/{$quiz['id']}") ?>" class="btn-action btn-take w-100" style="background:#78909C;">
+                                        <span class="material-symbols-outlined fs-5">refresh</span> Luyện tập lại
+                                    </a>
+                                <?php endif; ?>
+                                <small class="text-muted text-center" style="font-size:0.7rem;">Đã hết lượt chính thức — điểm luyện tập không tính vào kết quả</small>
+                            </div>
                         <?php else: ?>
                             <!-- Làm bài -->
                             <?php if ($isTest): ?>

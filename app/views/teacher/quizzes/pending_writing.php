@@ -92,7 +92,7 @@ $baseRole = currentRole() === 'admin' ? 'admin' : 'teacher';
             <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light border border-light flex-wrap gap-3">
                 <div class="d-flex align-items-center gap-3">
                     <?php if (!empty($sub['avatar'])): ?>
-                        <img src="<?= url($sub['avatar']) ?>" alt="Avatar" class="rounded-circle" style="width:42px;height:42px;object-fit:cover;">
+                        <img src="<?= avatar($sub['avatar'], 'student') ?>" alt="Avatar" class="rounded-circle" style="width:42px;height:42px;object-fit:cover;">
                     <?php else: 
                         $name = $sub['student_name'] ?? 'Học viên';
                         $words = explode(' ', trim($name));
@@ -169,7 +169,7 @@ $baseRole = currentRole() === 'admin' ? 'admin' : 'teacher';
                         <td class="ps-4 py-3">
                             <div class="d-flex align-items-center gap-2.5">
                                 <?php if (!empty($g['avatar'])): ?>
-                                    <img src="<?= url($g['avatar']) ?>" alt="Avatar" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
+                                    <img src="<?= avatar($g['avatar'], 'student') ?>" alt="Avatar" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
                                 <?php else: 
                                     $name = $g['student_name'] ?? 'Học viên';
                                     $words = explode(' ', trim($name));

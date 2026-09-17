@@ -5,14 +5,12 @@ $courses      = $courses      ?? [];
 $keyword      = $keyword      ?? '';
 $filterStatus = $filterStatus ?? '';
 $courseId     = $courseId     ?? 0;
-
-$levelLabel = ['beginner'=>'Sơ cấp','intermediate'=>'Trung cấp','advanced'=>'Nâng cao'];
 ?>
 
 <!-- Header -->
-<div class="d-flex justify-content-end mb-5">
+<div class="d-flex justify-content-end mb-4">
     <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
-    <a href="<?= url('admin/classes/create') ?>" class="btn px-4 py-3 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2" style="background: linear-gradient(135deg, #1A3464, #1565C0); box-shadow: 0 4px 15px rgba(26,52,100,0.3);">
+    <a href="<?= url('admin/classes/create') ?>" class="btn px-4 py-2.5 fw-bold rounded-pill text-white d-inline-flex align-items-center gap-2" style="background-color: var(--primary); box-shadow: 0 4px 15px rgba(26,52,100,0.2);">
         <span class="material-symbols-outlined fs-5">add_circle</span> Thêm lớp học
     </a>
     <?php endif; ?>
@@ -264,7 +262,7 @@ if (class_exists('ChangeRequestModel')) {
                     $tName  = $c['teacher_name'] ?? '';
                     $tWords = explode(' ', trim($tName));
                     $tInit  = $tName ? (count($tWords)>=2 ? mb_strtoupper(mb_substr($tWords[0],0,1).mb_substr(end($tWords),0,1)) : mb_strtoupper(mb_substr($tName,0,2))) : '?';
-                    $tColors= ['#1A3464','#1565C0','#D4A800','#7B1FA2','#0277BD'];
+                    $tColors= ['#16538E','#1565C0','#D4A800','#7B1FA2','#0277BD'];
                     $tBg    = $tName ? $tColors[crc32($tName)%count($tColors)] : '#aaa';
                 ?>
                 <tr style="border-bottom:1px solid var(--surface-container-high);transition:background .15s;"
@@ -292,14 +290,6 @@ if (class_exists('ChangeRequestModel')) {
                         <span class="fw-medium" style="font-size:0.875rem;color:var(--on-surface-variant);">
                             <?= e($c['course_name'] ?? '—') ?>
                         </span>
-                        <?php if (!empty($c['course_level'])): ?>
-                        <div class="mt-1">
-                            <span class="badge rounded-pill fw-bold"
-                                  style="background:var(--surface-container);color:var(--on-surface-variant);font-size:0.6rem;padding:2px 8px;">
-                                <?= $levelLabel[$c['course_level']] ?? $c['course_level'] ?>
-                            </span>
-                        </div>
-                        <?php endif; ?>
                     </td>
 
                     <td class="px-3 py-4">

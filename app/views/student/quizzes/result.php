@@ -138,6 +138,11 @@ $latestAppeal = $latestAppeal ?? null;
                 <?= $passed ? 'emoji_events' : 'sentiment_dissatisfied' ?>
             </span>
         </div>
+        <?php if (!empty($attempt['is_practice'])): ?>
+            <span class="badge rounded-pill px-3 py-2 mb-2" style="background:rgba(255,255,255,.2);font-size:0.8rem;">
+                <span class="material-symbols-outlined align-middle fs-6 me-1">refresh</span>Bài luyện tập lại — không tính điểm chính thức
+            </span>
+        <?php endif; ?>
         <h2 class="fw-bolder mb-2" style="font-size:2rem;letter-spacing:-0.5px;"><?= $passed ? 'Chúc mừng! Bạn đã ĐẠT!' : 'Chưa đạt điểm yêu cầu' ?></h2>
         <p class="mb-4 opacity-75 fw-medium" style="font-size:1rem;">
             <?= e($attempt['quiz_title']) ?>
@@ -176,9 +181,18 @@ $latestAppeal = $latestAppeal ?? null;
         <h6 class="fw-bold m-0 d-flex align-items-center gap-2 border-bottom pb-2">
             <span class="material-symbols-outlined text-primary">picture_as_pdf</span> Tài liệu đề thi
         </h6>
-        <div class="embed-box">
-            <embed src="<?= url($attempt['pdf_url']) ?>" type="application/pdf" width="100%" height="100%">
-        </div>
+        <?php $resultPdf = !empty($attempt['pdf_url']) ? $attempt['pdf_url'] : ($quiz['pdf_url'] ?? ''); ?>
+        <?php if (has_valid_pdf($resultPdf)): ?>
+            <div class="embed-box">
+                <iframe src="<?= url($resultPdf) ?>#toolbar=1" width="100%" height="100%" style="border:none;"></iframe>
+            </div>
+        <?php else: ?>
+            <div class="border border-dashed rounded-4 p-4 text-center bg-light my-auto">
+                <span class="material-symbols-outlined text-warning mb-2" style="font-size: 2.5rem;">file_present</span>
+                <h6 class="fw-bold text-dark mb-1">Chưa có file đề thi PDF</h6>
+                <p class="text-muted small mb-0">Tài liệu đề thi chưa được tải lên hoặc file không còn tồn tại trên hệ thống.</p>
+            </div>
+        <?php endif; ?>
     </div>
 
     <!-- Right column: Correct Answers or Essays -->

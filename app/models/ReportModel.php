@@ -420,6 +420,232 @@ class ReportModel extends Model
         return $alerts;
     }
 
+    public function getBentoMiniChartData(string $metricKey = 'students', string $range = '1M'): array
+    {
+        $labels = $this->buildChartLabels($range);
+        $values = array_fill(0, count($labels), 0);
+
+        switch ($metricKey) {
+            case 'students':
+                $rows = $this->db->query(
+                    "SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS day_key, COUNT(*) AS total
+                     FROM users
+                     WHERE role = 'student' AND created_at >= ?
+                     GROUP BY day_key
+                     ORDER BY day_key ASC",
+                    [$this->getChartStartDate($range)]
+                );
+                foreach ($rows as $row) {
+                    $idx = $this->getLabelIndex($labels, $row['day_key'], $range);
+                    if ($idx !== null) {
+                        $values[$idx] = (int)($row['total'] ?? 0);
+                    }
+                }
+                break;
+
+            case 'attendance':
+                $rows = $this->db->query(
+                    "SELECT DATE_FORMAT(recorded_at, '%Y-%m-%d') AS day_key, COUNT(*) AS total
+                     FROM attendances
+                     WHERE status = 'present' AND recorded_at >= ?
+                     GROUP BY day_key
+                     ORDER BY day_key ASC",
+                    [$this->getChartStartDate($range)]
+                );
+                foreach ($rows as $row) {
+                    $idx = $this->getLabelIndex($labels, $row['day_key'], $range);
+                    if ($idx !== null) {
+                        $values[$idx] = (int)($row['total'] ?? 0);
+                    }
+                }
+                break;
+
+            case 'assessments':
+                $rows = $this->db->query(
+                    "SELECT DATE_FORMAT(submitted_at, '%Y-%m-%d') AS day_key, COUNT(*) AS total
+                     FROM quiz_attempts
+                     WHERE submitted_at >= ?
+                     GROUP BY day_key
+                     ORDER BY day_key ASC",
+                    [$this->getChartStartDate($range)]
+                );
+                foreach ($rows as $row) {
+                    $idx = $this->getLabelIndex($labels, $row['day_key'], $range);
+                    if ($idx !== null) {
+                        $values[$idx] = (int)($row['total'] ?? 0);
+                    }
+                }
+                break;
+
+            case 'lessons':
+                $rows = $this->db->query(
+                    "SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS day_key, COUNT(*) AS total
+                     FROM lessons
+                     WHERE created_at >= ?
+                     GROUP BY day_key
+                     ORDER BY day_key ASC",
+                    [$this->getChartStartDate($range)]
+                );
+                foreach ($rows as $row) {
+                    $idx = $this->getLabelIndex($labels, $row['day_key'], $range);
+                    if ($idx !== null) {
+                        $values[$idx] = (int)($row['total'] ?? 0);
+                    }
+                }
+                break;
+
+            default:
+                $rows = $this->db->query(
+                    "SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS day_key, COUNT(*) AS total
+                     FROM users
+                     WHERE created_at >= ?
+                     GROUP BY day_key
+                     ORDER BY day_key ASC",
+                    [$this->getChartStartDate($range)]
+                );
+                foreach ($rows as $row) {
+                    $idx = $this->getLabelIndex($labels, $row['day_key'], $range);
+                    if ($idx !== null) {
+                        $values[$idx] = (int)($row['total'] ?? 0);
+                    }
+                }
+                break;
+        }
+
+        return ['labels' => $labels, 'values' => $values, 'metric' => $metricKey, 'range' => $range];
+    }
+
+    public function getDynamicChartData(string $metricKey = 'students', string $range = '1M'): array
+    {
+        $data = $this->getBentoMiniChartData($metricKey, $range);
+        $type = match ($metricKey) {
+            'attendance' => 'line',
+            'assessments' => 'bar',
+            'lessons' => 'bar',
+            default => 'line',
+        };
+
+        return [
+            'type' => $type,
+            'labels' => $data['labels'],
+            'values' => $data['values'],
+            'metric' => $metricKey,
+            'range' => $range,
+        ];
+    }
+
+    private function buildChartLabels(string $range): array
+    {
+        $range = strtoupper(trim($range));
+        $count = 7;
+
+        if ($range === '1D') {
+            $count = 8;
+        } elseif ($range === '1W') {
+            $count = 7;
+        } elseif ($range === '1M') {
+            $count = 6;
+        } elseif ($range === '3M') {
+            $count = 6;
+        } elseif ($range === '6M') {
+            $count = 6;
+        } elseif ($range === '1Y') {
+            $count = 12;
+        }
+
+        $labels = [];
+        $start = new DateTimeImmutable('today');
+
+        switch ($range) {
+            case '1D':
+                $start = $start->setTime(0, 0, 0);
+                for ($i = 0; $i < $count; $i++) {
+                    $labels[] = $start->modify('+' . $i . ' hour')->format('H:i');
+                }
+                break;
+            case '1W':
+                for ($i = 0; $i < $count; $i++) {
+                    $labels[] = $start->modify('-' . (6 - $i) . ' days')->format('d/m');
+                }
+                break;
+            case '1M':
+            case '3M':
+            case '6M':
+                for ($i = 0; $i < $count; $i++) {
+                    $labels[] = $start->modify('-' . (5 - $i) . ' days')->format('d/m');
+                }
+                break;
+            case '1Y':
+                for ($i = 0; $i < $count; $i++) {
+                    $labels[] = $start->modify('-' . (11 - $i) . ' months')->format('M');
+                }
+                break;
+            default:
+                for ($i = 0; $i < $count; $i++) {
+                    $labels[] = $start->modify('-' . (5 - $i) . ' days')->format('d/m');
+                }
+                break;
+        }
+
+        return $labels;
+    }
+
+    private function getChartStartDate(string $range): string
+    {
+        $date = new DateTimeImmutable('today');
+        switch (strtoupper(trim($range))) {
+            case '1D':
+                return $date->modify('-1 day')->format('Y-m-d H:i:s');
+            case '1W':
+                return $date->modify('-6 days')->format('Y-m-d H:i:s');
+            case '1M':
+                return $date->modify('-1 month')->format('Y-m-d H:i:s');
+            case '3M':
+                return $date->modify('-3 months')->format('Y-m-d H:i:s');
+            case '6M':
+                return $date->modify('-6 months')->format('Y-m-d H:i:s');
+            case '1Y':
+                return $date->modify('-1 year')->format('Y-m-d H:i:s');
+            default:
+                return $date->modify('-1 month')->format('Y-m-d H:i:s');
+        }
+    }
+
+    private function getLabelIndex(array $labels, string $dayKey, string $range): ?int
+    {
+        $date = new DateTimeImmutable($dayKey);
+        $range = strtoupper(trim($range));
+
+        if ($range === '1D') {
+            $formatted = $date->format('H:i');
+            foreach ($labels as $index => $label) {
+                if ($label === $formatted) {
+                    return $index;
+                }
+            }
+            return null;
+        }
+
+        if ($range === '1Y') {
+            $formatted = $date->format('M');
+            foreach ($labels as $index => $label) {
+                if ($label === $formatted) {
+                    return $index;
+                }
+            }
+            return null;
+        }
+
+        $formatted = $date->format('d/m');
+        foreach ($labels as $index => $label) {
+            if ($label === $formatted) {
+                return $index;
+            }
+        }
+
+        return null;
+    }
+
     public function getTeacherPerformanceStats(int $teacherId, ?string $startDate = null, ?string $endDate = null): array
     {
         $sessionCond = " WHERE cl.teacher_id = ? AND cs.session_date <= CURDATE() ";

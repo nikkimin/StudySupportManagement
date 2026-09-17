@@ -133,9 +133,11 @@ $router->post('admin/documents/delete/{id}', 'Admin\DocumentController', 'destro
 
 // Báo cáo thống kê
 $router->get('admin/reports',               'Admin\ReportController', 'index');
+$router->get('admin/reports/export',        'Admin\ReportController', 'export');
 $router->get('admin/reports/compliance',    'Admin\ReportController', 'compliance');
 $router->get('admin/reports/revenue',       'Admin\ReportController', 'revenue');
 $router->get('admin/reports/students',      'Admin\ReportController', 'students');
+$router->get('api/reports/chart-data',       'Admin\ReportController', 'getChartDataApi');
 
 // Nhật ký kiểm toán hệ thống (Audit Logs)
 $router->get('admin/audit-logs',            'Admin\AuditLogController', 'index');
@@ -166,6 +168,7 @@ $router->get('manager/change-requests/pending-count', 'ManagerApprovalController
 
 // Báo cáo & Giám sát tuân thủ
 $router->get('manager/reports',                 'Admin\ReportController', 'index');
+$router->get('manager/reports/export',          'Admin\ReportController', 'export');
 $router->get('manager/reports/compliance',      'Admin\ReportController', 'compliance');
 $router->get('manager/reports/revenue',         'Admin\ReportController', 'revenue');
 $router->get('manager/reports/students',        'Admin\ReportController', 'students');
@@ -185,11 +188,46 @@ $router->get('manager/enrollments',             'Admin\EnrollmentController', 'i
 
 // Danh sách Học viên & Nhân sự (View mode)
 $router->get('manager/users/students',          'Admin\UserController', 'students');
+$router->get('manager/students',                'Admin\UserController', 'students');
 $router->get('manager/users/staff',             'Admin\UserController', 'staff');
 
 // Nhật ký hệ thống (Audit Logs)
 $router->get('manager/audit-logs',              'Admin\AuditLogController', 'index');
 $router->get('manager/audit-logs/detail/{id}',  'Admin\AuditLogController', 'detail');
+
+// Quản lý đề thi & bài tập (Manager)
+$router->get('manager/quizzes',                 'Teacher\QuizController', 'index');
+$router->get('manager/quizzes/create',          'Teacher\QuizController', 'create');
+$router->post('manager/quizzes/create',         'Teacher\QuizController', 'store');
+$router->get('manager/quizzes/edit/{id}',           'Teacher\QuizController', 'edit');
+$router->post('manager/quizzes/update/{id}',        'Teacher\QuizController', 'update');
+$router->get('manager/quizzes/pending-writing',      'Teacher\QuizController', 'pendingWriting');
+$router->get('manager/quizzes/grade-writing/{id}',   'Teacher\QuizController', 'showGradeWriting');
+$router->post('manager/quizzes/grade-writing',        'Teacher\QuizController', 'gradeWriting');
+$router->get('manager/quizzes/{id}',                 'Teacher\QuizController', 'show');
+$router->post('manager/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggle');
+$router->post('manager/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
+$router->get('manager/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
+$router->post('manager/quizzes/{id}/grant-attempt', 'Teacher\QuizController', 'grantAttempt');
+$router->get('manager/quizzes/review/{id}',     'Teacher\QuizController', 'review');
+$router->post('manager/quizzes/attempts/{id}/disqualify', 'Teacher\QuizController', 'disqualifyAttempt');
+$router->post('manager/quizzes/attempts/{id}/reset',      'Teacher\QuizController', 'resetAttempt');
+$router->post('manager/quizzes/attempts/{id}/delete',     'Teacher\QuizController', 'deleteAttempt');
+$router->post('manager/quizzes/attempts/{id}/start-appeal', 'Teacher\QuizController', 'startAppeal');
+$router->post('manager/quizzes/appeals/propose',            'Teacher\QuizController', 'proposeGradeAppeal');
+$router->get('manager/quizzes/api-info/{id}',             'Teacher\QuizController', 'apiInfo');
+$router->post('manager/quizzes/publish-to-document/{id}',   'Teacher\QuizController', 'publishToDocument');
+
+// Quản lý ca học & điểm danh (Manager)
+$router->post('manager/classes/{id}/sessions/add',                 'Admin\ClassController', 'addSession');
+$router->post('manager/classes/{id}/sessions/{sessionId}/cancel',  'Admin\ClassController', 'cancelSession');
+$router->post('manager/classes/{id}/sessions/{sessionId}/restore', 'Admin\ClassController', 'restoreSession');
+$router->get('manager/attendance',                       'Teacher\AttendanceController', 'selectClass');
+$router->get('manager/attendance/{classId}/report',      'Teacher\AttendanceController', 'report');
+$router->get('manager/attendance/{classId}',             'Teacher\AttendanceController', 'index');
+$router->get('manager/grades',                  'Teacher\GradeController', 'overview');
+$router->get('manager/grades/{classId}',        'Teacher\GradeController', 'index');
+
 
 // ==========================================
 // TEACHER - Giáo viên
@@ -227,15 +265,18 @@ $router->get('admin/lessons/{id}',            'Teacher\LessonController', 'show'
 // Điểm danh
 $router->get('teacher/attendance',                       'Teacher\AttendanceController', 'selectClass');
 $router->post('teacher/attendance/save',                 'Teacher\AttendanceController', 'save');
+$router->get('teacher/attendance/{classId}/export',      'Teacher\AttendanceController', 'export');
 $router->get('teacher/attendance/{classId}/report',      'Teacher\AttendanceController', 'report');
 $router->get('teacher/attendance/{classId}',             'Teacher\AttendanceController', 'index');
 
 // Bảng điểm
 $router->get('teacher/grades',                  'Teacher\GradeController', 'overview');
+$router->get('teacher/grades/{classId}/export', 'Teacher\GradeController', 'export');
 $router->get('teacher/grades/{classId}',        'Teacher\GradeController', 'index');
 $router->post('teacher/grades/save',            'Teacher\GradeController', 'save');
 
-// Báo cáo chuyên sâu
+// Báo cáo chuyên sâu (Trung tâm Báo cáo Lớp học Thống nhất)
+$router->get('teacher/reports',                   'TeacherController', 'reports');
 $router->get('teacher/reports/grades',            'TeacherController', 'gradesAnalytics');
 $router->get('teacher/reports/attendance',        'TeacherController', 'attendanceReport');
 
@@ -266,9 +307,11 @@ $router->get('teacher/quizzes/{id}',                 'Teacher\QuizController', '
 $router->post('teacher/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggle');
 $router->post('teacher/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
 $router->get('teacher/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
+$router->post('teacher/quizzes/{id}/grant-attempt', 'Teacher\QuizController', 'grantAttempt');
 $router->get('teacher/quizzes/review/{id}',     'Teacher\QuizController', 'review');
 $router->post('teacher/quizzes/attempts/{id}/disqualify', 'Teacher\QuizController', 'disqualifyAttempt');
 $router->post('teacher/quizzes/attempts/{id}/reset',      'Teacher\QuizController', 'resetAttempt');
+$router->post('teacher/quizzes/attempts/{id}/delete',     'Teacher\QuizController', 'deleteAttempt');
 $router->post('teacher/quizzes/attempts/{id}/start-appeal', 'Teacher\QuizController', 'startAppeal');
 $router->post('teacher/quizzes/appeals/propose',            'Teacher\QuizController', 'proposeGradeAppeal');
 $router->get('teacher/quizzes/api-info/{id}',           'Teacher\QuizController', 'apiInfo');
@@ -286,13 +329,21 @@ $router->get('admin/quizzes/{id}',                 'Teacher\QuizController', 'sh
 $router->post('admin/quizzes/toggle/{id}',    'Teacher\QuizController', 'toggle');
 $router->post('admin/quizzes/delete/{id}',    'Teacher\QuizController', 'destroy');
 $router->get('admin/quizzes/{id}/submissions', 'Teacher\QuizController', 'submissions');
+$router->post('admin/quizzes/{id}/grant-attempt', 'Teacher\QuizController', 'grantAttempt');
 $router->get('admin/quizzes/review/{id}',     'Teacher\QuizController', 'review');
 $router->post('admin/quizzes/attempts/{id}/disqualify', 'Teacher\QuizController', 'disqualifyAttempt');
 $router->post('admin/quizzes/attempts/{id}/reset',      'Teacher\QuizController', 'resetAttempt');
+$router->post('admin/quizzes/attempts/{id}/delete',     'Teacher\QuizController', 'deleteAttempt');
 $router->post('admin/quizzes/attempts/{id}/start-appeal', 'Teacher\QuizController', 'startAppeal');
 $router->post('admin/quizzes/appeals/propose',            'Teacher\QuizController', 'proposeGradeAppeal');
 $router->get('admin/quizzes/api-info/{id}',             'Teacher\QuizController', 'apiInfo');
 $router->post('admin/quizzes/publish-to-document/{id}',   'Teacher\QuizController', 'publishToDocument');
+
+// Alias routes cho Quizzes (hỗ trợ truy cập trực tiếp /quizzes/{id}/submissions)
+$router->get('quizzes/{id}/submissions',          'Teacher\QuizController', 'submissions');
+$router->get('quizzes/review/{id}',              'Teacher\QuizController', 'review');
+$router->post('quizzes/attempts/{id}/disqualify', 'Teacher\QuizController', 'disqualifyAttempt');
+$router->post('quizzes/attempts/{id}/reset',       'Teacher\QuizController', 'resetAttempt');
 
 // ==========================================
 // STUDENT - Học viên
@@ -359,6 +410,8 @@ $router->get('api/assessments/student-data',   'AssessmentController', 'getStude
 // ==========================================
 // User side
 $router->get('support/show',                    'SupportController', 'show');
+$router->get('support/thank-you',               'SupportController', 'thankYou');
+$router->get('thank-you',                       'SupportController', 'thankYou');
 $router->post('api/support/submit',             'SupportController', 'submit');
 $router->post('api/support/register',           'SupportController', 'apiRegister');
 $router->get('course-registration',             'SupportController', 'courseRegistrationForm');

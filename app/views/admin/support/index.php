@@ -82,7 +82,8 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
         transition: all 0.15s ease;
     }
     .btn-quick-action:hover {
-        transform: scale(1.1);
+        transform: translateY(-2px);
+        box-shadow: 0 3px 8px rgba(0,0,0,0.15);
     }
     .bulk-action-bar {
         position: fixed;

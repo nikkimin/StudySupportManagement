@@ -10,13 +10,40 @@ $isGuestPublicNav = !Session::isLoggedIn();
                     <img src="<?= url('default_images/logo.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="max-height:50px;width:auto;">
                 </a>
 
-                <?php if ($isGuestPublicNav): ?>
-                <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Mở menu">
-                    <i class="fas fa-bars fa-lg"></i>
-                </button>
+                <?php
+                $curUserRole = Session::get('user_role') ?? 'student';
+                $dashRoute = match($curUserRole) {
+                    'admin'   => 'admin/dashboard',
+                    'manager' => 'manager/dashboard',
+                    'teacher' => 'teacher/dashboard',
+                    default   => 'student/dashboard',
+                };
+                ?>
+                <div class="d-flex align-items-center gap-2 gap-xl-3 ms-auto order-lg-3">
+                    <?php if ($isGuestPublicNav): ?>
+                        <?php if (!$isLoginPageFlag): ?>
+                            <a href="<?= url('auth/login') ?>" class="btn btn-header-login px-3 px-xl-4 py-2 d-none d-lg-inline-flex">
+                                Đăng nhập
+                            </a>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <a href="<?= url($dashRoute) ?>" class="btn btn-header-login px-3 px-xl-4 py-2 d-none d-lg-inline-flex">
+                            <i class="fas fa-table-columns me-2"></i> Bàn làm việc
+                        </a>
+                    <?php endif; ?>
 
-                <div class="collapse navbar-collapse" id="publicNavbar">
-                    <ul class="navbar-nav mx-auto gap-lg-2 my-3 my-lg-0 nav-pills-custom header-nav-centered">
+                    <button id="themeToggleBtn" class="btn theme-toggle-btn" aria-label="Chuyển đổi chế độ sáng/tối" title="Chuyển đổi chế độ sáng/tối">
+                        <span class="theme-icon-sun"><i class="fas fa-sun"></i></span>
+                        <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
+                    </button>
+
+                    <button class="navbar-toggler border-0 text-white p-2 d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Mở menu">
+                        <i class="fas fa-bars fa-lg"></i>
+                    </button>
+                </div>
+
+                <div class="collapse navbar-collapse order-lg-2" id="publicNavbar">
+                    <ul class="navbar-nav mx-auto my-3 my-lg-0 nav-pills-custom header-nav-centered">
                         <li class="nav-item">
                             <a class="nav-link nav-link-custom px-3 py-2 <?= active('', 'nav-link-active') ?>" href="<?= url() ?>">
                                 <i class="fas fa-house me-2 nav-item-icon"></i>Trang chủ
@@ -37,48 +64,30 @@ $isGuestPublicNav = !Session::isLoggedIn();
                                 <i class="fas fa-book-open me-2 nav-item-icon"></i>Tài liệu & Đề thi
                             </a>
                         </li>
+                        <?php if ($isGuestPublicNav): ?>
                         <li class="nav-item">
                             <a class="nav-link nav-link-custom px-3 py-2" href="#" data-bs-toggle="modal" data-bs-target="#registerModal">
                                 <i class="fas fa-pen-to-square me-2 nav-item-icon"></i>Đăng ký học
                             </a>
                         </li>
+                        <?php endif; ?>
                     </ul>
 
-                    <div class="d-flex align-items-center gap-2 gap-lg-3 flex-wrap ms-auto">
-                        <button id="themeToggleBtn" class="btn theme-toggle-btn" aria-label="Chuyển đổi chế độ sáng/tối" title="Chuyển đổi chế độ sáng/tối">
-                            <span class="theme-icon-sun"><i class="fas fa-sun"></i></span>
-                            <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
-                        </button>
-
-                        <?php if (!$isLoginPageFlag): ?>
-                            <a href="<?= url('auth/login') ?>" class="btn btn-header-login px-4 py-2">
-                                Đăng nhập
+                    <!-- Mobile only login button inside hamburger dropdown -->
+                    <div class="d-lg-none mt-3 pt-3 border-top border-white border-opacity-25">
+                        <?php if ($isGuestPublicNav): ?>
+                            <?php if (!$isLoginPageFlag): ?>
+                                <a href="<?= url('auth/login') ?>" class="btn btn-header-login w-100 py-2">
+                                    Đăng nhập
+                                </a>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <a href="<?= url($dashRoute) ?>" class="btn btn-header-login w-100 py-2">
+                                <i class="fas fa-table-columns me-2"></i> Bàn làm việc
                             </a>
                         <?php endif; ?>
                     </div>
                 </div>
-
-                <?php else: ?>
-                <!-- Đã đăng nhập nhưng đang xem trang public (courses/tin-tuc/tai-lieu) -->
-                <?php
-                $curUserRole = Session::get('user')['role'] ?? 'student';
-                $dashRoute = match($curUserRole) {
-                    'admin'   => 'admin/dashboard',
-                    'manager' => 'manager/dashboard',
-                    'teacher' => 'teacher/dashboard',
-                    default   => 'student/dashboard',
-                };
-                ?>
-                <div class="d-flex align-items-center gap-3 ms-auto">
-                    <button id="themeToggleBtn" class="btn theme-toggle-btn" aria-label="Chuyển đổi chế độ sáng/tối" title="Chuyển đổi chế độ sáng/tối">
-                        <span class="theme-icon-sun"><i class="fas fa-sun"></i></span>
-                        <span class="theme-icon-moon"><i class="fas fa-moon"></i></span>
-                    </button>
-                    <a href="<?= url($dashRoute) ?>" class="btn btn-header-login px-4 py-2">
-                        <i class="fas fa-table-columns me-2"></i> Bàn làm việc
-                    </a>
-                </div>
-                <?php endif; ?>
             </div>
         </nav>
     </header>
@@ -99,8 +108,11 @@ $isGuestPublicNav = !Session::isLoggedIn();
             position: relative;
         }
 
-        /* Guarantee 100% absolute centering of nav pills on desktop */
-        @media (min-width: 992px) {
+        /* Guarantee 100% absolute centering of nav pills on desktop with wide viewports (>= 1200px) */
+        @media (min-width: 1200px) {
+            .header-custom {
+                padding: 12px 4% !important;
+            }
             .header-nav-centered {
                 position: absolute !important;
                 left: 50% !important;
@@ -108,6 +120,36 @@ $isGuestPublicNav = !Session::isLoggedIn();
                 transform: translate(-50%, -50%) !important;
                 margin: 0 !important;
                 z-index: 10;
+            }
+        }
+        @media (min-width: 992px) and (max-width: 1199.98px) {
+            .header-custom {
+                padding: 8px 16px !important;
+            }
+            .nav-pills-custom {
+                padding: 3px 5px !important;
+                gap: 2px !important;
+            }
+            .nav-link-custom {
+                padding: 6px 9px !important;
+                font-size: 0.82rem !important;
+            }
+            .nav-item-icon {
+                font-size: 0.85rem !important;
+            }
+            .btn-header-login {
+                padding: 6px 14px !important;
+                font-size: 0.84rem !important;
+            }
+            .theme-toggle-btn {
+                width: 38px !important;
+                height: 38px !important;
+                font-size: 1rem !important;
+            }
+            .header-nav-centered {
+                position: static !important;
+                transform: none !important;
+                margin: 0 auto !important;
             }
         }
 
@@ -118,6 +160,12 @@ $isGuestPublicNav = !Session::isLoggedIn();
             border-radius: 50px;
             border: 1px solid rgba(255, 255, 255, 0.2);
             backdrop-filter: blur(8px);
+            display: inline-flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            white-space: nowrap !important;
+            gap: 4px;
         }
 
         .nav-link-custom {
@@ -132,6 +180,7 @@ $isGuestPublicNav = !Session::isLoggedIn();
             white-space: nowrap;
             letter-spacing: 0.2px;
             border: 1px solid transparent;
+            line-height: 1.2;
         }
         .nav-item-icon {
             font-size: 0.95rem;
@@ -256,7 +305,7 @@ $isGuestPublicNav = !Session::isLoggedIn();
             background: #16538E;
             border-color: #16538E;
             color: #ffffff;
-            transform: scale(1.08);
+            transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(22, 83, 142, 0.3);
         }
         .theme-toggle-btn:active {
@@ -314,6 +363,24 @@ $isGuestPublicNav = !Session::isLoggedIn();
         }
 
         @media (max-width: 991.98px) {
+            .header-custom {
+                padding: 10px 16px !important;
+            }
+            .nav-pills-custom {
+                display: flex !important;
+                flex-direction: column !important;
+                background: transparent !important;
+                border: none !important;
+                padding: 0 !important;
+                gap: 6px !important;
+                backdrop-filter: none !important;
+                width: 100% !important;
+            }
+            .nav-link-custom {
+                width: 100% !important;
+                justify-content: flex-start !important;
+                padding: 10px 16px !important;
+            }
             .navbar-collapse {
                 background: #F49819;
                 border-radius: 12px;

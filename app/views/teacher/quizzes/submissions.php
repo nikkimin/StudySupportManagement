@@ -22,7 +22,7 @@ $avgScore = $scoreCount > 0 ? round($totalScore / $scoreCount, 1) : 0;
 $notDone = $totalStudents - $doneCount;
 $passScore = (float)$quiz['pass_score'];
 $maxAttempts = (int)($quiz['max_attempts'] ?? 1);
-$baseRole = currentRole() === 'admin' ? 'admin' : 'teacher';
+$baseRole = in_array(currentRole(), ['admin', 'manager'], true) ? currentRole() : 'teacher';
 $appealsMap = $appealsMap ?? [];
 ?>
 
@@ -37,7 +37,10 @@ $appealsMap = $appealsMap ?? [];
                 <?= e($quiz['title']) ?>
             </div>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 flex-wrap">
+            <button type="button" onclick="exportGradesToCSV()" class="btn btn-success rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="font-size:0.85rem;" title="Tải về file Excel / CSV danh sách điểm của lớp">
+                <span class="material-symbols-outlined fs-5">download</span> Xuất bảng điểm (CSV)
+            </button>
             <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>" class="btn btn-outline-secondary rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-1" style="font-size:0.85rem;">
                 <span class="material-symbols-outlined fs-5">visibility</span> Xem chi tiết đề
             </a>
@@ -73,6 +76,73 @@ $appealsMap = $appealsMap ?? [];
     </div>
 </div>
 
+<style>
+    @keyframes rowHighlightPulse {
+        0% { background-color: rgba(244, 152, 25, 0.45); box-shadow: 0 0 16px rgba(244, 152, 25, 0.6); }
+        50% { background-color: rgba(244, 152, 25, 0.15); box-shadow: 0 0 8px rgba(244, 152, 25, 0.3); }
+        100% { background-color: transparent; box-shadow: none; }
+    }
+    .row-highlight-flash {
+        animation: rowHighlightPulse 1.2s ease-in-out 3;
+        border-left: 4px solid var(--primary-container, #F49819) !important;
+        position: relative;
+        z-index: 2;
+    }
+    .row-highlight-flash td {
+        background-color: rgba(244, 152, 25, 0.09) !important;
+    }
+
+    @keyframes attemptItemFlash {
+        0% { background-color: rgba(244, 152, 25, 0.5); box-shadow: inset 0 0 10px rgba(244, 152, 25, 0.4); }
+        50% { background-color: rgba(244, 152, 25, 0.15); box-shadow: none; }
+        100% { background-color: transparent; }
+    }
+    .attempt-item-flash {
+        animation: attemptItemFlash 1.2s ease-in-out 3;
+        background-color: rgba(244, 152, 25, 0.12) !important;
+        border-radius: 6px;
+    }
+    tr.student-row-hidden { display: none !important; }
+</style>
+
+<?php 
+$targetStudentId = (int)($_GET['student_id'] ?? 0);
+$targetAttemptId = (int)($_GET['attempt_id'] ?? 0);
+$targetStudent = null;
+if ($targetStudentId > 0) {
+    foreach ($students as $st) {
+        if ((int)$st['id'] === $targetStudentId) {
+            $targetStudent = $st;
+            break;
+        }
+    }
+}
+?>
+
+<?php if ($targetStudent): ?>
+<div class="alert alert-warning border-0 rounded-4 shadow-sm mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 p-3" id="filterStudentBanner" style="background: rgba(244,152,25,0.12); border: 1.5px solid rgba(244,152,25,0.3) !important;">
+    <div class="d-flex align-items-center gap-3">
+        <span class="material-symbols-outlined text-warning fs-3">filter_alt</span>
+        <div>
+            <div class="fw-bold text-dark" style="font-size:0.95rem;">
+                Đang mở bài làm của học viên: <span class="text-primary"><?= e($targetStudent['full_name']) ?></span> (<?= e($targetStudent['email']) ?>)
+            </div>
+            <div class="text-secondary small">
+                Hệ thống tự động lọc và mở chi tiết bài làm của học viên này theo yêu cầu từ Lịch sử đề bài.
+                <?php if ($targetAttemptId > 0): ?>
+                    <span class="badge bg-white text-dark border ms-1">Mã lượt thi: #<?= $targetAttemptId ?></span>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+    <div class="d-flex gap-2 align-self-end align-self-md-center">
+        <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3 py-1.5 fw-bold" id="btnShowAllStudents">
+            <span class="material-symbols-outlined fs-6 align-middle">visibility</span> Xem toàn bộ lớp (<?= $totalStudents ?>)
+        </button>
+    </div>
+</div>
+<?php endif; ?>
+
 <!-- Bảng kết quả -->
 <div class="card card-body border-0 shadow-sm rounded-4 p-0 overflow-hidden mb-4">
     <div class="table-responsive">
@@ -99,6 +169,8 @@ $appealsMap = $appealsMap ?? [];
                     </tr>
                 <?php else: ?>
                     <?php foreach ($students as $idx => $s): 
+                        $isTarget = ($targetStudentId > 0 && (int)$s['id'] === $targetStudentId);
+                        $isHidden = ($targetStudentId > 0 && !$isTarget);
                         $done = $s['attempt_count'] > 0;
                         $passed = $s['best_score'] !== null && (float)$s['best_score'] >= $passScore;
                         $lastAttempt = $done ? $s['attempts'][0] : null;
@@ -111,12 +183,14 @@ $appealsMap = $appealsMap ?? [];
                             }
                         }
                     ?>
-                    <tr>
+                    <tr id="student-row-<?= (int)$s['id'] ?>" 
+                        data-student-id="<?= (int)$s['id'] ?>" 
+                        class="student-submission-row <?= $isHidden ? 'student-row-hidden' : '' ?>">
                         <td class="px-4 py-3 text-secondary fw-semibold"><?= $idx + 1 ?></td>
                         <td class="px-3 py-3">
                             <div class="d-flex align-items-center gap-3">
                                 <?php if (!empty($s['avatar'])): ?>
-                                    <img src="<?= url($s['avatar']) ?>" alt="Avatar" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
+                                    <img src="<?= avatar($s['avatar'], 'student') ?>" alt="Avatar" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
                                 <?php else: 
                                     $name = $s['full_name'] ?? 'Học viên';
                                     $words = explode(' ', trim($name));
@@ -155,7 +229,13 @@ $appealsMap = $appealsMap ?? [];
                             <?php endif; ?>
                         </td>
                         <td class="px-3 py-3 text-center fw-semibold">
-                            <?= $s['attempt_count'] ?> / <?= $maxAttempts === 0 ? 'Tự do' : $maxAttempts ?>
+                            <?= $s['attempt_count'] ?> / <?= $maxAttempts === 0 ? 'Tự do' : ($maxAttempts + (int)($s['extra_attempts'] ?? 0)) ?>
+                            <?php if (!empty($s['extra_attempts'])): ?>
+                                <div class="text-success" style="font-size:0.7rem;font-weight:700;">+<?= (int)$s['extra_attempts'] ?> được cấp</div>
+                            <?php endif; ?>
+                            <?php if (!empty($s['practice_count'])): ?>
+                                <div class="text-warning" style="font-size:0.7rem;font-weight:700;"><?= (int)$s['practice_count'] ?> lượt luyện tập</div>
+                            <?php endif; ?>
                         </td>
                         <td class="px-3 py-3 text-center">
                             <?php if ($s['best_score'] !== null): ?>
@@ -188,6 +268,7 @@ $appealsMap = $appealsMap ?? [];
                             <?= $lastAttempt && $lastAttempt['submitted_at'] ? date('d/m/Y H:i', strtotime($lastAttempt['submitted_at'])) : '—' ?>
                         </td>
                         <td class="px-3 py-3 text-center">
+                            <div class="d-flex align-items-center justify-content-center gap-2">
                             <?php if ($done): ?>
                                 <div class="dropdown">
                                     <button class="btn btn-sm btn-outline-primary rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown">
@@ -196,12 +277,16 @@ $appealsMap = $appealsMap ?? [];
                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="min-width: 250px;">
                                         <?php foreach ($s['attempts'] as $ai => $att): 
                                             $isDisq = ($att['status'] ?? '') === 'disqualified';
+                                            $isPractice = !empty($att['is_practice']);
                                             $attemptNum = $s['attempt_count'] - $ai;
                                             $attAppeal = $appealsMap[(int)$att['id']] ?? null;
+                                            $isTargetAttempt = ($targetAttemptId > 0 && (int)$att['id'] === $targetAttemptId);
                                         ?>
-                                            <li class="p-2 <?= $ai > 0 ? 'border-top' : '' ?>">
+                                            <li id="attempt-item-<?= (int)$att['id'] ?>" 
+                                                data-attempt-id="<?= (int)$att['id'] ?>" 
+                                                class="p-2 <?= $ai > 0 ? 'border-top' : '' ?> attempt-item <?= $isTargetAttempt ? 'attempt-item-flash' : '' ?>">
                                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                                    <span class="fw-bold small">Lượt <?= $attemptNum ?></span>
+                                                    <span class="fw-bold small"><?= $isPractice ? '🔁 Luyện tập' : 'Lượt ' . $attemptNum ?></span>
                                                     <div>
                                                         <?php if ($attAppeal): ?>
                                                             <?php if ($attAppeal['status'] === 'sent'): ?>
@@ -218,6 +303,8 @@ $appealsMap = $appealsMap ?? [];
                                                         <?php endif; ?>
                                                         <?php if ($isDisq): ?>
                                                             <span class="badge bg-danger text-white small" style="font-size:0.65rem;" title="<?= e($att['disqualification_reason'] ?? '') ?>">Bị hủy</span>
+                                                        <?php elseif (!empty($att['status']) && $att['status'] === 'archived'): ?>
+                                                            <span class="badge bg-secondary text-white small" style="font-size:0.65rem;" title="<?= e($att['disqualification_reason'] ?? '') ?>">Đã reset</span>
                                                         <?php else: ?>
                                                             <span class="fw-bold font-monospace text-primary small">
                                                                 <?= $att['score'] !== null ? $att['score'] . '/9.0' : 'Chờ chấm ✍️' ?>
@@ -242,14 +329,16 @@ $appealsMap = $appealsMap ?? [];
                                                             <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">rate_review</span> Sửa điểm
                                                         </button>
                                                     <?php endif; ?>
-                                                    <?php if (!$isDisq): ?>
+                                                    <?php if (!$isDisq && ($att['status'] ?? '') !== 'archived'): ?>
                                                         <button type="button" class="btn btn-xs btn-outline-danger py-0.5 px-2 rounded small" style="font-size:0.75rem;" onclick="openDisqualifyModal(<?= (int)$att['id'] ?>, '<?= e(addslashes($s['full_name'])) ?>', <?= $attemptNum ?>)">
                                                             <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">gavel</span> Hủy
                                                         </button>
                                                     <?php endif; ?>
-                                                    <button type="button" class="btn btn-xs btn-outline-warning py-0.5 px-2 rounded small text-dark" style="font-size:0.75rem;" onclick="openResetModal(<?= (int)$att['id'] ?>, '<?= e(addslashes($s['full_name'])) ?>', <?= $attemptNum ?>)">
-                                                        <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">restart_alt</span> Reset
-                                                    </button>
+                                                    <?php if (($att['status'] ?? '') !== 'archived'): ?>
+                                                        <button type="button" class="btn btn-xs btn-outline-warning py-0.5 px-2 rounded small text-dark" style="font-size:0.75rem;" onclick="openResetModal(<?= (int)$att['id'] ?>, '<?= e(addslashes($s['full_name'])) ?>', <?= $attemptNum ?>)">
+                                                            <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">restart_alt</span> Reset
+                                                        </button>
+                                                    <?php endif; ?>
                                                 </div>
                                             </li>
                                         <?php endforeach; ?>
@@ -258,6 +347,14 @@ $appealsMap = $appealsMap ?? [];
                             <?php else: ?>
                                 <span class="text-muted">—</span>
                             <?php endif; ?>
+                            <form method="POST" action="<?= url($baseRole . "/quizzes/{$quiz['id']}/grant-attempt") ?>" class="form-grant-attempt" data-name="<?= e($s['full_name']) ?>">
+                                <?= csrfField() ?>
+                                <input type="hidden" name="student_id" value="<?= (int)$s['id'] ?>">
+                                <button type="submit" class="btn btn-sm btn-outline-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width:32px;height:32px;padding:0;" title="Cấp thêm 1 lượt làm bài">
+                                    <span class="material-symbols-outlined" style="font-size:1.1rem;">add_task</span>
+                                </button>
+                            </form>
+                            </div>
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -290,7 +387,7 @@ $appealsMap = $appealsMap ?? [];
                         <textarea name="reason" class="form-control" rows="3" required placeholder="VD: Nhờ người làm bài hộ, mở tab tra cứu tài liệu trái phép, sử dụng công cụ AI..."></textarea>
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0">
+                <div class="modal-footer border-0 pt-0 gap-2">
                     <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Hủy bỏ</button>
                     <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm">
                         Xác nhận Hủy bài thi
@@ -324,7 +421,7 @@ $appealsMap = $appealsMap ?? [];
                         <input type="text" name="reason" class="form-control" placeholder="VD: Gặp sự cố mất kết nối mạng, cho phép thi lại có giám sát...">
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0">
+                <div class="modal-footer border-0 pt-0 gap-2">
                     <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Đóng</button>
                     <button type="submit" class="btn btn-warning rounded-pill px-4 fw-bold shadow-sm text-dark">
                         Xác nhận Đặt lại lượt thi
@@ -373,7 +470,7 @@ $appealsMap = $appealsMap ?? [];
                         <span>Đề xuất này sẽ được gửi lên <strong>Quản lý (Manager)</strong> để thẩm định và phê duyệt chính thức.</span>
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0">
+                <div class="modal-footer border-0 pt-0 gap-2">
                     <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Hủy bỏ</button>
                     <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
                         Gửi Đề Xuất Lên Manager
@@ -385,20 +482,83 @@ $appealsMap = $appealsMap ?? [];
 </div>
 
 <script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.form-grant-attempt').forEach(f => {
+        f.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!confirm(`Cấp thêm 1 lượt làm bài cho "${this.dataset.name}"?\nHọc viên sẽ có thêm 1 lượt làm bài chính thức (tính điểm) cho bài kiểm tra này.`)) return;
+            this.submit();
+        });
+    });
+
+    // Deep-linking: tự động mở và nháy sáng đúng bài làm của học viên
+    const targetStudentId = <?= (int)$targetStudentId ?>;
+    const targetAttemptId = <?= (int)$targetAttemptId ?>;
+
+    if (targetStudentId > 0) {
+        const studentRow = document.getElementById('student-row-' + targetStudentId);
+        if (studentRow) {
+            studentRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            studentRow.classList.add('row-highlight-flash');
+
+            // Chỉ mở dropdown của đúng học viên đó
+            const dropdownToggle = studentRow.querySelector('.dropdown-toggle');
+            if (dropdownToggle && window.bootstrap && bootstrap.Dropdown) {
+                setTimeout(() => {
+                    const dd = bootstrap.Dropdown.getOrCreateInstance(dropdownToggle);
+                    dd.show();
+
+                    // Nháy sáng lượt làm bài trong dropdown nếu có
+                    if (targetAttemptId > 0) {
+                        const attemptItem = document.getElementById('attempt-item-' + targetAttemptId);
+                        if (attemptItem) {
+                            attemptItem.classList.remove('attempt-item-flash');
+                            void attemptItem.offsetWidth;
+                            attemptItem.classList.add('attempt-item-flash');
+                        }
+                    }
+                }, 300);
+            }
+
+            setTimeout(() => {
+                studentRow.classList.remove('row-highlight-flash');
+            }, 4500);
+        }
+    }
+
+    // Xử lý nút xem toàn bộ danh sách lớp
+    const btnShowAll = document.getElementById('btnShowAllStudents');
+    if (btnShowAll) {
+        btnShowAll.addEventListener('click', function() {
+            document.querySelectorAll('.student-row-hidden').forEach(r => {
+                r.classList.remove('student-row-hidden');
+            });
+            const banner = document.getElementById('filterStudentBanner');
+            if (banner) banner.style.display = 'none';
+        });
+    }
+});
+
 function openDisqualifyModal(attemptId, studentName, attemptNum) {
     document.getElementById('disqStudentName').textContent = studentName;
     document.getElementById('disqAttemptLabel').textContent = 'Lượt ' + attemptNum;
     document.getElementById('disqualifyForm').action = '<?= url($baseRole . '/quizzes/attempts/') ?>' + attemptId + '/disqualify';
-    const modal = new bootstrap.Modal(document.getElementById('disqualifyModal'));
-    modal.show();
+    const modalEl = document.getElementById('disqualifyModal');
+    if (modalEl && window.bootstrap && bootstrap.Modal) {
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+    }
 }
 
 function openResetModal(attemptId, studentName, attemptNum) {
     document.getElementById('resetStudentName').textContent = studentName;
     document.getElementById('resetAttemptLabel').textContent = 'Lượt ' + attemptNum;
     document.getElementById('resetForm').action = '<?= url($baseRole . '/quizzes/attempts/') ?>' + attemptId + '/reset';
-    const modal = new bootstrap.Modal(document.getElementById('resetModal'));
-    modal.show();
+    const modalEl = document.getElementById('resetModal');
+    if (modalEl && window.bootstrap && bootstrap.Modal) {
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+    }
 }
 
 function openProposeAppealModal(attemptId, studentName, currentScore, reason) {
@@ -407,7 +567,58 @@ function openProposeAppealModal(attemptId, studentName, currentScore, reason) {
     document.getElementById('appealCurrentScore').textContent = Number(currentScore).toFixed(1);
     document.getElementById('appealReasonText').textContent = reason || 'Không có lý do chi tiết';
     document.getElementById('appealNewScore').value = Number(currentScore).toFixed(1);
-    const modal = new bootstrap.Modal(document.getElementById('proposeAppealModal'));
-    modal.show();
+    const modalEl = document.getElementById('proposeAppealModal');
+    if (modalEl && window.bootstrap && bootstrap.Modal) {
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
+    }
+}
+
+function exportGradesToCSV() {
+    const studentsData = <?= json_encode(array_values(array_map(function($s) use ($passScore) {
+        $done = $s['attempt_count'] > 0;
+        $passed = $s['best_score'] !== null && (float)$s['best_score'] >= $passScore;
+        $eval = !$done ? 'Chưa nộp' : ($passed ? 'Đạt' : 'Chưa đạt');
+        $lastAttemptDate = !empty($s['attempts'][0]['created_at']) ? date('d/m/Y H:i', strtotime($s['attempts'][0]['created_at'])) : '—';
+        return [
+            'name' => $s['full_name'] ?? '',
+            'email' => $s['email'] ?? '',
+            'status' => $done ? 'Đã nộp bài' : 'Chưa nộp',
+            'attempts' => (int)($s['attempt_count'] ?? 0),
+            'best_score' => $s['best_score'] !== null ? (string)$s['best_score'] : '—',
+            'evaluation' => $eval,
+            'last_submitted' => $lastAttemptDate
+        ];
+    }, $students)), JSON_UNESCAPED_UNICODE) ?>;
+
+    let csvContent = "\uFEFF"; // UTF-8 BOM for Microsoft Excel Vietnamese support
+    csvContent += "STT,Họ và tên,Email,Trạng thái,Số lượt làm,Điểm cao nhất,Đánh giá,Lần nộp gần nhất\r\n";
+
+    studentsData.forEach((st, idx) => {
+        const row = [
+            idx + 1,
+            `"${(st.name || '').replace(/"/g, '""')}"`,
+            `"${(st.email || '').replace(/"/g, '""')}"`,
+            `"${st.status}"`,
+            st.attempts,
+            `"${st.best_score}"`,
+            `"${st.evaluation}"`,
+            `"${st.last_submitted}"`
+        ];
+        csvContent += row.join(",") + "\r\n";
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    const quizTitle = <?= json_encode(preg_replace('/[^a-zA-Z0-9_\-]/u', '_', $quiz['title'] ?? 'Quiz')) ?>;
+    const now = new Date();
+    const dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    link.setAttribute("href", url);
+    link.setAttribute("download", "Bang_diem_" + quizTitle + "_" + dateStr + ".csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 }
 </script>

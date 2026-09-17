@@ -49,7 +49,7 @@ $selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['cla
     }
     .wizard-step:hover {
         border-color: var(--primary);
-        transform: scale(1.08);
+        box-shadow: 0 0 0 4px rgba(22, 83, 142, 0.18);
     }
     .wizard-step.active {
         background-color: var(--primary);
@@ -165,6 +165,7 @@ $selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['cla
     /* PDF preview wrapper */
     .preview-box {
         flex: 1;
+        min-height: 440px;
         border: 2px dashed var(--outline-variant);
         border-radius: 8px;
         background: var(--surface-container-lowest);
@@ -178,6 +179,7 @@ $selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['cla
     .preview-box iframe, .preview-box embed {
         width: 100%;
         height: 100%;
+        min-height: 440px;
         border: none;
     }
 
@@ -561,9 +563,19 @@ $selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['cla
                 <div>
                     <label class="form-label fw-bold small">Đề bài PDF (Chọn để đổi PDF mới)</label>
                     <input type="file" name="pdf_file" id="pdfFileInput" class="form-control form-control-custom" accept="application/pdf" onchange="previewPdfFile(this)">
-                    <?php if (!empty($quiz['pdf_url'])): ?>
+                    <?php if (has_valid_pdf($quiz['pdf_url'] ?? '')): ?>
                         <div class="mt-2 text-muted small">
-                            Đã đính kèm: <a href="<?= url($quiz['pdf_url']) ?>" target="_blank" class="fw-bold">Xem PDF hiện tại</a>
+                            Đã đính kèm: <a href="<?= url($quiz['pdf_url']) ?>" target="_blank" class="fw-bold text-primary">Xem PDF hiện tại</a>
+                        </div>
+                    <?php elseif (!empty($quiz['pdf_url'])): ?>
+                        <div class="mt-2 small text-danger d-flex align-items-center gap-1">
+                            <span class="material-symbols-outlined fs-6">warning</span>
+                            <span>File PDF cũ không tồn tại trên hệ thống. Vui lòng chọn file mới.</span>
+                        </div>
+                    <?php else: ?>
+                        <div class="mt-2 small text-warning d-flex align-items-center gap-1">
+                            <span class="material-symbols-outlined fs-6">info</span>
+                            <span>Bài tập này chưa có file PDF đính kèm.</span>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -579,8 +591,8 @@ $selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['cla
 
                 <!-- PDF Preview Box -->
                 <div class="preview-box" id="pdfPreviewBox">
-                    <?php if (!empty($quiz['pdf_url'])): ?>
-                        <embed src="<?= url($quiz['pdf_url']) ?>" type="application/pdf">
+                    <?php if (has_valid_pdf($quiz['pdf_url'] ?? '')): ?>
+                        <iframe src="<?= url($quiz['pdf_url']) ?>#toolbar=1" width="100%" height="100%" style="border:none;"></iframe>
                     <?php else: ?>
                         <div class="text-center p-3" id="pdfPlaceholder">
                             <span class="material-symbols-outlined fs-1 mb-2">picture_as_pdf</span>
@@ -916,13 +928,18 @@ $selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['cla
         }
     }
 
-    // PDF Preview
+    // PDF & Image Preview
     function previewPdfFile(input) {
-        const file = input.files[0];
+        const file = input.files ? input.files[0] : null;
         const previewBox = document.getElementById('pdfPreviewBox');
-        if (file && (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'))) {
-            const fileURL = URL.createObjectURL(file);
-            previewBox.innerHTML = `<embed src="${fileURL}" type="application/pdf">`;
+        if (!previewBox || !file) return;
+        const fileURL = URL.createObjectURL(file);
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+            previewBox.innerHTML = `<iframe src="${fileURL}#toolbar=1" width="100%" height="100%" style="border:none;min-height:440px;"></iframe>`;
+        } else if (file.type.startsWith('image/')) {
+            previewBox.innerHTML = `<div class="p-3 text-center w-100"><img src="${fileURL}" class="img-fluid rounded shadow-sm" style="max-height:420px;object-fit:contain;" alt="Preview"></div>`;
+        } else {
+            previewBox.innerHTML = `<div class="p-3 text-center text-muted small"><span class="material-symbols-outlined fs-2">draft</span><p class="mt-1 mb-0">Đã chọn tệp: ${file.name}</p></div>`;
         }
     }
 

@@ -83,6 +83,7 @@ class GradeAndWritingWorkflowTest extends TestCase
             $this->pdo->exec("DELETE FROM change_requests WHERE entity_type = 'grade_appeal'");
             $this->pdo->exec("DELETE FROM support_requests WHERE user_id = {$this->studentId}");
             $this->pdo->exec("DELETE FROM writing_submissions WHERE attempt_id IN (SELECT id FROM quiz_attempts WHERE student_id = {$this->studentId})");
+            $this->pdo->exec("DELETE FROM quiz_extra_attempts WHERE student_id = {$this->studentId}");
             $this->pdo->exec("DELETE FROM quiz_attempts WHERE student_id = {$this->studentId}");
             $this->pdo->exec("DELETE FROM quiz_classes WHERE quiz_id = {$this->quizId}");
             $this->pdo->exec("DELETE FROM quizzes WHERE id = {$this->quizId}");
@@ -257,10 +258,10 @@ class GradeAndWritingWorkflowTest extends TestCase
         $this->assertTrue($result);
 
         $attempt = $this->quizModel->getAttemptResult($this->attemptId);
-        $this->assertFalse($attempt);
-
-        $submission = $this->quizModel->getWritingSubmissionById($this->submissionId);
-        $this->assertFalse($submission);
+        $this->assertNotEmpty($attempt);
+        $this->assertEquals('archived', $attempt['status']);
+        $this->assertStringContainsString('Sự cố mất điện máy chủ', $attempt['disqualification_reason']);
+        $this->assertEquals(1, $this->quizModel->countExtraAttempts($this->quizId, $this->studentId));
 
         $studentStatuses = $this->quizModel->getStudentStatusByQuiz($this->quizId);
         $studentStatus = null;
@@ -272,5 +273,22 @@ class GradeAndWritingWorkflowTest extends TestCase
         }
         $this->assertNotNull($studentStatus);
         $this->assertEquals(0, $studentStatus['attempt_count']);
+    }
+
+    public function testAttemptDeleteByAdmin(): void
+    {
+        $stmt = $this->pdo->prepare("INSERT INTO quiz_attempts (quiz_id, student_id, total_questions, correct_count, score, status, started_at, submitted_at, is_practice) VALUES (?, ?, 1, 1, 8.0, 'completed', NOW(), NOW(), 0)");
+        $stmt->execute([$this->quizId, $this->studentId]);
+        $newAttemptId = (int)$this->pdo->lastInsertId();
+
+        $stmtAns = $this->pdo->prepare("INSERT INTO writing_submissions (attempt_id, task_num, answer_text, word_count, score, graded_at, submitted_at) VALUES (?, 1, 'Sample Essay text', 180, 8.0, NOW(), NOW())");
+        $stmtAns->execute([$newAttemptId]);
+        $newSubId = (int)$this->pdo->lastInsertId();
+
+        $deleteRes = $this->quizModel->deleteAttempt($newAttemptId, 1);
+        $this->assertTrue($deleteRes);
+
+        $this->assertFalse($this->quizModel->getAttemptResult($newAttemptId));
+        $this->assertFalse($this->quizModel->getWritingSubmissionById($newSubId));
     }
 }

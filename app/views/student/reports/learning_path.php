@@ -74,6 +74,13 @@ $attendanceStats = $attendanceStats ?? ['total' => 0, 'present' => 0, 'absent' =
     box-shadow: 0 6px 18px rgba(25, 29, 18, 0.08);
     border-color: var(--primary) !important;
 }
+.timeline-card .timeline-card-arrow {
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+.timeline-card:hover .timeline-card-arrow {
+    transform: translateX(4px);
+    color: var(--primary) !important;
+}
 .timeline-stem {
     position: absolute;
     left: -33px;
@@ -94,6 +101,32 @@ $attendanceStats = $attendanceStats ?? ['total' => 0, 'present' => 0, 'absent' =
     z-index: 2;
 }
 </style>
+
+<!-- ══════════════════════════════════════════
+     0. UNIFIED TAB NAVIGATION (HỒ SƠ HỌC TẬP)
+══════════════════════════════════════════ -->
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 no-print">
+    <div class="d-flex align-items-center gap-2">
+        <a href="<?= url('student/reports/analytics') ?>" class="btn btn-outline-secondary rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-xs" style="font-size: 0.88rem;">
+            <span class="material-symbols-outlined fs-6">radar</span>
+            <span>Năng lực 4 kỹ năng</span>
+        </a>
+        <a href="<?= url('student/reports/learning-path') ?>" class="btn btn-primary rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-xs" style="font-size: 0.88rem;">
+            <span class="material-symbols-outlined fs-6">route</span>
+            <span>Lộ trình &amp; Chuyên cần</span>
+        </a>
+        <a href="<?= url('student/grades') ?>" class="btn btn-outline-secondary rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-xs" style="font-size: 0.88rem;">
+            <span class="material-symbols-outlined fs-6">military_tech</span>
+            <span>Bảng điểm chi tiết</span>
+        </a>
+    </div>
+    <div>
+        <button onclick="window.print()" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 py-1.5 shadow-xs d-inline-flex align-items-center gap-1">
+            <span class="material-symbols-outlined fs-6">print</span>
+            <span>In / Xuất PDF</span>
+        </button>
+    </div>
+</div>
 
 <!-- Header -->
 <div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
@@ -193,23 +226,23 @@ $attendanceStats = $attendanceStats ?? ['total' => 0, 'present' => 0, 'absent' =
                     <h5 class="fw-bolder mb-2 text-dark" style="font-size: 1.25rem;">
                         <?= e($cp['course_name']) ?>
                     </h5>
-                    <div class="d-flex flex-wrap gap-3 text-outline small">
+                    <div class="d-flex flex-wrap align-items-center gap-2 text-outline small mt-2">
                         <?php if (!empty($cp['teacher_name'])): ?>
-                            <span class="d-inline-flex align-items-center gap-1">
-                                <span class="material-symbols-outlined text-primary" style="font-size: 1rem;">person</span>
-                                GV: <strong><?= e($cp['teacher_name']) ?></strong>
+                            <span class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill" style="background: var(--surface-container-low); max-width: 220px;" title="Giáo viên: <?= e($cp['teacher_name']) ?>">
+                                <span class="material-symbols-outlined text-primary fs-6">person</span>
+                                <span class="text-truncate">GV: <strong><?= e($cp['teacher_name']) ?></strong></span>
                             </span>
                         <?php endif; ?>
                         <?php if (!empty($cp['room'])): ?>
-                            <span class="d-inline-flex align-items-center gap-1">
-                                <span class="material-symbols-outlined text-secondary" style="font-size: 1rem;">meeting_room</span>
-                                Phòng: <strong><?= e($cp['room']) ?></strong>
+                            <span class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill" style="background: var(--surface-container-low); max-width: 160px;" title="Phòng học: <?= e($cp['room']) ?>">
+                                <span class="material-symbols-outlined text-secondary fs-6">meeting_room</span>
+                                <span class="text-truncate">Phòng: <strong><?= e($cp['room']) ?></strong></span>
                             </span>
                         <?php endif; ?>
                         <?php if (!empty($cp['schedule'])): ?>
-                            <span class="d-inline-flex align-items-center gap-1">
-                                <span class="material-symbols-outlined text-tertiary" style="font-size: 1rem;">calendar_month</span>
-                                Lịch: <strong><?= e($cp['schedule']) ?></strong>
+                            <span class="d-inline-flex align-items-center gap-1.5 px-2.5 py-1 rounded-pill" style="background: var(--surface-container-low); max-width: 280px;" title="Lịch học: <?= e($cp['schedule']) ?>">
+                                <span class="material-symbols-outlined text-tertiary fs-6">calendar_month</span>
+                                <span class="text-truncate">Lịch: <strong><?= e($cp['schedule']) ?></strong></span>
                             </span>
                         <?php endif; ?>
                     </div>
@@ -340,15 +373,9 @@ $attendanceStats = $attendanceStats ?? ['total' => 0, 'present' => 0, 'absent' =
                                     <?php endif; ?>
                                 </div>
 
-                                <!-- Action button to trigger deep-link -->
-                                <div class="flex-shrink-0 align-self-center pt-2 pt-md-0">
-                                    <a href="<?= $deepLinkUrl ?>" 
-                                       class="btn btn-sm rounded-pill fw-bold px-3 py-2 d-inline-flex align-items-center gap-1 text-white shadow-sm"
-                                       style="background: var(--primary); font-size: 0.8rem; text-decoration: none;"
-                                       onclick="event.stopPropagation();">
-                                        <span>Đến buổi học này</span>
-                                        <span class="material-symbols-outlined" style="font-size: 1rem;">arrow_forward</span>
-                                    </a>
+                                <!-- Indicator icon for clickable card -->
+                                <div class="flex-shrink-0 align-self-center pt-2 pt-md-0 d-flex align-items-center">
+                                    <span class="timeline-card-arrow material-symbols-outlined fs-5 text-outline">chevron_right</span>
                                 </div>
                             </div>
                         </div>
@@ -423,12 +450,12 @@ $attendanceStats = $attendanceStats ?? ['total' => 0, 'present' => 0, 'absent' =
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
                     <thead>
-                        <tr class="text-outline" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">
-                            <th class="border-0 pb-3">Ngày học</th>
-                            <th class="border-0 pb-3">Lớp học</th>
-                            <th class="border-0 pb-3">Nội dung bài học</th>
-                            <th class="border-0 pb-3">Trạng thái</th>
-                            <th class="border-0 pb-3">Ghi chú</th>
+                        <tr class="text-outline" style="font-size: 0.78rem; letter-spacing: 0.5px; font-weight: 800;">
+                            <th class="border-0 pb-3">NGÀY HỌC</th>
+                            <th class="border-0 pb-3">LỚP HỌC</th>
+                            <th class="border-0 pb-3">NỘI DUNG BÀI HỌC</th>
+                            <th class="border-0 pb-3">TRẠNG THÁI</th>
+                            <th class="border-0 pb-3">GHI CHÚ</th>
                         </tr>
                     </thead>
                     <tbody>

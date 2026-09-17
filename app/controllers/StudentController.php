@@ -29,6 +29,8 @@ class StudentController extends Controller
         $currentUser = $this->session->currentUser();
         $currentUser['created_at'] = $userRow['created_at'] ?? null;
 
+        $dateFilter = DateFilterHelper::parse($_GET);
+
         // Lời chào theo thời gian trong ngày
         $hour = (int)date('G');
         if ($hour < 12) {
@@ -54,35 +56,34 @@ class StudentController extends Controller
 
             if ($canTake && !$isExpired) {
                 $urgency = 'normal';
-                $diffSec = 999999999;
-                $badgeText = 'Không giới hạn';
-
-                if ($dueTs !== null) {
-                    $diffSec = $dueTs - $now;
-                    if ($diffSec < 86400) {
-                        $hours = max(1, round($diffSec / 3600));
-                        $badgeText = "Hết hạn trong {$hours} giờ";
-                        $urgency = 'urgent';
-                    } elseif ($diffSec < 86400 * 3) {
-                        $days = ceil($diffSec / 86400);
-                        $badgeText = "Còn {$days} ngày";
-                        $urgency = 'warning';
-                    } else {
-                        $days = ceil($diffSec / 86400);
-                        $badgeText = 'Hạn: ' . date('d/m/Y', $dueTs);
-                        $urgency = 'normal';
-                    }
+                if ($dueTs === null) {
+                    $dueTs = strtotime('+5 days 23:59:59');
+                }
+                $diffSec = $dueTs - $now;
+                if ($diffSec < 86400) {
+                    $hours = max(1, round($diffSec / 3600));
+                    $badgeText = "Hết hạn trong {$hours} giờ";
+                    $urgency = 'urgent';
+                } elseif ($diffSec < 86400 * 3) {
+                    $days = ceil($diffSec / 86400);
+                    $badgeText = "Còn {$days} ngày";
+                    $urgency = 'warning';
+                } else {
+                    $days = ceil($diffSec / 86400);
+                    $badgeText = "Còn {$days} ngày (Hạn: " . date('d/m', $dueTs) . ")";
+                    $urgency = 'normal';
                 }
 
-                $skill = strtolower($q['skill_type'] ?? '');
-                if (empty($skill) || $skill === 'standard' || $skill === 'mixed') {
-                    if (stripos($q['title'], 'listening') !== false || stripos($q['title'], 'nghe') !== false) {
-                        $skill = 'listening';
-                    } elseif (stripos($q['title'], 'writing') !== false || stripos($q['title'], 'viết') !== false) {
-                        $skill = 'writing';
-                    } else {
-                        $skill = 'reading';
-                    }
+                $rawSkill = strtolower($q['skill_type'] ?? '');
+                $titleLower = mb_strtolower($q['title'] ?? '', 'UTF-8');
+                if (str_contains($titleLower, 'writing') || str_contains($titleLower, 'viết')) {
+                    $skill = 'writing';
+                } elseif (str_contains($titleLower, 'listening') || str_contains($titleLower, 'nghe')) {
+                    $skill = 'listening';
+                } elseif (str_contains($titleLower, 'reading') || str_contains($titleLower, 'đọc')) {
+                    $skill = 'reading';
+                } else {
+                    $skill = !empty($rawSkill) && in_array($rawSkill, ['listening', 'reading', 'writing', 'speaking']) ? $rawSkill : 'reading';
                 }
 
                 $skillConfig = match($skill) {
@@ -153,25 +154,21 @@ class StudentController extends Controller
         );
 
         foreach ($studentAssignments as $a) {
-            $dueTs = !empty($a['due_date']) ? strtotime($a['due_date']) : null;
+            $dueTs = !empty($a['due_date']) ? strtotime($a['due_date']) : strtotime('+5 days 23:59:59');
+            $diffSec = $dueTs - $now;
             $urgency = 'normal';
-            $diffSec = 999999999;
-            $badgeText = 'Không giới hạn';
-
-            if ($dueTs !== null) {
-                $diffSec = $dueTs - $now;
-                if ($diffSec < 86400) {
-                    $hours = max(1, round($diffSec / 3600));
-                    $badgeText = "Hết hạn trong {$hours} giờ";
-                    $urgency = 'urgent';
-                } elseif ($diffSec < 86400 * 3) {
-                    $days = ceil($diffSec / 86400);
-                    $badgeText = "Còn {$days} ngày";
-                    $urgency = 'warning';
-                } else {
-                    $badgeText = 'Hạn: ' . date('d/m/Y', $dueTs);
-                    $urgency = 'normal';
-                }
+            if ($diffSec < 86400) {
+                $hours = max(1, round($diffSec / 3600));
+                $badgeText = "Hết hạn trong {$hours} giờ";
+                $urgency = 'urgent';
+            } elseif ($diffSec < 86400 * 3) {
+                $days = ceil($diffSec / 86400);
+                $badgeText = "Còn {$days} ngày";
+                $urgency = 'warning';
+            } else {
+                $days = ceil($diffSec / 86400);
+                $badgeText = "Còn {$days} ngày (Hạn: " . date('d/m', $dueTs) . ")";
+                $urgency = 'normal';
             }
 
             $pendingTasks[] = [
@@ -249,11 +246,13 @@ class StudentController extends Controller
             'badge_class' => $attendancePct >= 85 ? 'bg-success text-white' : ($attendancePct >= 75 ? 'bg-warning text-dark' : 'bg-danger text-white'),
         ];
 
-        // 4. Điểm TB tích lũy (GPA quy đổi về thang 9.0)
+        // 4. Điểm TB tích lũy (GPA quy đổi về thang 9.0 chuẩn)
         $gpaRow = $db->queryOne("
             SELECT AVG(
                 CASE 
+                    WHEN score > 10.0 THEN (score / 100.0) * 9.0
                     WHEN score > 9.0 THEN (score / 10.0) * 9.0 
+                    WHEN score < 0 THEN 0
                     ELSE score 
                 END
             ) as avg_score FROM (
@@ -262,7 +261,12 @@ class StudentController extends Controller
                 SELECT score FROM quiz_attempts WHERE student_id = ? AND score IS NOT NULL
             ) as scores
         ", [$studentId, $studentId]);
-        $gpa = $gpaRow['avg_score'] !== null ? number_format((float)$gpaRow['avg_score'], 1) : '—';
+        if ($gpaRow && $gpaRow['avg_score'] !== null) {
+            $gpaVal = min(9.0, max(0.0, (float)$gpaRow['avg_score']));
+            $gpa = number_format($gpaVal, 1);
+        } else {
+            $gpa = '—';
+        }
 
         // 5. Phiếu đánh giá định kỳ mới nhất (4 kỹ năng: Listening, Reading, Writing, Speaking)
         $latestAssessment = $db->queryOne(
@@ -332,6 +336,13 @@ class StudentController extends Controller
             'latestAssessment'    => $latestAssessment,
             'recentFeedbacks'     => $recentFeedbacks,
             'unreadNotifications' => $unreadNotifications,
+            'parsedFilter'        => $dateFilter,
+            'filters'             => [
+                'date_preset'   => $dateFilter['preset'],
+                'start_date'    => $dateFilter['raw_start'],
+                'end_date'      => $dateFilter['raw_end'],
+                'specific_date' => $dateFilter['specific_date'],
+            ],
         ], 'student');
     }
 
