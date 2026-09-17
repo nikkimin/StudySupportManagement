@@ -12,41 +12,13 @@ class CourseController extends Controller
 
     public function index(): void
     {
-        $studentId = $this->session->get('user_id');
+        $studentId = (int)$this->session->get('user_id');
         $myCourses = $this->enrollmentModel->getCoursesWithClass($studentId);
 
-        $courseDetail = null;
-        $lessons = [];
-        $quizzes = [];
-
-        if (count($myCourses) === 1) {
-            $classId = (int)$myCourses[0]['class_id'];
-            $courseDetail = $this->enrollmentModel->getCourseDetail($studentId, $classId);
-            if ($courseDetail) {
-                $db = \Database::getInstance();
-                $lessons = $db->query(
-                    "SELECT cs.id, cs.session_date, cs.start_time, cs.end_time, cs.status AS session_status,
-                            l.id AS lesson_id, l.title AS lesson_title, l.content AS lesson_content, 
-                            l.video_url AS lesson_video, l.status AS lesson_status
-                     FROM class_sessions cs
-                     LEFT JOIN lessons l ON cs.id = l.class_session_id
-                     WHERE cs.class_id = ?
-                     ORDER BY cs.session_date ASC, cs.start_time ASC",
-                    [$classId]
-                );
-
-                $quizModel   = new QuizModel();
-                $quizzes     = $quizModel->getActiveByClassForStudent($classId, $studentId);
-            }
-        }
-
         $this->view('student/courses/index', [
-            'title'        => 'Khóa học của tôi',
+            'title'        => 'Lớp học của tôi',
             'currentUser'  => $this->session->currentUser(),
             'myCourses'    => $myCourses,
-            'courseDetail' => $courseDetail,
-            'lessons'      => $lessons,
-            'quizzes'      => $quizzes
         ], 'student');
     }
 

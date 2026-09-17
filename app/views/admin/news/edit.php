@@ -107,14 +107,53 @@ $isViewMode = $isViewMode ?? false;
 
         <!-- CỘT PHẢI: Cài đặt -->
         <div class="col-12 d-none" id="section_settings">
-<div class="card-custom p-4 mb-4">
-                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bolder text-on-surface mb-3 d-flex align-items-center gap-2">
                     <span class="material-symbols-outlined text-primary-custom">image</span>
                     Hình ảnh đại diện
                 </h5>
                 <div>
-                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện</label>
-                    <input type="file" class="form-control form-control-custom shadow-sm" name="thumbnail_file" accept="image/*">
+                    <!-- Hidden inputs để lưu giá trị ảnh -->
+                    <input type="hidden" name="thumbnail" id="newsEditThumbnailPreset" value="<?= $oldThumbnail ?>">
+                    <input type="file" class="d-none" id="newsEditThumbnailFile" name="thumbnail_file" accept="image/*">
+
+                    <!-- Preview ảnh -->
+                    <?php
+                    $newsThumbSrc = !empty($oldThumbnail) ? get_image($oldThumbnail, 'default_images/news-default.jpg') : default_news_image();
+                    ?>
+                    <div class="rounded-3 overflow-hidden mb-3 border position-relative d-flex align-items-center justify-content-center" style="height: 180px; background: #f8fafc;">
+                        <img id="newsEditThumbnailPreview" src="<?= $newsThumbSrc ?>" alt="Ảnh tin tức"
+                             class="w-100 h-100 object-fit-contain" style="display: block;">
+                        <a href="<?= $newsThumbSrc ?>" target="_blank" id="newsEditThumbnailZoom" class="btn btn-sm btn-light position-absolute bottom-0 end-0 m-2 rounded-circle shadow-sm p-1 d-flex align-items-center justify-content-center" title="Xem ảnh gốc" style="width: 28px; height: 28px;">
+                            <span class="material-symbols-outlined" style="font-size: 1rem;">zoom_in</span>
+                        </a>
+                    </div>
+
+                    <?php if (!$isViewMode): ?>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill flex-grow-1 fw-bold"
+                                onclick="ImagePicker.open({
+                                    category: 'news',
+                                    lockCategory: true,
+                                    targetPresetInput: '#newsEditThumbnailPreset',
+                                    targetFileInput: '#newsEditThumbnailFile',
+                                    targetPreview: '#newsEditThumbnailPreview',
+                                    onSelect: function(item) {
+                                        document.getElementById('newsEditThumbnailPreview').src = item.url;
+                                        const zoom = document.getElementById('newsEditThumbnailZoom');
+                                        if (zoom) zoom.href = item.url;
+                                    }
+                                })">
+                            <span class="material-symbols-outlined fs-6 align-middle me-1">photo_library</span>
+                            Chọn từ thư viện / Tải lên
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold px-3"
+                                onclick="ImagePicker.clear('#newsEditThumbnailPreview','#newsEditThumbnailPreset','#newsEditThumbnailFile','<?= default_news_image() ?>'); const z = document.getElementById('newsEditThumbnailZoom'); if (z) z.href = '<?= default_news_image() ?>';"
+                                title="Xóa ảnh, trở về mặc định">
+                            <span class="material-symbols-outlined fs-6">delete</span>
+                        </button>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
 

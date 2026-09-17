@@ -201,7 +201,44 @@ hoặc dạng JSON: {&quot;1&quot;:&quot;A&quot;, &quot;2&quot;:&quot;B&quot;}">
                 </h5>
                 <div>
                     <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện</label>
-                    <input type="file" class="form-control form-control-custom shadow-sm" name="thumbnail_file" accept="image/*">
+                    
+                    <input type="hidden" name="thumbnail" id="docThumbnailPreset" value="<?= $oldThumbnail ?>">
+                    <input type="file" class="d-none" id="docThumbnailFile" name="thumbnail_file" accept="image/*">
+
+                    <?php
+                    $docThumbSrc = !empty($oldThumbnail) ? get_image($oldThumbnail, 'default_images/document-default.jpg') : default_document_image();
+                    ?>
+                    <div class="rounded-3 overflow-hidden mb-3 border position-relative d-flex align-items-center justify-content-center" style="height: 180px; background: #f8fafc;">
+                        <img id="docThumbnailPreview" src="<?= $docThumbSrc ?>" alt="Ảnh tài liệu"
+                             class="w-100 h-100 object-fit-contain" style="display: block;">
+                        <a href="<?= $docThumbSrc ?>" target="_blank" id="docThumbnailZoom" class="btn btn-sm btn-light position-absolute bottom-0 end-0 m-2 rounded-circle shadow-sm p-1 d-flex align-items-center justify-content-center" title="Xem ảnh gốc" style="width: 28px; height: 28px;">
+                            <span class="material-symbols-outlined" style="font-size: 1rem;">zoom_in</span>
+                        </a>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill flex-grow-1 fw-bold"
+                                onclick="ImagePicker.open({
+                                    category: 'documents',
+                                    allowedCategories: ['documents', 'work_sheet_image'],
+                                    targetPresetInput: '#docThumbnailPreset',
+                                    targetFileInput: '#docThumbnailFile',
+                                    targetPreview: '#docThumbnailPreview',
+                                    onSelect: function(item) {
+                                        document.getElementById('docThumbnailPreview').src = item.url;
+                                        const zoom = document.getElementById('docThumbnailZoom');
+                                        if (zoom) zoom.href = item.url;
+                                    }
+                                })">
+                            <span class="material-symbols-outlined fs-6 align-middle me-1">photo_library</span>
+                            Chọn từ thư viện / Tải lên
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold px-3"
+                                onclick="ImagePicker.clear('#docThumbnailPreview','#docThumbnailPreset','#docThumbnailFile','<?= default_document_image() ?>'); const z = document.getElementById('docThumbnailZoom'); if (z) z.href = '<?= default_document_image() ?>';"
+                                title="Xóa ảnh, trở về mặc định">
+                            <span class="material-symbols-outlined fs-6">delete</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 

@@ -18,7 +18,7 @@ $formAction = $isEdit
 
 
 
-<form action="<?= $formAction ?>" method="POST" id="courseForm" novalidate>
+<form action="<?= $formAction ?>" method="POST" id="courseForm" enctype="multipart/form-data" novalidate>
 <?= csrfField() ?>
 
     <div class="row g-4">
@@ -122,6 +122,58 @@ $formAction = $isEdit
                     </label>
                     <?php endforeach; ?>
                 </div>
+            </div>
+
+            <!-- Ảnh đại diện khóa học -->
+            <div class="card-custom p-4 mb-4">
+                <h5 class="fw-bolder text-on-surface mb-3 d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary-custom">image</span>
+                    Ảnh đại diện
+                </h5>
+
+                <!-- Hidden inputs để truyền giá trị ảnh -->
+                <input type="hidden" name="thumbnail_preset" id="courseThumbnailPreset" value="<?= e($old['thumbnail'] ?? '') ?>">
+                <input type="file" name="thumbnail_file" id="courseThumbnailFile" accept="image/jpeg,image/png,image/gif,image/webp" class="d-none">
+
+                <!-- Preview thumbnail -->
+                <?php
+                $thumbSrc = !empty($old['thumbnail']) ? get_image($old['thumbnail']) : default_course_image();
+                ?>
+                <div class="rounded-3 overflow-hidden mb-3" style="height: 160px; background: var(--surface-container-high);">
+                    <img id="courseThumbnailPreview" src="<?= $thumbSrc ?>" alt="Ảnh khóa học"
+                         class="w-100 h-100 object-fit-cover"
+                         style="display: block;">
+                </div>
+
+                <!-- Buttons -->
+                <?php if (!($isViewMode ?? false)): ?>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill flex-grow-1 fw-bold"
+                            onclick="ImagePicker.open({
+                                category: 'courses',
+                                lockCategory: true,
+                                targetPresetInput: '#courseThumbnailPreset',
+                                targetFileInput: '#courseThumbnailFile',
+                                targetPreview: '#courseThumbnailPreview',
+                                onSelect: function(item) {
+                                    document.getElementById('courseThumbnailPreview').src = item.url;
+                                }
+                            })">
+                        <span class="material-symbols-outlined fs-6 align-middle me-1">photo_library</span>
+                        Chọn ảnh
+                    </button>
+                    <?php if (!empty($old['thumbnail'])): ?>
+                    <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold px-3"
+                            onclick="ImagePicker.clear('#courseThumbnailPreview','#courseThumbnailPreset','#courseThumbnailFile','<?= default_course_image() ?>')"
+                            title="Xóa ảnh, trở về mặc định">
+                        <span class="material-symbols-outlined fs-6">delete</span>
+                    </button>
+                    <?php endif; ?>
+                </div>
+                <p class="text-outline fw-medium mt-2 mb-0" style="font-size: 0.78rem;">
+                    Chọn ảnh từ thư viện hệ thống hoặc tải lên từ máy tính. Khuyến nghị tỷ lệ 16:9.
+                </p>
+                <?php endif; ?>
             </div>
 
             

@@ -424,19 +424,28 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                         ?>
                         <tr data-active="<?= !empty($quiz['is_active']) ? '1' : '0' ?>">
                             <td>
-                                <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>" class="fw-bold text-decoration-none text-dark">
-                                    <?= e($quiz['title']) ?>
-                                </a>
-                                <?php if (!empty($quiz['document_slug'])): ?>
-                                    <div class="mt-1 d-flex align-items-center gap-1">
-                                        <a href="<?= url('tai-lieu/' . $quiz['document_slug']) ?>" target="_blank" class="badge rounded-pill text-decoration-none" style="background: rgba(13,110,253,0.1); color: #0d6efd; font-size: 0.68rem; font-weight: 700;">
-                                            <span class="material-symbols-outlined align-middle" style="font-size: 0.8rem;">menu_book</span> Kho tài liệu
+                                <div class="d-flex align-items-center gap-3">
+                                    <img src="<?= quiz_image($quiz['image'] ?? $quiz['document_thumbnail'] ?? null, $skill) ?>"
+                                         alt="Quiz Thumbnail"
+                                         class="rounded-3 border object-fit-cover flex-shrink-0"
+                                         style="width: 54px; height: 38px; background: var(--surface-container-high);"
+                                         loading="lazy">
+                                    <div>
+                                        <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>" class="fw-bold text-decoration-none text-dark">
+                                            <?= e($quiz['title']) ?>
                                         </a>
-                                        <a href="<?= url('tai-lieu/' . $quiz['document_slug'] . '/lam-bai') ?>" target="_blank" class="badge rounded-pill text-decoration-none" style="background: rgba(46,125,50,0.1); color: #2e7d32; font-size: 0.68rem; font-weight: 700;">
-                                            <span class="material-symbols-outlined align-middle" style="font-size: 0.8rem;">play_arrow</span> Tự luyện
-                                        </a>
+                                        <?php if (!empty($quiz['document_slug'])): ?>
+                                            <div class="mt-1 d-flex align-items-center gap-1">
+                                                <a href="<?= url('tai-lieu/' . $quiz['document_slug']) ?>" target="_blank" class="badge rounded-pill text-decoration-none" style="background: rgba(13,110,253,0.1); color: #0d6efd; font-size: 0.68rem; font-weight: 700;">
+                                                    <span class="material-symbols-outlined align-middle" style="font-size: 0.8rem;">menu_book</span> Kho tài liệu
+                                                </a>
+                                                <a href="<?= url('tai-lieu/' . $quiz['document_slug'] . '/lam-bai') ?>" target="_blank" class="badge rounded-pill text-decoration-none" style="background: rgba(46,125,50,0.1); color: #2e7d32; font-size: 0.68rem; font-weight: 700;">
+                                                    <span class="material-symbols-outlined align-middle" style="font-size: 0.8rem;">play_arrow</span> Tự luyện
+                                                </a>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
-                                <?php endif; ?>
+                                </div>
                             </td>
                             <td>
                                 <?php if ($isTest): ?>

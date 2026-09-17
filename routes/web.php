@@ -444,3 +444,8 @@ $router->post('admin/support/propose-grade-change', 'Admin\SupportController', '
 // Thông báo học viên (Student notifications)
 $router->post('student/notifications/read-all',  'StudentController', 'markAllNotificationsRead');
 $router->post('student/notifications/{id}/read', 'StudentController', 'markNotificationRead');
+
+// ==========================================
+// MEDIA & PRESET LIBRARY API
+// ==========================================
+$router->get('api/media/library', 'MediaController', 'library');

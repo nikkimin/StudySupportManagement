@@ -559,17 +559,34 @@ class ClassController extends Controller
             return;
         }
 
+        // Xử lý ảnh lớp học (upload từ file hoặc chọn từ thư viện)
+        $classImage = null;
+        if (!empty($data['image'])) {
+            $cleanPreset = ltrim($data['image'], '/');
+            if (str_starts_with($cleanPreset, 'library_images/class/') && file_exists(BASE_PATH . '/public/' . $cleanPreset)) {
+                $classImage = $cleanPreset;
+            }
+        }
+        if (isset($_FILES['image_file']) && $_FILES['image_file']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $uploaded = $this->handleClassImageUpload($_FILES['image_file']);
+            if ($uploaded) {
+                $classImage = $uploaded;
+            }
+        }
+
         $currentUser = $this->session->currentUser();
         $payload = [
             'name'        => $data['name'],
             'course_id'   => $data['course_id'],
             'teacher_id'  => $data['teacher_id'] ?: null,
             'room'        => $data['room'] ?: null,
+            'image'       => $classImage,
             'schedule'    => $data['schedule'] ?: null,
             'max_students'=> $data['max_students'],
             'status'      => $data['status'],
             'created_at'  => date('Y-m-d H:i:s'),
         ];
+
 
         if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
             $course = $this->courseModel->find($data['course_id']);
@@ -656,15 +673,32 @@ class ClassController extends Controller
             return;
         }
 
+        // Xử lý ảnh lớp học (upload từ file hoặc chọn từ thư viện)
+        $classImage = $class['image'] ?? null;
+        if (!empty($data['image'])) {
+            $cleanPreset = ltrim($data['image'], '/');
+            if (str_starts_with($cleanPreset, 'library_images/class/') && file_exists(BASE_PATH . '/public/' . $cleanPreset)) {
+                $classImage = $cleanPreset;
+            }
+        }
+        if (isset($_FILES['image_file']) && $_FILES['image_file']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $uploaded = $this->handleClassImageUpload($_FILES['image_file']);
+            if ($uploaded) {
+                $classImage = $uploaded;
+            }
+        }
+
         $updateData = [
             'name'         => $data['name'],
             'course_id'    => $data['course_id'],
             'teacher_id'   => $data['teacher_id'] ?: null,
             'room'         => $data['room'] ?: null,
+            'image'        => $classImage,
             'schedule'     => $data['schedule'] ?: null,
             'max_students' => $data['max_students'],
             'status'       => $data['status'],
         ];
+
 
         $currentUser = $this->session->currentUser();
         if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
@@ -794,10 +828,31 @@ class ClassController extends Controller
             'course_id'    => (int) $this->input('course_id', '0'),
             'teacher_id'   => (int) $this->input('teacher_id', '0'),
             'room'         => trim($this->input('room', '')),
+            'image'        => trim($this->input('image_preset', '')), // đường dẫn preset từ thư viện
             'schedule'     => trim($this->input('schedule', '')),
             'max_students' => max(1, (int) $this->input('max_students', '30')),
             'status'       => $this->input('status', 'active'),
         ];
+    }
+
+    private function handleClassImageUpload(array $file): string|false
+    {
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) return false;
+        if (($file['size'] ?? 0) > 10 * 1024 * 1024) return false;
+        if (!is_uploaded_file($file['tmp_name'] ?? '')) return false;
+
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime  = $finfo->file($file['tmp_name']);
+        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) return false;
+
+        $extMap   = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
+        $ext      = $extMap[$mime] ?? 'jpg';
+        $filename = 'class_' . uniqid('', true) . '.' . $ext;
+        $uploadDir = PUBLIC_PATH . '/uploads/classes/covers/';
+        if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
+
+        $dest = $uploadDir . $filename;
+        return move_uploaded_file($file['tmp_name'], $dest) ? 'uploads/classes/covers/' . $filename : false;
     }
 
     private function validateClass(array $data): array

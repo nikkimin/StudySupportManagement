@@ -226,8 +226,19 @@
                         <td class="column-extra px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
                             #N-<?= str_pad($article['id'], 4, '0', STR_PAD_LEFT) ?>
                         </td>
-                        <td class="px-4 py-3 fw-bolder text-on-surface">
-                            <?= e($article['title']) ?>
+                        <td class="px-4 py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <img src="<?= news_image($article['thumbnail'] ?? null) ?>" alt="Thumbnail"
+                                     class="rounded-3 border object-fit-cover flex-shrink-0"
+                                     style="width: 52px; height: 38px; background: var(--surface-container-high);"
+                                     loading="lazy">
+                                <div>
+                                    <div class="fw-bolder text-on-surface"><?= e($article['title']) ?></div>
+                                    <?php if (!empty($article['slug'])): ?>
+                                    <small class="text-muted" style="font-size: 0.75rem;">/<?= e($article['slug']) ?></small>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
                         </td>
                         <td class="px-4 py-3 fw-medium" style="font-size:0.9rem;">
                             <?php 

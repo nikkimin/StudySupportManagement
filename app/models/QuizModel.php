@@ -18,7 +18,7 @@ class QuizModel extends Model
         return $this->db->query(
             "SELECT q.*,
                     GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names,
-                    d.id AS document_id, d.slug AS document_slug, d.access_type AS document_access_type
+                    d.id AS document_id, d.slug AS document_slug, d.access_type AS document_access_type, d.thumbnail AS document_thumbnail
              FROM quizzes q
              LEFT JOIN quiz_classes qc ON qc.quiz_id = q.id
              LEFT JOIN classes c ON c.id = qc.class_id
@@ -36,7 +36,7 @@ class QuizModel extends Model
         return $this->db->query(
             "SELECT q.*,
                     GROUP_CONCAT(DISTINCT c.name SEPARATOR ', ') AS class_names,
-                    d.id AS document_id, d.slug AS document_slug, d.access_type AS document_access_type
+                    d.id AS document_id, d.slug AS document_slug, d.access_type AS document_access_type, d.thumbnail AS document_thumbnail
              FROM quizzes q
              LEFT JOIN quiz_classes qc ON qc.quiz_id = q.id
              LEFT JOIN classes c ON c.id = qc.class_id

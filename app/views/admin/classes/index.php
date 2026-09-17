@@ -277,13 +277,18 @@ if (class_exists('ChangeRequestModel')) {
                     </td>
 
                     <td class="px-3 py-4">
-                        <a href="<?= url('admin/classes/'.$c['id']) ?>"
-                           class="fw-bold d-block text-decoration-none mb-1"
-                           style="color:var(--on-surface);font-size:0.9rem;transition:color .15s;"
-                           onmouseover="this.style.color='var(--primary)'"
-                           onmouseout="this.style.color='var(--on-surface)'">
-                            <?= e($c['name']) ?>
-                        </a>
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="<?= class_image($c['image'] ?? null) ?>" alt="<?= e($c['name']) ?>" class="rounded-3 flex-shrink-0 object-fit-cover shadow-sm" style="width:42px;height:42px;border:1px solid var(--outline-variant);" loading="lazy">
+                            <div>
+                                <a href="<?= url('admin/classes/'.$c['id']) ?>"
+                                   class="fw-bold d-block text-decoration-none mb-0"
+                                   style="color:var(--on-surface);font-size:0.9rem;transition:color .15s;"
+                                   onmouseover="this.style.color='var(--primary)'"
+                                   onmouseout="this.style.color='var(--on-surface)'">
+                                    <?= e($c['name']) ?>
+                                </a>
+                            </div>
+                        </div>
                     </td>
 
                     <td class="px-3 py-4">

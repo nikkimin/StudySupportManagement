@@ -406,6 +406,47 @@ document.addEventListener('DOMContentLoaded', function() {
 
         <!-- Cột phải -->
         <div class="col-lg-4" style="position: sticky; top: 20px; align-self: start; z-index: 100;">
+
+            <!-- Ảnh đại diện lớp học -->
+            <div class="card-custom p-4 border-0 mb-4">
+                <div class="d-flex align-items-center gap-2 mb-3 pb-3 border-bottom" style="border-color: var(--outline-variant)!important;">
+                    <span class="material-symbols-outlined text-primary fs-4">image</span>
+                    <h5 class="fw-bold mb-0">Ảnh lớp học</h5>
+                </div>
+
+                <!-- Hidden inputs -->
+                <input type="hidden" name="image_preset" id="classImagePreset" value="<?= e($old['image'] ?? '') ?>">
+                <input type="file" name="image_file" id="classImageFile" accept="image/jpeg,image/png,image/gif,image/webp" class="d-none">
+
+                <?php
+                $classImgSrc = !empty($old['image']) ? get_image($old['image']) : default_class_image();
+                ?>
+                <div class="rounded-3 overflow-hidden mb-3" style="height: 140px; background: var(--surface-container-high);">
+                    <img id="classImagePreview" src="<?= $classImgSrc ?>" alt="Ảnh lớp học"
+                         class="w-100 h-100 object-fit-cover" style="display: block;">
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary rounded-pill flex-grow-1 fw-bold"
+                            onclick="ImagePicker.open({
+                                category: 'class',
+                                lockCategory: true,
+                                targetPresetInput: '#classImagePreset',
+                                targetFileInput: '#classImageFile',
+                                targetPreview: '#classImagePreview',
+                                onSelect: function(item) {
+                                    document.getElementById('classImagePreview').src = item.url;
+                                }
+                            })">
+                        <span class="material-symbols-outlined fs-6 align-middle me-1">photo_library</span>
+                        Chọn ảnh
+                    </button>
+                </div>
+                <p class="text-outline fw-medium mt-2 mb-0" style="font-size: 0.78rem;">
+                    Chọn ảnh minh họa cho lớp học từ thư viện hoặc tải lên.
+                </p>
+            </div>
+
             <!-- Trạng thái -->
             <div class="card-custom p-4 border-0 mb-4">
                 <div class="d-flex align-items-center gap-2 mb-4 pb-3 border-bottom" style="border-color: var(--outline-variant)!important;">

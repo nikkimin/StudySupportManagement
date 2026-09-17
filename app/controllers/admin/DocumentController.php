@@ -98,6 +98,18 @@ class DocumentController extends Controller
             return;
         }
 
+        // Xử lý preset ảnh tài liệu từ thư viện nếu có
+        if (!empty($data['thumbnail'])) {
+            $cleanPreset = ltrim(urldecode($data['thumbnail']), '/');
+            if (str_starts_with($cleanPreset, 'library_images/')) {
+                $isAllowedPreset = (
+                    str_starts_with($cleanPreset, 'library_images/documents/') ||
+                    str_starts_with($cleanPreset, 'library_images/work_sheet_image/')
+                ) && file_exists(BASE_PATH . '/public/' . $cleanPreset);
+                $data['thumbnail'] = $isAllowedPreset ? $cleanPreset : null;
+            }
+        }
+
         if (!empty($_FILES['thumbnail_file']['name'])) {
             $data['thumbnail'] = $this->handleFileUpload($_FILES['thumbnail_file'], 'images', 'doc_thumb_');
         }
@@ -206,6 +218,18 @@ class DocumentController extends Controller
             $_SESSION['_old_input'] = $data;
             $this->redirect('admin/documents/edit/' . $id);
             return;
+        }
+
+        // Xử lý preset ảnh tài liệu từ thư viện nếu có
+        if (!empty($data['thumbnail'])) {
+            $cleanPreset = ltrim(urldecode($data['thumbnail']), '/');
+            if (str_starts_with($cleanPreset, 'library_images/')) {
+                $isAllowedPreset = (
+                    str_starts_with($cleanPreset, 'library_images/documents/') ||
+                    str_starts_with($cleanPreset, 'library_images/work_sheet_image/')
+                ) && file_exists(BASE_PATH . '/public/' . $cleanPreset);
+                $data['thumbnail'] = $isAllowedPreset ? $cleanPreset : ($document['thumbnail'] ?? null);
+            }
         }
 
         if (!empty($_FILES['thumbnail_file']['name'])) {

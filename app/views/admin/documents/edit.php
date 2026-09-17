@@ -41,40 +41,6 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? $document['file_path'] ?? '
         </div>
     </div>
 
-    <!-- Quick Sync Banner -->
-    <?php if (!empty($quizzes)): ?>
-    <div style="max-width: 1100px; margin: 0 auto 1.5rem;">
-        <div class="card p-3 rounded-4 shadow-sm border border-primary border-opacity-25" style="background: linear-gradient(135deg, rgba(13,110,253,0.04) 0%, rgba(13,110,253,0.09) 100%);">
-            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="material-symbols-outlined text-primary fs-3">bolt</span>
-                    <div>
-                        <h6 class="fw-bold text-primary mb-0">Đồng bộ / Nạp dữ liệu từ Bài tập & Đề kiểm tra</h6>
-                        <small class="text-muted">Lấy dữ liệu từ đề thi đã chọn để cập nhật lại tiêu đề, file PDF, file audio, thời gian, số câu & đáp án.</small>
-                    </div>
-                </div>
-            </div>
-            <div class="row g-2 align-items-center">
-                <div class="col-12 col-md-8">
-                    <select id="quickSyncQuizSelect" class="form-select form-control-custom">
-                        <option value="">-- Chọn bài kiểm tra để đồng bộ dữ liệu --</option>
-                        <?php foreach ($quizzes as $q): ?>
-                            <option value="<?= $q['id'] ?>" <?= (!empty($old['quiz_id']) && (int)$old['quiz_id'] === (int)$q['id']) ? 'selected' : '' ?>>
-                                [#<?= $q['id'] ?>] [<?= strtoupper(e($q['skill_type'] ?? 'R')) ?>] <?= e($q['title']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="col-12 col-md-4">
-                    <button type="button" class="btn btn-primary rounded-pill w-100 fw-bold d-flex align-items-center justify-content-center gap-1 shadow-sm" id="btnQuickSyncQuiz" onclick="applyQuizSync(this)">
-                        <span class="material-symbols-outlined fs-5">sync</span> Đồng bộ vào Form
-                    </button>
-                </div>
-            </div>
-            <div id="quickSyncQuizAlert" class="mt-2 small d-none"></div>
-        </div>
-    </div>
-    <?php endif; ?>
 
     <div class="row g-4 justify-content-center" style="max-width: 1100px; margin: 0 auto;">
 
@@ -230,13 +196,50 @@ hoặc dạng JSON: {&quot;1&quot;:&quot;A&quot;, &quot;2&quot;:&quot;B&quot;}">
         <div class="col-12 d-none" id="section_settings">
 
             <div class="card-custom p-4 mb-4">
-                <h5 class="fw-bolder text-on-surface mb-4 d-flex align-items-center gap-2">
+                <h5 class="fw-bolder text-on-surface mb-3 d-flex align-items-center gap-2">
                     <span class="material-symbols-outlined text-primary-custom">image</span>
                     Hình ảnh đại diện
                 </h5>
                 <div>
-                    <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện</label>
-                    <input type="file" class="form-control form-control-custom shadow-sm" name="thumbnail_file" accept="image/*">
+                    <!-- Hidden inputs để lưu giá trị ảnh -->
+                    <input type="hidden" name="thumbnail" id="docEditThumbnailPreset" value="<?= $oldThumbnail ?>">
+                    <input type="file" class="d-none" id="docEditThumbnailFile" name="thumbnail_file" accept="image/*">
+
+                    <!-- Preview ảnh -->
+                    <?php
+                    $docThumbSrc = !empty($oldThumbnail) ? get_image($oldThumbnail, 'default_images/document-default.jpg') : default_document_image();
+                    ?>
+                    <div class="rounded-3 overflow-hidden mb-3 border position-relative d-flex align-items-center justify-content-center" style="height: 180px; background: #f8fafc;">
+                        <img id="docEditThumbnailPreview" src="<?= $docThumbSrc ?>" alt="Ảnh tài liệu"
+                             class="w-100 h-100 object-fit-contain" style="display: block;">
+                        <a href="<?= $docThumbSrc ?>" target="_blank" id="docEditThumbnailZoom" class="btn btn-sm btn-light position-absolute bottom-0 end-0 m-2 rounded-circle shadow-sm p-1 d-flex align-items-center justify-content-center" title="Xem ảnh gốc" style="width: 28px; height: 28px;">
+                            <span class="material-symbols-outlined" style="font-size: 1rem;">zoom_in</span>
+                        </a>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill flex-grow-1 fw-bold"
+                                onclick="ImagePicker.open({
+                                    category: 'documents',
+                                    allowedCategories: ['documents', 'work_sheet_image'],
+                                    targetPresetInput: '#docEditThumbnailPreset',
+                                    targetFileInput: '#docEditThumbnailFile',
+                                    targetPreview: '#docEditThumbnailPreview',
+                                    onSelect: function(item) {
+                                        document.getElementById('docEditThumbnailPreview').src = item.url;
+                                        const zoom = document.getElementById('docEditThumbnailZoom');
+                                        if (zoom) zoom.href = item.url;
+                                    }
+                                })">
+                            <span class="material-symbols-outlined fs-6 align-middle me-1">photo_library</span>
+                            Chọn từ thư viện / Tải lên
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold px-3"
+                                onclick="ImagePicker.clear('#docEditThumbnailPreview','#docEditThumbnailPreset','#docEditThumbnailFile','<?= default_document_image() ?>'); const z = document.getElementById('docEditThumbnailZoom'); if (z) z.href = '<?= default_document_image() ?>';"
+                                title="Xóa ảnh, trở về mặc định">
+                            <span class="material-symbols-outlined fs-6">delete</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -661,123 +664,5 @@ function handleCategoryChange() {
         }
     }
 
-}
-
-function applyQuizSync(btn) {
-    const select = document.getElementById('quickSyncQuizSelect');
-    const alertBox = document.getElementById('quickSyncQuizAlert');
-    const quizId = select ? select.value : '';
-
-    if (!quizId) {
-        if (alertBox) {
-            alertBox.className = 'mt-2 small alert alert-warning py-1 px-2';
-            alertBox.textContent = 'Vui lòng chọn một bài tập / đề kiểm tra từ danh sách.';
-            alertBox.classList.remove('d-none');
-        }
-        return;
-    }
-
-    const origText = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Đang nạp...';
-
-    const apiUrl = '<?= url("admin/quizzes/api-info/") ?>' + quizId;
-
-    fetch(apiUrl, {
-        headers: { 'X-Requested-With': 'XMLHttpRequest' }
-    })
-    .then(res => res.json())
-    .then(data => {
-        btn.disabled = false;
-        btn.innerHTML = origText;
-
-        if (!data.success || !data.quiz) {
-            if (alertBox) {
-                alertBox.className = 'mt-2 small alert alert-danger py-1 px-2';
-                alertBox.textContent = data.message || 'Không thể lấy thông tin bài kiểm tra.';
-                alertBox.classList.remove('d-none');
-            }
-            return;
-        }
-
-        const q = data.quiz;
-
-        // 1. Tiêu đề & mô tả
-        const titleInput = document.querySelector('input[name="title"]');
-        if (titleInput) titleInput.value = q.title;
-
-        const summaryInput = document.querySelector('textarea[name="summary"]');
-        if (summaryInput && (!summaryInput.value || summaryInput.value.trim() === '')) {
-            summaryInput.value = q.description || ('Bộ đề tự luyện mô phỏng ' + q.title);
-        }
-
-        // 2. Danh mục (bo-de-r, bo-de-l, bo-de-w)
-        const categorySelect = document.getElementById('docCategorySelect') || document.querySelector('select[name="category"]');
-        if (categorySelect) {
-            categorySelect.value = q.doc_category;
-            if (typeof handleCategoryChange === 'function') {
-                handleCategoryChange();
-            }
-        }
-
-        // 3. File PDF (file_path)
-        const filePathInput = document.querySelector('input[name="file_path"]');
-        if (filePathInput && q.pdf_url) {
-            filePathInput.value = q.pdf_url;
-        }
-
-        // 4. Audio URL (audio_url)
-        const audioInput = document.querySelector('input[name="audio_url"]');
-        if (audioInput && q.audio_url) {
-            audioInput.value = q.audio_url;
-        }
-
-        // 5. Thời gian làm bài (duration_minutes)
-        const durationInput = document.querySelector('input[name="duration_minutes"]');
-        if (durationInput && q.duration_minutes) {
-            durationInput.value = q.duration_minutes;
-        }
-
-        // 6. Số câu hỏi (total_questions)
-        const totalQInput = document.querySelector('input[name="total_questions"]');
-        if (totalQInput && q.total_questions) {
-            totalQInput.value = q.total_questions;
-        }
-
-        // 7. Đáp án (answer_keys)
-        const answerKeysInput = document.querySelector('textarea[name="answer_keys"]');
-        if (answerKeysInput && q.answer_keys_text) {
-            answerKeysInput.value = q.answer_keys_text;
-        }
-
-        // 8. Liên kết quiz_id
-        const quizIdSelect = document.querySelector('select[name="quiz_id"]');
-        if (quizIdSelect) {
-            quizIdSelect.value = q.id;
-        }
-
-        // 9. Nội dung CKEditor nếu còn trống
-        if (typeof CKEDITOR !== 'undefined' && CKEDITOR.instances && CKEDITOR.instances['content']) {
-            const curVal = CKEDITOR.instances['content'].getData();
-            if (!curVal || curVal.trim() === '') {
-                CKEDITOR.instances['content'].setData('<p>Bộ đề tự luyện mô phỏng kỹ năng ' + (q.skill_type || '').toUpperCase() + ' được đồng bộ từ: <strong>' + q.title + '</strong>.</p>');
-            }
-        }
-
-        if (alertBox) {
-            alertBox.className = 'mt-2 small alert alert-success py-1 px-2';
-            alertBox.innerHTML = '<i class="fas fa-check-circle me-1"></i> Đã đồng bộ thành công toàn bộ thông tin đề thi <strong>' + q.title + '</strong> vào form!';
-            alertBox.classList.remove('d-none');
-        }
-    })
-    .catch(err => {
-        btn.disabled = false;
-        btn.innerHTML = origText;
-        if (alertBox) {
-            alertBox.className = 'mt-2 small alert alert-danger py-1 px-2';
-            alertBox.textContent = 'Đã xảy ra lỗi khi kết nối server: ' + err.message;
-            alertBox.classList.remove('d-none');
-        }
-    });
 }
 </script>

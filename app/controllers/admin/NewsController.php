@@ -87,6 +87,18 @@ class NewsController extends Controller
             return;
         }
 
+        // Xử lý preset từ thư viện nếu có
+        if (!empty($data['thumbnail'])) {
+            $cleanPreset = ltrim(urldecode($data['thumbnail']), '/');
+            if (str_starts_with($cleanPreset, 'library_images/')) {
+                if (str_starts_with($cleanPreset, 'library_images/news/') && file_exists(BASE_PATH . '/public/' . $cleanPreset)) {
+                    $data['thumbnail'] = $cleanPreset;
+                } else {
+                    $data['thumbnail'] = null;
+                }
+            }
+        }
+
         // Xử lý upload ảnh từ form nếu có
         if (isset($_FILES['thumbnail_file']) && $_FILES['thumbnail_file']['error'] !== UPLOAD_ERR_NO_FILE) {
             $data['thumbnail'] = $this->handleThumbnailUpload($_FILES['thumbnail_file']);
@@ -176,6 +188,18 @@ class NewsController extends Controller
             $_SESSION['_old_input'] = $data;
             $this->redirect('admin/news/edit/' . $id);
             return;
+        }
+
+        // Xử lý preset từ thư viện nếu có
+        if (!empty($data['thumbnail'])) {
+            $cleanPreset = ltrim(urldecode($data['thumbnail']), '/');
+            if (str_starts_with($cleanPreset, 'library_images/')) {
+                if (str_starts_with($cleanPreset, 'library_images/news/') && file_exists(BASE_PATH . '/public/' . $cleanPreset)) {
+                    $data['thumbnail'] = $cleanPreset;
+                } else {
+                    $data['thumbnail'] = $article['thumbnail'] ?? null;
+                }
+            }
         }
 
         // Xử lý upload ảnh từ form nếu có
