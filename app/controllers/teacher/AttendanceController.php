@@ -233,7 +233,7 @@ class AttendanceController extends Controller
                     )['cnt'];
                     
                     $lessonTitle = trim($_POST['lesson_title'] ?? '');
-                    $initialStatus = $attCheck['allowed'] ? 'taught' : 'upcoming';
+                    $initialStatus = ($session['status'] === 'taught' || $session['status'] === 'completed') ? 'taught' : ($attCheck['allowed'] ? 'taught' : 'upcoming');
                     
                     $db->execute(
                         "INSERT INTO lessons (course_id, class_id, title, order_num, lesson_date, class_session_id, status, is_public, created_at)
@@ -275,8 +275,31 @@ class AttendanceController extends Controller
         $lessonContent = trim($_POST['lesson_content'] ?? '');
         $lessonVideoUrl= trim($_POST['lesson_video_url'] ?? '');
 
+        $saveAction = $_POST['save_action'] ?? 'attendance';
+
         if (empty($lessonTitle)) {
             $this->session->flash('error', 'Tiêu đề bài học không được để trống.');
+            $this->redirect($redirectUrl);
+            return;
+        }
+
+        if ($saveAction === 'lesson') {
+            $requestedStatus = trim($_POST['session_status'] ?? 'upcoming');
+            $finalStatus = in_array($requestedStatus, ['taught', 'completed']) ? 'taught' : ($requestedStatus === 'cancelled' ? 'cancelled' : 'upcoming');
+            
+            $this->lessonModel->update($lessonId, [
+                'title'     => $lessonTitle,
+                'content'   => $lessonContent ?: null,
+                'video_url' => $lessonVideoUrl ?: null,
+                'status'    => $finalStatus
+            ]);
+
+            $targetSessionId = !empty($lesson['class_session_id']) ? (int)$lesson['class_session_id'] : $classSessionId;
+            if ($targetSessionId > 0) {
+                $db->execute("UPDATE class_sessions SET status = ? WHERE id = ?", [$finalStatus, $targetSessionId]);
+            }
+
+            $this->session->flash('success', "Đã lưu nội dung bài học.");
             $this->redirect($redirectUrl);
             return;
         }
@@ -287,27 +310,7 @@ class AttendanceController extends Controller
 
         // RÀNG BUỘC THỜI GIAN: Chưa tới ngày học hoặc chưa tới giờ dạy thì chưa cho phép điểm danh
         if (!$attCheck['allowed']) {
-            if (!empty($statuses)) {
-                // Giáo viên cố gắng gửi kết quả điểm danh cho buổi học chưa tới giờ
-                $this->session->flash('error', $attCheck['message']);
-                $this->redirect($redirectUrl);
-                return;
-            }
-
-            // Nếu không gửi điểm danh mà chỉ lưu nội dung bài học trước: Cho phép lưu với trạng thái upcoming
-            $this->lessonModel->update($lessonId, [
-                'title'     => $lessonTitle,
-                'content'   => $lessonContent ?: null,
-                'video_url' => $lessonVideoUrl ?: null,
-                'status'    => 'upcoming'
-            ]);
-
-            $targetSessionId = !empty($lesson['class_session_id']) ? (int)$lesson['class_session_id'] : $classSessionId;
-            if ($targetSessionId > 0) {
-                $db->execute("UPDATE class_sessions SET status = 'upcoming' WHERE id = ? AND status != 'cancelled'", [$targetSessionId]);
-            }
-
-            $this->session->flash('info', "Đã lưu nội dung bài học. Lưu ý: " . $attCheck['message']);
+            $this->session->flash('error', $attCheck['message']);
             $this->redirect($redirectUrl);
             return;
         }
@@ -353,12 +356,10 @@ class AttendanceController extends Controller
 
         // Xác định trạng thái buổi học (đã có điểm danh => xác nhận là 'taught')
         $requestedStatus = trim($_POST['session_status'] ?? 'taught');
-        if ($requestedStatus === 'taught' || $requestedStatus === 'completed') {
-            $finalStatus = 'taught';
-        } elseif ($requestedStatus === 'cancelled') {
+        if ($requestedStatus === 'cancelled') {
             $finalStatus = 'cancelled';
         } else {
-            $finalStatus = 'upcoming';
+            $finalStatus = 'taught';
         }
 
         // Cập nhật thông tin bài học và trạng thái buổi học

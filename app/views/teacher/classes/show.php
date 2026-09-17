@@ -418,7 +418,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                         <div class="alert border-0 rounded-3 p-3 mb-3 d-flex align-items-center gap-3" style="background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2 !important;">
                                             <span class="material-symbols-outlined fs-2 text-danger flex-shrink-0">lock</span>
                                             <div>
-                                                <div class="fw-bold mb-1" style="font-size: 0.88rem;">Điểm danh đã bị khóa (Quy tắc cuốn chiếu 7 ngày)</div>
+                                                <div class="fw-bold mb-1" style="font-size: 0.88rem;">Điểm danh đã bị khóa</div>
                                                 <div class="small" style="font-size: 0.8rem; line-height: 1.4;">
                                                     Buổi học này đã diễn ra quá 7 ngày trước (<?= !empty($sessionDate) ? date('d/m/Y', strtotime($sessionDate)) : '' ?>). Giáo viên không được phép thay đổi điểm danh để bảo đảm tính minh bạch dữ liệu.
                                                     <br><span class="text-muted">Vui lòng liên hệ Admin hoặc Manager nếu cần mở khóa điều chỉnh kèm lý do giải trình.</span>
@@ -570,9 +570,9 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                                     Đã khóa điểm danh (Quá 7 ngày)
                                                 </button>
                                             <?php elseif ($canTakeAttendance): ?>
-                                                <button type="submit" class="btn text-white fw-bold px-4 py-2" style="background:var(--primary); font-size: 0.8rem; border-radius: 50px; box-shadow: 0 4px 12px rgba(26,52,100,0.2);">
+                                                <button type="submit" name="save_action" value="attendance" class="btn text-white fw-bold px-4 py-2" style="background:var(--primary); font-size: 0.8rem; border-radius: 50px; box-shadow: 0 4px 12px rgba(26,52,100,0.2);">
                                                     <span class="material-symbols-outlined fs-6 align-middle me-1">save</span>
-                                                    Lưu điểm danh & bài học
+                                                    Lưu điểm danh
                                                 </button>
                                             <?php else: ?>
                                                 <button type="button" class="btn btn-secondary fw-bold px-4 py-2" disabled style="font-size: 0.8rem; border-radius: 50px; cursor: not-allowed;">
@@ -609,7 +609,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
 
                                     <!-- Thanh nút Lưu bài học (Nằm bên trong subtab Nội dung bài học) -->
                                     <div class="mt-4 pt-3 border-top d-flex justify-content-end align-items-center" style="border-color: var(--outline-variant)!important;">
-                                        <button type="submit" class="btn text-white fw-bold px-4 py-2" style="background:var(--primary); font-size: 0.8rem; border-radius: 50px; box-shadow: 0 4px 12px rgba(26,52,100,0.2);">
+                                        <button type="submit" name="save_action" value="lesson" class="btn text-white fw-bold px-4 py-2" style="background:var(--primary); font-size: 0.8rem; border-radius: 50px; box-shadow: 0 4px 12px rgba(26,52,100,0.2);">
                                             <span class="material-symbols-outlined fs-6 align-middle me-1">save</span>
                                             Lưu bài học
                                         </button>
