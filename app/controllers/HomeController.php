@@ -75,11 +75,50 @@ class HomeController extends Controller
             return;
         }
 
-        $teachers = $this->userModel->getPublicTeachers();
+        $search  = trim($_GET['search'] ?? '');
+        $spec    = trim($_GET['spec'] ?? 'all');
+        $exp     = trim($_GET['exp'] ?? '');
+        $page    = max(1, (int)($_GET['page'] ?? 1));
+        $perPage = 20;
+
+        $allTeachers = $this->userModel->getPublicTeachers();
+
+        if ($search !== '' || $spec !== 'all' || $exp !== '') {
+            $allTeachers = array_values(array_filter($allTeachers, function($t) use ($search, $spec, $exp) {
+                if ($search !== '') {
+                    $haystack = mb_strtolower(($t['full_name'] ?? '') . ' ' . ($t['specialization'] ?? '') . ' ' . ($t['certificates'] ?? ''));
+                    if (strpos($haystack, mb_strtolower($search)) === false) return false;
+                }
+                if ($spec !== 'all') {
+                    $s = mb_strtolower($t['specialization'] ?? '');
+                    if ($spec === 'ielts' && strpos($s, 'ielts') === false) return false;
+                    if ($spec === 'foundation' && strpos($s, 'gốc') === false && strpos($s, 'nền') === false) return false;
+                    if ($spec === 'skills' && strpos($s, 'kỹ năng') === false && strpos($s, 'skill') === false) return false;
+                }
+                if ($exp !== '') {
+                    $years = (int)($t['experience_years'] ?? 0);
+                    if ($exp === '1_3' && ($years < 1 || $years > 3)) return false;
+                    if ($exp === '3_5' && ($years < 3 || $years > 5)) return false;
+                    if ($exp === 'over_5' && $years <= 5) return false;
+                }
+                return true;
+            }));
+        }
+
+        $total = count($allTeachers);
+        $totalPages = (int)ceil($total / $perPage);
+        $teachers = array_slice($allTeachers, ($page - 1) * $perPage, $perPage);
 
         $this->view('home/teachers', [
             'title'          => 'Góc giảng viên',
             'teachers'       => $teachers,
+            'search'         => $search,
+            'spec'           => $spec,
+            'exp'            => $exp,
+            'page'           => $page,
+            'perPage'        => $perPage,
+            'total'          => $total,
+            'totalPages'     => $totalPages,
             'isTeachersPage' => true,
         ], 'auth');
     }

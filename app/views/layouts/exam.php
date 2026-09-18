@@ -10,8 +10,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <?php require_once BASE_PATH . '/app/views/partials/csrf_protection.php'; ?>
-    <title><?= e($title ?? APP_NAME) ?></title>
+    <title><?= e(!empty($title) ? ($title . ' - ' . APP_NAME) : APP_NAME) ?></title>
+    <link rel="icon" type="image/svg+xml" href="<?= url('default_images/logo-small.svg') ?>">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">

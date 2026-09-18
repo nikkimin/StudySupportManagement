@@ -155,11 +155,11 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
             <div class="d-flex align-items-center gap-3 bg-white bg-opacity-10 p-3 rounded-4 border border-white border-opacity-20">
                 <div>
                     <span class="small text-white-50 d-block">Target Band</span>
-                    <span class="fw-bold fs-4 text-warning"><?= number_format((float)$targetBand, 1) ?></span>
+                    <span class="fw-bold fs-4 text-warning"><?= format_ielts_score($targetBand) ?></span>
                 </div>
                 <div class="border-start border-white border-opacity-25 ps-3">
                     <span class="small text-white-50 d-block">Overall Ước tính</span>
-                    <span class="fw-bold fs-4 text-white"><?= number_format((float)$overallBand, 1) ?></span>
+                    <span class="fw-bold fs-4 text-white"><?= format_ielts_score($overallBand) ?></span>
                 </div>
             </div>
             <button onclick="window.print()" class="btn btn-sm btn-light fw-bold rounded-pill px-3 py-2 shadow-sm text-primary no-print d-inline-flex align-items-center gap-1">
@@ -206,7 +206,7 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                                 $maxSkill = $k;
                             }
                         }
-                        echo e($skills[$maxSkill]['name'] ?? $maxSkill) . " ({$maxVal})";
+                        echo e($skills[$maxSkill]['name'] ?? $maxSkill) . " (" . format_ielts_score($maxVal) . ")";
                         ?>
                     </strong>
                 </div>
@@ -222,7 +222,7 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                                 $minSkill = $k;
                             }
                         }
-                        echo e($skills[$minSkill]['name'] ?? $minSkill) . " ({$minVal})";
+                        echo e($skills[$minSkill]['name'] ?? $minSkill) . " (" . format_ielts_score($minVal) . ")";
                         ?>
                     </strong>
                 </div>
@@ -256,7 +256,7 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                         <div>
                             <div class="d-flex align-items-center gap-2">
                                 <h6 class="fw-bold text-dark mb-0 fs-6"><?= e($s['name']) ?></h6>
-                                <span class="badge bg-body-secondary text-outline small px-2 py-0" style="font-size: 0.65rem;">
+                                <span class="badge bg-light text-secondary border px-2 py-0.5" style="font-size: 0.68rem; font-weight: 600;">
                                     <?= e($sourceLabel) ?>
                                 </span>
                             </div>
@@ -268,9 +268,9 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                         <div class="text-end">
                             <span class="small text-outline d-block"><?= $isAssessment ? 'Band đánh giá' : 'Band ước tính' ?></span>
                             <span class="fw-bolder fs-5 <?= $isTargetAchieved ? 'text-success' : 'text-primary' ?>">
-                                <?= number_format((float)$s['band'], 1) ?>
+                                <?= format_ielts_score($s['band']) ?>
                             </span>
-                            <span class="small text-outline">/ Target <?= number_format((float)$s['target'], 1) ?></span>
+                            <span class="small text-outline">/ Target <?= format_ielts_score($s['target']) ?></span>
                         </div>
                         <span class="badge <?= $isTargetAchieved ? 'bg-success text-white' : 'bg-warning text-dark' ?> rounded-pill px-3 py-2 fw-bold" style="font-size: 0.72rem;">
                             <?= e($s['evaluation']) ?>
@@ -322,7 +322,7 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                         <?= $attendanceSummary['is_safe'] ? 'Đạt chuẩn dự thi' : 'Cảnh báo vắng' ?>
                     </span>
                 </div>
-                <p class="text-outline small mb-3">Điều kiện dự thi cuối khóa: Học viên phải tham gia tối thiểu <strong>80%</strong> số buổi học và duy trì điểm số đạt yêu cầu.</p>
+                <p class="text-outline small mb-3">Quy chuẩn xét duyệt: Tham gia tối thiểu <strong>80%</strong> số ca học và hoàn thành bài tập định kỳ.</p>
 
                 <!-- Bento Hero Card Chuyên Cần -->
                 <div class="p-3 rounded-4 mb-3 text-white position-relative overflow-hidden shadow-sm" style="background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%);">
@@ -416,7 +416,7 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                         <th style="border: none;">Speaking</th>
                         <th style="border: none;">Overall</th>
                         <th style="border: none;">Ngày lập</th>
-                        <th style="border: none;" class="text-end">Hành động</th>
+                        <th style="border: none; width: 80px;" class="text-end">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -454,10 +454,20 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                         <td class="small text-outline">
                             <?= !empty($report['created_at']) ? date('d/m/Y', strtotime($report['created_at'])) : '—' ?>
                         </td>
-                        <td class="text-end">
-                            <a href="<?= url('assessments/show/' . $report['id']) ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small" onclick="event.stopPropagation();">
-                                Xem chi tiết
-                            </a>
+                        <td class="text-end" onclick="event.stopPropagation();">
+                            <div class="dropdown">
+                                <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                    <span class="material-symbols-outlined fs-5">settings</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2 text-primary" href="<?= url('assessments/show/' . $report['id']) ?>">
+                                            <span class="material-symbols-outlined fs-6 text-primary">visibility</span>
+                                            <span>Xem chi tiết phiếu</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                         </td>
                     </tr>
                     <?php endforeach; ?>

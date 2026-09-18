@@ -137,7 +137,7 @@ $attendanceStats = $attendanceStats ?? ['total' => 0, 'present' => 0, 'absent' =
                 Lộ trình học tập & Chuyên cần
             </h4>
             <p class="text-outline mb-0 small">
-                Theo dõi tiến độ từng buổi học, lộ trình khóa học và lịch sử điểm danh chuyên cần
+                Tiến độ buổi học theo khóa và lịch sử điểm danh chuyên cần.
             </p>
         </div>
         <div class="d-flex align-items-center gap-2">
@@ -398,37 +398,24 @@ $attendanceStats = $attendanceStats ?? ['total' => 0, 'present' => 0, 'absent' =
 
 <!-- VIEW CONTAINER 2: LỊCH SỬ ĐIỂM DANH & CHUYÊN CẦN -->
 <div id="paneAttendance" class="tab-pane-grade rounded-4 overflow-hidden" style="display: none;">
-    <!-- Stat Cards -->
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center" style="background: var(--surface-container-lowest);">
-                <span class="material-symbols-outlined text-primary mb-1" style="font-size: 1.8rem;">verified_user</span>
-                <div class="fw-bolder fs-4" style="color: <?= $attendanceStats['pct'] >= 85 ? '#2E7D32' : ($attendanceStats['pct'] >= 75 ? '#F57C00' : '#C62828') ?>;">
-                    <?= $attendanceStats['pct'] ?>%
-                </div>
-                <div class="text-outline small fw-semibold">Tỷ lệ chuyên cần</div>
-            </div>
+    <!-- Compact Attendance Metric Ribbon (Thay thế Bento box) -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 rounded-4 mb-4 bg-white border shadow-xs">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="badge <?= $attendanceStats['pct'] >= 85 ? 'bg-success text-white' : ($attendanceStats['pct'] >= 75 ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-danger text-white') ?> rounded-pill px-3 py-1.5 fw-bold fs-6">
+                Chuyên cần: <?= $attendanceStats['pct'] ?>%
+            </span>
+            <span class="badge bg-light text-secondary border rounded-pill px-3 py-1.5 fw-semibold">
+                Tổng ca: <strong><?= $attendanceStats['total'] ?></strong>
+            </span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1.5 fw-bold">
+                Có mặt: <strong><?= $attendanceStats['present'] ?></strong>
+            </span>
+            <span class="badge <?= ($attendanceStats['absent'] + $attendanceStats['late']) > 0 ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-light text-secondary border' ?> rounded-pill px-3 py-1.5 fw-bold">
+                Vắng / Muộn: <strong><?= $attendanceStats['absent'] + $attendanceStats['late'] ?></strong> (<?= $attendanceStats['absent'] ?>V · <?= $attendanceStats['late'] ?>M)
+            </span>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center" style="background: var(--surface-container-lowest);">
-                <span class="material-symbols-outlined text-secondary mb-1" style="font-size: 1.8rem;">event_available</span>
-                <div class="fw-bolder fs-4 text-on-surface"><?= $attendanceStats['total'] ?></div>
-                <div class="text-outline small fw-semibold">Tổng ca học ghi nhận</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center" style="background: var(--surface-container-lowest);">
-                <span class="material-symbols-outlined text-success mb-1" style="font-size: 1.8rem;">check_circle</span>
-                <div class="fw-bolder fs-4 text-success"><?= $attendanceStats['present'] ?></div>
-                <div class="text-outline small fw-semibold">Có mặt</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-3">
-            <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center" style="background: var(--surface-container-lowest);">
-                <span class="material-symbols-outlined text-danger mb-1" style="font-size: 1.8rem;">error</span>
-                <div class="fw-bolder fs-4 text-danger"><?= $attendanceStats['absent'] + $attendanceStats['late'] ?></div>
-                <div class="text-outline small fw-semibold">Vắng / Muộn (<?= $attendanceStats['absent'] ?>V · <?= $attendanceStats['late'] ?>M)</div>
-            </div>
+        <div class="small text-muted fw-semibold">
+            Trạng thái: <strong class="<?= $attendanceStats['pct'] >= 80 ? 'text-success' : 'text-danger' ?>"><?= $attendanceStats['pct'] >= 80 ? 'Đạt chuẩn dự thi' : 'Cần cải thiện' ?></strong>
         </div>
     </div>
 
@@ -437,7 +424,7 @@ $attendanceStats = $attendanceStats ?? ['total' => 0, 'present' => 0, 'absent' =
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
                 <h5 class="fw-bolder mb-1">Lịch sử điểm danh từng buổi</h5>
-                <p class="text-outline mb-0 small">Bảng tổng hợp điểm danh chi tiết theo các ca học đã tham gia</p>
+                <p class="text-outline mb-0 small">Tổng hợp chuyên cần theo từng ca học.</p>
             </div>
         </div>
 

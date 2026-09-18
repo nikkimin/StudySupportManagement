@@ -322,23 +322,54 @@ $myClasses ??= [];
     $upcomingCount = count(array_filter($lessons, fn($l) => ($l['status'] ?? '') === 'upcoming'));
     $taughtCount   = count(array_filter($lessons, fn($l) => ($l['status'] ?? '') === 'taught'));
     $cancelledCount = count(array_filter($lessons, fn($l) => ($l['status'] ?? '') === 'cancelled'));
+    $curStatusArr = (array)($_GET['status'] ?? []);
+    $lessonsBaseUrl = url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons');
+    $quickLessonOpts = [
+        'all'       => 'Tất cả bài học',
+        'upcoming'  => 'Sắp dạy',
+        'taught'    => 'Đã dạy',
+        'cancelled' => 'Đã hủy',
+    ];
 ?>
+
+<!-- Quick Filter Pills -->
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <?php foreach ($quickLessonOpts as $qKey => $qLbl):
+        $isActive = ($qKey === 'all' && empty($curStatusArr)) || (count($curStatusArr) === 1 && in_array($qKey, $curStatusArr));
+        $targetUrl = ($qKey === 'all')
+            ? $lessonsBaseUrl . '?' . http_build_query(array_diff_key($_GET, ['status' => '']))
+            : $lessonsBaseUrl . '?' . http_build_query(array_merge($_GET, ['status' => [$qKey], 'page' => 1]));
+    ?>
+        <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary bg-white' ?>" style="font-size:0.8rem;">
+            <?= $qLbl ?>
+        </a>
+    <?php endforeach; ?>
+</div>
 
 <!-- ===== Filter ===== -->
 <form method="GET" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons') ?>" class="card card-body border-0 shadow-sm rounded-4 mb-4" style="background:var(--surface-container-lowest);">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h6 class="fw-bold m-0" style="color:var(--on-surface);">Bộ lọc</h6>
-        <?php 
-            $hasFilters = (!empty($_GET['class_ids']) || !empty($_GET['status']));
-            $filterCount = count((array)($_GET['class_ids'] ?? [])) + count((array)($_GET['status'] ?? []));
-        ?>
-        <button class="btn rounded-pill fw-bold px-3 py-1 d-flex align-items-center gap-1"
-                type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>"
-                style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
-            <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
-            Mở/Đóng
-            <?php if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>"; ?>
-        </button>
+    <div class="d-flex flex-column flex-md-row gap-2 justify-content-between align-items-md-center mb-3">
+        <div class="position-relative flex-grow-1" style="max-width:500px;">
+            <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3 text-muted" style="font-size:1.1rem;pointer-events:none;">search</span>
+            <input type="text" name="search" class="form-control rounded-pill border-0 ps-5 pe-3 py-2" placeholder="Tìm kiếm tiêu đề bài học, tên lớp..." value="<?= e($search ?? '') ?>" style="background:var(--surface-container-low);font-size:0.875rem;">
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <?php 
+                $hasFilters = (!empty($_GET['class_ids']) || !empty($_GET['status']) || !empty($search));
+                $filterCount = count((array)($_GET['class_ids'] ?? [])) + count((array)($_GET['status'] ?? [])) + (!empty($search) ? 1 : 0);
+            ?>
+            <button class="btn rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1"
+                    type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse" aria-expanded="<?= $hasFilters ? 'true' : 'false' ?>"
+                    style="background:white;color:var(--primary);border:1.5px solid var(--outline-variant);font-size:0.85rem;">
+                <span class="material-symbols-outlined" style="font-size:1rem;">filter_list</span>
+                Nâng cao
+                <?php if ($filterCount > 0) echo "<span class='badge bg-primary rounded-circle ms-1'>{$filterCount}</span>"; ?>
+            </button>
+            <?php if ($hasFilters): ?>
+                <a href="<?= $lessonsBaseUrl ?>" class="btn btn-outline-danger btn-sm rounded-pill px-3 py-2 fw-semibold">Xóa lọc</a>
+            <?php endif; ?>
+            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 py-2 fw-bold">Tìm</button>
+        </div>
     </div>
     
     <div class="collapse <?= $hasFilters ? 'show' : '' ?>" id="filterCollapse">
@@ -552,6 +583,51 @@ $myClasses ??= [];
     </div>
     <?php endforeach; ?>
 </div>
+
+<!-- Phân trang bài học -->
+<?php if (($totalPages ?? 1) > 1): ?>
+<div class="mt-4 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+    <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;">
+        Hiển thị <span class="fw-bold"><?= count($lessons) ?></span> / <span class="fw-bold"><?= $total ?? count($lessons) ?></span> bài học
+    </p>
+    <nav>
+        <ul class="pagination pagination-sm mb-0 gap-1 align-items-center">
+            <li class="page-item <?= ($page ?? 1) <= 1 ? 'disabled' : '' ?>">
+                <a class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"
+                   href="<?= $lessonsBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) - 1])) ?>">
+                    <span class="material-symbols-outlined fs-6">chevron_left</span>
+                </a>
+            </li>
+            <?php
+            $totalP = $totalPages ?? 1;
+            $curP   = $page ?? 1;
+            $start  = max(1, $curP - 2);
+            $end    = min($totalP, $curP + 2);
+            if ($start > 1): ?>
+                <li class="page-item"><a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-white shadow-xs text-outline" style="width:32px;height:32px;" href="<?= $lessonsBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => 1])) ?>">1</a></li>
+                <?php if ($start > 2): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+            <?php endif; ?>
+            <?php for ($p = $start; $p <= $end; $p++): ?>
+                <li class="page-item <?= $p === $curP ? 'active' : '' ?>">
+                    <a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center <?= $p === $curP ? 'text-white' : 'bg-white shadow-xs text-outline' ?>" style="width:32px;height:32px;<?= $p === $curP ? 'background-color:var(--primary);' : '' ?>" href="<?= $lessonsBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => $p])) ?>">
+                        <?= $p ?>
+                    </a>
+                </li>
+            <?php endfor; ?>
+            <?php if ($end < $totalP): ?>
+                <?php if ($end < $totalP - 1): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+                <li class="page-item"><a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-white shadow-xs text-outline" style="width:32px;height:32px;" href="<?= $lessonsBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => $totalP])) ?>"><?= $totalP ?></a></li>
+            <?php endif; ?>
+            <li class="page-item <?= ($page ?? 1) >= $totalP ? 'disabled' : '' ?>">
+                <a class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"
+                   href="<?= $lessonsBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) + 1])) ?>">
+                    <span class="material-symbols-outlined fs-6">chevron_right</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>
+<?php endif; ?>
 
 <?php else: ?>
 

@@ -458,7 +458,7 @@ class StudentController extends Controller
                 if ($at['score'] !== null) {
                     $rawScore = (float)$at['score'];
                     // Chuẩn hóa về thang 9.0 nếu điểm trước đây lưu hệ 10
-                    $score9 = $rawScore > 9.0 ? round(($rawScore / 10.0) * 9.0, 1) : round($rawScore, 1);
+                    $score9 = $rawScore > 9.0 ? round_ielts_band(($rawScore / 10.0) * 9.0) : round_ielts_band($rawScore);
                     $gradedScores[] = $score9;
                     $passScore = isset($at['pass_score']) && (float)$at['pass_score'] > 0 
                         ? ((float)$at['pass_score'] > 9.0 ? ((float)$at['pass_score'] / 10.0) * 9.0 : (float)$at['pass_score'])
@@ -475,14 +475,11 @@ class StudentController extends Controller
             if ($sub['score'] !== null) {
                 $rawScore = (float)$sub['score'];
                 $maxScore = (float)($sub['max_score'] ?? 10.0);
-                if ($maxScore > 10.0) {
-                    $score9 = round(($rawScore / $maxScore) * 9.0, 1);
-                    $passScore = 4.5;
-                } elseif ($maxScore > 9.0) {
-                    $score9 = round(($rawScore / $maxScore) * 9.0, 1);
+                if ($maxScore > 9.0) {
+                    $score9 = round_ielts_band(($rawScore / $maxScore) * 9.0);
                     $passScore = 4.5;
                 } else {
-                    $score9 = min(9.0, round($rawScore, 1));
+                    $score9 = round_ielts_band($rawScore);
                     $passScore = 4.5;
                 }
                 $gradedScores[] = $score9;
@@ -492,7 +489,7 @@ class StudentController extends Controller
             }
         }
 
-        $avgScore = !empty($gradedScores) ? round(array_sum($gradedScores) / count($gradedScores), 1) : 0.0;
+        $avgScore = !empty($gradedScores) ? round_ielts_band(array_sum($gradedScores) / count($gradedScores)) : 0.0;
         $gradesSummary = [
             'total'      => $totalSubmitted,
             'pass_count' => $passCount,

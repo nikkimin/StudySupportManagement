@@ -4,8 +4,15 @@
  * @var array $quizzes
  * @var array $attempts
  */
-$quizzes ??= [];
-$attempts ??= [];
+$quizzes    ??= [];
+$attempts   ??= [];
+$total      ??= count($quizzes);
+$page       ??= 1;
+$totalPages ??= 1;
+$skill      ??= 'all';
+$category   ??= 'all';
+$search     ??= '';
+$allCount   ??= $total;
 
 // Thống kê học viên
 $totalQuizzes = count($quizzes);
@@ -241,30 +248,72 @@ foreach ($quizzes as $q) {
     }
 </style>
 
-<!-- ═══ Module Header Tabs: Bài tập & Kiểm tra ═══ -->
+<!-- ═══ Module Header: Bài tập & Kiểm tra ═══ -->
 <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4 pb-2 border-bottom">
     <div>
-        <h4 class="fw-bold mb-1" style="color:var(--on-surface);">Bài tập &amp; Kiểm tra</h4>
-        <p class="text-muted small mb-0">Theo dõi bài tập về nhà được giao và các bài kiểm tra, thi thử trực tuyến</p>
+        <h4 class="fw-bold mb-1" style="color:var(--on-surface);">Bài tập &amp; Đề thi</h4>
+        <p class="text-muted small mb-0">Hệ thống bài tập, đề luyện thi Listening, Reading, Writing trực tuyến</p>
     </div>
-    <div class="d-inline-flex p-1 rounded-pill border" style="background:var(--surface-container-low, #f1f5f9);">
-        <a href="<?= url('student/assignments') ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-1.5 text-secondary border-0">
-            <span class="material-symbols-outlined" style="font-size:1.1rem;">assignment</span>
-            <span>Bài tập về nhà</span>
+</div>
+
+<!-- Two-tier Filter Bar -->
+<div class="card border-0 rounded-4 shadow-sm mb-4 p-0 overflow-hidden" style="background:var(--surface-container-lowest, #ffffff); border:1px solid rgba(195,201,176,.25)!important;">
+    <!-- Quick Filter Pills -->
+    <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center">
+        <a href="?<?= http_build_query(array_merge($_GET, ['skill' => 'all', 'category' => 'all', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= ($skill === 'all' && $category === 'all') ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
+            Tất cả
         </a>
-        <a href="<?= url('student/quizzes') ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 btn-primary text-white shadow-sm">
-            <span class="material-symbols-outlined" style="font-size:1.1rem;">quiz</span>
-            <span>Bài kiểm tra &amp; Thi thử</span>
+        <a href="?<?= http_build_query(array_merge($_GET, ['skill' => 'listening', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $skill === 'listening' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
+            <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">headphones</span> Listening
+        </a>
+        <a href="?<?= http_build_query(array_merge($_GET, ['skill' => 'reading', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $skill === 'reading' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
+            <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">auto_stories</span> Reading
+        </a>
+        <a href="?<?= http_build_query(array_merge($_GET, ['skill' => 'writing', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $skill === 'writing' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
+            <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">edit_note</span> Writing
+        </a>
+        <span class="text-muted mx-1">|</span>
+        <a href="?<?= http_build_query(array_merge($_GET, ['category' => 'exercise', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $category === 'exercise' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
+            <i class="fas fa-tasks me-1"></i>Bài tập
+        </a>
+        <a href="?<?= http_build_query(array_merge($_GET, ['category' => 'test', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $category === 'test' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
+            <i class="fas fa-file-alt me-1"></i>Bài kiểm tra
         </a>
     </div>
+
+    <!-- Search input -->
+    <form method="GET" action="<?= url('student/quizzes') ?>" class="px-4 py-3 m-0 bg-light-subtle d-flex flex-column flex-md-row gap-2 justify-content-between align-items-md-center">
+        <input type="hidden" name="skill" value="<?= e($skill) ?>">
+        <input type="hidden" name="category" value="<?= e($category) ?>">
+        <div class="position-relative flex-grow-1" style="max-width:500px;">
+            <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3 text-muted" style="font-size:1.1rem;pointer-events:none;">search</span>
+            <input type="text" name="q" value="<?= e($search) ?>" class="form-control rounded-pill border-0 ps-5 pe-3 py-2" placeholder="Tìm theo tên bài kiểm tra, lớp học..." style="background:white;font-size:0.875rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                <i class="fas fa-search me-1"></i>Tìm kiếm
+            </button>
+            <?php if (!empty($search) || $skill !== 'all' || $category !== 'all'): ?>
+            <a href="<?= url('student/quizzes') ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2 fw-semibold">
+                <i class="fas fa-undo me-1"></i>Xóa lọc
+            </a>
+            <?php endif; ?>
+        </div>
+    </form>
 </div>
 
 <?php if (empty($quizzes)): ?>
     <!-- Empty State -->
     <div class="card card-body border-0 shadow-sm rounded-4 text-center py-5">
         <span class="material-symbols-outlined text-muted fs-1 mb-2">assignment_late</span>
-        <h5 class="fw-bold text-dark">Chưa có bài tập nào được giao</h5>
-        <p class="text-secondary small">Khi giáo viên giao bài, chúng sẽ hiển thị ở đây.</p>
+        <h5 class="fw-bold text-dark">Chưa có bài tập nào phù hợp</h5>
+        <p class="text-secondary small">Thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm của bạn.</p>
     </div>
 <?php else: ?>
     <!-- Quizzes Grid -->
@@ -407,6 +456,39 @@ foreach ($quizzes as $q) {
         </div>
         <?php endforeach; ?>
     </div>
+
+    <?php if ($totalPages > 1): ?>
+    <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-2">
+        <p class="text-muted small mb-0">Hiển thị trang <?= $page ?> / <?= $totalPages ?> (Tổng <?= $total ?> bài kiểm tra)</p>
+        <nav>
+            <ul class="pagination pagination-sm mb-0 gap-1 align-items-center">
+                <?php if ($page > 1): ?>
+                <li class="page-item">
+                    <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;" href="?<?= http_build_query(array_merge($_GET, ['page' => $page - 1])) ?>">
+                        <i class="fas fa-chevron-left" style="font-size:0.75rem;"></i>
+                    </a>
+                </li>
+                <?php endif; ?>
+                <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                    <?php if ($p == 1 || $p == $totalPages || ($p >= $page - 2 && $p <= $page + 2)): ?>
+                    <li class="page-item <?= $p == $page ? 'active' : '' ?>">
+                        <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;font-size:0.85rem;" href="?<?= http_build_query(array_merge($_GET, ['page' => $p])) ?>"><?= $p ?></a>
+                    </li>
+                    <?php elseif ($p == $page - 3 || $p == $page + 3): ?>
+                    <li class="page-item disabled"><span class="page-link border-0 bg-transparent" style="width:28px;height:34px;line-height:34px;padding:0;text-align:center;">...</span></li>
+                    <?php endif; ?>
+                <?php endfor; ?>
+                <?php if ($page < $totalPages): ?>
+                <li class="page-item">
+                    <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;" href="?<?= http_build_query(array_merge($_GET, ['page' => $page + 1])) ?>">
+                        <i class="fas fa-chevron-right" style="font-size:0.75rem;"></i>
+                    </a>
+                </li>
+                <?php endif; ?>
+            </ul>
+        </nav>
+    </div>
+    <?php endif; ?>
 <?php endif; ?>
 
 <!-- Access Code Modal -->

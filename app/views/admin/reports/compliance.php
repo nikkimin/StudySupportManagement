@@ -75,51 +75,26 @@ $parsedFilter = $parsedFilter ?? DateFilterHelper::parse($filters ?? []);
 require BASE_PATH . '/app/views/partials/date_filter_bar.php';
 ?>
 
-<!-- KPI tổng quan -->
-<div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 clickable-interactive" 
-             style="background: var(--surface-container-lowest); cursor: pointer;"
-             onclick="window.scrollToAndHighlight('tabNotRecorded')"
-             title="Nhấp để xem danh sách ca chưa điểm danh">
-            <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Chưa điểm danh</p>
-            <p class="fs-3 fw-bolder mb-0 text-danger"><?= count($notRecorded) ?></p>
-            <p class="text-outline small mb-0">buổi đã tới ngày dạy &rarr;</p>
-        </div>
+<!-- Compact Compliance Status Ribbon (Replaces Bento) -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2.5 px-3 rounded-4 mb-4 bg-white border shadow-xs">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="badge <?= count($notRecorded) > 0 ? 'bg-danger text-white' : 'bg-success-subtle text-success' ?> rounded-pill px-3 py-1.5 fw-bold">
+            <i class="fa-solid fa-clock-rotate-left me-1"></i>Chưa điểm danh: <?= count($notRecorded) ?> ca
+        </span>
+        <span class="badge <?= count($lateRecorded) > 0 ? 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' : 'bg-light text-secondary' ?> rounded-pill px-3 py-1.5 fw-bold">
+            <i class="fa-solid fa-hourglass-end me-1"></i>Điểm danh trễ (>24h): <?= count($lateRecorded) ?> ca
+        </span>
+        <span class="badge <?= count($contentGaps) > 0 ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-light text-secondary' ?> rounded-pill px-3 py-1.5 fw-bold">
+            <i class="fa-solid fa-file-circle-exclamation me-1"></i>Thiếu giáo án: <?= count($contentGaps) ?> buổi
+        </span>
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 clickable-interactive" 
-             style="background: var(--surface-container-lowest); cursor: pointer;"
-             onclick="window.scrollToAndHighlight('tabLate')"
-             title="Nhấp để xem danh sách ca điểm danh trễ">
-            <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Điểm danh trễ &gt;24h</p>
-            <p class="fs-3 fw-bolder mb-0 text-warning"><?= count($lateRecorded) ?></p>
-            <p class="text-outline small mb-0">buổi ghi nhận muộn &rarr;</p>
+    <?php if ($worstAbsence): ?>
+        <div class="small text-muted">
+            Lớp vắng cao nhất: <strong class="text-danger"><?= e($worstAbsence['class_name']) ?> (<?= e($worstAbsence['absent_rate']) ?>%)</strong>
         </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 clickable-interactive" 
-             style="background: var(--surface-container-lowest); cursor: pointer;"
-             onclick="window.scrollToAndHighlight('absenceStatsSection')"
-             title="Nhấp để xem thống kê chuyên cần lớp">
-            <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Lớp vắng nhiều nhất</p>
-            <p class="fs-5 fw-bolder mb-0 text-primary-custom">
-                <?= $worstAbsence ? e($worstAbsence['absent_rate']) . '%' : '—' ?>
-            </p>
-            <p class="text-outline small mb-0 text-truncate"><?= $worstAbsence ? e($worstAbsence['class_name']) : 'Chưa có dữ liệu' ?> &rarr;</p>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 clickable-interactive" 
-             style="background: var(--surface-container-lowest); cursor: pointer;"
-             onclick="window.scrollToAndHighlight('contentGapsSection')"
-             title="Nhấp để xem Cảnh báo bài học chưa cập nhật">
-            <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Bài học chưa cập nhật</p>
-            <p class="fs-3 fw-bolder mb-0 text-danger"><?= count($contentGaps) ?></p>
-            <p class="text-outline small mb-0">buổi trong 7 ngày tới &rarr;</p>
-        </div>
-    </div>
+    <?php endif; ?>
 </div>
+
 
 <!-- ============================================================ -->
 <!-- 0. GIÁM SÁT ĐIỂM DANH HÔM NAY (THỜI GIAN THỰC) -->
@@ -152,7 +127,7 @@ $cntToday = count($todaySessions);
                     <?php endif; ?>
                 </div>
                 <p class="text-outline small mb-0 mt-1">
-                    Theo dõi trực quan tiến độ điểm danh, sĩ số và tỷ lệ chuyên cần của toàn bộ ca học diễn ra trong ngày hôm nay.
+                    Tiến độ điểm danh, sĩ số và hiện diện các ca học trong ngày.
                 </p>
             </div>
         </div>
@@ -188,8 +163,8 @@ $cntToday = count($todaySessions);
         </div>
         <div class="col-6 col-md-3">
             <div class="p-3 rounded-3 border h-100" style="background: var(--surface-container-low);">
-                <span class="text-outline text-uppercase fw-bold" style="font-size:.7rem;">Tỷ lệ chuyên cần</span>
-                <div class="h4 mb-0 fw-extrabold text-info-emphasis mt-1"><?= (float)($todaySummary['attendance_rate'] ?? 0) ?>%</div>
+                <span class="text-outline text-uppercase fw-bold" style="font-size:.7rem;">Tỷ lệ đã điểm danh</span>
+                <div class="h4 mb-0 fw-extrabold text-info mt-1"><?= (int)($todaySummary['completion_rate'] ?? 0) ?>%</div>
             </div>
         </div>
     </div>
@@ -217,7 +192,7 @@ $cntToday = count($todaySessions);
                         <th>Giảng viên</th>
                         <th>Sĩ số / Hiện diện</th>
                         <th>Trạng thái điểm danh</th>
-                        <th class="text-end">Hành động</th>
+                        <th class="text-end" style="width: 80px;">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -275,20 +250,28 @@ $cntToday = count($todaySessions);
                                 <?= $s['status_label'] ?>
                             </span>
                         </td>
-                        <td class="text-end">
-                            <div class="d-inline-flex align-items-center gap-1">
-                                <?php if (!$isRec && !empty($s['teacher_id'])): ?>
-                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1"
-                                            onclick="sendTeacherReminder(<?= (int)$s['teacher_id'] ?>, 'unrecorded_attendance', 'Nhắc nhở: Điểm danh ca học <?= htmlspecialchars(addslashes($s['class_name'] ?? '')) ?>', 'Ca học lớp <?= htmlspecialchars(addslashes($s['class_name'] ?? '')) ?> hôm nay lúc <?= $timeStr ?> hiện chưa điểm danh. Thầy/Cô vui lòng cập nhật.', '<?= url('teacher/attendance/' . $classId) ?>', this)">
-                                        <span class="material-symbols-outlined" style="font-size:0.85rem;">campaign</span>
-                                        <span class="d-none d-md-inline">Nhắc GV</span>
-                                    </button>
-                                <?php endif; ?>
-                                <a href="<?= url($reportPrefix . '/classes/' . $classId . '?highlight_session=' . $sessionId . '&focus=attendance#session-' . $sessionId) ?>"
-                                   class="btn btn-sm btn-primary rounded-pill px-2.5 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1 shadow-xs">
-                                    <span class="material-symbols-outlined" style="font-size:0.9rem;">visibility</span>
-                                    <span>Xem buổi học</span>
-                                </a>
+                        <td class="text-end" onclick="event.stopPropagation();">
+                            <div class="dropdown">
+                                <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                    <span class="material-symbols-outlined fs-5">settings</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2" href="<?= url($reportPrefix . '/classes/' . $classId . '?highlight_session=' . $sessionId . '&focus=attendance#session-' . $sessionId) ?>">
+                                            <span class="material-symbols-outlined fs-6 text-primary">visibility</span>
+                                            <span>Xem buổi học</span>
+                                        </a>
+                                    </li>
+                                    <?php if (!$isRec && !empty($s['teacher_id'])): ?>
+                                        <li>
+                                            <button type="button" class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2 text-danger"
+                                                    onclick="sendTeacherReminder(<?= (int)$s['teacher_id'] ?>, 'unrecorded_attendance', 'Nhắc nhở: Điểm danh ca học <?= htmlspecialchars(addslashes($s['class_name'] ?? '')) ?>', 'Ca học lớp <?= htmlspecialchars(addslashes($s['class_name'] ?? '')) ?> hôm nay lúc <?= $timeStr ?> hiện chưa điểm danh. Thầy/Cô vui lòng cập nhật.', '<?= url('teacher/attendance/' . $classId) ?>', this)">
+                                                <span class="material-symbols-outlined fs-6 text-danger">campaign</span>
+                                                <span>Nhắc giáo viên</span>
+                                            </button>
+                                        </li>
+                                    <?php endif; ?>
+                                </ul>
                             </div>
                         </td>
                     </tr>
@@ -330,14 +313,13 @@ function filterTodaySessions(type, btn) {
         <h5 class="fw-bold mb-0">Giám sát vi phạm kỷ luật điểm danh</h5>
     </div>
     <p class="text-outline small mb-4">
-        Buổi học đã tới ngày dạy nhưng <strong>chưa điểm danh</strong>, hoặc thời điểm lưu điểm danh
-        (<code>recorded_at</code>) <strong>trễ hơn 24 giờ</strong> so với giờ kết thúc buổi học dự kiến.
+        Buổi học chưa điểm danh hoặc điểm danh trễ hơn 24 giờ so với giờ kết thúc.
     </p>
 
     <?php if ($totalAlerts === 0): ?>
         <div class="text-center text-outline py-4">
             <span class="material-symbols-outlined d-block mb-2" style="font-size:2.5rem; opacity:.4;">task_alt</span>
-            Không có buổi học nào vi phạm quy định điểm danh.
+            Không có buổi học vi phạm quy định điểm danh.
         </div>
     <?php else: ?>
 
@@ -377,7 +359,7 @@ function filterTodaySessions(type, btn) {
                             <th>Giáo viên</th>
                             <th>Ngày dạy</th>
                             <th>Số ngày trễ</th>
-                            <th class="text-end">Hành động</th>
+                            <th class="text-end" style="width: 80px;">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -392,20 +374,28 @@ function filterTodaySessions(type, btn) {
                             <td><?= e($row['teacher_name'] ?? '—') ?></td>
                             <td><?= formatDate($row['lesson_date']) ?></td>
                             <td><span class="badge bg-danger-subtle text-danger fw-bold"><?= $daysOverdue ?> ngày</span></td>
-                            <td class="text-end">
-                                <div class="d-inline-flex align-items-center gap-1">
-                                    <?php if (!empty($row['teacher_id'])): ?>
-                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1"
-                                                onclick="sendTeacherReminder(<?= (int)$row['teacher_id'] ?>, 'unrecorded_attendance', 'Nhắc nhở: Điểm danh ca học <?= htmlspecialchars(addslashes($row['class_name'] ?? '')) ?>', 'Ca học lớp <?= htmlspecialchars(addslashes($row['class_name'] ?? '')) ?> ngày <?= formatDate($row['lesson_date']) ?> hiện chưa có thông tin điểm danh. Thầy/Cô vui lòng cập nhật.', '<?= url('teacher/attendance/' . $clsId) ?>', this)">
-                                            <span class="material-symbols-outlined" style="font-size:0.85rem;">campaign</span>
-                                            <span class="d-none d-md-inline">Nhắc GV</span>
-                                        </button>
-                                    <?php endif; ?>
-                                    <a href="<?= url($reportPrefix . '/classes/' . $clsId . '?highlight_session=' . $sesId . '&focus=attendance#session-' . $sesId) ?>"
-                                       class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1">
-                                        <span class="material-symbols-outlined" style="font-size:0.9rem;">visibility</span>
-                                        <span>Xem buổi học</span>
-                                    </a>
+                            <td class="text-end" onclick="event.stopPropagation();">
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                        <span class="material-symbols-outlined fs-5">settings</span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                        <li>
+                                            <a class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2" href="<?= url($reportPrefix . '/classes/' . $clsId . '?highlight_session=' . $sesId . '&focus=attendance#session-' . $sesId) ?>">
+                                                <span class="material-symbols-outlined fs-6 text-primary">visibility</span>
+                                                <span>Xem buổi học</span>
+                                            </a>
+                                        </li>
+                                        <?php if (!empty($row['teacher_id'])): ?>
+                                            <li>
+                                                <button type="button" class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2 text-danger"
+                                                        onclick="sendTeacherReminder(<?= (int)$row['teacher_id'] ?>, 'unrecorded_attendance', 'Nhắc nhở: Điểm danh ca học <?= htmlspecialchars(addslashes($row['class_name'] ?? '')) ?>', 'Ca học lớp <?= htmlspecialchars(addslashes($row['class_name'] ?? '')) ?> ngày <?= formatDate($row['lesson_date']) ?> hiện chưa có thông tin điểm danh. Thầy/Cô vui lòng cập nhật.', '<?= url('teacher/attendance/' . $clsId) ?>', this)">
+                                                    <span class="material-symbols-outlined fs-6 text-danger">campaign</span>
+                                                    <span>Nhắc giáo viên</span>
+                                                </button>
+                                            </li>
+                                        <?php endif; ?>
+                                    </ul>
                                 </div>
                             </td>
                         </tr>
@@ -431,7 +421,7 @@ function filterTodaySessions(type, btn) {
                             <th>Ngày dạy</th>
                             <th>Ghi nhận lúc</th>
                             <th>Trễ</th>
-                            <th class="text-end">Hành động</th>
+                            <th class="text-end" style="width: 80px;">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -446,12 +436,20 @@ function filterTodaySessions(type, btn) {
                             <td><?= formatDate($row['lesson_date']) ?></td>
                             <td><?= formatDateTime($row['last_recorded_at']) ?></td>
                             <td><span class="badge bg-warning-subtle text-warning-emphasis fw-bold"><?= (int) $row['hours_late'] ?>h</span></td>
-                            <td class="text-end">
-                                <a href="<?= url($reportPrefix . '/classes/' . $clsId . '?highlight_session=' . $sesId . '&focus=attendance#session-' . $sesId) ?>"
-                                   class="btn btn-sm btn-outline-warning text-dark rounded-pill px-2.5 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1">
-                                    <span class="material-symbols-outlined" style="font-size:0.9rem;">visibility</span>
-                                    <span>Xem buổi học</span>
-                                </a>
+                            <td class="text-end" onclick="event.stopPropagation();">
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                        <span class="material-symbols-outlined fs-5">settings</span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                        <li>
+                                            <a class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2" href="<?= url($reportPrefix . '/classes/' . $clsId . '?highlight_session=' . $sesId . '&focus=attendance#session-' . $sesId) ?>">
+                                                <span class="material-symbols-outlined fs-6 text-primary">visibility</span>
+                                                <span>Xem buổi học</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
                             </td>
                         </tr>
                         <?php endforeach; ?>
@@ -476,7 +474,7 @@ function filterTodaySessions(type, btn) {
 
         <div class="d-flex flex-wrap align-items-center gap-2">
             <form method="GET" action="" class="d-flex flex-wrap align-items-center gap-2 no-print">
-                <select name="date_preset" id="absenceDatePreset" class="form-select form-select-sm rounded-pill px-3" onchange="toggleAbsenceCustomDates(this.value)">
+                <select name="date_preset" id="absenceDatePreset" class="form-select form-select-sm w-auto rounded-pill px-3" style="width: auto; min-width: 140px;" onchange="toggleAbsenceCustomDates(this.value)">
                     <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
                     <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
                     <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
@@ -553,14 +551,13 @@ function filterTodaySessions(type, btn) {
         </button>
     </div>
     <p class="text-outline small mb-4">
-        Buổi học trong <strong>7 ngày tới</strong> mà giáo viên chưa soạn nội dung bài giảng (content) và
-        chưa gắn video/tài liệu (video_url).
+        Buổi học quá hạn hoặc trong 7 ngày tới chưa có nội dung bài giảng hoặc tài liệu.
     </p>
 
     <?php if (empty($contentGaps)): ?>
         <div class="text-center text-outline py-4">
             <span class="material-symbols-outlined d-block mb-2" style="font-size:2.5rem; opacity:.4;">task_alt</span>
-            Tất cả giáo viên đã chuẩn bị đầy đủ bài học cho các buổi học sắp tới.
+            Tất cả bài học quá hạn hoặc sắp tới đã được cập nhật đầy đủ.
         </div>
     <?php else: ?>
     <div class="table-responsive">
@@ -572,6 +569,7 @@ function filterTodaySessions(type, btn) {
                     <th>Giáo viên</th>
                     <th>Ngày dạy</th>
                     <th>Còn lại</th>
+                    <th class="text-end" style="width: 80px;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -579,6 +577,8 @@ function filterTodaySessions(type, btn) {
                     $daysUntil = (int) $row['days_until'];
                     $urgencyClass = $daysUntil <= 1 ? 'bg-danger-subtle text-danger' : ($daysUntil <= 3 ? 'bg-warning-subtle text-warning-emphasis' : 'bg-secondary-subtle text-secondary');
                     $urgencyText  = $daysUntil < 0 ? abs($daysUntil) . ' ngày đã qua' : ($daysUntil === 0 ? 'Hôm nay' : $daysUntil . ' ngày nữa');
+                    $clsId = (int)($row['class_id'] ?? 0);
+                    $sesId = (int)($row['session_id'] ?? 0);
                 ?>
                 <tr>
                     <td class="fw-semibold"><?= e($row['lesson_title']) ?></td>
@@ -586,6 +586,30 @@ function filterTodaySessions(type, btn) {
                     <td><?= e($row['teacher_name'] ?? '—') ?></td>
                     <td><?= formatDate($row['lesson_date']) ?></td>
                     <td><span class="badge <?= $urgencyClass ?> fw-bold"><?= $urgencyText ?></span></td>
+                    <td class="text-end" onclick="event.stopPropagation();">
+                        <div class="dropdown">
+                            <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                <span class="material-symbols-outlined fs-5">settings</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2" href="<?= url($reportPrefix . '/classes/' . $clsId . '?highlight_session=' . $sesId . '#session-' . $sesId) ?>">
+                                        <span class="material-symbols-outlined fs-6 text-primary">visibility</span>
+                                        <span>Xem buổi học</span>
+                                    </a>
+                                </li>
+                                <?php if (!empty($row['teacher_id'])): ?>
+                                    <li>
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2 text-warning"
+                                                onclick="sendTeacherReminder(<?= (int)$row['teacher_id'] ?>, 'missing_materials', 'Nhắc nhở: Cập nhật giáo án lớp <?= htmlspecialchars(addslashes($row['class_name'] ?? '')) ?>', 'Buổi học <?= htmlspecialchars(addslashes($row['lesson_title'] ?? '')) ?> lớp <?= htmlspecialchars(addslashes($row['class_name'] ?? '')) ?> ngày <?= formatDate($row['lesson_date']) ?> chưa có học liệu.', '<?= url('teacher/lessons/' . $clsId) ?>', this)">
+                                            <span class="material-symbols-outlined fs-6 text-warning">edit_note</span>
+                                            <span>Nhắc bổ sung bài</span>
+                                        </button>
+                                    </li>
+                                <?php endif; ?>
+                            </ul>
+                        </div>
+                    </td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>

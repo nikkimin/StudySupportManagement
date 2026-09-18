@@ -49,6 +49,28 @@ if (class_exists('ChangeRequestModel')) {
 <?php endif; ?>
 
 <div class="card-custom p-0 overflow-hidden border-0">
+    <!-- Quick Filter Pills -->
+    <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center" style="background:white;">
+        <?php
+        $curStatus = $status ?? '';
+        $quickOpts = [
+            ''           => 'Tất cả hợp đồng',
+            'draft'      => 'Bản nháp',
+            'signed'     => 'Đã ký',
+            'terminated' => 'Đã chấm dứt',
+        ];
+        foreach ($quickOpts as $optKey => $optLbl):
+            $isActive = ($optKey === '' && empty($curStatus)) || ($curStatus === $optKey);
+            $targetUrl = ($optKey === '')
+                ? url('admin/contracts?' . http_build_query(array_diff_key($_GET, ['status' => ''])))
+                : url('admin/contracts?' . http_build_query(array_merge($_GET, ['status' => $optKey, 'page' => 1])));
+        ?>
+            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
+                <?= $optLbl ?>
+            </a>
+        <?php endforeach; ?>
+    </div>
+
     <!-- Filter -->
     <form method="GET" action="<?= url('admin/contracts') ?>" class="px-4 py-3 border-bottom m-0" style="background-color:var(--surface-container-low);" id="filterForm">
         <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
@@ -99,7 +121,7 @@ if (class_exists('ChangeRequestModel')) {
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Trạng thái</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Ghi chú</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Hành động</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem;letter-spacing:1px;border-color:var(--outline-variant);">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -198,5 +220,69 @@ if (class_exists('ChangeRequestModel')) {
                 <?php endif; ?>
             </tbody>
         </table>
+    </div>
+
+    <!-- Footer: tổng số + phân trang -->
+    <div class="px-4 py-3 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2" style="border-color:var(--outline-variant)!important;">
+        <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;">
+            Hiển thị <span class="fw-bold"><?= count($contracts ?? []) ?></span>
+            / <span class="fw-bold"><?= $total ?? 0 ?></span> hợp đồng
+        </p>
+
+        <?php if (($totalPages ?? 1) > 1): ?>
+        <nav>
+            <ul class="pagination pagination-sm mb-0 gap-1 align-items-center">
+                <!-- Prev -->
+                <li class="page-item <?= ($page ?? 1) <= 1 ? 'disabled' : '' ?>">
+                    <a class="page-link rounded-circle border-0 text-outline bg-transparent d-flex align-items-center justify-content-center"
+                       style="width:32px;height:32px;"
+                       href="<?= url('admin/contracts?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) - 1]))) ?>">
+                        <span class="material-symbols-outlined fs-6">chevron_left</span>
+                    </a>
+                </li>
+
+                <!-- Pages -->
+                <?php
+                $totalP = $totalPages ?? 1;
+                $curP   = $page ?? 1;
+                $start  = max(1, $curP - 2);
+                $end    = min($totalP, $curP + 2);
+                if ($start > 1): ?>
+                <li class="page-item">
+                    <a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-transparent text-outline" style="width:32px;height:32px;"
+                       href="<?= url('admin/contracts?' . http_build_query(array_merge($_GET, ['page' => 1]))) ?>">1</a>
+                </li>
+                <?php if ($start > 2): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+                <?php endif; ?>
+
+                <?php for ($p = $start; $p <= $end; $p++): ?>
+                <li class="page-item <?= $p === $curP ? 'active' : '' ?>">
+                    <a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center <?= $p === $curP ? 'text-white' : 'bg-transparent text-outline' ?>"
+                       style="width:32px;height:32px;<?= $p === $curP ? 'background-color:var(--primary);' : '' ?>"
+                       href="<?= url('admin/contracts?' . http_build_query(array_merge($_GET, ['page' => $p]))) ?>">
+                        <?= $p ?>
+                    </a>
+                </li>
+                <?php endfor; ?>
+
+                <?php if ($end < $totalP): ?>
+                <?php if ($end < $totalP - 1): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+                <li class="page-item">
+                    <a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-transparent text-outline" style="width:32px;height:32px;"
+                       href="<?= url('admin/contracts?' . http_build_query(array_merge($_GET, ['page' => $totalP]))) ?>"><?= $totalP ?></a>
+                </li>
+                <?php endif; ?>
+
+                <!-- Next -->
+                <li class="page-item <?= ($page ?? 1) >= $totalP ? 'disabled' : '' ?>">
+                    <a class="page-link rounded-circle border-0 text-outline bg-transparent d-flex align-items-center justify-content-center"
+                       style="width:32px;height:32px;"
+                       href="<?= url('admin/contracts?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) + 1]))) ?>">
+                        <span class="material-symbols-outlined fs-6">chevron_right</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <?php endif; ?>
     </div>
 </div>

@@ -203,7 +203,7 @@ $typeOptions = [
                             <th class="pe-4 py-3 text-end" style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--outline, #6B7A99);">Thao tác</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="requestsTableBody">
                     <?php foreach ($requests as $request): 
                         $createdTime = strtotime($request['created_at']);
                     ?>
@@ -238,24 +238,33 @@ $typeOptions = [
                                 <span><?= e(date('H:i', $createdTime)) ?></span>
                             </td>
                             <td class="pe-4 py-3 text-end">
-                                <div class="d-flex justify-content-end gap-2 align-items-center">
-                                    <a class="btn btn-sm btn-light border rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" href="<?= url('support/show?id=' . $request['id']) ?>">
-                                        <span class="material-symbols-outlined fs-6">visibility</span>
-                                        Chi tiết
-                                    </a>
-                                    <?php 
-                                    $canEditOrDelete = in_array($request['status'], ['sent', 'pending_approval', 'rejected'], true);
-                                    if ($canEditOrDelete):
-                                    ?>
-                                        <a class="btn btn-sm btn-outline-secondary rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" href="<?= url('support/edit?id=' . $request['id']) ?>">
-                                            <span class="material-symbols-outlined fs-6">edit</span>
-                                            Sửa
-                                        </a>
-                                        <button class="btn btn-sm btn-outline-danger rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" onclick="clientDeleteRequest(<?= (int)$request['id'] ?>)">
-                                            <span class="material-symbols-outlined fs-6">delete</span>
-                                            Xóa
-                                        </button>
-                                    <?php endif; ?>
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                        <span class="material-symbols-outlined fs-5">settings</span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+                                        <li>
+                                            <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url('support/show?id=' . $request['id']) ?>">
+                                                <span class="material-symbols-outlined text-primary fs-5">visibility</span> Xem chi tiết
+                                            </a>
+                                        </li>
+                                        <?php 
+                                        $canEditOrDelete = in_array($request['status'], ['sent', 'pending_approval', 'rejected'], true);
+                                        if ($canEditOrDelete):
+                                        ?>
+                                        <li>
+                                            <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url('support/edit?id=' . $request['id']) ?>">
+                                                <span class="material-symbols-outlined text-warning fs-5">edit</span> Chỉnh sửa
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <button type="button" class="dropdown-item rounded-3 text-danger d-flex align-items-center gap-2 py-2 w-100 text-start border-0 bg-transparent" onclick="clientDeleteRequest(<?= (int)$request['id'] ?>)">
+                                                <span class="material-symbols-outlined fs-5">delete</span> Xóa yêu cầu
+                                            </button>
+                                        </li>
+                                        <?php endif; ?>
+                                    </ul>
                                 </div>
                             </td>
                         </tr>
@@ -266,7 +275,7 @@ $typeOptions = [
 
             <!-- Mobile View: Card List Layout (Hidden on Desktop) -->
             <div class="d-block d-md-none p-3" id="mobileCardsContainer">
-                <div class="row g-3">
+                <div class="row g-3" id="mobileCardsList">
                     <?php foreach ($requests as $request): 
                         $createdTime = strtotime($request['created_at']);
                     ?>
@@ -309,6 +318,14 @@ $typeOptions = [
                 </div>
             </div>
 
+            <!-- Pagination Footer (Max 20 per page) -->
+            <div id="requestsPaginationBar" class="px-4 py-3 border-top d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+                <p id="requestsTableInfo" class="mb-0 text-muted small fw-medium">Hiển thị 0 yêu cầu</p>
+                <nav aria-label="Requests navigation">
+                    <ul id="requestsPaginationList" class="pagination pagination-sm mb-0 gap-1"></ul>
+                </nav>
+            </div>
+
             <!-- Custom JS-based Empty State Row (Hidden by default) -->
             <div id="emptyRowFiltered" class="text-center text-muted py-5 border-top d-none">
                 <span class="material-symbols-outlined d-block mb-2 text-muted" style="font-size: 3.5rem;">filter_alt_off</span>
@@ -345,31 +362,42 @@ document.addEventListener('DOMContentLoaded', function () {
     const searchInput = document.getElementById('requestsSearch');
     const typeSelect = document.getElementById('requestsTypeSelect');
     const dateSelect = document.getElementById('requestsDateSelect');
-    const requestItems = document.querySelectorAll('.request-item');
     const emptyRowGlobal = document.getElementById('emptyRowGlobal');
     const emptyRowFiltered = document.getElementById('emptyRowFiltered');
     
     const desktopContainer = document.getElementById('desktopTableContainer');
     const mobileContainer = document.getElementById('mobileCardsContainer');
+    const paginationBar = document.getElementById('requestsPaginationBar');
+    const paginationList = document.getElementById('requestsPaginationList');
+    const tableInfo = document.getElementById('requestsTableInfo');
 
     if (emptyRowGlobal) {
-        return; // No requests exist at all, skip filtering logic
+        if (paginationBar) paginationBar.classList.add('d-none');
+        return; // No requests exist at all
     }
 
+    const items = Array.from(document.querySelectorAll('.request-item'));
+    const rows = Array.from(document.querySelectorAll('#requestsTableBody tr'));
+    const cards = Array.from(document.querySelectorAll('#mobileCardsList .mobile-support-card'));
+
+    let currentPage = 1;
+    const perPage = 20;
+
     function filterRequests() {
-        const activeTab = document.querySelector('.filter-tab.active').getAttribute('data-filter');
+        const activeTab = document.querySelector('.filter-tab.active')?.getAttribute('data-filter') || 'all';
         const searchQuery = searchInput ? searchInput.value.trim().toLowerCase() : '';
         const selectedType = typeSelect ? typeSelect.value : '';
         const selectedDateRange = dateSelect ? dateSelect.value : 'all';
         
-        let visibleCount = 0;
         const now = Math.floor(Date.now() / 1000);
-        
-        requestItems.forEach(item => {
-            const status = item.getAttribute('data-status');
-            const type = item.getAttribute('data-type');
-            const timestamp = parseInt(item.getAttribute('data-timestamp'));
-            const searchText = item.getAttribute('data-search-text');
+        let matchedIndices = [];
+
+        // Check each request by index (desktop row & mobile card share the same index)
+        rows.forEach((row, idx) => {
+            const status = row.getAttribute('data-status');
+            const type = row.getAttribute('data-type');
+            const timestamp = parseInt(row.getAttribute('data-timestamp'));
+            const searchText = row.getAttribute('data-search-text') || '';
             
             // 1. Tab Status Filter
             let statusMatch = false;
@@ -412,26 +440,127 @@ document.addEventListener('DOMContentLoaded', function () {
                     dateMatch = (diffSec <= 30 * 24 * 3600);
                 }
             }
-            
-            // Combine all filters
+
             if (statusMatch && searchMatch && typeMatch && dateMatch) {
-                item.classList.remove('d-none');
-                visibleCount++;
-            } else {
-                item.classList.add('d-none');
+                matchedIndices.push(idx);
             }
         });
-        
-        // Toggle empty states container visibility
-        if (visibleCount === 0) {
+
+        const totalVisible = matchedIndices.length;
+        const totalPages = Math.ceil(totalVisible / perPage) || 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        // Hide all rows/cards first
+        rows.forEach(r => r.classList.add('d-none'));
+        cards.forEach(c => c.classList.add('d-none'));
+
+        // Show slice for current page
+        const startIdx = (currentPage - 1) * perPage;
+        const endIdx = startIdx + perPage;
+        const pageIndices = matchedIndices.slice(startIdx, endIdx);
+
+        pageIndices.forEach(idx => {
+            if (rows[idx]) rows[idx].classList.remove('d-none');
+            if (cards[idx]) cards[idx].classList.remove('d-none');
+        });
+
+        // Toggle containers
+        if (totalVisible === 0) {
             if (emptyRowFiltered) emptyRowFiltered.classList.remove('d-none');
             if (desktopContainer) desktopContainer.classList.add('d-none');
             if (mobileContainer) mobileContainer.classList.add('d-none');
+            if (paginationBar) paginationBar.classList.add('d-none');
         } else {
             if (emptyRowFiltered) emptyRowFiltered.classList.add('d-none');
             if (desktopContainer) desktopContainer.classList.remove('d-none');
             if (mobileContainer) mobileContainer.classList.remove('d-none');
+            if (paginationBar) paginationBar.classList.remove('d-none');
+
+            // Update Info
+            const fromNum = totalVisible > 0 ? startIdx + 1 : 0;
+            const toNum = Math.min(endIdx, totalVisible);
+            tableInfo.textContent = `Hiển thị ${fromNum} - ${toNum} trong tổng số ${totalVisible} yêu cầu`;
+
+            // Render Pagination Buttons
+            renderPagination(totalPages);
         }
+    }
+
+    function renderPagination(totalPages) {
+        paginationList.innerHTML = '';
+        if (totalPages <= 1) return;
+
+        // Prev button
+        const prevLi = document.createElement('li');
+        prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+        prevLi.innerHTML = `<a class="page-link rounded-pill px-3 py-1.5 d-inline-flex align-items-center gap-1" href="javascript:void(0)"><span class="material-symbols-outlined fs-6">chevron_left</span>Trước</a>`;
+        prevLi.onclick = (e) => {
+            e.preventDefault();
+            if (currentPage > 1) {
+                currentPage--;
+                filterRequests();
+            }
+        };
+        paginationList.appendChild(prevLi);
+
+        // Page numbers
+        const startP = Math.max(1, currentPage - 2);
+        const endP = Math.min(totalPages, currentPage + 2);
+
+        if (startP > 1) {
+            const firstLi = createPageLi(1);
+            paginationList.appendChild(firstLi);
+            if (startP > 2) {
+                const dots = document.createElement('li');
+                dots.className = 'page-item disabled';
+                dots.innerHTML = '<span class="page-link border-0">…</span>';
+                paginationList.appendChild(dots);
+            }
+        }
+
+        for (let p = startP; p <= endP; p++) {
+            const li = createPageLi(p);
+            paginationList.appendChild(li);
+        }
+
+        if (endP < totalPages) {
+            if (endP < totalPages - 1) {
+                const dots = document.createElement('li');
+                dots.className = 'page-item disabled';
+                dots.innerHTML = '<span class="page-link border-0">…</span>';
+                paginationList.appendChild(dots);
+            }
+            const lastLi = createPageLi(totalPages);
+            paginationList.appendChild(lastLi);
+        }
+
+        // Next button
+        const nextLi = document.createElement('li');
+        nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+        nextLi.innerHTML = `<a class="page-link rounded-pill px-3 py-1.5 d-inline-flex align-items-center gap-1" href="javascript:void(0)">Sau<span class="material-symbols-outlined fs-6">chevron_right</span></a>`;
+        nextLi.onclick = (e) => {
+            e.preventDefault();
+            if (currentPage < totalPages) {
+                currentPage++;
+                filterRequests();
+            }
+        };
+        paginationList.appendChild(nextLi);
+    }
+
+    function createPageLi(p) {
+        const li = document.createElement('li');
+        li.className = `page-item ${p === currentPage ? 'active' : ''}`;
+        li.innerHTML = `<a class="page-link rounded-circle text-center fw-bold ${p === currentPage ? 'bg-primary text-white border-primary shadow-sm' : ''}" style="width:32px;height:32px;line-height:18px;" href="javascript:void(0)">${p}</a>`;
+        li.onclick = (e) => {
+            e.preventDefault();
+            if (currentPage !== p) {
+                currentPage = p;
+                filterRequests();
+            }
+        };
+        return li;
     }
 
     // Bind filter listeners
@@ -439,13 +568,14 @@ document.addEventListener('DOMContentLoaded', function () {
         tab.addEventListener('click', function () {
             tabs.forEach(t => t.classList.remove('active'));
             this.classList.add('active');
+            currentPage = 1;
             filterRequests();
         });
     });
     
-    if (searchInput) searchInput.addEventListener('input', filterRequests);
-    if (typeSelect) typeSelect.addEventListener('change', filterRequests);
-    if (dateSelect) dateSelect.addEventListener('change', filterRequests);
+    if (searchInput) searchInput.addEventListener('input', () => { currentPage = 1; filterRequests(); });
+    if (typeSelect) typeSelect.addEventListener('change', () => { currentPage = 1; filterRequests(); });
+    if (dateSelect) dateSelect.addEventListener('change', () => { currentPage = 1; filterRequests(); });
     
     // Initial filter run
     filterRequests();

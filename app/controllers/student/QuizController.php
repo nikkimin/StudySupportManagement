@@ -21,14 +21,52 @@ class QuizController extends Controller
     public function index(): void
     {
         $studentId = (int) $this->session->currentUser()['id'];
-        $quizzes   = $this->quizModel->getActiveForStudent($studentId);
-        $attempts  = $this->quizModel->getStudentAttempts($studentId);
+        $skill     = trim($_GET['skill'] ?? 'all');
+        $category  = trim($_GET['category'] ?? 'all');
+        $search    = trim($_GET['q'] ?? '');
+        $page      = max(1, (int)($_GET['page'] ?? 1));
+        $perPage   = 20;
+
+        $allQuizzes = $this->quizModel->getActiveForStudent($studentId);
+        $attempts   = $this->quizModel->getStudentAttempts($studentId);
+
+        // Filter quizzes
+        $filtered = array_filter($allQuizzes, function($q) use ($skill, $category, $search) {
+            if ($skill !== 'all' && ($q['skill_type'] ?? '') !== $skill) {
+                return false;
+            }
+            if ($category !== 'all' && ($q['category'] ?? '') !== $category) {
+                return false;
+            }
+            if ($search !== '') {
+                $term = mb_strtolower($search, 'UTF-8');
+                $title = mb_strtolower($q['title'] ?? '', 'UTF-8');
+                $cname = mb_strtolower($q['class_name'] ?? '', 'UTF-8');
+                if (!str_contains($title, $term) && !str_contains($cname, $term)) {
+                    return false;
+                }
+            }
+            return true;
+        });
+
+        $total = count($filtered);
+        $totalPages = max(1, (int)ceil($total / $perPage));
+        if ($page > $totalPages) $page = $totalPages;
+        $offset = ($page - 1) * $perPage;
+        $quizzes = array_slice($filtered, $offset, $perPage);
 
         $this->view('student/quizzes/index', [
-            'title'       => 'Bài kiểm tra',
-            'currentUser' => $this->session->currentUser(),
-            'quizzes'     => $quizzes,
-            'attempts'    => $attempts,
+            'title'        => 'Bài kiểm tra',
+            'currentUser'  => $this->session->currentUser(),
+            'quizzes'      => $quizzes,
+            'attempts'     => $attempts,
+            'total'        => $total,
+            'page'         => $page,
+            'totalPages'   => $totalPages,
+            'skill'        => $skill,
+            'category'     => $category,
+            'search'       => $search,
+            'allCount'     => count($allQuizzes),
         ], 'student');
     }
 

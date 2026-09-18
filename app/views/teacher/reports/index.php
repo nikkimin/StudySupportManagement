@@ -105,7 +105,7 @@ $statusColors = [
                 <span class="material-symbols-outlined text-primary-custom fs-4">analytics</span>
                 <span>Trung Tâm Báo Cáo Học Vụ Lớp Học</span>
             </h5>
-            <p class="text-outline small mb-0">Hợp nhất Chuyên cần, Phổ điểm và Đánh giá 4 Kỹ năng IELTS</p>
+            <p class="text-outline small mb-0">Chuyên cần, phổ điểm và đánh giá kỹ năng IELTS</p>
         </div>
         <div class="col-12 col-md-7">
             <form method="GET" action="<?= url('teacher/reports') ?>" class="d-flex flex-wrap justify-content-md-end align-items-center gap-2">
@@ -144,51 +144,42 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
     <div class="card-custom p-5 text-center border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
         <span class="material-symbols-outlined text-outline" style="font-size: 3.5rem;">school</span>
         <h5 class="fw-bold mt-2 text-on-surface">Vui lòng chọn lớp học để xem báo cáo</h5>
-        <p class="text-outline small">Chọn một lớp trong danh sách phía trên để theo dõi chuyên cần và điểm số.</p>
+        <p class="text-outline small">Chọn lớp để xem chuyên cần và kết quả học tập.</p>
     </div>
 <?php else: ?>
 
-<!-- Quick Class Overview Bento Cards -->
-<div class="row g-3 mb-4">
-    <div class="col-6 col-md-3">
-        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center" style="background: var(--surface-container-lowest);">
-            <p class="text-outline text-uppercase fw-bold mb-1" style="font-size:.68rem;">Lớp học</p>
-            <p class="fw-bolder mb-0 text-truncate text-dark fs-6" title="<?= e($class['name']) ?>"><?= e($class['name']) ?></p>
-        </div>
+<!-- Compact Class Overview Ribbon (Replaces Bento) -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2.5 px-3 rounded-4 mb-4 bg-white border shadow-xs">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="badge bg-primary rounded-pill px-3 py-1.5 fw-bold fs-6"><?= e($class['name']) ?></span>
+        <span class="badge bg-light text-secondary border rounded-pill px-3 py-1.5 fw-semibold"><i class="fa-solid fa-users me-1 text-primary"></i>Sĩ số: <strong><?= count($summary) ?></strong> học viên</span>
+        <span class="badge bg-light text-secondary border rounded-pill px-3 py-1.5 fw-semibold"><i class="fa-solid fa-calendar-check me-1 text-success"></i>Đã điểm danh: <strong><?= $recordedCount ?> / <?= count($lessons) ?></strong> buổi</span>
     </div>
-    <div class="col-6 col-md-3">
-        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center" style="background: var(--surface-container-lowest);">
-            <p class="text-outline text-uppercase fw-bold mb-1" style="font-size:.68rem;">Sĩ số học viên</p>
-            <p class="fw-bolder mb-0 text-primary fs-6"><?= count($summary) ?> học viên</p>
-        </div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center" style="background: var(--surface-container-lowest);">
-            <p class="text-outline text-uppercase fw-bold mb-1" style="font-size:.68rem;">Buổi đã điểm danh</p>
-            <p class="fw-bolder mb-0 text-success fs-6"><?= $recordedCount ?> / <?= count($lessons) ?> buổi</p>
-        </div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card-custom p-3 border-0 shadow-sm rounded-4 text-center" style="background: var(--surface-container-lowest);">
-            <p class="text-outline text-uppercase fw-bold mb-1" style="font-size:.68rem;">Cần đôn đốc (&lt;80%)</p>
-            <p class="fw-bolder mb-0 <?= $atRiskCount > 0 ? 'text-danger' : 'text-success' ?> fs-6"><?= $atRiskCount ?> học viên</p>
-        </div>
+    <div>
+        <?php if ($atRiskCount > 0): ?>
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-1.5 fw-bold">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i><?= $atRiskCount ?> học viên cần đôn đốc (&lt;80%)
+            </span>
+        <?php else: ?>
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1.5 fw-bold">
+                <i class="fa-solid fa-circle-check me-1"></i>100% chuyên cần đạt chuẩn
+            </span>
+        <?php endif; ?>
     </div>
 </div>
 
-<!-- Tabs Navigation -->
+<!-- Tabs Navigation (2 Consolidated Tabs) -->
 <div class="d-flex align-items-center gap-2 mb-4 no-print overflow-x-auto pb-1" id="teacherReportNavTabs">
-    <button type="button" class="report-tab-link <?= $activeTab === 'attendance' ? 'active' : '' ?>" onclick="switchTeacherTab('attendance')">
+    <button type="button" class="report-tab-link <?= $activeTab === 'attendance' || $activeTab === 'at-risk' ? 'active' : '' ?>" onclick="switchTeacherTab('attendance', this)">
         <span class="material-symbols-outlined fs-6">calendar_month</span>
-        <span>Chuyên cần &amp; Ma trận</span>
+        <span>Chuyên cần &amp; Ma trận lớp</span>
+        <?php if ($atRiskCount > 0): ?>
+            <span class="badge bg-danger text-white rounded-pill px-2 py-0.5 ms-1" style="font-size: 0.7rem;"><?= $atRiskCount ?> cần đôn đốc</span>
+        <?php endif; ?>
     </button>
-    <button type="button" class="report-tab-link <?= $activeTab === 'grades' ? 'active' : '' ?>" onclick="switchTeacherTab('grades')">
+    <button type="button" class="report-tab-link <?= $activeTab === 'grades' ? 'active' : '' ?>" onclick="switchTeacherTab('grades', this)">
         <span class="material-symbols-outlined fs-6">military_tech</span>
         <span>Phổ điểm &amp; 4 Kỹ năng IELTS</span>
-    </button>
-    <button type="button" class="report-tab-link <?= $activeTab === 'at-risk' ? 'active' : '' ?>" onclick="switchTeacherTab('at-risk')">
-        <span class="material-symbols-outlined fs-6">crisis_alert</span>
-        <span>Học viên cần lưu ý <?= $atRiskCount > 0 ? '(' . $atRiskCount . ')' : '' ?></span>
     </button>
 </div>
 
@@ -384,67 +375,8 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
     </div>
 </div>
 
-<!-- ═══ TAB 3: HỌC VIÊN CẦN LƯU Ý ═══ -->
-<div id="tabContent-at-risk" class="<?= $activeTab === 'at-risk' ? 'd-block' : 'd-none' ?>">
-    <div class="card-custom p-4 border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-            <div>
-                <h6 class="fw-bold mb-0 text-danger d-flex align-items-center gap-2">
-                    <span class="material-symbols-outlined fs-5">crisis_alert</span>
-                    <span>Danh sách học viên cần chú ý đặc biệt</span>
-                </h6>
-                <small class="text-outline">Tự động phát hiện học viên có chuyên cần &lt; 80% hoặc điểm trung bình &lt; 5.0</small>
-            </div>
-        </div>
-
-        <?php 
-            $atRiskList = array_filter($summary, fn($s) => (int)($s['attendance_pct'] ?? 100) < 80);
-        ?>
-
-        <?php if (empty($atRiskList)): ?>
-            <div class="p-4 text-center text-outline">
-                <span class="material-symbols-outlined text-success fs-1">task_alt</span>
-                <p class="mt-2 mb-0 fw-bold text-success">Lớp học duy trì chuyên cần và học lực rất tốt!</p>
-                <small>Không có học viên nào thuộc diện cảnh báo nguy cơ.</small>
-            </div>
-        <?php else: ?>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr class="text-outline small">
-                            <th>Học viên</th>
-                            <th>Email</th>
-                            <th class="text-center">Số buổi vắng</th>
-                            <th class="text-center">Tỷ lệ chuyên cần</th>
-                            <th class="text-end">Hành động đôn đốc</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($atRiskList as $ar): ?>
-                            <tr>
-                                <td><strong class="text-dark"><?= e($ar['full_name'] ?? $ar['student_name'] ?? 'Học viên') ?></strong></td>
-                                <td class="text-outline small"><?= e($ar['email'] ?? $ar['student_email'] ?? '') ?></td>
-                                <td class="text-center text-danger fw-bold"><?= (int)($ar['absent_count'] ?? 0) ?> buổi</td>
-                                <td class="text-center">
-                                    <span class="badge bg-danger text-white rounded-pill px-3 py-1"><?= (int)($ar['attendance_pct'] ?? 0) ?>%</span>
-                                </td>
-                                <td class="text-end">
-                                    <a href="mailto:<?= e($ar['email'] ?? $ar['student_email'] ?? '') ?>?subject=<?= rawurlencode('Nhắc nhở chuyên cần lớp ' . ($class['name'] ?? '')) ?>" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-1">
-                                        <span class="material-symbols-outlined fs-6">mail</span>
-                                        <span>Gửi mail đôn đốc</span>
-                                    </a>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        <?php endif; ?>
-    </div>
-</div>
-
 <script>
-function switchTeacherTab(tab) {
+function switchTeacherTab(tab, btn) {
     document.querySelectorAll('[id^="tabContent-"]').forEach(el => {
         el.classList.remove('d-block');
         el.classList.add('d-none');
@@ -455,8 +387,12 @@ function switchTeacherTab(tab) {
         target.classList.add('d-block');
     }
 
-    document.querySelectorAll('.report-tab-link').forEach(btn => btn.classList.remove('active'));
-    event.currentTarget.classList.add('active');
+    document.querySelectorAll('.report-tab-link').forEach(b => b.classList.remove('active'));
+    if (btn) {
+        btn.classList.add('active');
+    } else if (typeof event !== 'undefined' && event && event.currentTarget) {
+        event.currentTarget.classList.add('active');
+    }
 
     const inp = document.getElementById('activeTabInput');
     if (inp) inp.value = tab;

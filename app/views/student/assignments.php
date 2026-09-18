@@ -27,14 +27,17 @@ $pending       = $pending ?? count(array_filter($assignments, fn($a) => ($a['sta
 $submitted     = $submitted ?? count(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'submitted'));
 $graded        = $graded ?? count(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'graded'));
 $avgScore      = $avgScore ?? null;
+$type          = $type ?? 'all';
+$search        = $search ?? '';
+$page          = $page ?? 1;
+$perPage       = $perPage ?? 20;
+$tabTotal      = $tabTotal ?? count($assignments);
+$totalPages    = $totalPages ?? 1;
 
-// Phân loại bài tập theo tab
-$pendingList   = array_values(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'pending'));
-$submittedList = array_values(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'submitted'));
-$gradedList    = array_values(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'graded'));
-
-// Sắp xếp pending theo deadline gần nhất
-usort($pendingList, fn($a, $b) => strcmp($a['deadline'], $b['deadline']));
+// Phân loại bài tập theo tab (chỉ khi chưa được phân trang từ controller)
+$pendingList   ??= array_values(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'pending'));
+$submittedList ??= array_values(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'submitted'));
+$gradedList    ??= array_values(array_filter($assignments, fn($a) => ($a['status'] ?? '') === 'graded'));
 
 // Hàm tính thời gian còn lại
 function timeLeft(string $deadline): string {
@@ -181,22 +184,74 @@ function timeLeft(string $deadline): string {
 
 <!-- ═══ Tabs ═══ -->
 <div class="d-flex gap-1 mb-4 p-1 rounded-pill d-inline-flex flex-wrap" style="background:var(--surface-container-low);">
-    <a href="<?= url('student/assignments?tab=pending') ?>"
+    <a href="?<?= http_build_query(array_merge($_GET, ['tab' => 'pending', 'page' => 1])) ?>"
        class="asgn-tab <?= $activeTab === 'pending' ? 'active' : '' ?>">
         <span class="material-symbols-outlined" style="font-size:1rem;">pending_actions</span>
         Chờ nộp
         <?php if ($pending > 0): ?><span class="badge rounded-pill ms-1 text-white" style="background:var(--error);font-size:.6rem;"><?= $pending ?></span><?php endif; ?>
     </a>
-    <a href="<?= url('student/assignments?tab=submitted') ?>"
+    <a href="?<?= http_build_query(array_merge($_GET, ['tab' => 'submitted', 'page' => 1])) ?>"
        class="asgn-tab <?= $activeTab === 'submitted' ? 'active' : '' ?>">
         <span class="material-symbols-outlined" style="font-size:1rem;">schedule_send</span>
         Đã nộp
     </a>
-    <a href="<?= url('student/assignments?tab=graded') ?>"
+    <a href="?<?= http_build_query(array_merge($_GET, ['tab' => 'graded', 'page' => 1])) ?>"
        class="asgn-tab <?= $activeTab === 'graded' ? 'active' : '' ?>">
         <span class="material-symbols-outlined" style="font-size:1rem;">task_alt</span>
         Đã chấm
     </a>
+</div>
+
+<!-- Two-tier Filter Bar -->
+<div class="card border-0 rounded-4 shadow-sm mb-4 p-0 overflow-hidden" style="background:var(--surface-container-lowest, #ffffff); border:1px solid rgba(195,201,176,.25)!important;">
+    <!-- Quick Filter Pills -->
+    <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center">
+        <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc loại bài:</span>
+        <a href="?<?= http_build_query(array_merge($_GET, ['type' => 'all', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $type === 'all' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
+            Tất cả
+        </a>
+        <a href="?<?= http_build_query(array_merge($_GET, ['type' => 'writing', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $type === 'writing' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
+            <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">draw</span> Bài viết
+        </a>
+        <a href="?<?= http_build_query(array_merge($_GET, ['type' => 'essay', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $type === 'essay' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
+            <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">edit_note</span> Bài luận
+        </a>
+        <a href="?<?= http_build_query(array_merge($_GET, ['type' => 'quiz', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $type === 'quiz' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
+            <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">quiz</span> Trắc nghiệm
+        </a>
+        <a href="?<?= http_build_query(array_merge($_GET, ['type' => 'speaking', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $type === 'speaking' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
+            <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">mic</span> Bài nói
+        </a>
+        <a href="?<?= http_build_query(array_merge($_GET, ['type' => 'project', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $type === 'project' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
+            <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">folder_open</span> Dự án
+        </a>
+    </div>
+
+    <!-- Search input -->
+    <form method="GET" action="<?= url('student/assignments') ?>" class="px-4 py-3 m-0 bg-light-subtle d-flex flex-column flex-md-row gap-2 justify-content-between align-items-md-center">
+        <input type="hidden" name="tab" value="<?= e($activeTab) ?>">
+        <input type="hidden" name="type" value="<?= e($type) ?>">
+        <div class="position-relative flex-grow-1" style="max-width:500px;">
+            <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3 text-muted" style="font-size:1.1rem;pointer-events:none;">search</span>
+            <input type="text" name="q" value="<?= e($search) ?>" class="form-control rounded-pill border-0 ps-5 pe-3 py-2" placeholder="Tìm kiếm theo tên bài tập, khóa học, giảng viên..." style="background:white;font-size:0.875rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3 py-2 fw-semibold shadow-sm">
+                <i class="fas fa-search me-1"></i>Tìm kiếm
+            </button>
+            <?php if (!empty($search) || $type !== 'all'): ?>
+            <a href="<?= url('student/assignments?tab=' . $activeTab) ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-2 fw-semibold">
+                <i class="fas fa-undo me-1"></i>Xóa lọc
+            </a>
+            <?php endif; ?>
+        </div>
+    </form>
 </div>
 
 <!-- ═══ Tab: PENDING ═══ -->
@@ -262,6 +317,38 @@ function timeLeft(string $deadline): string {
     </div>
     <?php endforeach; ?>
     <?php endif; ?>
+    <?php if ($totalPages > 1): ?>
+    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2 pt-2 border-top">
+        <p class="text-muted small mb-0">Hiển thị trang <?= $page ?> / <?= $totalPages ?> (Tổng <?= $tabTotal ?> bài tập)</p>
+        <nav>
+            <ul class="pagination pagination-sm mb-0 gap-1 align-items-center">
+                <?php if ($page > 1): ?>
+                <li class="page-item">
+                    <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;" href="?<?= http_build_query(array_merge($_GET, ['page' => $page - 1])) ?>">
+                        <i class="fas fa-chevron-left" style="font-size:0.75rem;"></i>
+                    </a>
+                </li>
+                <?php endif; ?>
+                <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                    <?php if ($p == 1 || $p == $totalPages || ($p >= $page - 2 && $p <= $page + 2)): ?>
+                    <li class="page-item <?= $p == $page ? 'active' : '' ?>">
+                        <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;font-size:0.85rem;" href="?<?= http_build_query(array_merge($_GET, ['page' => $p])) ?>"><?= $p ?></a>
+                    </li>
+                    <?php elseif ($p == $page - 3 || $p == $page + 3): ?>
+                    <li class="page-item disabled"><span class="page-link border-0 bg-transparent" style="width:28px;height:34px;line-height:34px;padding:0;text-align:center;">...</span></li>
+                    <?php endif; ?>
+                <?php endfor; ?>
+                <?php if ($page < $totalPages): ?>
+                <li class="page-item">
+                    <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;" href="?<?= http_build_query(array_merge($_GET, ['page' => $page + 1])) ?>">
+                        <i class="fas fa-chevron-right" style="font-size:0.75rem;"></i>
+                    </a>
+                </li>
+                <?php endif; ?>
+            </ul>
+        </nav>
+    </div>
+    <?php endif; ?>
 </div>
 <?php endif; ?>
 
@@ -316,6 +403,38 @@ function timeLeft(string $deadline): string {
     </div>
     <?php endforeach; ?>
     <?php endif; ?>
+    <?php if ($totalPages > 1): ?>
+    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2 pt-2 border-top">
+        <p class="text-muted small mb-0">Hiển thị trang <?= $page ?> / <?= $totalPages ?> (Tổng <?= $tabTotal ?> bài tập)</p>
+        <nav>
+            <ul class="pagination pagination-sm mb-0 gap-1 align-items-center">
+                <?php if ($page > 1): ?>
+                <li class="page-item">
+                    <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;" href="?<?= http_build_query(array_merge($_GET, ['page' => $page - 1])) ?>">
+                        <i class="fas fa-chevron-left" style="font-size:0.75rem;"></i>
+                    </a>
+                </li>
+                <?php endif; ?>
+                <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                    <?php if ($p == 1 || $p == $totalPages || ($p >= $page - 2 && $p <= $page + 2)): ?>
+                    <li class="page-item <?= $p == $page ? 'active' : '' ?>">
+                        <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;font-size:0.85rem;" href="?<?= http_build_query(array_merge($_GET, ['page' => $p])) ?>"><?= $p ?></a>
+                    </li>
+                    <?php elseif ($p == $page - 3 || $p == $page + 3): ?>
+                    <li class="page-item disabled"><span class="page-link border-0 bg-transparent" style="width:28px;height:34px;line-height:34px;padding:0;text-align:center;">...</span></li>
+                    <?php endif; ?>
+                <?php endfor; ?>
+                <?php if ($page < $totalPages): ?>
+                <li class="page-item">
+                    <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;" href="?<?= http_build_query(array_merge($_GET, ['page' => $page + 1])) ?>">
+                        <i class="fas fa-chevron-right" style="font-size:0.75rem;"></i>
+                    </a>
+                </li>
+                <?php endif; ?>
+            </ul>
+        </nav>
+    </div>
+    <?php endif; ?>
 </div>
 <?php endif; ?>
 
@@ -330,10 +449,11 @@ function timeLeft(string $deadline): string {
     <?php foreach ($gradedList as $a):
         $icon = $typeIcons[$a['type']] ?? 'assignment';
         $label = $typeLabels[$a['type']] ?? 'Bài tập';
-        $scorePct = $a['score'] ?? 0;
-        $scoreClass = $scorePct >= 80 ? '' : ($scorePct >= 60 ? 'mid' : 'low');
-        $scoreColor = $scorePct >= 80 ? 'var(--primary)' : ($scorePct >= 60 ? 'var(--tertiary)' : 'var(--error)');
-        $score90 = round(($scorePct / 100) * 9.0, 1);
+        $scoreVal = $a['score'] ?? 0;
+        $score90 = ($scoreVal > 10) ? round(($scoreVal / 100) * 9.0, 1) : (float)$scoreVal;
+        $scorePct = ($score90 / 9.0) * 100;
+        $scoreClass = $score90 >= 7.0 ? '' : ($score90 >= 5.0 ? 'mid' : 'low');
+        $scoreColor = $score90 >= 7.0 ? 'var(--primary)' : ($score90 >= 5.0 ? 'var(--tertiary)' : 'var(--error)');
     ?>
     <div id="asgn-<?= $a['id'] ?>" data-highlight-id="asgn-<?= $a['id'] ?>" class="asgn-card">
         <div class="row align-items-start g-3">
@@ -369,7 +489,7 @@ function timeLeft(string $deadline): string {
                         <p class="mb-0 fw-bolder text-uppercase" style="font-size:.6rem;letter-spacing:1px;color:var(--outline);">Điểm số</p>
                         <span class="fw-bolder" style="font-size:2rem;color:<?= $scoreColor ?>;line-height:1;"><?= $score90 ?></span>
                         <span class="fw-bold" style="font-size:1rem;color:var(--outline);">/9.0</span>
-                        <div class="score-bar-wrap" style="width:120px;<?= $scoreClass !== '' ? '' : '' ?>">
+                        <div class="score-bar-wrap" style="width:120px;">
                             <div class="score-bar-fill <?= $scoreClass ?>" style="width:<?= $scorePct ?>%;"></div>
                         </div>
                     </div>
@@ -390,6 +510,38 @@ function timeLeft(string $deadline): string {
         </div>
     </div>
     <?php endforeach; ?>
+    <?php endif; ?>
+    <?php if ($totalPages > 1): ?>
+    <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2 pt-2 border-top">
+        <p class="text-muted small mb-0">Hiển thị trang <?= $page ?> / <?= $totalPages ?> (Tổng <?= $tabTotal ?> bài tập)</p>
+        <nav>
+            <ul class="pagination pagination-sm mb-0 gap-1 align-items-center">
+                <?php if ($page > 1): ?>
+                <li class="page-item">
+                    <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;" href="?<?= http_build_query(array_merge($_GET, ['page' => $page - 1])) ?>">
+                        <i class="fas fa-chevron-left" style="font-size:0.75rem;"></i>
+                    </a>
+                </li>
+                <?php endif; ?>
+                <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                    <?php if ($p == 1 || $p == $totalPages || ($p >= $page - 2 && $p <= $page + 2)): ?>
+                    <li class="page-item <?= $p == $page ? 'active' : '' ?>">
+                        <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;font-size:0.85rem;" href="?<?= http_build_query(array_merge($_GET, ['page' => $p])) ?>"><?= $p ?></a>
+                    </li>
+                    <?php elseif ($p == $page - 3 || $p == $page + 3): ?>
+                    <li class="page-item disabled"><span class="page-link border-0 bg-transparent" style="width:28px;height:34px;line-height:34px;padding:0;text-align:center;">...</span></li>
+                    <?php endif; ?>
+                <?php endfor; ?>
+                <?php if ($page < $totalPages): ?>
+                <li class="page-item">
+                    <a class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;" href="?<?= http_build_query(array_merge($_GET, ['page' => $page + 1])) ?>">
+                        <i class="fas fa-chevron-right" style="font-size:0.75rem;"></i>
+                    </a>
+                </li>
+                <?php endif; ?>
+            </ul>
+        </nav>
+    </div>
     <?php endif; ?>
 </div>
 <?php endif; ?>

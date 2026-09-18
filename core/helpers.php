@@ -481,4 +481,35 @@ function role_badge_info(?string $role): array {
         ],
     };
 }
+
+/**
+ * Chuẩn hóa điểm số theo thang điểm IELTS (bước nhảy 0.5: x.0 hoặc x.5)
+ * Quy tắc làm tròn chuẩn IELTS:
+ * - Dưới 0.25: Làm tròn xuống .0 (VD: 6.1 -> 6.0, 6.2 -> 6.0)
+ * - Từ 0.25 đến dưới 0.75: Làm tròn về .5 (VD: 6.25 -> 6.5, 6.6 -> 6.5, 6.7 -> 6.5)
+ * - Từ 0.75 trở lên: Làm tròn lên .0 tiếp theo (VD: 6.75 -> 7.0, 6.8 -> 7.0)
+ */
+function round_ielts_band(float $score): float {
+    if ($score <= 0) return 0.0;
+    if ($score > 9.0) $score = 9.0;
+    $base = floor($score);
+    $frac = $score - $base;
+    if ($frac >= 0.75) {
+        return (float)min(9.0, $base + 1.0);
+    } elseif ($frac >= 0.25) {
+        return (float)min(9.0, $base + 0.5);
+    }
+    return (float)$base;
+}
+
+/**
+ * Định dạng điểm IELTS dạng chuỗi (ví dụ: '6.5', '7.0', '—')
+ */
+function format_ielts_score($score): string {
+    if ($score === null || $score === '' || $score === false) {
+        return '—';
+    }
+    return number_format(round_ielts_band((float)$score), 1);
+}
+
 

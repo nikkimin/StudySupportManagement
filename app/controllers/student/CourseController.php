@@ -13,12 +13,50 @@ class CourseController extends Controller
     public function index(): void
     {
         $studentId = (int)$this->session->get('user_id');
-        $myCourses = $this->enrollmentModel->getCoursesWithClass($studentId);
+        $status    = trim($_GET['status'] ?? 'all');
+        $search    = trim($_GET['q'] ?? '');
+        $page      = max(1, (int)($_GET['page'] ?? 1));
+        $perPage   = 20;
+
+        $allCourses = $this->enrollmentModel->getCoursesWithClass($studentId, 'all');
+
+        // Filter by status and search keyword
+        $filtered = array_filter($allCourses, function($course) use ($status, $search) {
+            $duration  = (int)($course['duration'] ?? 0);
+            $completed = (int)($course['completed_count'] ?? 0);
+            $isDone    = ($duration > 0 && $completed >= $duration) || ($course['enroll_status'] ?? '') === 'completed';
+
+            if ($status === 'active' && $isDone) return false;
+            if ($status === 'completed' && !$isDone) return false;
+
+            if ($search !== '') {
+                $term = mb_strtolower($search, 'UTF-8');
+                $name = mb_strtolower($course['class_name'] ?? '', 'UTF-8');
+                $cname = mb_strtolower($course['course_name'] ?? '', 'UTF-8');
+                $teacher = mb_strtolower($course['teacher_name'] ?? '', 'UTF-8');
+                if (!str_contains($name, $term) && !str_contains($cname, $term) && !str_contains($teacher, $term)) {
+                    return false;
+                }
+            }
+            return true;
+        });
+
+        $total = count($filtered);
+        $totalPages = max(1, (int)ceil($total / $perPage));
+        if ($page > $totalPages) $page = $totalPages;
+        $offset = ($page - 1) * $perPage;
+        $myCourses = array_slice($filtered, $offset, $perPage);
 
         $this->view('student/courses/index', [
             'title'        => 'Lớp học của tôi',
             'currentUser'  => $this->session->currentUser(),
             'myCourses'    => $myCourses,
+            'total'        => $total,
+            'page'         => $page,
+            'totalPages'   => $totalPages,
+            'status'       => $status,
+            'search'       => $search,
+            'allCount'     => count($allCourses),
         ], 'student');
     }
 

@@ -38,6 +38,29 @@ if (class_exists('ChangeRequestModel')) {
 
 <!-- Filter -->
 <form method="GET" action="<?= url('admin/classes') ?>" id="filterForm">
+    <!-- Quick Filter Pills -->
+    <div class="p-3 mb-3 rounded-4 border bg-white d-flex flex-wrap gap-2 align-items-center shadow-xs">
+        <?php
+        $curClassStatus = (array)($filterStatus ?? []);
+        $classStatusOpts = [
+            'all'       => 'Tất cả lớp',
+            'active'    => 'Đang mở',
+            'pending'   => 'Sắp mở',
+            'completed' => 'Kết thúc',
+            'inactive'  => 'Tạm dừng',
+        ];
+        foreach ($classStatusOpts as $cKey => $cLbl):
+            $isActive = ($cKey === 'all' && empty($curClassStatus)) || in_array($cKey, $curClassStatus);
+            $targetUrl = ($cKey === 'all')
+                ? url('admin/classes?' . http_build_query(array_diff_key($_GET, ['status' => ''])))
+                : url('admin/classes?' . http_build_query(array_merge($_GET, ['status' => [$cKey], 'page' => 1])));
+        ?>
+            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
+                <?= $cLbl ?>
+            </a>
+        <?php endforeach; ?>
+    </div>
+
     <div class="p-4 mb-4 rounded-4" style="background:var(--surface-container-low);">
         <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
             <div class="d-flex flex-column flex-md-row gap-2 flex-grow-1" style="max-width: 600px;">
@@ -241,7 +264,7 @@ if (class_exists('ChangeRequestModel')) {
                     <th class="py-4 fw-black text-uppercase text-center" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Trạng thái</th>
                     <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Ngày tạo</th>
                     <th class="py-4 fw-black text-uppercase column-extra" style="padding-left:0.875rem;padding-right:0.875rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Cập nhật</th>
-                    <th class="py-4 fw-black text-uppercase text-end" style="padding-left:0.875rem;padding-right:1.5rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Hành động</th>
+                    <th class="py-4 fw-black text-uppercase text-end" style="padding-left:0.875rem;padding-right:1.5rem;font-size:0.65rem;letter-spacing:0.12em;color:var(--outline);border-bottom:1px solid var(--outline-variant);white-space:nowrap;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>

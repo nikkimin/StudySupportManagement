@@ -12,6 +12,10 @@ $modules     = $modules ?? [];
 $actions     = $actions ?? [];
 $roles       = $roles ?? [];
 
+$isManagerView = (($currentUser['role'] ?? '') === ROLE_MANAGER) || (function_exists('currentRole') && currentRole() === ROLE_MANAGER);
+$auditLogPrefix = $isManagerView ? 'manager' : 'admin';
+$baseUrl = url($auditLogPrefix . '/audit-logs');
+
 // Bản đồ dịch Phân hệ (Module) sang tiếng Việt kèm Icon
 $moduleLabels = [
     'Auth'       => ['label' => 'Đăng nhập & Tài khoản', 'icon' => 'lock', 'color' => 'secondary'],
@@ -145,7 +149,7 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                 <span class="material-symbols-outlined text-primary fs-3">history</span>
                 <span>Nhật Ký &amp; Giám Sát Hoạt Động Hệ Thống</span>
             </h4>
-            <div class="text-outline small">Theo dõi toàn bộ các hoạt động, truy cập và can thiệp cơ sở dữ liệu để đảm bảo an ninh và tuân thủ</div>
+            <div class="text-outline small">Nhật ký hoạt động và truy vết vận hành hệ thống</div>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
             <span class="badge bg-secondary-subtle text-secondary border px-3 py-1.5 rounded-pill fw-semibold d-inline-flex align-items-center gap-1">
@@ -161,156 +165,65 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                     <?php endif; ?>
                 </button>
             <?php endif; ?>
-            <a href="<?= url('admin/audit-logs/export?' . http_build_query($_GET)) ?>" class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-1 shadow-xs rounded-pill px-3 py-1.5 fw-semibold">
+            <a href="<?= $baseUrl . '/export?' . http_build_query($_GET) ?>" class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-1 shadow-xs rounded-pill px-3 py-1.5 fw-semibold">
                 <span class="material-symbols-outlined fs-6">file_download</span>
                 <span>Xuất báo cáo</span>
             </a>
-            <a href="<?= url('admin/audit-logs') ?>" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center shadow-xs rounded-pill px-2.5 py-1.5" title="Tải lại danh sách">
+            <a href="<?= $baseUrl ?>" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center justify-content-center shadow-xs rounded-pill px-2.5 py-1.5" title="Tải lại danh sách">
                 <span class="material-symbols-outlined fs-6">refresh</span>
             </a>
         </div>
     </div>
 
-    <!-- ═══ 4 BENTO KPI CARDS (INTERACTIVE QUICK FILTERS) ═══ -->
-    <div class="row g-3 mb-4">
-        <!-- KPI 1: Tổng số hoạt động -->
-        <?php $isAllActive = empty($filters['date_preset']) && empty($filters['quick_filter']) && empty($filters['from_date']) && empty($filters['module']) && empty($filters['role']); ?>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="<?= url('admin/audit-logs') ?>" class="text-decoration-none">
-                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 hover-elevate <?= $isAllActive ? 'border border-primary border-2 shadow' : '' ?>" style="background: var(--surface-container-lowest);">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="rounded-3 p-2.5 bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
-                            <span class="material-symbols-outlined fs-4">history</span>
-                        </div>
-                        <span class="badge <?= $isAllActive ? 'bg-primary text-white' : 'bg-light text-secondary border' ?> rounded-pill px-2.5 py-1 extra-small">
-                            <?= $isAllActive ? 'Đang xem' : 'Tất cả' ?>
-                        </span>
-                    </div>
-                    <div class="fs-3 fw-bold text-dark mb-0"><?= number_format($stats['total'] ?? 0) ?></div>
-                    <div class="text-muted extra-small d-flex align-items-center justify-content-between mt-1">
-                        <span>Tổng hoạt động ghi nhận</span>
-                        <span class="material-symbols-outlined fs-6 text-primary">arrow_forward</span>
-                    </div>
-                </div>
+    <!-- ═══ METRIC PILL QUICK FILTERS (COMPACT & CLEAN) ═══ -->
+    <?php 
+    $isAllActive = empty($filters['date_preset']) && empty($filters['quick_filter']) && empty($filters['from_date']) && empty($filters['module']) && empty($filters['role']);
+    $isTodayActive = ($filters['date_preset'] ?? '') === 'today';
+    $is7DaysActive = ($filters['date_preset'] ?? '') === '7days';
+    $is30DaysActive = ($filters['date_preset'] ?? '') === '30days';
+    $isFailedActive = ($filters['quick_filter'] ?? '') === 'failed_logins';
+    $failedCount = (int)($stats['failed_logins'] ?? 0);
+    $isCriticalActive = ($filters['quick_filter'] ?? '') === 'critical';
+    $criticalCount = (int)($stats['critical'] ?? 0);
+    $hasActiveFilters = !empty($filters['role']) || !empty($filters['module']) || !empty($filters['search']) || !empty($filters['from_date']) || !empty($filters['to_date']) || !empty($filters['quick_filter']) || !empty($filters['date_preset']);
+    ?>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <a href="<?= $baseUrl ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-2 <?= $isAllActive ? 'btn-primary shadow-xs' : 'btn-light border text-secondary' ?>">
+            <span>Tất cả</span>
+            <span class="badge <?= $isAllActive ? 'bg-white text-primary' : 'bg-secondary-subtle text-secondary' ?> rounded-pill"><?= number_format($stats['total'] ?? 0) ?></span>
+        </a>
+        <a href="<?= $baseUrl . '?date_preset=today' ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-2 <?= $isTodayActive ? 'btn-success text-white shadow-xs' : 'btn-light border text-secondary' ?>">
+            <span class="material-symbols-outlined fs-6 <?= $isTodayActive ? 'text-white' : 'text-success' ?>">today</span>
+            <span>Hôm nay (24h)</span>
+            <span class="badge <?= $isTodayActive ? 'bg-white text-success' : 'bg-success-subtle text-success' ?> rounded-pill"><?= number_format($stats['today'] ?? 0) ?></span>
+        </a>
+        <a href="<?= $baseUrl . '?date_preset=7days' ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-2 <?= $is7DaysActive ? 'btn-primary shadow-xs' : 'btn-light border text-secondary' ?>">
+            <span>7 ngày qua</span>
+        </a>
+        <a href="<?= $baseUrl . '?date_preset=30days' ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold d-inline-flex align-items-center gap-2 <?= $is30DaysActive ? 'btn-primary shadow-xs' : 'btn-light border text-secondary' ?>">
+            <span>30 ngày qua</span>
+        </a>
+        <a href="<?= $baseUrl . '?quick_filter=failed_logins' ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-2 <?= $isFailedActive ? 'btn-danger text-white shadow-xs' : 'btn-light border text-secondary' ?>">
+            <span class="material-symbols-outlined fs-6 <?= $isFailedActive ? 'text-white' : 'text-danger' ?>">gpp_maybe</span>
+            <span>Đăng nhập sai / Nghi vấn</span>
+            <span class="badge <?= $isFailedActive ? 'bg-white text-danger' : 'bg-danger-subtle text-danger' ?> rounded-pill"><?= number_format($failedCount) ?></span>
+        </a>
+        <a href="<?= $baseUrl . '?quick_filter=critical' ?>" class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-2 <?= $isCriticalActive ? 'btn-warning text-dark shadow-xs' : 'btn-light border text-secondary' ?>">
+            <span class="material-symbols-outlined fs-6 text-warning-emphasis">security_update_warning</span>
+            <span>Can thiệp nhạy cảm (Sửa/Xóa)</span>
+            <span class="badge <?= $isCriticalActive ? 'bg-white text-dark' : 'bg-warning-subtle text-warning-emphasis' ?> rounded-pill"><?= number_format($criticalCount) ?></span>
+        </a>
+        <?php if ($hasActiveFilters): ?>
+            <a href="<?= $baseUrl ?>" class="btn btn-sm btn-link text-danger text-decoration-none extra-small ms-auto d-inline-flex align-items-center gap-1">
+                <span class="material-symbols-outlined fs-6">clear_all</span> Xóa tất cả bộ lọc
             </a>
-        </div>
-
-        <!-- KPI 2: Hoạt động hôm nay -->
-        <?php $isTodayActive = ($filters['date_preset'] ?? '') === 'today'; ?>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="<?= url('admin/audit-logs?date_preset=today') ?>" class="text-decoration-none">
-                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 hover-elevate <?= $isTodayActive ? 'border border-success border-2 shadow' : '' ?>" style="background: var(--surface-container-lowest);">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="rounded-3 p-2.5 bg-success-subtle text-success d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
-                            <span class="material-symbols-outlined fs-4">today</span>
-                        </div>
-                        <span class="badge <?= $isTodayActive ? 'bg-success text-white' : 'bg-success-subtle text-success border border-success-subtle' ?> rounded-pill px-2.5 py-1 extra-small">
-                            Hôm nay
-                        </span>
-                    </div>
-                    <div class="fs-3 fw-bold text-success mb-0"><?= number_format($stats['today'] ?? 0) ?></div>
-                    <div class="text-muted extra-small d-flex align-items-center justify-content-between mt-1">
-                        <span>Phát sinh trong 24h qua</span>
-                        <span class="material-symbols-outlined fs-6 text-success">arrow_forward</span>
-                    </div>
-                </div>
-            </a>
-        </div>
-
-        <!-- KPI 3: Cảnh báo đăng nhập sai -->
-        <?php 
-        $isFailedActive = ($filters['quick_filter'] ?? '') === 'failed_logins'; 
-        $failedCount = (int)($stats['failed_logins'] ?? 0);
-        ?>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="<?= url('admin/audit-logs?quick_filter=failed_logins') ?>" class="text-decoration-none">
-                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 hover-elevate <?= $isFailedActive ? 'border border-danger border-2 shadow' : '' ?>" style="background: var(--surface-container-lowest);">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="rounded-3 p-2.5 bg-danger-subtle text-danger d-flex align-items-center justify-content-center position-relative" style="width: 44px; height: 44px;">
-                            <span class="material-symbols-outlined fs-4">gpp_maybe</span>
-                            <?php if ($failedCount > 0): ?>
-                                <span class="position-absolute top-0 start-100 translate-middle p-1.5 bg-danger border border-light rounded-circle"></span>
-                            <?php endif; ?>
-                        </div>
-                        <span class="badge <?= $isFailedActive ? 'bg-danger text-white' : 'bg-danger-subtle text-danger border border-danger-subtle' ?> rounded-pill px-2.5 py-1 extra-small">
-                            An ninh mạng
-                        </span>
-                    </div>
-                    <div class="fs-3 fw-bold text-danger mb-0"><?= number_format($failedCount) ?></div>
-                    <div class="text-muted extra-small d-flex align-items-center justify-content-between mt-1">
-                        <span>Đăng nhập sai / Nghi vấn</span>
-                        <span class="material-symbols-outlined fs-6 text-danger">arrow_forward</span>
-                    </div>
-                </div>
-            </a>
-        </div>
-
-        <!-- KPI 4: Can thiệp dữ liệu quan trọng -->
-        <?php 
-        $isCriticalActive = ($filters['quick_filter'] ?? '') === 'critical'; 
-        $criticalCount = (int)($stats['critical'] ?? 0);
-        ?>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="<?= url('admin/audit-logs?quick_filter=critical') ?>" class="text-decoration-none">
-                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 hover-elevate <?= $isCriticalActive ? 'border border-warning border-2 shadow' : '' ?>" style="background: var(--surface-container-lowest);">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <div class="rounded-3 p-2.5 bg-warning-subtle text-warning-emphasis d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
-                            <span class="material-symbols-outlined fs-4">security_update_warning</span>
-                        </div>
-                        <span class="badge <?= $isCriticalActive ? 'bg-warning text-dark' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle' ?> rounded-pill px-2.5 py-1 extra-small">
-                            Can thiệp CSDL
-                        </span>
-                    </div>
-                    <div class="fs-3 fw-bold text-warning-emphasis mb-0"><?= number_format($criticalCount) ?></div>
-                    <div class="text-muted extra-small d-flex align-items-center justify-content-between mt-1">
-                        <span>Sửa điểm / Phân quyền / Xóa</span>
-                        <span class="material-symbols-outlined fs-6 text-warning-emphasis">arrow_forward</span>
-                    </div>
-                </div>
-            </a>
-        </div>
+        <?php endif; ?>
     </div>
 
     <!-- ═══ BỘ LỌC TÌM KIẾM THÔNG MINH (SMART FILTERS) ═══ -->
     <div class="card border-0 shadow-sm rounded-4 mb-4" style="background: var(--surface-container-lowest);">
         <div class="card-body p-4">
-            <!-- Dải chip lọc nhanh theo kịch bản -->
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-3 pb-3 border-bottom">
-                <span class="text-muted extra-small fw-bold text-uppercase me-1 d-inline-flex align-items-center gap-1">
-                    <span class="material-symbols-outlined fs-6">filter_alt</span> Bộ lọc nhanh:
-                </span>
-                <a href="<?= url('admin/audit-logs') ?>" 
-                   class="btn btn-sm rounded-pill px-3 fw-semibold <?= $isAllActive ? 'btn-primary shadow-xs' : 'btn-outline-secondary' ?>">
-                   Tất cả
-                </a>
-                <a href="<?= url('admin/audit-logs?date_preset=today') ?>" 
-                   class="btn btn-sm rounded-pill px-3 fw-semibold <?= $isTodayActive ? 'btn-primary shadow-xs' : 'btn-outline-secondary' ?>">
-                   Hôm nay
-                </a>
-                <a href="<?= url('admin/audit-logs?date_preset=7days') ?>" 
-                   class="btn btn-sm rounded-pill px-3 fw-semibold <?= ($filters['date_preset'] ?? '') === '7days' ? 'btn-primary shadow-xs' : 'btn-outline-secondary' ?>">
-                   7 ngày qua
-                </a>
-                <a href="<?= url('admin/audit-logs?date_preset=30days') ?>" 
-                   class="btn btn-sm rounded-pill px-3 fw-semibold <?= ($filters['date_preset'] ?? '') === '30days' ? 'btn-primary shadow-xs' : 'btn-outline-secondary' ?>">
-                   30 ngày qua
-                </a>
-                <a href="<?= url('admin/audit-logs?quick_filter=failed_logins') ?>" 
-                   class="btn btn-sm rounded-pill px-3 fw-semibold <?= $isFailedActive ? 'btn-danger shadow-xs' : 'btn-outline-danger' ?>">
-                   <span class="material-symbols-outlined fs-6 align-middle me-1">gpp_maybe</span>Đăng nhập sai / Lỗi
-                </a>
-                <a href="<?= url('admin/audit-logs?quick_filter=critical') ?>" 
-                   class="btn btn-sm rounded-pill px-3 fw-semibold <?= $isCriticalActive ? 'btn-warning shadow-xs text-dark' : 'btn-outline-warning text-dark' ?>">
-                   <span class="material-symbols-outlined fs-6 align-middle me-1">edit_attributes</span>Can thiệp dữ liệu CSDL
-                </a>
-                <?php if (!empty($filters['role']) || !empty($filters['module']) || !empty($filters['search']) || !empty($filters['from_date']) || !empty($filters['to_date']) || !empty($filters['quick_filter'])): ?>
-                    <a href="<?= url('admin/audit-logs') ?>" class="btn btn-sm btn-link text-danger text-decoration-none extra-small ms-auto d-inline-flex align-items-center gap-1">
-                        <span class="material-symbols-outlined fs-6">clear_all</span> Xóa tất cả bộ lọc
-                    </a>
-                <?php endif; ?>
-            </div>
-
-            <form action="<?= url('admin/audit-logs') ?>" method="GET" id="filterForm">
+            <form action="<?= $baseUrl ?>" method="GET" id="filterForm">
                 <input type="hidden" name="quick_filter" value="<?= e($filters['quick_filter'] ?? '') ?>">
                 <div class="row g-2 align-items-end">
                     <!-- Từ ngày -->
@@ -394,7 +307,7 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                         <th style="width: 170px;">Phân hệ</th>
                         <th style="width: 190px;">Hành động</th>
                         <th>Nội dung hoạt động</th>
-                        <th class="pe-4 text-end" style="width: 120px;">Thao tác</th>
+                        <th class="pe-4 text-end" style="width: 80px;">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -472,13 +385,20 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                                 </td>
 
                                 <!-- Thao tác -->
-                                <td class="pe-4 text-end">
-                                    <button type="button" 
-                                            class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1.5 d-inline-flex align-items-center gap-1 shadow-xs fw-semibold"
-                                            onclick="viewLogDetail(<?= (int)$log['id'] ?>)">
-                                        <span class="material-symbols-outlined fs-6">visibility</span>
-                                        <span>Chi tiết</span>
-                                    </button>
+                                <td class="pe-4 text-end" style="width: 80px;" onclick="event.stopPropagation();">
+                                    <div class="dropdown">
+                                        <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                            <span class="material-symbols-outlined fs-5">settings</span>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                            <li>
+                                                <button type="button" class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2" onclick="viewLogDetail(<?= (int)$log['id'] ?>)">
+                                                    <span class="material-symbols-outlined fs-6 text-primary">visibility</span>
+                                                    <span>Chi tiết nhật ký</span>
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -497,7 +417,7 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
                     <ul class="pagination pagination-sm mb-0">
                         <?php if ($pagination['current_page'] > 1): ?>
                             <li class="page-item">
-                                <a class="page-link rounded-start-3" href="<?= url('admin/audit-logs?' . http_build_query(array_merge($filters, ['page' => $pagination['current_page'] - 1]))) ?>">
+                                <a class="page-link rounded-start-3" href="<?= $baseUrl . '?' . http_build_query(array_merge($filters, ['page' => $pagination['current_page'] - 1])) ?>">
                                     <span class="material-symbols-outlined fs-6 align-middle">chevron_left</span>
                                 </a>
                             </li>
@@ -505,7 +425,7 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
 
                         <?php for ($p = max(1, $pagination['current_page'] - 2); $p <= min($pagination['last_page'], $pagination['current_page'] + 2); $p++): ?>
                             <li class="page-item <?= $p === $pagination['current_page'] ? 'active' : '' ?>">
-                                <a class="page-link" href="<?= url('admin/audit-logs?' . http_build_query(array_merge($filters, ['page' => $p]))) ?>">
+                                <a class="page-link" href="<?= $baseUrl . '?' . http_build_query(array_merge($filters, ['page' => $p])) ?>">
                                     <?= $p ?>
                                 </a>
                             </li>
@@ -513,7 +433,7 @@ $renderActionBadge = function(string $action) use ($actionLabels) {
 
                         <?php if ($pagination['current_page'] < $pagination['last_page']): ?>
                             <li class="page-item">
-                                <a class="page-link rounded-end-3" href="<?= url('admin/audit-logs?' . http_build_query(array_merge($filters, ['page' => $pagination['current_page'] + 1]))) ?>">
+                                <a class="page-link rounded-end-3" href="<?= $baseUrl . '?' . http_build_query(array_merge($filters, ['page' => $pagination['current_page'] + 1])) ?>">
                                     <span class="material-symbols-outlined fs-6 align-middle">chevron_right</span>
                                 </a>
                             </li>

@@ -33,6 +33,14 @@ $gradeHistory    = $gradeHistory ?? ['listening' => [], 'reading' => [], 'writin
 $latestAssessment= $latestAssessment ?? null;
 $recentFeedbacks = $recentFeedbacks ?? [];
 $unreadNotifications = $unreadNotifications ?? [];
+
+$studentPeriodLabel = match($filters['date_preset'] ?? '') {
+    'today' => '/ngày',
+    'this_week', 'last_week', 'week' => '/tuần',
+    'this_quarter' => '/kỳ',
+    'this_year' => '/năm',
+    default => '/tháng'
+};
 ?>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -61,19 +69,6 @@ $unreadNotifications = $unreadNotifications ?? [];
     background: rgba(255, 255, 255, 0.12);
     border: 1px solid rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(10px);
-}
-
-/* ─── Bento Stat Cards ─── */
-.bento-stat-card {
-    background: var(--surface-container-lowest);
-    border: 1px solid var(--outline-variant);
-    border-radius: 18px;
-    padding: 20px;
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s;
-}
-.bento-stat-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 28px rgba(13, 28, 56, 0.08);
 }
 
 /* ─── Task Item Rows ─── */
@@ -263,209 +258,286 @@ function markNotifRead(id) {
 </script>
 <?php endif; ?>
 
-<!-- ══════════════════════════════════════════
-     2. BENTO STATS CARDS
-══════════════════════════════════════════ -->
-<div class="row g-3 mb-4">
-    <!-- Card 1: Khóa học -->
-    <div class="col-6 col-lg-3">
-        <a href="<?= url('student/courses') ?>" class="text-decoration-none">
-            <div class="bento-stat-card h-100 d-flex align-items-center gap-3">
-                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                     style="width: 48px; height: 48px; background: #E3F2FD;">
-                    <span class="material-symbols-outlined text-primary fs-4">school</span>
+<!-- ═══════════════════════════════════════════════════════════════════
+     2. BENTO STATS CARDS (STUDENT V5 - PRIORITIZED & ACTIONABLE)
+     ═══════════════════════════════════════════════════════════════════ -->
+<div class="row g-3 mb-4" id="studentUnifiedBentoRow">
+    <!-- Bento 1 (Ưu tiên #1): Bài tập cần làm -->
+    <div class="col-12 col-sm-6 col-xl-3" id="bento-student-quizzes">
+        <div class="bento-stat-card clickable h-100" onclick="window.location.href='<?= url('student/quizzes') ?>'" title="Bấm để mở danh sách Bài tập & Kiểm tra">
+            <div>
+                <div class="bento-header">
+                    <span class="bento-title">Bài tập cần làm</span>
+                    <span class="bento-value mono-num"><?= $pendingQuizzes ?></span>
                 </div>
-                <div>
-                    <h3 class="mb-0 fw-bolder text-on-surface" style="line-height: 1.1; font-size: 1.6rem;"><?= count($enrolledClasses) ?></h3>
-                    <p class="mb-0 text-outline small fw-semibold">Lớp đang theo học</p>
+                <div class="d-flex justify-content-between bento-desc mb-2">
+                    <span>Nhiệm vụ <?= $studentPeriodLabel ?></span>
+                    <span class="fw-semibold <?= $pendingQuizzes > 0 ? 'text-danger' : 'text-success' ?>">
+                        <?= $pendingQuizzes > 0 ? $pendingQuizzes . ' bài chờ nộp' : 'Đã nộp đủ 100%' ?>
+                    </span>
+                </div>
+                <div class="bento-progress-track">
+                    <div class="bento-progress-fill" style="width: <?= $pendingQuizzes > 0 ? min(100, max(20, $pendingQuizzes * 25)) : 100 ?>%; background-color: <?= $pendingQuizzes > 0 ? 'var(--dashboard-danger)' : 'var(--dashboard-success)' ?>;"></div>
                 </div>
             </div>
-        </a>
+            <div class="bento-footer justify-content-start">
+                <?php if ($pendingQuizzes > 0): ?>
+                    <button type="button" class="bento-action-pill pill-action-danger border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-student-tasks', this);" title="Xổ danh sách bài tập cần nộp gấp">
+                        <span class="bento-status-dot dot-danger"></span>Nộp bài tập ngay <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php else: ?>
+                    <button type="button" class="bento-action-pill pill-action-success border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-student-tasks', this);" title="Xổ danh mục luyện tập">
+                        <span class="bento-status-dot dot-success"></span>Luyện tập thêm <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php endif; ?>
+            </div>
+        </div>
     </div>
 
-    <!-- Card 2: Bài tập cần làm (Nghe, Đọc, Viết) -->
-    <div class="col-6 col-lg-3">
-        <a href="#actionCenter" class="text-decoration-none" onclick="document.getElementById('actionCenter')?.scrollIntoView({ behavior: 'smooth' });">
-            <div class="bento-stat-card h-100 d-flex align-items-center gap-3 position-relative">
-                <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                     style="width: 48px; height: 48px; background: #FFF3E0;">
-                    <span class="material-symbols-outlined fs-4" style="color: #E65100;">pending_actions</span>
+    <!-- Bento 2 (Ưu tiên #2): Lớp đang học -->
+    <div class="col-12 col-sm-6 col-xl-3" id="bento-student-classes">
+        <div class="bento-stat-card clickable h-100" onclick="window.location.href='<?= url('student/courses') ?>'" title="Bấm để mở danh sách Khóa học của tôi">
+            <div>
+                <div class="bento-header">
+                    <span class="bento-title">Lớp đang học</span>
+                    <span class="bento-value mono-num"><?= count($enrolledClasses) ?></span>
                 </div>
-                <div>
-                    <div class="d-flex align-items-center gap-2">
-                        <h3 class="mb-0 fw-bolder text-on-surface" style="line-height: 1.1; font-size: 1.6rem;"><?= $pendingQuizzes ?></h3>
-                        <?php if ($pendingQuizzes > 0): ?>
-                            <span class="badge bg-danger rounded-pill px-2 py-1 small" style="font-size: 0.65rem;">Cần nộp</span>
-                        <?php endif; ?>
-                    </div>
-                    <p class="mb-0 text-outline small fw-semibold">Bài tập cần hoàn thành</p>
+                <div class="d-flex justify-content-between bento-desc mb-2">
+                    <span>Khóa theo học <?= $studentPeriodLabel ?></span>
+                    <span class="fw-semibold text-dark"><?= count($enrolledClasses) ?> lớp đang mở</span>
+                </div>
+                <div class="bento-progress-track">
+                    <div class="bento-progress-fill" style="width: <?= min(100, max(25, count($enrolledClasses) * 35)) ?>%"></div>
                 </div>
             </div>
-        </a>
+            <div class="bento-footer justify-content-start">
+                <?php if ($nextSession): ?>
+                    <button type="button" class="bento-action-pill pill-action-primary border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-student-schedule', this);" title="Xổ thông tin ca học hôm nay">
+                        <span class="bento-status-dot dot-primary"></span>Vào lớp ca <?= date('H:i', strtotime($nextSession['start_time'])) ?> <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php else: ?>
+                    <button type="button" class="bento-action-pill pill-action-primary border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-student-schedule', this);" title="Xổ danh sách lớp học">
+                        <span class="bento-status-dot dot-primary"></span>Xem khóa học <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php endif; ?>
+            </div>
+        </div>
     </div>
 
-    <!-- Card 3: Chuyên cần (SVG Progress Ring) -->
-    <div class="col-6 col-lg-3">
-        <a href="<?= url('student/reports') ?>#paneAttendance" class="text-decoration-none">
-            <div class="bento-stat-card h-100 d-flex align-items-center justify-content-between gap-2 p-3">
-                <div class="d-flex align-items-center gap-2.5">
-                    <div>
-                        <h3 class="mb-0 fw-bolder text-dark" style="line-height: 1.1; font-size: 1.5rem;"><?= (int)$attendance ?>%</h3>
-                        <p class="mb-0 text-outline small fw-semibold">Chuyên cần</p>
-                        <span class="badge bg-success-subtle text-success extra-small rounded-pill mt-1" style="font-size: 0.65rem;">
-                            <?= e($attendanceStats['health']['label'] ?? 'Đạt chuẩn') ?>
-                        </span>
-                    </div>
+    <!-- Bento 3 (Ưu tiên #3): Tỷ lệ chuyên cần -->
+    <div class="col-12 col-sm-6 col-xl-3" id="bento-student-attendance">
+        <div class="bento-stat-card clickable h-100" onclick="window.location.href='<?= url('student/reports/learning-path') ?>'" title="Bấm để mở Lộ trình học tập & Chuyên cần">
+            <div>
+                <div class="bento-header">
+                    <span class="bento-title">Tỷ lệ chuyên cần</span>
+                    <span class="bento-value mono-num"><?= (int)$attendance ?>%</span>
                 </div>
-                <?php 
-                    $attVal = min(100, max(0, (int)$attendance));
-                    $cAtt = 2 * M_PI * 16;
-                    $offAtt = $cAtt - ($cAtt * $attVal / 100);
-                ?>
-                <div class="position-relative d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
-                    <svg width="44" height="44" viewBox="0 0 44 44">
-                        <circle cx="22" cy="22" r="16" fill="none" stroke="var(--surface-container-high)" stroke-width="3.5"/>
-                        <circle cx="22" cy="22" r="16" fill="none" stroke="#2E7D32" stroke-width="3.5"
-                                stroke-dasharray="<?= $cAtt ?>" stroke-dashoffset="<?= $offAtt ?>"
-                                stroke-linecap="round" transform="rotate(-90 22 22)"/>
-                    </svg>
-                    <span class="material-symbols-outlined position-absolute fs-6 text-success">verified</span>
+                <div class="d-flex justify-content-between bento-desc mb-2">
+                    <span>Chuyên cần <?= $studentPeriodLabel ?></span>
+                    <span class="fw-medium <?= (int)$attendance >= 80 ? 'text-primary' : 'text-danger' ?>">Chuẩn thi 80%</span>
+                </div>
+                <div class="bento-progress-track">
+                    <div class="bento-progress-fill" style="width: <?= min(100, max(0, (int)$attendance)) ?>%; background-color: <?= (int)$attendance >= 80 ? 'var(--dashboard-success)' : 'var(--dashboard-danger)' ?>;"></div>
                 </div>
             </div>
-        </a>
+            <div class="bento-footer justify-content-start">
+                <button type="button" class="bento-action-pill pill-action-<?= (int)$attendance >= 80 ? 'success' : 'danger' ?> border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-student-attendance', this);" title="Xổ bảng đối chiếu điều kiện dự thi">
+                    <span class="bento-status-dot dot-<?= (int)$attendance >= 80 ? 'success' : 'danger' ?>"></span>Xem điều kiện thi <span class="action-arrow">&darr;</span>
+                </button>
+            </div>
+        </div>
     </div>
 
-    <!-- Card 4: Điểm TB (GPA & Target Progress Bar) -->
-    <div class="col-6 col-lg-3">
-        <a href="<?= url('student/reports') ?>#paneGrades" class="text-decoration-none">
-            <div class="bento-stat-card h-100 d-flex flex-column justify-content-between p-3">
-                <div class="d-flex align-items-center justify-content-between gap-2">
-                    <div>
-                        <h3 class="mb-0 fw-bolder text-on-surface" style="line-height: 1.1; font-size: 1.5rem;"><?= $gpa ?><span class="fs-6 text-outline fw-medium">/9.0</span></h3>
-                        <p class="mb-0 text-outline small fw-semibold">Band hiện tại</p>
-                    </div>
-                    <?php 
-                        $gpaNum = is_numeric($gpa) ? (float)$gpa : 0;
-                        $gpaPct = min(100, max(0, round(($gpaNum / 9.0) * 100)));
-                        $offGpa = $cAtt - ($cAtt * $gpaPct / 100);
-                        $targetScore = 7.0;
-                        $targetPct = $targetScore > 0 ? min(100, round(($gpaNum / $targetScore) * 100)) : 0;
-                        if ($targetPct === 0 && $gpaNum > 0) $targetPct = 95;
-                    ?>
-                    <div class="position-relative d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
-                        <svg width="44" height="44" viewBox="0 0 44 44">
-                            <circle cx="22" cy="22" r="16" fill="none" stroke="var(--surface-container-high)" stroke-width="3.5"/>
-                            <circle cx="22" cy="22" r="16" fill="none" stroke="#F49819" stroke-width="3.5"
-                                    stroke-dasharray="<?= $cAtt ?>" stroke-dashoffset="<?= $offGpa ?>"
-                                    stroke-linecap="round" transform="rotate(-90 22 22)"/>
-                        </svg>
-                        <span class="material-symbols-outlined position-absolute fs-6" style="color: #F49819;">military_tech</span>
-                    </div>
+    <!-- Bento 4 (Ưu tiên #4): Band điểm hiện tại -->
+    <?php
+        $gpaNum = is_numeric($gpa) ? (float)$gpa : 0;
+        $targetScore = 7.0;
+        $targetPct = $targetScore > 0 ? min(100, round(($gpaNum / $targetScore) * 100)) : 0;
+        if ($targetPct === 0 && $gpaNum > 0) $targetPct = 95;
+    ?>
+    <div class="col-12 col-sm-6 col-xl-3" id="bento-student-grades">
+        <div class="bento-stat-card clickable h-100" onclick="window.location.href='<?= url('student/reports/analytics') ?>'" title="Bấm để mở Báo cáo Phân tích điểm & Kỹ năng">
+            <div>
+                <div class="bento-header">
+                    <span class="bento-title">Band điểm hiện tại</span>
+                    <span class="bento-value mono-num"><?= is_numeric($gpa) ? number_format((float)$gpa, 1) : e($gpa) ?><span style="font-size: 0.82rem; font-weight: 500; color: var(--dashboard-text-muted);">/9.0</span></span>
                 </div>
-                <div class="mt-2 pt-2 border-top">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                        <span class="badge bg-warning-subtle text-dark extra-small rounded-pill" style="font-size: 0.65rem;">Mục tiêu 7.0</span>
-                        <span class="extra-small fw-bold text-warning" style="font-size: 0.68rem;">Đạt <?= $targetPct ?>%</span>
-                    </div>
-                    <div class="progress" style="height: 5px; border-radius: 999px;">
-                        <div class="progress-bar bg-warning" style="width: <?= $targetPct ?>%;" title="Tiến độ đạt mục tiêu: <?= $targetPct ?>%"></div>
-                    </div>
+                <div class="d-flex justify-content-between bento-desc mb-2">
+                    <span>Đánh giá gần nhất</span>
+                    <span class="fw-semibold text-primary">Mục tiêu <?= number_format($targetScore, 1) ?> (<?= $targetPct ?>%)</span>
+                </div>
+                <div class="bento-progress-track">
+                    <div class="bento-progress-fill" style="width: <?= $targetPct ?>%"></div>
                 </div>
             </div>
-        </a>
+            <div class="bento-footer justify-content-start">
+                <button type="button" class="bento-action-pill pill-action-primary border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-student-grades', this);" title="Xổ tiến trình nâng band và đăng ký thi thử">
+                    <span class="bento-status-dot dot-primary"></span>Đăng ký thi thử <span class="action-arrow">&darr;</span>
+                </button>
+            </div>
+        </div>
     </div>
 </div>
 
-<!-- ══════════════════════════════════════════
-     3. ACTION CENTER: NHIỆM VỤ THEO 3 KỸ NĂNG
-══════════════════════════════════════════ -->
-<div class="card-custom p-4 mb-4 border-0 shadow-sm rounded-4" id="actionCenter" style="background: var(--surface-container-lowest);">
-    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-        <div>
-            <h5 class="fw-bolder mb-0 d-flex align-items-center gap-2">
-                <span class="material-symbols-outlined text-danger">notification_important</span>
-                Nhiệm vụ bài tập & Kiểm tra
-            </h5>
+<!-- ═══ BENTO INLINE ACTION DRAWER (NGĂN KÉO XỔ XUỐNG DƯỚI HÀNG BENTO) ═══ -->
+<div id="bentoActionDrawer" class="bento-action-drawer collapse mb-4">
+    <div class="drawer-card rounded-4 p-3.5 p-md-4">
+        <!-- Header của Drawer -->
+        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2.5">
+            <div class="d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary fs-5">tune</span>
+                <span class="drawer-header-title" id="bentoDrawerHeading">Chi tiết xử lý nhanh</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 extra-small fw-bold" onclick="closeBentoDrawer()">
+                <i class="fa-solid fa-xmark me-1"></i> Thu gọn
+            </button>
         </div>
-        <div class="d-flex align-items-center gap-2 flex-wrap">
-            <a href="<?= url('student/quizzes?skill_type=listening') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold small d-flex align-items-center gap-1">
-                <span class="material-symbols-outlined fs-6">headphones</span>
-                <span>Nghe</span>
-            </a>
-            <a href="<?= url('student/quizzes?skill_type=reading') ?>" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold small d-flex align-items-center gap-1">
-                <span class="material-symbols-outlined fs-6">menu_book</span>
-                <span>Đọc</span>
-            </a>
-            <a href="<?= url('student/quizzes?skill_type=writing') ?>" class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-bold small d-flex align-items-center gap-1 text-dark">
-                <span class="material-symbols-outlined fs-6">edit_note</span>
-                <span>Viết</span>
-            </a>
-            <a href="<?= url('student/quizzes') ?>" class="btn btn-sm btn-light rounded-pill px-3 fw-bold small border">
-                Tất cả bài
-            </a>
-        </div>
-    </div>
 
-    <?php if (!empty($pendingTasks)): ?>
-        <div class="d-flex flex-column gap-3">
-            <?php foreach (array_slice($pendingTasks, 0, 6) as $task): ?>
-            <div class="task-item-card d-flex align-items-center justify-content-between flex-wrap gap-3 clickable-row <?= $task['urgency'] === 'urgent' ? 'pulse-urgent' : '' ?>" style="cursor: pointer;" onclick="window.location.href='<?= e($task['url']) ?>'">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                         style="width: 44px; height: 44px; background: <?= $task['icon_bg'] ?>;">
-                        <span class="material-symbols-outlined fs-5" style="color: <?= $task['icon_color'] ?>;">
-                            <?= e($task['icon']) ?>
-                        </span>
-                    </div>
-                    <div>
-                        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-                            <span class="badge <?= $task['badge_class'] ?> fw-bold" style="font-size: 0.7rem;">
-                                <?= e($task['type_label']) ?>
-                            </span>
-                            <span class="fw-bold text-on-surface fs-6"><?= e($task['title']) ?></span>
+        <!-- Pane 1: Nhiệm vụ bài tập cần nộp gấp -->
+        <div class="drawer-pane d-none" id="drawer-student-tasks">
+            <?php if (!empty($pendingTasks)): ?>
+                <div class="row g-2">
+                    <?php foreach (array_slice($pendingTasks, 0, 4) as $task): ?>
+                    <div class="col-12 col-md-6">
+                        <div class="drawer-item d-flex align-items-center justify-content-between gap-2">
+                            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                <span class="material-symbols-outlined text-danger fs-5 flex-shrink-0">edit_note</span>
+                                <div class="overflow-hidden">
+                                    <p class="mb-0 fw-bold text-dark text-truncate small"><?= e($task['title'] ?? 'Bài tập') ?></p>
+                                    <p class="mb-0 text-muted extra-small text-truncate">Lớp: <?= e($task['class_name'] ?? '—') ?> · <?= e($task['badge_text'] ?? 'Chờ nộp') ?></p>
+                                </div>
+                            </div>
+                            <a href="<?= e($task['url']) ?>" class="btn btn-sm btn-danger rounded-pill px-3 py-1 extra-small fw-bold flex-shrink-0">
+                                Làm bài
+                            </a>
                         </div>
-                        <p class="text-outline small mb-0">
-                            Lớp: <strong class="text-on-surface"><?= e($task['class_name']) ?></strong> · <?= e($task['sub_info']) ?>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+                <div class="text-end mt-2">
+                    <a href="<?= url('student/quizzes') ?>" class="small fw-bold text-primary text-decoration-none">
+                        Xem toàn bộ bài tập &rarr;
+                    </a>
+                </div>
+            <?php else: ?>
+                <p class="text-muted small mb-0 py-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Bạn đã nộp đầy đủ tất cả bài tập. Hãy luyện tập thêm kỹ năng!</p>
+            <?php endif; ?>
+        </div>
+
+        <!-- Pane 2: Thông tin buổi học hôm nay -->
+        <div class="drawer-pane d-none" id="drawer-student-schedule">
+            <?php if ($nextSession): ?>
+                <div class="p-3 rounded-3 bg-light border d-flex align-items-center justify-content-between flex-wrap gap-3">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="badge bg-primary rounded-pill px-2.5 py-0.5 extra-small">Buổi học kế tiếp</span>
+                            <strong class="text-dark small"><?= date('d/m/Y', strtotime($nextSession['session_date'])) ?></strong>
+                        </div>
+                        <h6 class="fw-bold mb-1 text-dark"><?= e($nextSession['class_name']) ?></h6>
+                        <p class="text-muted small mb-0">
+                            Ca: <strong><?= date('H:i', strtotime($nextSession['start_time'])) ?> - <?= date('H:i', strtotime($nextSession['end_time'])) ?></strong>
+                            <?php if (!empty($nextSession['room'])): ?> · Phòng: <strong><?= e($nextSession['room']) ?></strong><?php endif; ?>
+                            <?php if (!empty($nextSession['teacher_name'])): ?> · GV: <?= e($nextSession['teacher_name']) ?><?php endif; ?>
                         </p>
                     </div>
+                    <a href="<?= url('student/schedule') ?>" class="btn btn-primary btn-sm rounded-pill px-3 py-1.5 fw-bold">
+                        Vào lịch học &rarr;
+                    </a>
                 </div>
+            <?php else: ?>
+                <p class="text-muted small mb-0 py-2"><i class="fa-solid fa-calendar-day text-primary me-1"></i> Bạn không có buổi học nào diễn ra trong hôm nay.</p>
+            <?php endif; ?>
+        </div>
 
-                <div class="d-flex align-items-center gap-3 ms-auto">
-                    <!-- Deadline Badge -->
-                    <?php if ($task['urgency'] === 'urgent'): ?>
-                        <span class="badge bg-danger text-white rounded-pill px-3 py-2 fw-bold d-flex align-items-center gap-1">
-                            <span class="material-symbols-outlined fs-6">local_fire_department</span>
-                            <?= e($task['badge_text']) ?>
-                        </span>
-                    <?php elseif ($task['urgency'] === 'warning'): ?>
-                        <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-bold d-flex align-items-center gap-1">
-                            <span class="material-symbols-outlined fs-6">hourglass_top</span>
-                            <?= e($task['badge_text']) ?>
-                        </span>
-                    <?php else: ?>
-                        <span class="badge rounded-pill px-3 py-2 fw-semibold d-flex align-items-center gap-1" style="background: var(--surface-container-high); color: var(--on-surface-variant);">
-                            <span class="material-symbols-outlined fs-6">calendar_month</span>
-                            <?= e($task['badge_text']) ?>
-                        </span>
-                    <?php endif; ?>
-
-                    <!-- Action Button -->
-                    <a href="<?= e($task['url']) ?>" class="btn btn-sm btn-primary rounded-pill px-3 py-2 fw-bold d-flex align-items-center gap-1" onclick="event.stopPropagation();">
-                        <span>Làm bài</span>
-                        <span class="material-symbols-outlined fs-6">arrow_forward</span>
+        <!-- Pane 3: Điều kiện dự thi kết khóa -->
+        <div class="drawer-pane d-none" id="drawer-student-attendance">
+            <div class="p-2">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                    <span class="fw-bold text-dark">Kiểm tra điều kiện dự thi kết thúc khóa</span>
+                    <span class="badge bg-<?= (int)$attendance >= 80 ? 'success' : 'danger' ?>-subtle text-<?= (int)$attendance >= 80 ? 'success' : 'danger' ?> rounded-pill px-3 py-1 fw-bold">
+                        Chuyên cần: <?= (int)$attendance ?>% (<?= (int)$attendance >= 80 ? 'Đủ điều kiện' : 'Nguy cơ cấm thi' ?>)
+                    </span>
+                </div>
+                <p class="text-secondary small mb-2">Quy chế trung tâm yêu cầu học viên tham dự tối thiểu <strong>80%</strong> số buổi học của khóa để đủ điều kiện tham gia kỳ thi cuối khóa.</p>
+                <div class="d-flex gap-2">
+                    <a href="<?= url('student/reports/learning-path') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-bold">
+                        Xem chi tiết các buổi điểm danh &rarr;
                     </a>
                 </div>
             </div>
-            <?php endforeach; ?>
         </div>
-    <?php else: ?>
-        <div class="text-center py-5">
-            <span class="material-symbols-outlined text-success d-block mb-2" style="font-size: 3.5rem;">task_alt</span>
-            <h6 class="fw-bolder text-dark mb-1">Tuyệt vời! Bạn đã hoàn thành tất cả bài tập</h6>
-            <p class="text-outline small mb-0">Không có bài tập Nghe, Đọc, Viết nào đang chờ nộp. Hãy nghỉ ngơi hoặc ôn luyện thêm nhé!</p>
+
+        <!-- Pane 4: Mục tiêu & Đăng ký thi thử -->
+        <div class="drawer-pane d-none" id="drawer-student-grades">
+            <div class="p-2">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                    <span class="fw-bold text-dark">Lộ trình nâng Band & Thi thử Mock Test</span>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-bold">
+                        Hiện tại: <?= is_numeric($gpa) ? number_format((float)$gpa, 1) : e($gpa) ?> / Mục tiêu: <?= number_format($targetScore, 1) ?>
+                    </span>
+                </div>
+                <p class="text-secondary small mb-3">Tham gia các kỳ thi thử mô phỏng 100% đề thi thật để đánh giá chính xác sự tiến bộ kỹ năng Nghe, Đọc, Viết.</p>
+                <div class="d-flex gap-2">
+                    <a href="<?= url('student/reports/analytics') ?>" class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 fw-bold">
+                        Xem phân tích điểm năng lực &rarr;
+                    </a>
+                    <a href="<?= url('student/quizzes') ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1.5 fw-bold">
+                        Bộ đề luyện tập
+                    </a>
+                </div>
+            </div>
         </div>
-    <?php endif; ?>
+    </div>
 </div>
+
+<script>
+function toggleBentoActionDrawer(targetPaneId, pillBtn) {
+    const drawer = document.getElementById('bentoActionDrawer');
+    if (!drawer) return;
+
+    const isOpen = drawer.classList.contains('show');
+    const isCurrentActive = pillBtn && pillBtn.classList.contains('active');
+
+    document.querySelectorAll('.bento-action-pill').forEach(p => p.classList.remove('active'));
+
+    if (isOpen && isCurrentActive) {
+        closeBentoDrawer();
+        return;
+    }
+
+    if (pillBtn) pillBtn.classList.add('active');
+
+    drawer.querySelectorAll('.drawer-pane').forEach(pane => {
+        pane.classList.add('d-none');
+    });
+
+    const targetPane = document.getElementById(targetPaneId);
+    if (targetPane) {
+        targetPane.classList.remove('d-none');
+    }
+
+    const headerTitle = document.getElementById('bentoDrawerHeading');
+    if (headerTitle && pillBtn) {
+        headerTitle.textContent = pillBtn.innerText.replace(/[↓→]/g, '').trim();
+    }
+
+    if (!isOpen) {
+        drawer.classList.remove('collapse');
+        drawer.classList.add('show');
+    }
+    drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeBentoDrawer() {
+    const drawer = document.getElementById('bentoActionDrawer');
+    if (!drawer) return;
+    drawer.classList.remove('show');
+    drawer.classList.add('collapse');
+    document.querySelectorAll('.bento-action-pill').forEach(p => p.classList.remove('active'));
+}
+</script>
+
+
 
 <!-- ══════════════════════════════════════════
      4. TIẾN TRÌNH & BIỂU ĐỒ ĐIỂM 3 KỸ NĂNG

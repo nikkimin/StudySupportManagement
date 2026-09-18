@@ -1,7 +1,7 @@
 <?php
 class ContractController extends Controller
 {
-    private const PER_PAGE = 15;
+    private const PER_PAGE = 20;
     private ContractModel $contractModel;
     private UserModel $userModel;
 
@@ -16,11 +16,12 @@ class ContractController extends Controller
     public function index(): void
     {
         $keyword = trim($_GET['search'] ?? '');
-        $type = $_GET['type'] ?? '';
+        $type = trim($_GET['type'] ?? '');
+        $status = trim($_GET['status'] ?? '');
         $page = max(1, (int)($_GET['page'] ?? 1));
 
-        $contracts = $this->contractModel->getAllWithUser($keyword, $type, $page, self::PER_PAGE);
-        $total = $this->contractModel->countAllWithUser($keyword, $type);
+        $contracts = $this->contractModel->getAllWithUser($keyword, $type, $status, $page, self::PER_PAGE);
+        $total = $this->contractModel->countAllWithUser($keyword, $type, $status);
 
         $this->view('admin/contracts/index', [
             'title' => 'Quản lý Hợp đồng',
@@ -28,6 +29,7 @@ class ContractController extends Controller
             'contracts' => $contracts,
             'search' => $keyword,
             'type' => $type,
+            'status' => $status,
             'page' => $page,
             'total' => $total,
             'totalPages' => (int)ceil($total / self::PER_PAGE)

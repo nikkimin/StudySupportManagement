@@ -143,6 +143,26 @@ if ($targetStudentId > 0) {
 </div>
 <?php endif; ?>
 
+<!-- Quick Filter & Search -->
+<div class="card-custom p-0 overflow-hidden border-0 mb-4" style="background:var(--surface-container-lowest,#fff);">
+    <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center">
+        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold sub-filter-pill btn-primary text-white shadow-sm" data-filter="all">Tất cả học viên</button>
+        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold sub-filter-pill btn-outline-secondary" data-filter="done">Đã nộp bài</button>
+        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold sub-filter-pill btn-outline-secondary" data-filter="not_done">Chưa nộp bài</button>
+        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold sub-filter-pill btn-outline-secondary" data-filter="pass">Đạt chuẩn (&ge; <?= $passScore ?>)</button>
+        <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold sub-filter-pill btn-outline-secondary" data-filter="fail">Chưa đạt (&lt; <?= $passScore ?>)</button>
+    </div>
+    <div class="px-4 py-3 border-bottom m-0 bg-light-subtle d-flex flex-column flex-md-row gap-2 justify-content-between align-items-md-center">
+        <div class="position-relative flex-grow-1" style="max-width:500px;">
+            <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3 text-muted" style="font-size:1.1rem;pointer-events:none;">search</span>
+            <input type="text" id="subSearchInput" class="form-control rounded-pill border-0 ps-5 pe-3 py-2" placeholder="Tìm kiếm tên học viên, email..." style="background:white;font-size:0.875rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+        </div>
+        <div id="subFilterCountInfo" class="badge rounded-pill fw-bold px-3 py-2 bg-primary-subtle text-primary" style="font-size:0.85rem;">
+            <?= $totalStudents ?> học viên
+        </div>
+    </div>
+</div>
+
 <!-- Bảng kết quả -->
 <div class="card card-body border-0 shadow-sm rounded-4 p-0 overflow-hidden mb-4">
     <div class="table-responsive">
@@ -156,7 +176,7 @@ if ($targetStudentId > 0) {
                     <th class="px-3 py-3 text-center">Điểm cao nhất</th>
                     <th class="px-3 py-3 text-center">Đánh giá</th>
                     <th class="px-3 py-3">Lần nộp gần nhất</th>
-                    <th class="px-3 py-3 text-center">Hành động</th>
+                    <th class="px-3 py-3 text-center">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -185,6 +205,9 @@ if ($targetStudentId > 0) {
                     ?>
                     <tr id="student-row-<?= (int)$s['id'] ?>" 
                         data-student-id="<?= (int)$s['id'] ?>" 
+                        data-status="<?= $done ? 'done' : 'not_done' ?>"
+                        data-eval="<?= $done ? ($passed ? 'pass' : 'fail') : 'not_done' ?>"
+                        data-search="<?= strtolower(e($s['full_name'] . ' ' . $s['email'])) ?>"
                         class="student-submission-row <?= $isHidden ? 'student-row-hidden' : '' ?>">
                         <td class="px-4 py-3 text-secondary fw-semibold"><?= $idx + 1 ?></td>
                         <td class="px-3 py-3">
@@ -271,8 +294,8 @@ if ($targetStudentId > 0) {
                             <div class="d-flex align-items-center justify-content-center gap-2">
                             <?php if ($done): ?>
                                 <div class="dropdown">
-                                    <button class="btn btn-sm btn-outline-primary rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                        Xem bài &amp; Xử lý
+                                    <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác &amp; Xử lý bài làm">
+                                        <span class="material-symbols-outlined fs-5">settings</span>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="min-width: 250px;">
                                         <?php foreach ($s['attempts'] as $ai => $att): 
@@ -361,6 +384,15 @@ if ($targetStudentId > 0) {
                 <?php endif; ?>
             </tbody>
         </table>
+    </div>
+    <!-- Footer phân trang học sinh -->
+    <div class="px-4 py-3 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2" id="subPaginationContainer" style="background:white;">
+        <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;" id="subPaginationInfo">
+            Hiển thị <span class="fw-bold" id="subPageShowingCount">0</span> / <span class="fw-bold" id="subPageTotalCount"><?= $totalStudents ?></span> học viên
+        </p>
+        <nav>
+            <ul class="pagination pagination-sm mb-0 gap-1 align-items-center" id="subPaginationNav"></ul>
+        </nav>
     </div>
 </div>
 
@@ -621,4 +653,141 @@ function exportGradesToCSV() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 }
+
+// Client-side Filter and Pagination (20 items per page)
+(function() {
+    let currentFilter = 'all';
+    let currentKeyword = '';
+    let currentPage = 1;
+    const perPage = 20;
+
+    const rows = Array.from(document.querySelectorAll('.student-submission-row'));
+    const searchInput = document.getElementById('subSearchInput');
+    const filterPills = document.querySelectorAll('.sub-filter-pill');
+    const countBadge = document.getElementById('subFilterCountInfo');
+    const pageShowingCount = document.getElementById('subPageShowingCount');
+    const pageTotalCount = document.getElementById('subPageTotalCount');
+    const paginationNav = document.getElementById('subPaginationNav');
+
+    function applyFilterAndPagination() {
+        let matched = [];
+        rows.forEach(r => {
+            const status = r.dataset.status || '';
+            const ev = r.dataset.eval || '';
+            const search = (r.dataset.search || '').toLowerCase();
+
+            let matchesFilter = true;
+            if (currentFilter === 'done' && status !== 'done') matchesFilter = false;
+            else if (currentFilter === 'not_done' && status !== 'not_done') matchesFilter = false;
+            else if (currentFilter === 'pass' && ev !== 'pass') matchesFilter = false;
+            else if (currentFilter === 'fail' && ev !== 'fail') matchesFilter = false;
+
+            let matchesSearch = true;
+            if (currentKeyword && !search.includes(currentKeyword)) matchesSearch = false;
+
+            if (matchesFilter && matchesSearch) {
+                matched.push(r);
+            }
+        });
+
+        const total = matched.length;
+        const totalPages = Math.ceil(total / perPage) || 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        const startIdx = (currentPage - 1) * perPage;
+        const endIdx = startIdx + perPage;
+
+        rows.forEach(r => r.style.display = 'none');
+        matched.slice(startIdx, endIdx).forEach(r => r.style.display = '');
+
+        if (countBadge) countBadge.textContent = total + ' học viên';
+        if (pageShowingCount) pageShowingCount.textContent = Math.min(total, endIdx - startIdx);
+        if (pageTotalCount) pageTotalCount.textContent = total;
+
+        renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages) {
+        if (!paginationNav) return;
+        paginationNav.innerHTML = '';
+        if (totalPages <= 1) return;
+
+        // Prev
+        const prevLi = document.createElement('li');
+        prevLi.className = `page-item ${currentPage <= 1 ? 'disabled' : ''}`;
+        prevLi.innerHTML = `<button type="button" class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"><span class="material-symbols-outlined fs-6">chevron_left</span></button>`;
+        if (currentPage > 1) {
+            prevLi.onclick = () => { currentPage--; applyFilterAndPagination(); };
+        }
+        paginationNav.appendChild(prevLi);
+
+        // Page buttons
+        const start = Math.max(1, currentPage - 2);
+        const end = Math.min(totalPages, currentPage + 2);
+
+        if (start > 1) {
+            addPageBtn(1);
+            if (start > 2) addEllipsis();
+        }
+
+        for (let p = start; p <= end; p++) {
+            addPageBtn(p);
+        }
+
+        if (end < totalPages) {
+            if (end < totalPages - 1) addEllipsis();
+            addPageBtn(totalPages);
+        }
+
+        // Next
+        const nextLi = document.createElement('li');
+        nextLi.className = `page-item ${currentPage >= totalPages ? 'disabled' : ''}`;
+        nextLi.innerHTML = `<button type="button" class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"><span class="material-symbols-outlined fs-6">chevron_right</span></button>`;
+        if (currentPage < totalPages) {
+            nextLi.onclick = () => { currentPage++; applyFilterAndPagination(); };
+        }
+        paginationNav.appendChild(nextLi);
+    }
+
+    function addPageBtn(p) {
+        const li = document.createElement('li');
+        const isActive = (p === currentPage);
+        li.className = `page-item ${isActive ? 'active' : ''}`;
+        li.innerHTML = `<button type="button" class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center ${isActive ? 'text-white' : 'bg-white shadow-xs text-outline'}" style="width:32px;height:32px;${isActive ? 'background-color:var(--primary);' : ''}">${p}</button>`;
+        li.onclick = () => { currentPage = p; applyFilterAndPagination(); };
+        paginationNav.appendChild(li);
+    }
+
+    function addEllipsis() {
+        const li = document.createElement('li');
+        li.className = 'page-item disabled';
+        li.innerHTML = `<span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span>`;
+        paginationNav.appendChild(li);
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            currentKeyword = this.value.trim().toLowerCase();
+            currentPage = 1;
+            applyFilterAndPagination();
+        });
+    }
+
+    filterPills.forEach(btn => {
+        btn.addEventListener('click', function() {
+            filterPills.forEach(b => {
+                b.classList.remove('btn-primary', 'text-white', 'shadow-sm');
+                b.classList.add('btn-outline-secondary');
+            });
+            this.classList.remove('btn-outline-secondary');
+            this.classList.add('btn-primary', 'text-white', 'shadow-sm');
+            currentFilter = this.dataset.filter || 'all';
+            currentPage = 1;
+            applyFilterAndPagination();
+        });
+    });
+
+    applyFilterAndPagination();
+})();
 </script>

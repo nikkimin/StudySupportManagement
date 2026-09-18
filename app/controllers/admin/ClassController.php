@@ -2,7 +2,7 @@
 
 class ClassController extends Controller
 {
-    private const PER_PAGE = 12;
+    private const PER_PAGE = 20;
     private ClassModel  $classModel;
     private CourseModel $courseModel;
     private UserModel   $userModel;

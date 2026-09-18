@@ -309,6 +309,29 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
 <!-- PANE 1: BÀI TẬP & ĐỀ THI HIỆN HÀNH          -->
 <!-- ========================================== -->
 <div id="paneCurrentQuizzes">
+    <!-- Quick Filter Pills -->
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <?php
+        $curSkill = $_GET['skill_type'] ?? '';
+        $quizBaseUrl = url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes');
+        $quickSkillOpts = [
+            ''          => 'Tất cả kỹ năng',
+            'listening' => 'Listening (Nghe)',
+            'reading'   => 'Reading (Đọc)',
+            'writing'   => 'Writing (Viết)',
+        ];
+        foreach ($quickSkillOpts as $qKey => $qLbl):
+            $isActive = ($qKey === '' && empty($curSkill)) || ($curSkill === $qKey);
+            $targetUrl = ($qKey === '')
+                ? $quizBaseUrl . '?' . http_build_query(array_diff_key($_GET, ['skill_type' => '']))
+                : $quizBaseUrl . '?' . http_build_query(array_merge($_GET, ['skill_type' => $qKey, 'page' => 1]));
+        ?>
+            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary bg-white' ?>" style="font-size:0.8rem;">
+                <?= $qLbl ?>
+            </a>
+        <?php endforeach; ?>
+    </div>
+
     <!-- ===== Filters ===== -->
     <form method="GET" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>" class="card card-body border-0 shadow-sm rounded-4 mb-4" style="background:var(--surface-container-lowest);">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -418,7 +441,7 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                             <th>Số lượng câu</th>
                             <th>Hạn nộp</th>
                             <th>Trạng thái</th>
-                            <th style="width: 15%">Hành động</th>
+                            <th class="text-end pe-4" style="width: 100px;">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -511,20 +534,20 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                                 </form>
                                 <?php endif; ?>
                             </td>
-                            <td>
+                            <td class="text-end pe-4">
                                 <div class="dropdown">
-                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill px-3" type="button" data-bs-toggle="dropdown">
-                                        Quản lý
+                                    <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                        <span class="material-symbols-outlined fs-5">settings</span>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
                                         <li>
                                             <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}") ?>">
-                                                <span class="material-symbols-outlined text-primary">visibility</span> Xem chi tiết
+                                                <span class="material-symbols-outlined text-primary fs-5">visibility</span> Xem chi tiết
                                             </a>
                                         </li>
                                         <li>
                                             <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/{$quiz['id']}/submissions") ?>">
-                                                <span class="material-symbols-outlined text-success">assessment</span> Sổ điểm kết quả
+                                                <span class="material-symbols-outlined text-success fs-5">assessment</span> Sổ điểm kết quả
                                             </a>
                                         </li>
                                         <?php if (!empty($quiz['is_in_library']) || $currentTab === 'library'): ?>
@@ -532,12 +555,12 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                                         <?php if (!empty($quiz['document_slug'])): ?>
                                         <li>
                                             <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2 text-primary" href="<?= url('tai-lieu/' . $quiz['document_slug']) ?>" target="_blank">
-                                                <span class="material-symbols-outlined">menu_book</span> Xem trong Kho tài liệu
+                                                <span class="material-symbols-outlined fs-5">menu_book</span> Xem trong Kho tài liệu
                                             </a>
                                         </li>
                                         <li>
                                             <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2 text-success" href="<?= url('tai-lieu/' . $quiz['document_slug'] . '/lam-bai') ?>" target="_blank">
-                                                <span class="material-symbols-outlined">play_arrow</span> Làm thử bài tự luyện
+                                                <span class="material-symbols-outlined fs-5">play_arrow</span> Làm thử bài tự luyện
                                             </a>
                                         </li>
                                         <?php endif; ?>
@@ -546,7 +569,7 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                                             <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/return-from-document/{$quiz['id']}") ?>" class="m-0">
                                                 <?= csrfField() ?>
                                                 <button type="submit" class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2 text-warning border-0 bg-transparent w-100 text-start" onclick="return confirm('Bạn có chắc muốn chuyển bài này trở lại menu Bài tập & Đề thi không? Bài sẽ không còn hiển thị ở menu Tài liệu.')">
-                                                    <span class="material-symbols-outlined">keyboard_return</span> Chuyển lại về Đề thi
+                                                    <span class="material-symbols-outlined fs-5">keyboard_return</span> Chuyển lại về Đề thi
                                                 </button>
                                             </form>
                                         </li>
@@ -555,22 +578,22 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                                         <li><hr class="dropdown-divider"></li>
                                         <li>
                                             <button type="button" class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2 text-primary border-0 bg-transparent w-100 text-start" onclick="openPublishModal(<?= $quiz['id'] ?>, <?= htmlspecialchars(json_encode($quiz['title'])) ?>, '<?= e($quiz['skill_type']) ?>', <?= (int)($quiz['duration_minutes'] ?: 60) ?>)">
-                                                <span class="material-symbols-outlined">drive_file_move</span> Chuyển sang Kho tài liệu
+                                                <span class="material-symbols-outlined fs-5">drive_file_move</span> Chuyển sang Kho tài liệu
                                             </button>
                                         </li>
                                         <?php endif; ?>
                                         <?php if (currentRole() !== ROLE_MANAGER): ?>
+                                        <li><hr class="dropdown-divider"></li>
                                         <li>
                                             <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/edit/{$quiz['id']}") ?>">
-                                                <span class="material-symbols-outlined text-warning">edit</span> Chỉnh sửa
+                                                <span class="material-symbols-outlined text-warning fs-5">edit</span> Chỉnh sửa
                                             </a>
                                         </li>
-                                        <li><hr class="dropdown-divider"></li>
                                         <li>
                                             <form method="POST" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . "/quizzes/delete/{$quiz['id']}") ?>" class="form-delete-quiz" data-title="<?= e($quiz['title']) ?>">
                                                 <?= csrfField() ?>
                                                 <button type="submit" class="dropdown-item rounded-3 text-danger d-flex align-items-center gap-2 py-2 w-100 text-start border-0 bg-transparent">
-                                                    <span class="material-symbols-outlined">delete</span> Xóa bài
+                                                    <span class="material-symbols-outlined fs-5">delete</span> Xóa bài
                                                 </button>
                                             </form>
                                         </li>
@@ -583,6 +606,50 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                     </tbody>
                 </table>
             </div>
+            <!-- Footer: tổng số + phân trang -->
+            <?php if (($totalPages ?? 1) > 1): ?>
+            <div class="px-4 py-3 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2" style="background:white;">
+                <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;">
+                    Hiển thị <span class="fw-bold"><?= count($quizzes) ?></span> / <span class="fw-bold"><?= $total ?? count($quizzes) ?></span> bài kiểm tra
+                </p>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0 gap-1 align-items-center">
+                        <li class="page-item <?= ($page ?? 1) <= 1 ? 'disabled' : '' ?>">
+                            <a class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"
+                               href="<?= $quizBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) - 1])) ?>">
+                                <span class="material-symbols-outlined fs-6">chevron_left</span>
+                            </a>
+                        </li>
+                        <?php
+                        $totalP = $totalPages ?? 1;
+                        $curP   = $page ?? 1;
+                        $start  = max(1, $curP - 2);
+                        $end    = min($totalP, $curP + 2);
+                        if ($start > 1): ?>
+                            <li class="page-item"><a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-white shadow-xs text-outline" style="width:32px;height:32px;" href="<?= $quizBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => 1])) ?>">1</a></li>
+                            <?php if ($start > 2): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+                        <?php endif; ?>
+                        <?php for ($p = $start; $p <= $end; $p++): ?>
+                            <li class="page-item <?= $p === $curP ? 'active' : '' ?>">
+                                <a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center <?= $p === $curP ? 'text-white' : 'bg-white shadow-xs text-outline' ?>" style="width:32px;height:32px;<?= $p === $curP ? 'background-color:var(--primary);' : '' ?>" href="<?= $quizBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => $p])) ?>">
+                                    <?= $p ?>
+                                </a>
+                            </li>
+                        <?php endfor; ?>
+                        <?php if ($end < $totalP): ?>
+                            <?php if ($end < $totalP - 1): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+                            <li class="page-item"><a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-white shadow-xs text-outline" style="width:32px;height:32px;" href="<?= $quizBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => $totalP])) ?>"><?= $totalP ?></a></li>
+                        <?php endif; ?>
+                        <li class="page-item <?= ($page ?? 1) >= $totalP ? 'disabled' : '' ?>">
+                            <a class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"
+                               href="<?= $quizBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) + 1])) ?>">
+                                <span class="material-symbols-outlined fs-6">chevron_right</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            <?php endif; ?>
         </div>
     <?php else: ?>
         <!-- ===== Empty State ===== -->
@@ -677,7 +744,7 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                             <th class="text-center" style="width: 130px;">Phân loại</th>
                             <th class="text-center" style="width: 130px;">Điểm số</th>
                             <th class="text-center" style="width: 120px;">Trạng thái</th>
-                            <th class="text-end" style="width: 130px;">Hành động</th>
+                            <th class="text-end pe-4" style="width: 100px;">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -795,31 +862,34 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                                     </span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-end">
-                                <div class="d-inline-flex align-items-center gap-1">
-                                    <a href="<?= url($baseRole . "/quizzes/review/{$att['id']}") ?>" 
-                                       class="btn btn-sm btn-outline-primary rounded-pill px-2.5 py-1 d-inline-flex align-items-center gap-1"
-                                       style="font-size: 0.78rem;"
-                                       title="Xem chi tiết bài làm của học viên">
-                                        <span class="material-symbols-outlined" style="font-size: 0.95rem;">visibility</span> Xem
-                                    </a>
-                                    <a href="<?= url($baseRole . "/quizzes/{$att['quiz_id']}/submissions?student_id=" . (int)$att['student_id'] . "&attempt_id=" . (int)$att['id']) ?>" 
-                                       class="btn btn-sm btn-light border rounded-circle d-inline-flex align-items-center justify-content-center text-secondary"
-                                       style="width: 28px; height: 28px; padding: 0;"
-                                       title="Mở sổ điểm và xem bài làm của học viên này">
-                                        <span class="material-symbols-outlined" style="font-size: 0.95rem;">format_list_bulleted</span>
-                                    </a>
-                                    <?php if (currentRole() === ROLE_ADMIN): ?>
-                                        <form method="POST" action="<?= url('admin/quizzes/attempts/' . (int)$att['id'] . '/delete') ?>" class="d-inline form-delete-attempt" onsubmit="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn lịch sử làm bài này của học viên <?= e(addslashes($att['student_name'])) ?>?\nHành động này không thể hoàn tác.');">
-                                            <?= csrfField() ?>
-                                            <button type="submit" 
-                                                    class="btn btn-sm btn-outline-danger rounded-circle d-inline-flex align-items-center justify-content-center"
-                                                    style="width: 28px; height: 28px; padding: 0;"
-                                                    title="Xóa vĩnh viễn lượt làm bài này (Chỉ Admin)">
-                                                <span class="material-symbols-outlined" style="font-size: 0.95rem;">delete</span>
-                                            </button>
-                                        </form>
-                                    <?php endif; ?>
+                            <td class="text-end pe-4">
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                        <span class="material-symbols-outlined fs-5">settings</span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+                                        <li>
+                                            <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url($baseRole . "/quizzes/review/{$att['id']}") ?>">
+                                                <span class="material-symbols-outlined text-primary fs-5">visibility</span> Xem chi tiết bài làm
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url($baseRole . "/quizzes/{$att['quiz_id']}/submissions?student_id=" . (int)$att['student_id'] . "&attempt_id=" . (int)$att['id']) ?>">
+                                                <span class="material-symbols-outlined text-success fs-5">format_list_bulleted</span> Mở sổ điểm kết quả
+                                            </a>
+                                        </li>
+                                        <?php if (currentRole() === ROLE_ADMIN): ?>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <form method="POST" action="<?= url('admin/quizzes/attempts/' . (int)$att['id'] . '/delete') ?>" class="m-0 form-delete-attempt" onsubmit="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn lịch sử làm bài này của học viên <?= e(addslashes($att['student_name'])) ?>?\nHành động này không thể hoàn tác.');">
+                                                <?= csrfField() ?>
+                                                <button type="submit" class="dropdown-item rounded-3 text-danger d-flex align-items-center gap-2 py-2 w-100 text-start border-0 bg-transparent">
+                                                    <span class="material-symbols-outlined fs-5">delete</span> Xóa vĩnh viễn bài làm
+                                                </button>
+                                            </form>
+                                        </li>
+                                        <?php endif; ?>
+                                    </ul>
                                 </div>
                             </td>
                         </tr>
@@ -862,7 +932,7 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                             <th class="text-center">Số câu</th>
                             <th>Hạn nộp</th>
                             <th class="text-center">Trạng thái</th>
-                            <th class="text-end" style="width: 140px;">Hành động</th>
+                            <th class="text-end pe-4" style="width: 100px;">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -913,14 +983,23 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                                     </form>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-end">
-                                <div class="d-inline-flex gap-1">
-                                    <a href="<?= url($baseRole . "/quizzes/{$aq['id']}/submissions") ?>" class="btn btn-sm btn-outline-success rounded-pill px-2.5 py-1" style="font-size:0.78rem;">
-                                        Sổ điểm
-                                    </a>
-                                    <a href="<?= url($baseRole . "/quizzes/{$aq['id']}") ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1" style="font-size:0.78rem;">
-                                        Chi tiết
-                                    </a>
+                            <td class="text-end pe-4">
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                        <span class="material-symbols-outlined fs-5">settings</span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+                                        <li>
+                                            <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url($baseRole . "/quizzes/{$aq['id']}") ?>">
+                                                <span class="material-symbols-outlined text-primary fs-5">visibility</span> Xem chi tiết
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url($baseRole . "/quizzes/{$aq['id']}/submissions") ?>">
+                                                <span class="material-symbols-outlined text-success fs-5">assessment</span> Sổ điểm kết quả
+                                            </a>
+                                        </li>
+                                    </ul>
                                 </div>
                             </td>
                         </tr>

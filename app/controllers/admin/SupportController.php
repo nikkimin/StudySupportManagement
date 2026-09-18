@@ -15,12 +15,23 @@ class SupportController extends Controller
     public function index(): void
     {
         $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
-        $requests = $this->supportModel->getAllWithFilters([
-            'status' => trim($_GET['status'] ?? ''),
-            'request_type' => trim($_GET['request_type'] ?? ''),
-            'q' => trim($_GET['q'] ?? ''),
-            'role' => trim($_GET['role'] ?? ''),
+        $status = trim($_GET['status'] ?? '');
+        $requestType = trim($_GET['request_type'] ?? '');
+        $q = trim($_GET['q'] ?? '');
+        $role = trim($_GET['role'] ?? '');
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        $perPage = 20;
+
+        $allRequests = $this->supportModel->getAllWithFilters([
+            'status' => $status,
+            'request_type' => $requestType,
+            'q' => $q,
+            'role' => $role,
         ]);
+        $total = count($allRequests);
+        $totalPages = (int)ceil($total / $perPage);
+        $requests = array_slice($allRequests, ($page - 1) * $perPage, $perPage);
+
         $activeClasses = (new ClassModel())->getAllWithCourse();
         $activeClasses = array_values(array_filter($activeClasses, fn($class) => $class['status'] === 'active'));
         
@@ -28,6 +39,13 @@ class SupportController extends Controller
             'title'    => 'Quản lý yêu cầu hỗ trợ',
             'requests' => $requests,
             'sort'     => $sort,
+            'status'   => $status,
+            'request_type' => $requestType,
+            'q'        => $q,
+            'role'     => $role,
+            'page'     => $page,
+            'total'    => $total,
+            'totalPages' => $totalPages,
             'currentUser' => $this->session->currentUser(),
             'activeClasses' => $activeClasses,
         ], 'admin');

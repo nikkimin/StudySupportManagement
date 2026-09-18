@@ -22,30 +22,76 @@ class AssessmentController extends Controller
 
     public function index(): void
     {
-        $role = $this->session->get('user_role');
-        $userId = (int)$this->session->get('user_id');
-        $keyword = trim($_GET['keyword'] ?? '');
+        $role       = $this->session->get('user_role');
+        $userId     = (int)$this->session->get('user_id');
+        $keyword    = trim($_GET['keyword'] ?? '');
+        $classId    = (int)($_GET['class_id'] ?? 0);
+        $result     = trim($_GET['result'] ?? 'all');
+        $bandRange  = trim($_GET['band_range'] ?? '');
+        $fromDate   = trim($_GET['from_date'] ?? '');
+        $toDate     = trim($_GET['to_date'] ?? '');
+        $page       = max(1, (int)($_GET['page'] ?? 1));
+        $perPage    = 20;
 
-        if ($role === ROLE_STUDENT) {
-            $reports = $this->assessmentModel->getFiltered($keyword, $userId);
-        } elseif ($role === ROLE_TEACHER) {
-            // Teacher can see all reports, but we can filter if needed
-            $reports = $this->assessmentModel->getFiltered($keyword);
-        } else {
-            // Admin and Manager can see all reports
-            $reports = $this->assessmentModel->getFiltered($keyword);
+        $studentFilterId = ($role === ROLE_STUDENT) ? $userId : 0;
+        $allReports = $this->assessmentModel->getFiltered($keyword, $studentFilterId, $classId);
+
+        // Filter by result (Pass/Fail)
+        if ($result !== 'all' && $result !== '') {
+            $allReports = array_values(array_filter($allReports, function($r) use ($result) {
+                $isPass = ($r['rating_result'] ?? 'Pass') === 'Pass';
+                return $result === 'pass' ? $isPass : !$isPass;
+            }));
         }
+
+        // Filter by band range
+        if ($bandRange !== '') {
+            $allReports = array_values(array_filter($allReports, function($r) use ($bandRange) {
+                $band = (float)($r['overall_band'] ?? 0);
+                if ($bandRange === 'under_5') return $band > 0 && $band < 5.0;
+                if ($bandRange === '5_65') return $band >= 5.0 && $band <= 6.5;
+                if ($bandRange === '7_plus') return $band >= 7.0;
+                return true;
+            }));
+        }
+
+        // Filter by date range
+        if ($fromDate !== '' || $toDate !== '') {
+            $allReports = array_values(array_filter($allReports, function($r) use ($fromDate, $toDate) {
+                $repDate = !empty($r['report_date']) ? date('Y-m-d', strtotime($r['report_date'])) : date('Y-m-d', strtotime($r['created_at']));
+                if ($fromDate !== '' && $repDate < $fromDate) return false;
+                if ($toDate !== '' && $repDate > $toDate) return false;
+                return true;
+            }));
+        }
+
+        $total = count($allReports);
+        $totalPages = (int)ceil($total / $perPage);
+        $reports = array_slice($allReports, ($page - 1) * $perPage, $perPage);
 
         $changeModel = new ChangeRequestModel();
         $pendingMap = $changeModel->getPendingMap(ChangeRequestModel::ENTITY_ASSESSMENT);
 
+        // Fetch classes for filter dropdown
+        $classes = $this->classModel->all('name', 'ASC');
+
         $this->view('assessments/index', [
-            'title' => 'Phiếu đánh giá kết quả',
-            'reports' => $reports,
-            'role' => $role,
+            'title'       => 'Phiếu đánh giá kết quả',
+            'reports'     => $reports,
+            'role'        => $role,
             'currentUser' => $this->session->currentUser(),
-            'keyword' => $keyword,
-            'pendingMap' => $pendingMap
+            'keyword'     => $keyword,
+            'classId'     => $classId,
+            'result'      => $result,
+            'bandRange'   => $bandRange,
+            'fromDate'    => $fromDate,
+            'toDate'      => $toDate,
+            'classes'     => $classes,
+            'page'        => $page,
+            'perPage'     => $perPage,
+            'total'       => $total,
+            'totalPages'  => $totalPages,
+            'pendingMap'  => $pendingMap
         ], $this->getRoleLayout());
     }
 

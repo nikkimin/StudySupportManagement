@@ -22,6 +22,29 @@
 </form>
 
 <div class="card-custom p-0 overflow-hidden border-0">
+    <!-- Quick Filter Pills -->
+    <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center" style="background:white;">
+        <?php
+        $curCatArr = (array)($_GET['category'] ?? []);
+        $quickOpts = [
+            'all'     => 'Tất cả tin tức',
+            'Tin tức' => 'Tin tức chung',
+            'IELTS'   => 'IELTS',
+            'Sự kiện' => 'Sự kiện',
+            'Khác'    => 'Khác',
+        ];
+        foreach ($quickOpts as $optKey => $optLbl):
+            $isActive = ($optKey === 'all' && empty($curCatArr)) || (count($curCatArr) === 1 && in_array($optKey, $curCatArr));
+            $targetUrl = ($optKey === 'all')
+                ? url('admin/news?' . http_build_query(array_diff_key($_GET, ['category' => ''])))
+                : url('admin/news?' . http_build_query(array_merge($_GET, ['category' => [$optKey], 'page' => 1])));
+        ?>
+            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
+                <?= $optLbl ?>
+            </a>
+        <?php endforeach; ?>
+    </div>
+
     <!-- Filter -->
     <form method="GET" action="<?= url('admin/news') ?>" class="px-4 py-3 border-bottom m-0" style="background-color: var(--surface-container-low);">
         <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
@@ -212,7 +235,7 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Người Tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Ngày Tạo</th>
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder column-extra" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Cập nhật</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Hành động</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder text-end" style="font-size:0.75rem; letter-spacing:1px; border-color:var(--outline-variant);">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
