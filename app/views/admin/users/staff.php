@@ -13,6 +13,29 @@
 <?php endif; ?>
 
 <div class="card-custom p-0 overflow-hidden border-0 mb-4">
+    <!-- Quick Filter Pills -->
+    <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center" style="background:white;">
+        <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
+        <?php
+        $curRoleArr = (array)($role ?? []);
+        $quickOpts = [
+            'all'     => 'Tất cả nhân sự',
+            'teacher' => 'Giáo viên',
+            'manager' => 'Quản lý',
+            'admin'   => 'Quản trị viên',
+        ];
+        foreach ($quickOpts as $optKey => $optLbl):
+            $isActive = ($optKey === 'all' && (empty($curRoleArr) || count($curRoleArr) >= 3)) || (count($curRoleArr) === 1 && in_array($optKey, $curRoleArr));
+            $targetUrl = ($optKey === 'all')
+                ? url('admin/users/staff?' . http_build_query(array_diff_key($_GET, ['role' => ''])))
+                : url('admin/users/staff?' . http_build_query(array_merge($_GET, ['role' => [$optKey], 'page' => 1])));
+        ?>
+            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
+                <?= $optLbl ?>
+            </a>
+        <?php endforeach; ?>
+    </div>
+
     <!-- Filter -->
     <form method="GET" action="<?= url('admin/users/staff') ?>" class="px-4 py-3 border-bottom m-0 bg-surface-container-low" id="filterForm">
         <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">

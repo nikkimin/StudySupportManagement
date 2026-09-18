@@ -1,7 +1,7 @@
 <?php
 class EnrollmentController extends Controller
 {
-    private const PER_PAGE = 15;
+    private const PER_PAGE = 20;
     private EnrollmentModel $enrollmentModel;
 
     public function __construct() {

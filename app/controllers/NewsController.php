@@ -19,24 +19,49 @@ class NewsController extends Controller
     {
         $newsModel = new NewsModel();
         
-        $keyword = trim($_GET['keyword'] ?? '');
-        $category = $_GET['category'] ?? 'all';
+        $keyword    = trim($_GET['keyword'] ?? '');
+        $category   = $_GET['category'] ?? 'all';
         $accessType = $_GET['access_type'] ?? 'all';
-        $role = $this->session->get('user_role') ?? '';
+        $fromDate   = trim($_GET['from_date'] ?? '');
+        $toDate     = trim($_GET['to_date'] ?? '');
+        $page       = max(1, (int)($_GET['page'] ?? 1));
+        $perPage    = 20;
+        $role       = $this->session->get('user_role') ?? '';
 
         if (!empty($_GET['is_internal'])) {
             $accessType = 'internal';
         }
 
-        $newsList = $newsModel->getFilteredNews($keyword, $category, $accessType, $role);
+        $allNews = $newsModel->getFilteredNews($keyword, $category, $accessType, $role);
+
+        // Filter by date range
+        if ($fromDate !== '' || $toDate !== '') {
+            $allNews = array_values(array_filter($allNews, function($item) use ($fromDate, $toDate) {
+                $created = date('Y-m-d', strtotime($item['created_at']));
+                if ($fromDate !== '' && $created < $fromDate) return false;
+                if ($toDate !== '' && $created > $toDate) return false;
+                return true;
+            }));
+        }
+
+        $total = count($allNews);
+        $totalPages = (int)ceil($total / $perPage);
+        $newsList = array_slice($allNews, ($page - 1) * $perPage, $perPage);
 
         return $this->view('news/index', [
-            'newsList' => $newsList,
-            'title' => 'Tin tức - EduCenter',
-            'currentCategory' => $category,
+            'newsList'          => $newsList,
+            'title'             => 'Tin tức - EduCenter',
+            'currentCategory'   => $category,
             'currentAccessType' => $accessType,
-            'userRole' => $role,
-            'isNewsPage' => true 
+            'fromDate'          => $fromDate,
+            'toDate'            => $toDate,
+            'keyword'           => $keyword,
+            'userRole'          => $role,
+            'page'              => $page,
+            'perPage'           => $perPage,
+            'total'             => $total,
+            'totalPages'        => $totalPages,
+            'isNewsPage'        => true 
         ], $this->getDashboardLayout());
     }
 

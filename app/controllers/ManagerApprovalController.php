@@ -2,7 +2,7 @@
 
 class ManagerApprovalController extends Controller
 {
-    private const PER_PAGE = 15;
+    private const PER_PAGE = 20;
     private ChangeRequestModel $changeRequestModel;
 
     public function __construct()

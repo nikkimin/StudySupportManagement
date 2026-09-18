@@ -4,10 +4,9 @@ class EnrollmentModel extends Model
 {
     protected string $table = 'enrollments';
 
-    public function getCoursesWithClass(int $studentId): array
+    public function getCoursesWithClass(int $studentId, ?string $status = 'active'): array
     {
-        return $this->db->query(
-            "SELECT e.id as enrollment_id, e.enrolled_at, e.status as enroll_status,
+        $sql = "SELECT e.id as enrollment_id, e.enrolled_at, e.status as enroll_status,
                     c.id as course_id, c.name as course_name, c.description, c.thumbnail as course_thumbnail,
                     c.level, c.duration, c.entry_score, c.target_score,
                     cl.id as class_id, cl.name as class_name, cl.schedule, cl.room, cl.image as class_image,
@@ -17,10 +16,18 @@ class EnrollmentModel extends Model
              JOIN courses c  ON e.course_id = c.id
              LEFT JOIN classes cl ON e.class_id = cl.id
              LEFT JOIN users u   ON cl.teacher_id = u.id
-             WHERE e.student_id = ? AND e.status = 'active'
-             ORDER BY e.enrolled_at DESC",
-            [$studentId]
-        );
+             WHERE e.student_id = ?";
+        $params = [$studentId];
+        if ($status !== null && $status !== 'all') {
+            $sql .= " AND e.status = ?";
+            $params[] = $status;
+        } elseif ($status === 'all') {
+            $sql .= " AND e.status != 'dropped'";
+        } else {
+            $sql .= " AND e.status = 'active'";
+        }
+        $sql .= " ORDER BY e.enrolled_at DESC";
+        return $this->db->query($sql, $params);
     }
 
     public function countActive(int $studentId): int

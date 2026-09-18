@@ -1,7 +1,7 @@
 <?php
 class CourseController extends Controller
 {
-    private const PER_PAGE      = 12;
+    private const PER_PAGE      = 20;
     private const VALID_STATUS  = ['draft', 'active', 'inactive'];
 
     private CourseModel $courseModel;

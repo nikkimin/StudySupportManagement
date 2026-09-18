@@ -667,7 +667,7 @@ function initTableControls(tableId, searchInputId, paginationId, infoId, selectF
     const filterSelect = selectFilterId ? document.getElementById(selectFilterId) : null;
     
     let currentPage = 1;
-    const rowsPerPage = 5;
+    const rowsPerPage = 20;
     
     function updateTable() {
         const rows = Array.from(table.querySelectorAll('tbody tr:not(.no-data)'));

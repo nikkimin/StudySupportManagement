@@ -16,12 +16,35 @@ class ClassController extends Controller
     public function index(): void
     {
         $teacherId = (int) $this->session->currentUser()['id'];
-        $classes   = $this->classModel->getByTeacher($teacherId);
+        $keyword   = trim($_GET['search'] ?? '');
+        $status    = trim($_GET['status'] ?? '');
+        $page      = max(1, (int)($_GET['page'] ?? 1));
+        $perPage   = 20;
+
+        $allClasses = $this->classModel->getByTeacher($teacherId);
         $classSessionModel = new ClassSessionModel();
+
+        // Filter by status if requested
+        if ($status !== '') {
+            $allClasses = array_values(array_filter($allClasses, fn($c) => ($c['status'] ?? '') === $status));
+        }
+
+        // Filter by keyword if requested
+        if ($keyword !== '') {
+            $kwLower = mb_strtolower($keyword, 'UTF-8');
+            $allClasses = array_values(array_filter($allClasses, function($c) use ($kwLower) {
+                return (str_contains(mb_strtolower($c['name'] ?? '', 'UTF-8'), $kwLower))
+                    || (str_contains(mb_strtolower($c['course_name'] ?? '', 'UTF-8'), $kwLower));
+            }));
+        }
+
+        $total = count($allClasses);
+        $totalPages = (int)ceil($total / $perPage);
+        $classes = array_slice($allClasses, ($page - 1) * $perPage, $perPage);
 
         // Đếm số bài học + học viên cho mỗi lớp
         foreach ($classes as &$c) {
-            $c['lesson_count']  = count($this->lessonModel->getByClass((int) $c['id']));//đếm số bài học của lớp
+            $c['lesson_count']  = count($this->lessonModel->getByClass((int) $c['id']));
             $c['student_count'] = $this->classModel->countStudents((int) $c['id']);
             
             $progress = $classSessionModel->getProgress((int) $c['id']);
@@ -29,11 +52,17 @@ class ClassController extends Controller
             $c['taught_sessions'] = $progress['taught'];
             $c['missing_lesson_date'] = $classSessionModel->getMissingLessonSession((int) $c['id']);
         }
+        unset($c);
 
         $this->view('teacher/classes/index', [
             'title'       => 'Lớp học của tôi',
             'currentUser' => $this->session->currentUser(),
             'classes'     => $classes,
+            'status'      => $status,
+            'search'      => $keyword,
+            'page'        => $page,
+            'total'       => $total,
+            'totalPages'  => $totalPages,
         ], 'teacher');
     }
 

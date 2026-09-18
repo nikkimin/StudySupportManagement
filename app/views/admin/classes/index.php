@@ -38,6 +38,30 @@ if (class_exists('ChangeRequestModel')) {
 
 <!-- Filter -->
 <form method="GET" action="<?= url('admin/classes') ?>" id="filterForm">
+    <!-- Quick Filter Pills -->
+    <div class="p-3 mb-3 rounded-4 border bg-white d-flex flex-wrap gap-2 align-items-center shadow-xs">
+        <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
+        <?php
+        $curClassStatus = (array)($filterStatus ?? []);
+        $classStatusOpts = [
+            'all'       => 'Tất cả lớp',
+            'active'    => 'Đang mở',
+            'pending'   => 'Sắp mở',
+            'completed' => 'Kết thúc',
+            'inactive'  => 'Tạm dừng',
+        ];
+        foreach ($classStatusOpts as $cKey => $cLbl):
+            $isActive = ($cKey === 'all' && empty($curClassStatus)) || in_array($cKey, $curClassStatus);
+            $targetUrl = ($cKey === 'all')
+                ? url('admin/classes?' . http_build_query(array_diff_key($_GET, ['status' => ''])))
+                : url('admin/classes?' . http_build_query(array_merge($_GET, ['status' => [$cKey], 'page' => 1])));
+        ?>
+            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
+                <?= $cLbl ?>
+            </a>
+        <?php endforeach; ?>
+    </div>
+
     <div class="p-4 mb-4 rounded-4" style="background:var(--surface-container-low);">
         <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
             <div class="d-flex flex-column flex-md-row gap-2 flex-grow-1" style="max-width: 600px;">

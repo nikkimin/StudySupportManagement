@@ -309,6 +309,30 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
 <!-- PANE 1: BÀI TẬP & ĐỀ THI HIỆN HÀNH          -->
 <!-- ========================================== -->
 <div id="paneCurrentQuizzes">
+    <!-- Quick Filter Pills -->
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
+        <?php
+        $curSkill = $_GET['skill_type'] ?? '';
+        $quizBaseUrl = url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes');
+        $quickSkillOpts = [
+            ''          => 'Tất cả kỹ năng',
+            'listening' => 'Listening (Nghe)',
+            'reading'   => 'Reading (Đọc)',
+            'writing'   => 'Writing (Viết)',
+        ];
+        foreach ($quickSkillOpts as $qKey => $qLbl):
+            $isActive = ($qKey === '' && empty($curSkill)) || ($curSkill === $qKey);
+            $targetUrl = ($qKey === '')
+                ? $quizBaseUrl . '?' . http_build_query(array_diff_key($_GET, ['skill_type' => '']))
+                : $quizBaseUrl . '?' . http_build_query(array_merge($_GET, ['skill_type' => $qKey, 'page' => 1]));
+        ?>
+            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary bg-white' ?>" style="font-size:0.8rem;">
+                <?= $qLbl ?>
+            </a>
+        <?php endforeach; ?>
+    </div>
+
     <!-- ===== Filters ===== -->
     <form method="GET" action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/quizzes') ?>" class="card card-body border-0 shadow-sm rounded-4 mb-4" style="background:var(--surface-container-lowest);">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -583,6 +607,50 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                     </tbody>
                 </table>
             </div>
+            <!-- Footer: tổng số + phân trang -->
+            <?php if (($totalPages ?? 1) > 1): ?>
+            <div class="px-4 py-3 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2" style="background:white;">
+                <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;">
+                    Hiển thị <span class="fw-bold"><?= count($quizzes) ?></span> / <span class="fw-bold"><?= $total ?? count($quizzes) ?></span> bài kiểm tra
+                </p>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0 gap-1 align-items-center">
+                        <li class="page-item <?= ($page ?? 1) <= 1 ? 'disabled' : '' ?>">
+                            <a class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"
+                               href="<?= $quizBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) - 1])) ?>">
+                                <span class="material-symbols-outlined fs-6">chevron_left</span>
+                            </a>
+                        </li>
+                        <?php
+                        $totalP = $totalPages ?? 1;
+                        $curP   = $page ?? 1;
+                        $start  = max(1, $curP - 2);
+                        $end    = min($totalP, $curP + 2);
+                        if ($start > 1): ?>
+                            <li class="page-item"><a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-white shadow-xs text-outline" style="width:32px;height:32px;" href="<?= $quizBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => 1])) ?>">1</a></li>
+                            <?php if ($start > 2): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+                        <?php endif; ?>
+                        <?php for ($p = $start; $p <= $end; $p++): ?>
+                            <li class="page-item <?= $p === $curP ? 'active' : '' ?>">
+                                <a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center <?= $p === $curP ? 'text-white' : 'bg-white shadow-xs text-outline' ?>" style="width:32px;height:32px;<?= $p === $curP ? 'background-color:var(--primary);' : '' ?>" href="<?= $quizBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => $p])) ?>">
+                                    <?= $p ?>
+                                </a>
+                            </li>
+                        <?php endfor; ?>
+                        <?php if ($end < $totalP): ?>
+                            <?php if ($end < $totalP - 1): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+                            <li class="page-item"><a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-white shadow-xs text-outline" style="width:32px;height:32px;" href="<?= $quizBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => $totalP])) ?>"><?= $totalP ?></a></li>
+                        <?php endif; ?>
+                        <li class="page-item <?= ($page ?? 1) >= $totalP ? 'disabled' : '' ?>">
+                            <a class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"
+                               href="<?= $quizBaseUrl . '?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) + 1])) ?>">
+                                <span class="material-symbols-outlined fs-6">chevron_right</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            <?php endif; ?>
         </div>
     <?php else: ?>
         <!-- ===== Empty State ===== -->

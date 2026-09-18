@@ -66,6 +66,13 @@ class QuizController extends Controller
             });
         }
 
+        $allFilteredQuizzes = array_values($quizzes);
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        $perPage = 20;
+        $total = count($allFilteredQuizzes);
+        $totalPages = (int)ceil($total / $perPage);
+        $pagedQuizzes = array_slice($allFilteredQuizzes, ($page - 1) * $perPage, $perPage);
+
         $attemptsHistory = $this->quizModel->getAttemptsHistoryForTeacher(
             $this->isAdmin() ? 0 : $teacherId,
             $_GET
@@ -74,12 +81,15 @@ class QuizController extends Controller
         $this->view('teacher/quizzes/index', [
             'title'           => 'Quản lý bài kiểm tra',
             'currentUser'     => $this->session->currentUser(),
-            'quizzes'         => array_values($quizzes),
+            'quizzes'         => $pagedQuizzes,
             'classes'         => $this->getAvailableClasses($teacherId),
             'attemptsHistory' => $attemptsHistory,
             'currentTab'      => $currentTab,
             'quizzesCount'    => $quizzesCount,
             'libraryCount'    => $libraryCount,
+            'page'            => $page,
+            'total'           => $total,
+            'totalPages'      => $totalPages,
         ], $this->getLayout());
     }
 
@@ -756,16 +766,41 @@ class QuizController extends Controller
         $teacherId = $this->isAdmin() ? 0 : (int) $this->session->currentUser()['id'];
         $tab = trim($_GET['tab'] ?? 'pending');
         if ($tab !== 'graded') $tab = 'pending';
+        $search = trim($_GET['search'] ?? '');
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        $perPage = 20;
 
-        $pending = $this->quizModel->getPendingWritingByTeacher($teacherId);
-        $graded  = $this->quizModel->getGradedWritingByTeacher($teacherId);
+        $allPending = $this->quizModel->getPendingWritingByTeacher($teacherId);
+        $allGraded  = $this->quizModel->getGradedWritingByTeacher($teacherId);
+
+        if ($search !== '') {
+            $kw = mb_strtolower($search, 'UTF-8');
+            $filterFn = fn($w) => str_contains(mb_strtolower($w['student_name'] ?? '', 'UTF-8'), $kw)
+                || str_contains(mb_strtolower($w['quiz_title'] ?? '', 'UTF-8'), $kw);
+            $allPending = array_values(array_filter($allPending, $filterFn));
+            $allGraded  = array_values(array_filter($allGraded, $filterFn));
+        }
+
+        $activeList = ($tab === 'graded') ? $allGraded : $allPending;
+        $total = count($activeList);
+        $totalPages = (int)ceil($total / $perPage);
+        $pagedList = array_slice($activeList, ($page - 1) * $perPage, $perPage);
+
+        $pending = ($tab === 'pending') ? $pagedList : $allPending;
+        $graded  = ($tab === 'graded') ? $pagedList : $allGraded;
 
         $this->view('teacher/quizzes/pending_writing', [
-            'title'       => $tab === 'graded' ? 'Bài viết đã chấm' : 'Bài viết chờ chấm',
-            'currentUser' => $this->session->currentUser(),
-            'pending'     => $pending,
-            'graded'      => $graded,
-            'currentTab'  => $tab,
+            'title'           => $tab === 'graded' ? 'Bài viết đã chấm' : 'Bài viết chờ chấm',
+            'currentUser'     => $this->session->currentUser(),
+            'pending'         => $pending,
+            'graded'          => $graded,
+            'allPendingCount' => count($allPending),
+            'allGradedCount'  => count($allGraded),
+            'currentTab'      => $tab,
+            'search'          => $search,
+            'page'            => $page,
+            'total'           => $total,
+            'totalPages'      => $totalPages,
         ], $this->getLayout());
     }
 

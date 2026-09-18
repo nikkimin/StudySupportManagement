@@ -412,19 +412,32 @@
                                 </div>
                                 
                                 <hr class="dropdown-divider my-2 opacity-25">
-                                <h6 class="dropdown-header px-0 fw-bold text-uppercase small text-muted mb-2">Tài nguyên học tập</h6>
-                                
-                                <div class="form-check mb-2">
-                                    <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="tai-lieu" id="cat-tai-lieu" <?= in_array('tai-lieu', $selectedCategories) ? 'checked' : '' ?>>
-                                    <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-tai-lieu">Tài liệu giáo trình</label>
+                                <h6 class="dropdown-header px-0 fw-bold text-uppercase small text-muted mb-2">Thời lượng &amp; Sắp xếp</h6>
+                                <div class="mb-2">
+                                    <label class="form-label small text-muted mb-1">Thời lượng làm bài</label>
+                                    <select name="duration" class="form-select form-select-sm rounded-3">
+                                        <option value="">Tất cả thời lượng</option>
+                                        <option value="under_30" <?= ($currentDuration ?? '') === 'under_30' ? 'selected' : '' ?>>Dưới 30 phút</option>
+                                        <option value="30_60" <?= ($currentDuration ?? '') === '30_60' ? 'selected' : '' ?>>30 - 60 phút</option>
+                                        <option value="over_60" <?= ($currentDuration ?? '') === 'over_60' ? 'selected' : '' ?>>Trên 60 phút</option>
+                                    </select>
                                 </div>
-                                <div class="form-check mb-2">
-                                    <input class="form-check-input cursor-pointer" type="checkbox" name="category[]" value="bieu-mau" id="cat-bieu-mau" <?= in_array('bieu-mau', $selectedCategories) ? 'checked' : '' ?>>
-                                    <label class="form-check-label cursor-pointer w-100 fw-medium" for="cat-bieu-mau">Biểu mẫu</label>
+                                <div class="mb-3">
+                                    <label class="form-label small text-muted mb-1">Sắp xếp theo</label>
+                                    <select name="sort" class="form-select form-select-sm rounded-3">
+                                        <option value="newest" <?= ($currentSort ?? 'newest') === 'newest' ? 'selected' : '' ?>>Mới nhất</option>
+                                        <option value="oldest" <?= ($currentSort ?? '') === 'oldest' ? 'selected' : '' ?>>Cũ nhất</option>
+                                        <option value="name_asc" <?= ($currentSort ?? '') === 'name_asc' ? 'selected' : '' ?>>Tên A - Z</option>
+                                        <option value="name_desc" <?= ($currentSort ?? '') === 'name_desc' ? 'selected' : '' ?>>Tên Z - A</option>
+                                        <option value="duration_desc" <?= ($currentSort ?? '') === 'duration_desc' ? 'selected' : '' ?>>Thời lượng nhiều nhất</option>
+                                    </select>
                                 </div>
                                 
                                 <hr class="dropdown-divider my-3 opacity-25">
-                                <button type="submit" class="btn btn-filter w-100 py-2 rounded-pill">Áp dụng bộ lọc</button>
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-filter w-100 py-2 rounded-pill">Áp dụng</button>
+                                    <a href="<?= url('tai-lieu') ?>" class="btn btn-outline-secondary py-2 px-3 rounded-pill text-nowrap" style="font-size: 0.85rem;">Đặt lại</a>
+                                </div>
                             </div>
                         </div>
                         <button type="submit" class="btn btn-primary rounded-pill px-4">Tìm kiếm</button>
@@ -559,6 +572,63 @@
                     </div>
                 <?php endif; ?>
             </div>
+
+            <!-- Phân trang tối đa 20 tài liệu / trang -->
+            <?php 
+                $totP = $totalPages ?? 1;
+                $curP = $page ?? 1;
+                $totItems = $total ?? count($documentList);
+            ?>
+            <?php if (!empty($documentList)): ?>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3 mt-4 pt-3 border-top">
+                <p class="text-secondary small mb-0">
+                    Hiển thị <strong><?= min($totItems, ($curP - 1) * ($perPage ?? 20) + 1) ?> - <?= min($totItems, $curP * ($perPage ?? 20)) ?></strong> trong tổng số <strong><?= $totItems ?></strong> tài liệu / bộ đề
+                </p>
+
+                <?php if ($totP > 1): ?>
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination pagination-sm mb-0 gap-1">
+                            <li class="page-item <?= $curP <= 1 ? 'disabled' : '' ?>">
+                                <a class="page-link rounded-pill px-3 py-1.5 <?= $curP <= 1 ? 'text-muted' : 'text-primary' ?>"
+                                   href="<?= url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => $curP - 1]))) ?>">
+                                    <i class="fas fa-chevron-left me-1"></i>Trước
+                                </a>
+                            </li>
+                            <?php 
+                                $startP = max(1, $curP - 2);
+                                $endP   = min($totP, $curP + 2);
+                                if ($startP > 1):
+                            ?>
+                                <li class="page-item"><a class="page-link rounded-circle text-center" style="width:34px;height:34px;line-height:20px;" href="<?= url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => 1]))) ?>">1</a></li>
+                                <?php if ($startP > 2): ?><li class="page-item disabled"><span class="page-link border-0">…</span></li><?php endif; ?>
+                            <?php endif; ?>
+
+                            <?php for ($p = $startP; $p <= $endP; $p++): ?>
+                                <li class="page-item <?= $p === $curP ? 'active' : '' ?>">
+                                    <a class="page-link rounded-circle text-center fw-bold <?= $p === $curP ? 'bg-primary text-white border-primary shadow-sm' : 'text-dark' ?>"
+                                       style="width:34px;height:34px;line-height:20px;"
+                                       href="<?= url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => $p]))) ?>">
+                                        <?= $p ?>
+                                    </a>
+                                </li>
+                            <?php endfor; ?>
+
+                            <?php if ($endP < $totP): ?>
+                                <?php if ($endP < $totP - 1): ?><li class="page-item disabled"><span class="page-link border-0">…</span></li><?php endif; ?>
+                                <li class="page-item"><a class="page-link rounded-circle text-center" style="width:34px;height:34px;line-height:20px;" href="<?= url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => $totP]))) ?>"><?= $totP ?></a></li>
+                            <?php endif; ?>
+
+                            <li class="page-item <?= $curP >= $totP ? 'disabled' : '' ?>">
+                                <a class="page-link rounded-pill px-3 py-1.5 <?= $curP >= $totP ? 'text-muted' : 'text-primary' ?>"
+                                   href="<?= url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => $curP + 1]))) ?>">
+                                    Sau<i class="fas fa-chevron-right ms-1"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                <?php endif; ?>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
 </div>

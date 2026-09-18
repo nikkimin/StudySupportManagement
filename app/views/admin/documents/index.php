@@ -19,6 +19,32 @@
 <?php endif; ?>
 
 <div class="card-custom p-0 overflow-hidden border-0">
+    <!-- Quick Filter Pills -->
+    <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center" style="background:white;">
+        <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
+        <?php
+        $curCatArr = (array)($category ?? []);
+        $quickOpts = [
+            'all'      => 'Tất cả tài liệu',
+            'bo-de-r'  => 'Reading',
+            'bo-de-l'  => 'Listening',
+            'bo-de-w'  => 'Writing',
+            'bo-de-s'  => 'Speaking',
+            'tai-lieu' => 'Tài liệu lý thuyết',
+            'bieu-mau' => 'Biểu mẫu',
+        ];
+        foreach ($quickOpts as $optKey => $optLbl):
+            $isActive = ($optKey === 'all' && empty($curCatArr)) || (count($curCatArr) === 1 && in_array($optKey, $curCatArr));
+            $targetUrl = ($optKey === 'all')
+                ? url('admin/documents?' . http_build_query(array_diff_key($_GET, ['category' => ''])))
+                : url('admin/documents?' . http_build_query(array_merge($_GET, ['category' => [$optKey], 'page' => 1])));
+        ?>
+            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
+                <?= $optLbl ?>
+            </a>
+        <?php endforeach; ?>
+    </div>
+
     <!-- Filter -->
     <form method="GET" action="<?= url('admin/documents') ?>" class="px-4 py-3 border-bottom m-0" style="background-color: var(--surface-container-low);">
         <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">

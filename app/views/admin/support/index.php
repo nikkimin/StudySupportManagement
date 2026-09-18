@@ -111,6 +111,30 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
 </style>
 
 <div class="card-custom p-0 overflow-hidden border-0 shadow-sm filter-card mb-4">
+    <!-- Quick Filter Pills -->
+    <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center" style="background:white;">
+        <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
+        <?php
+        $curStatus = $statusFilter ?? '';
+        $quickOpts = [
+            ''                 => 'Tất cả yêu cầu',
+            'pending_approval' => 'Chờ duyệt',
+            'processing'       => 'Đang xử lý',
+            'completed'        => 'Đã hoàn thành',
+            'rejected'         => 'Bị từ chối',
+        ];
+        foreach ($quickOpts as $optKey => $optLbl):
+            $isActive = ($optKey === '' && empty($curStatus)) || ($curStatus === $optKey);
+            $targetUrl = ($optKey === '')
+                ? url('admin/support?' . http_build_query(array_diff_key($_GET, ['status' => ''])))
+                : url('admin/support?' . http_build_query(array_merge($_GET, ['status' => $optKey, 'page' => 1])));
+        ?>
+            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
+                <?= $optLbl ?>
+            </a>
+        <?php endforeach; ?>
+    </div>
+
     <div class="px-4 py-3 border-bottom m-0 bg-light-subtle">
         <form class="row g-3 align-items-center" method="get" id="filterForm">
             <input type="hidden" name="tab" value="<?= e($activeTab) ?>">
@@ -334,6 +358,70 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
                 <?php endif; ?>
             </tbody>
         </table>
+    </div>
+
+    <!-- Footer: tổng số + phân trang -->
+    <div class="px-4 py-3 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2" style="border-color:var(--outline-variant)!important;background:white;">
+        <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;">
+            Hiển thị <span class="fw-bold"><?= count($requests ?? []) ?></span>
+            / <span class="fw-bold"><?= $total ?? count($requests ?? []) ?></span> yêu cầu
+        </p>
+
+        <?php if (($totalPages ?? 1) > 1): ?>
+        <nav>
+            <ul class="pagination pagination-sm mb-0 gap-1 align-items-center">
+                <!-- Prev -->
+                <li class="page-item <?= ($page ?? 1) <= 1 ? 'disabled' : '' ?>">
+                    <a class="page-link rounded-circle border-0 text-outline bg-transparent d-flex align-items-center justify-content-center"
+                       style="width:32px;height:32px;"
+                       href="<?= url('admin/support?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) - 1]))) ?>">
+                        <span class="material-symbols-outlined fs-6">chevron_left</span>
+                    </a>
+                </li>
+
+                <!-- Pages -->
+                <?php
+                $totalP = $totalPages ?? 1;
+                $curP   = $page ?? 1;
+                $start  = max(1, $curP - 2);
+                $end    = min($totalP, $curP + 2);
+                if ($start > 1): ?>
+                <li class="page-item">
+                    <a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-transparent text-outline" style="width:32px;height:32px;"
+                       href="<?= url('admin/support?' . http_build_query(array_merge($_GET, ['page' => 1]))) ?>">1</a>
+                </li>
+                <?php if ($start > 2): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+                <?php endif; ?>
+
+                <?php for ($p = $start; $p <= $end; $p++): ?>
+                <li class="page-item <?= $p === $curP ? 'active' : '' ?>">
+                    <a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center <?= $p === $curP ? 'text-white' : 'bg-transparent text-outline' ?>"
+                       style="width:32px;height:32px;<?= $p === $curP ? 'background-color:var(--primary);' : '' ?>"
+                       href="<?= url('admin/support?' . http_build_query(array_merge($_GET, ['page' => $p]))) ?>">
+                        <?= $p ?>
+                    </a>
+                </li>
+                <?php endfor; ?>
+
+                <?php if ($end < $totalP): ?>
+                <?php if ($end < $totalP - 1): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+                <li class="page-item">
+                    <a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-transparent text-outline" style="width:32px;height:32px;"
+                       href="<?= url('admin/support?' . http_build_query(array_merge($_GET, ['page' => $totalP]))) ?>"><?= $totalP ?></a>
+                </li>
+                <?php endif; ?>
+
+                <!-- Next -->
+                <li class="page-item <?= ($page ?? 1) >= $totalP ? 'disabled' : '' ?>">
+                    <a class="page-link rounded-circle border-0 text-outline bg-transparent d-flex align-items-center justify-content-center"
+                       style="width:32px;height:32px;"
+                       href="<?= url('admin/support?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) + 1]))) ?>">
+                        <span class="material-symbols-outlined fs-6">chevron_right</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <?php endif; ?>
     </div>
 </div>
 

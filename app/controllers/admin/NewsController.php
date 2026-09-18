@@ -4,7 +4,7 @@
  */
 class NewsController extends Controller
 {
-    private const PER_PAGE = 15;
+    private const PER_PAGE = 20;
     private NewsModel $newsModel;
 
     public function __construct()

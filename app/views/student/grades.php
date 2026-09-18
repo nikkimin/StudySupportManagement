@@ -252,6 +252,19 @@ $exerciseCount  = $exerciseCount  ?? 0;
                 </button>
             </div>
         </div>
+
+        <!-- 3. Search box & filter count -->
+        <div class="mt-3 pt-3 border-top d-flex flex-column flex-md-row gap-2 justify-content-between align-items-md-center">
+            <div class="position-relative flex-grow-1" style="max-width: 480px;">
+                <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3 text-muted" style="font-size: 1.1rem; pointer-events: none;">search</span>
+                <input type="text" id="gradeSearchInput" class="form-control rounded-pill border-0 ps-5 pe-3 py-2" placeholder="Tìm theo tên bài kiểm tra, lớp học..." style="background: var(--surface-container-low); font-size: 0.875rem;">
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span id="gradeFilterCount" class="badge rounded-pill fw-bold px-3 py-2 bg-primary-subtle text-primary" style="font-size: 0.85rem;">
+                    Hiển thị: <?= $totalGrades ?> bài
+                </span>
+            </div>
+        </div>
     </div>
 
     <!-- Table content -->
@@ -297,6 +310,7 @@ $exerciseCount  = $exerciseCount  ?? 0;
                         class="grade-row-item clickable-row"
                         data-skill="<?= $g['skill_type'] ?>"
                         data-cat="<?= $g['category'] ?>"
+                        data-search="<?= strtolower(e($g['title'] . ' ' . ($g['class_name'] ?? ''))) ?>"
                         style="cursor: pointer;"
                         onclick="window.location.href='<?= $resultUrl ?>'"
                     >
@@ -437,35 +451,108 @@ $exerciseCount  = $exerciseCount  ?? 0;
                 </tbody>
             </table>
         </div>
+        <!-- Pagination Footer -->
+        <div class="px-4 py-3 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2" id="gradePaginationContainer" style="background:white;">
+            <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;" id="gradePaginationInfo">
+                Hiển thị <span class="fw-bold" id="gradeShowingCount">0</span> / <span class="fw-bold" id="gradeTotalCount"><?= count($grades) ?></span> bài làm
+            </p>
+            <nav><ul class="pagination pagination-sm mb-0 gap-1 align-items-center" id="gradePaginationNav"></ul></nav>
+        </div>
     <?php endif; ?>
 </div>
 
 <script>
-// ── Biến lưu trạng thái lọc ──
+// ── Biến lưu trạng thái lọc & phân trang (tối đa 20 / trang) ──
+const PER_PAGE = 20;
 let currentSkillFilter = 'all';
 let currentCatFilter = 'all';
+let currentSearch = '';
+let currentPage = 1;
 
 function applyFilters() {
-    const rows = document.querySelectorAll('#gradesTableBody tr.grade-row-item');
-    rows.forEach(row => {
-        const rowSkill = row.getAttribute('data-skill');
-        const rowCat   = row.getAttribute('data-cat');
+    const rows = Array.from(document.querySelectorAll('#gradesTableBody tr.grade-row-item'));
+    const filteredRows = rows.filter(row => {
+        const rowSkill  = row.getAttribute('data-skill');
+        const rowCat    = row.getAttribute('data-cat');
+        const rowSearch = row.getAttribute('data-search') || '';
 
-        const matchSkill = (currentSkillFilter === 'all' || rowSkill === currentSkillFilter);
-        const matchCat   = (currentCatFilter === 'all' || rowCat === currentCatFilter);
+        const matchSkill  = (currentSkillFilter === 'all' || rowSkill === currentSkillFilter);
+        const matchCat    = (currentCatFilter === 'all' || rowCat === currentCatFilter);
+        const matchSearch = (!currentSearch || rowSearch.includes(currentSearch));
 
-        if (matchSkill && matchCat) {
-            row.style.display = '';
-        } else {
-            row.style.display = 'none';
-        }
+        return matchSkill && matchCat && matchSearch;
     });
+
+    const totalFiltered = filteredRows.length;
+    const totalPages = Math.ceil(totalFiltered / PER_PAGE) || 1;
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    // Ẩn tất cả các dòng
+    rows.forEach(r => r.style.display = 'none');
+
+    // Hiển thị các dòng của trang hiện tại (tối đa 20)
+    const start = (currentPage - 1) * PER_PAGE;
+    const end = start + PER_PAGE;
+    const pageRows = filteredRows.slice(start, end);
+    pageRows.forEach(r => r.style.display = '');
+
+    // Cập nhật số liệu hiển thị
+    const countBadge = document.getElementById('gradeFilterCount');
+    if (countBadge) countBadge.textContent = 'Hiển thị: ' + totalFiltered + ' bài';
+    const showingCount = document.getElementById('gradeShowingCount');
+    if (showingCount) showingCount.textContent = pageRows.length;
+    const totalCount = document.getElementById('gradeTotalCount');
+    if (totalCount) totalCount.textContent = totalFiltered;
+
+    // Xây dựng điều hướng phân trang
+    const paginationContainer = document.getElementById('gradePaginationContainer');
+    const paginationNav = document.getElementById('gradePaginationNav');
+    if (paginationNav) {
+        paginationNav.innerHTML = '';
+        if (totalPages <= 1) {
+            if (paginationContainer) paginationContainer.style.display = totalFiltered > 0 ? 'flex' : 'none';
+            return;
+        }
+        if (paginationContainer) paginationContainer.style.display = 'flex';
+
+        // Nút Trước
+        const prevLi = document.createElement('li');
+        prevLi.className = 'page-item' + (currentPage === 1 ? ' disabled' : '');
+        prevLi.innerHTML = `<button class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;"><i class="fas fa-chevron-left" style="font-size:0.75rem;"></i></button>`;
+        prevLi.onclick = () => { if (currentPage > 1) { currentPage--; applyFilters(); } };
+        paginationNav.appendChild(prevLi);
+
+        // Các nút số trang
+        for (let p = 1; p <= totalPages; p++) {
+            if (p === 1 || p === totalPages || (p >= currentPage - 2 && p <= currentPage + 2)) {
+                const li = document.createElement('li');
+                li.className = 'page-item' + (p === currentPage ? ' active' : '');
+                li.innerHTML = `<button class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;font-size:0.85rem;">${p}</button>`;
+                li.onclick = () => { currentPage = p; applyFilters(); };
+                paginationNav.appendChild(li);
+            } else if (p === currentPage - 3 || p === currentPage + 3) {
+                const li = document.createElement('li');
+                li.className = 'page-item disabled';
+                li.innerHTML = `<span class="page-link border-0 bg-transparent" style="width:28px;height:34px;line-height:34px;padding:0;text-align:center;">...</span>`;
+                paginationNav.appendChild(li);
+            }
+        }
+
+        // Nút Sau
+        const nextLi = document.createElement('li');
+        nextLi.className = 'page-item' + (currentPage === totalPages ? ' disabled' : '');
+        nextLi.innerHTML = `<button class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;"><i class="fas fa-chevron-right" style="font-size:0.75rem;"></i></button>`;
+        nextLi.onclick = () => { if (currentPage < totalPages) { currentPage++; applyFilters(); } };
+        paginationNav.appendChild(nextLi);
+    }
 }
 
 function filterGradesSkill(skill, btnEl) {
     document.querySelectorAll('.grade-filter-pill').forEach(el => el.classList.remove('active'));
     if (btnEl) btnEl.classList.add('active');
     currentSkillFilter = skill;
+    currentPage = 1;
     applyFilters();
 }
 window.filterGradesSkill = filterGradesSkill;
@@ -474,9 +561,20 @@ function filterGradesCat(cat, btnEl) {
     document.querySelectorAll('.category-filter-btn').forEach(el => el.classList.remove('active'));
     if (btnEl) btnEl.classList.add('active');
     currentCatFilter = cat;
+    currentPage = 1;
     applyFilters();
 }
 window.filterGradesCat = filterGradesCat;
+
+// ── Xử lý tìm kiếm ──
+const searchInput = document.getElementById('gradeSearchInput');
+if (searchInput) {
+    searchInput.addEventListener('input', function() {
+        currentSearch = this.value.trim().toLowerCase();
+        currentPage = 1;
+        applyFilters();
+    });
+}
 
 // ── Xử lý hash URL khi deep-link ──
 function handleHashTab() {
@@ -486,6 +584,9 @@ function handleHashTab() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', handleHashTab);
+document.addEventListener('DOMContentLoaded', () => {
+    handleHashTab();
+    applyFilters();
+});
 window.addEventListener('hashchange', handleHashTab);
 </script>

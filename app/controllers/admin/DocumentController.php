@@ -1,7 +1,7 @@
 <?php
 class DocumentController extends Controller
 {
-    private const PER_PAGE = 15;
+    private const PER_PAGE = 20;
     private DocumentModel $documentModel;
 
     public function __construct()

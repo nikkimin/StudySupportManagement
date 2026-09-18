@@ -1,7 +1,7 @@
 <?php
 class UserController extends Controller
 {
-    private const PER_PAGE    = 15;
+    private const PER_PAGE    = 20;
     private const VALID_ROLES = ['admin', 'teacher', 'student', 'manager'];
 
     private UserModel $userModel;

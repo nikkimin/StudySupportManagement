@@ -82,7 +82,13 @@ class AssignmentController extends Controller
             $activeTab = 'pending';
         }
 
-        // Thống kê
+        // Filter by type & search
+        $type   = trim($_GET['type'] ?? 'all');
+        $search = trim($_GET['q'] ?? '');
+        $page   = max(1, (int)($_GET['page'] ?? 1));
+        $perPage = 20;
+
+        // Thống kê tổng quan (trước filter để KPI cards luôn đúng)
         $total     = count($assignments);
         $pending   = count(array_filter($assignments, fn($a) => $a['status'] === 'pending'));
         $submitted = count(array_filter($assignments, fn($a) => $a['status'] === 'submitted'));
@@ -93,17 +99,70 @@ class AssignmentController extends Controller
             ? round(array_sum(array_column(array_values($gradedItems), 'score')) / count($gradedItems), 1)
             : null;
 
+        // Lọc danh sách theo type và search
+        $filteredAssignments = array_filter($assignments, function($a) use ($type, $search) {
+            if ($type !== 'all' && ($a['type'] ?? '') !== $type) {
+                return false;
+            }
+            if ($search !== '') {
+                $term = mb_strtolower($search, 'UTF-8');
+                $title = mb_strtolower($a['title'] ?? '', 'UTF-8');
+                $course = mb_strtolower($a['course'] ?? '', 'UTF-8');
+                $teacher = mb_strtolower($a['teacher'] ?? '', 'UTF-8');
+                if (!str_contains($title, $term) && !str_contains($course, $term) && !str_contains($teacher, $term)) {
+                    return false;
+                }
+            }
+            return true;
+        });
+
+        // Tách theo tab
+        $pendingList   = array_values(array_filter($filteredAssignments, fn($a) => ($a['status'] ?? '') === 'pending'));
+        $submittedList = array_values(array_filter($filteredAssignments, fn($a) => ($a['status'] ?? '') === 'submitted'));
+        $gradedList    = array_values(array_filter($filteredAssignments, fn($a) => ($a['status'] ?? '') === 'graded'));
+        usort($pendingList, fn($a, $b) => strcmp($a['deadline'], $b['deadline']));
+
+        // Phân trang cho tab hiện tại (tối đa 20 items / trang)
+        $currentList = match($activeTab) {
+            'submitted' => $submittedList,
+            'graded'    => $gradedList,
+            default     => $pendingList,
+        };
+        $tabTotal   = count($currentList);
+        $totalPages = max(1, (int)ceil($tabTotal / $perPage));
+        if ($page > $totalPages) $page = $totalPages;
+        $offset     = ($page - 1) * $perPage;
+        $pagedList  = array_slice($currentList, $offset, $perPage);
+
+        // Gán lại danh sách đã phân trang cho tab tương ứng
+        if ($activeTab === 'pending') {
+            $pendingList = $pagedList;
+        } elseif ($activeTab === 'submitted') {
+            $submittedList = $pagedList;
+        } else {
+            $gradedList = $pagedList;
+        }
+
         $this->view('student/assignments', [
-            'title'       => 'Bài tập | Học viên',
-            'currentUser' => $currentUser,
-            'assignments' => $assignments,
-            'total'       => $total,
-            'pending'     => $pending,
-            'submitted'   => $submitted,
-            'graded'      => $graded,
-            'avgScore'    => $avgScore,
-            'activeTab'   => $activeTab,
-            'targetId'    => $targetId,
+            'title'         => 'Bài tập | Học viên',
+            'currentUser'   => $currentUser,
+            'assignments'   => $assignments,
+            'pendingList'   => $pendingList,
+            'submittedList' => $submittedList,
+            'gradedList'    => $gradedList,
+            'total'         => $total,
+            'pending'       => $pending,
+            'submitted'     => $submitted,
+            'graded'        => $graded,
+            'avgScore'      => $avgScore,
+            'activeTab'     => $activeTab,
+            'targetId'      => $targetId,
+            'type'          => $type,
+            'search'        => $search,
+            'page'          => $page,
+            'perPage'       => $perPage,
+            'tabTotal'      => $tabTotal,
+            'totalPages'    => $totalPages,
         ], 'student');
     }
 

@@ -23,32 +23,109 @@ $pendingCount = count($pendingMap ?? []);
 </div>
 <?php endif; ?>
 
-<!-- Bộ lọc tìm kiếm -->
-<div class="card-custom p-3 mb-4">
-    <form action="<?= url('assessments') ?>" method="GET" class="row g-2 align-items-center">
-        <div class="col-12 col-md-8 col-lg-9">
-            <div class="input-group">
-                <span class="input-group-text bg-transparent border-end-0" style="border-color:var(--outline-variant);border-radius:50px 0 0 50px;">
-                    <span class="material-symbols-outlined fs-5" style="color:var(--outline);">search</span>
-                </span>
-                <input type="text" name="keyword" class="form-control border-start-0" 
-                       placeholder="Tìm theo tên học viên hoặc lớp học..." 
-                       value="<?= e($keyword) ?>"
-                       style="border-color:var(--outline-variant);border-radius:0 50px 50px 0;font-size:0.9rem;min-height:42px;">
-            </div>
+<?php
+$curResult    = $result ?? 'all';
+$curClassId   = (int)($classId ?? 0);
+$curBandRange = $bandRange ?? '';
+$curFromDate  = $fromDate ?? '';
+$curToDate    = $toDate ?? '';
+$curKeyword   = $keyword ?? '';
+$hasAdvAssess = (!empty($curKeyword) || $curClassId > 0 || !empty($curBandRange) || !empty($curFromDate) || !empty($curToDate));
+?>
+
+<!-- Bộ lọc 2 tầng: Lọc nhanh & Lọc nâng cao -->
+<div class="mb-4">
+    <!-- 1. Lọc nhanh (Quick Filter Pills) -->
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
+            <?php
+            $resultOptions = [
+                'all'  => 'Tất cả kết quả',
+                'pass' => 'Đạt chuẩn (Pass)',
+                'fail' => 'Chưa đạt (Fail)',
+            ];
+            foreach ($resultOptions as $rKey => $rLabel):
+                $isActive = ($curResult === $rKey);
+            ?>
+                <a href="<?= url('assessments?' . http_build_query(array_merge($_GET, ['result' => $rKey, 'page' => 1]))) ?>"
+                   class="btn btn-sm rounded-pill px-3 py-1.5 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'border bg-white text-secondary' ?>"
+                   style="font-size: 0.82rem;">
+                    <?= $rLabel ?>
+                </a>
+            <?php endforeach; ?>
         </div>
-        <div class="col-12 col-md-4 col-lg-3 d-flex gap-2">
-            <button type="submit" class="btn text-white fw-bold rounded-pill px-4 py-2 w-100 d-inline-flex align-items-center justify-content-center gap-1.5 shadow-xs" style="background:var(--primary);min-height:42px;">
-                <span class="material-symbols-outlined fs-5">search</span>
-                Tìm kiếm
-            </button>
-            <?php if (!empty($keyword)): ?>
-            <a href="<?= url('assessments') ?>" class="btn rounded-pill border fw-bold px-3 py-2 text-nowrap d-inline-flex align-items-center justify-content-center" style="background:var(--surface-container-high);color:var(--on-surface);min-height:42px;">
-                Đặt lại
-            </a>
+
+        <!-- Nút toggle Lọc nâng cao -->
+        <button class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 ms-auto"
+                type="button" data-bs-toggle="collapse" data-bs-target="#advancedAssessFilter" aria-expanded="<?= $hasAdvAssess ? 'true' : 'false' ?>">
+            <span class="material-symbols-outlined fs-6">tune</span>
+            <span>Lọc nâng cao</span>
+            <?php if ($hasAdvAssess): ?>
+                <span class="badge bg-danger rounded-pill ms-1">!</span>
             <?php endif; ?>
+        </button>
+    </div>
+
+    <!-- 2. Lọc nâng cao xổ xuống (Advanced Filter Panel) -->
+    <div class="collapse <?= $hasAdvAssess ? 'show' : '' ?>" id="advancedAssessFilter">
+        <div class="card card-body border-0 shadow-sm rounded-4 p-4 mb-4" style="background: var(--surface-container-low, #f8fafc); border: 1px solid var(--outline-variant) !important;">
+            <form action="<?= url('assessments') ?>" method="GET" class="row g-3 align-items-end">
+                <input type="hidden" name="result" value="<?= htmlspecialchars($curResult) ?>">
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label small fw-bold text-outline mb-1">Học viên hoặc Email</label>
+                    <input type="text" name="keyword" class="form-control rounded-pill px-3 py-2" style="font-size: 0.88rem;"
+                           placeholder="Nhập tên học viên hoặc email..." value="<?= htmlspecialchars($curKeyword) ?>">
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label small fw-bold text-outline mb-1">Lớp học</label>
+                    <select name="class_id" class="form-select rounded-pill px-3 py-2" style="font-size: 0.88rem;">
+                        <option value="0">Tất cả lớp học</option>
+                        <?php foreach ($classes ?? [] as $cls): ?>
+                            <option value="<?= $cls['id'] ?>" <?= $curClassId === (int)$cls['id'] ? 'selected' : '' ?>>
+                                <?= e($cls['name']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label small fw-bold text-outline mb-1">Overall Band</label>
+                    <select name="band_range" class="form-select rounded-pill px-3 py-2" style="font-size: 0.88rem;">
+                        <option value="">Tất cả thang điểm</option>
+                        <option value="under_5" <?= $curBandRange === 'under_5' ? 'selected' : '' ?>>Dưới 5.0 Band</option>
+                        <option value="5_65" <?= $curBandRange === '5_65' ? 'selected' : '' ?>>5.0 - 6.5 Band</option>
+                        <option value="7_plus" <?= $curBandRange === '7_plus' ? 'selected' : '' ?>>Từ 7.0 Band trở lên</option>
+                    </select>
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <label class="form-label small fw-bold text-outline mb-1">Từ ngày</label>
+                    <input type="date" name="from_date" class="form-control rounded-pill px-3 py-2" style="font-size: 0.88rem;"
+                           value="<?= htmlspecialchars($curFromDate) ?>">
+                </div>
+
+                <div class="col-6 col-md-4">
+                    <label class="form-label small fw-bold text-outline mb-1">Đến ngày</label>
+                    <input type="date" name="to_date" class="form-control rounded-pill px-3 py-2" style="font-size: 0.88rem;"
+                           value="<?= htmlspecialchars($curToDate) ?>">
+                </div>
+
+                <div class="col-12 col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-bold w-100 shadow-sm" style="font-size: 0.88rem;">
+                        <span class="material-symbols-outlined fs-6 align-middle me-1">filter_alt</span>Áp dụng
+                    </button>
+                    <?php if ($hasAdvAssess || $curResult !== 'all'): ?>
+                        <a href="<?= url('assessments') ?>" class="btn rounded-pill border fw-bold px-3 py-2 text-nowrap" style="background:var(--surface-container-high);font-size:0.88rem;">
+                            Đặt lại
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </form>
         </div>
-    </form>
+    </div>
 </div>
 
 <!-- Bảng hiển thị danh sách -->
@@ -125,6 +202,61 @@ $pendingCount = count($pendingMap ?? []);
                 <?php endforeach; ?>
             </tbody>
         </table>
+    </div>
+
+    <!-- Phân trang tối đa 20 phiếu đánh giá / trang -->
+    <?php 
+        $totP = $totalPages ?? 1;
+        $curP = $page ?? 1;
+        $totItems = $total ?? count($reports);
+    ?>
+    <div class="px-4 py-3 border-top d-flex flex-column flex-md-row justify-content-between align-items-center gap-3" style="border-color:var(--outline-variant)!important;">
+        <p class="mb-0 text-outline small fw-medium">
+            Hiển thị <strong><?= min($totItems, ($curP - 1) * ($perPage ?? 20) + 1) ?> - <?= min($totItems, $curP * ($perPage ?? 20)) ?></strong> trong tổng số <strong><?= $totItems ?></strong> phiếu đánh giá
+        </p>
+
+        <?php if ($totP > 1): ?>
+            <nav aria-label="Assessments pagination">
+                <ul class="pagination pagination-sm mb-0 gap-1">
+                    <li class="page-item <?= $curP <= 1 ? 'disabled' : '' ?>">
+                        <a class="page-link rounded-pill px-3 py-1.5 <?= $curP <= 1 ? 'text-muted' : '' ?>"
+                           href="<?= url('assessments?' . http_build_query(array_merge($_GET, ['page' => $curP - 1]))) ?>">
+                            <i class="fas fa-chevron-left me-1"></i>Trước
+                        </a>
+                    </li>
+                    <?php 
+                        $startP = max(1, $curP - 2);
+                        $endP   = min($totP, $curP + 2);
+                        if ($startP > 1):
+                    ?>
+                        <li class="page-item"><a class="page-link rounded-circle text-center" style="width:32px;height:32px;line-height:18px;" href="<?= url('assessments?' . http_build_query(array_merge($_GET, ['page' => 1]))) ?>">1</a></li>
+                        <?php if ($startP > 2): ?><li class="page-item disabled"><span class="page-link border-0">…</span></li><?php endif; ?>
+                    <?php endif; ?>
+
+                    <?php for ($p = $startP; $p <= $endP; $p++): ?>
+                        <li class="page-item <?= $p === $curP ? 'active' : '' ?>">
+                            <a class="page-link rounded-circle text-center fw-bold <?= $p === $curP ? 'bg-primary text-white border-primary shadow-sm' : '' ?>"
+                               style="width:32px;height:32px;line-height:18px;"
+                               href="<?= url('assessments?' . http_build_query(array_merge($_GET, ['page' => $p]))) ?>">
+                                <?= $p ?>
+                            </a>
+                        </li>
+                    <?php endfor; ?>
+
+                    <?php if ($endP < $totP): ?>
+                        <?php if ($endP < $totP - 1): ?><li class="page-item disabled"><span class="page-link border-0">…</span></li><?php endif; ?>
+                        <li class="page-item"><a class="page-link rounded-circle text-center" style="width:32px;height:32px;line-height:18px;" href="<?= url('assessments?' . http_build_query(array_merge($_GET, ['page' => $totP]))) ?>"><?= $totP ?></a></li>
+                    <?php endif; ?>
+
+                    <li class="page-item <?= $curP >= $totP ? 'disabled' : '' ?>">
+                        <a class="page-link rounded-pill px-3 py-1.5 <?= $curP >= $totP ? 'text-muted' : '' ?>"
+                           href="<?= url('assessments?' . http_build_query(array_merge($_GET, ['page' => $curP + 1]))) ?>">
+                            Sau<i class="fas fa-chevron-right ms-1"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        <?php endif; ?>
     </div>
     <?php else: ?>
     <div class="text-center py-5">

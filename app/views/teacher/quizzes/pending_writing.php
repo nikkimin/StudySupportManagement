@@ -19,7 +19,7 @@ $baseRole = currentRole() === 'admin' ? 'admin' : 'teacher';
             <span class="material-symbols-outlined fs-5">pending_actions</span>
             <span>Chờ chấm điểm</span>
             <span class="badge rounded-pill <?= $currentTab === 'pending' ? 'bg-white text-primary' : 'bg-danger text-white' ?> ms-1">
-                <?= count($pending) ?>
+                <?= $allPendingCount ?? count($pending) ?>
             </span>
         </a>
         <a href="<?= url($baseRole . '/quizzes/pending-writing?tab=graded') ?>"
@@ -27,7 +27,7 @@ $baseRole = currentRole() === 'admin' ? 'admin' : 'teacher';
             <span class="material-symbols-outlined fs-5">task_alt</span>
             <span>Đã chấm điểm</span>
             <span class="badge rounded-pill <?= $currentTab === 'graded' ? 'bg-white text-primary' : 'bg-success text-white' ?> ms-1">
-                <?= count($graded) ?>
+                <?= $allGradedCount ?? count($graded) ?>
             </span>
         </a>
     </div>
@@ -39,6 +39,21 @@ $baseRole = currentRole() === 'admin' ? 'admin' : 'teacher';
         </a>
     </div>
 </div>
+
+<!-- Search Form -->
+<form method="GET" action="<?= url($baseRole . '/quizzes/pending-writing') ?>" class="mb-4 d-flex flex-column flex-md-row gap-2 justify-content-between align-items-md-center">
+    <input type="hidden" name="tab" value="<?= e($currentTab) ?>">
+    <div class="position-relative flex-grow-1" style="max-width:500px;">
+        <span class="material-symbols-outlined position-absolute top-50 translate-middle-y ms-3 text-muted" style="font-size:1.1rem;pointer-events:none;">search</span>
+        <input type="text" name="search" class="form-control rounded-pill border-0 ps-5 pe-3 py-2" placeholder="Tìm kiếm tên học viên, tiêu đề bài thi..." value="<?= e($search ?? '') ?>" style="background:white;font-size:0.875rem;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <?php if (!empty($search)): ?>
+            <a href="<?= url($baseRole . '/quizzes/pending-writing?tab=' . $currentTab) ?>" class="btn btn-outline-danger btn-sm rounded-pill px-3 py-2 fw-semibold">Xóa tìm kiếm</a>
+        <?php endif; ?>
+        <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4 py-2 fw-bold">Tìm kiếm</button>
+    </div>
+</form>
 
 <?php if ($currentTab === 'pending'): ?>
 
@@ -131,6 +146,51 @@ $baseRole = currentRole() === 'admin' ? 'admin' : 'teacher';
         </div>
     </div>
     <?php endforeach; ?>
+
+    <!-- Phân trang Chờ chấm -->
+    <?php if (($totalPages ?? 1) > 1): ?>
+    <div class="mt-4 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+        <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;">
+            Hiển thị <span class="fw-bold"><?= count($pending) ?></span> / <span class="fw-bold"><?= $total ?? count($pending) ?></span> bài chờ chấm
+        </p>
+        <nav>
+            <ul class="pagination pagination-sm mb-0 gap-1 align-items-center">
+                <li class="page-item <?= ($page ?? 1) <= 1 ? 'disabled' : '' ?>">
+                    <a class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"
+                       href="<?= url($baseRole . '/quizzes/pending-writing?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) - 1]))) ?>">
+                        <span class="material-symbols-outlined fs-6">chevron_left</span>
+                    </a>
+                </li>
+                <?php
+                $totalP = $totalPages ?? 1;
+                $curP   = $page ?? 1;
+                $start  = max(1, $curP - 2);
+                $end    = min($totalP, $curP + 2);
+                if ($start > 1): ?>
+                    <li class="page-item"><a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-white shadow-xs text-outline" style="width:32px;height:32px;" href="<?= url($baseRole . '/quizzes/pending-writing?' . http_build_query(array_merge($_GET, ['page' => 1]))) ?>">1</a></li>
+                    <?php if ($start > 2): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+                <?php endif; ?>
+                <?php for ($p = $start; $p <= $end; $p++): ?>
+                    <li class="page-item <?= $p === $curP ? 'active' : '' ?>">
+                        <a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center <?= $p === $curP ? 'text-white' : 'bg-white shadow-xs text-outline' ?>" style="width:32px;height:32px;<?= $p === $curP ? 'background-color:var(--primary);' : '' ?>" href="<?= url($baseRole . '/quizzes/pending-writing?' . http_build_query(array_merge($_GET, ['page' => $p]))) ?>">
+                            <?= $p ?>
+                        </a>
+                    </li>
+                <?php endfor; ?>
+                <?php if ($end < $totalP): ?>
+                    <?php if ($end < $totalP - 1): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+                    <li class="page-item"><a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-white shadow-xs text-outline" style="width:32px;height:32px;" href="<?= url($baseRole . '/quizzes/pending-writing?' . http_build_query(array_merge($_GET, ['page' => $totalP]))) ?>"><?= $totalP ?></a></li>
+                <?php endif; ?>
+                <li class="page-item <?= ($page ?? 1) >= $totalP ? 'disabled' : '' ?>">
+                    <a class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"
+                       href="<?= url($baseRole . '/quizzes/pending-writing?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) + 1]))) ?>">
+                        <span class="material-symbols-outlined fs-6">chevron_right</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <?php endif; ?>
     <?php endif; ?>
 
 <?php else: ?>
@@ -239,6 +299,51 @@ $baseRole = currentRole() === 'admin' ? 'admin' : 'teacher';
             </table>
         </div>
     </div>
+
+    <!-- Phân trang Đã chấm -->
+    <?php if (($totalPages ?? 1) > 1): ?>
+    <div class="mt-4 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+        <p class="mb-0 text-outline fw-medium" style="font-size:0.85rem;">
+            Hiển thị <span class="fw-bold"><?= count($graded) ?></span> / <span class="fw-bold"><?= $total ?? count($graded) ?></span> bài đã chấm
+        </p>
+        <nav>
+            <ul class="pagination pagination-sm mb-0 gap-1 align-items-center">
+                <li class="page-item <?= ($page ?? 1) <= 1 ? 'disabled' : '' ?>">
+                    <a class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"
+                       href="<?= url($baseRole . '/quizzes/pending-writing?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) - 1]))) ?>">
+                        <span class="material-symbols-outlined fs-6">chevron_left</span>
+                    </a>
+                </li>
+                <?php
+                $totalP = $totalPages ?? 1;
+                $curP   = $page ?? 1;
+                $start  = max(1, $curP - 2);
+                $end    = min($totalP, $curP + 2);
+                if ($start > 1): ?>
+                    <li class="page-item"><a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-white shadow-xs text-outline" style="width:32px;height:32px;" href="<?= url($baseRole . '/quizzes/pending-writing?' . http_build_query(array_merge($_GET, ['page' => 1]))) ?>">1</a></li>
+                    <?php if ($start > 2): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+                <?php endif; ?>
+                <?php for ($p = $start; $p <= $end; $p++): ?>
+                    <li class="page-item <?= $p === $curP ? 'active' : '' ?>">
+                        <a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center <?= $p === $curP ? 'text-white' : 'bg-white shadow-xs text-outline' ?>" style="width:32px;height:32px;<?= $p === $curP ? 'background-color:var(--primary);' : '' ?>" href="<?= url($baseRole . '/quizzes/pending-writing?' . http_build_query(array_merge($_GET, ['page' => $p]))) ?>">
+                            <?= $p ?>
+                        </a>
+                    </li>
+                <?php endfor; ?>
+                <?php if ($end < $totalP): ?>
+                    <?php if ($end < $totalP - 1): ?><li class="page-item disabled"><span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span></li><?php endif; ?>
+                    <li class="page-item"><a class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center bg-white shadow-xs text-outline" style="width:32px;height:32px;" href="<?= url($baseRole . '/quizzes/pending-writing?' . http_build_query(array_merge($_GET, ['page' => $totalP]))) ?>"><?= $totalP ?></a></li>
+                <?php endif; ?>
+                <li class="page-item <?= ($page ?? 1) >= $totalP ? 'disabled' : '' ?>">
+                    <a class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"
+                       href="<?= url($baseRole . '/quizzes/pending-writing?' . http_build_query(array_merge($_GET, ['page' => ($page ?? 1) + 1]))) ?>">
+                        <span class="material-symbols-outlined fs-6">chevron_right</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    <?php endif; ?>
     <?php endif; ?>
 
 <?php endif; ?>

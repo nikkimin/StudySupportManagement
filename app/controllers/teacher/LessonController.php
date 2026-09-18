@@ -34,13 +34,16 @@ class LessonController extends Controller
         $myClasses = $this->getAvailableClasses($teacherId);
 
         // Fetch all lessons for teacher or admin
-        $lessons = $this->isAdmin() ? $this->lessonModel->getAllWithDetails() : $this->lessonModel->getByTeacher($teacherId);
+        $allLessons = $this->isAdmin() ? $this->lessonModel->getAllWithDetails() : $this->lessonModel->getByTeacher($teacherId);
 
         $classIds = (array)($_GET['class_ids'] ?? []);
         $status = (array)($_GET['status'] ?? []);
+        $search = trim($_GET['search'] ?? '');
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        $perPage = 20;
 
-        if (!empty($classIds) || !empty($status)) {
-            $lessons = array_filter($lessons, function($l) use ($classIds, $status) {
+        if (!empty($classIds) || !empty($status) || $search !== '') {
+            $allLessons = array_filter($allLessons, function($l) use ($classIds, $status, $search) {
                 $passClass = true;
                 if (!empty($classIds)) {
                     $hasEmpty = in_array('empty', $classIds);
@@ -56,15 +59,30 @@ class LessonController extends Controller
                     $lStatus = $l['status'] ?? 'upcoming';
                     $passStatus = in_array($lStatus, $sIds) || ($hasEmpty && empty($l['status']));
                 }
-                return $passClass && $passStatus;
+                $passSearch = true;
+                if ($search !== '') {
+                    $kwLower = mb_strtolower($search, 'UTF-8');
+                    $passSearch = str_contains(mb_strtolower($l['title'] ?? '', 'UTF-8'), $kwLower)
+                        || str_contains(mb_strtolower($l['class_name'] ?? '', 'UTF-8'), $kwLower);
+                }
+                return $passClass && $passStatus && $passSearch;
             });
         }
+
+        $allLessons = array_values($allLessons);
+        $total = count($allLessons);
+        $totalPages = (int)ceil($total / $perPage);
+        $lessons = array_slice($allLessons, ($page - 1) * $perPage, $perPage);
 
         $this->view('teacher/lessons/index', [
             'title'        => 'Bài học',
             'currentUser'  => $this->session->currentUser(),
             'lessons'      => $lessons,
             'myClasses'    => $myClasses,
+            'page'         => $page,
+            'total'        => $total,
+            'totalPages'   => $totalPages,
+            'search'       => $search,
         ], $this->getLayout());
     }
 

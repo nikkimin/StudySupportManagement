@@ -19,24 +19,61 @@ class DocumentController extends Controller
     {
         $documentModel = new DocumentModel();
         
-        $keyword = trim($_GET['keyword'] ?? '');
-        $category = $_GET['category'] ?? 'all';
+        $keyword    = trim($_GET['keyword'] ?? '');
+        $category   = $_GET['category'] ?? 'all';
         $accessType = $_GET['access_type'] ?? 'all';
-        $role = $this->session->get('user_role') ?? '';
+        $duration   = $_GET['duration'] ?? '';
+        $sort       = $_GET['sort'] ?? 'newest';
+        $page       = max(1, (int)($_GET['page'] ?? 1));
+        $perPage    = 20;
+        $role       = $this->session->get('user_role') ?? '';
 
         if (!empty($_GET['is_internal'])) {
             $accessType = 'internal';
         }
 
-        $documentList = $documentModel->getFilteredDocuments($keyword, $category, $accessType, $role);
+        $allDocuments = $documentModel->getFilteredDocuments($keyword, $category, $accessType, $role);
+
+        // Filter by duration if specified
+        if ($duration !== '') {
+            $allDocuments = array_values(array_filter($allDocuments, function($doc) use ($duration) {
+                $dur = (int)($doc['duration_minutes'] ?? 0);
+                if ($duration === 'under_30') return $dur > 0 && $dur < 30;
+                if ($duration === '30_60') return $dur >= 30 && $dur <= 60;
+                if ($duration === 'over_60') return $dur > 60;
+                return true;
+            }));
+        }
+
+        // Sort
+        if ($sort === 'oldest') {
+            usort($allDocuments, fn($a, $b) => strcmp($a['created_at'] ?? '', $b['created_at'] ?? ''));
+        } elseif ($sort === 'name_asc') {
+            usort($allDocuments, fn($a, $b) => strcmp(mb_strtolower($a['title'] ?? ''), mb_strtolower($b['title'] ?? '')));
+        } elseif ($sort === 'name_desc') {
+            usort($allDocuments, fn($a, $b) => strcmp(mb_strtolower($b['title'] ?? ''), mb_strtolower($a['title'] ?? '')));
+        } elseif ($sort === 'duration_desc') {
+            usort($allDocuments, fn($a, $b) => ($b['duration_minutes'] ?? 0) <=> ($a['duration_minutes'] ?? 0));
+        }
+
+        $total = count($allDocuments);
+        $totalPages = (int)ceil($total / $perPage);
+        $documentList = array_slice($allDocuments, ($page - 1) * $perPage, $perPage);
 
         return $this->view('documents/index', [
-            'documentList' => $documentList,
-            'title' => 'Tài Liệu & Bộ Đề Tự Luyện - EduCenter',
-            'currentCategory' => $category,
+            'documentList'      => $documentList,
+            'title'             => 'Tài Liệu & Bộ Đề Tự Luyện - EduCenter',
+            'currentCategory'   => $category,
             'currentAccessType' => $accessType,
-            'userRole' => $role,
-            'isDocumentPage' => true 
+            'currentDuration'   => $duration,
+            'currentSort'       => $sort,
+            'keyword'           => $keyword,
+            'userRole'          => $role,
+            'page'              => $page,
+            'perPage'           => $perPage,
+            'total'             => $total,
+            'totalPages'        => $totalPages,
+            'isDocumentPage'    => true 
         ], $this->getDashboardLayout());
     }
 
