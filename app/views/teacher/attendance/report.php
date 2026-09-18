@@ -120,7 +120,6 @@ $avgPct = $totalStudents > 0
 <!-- Quick Filter & Search -->
 <div class="card-custom p-0 overflow-hidden border-0 mb-4" style="background:var(--surface-container-lowest,#fff);">
     <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center">
-        <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
         <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold att-rep-pill btn-primary text-white shadow-sm" data-filter="all">Tất cả học viên</button>
         <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold att-rep-pill btn-outline-secondary" data-filter="pass">Đạt chuyên cần (&ge; 80%)</button>
         <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold att-rep-pill btn-outline-secondary" data-filter="risk">Có nguy cơ / Rủi ro (&lt; 80%)</button>

@@ -74,7 +74,6 @@ $exerciseCount  = $exerciseCount  ?? 0;
 
 /* ── Grade Table ── */
 .grade-table {
-    min-width: 980px;
     width: 100%;
     table-layout: auto;
     border-collapse: separate;
@@ -86,13 +85,13 @@ $exerciseCount  = $exerciseCount  ?? 0;
     text-transform: uppercase;
     letter-spacing: 0.8px;
     color: var(--outline);
-    padding: 14px 16px;
+    padding: 12px 14px;
     border-bottom: 1.5px solid rgba(195,201,176,.3) !important;
     white-space: nowrap;
     background: var(--surface-container-low);
 }
 .grade-table td {
-    padding: 14px 16px;
+    padding: 12px 14px;
     border-bottom: 1px solid rgba(195,201,176,.15) !important;
     vertical-align: middle;
 }
@@ -126,20 +125,46 @@ $exerciseCount  = $exerciseCount  ?? 0;
 }
 </style>
 
+<!-- ══════════════════════════════════════════
+     0. UNIFIED TAB NAVIGATION (HỒ SƠ HỌC TẬP)
+══════════════════════════════════════════ -->
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4 no-print">
+    <div class="d-flex align-items-center gap-2">
+        <a href="<?= url('student/grades') ?>" class="btn btn-primary rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-xs" style="font-size: 0.88rem;">
+            <span class="material-symbols-outlined fs-6">military_tech</span>
+            <span>Bảng điểm chi tiết</span>
+        </a>
+        <a href="<?= url('student/reports/analytics') ?>" class="btn btn-outline-secondary rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-xs" style="font-size: 0.88rem;">
+            <span class="material-symbols-outlined fs-6">radar</span>
+            <span>Năng lực 4 kỹ năng</span>
+        </a>
+        <a href="<?= url('student/reports/learning-path') ?>" class="btn btn-outline-secondary rounded-pill px-3.5 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 shadow-xs" style="font-size: 0.88rem;">
+            <span class="material-symbols-outlined fs-6">route</span>
+            <span>Lộ trình &amp; Chuyên cần</span>
+        </a>
+    </div>
+    <div>
+        <button onclick="window.print()" class="btn btn-sm btn-outline-secondary fw-bold rounded-pill px-3 py-1.5 shadow-xs d-inline-flex align-items-center gap-1">
+            <span class="material-symbols-outlined fs-6">print</span>
+            <span>In / Xuất PDF</span>
+        </button>
+    </div>
+</div>
+
 <!-- ═══════════════════════════════════════════════════════
      1. KPI OVERVIEW HEADER (Điểm TB Band 9.0, Đã hoàn thành, Đạt chuẩn, Đang chấm)
 ════════════════════════════════════════════════════════ -->
 <div class="row g-3 mb-4">
     <!-- Card 1: Điểm trung bình Band 9.0 -->
     <div class="col-12 col-sm-6 col-lg-3">
-        <div class="kpi-grade-card h-100 d-flex align-items-center gap-3">
+        <div class="kpi-grade-card card-custom h-100 d-flex align-items-center gap-3">
             <div class="kpi-icon-box" style="background: rgba(22,83,142,.1); color: var(--primary);">
                 <span class="material-symbols-outlined fs-4">school</span>
             </div>
             <div>
                 <div class="d-flex align-items-baseline gap-1">
                     <h3 class="mb-0 fw-bolder" style="font-size: 1.6rem; line-height: 1.1; color: var(--on-surface);">
-                        <?= number_format((float)($avgScore ?? 0), 1) ?>
+                        <?= format_ielts_score($avgScore ?? 0) ?>
                     </h3>
                     <span class="text-outline fw-bold small">/9.0</span>
                 </div>
@@ -150,7 +175,7 @@ $exerciseCount  = $exerciseCount  ?? 0;
 
     <!-- Card 2: Tổng bài đã nộp -->
     <div class="col-12 col-sm-6 col-lg-3">
-        <div class="kpi-grade-card h-100 d-flex align-items-center gap-3">
+        <div class="kpi-grade-card card-custom h-100 d-flex align-items-center gap-3">
             <div class="kpi-icon-box" style="background: rgba(46,125,80,.1); color: #2E7D32;">
                 <span class="material-symbols-outlined fs-4">task_alt</span>
             </div>
@@ -165,7 +190,7 @@ $exerciseCount  = $exerciseCount  ?? 0;
 
     <!-- Card 3: Đạt chuẩn (Pass) -->
     <div class="col-12 col-sm-6 col-lg-3">
-        <div class="kpi-grade-card h-100 d-flex align-items-center gap-3">
+        <div class="kpi-grade-card card-custom h-100 d-flex align-items-center gap-3">
             <div class="kpi-icon-box" style="background: rgba(60,105,52,.1); color: var(--secondary);">
                 <span class="material-symbols-outlined fs-4">verified</span>
             </div>
@@ -180,7 +205,7 @@ $exerciseCount  = $exerciseCount  ?? 0;
 
     <!-- Card 4: Writing đang chờ chấm -->
     <div class="col-12 col-sm-6 col-lg-3">
-        <div class="kpi-grade-card h-100 d-flex align-items-center gap-3">
+        <div class="kpi-grade-card card-custom h-100 d-flex align-items-center gap-3">
             <div class="kpi-icon-box" style="background: rgba(245,124,0,.1); color: #F57C00;">
                 <span class="material-symbols-outlined fs-4">pending_actions</span>
             </div>
@@ -209,7 +234,7 @@ $exerciseCount  = $exerciseCount  ?? 0;
                     <h4 class="fw-bolder mb-0 text-dark" style="font-size: 1.25rem;">Kết quả làm bài kiểm tra & bài tập</h4>
                 </div>
                 <p class="mb-0 text-outline small fw-medium">
-                    Theo dõi điểm số, xem lại chi tiết bài làm, đáp án đúng/sai và nhận xét chi tiết của giáo viên
+                    Theo dõi điểm số chuẩn IELTS và lịch sử làm bài kiểm tra, bài tập.
                 </p>
             </div>
         </div>
@@ -383,13 +408,13 @@ $exerciseCount  = $exerciseCount  ?? 0;
                                 <div>
                                     <div class="d-flex align-items-baseline gap-1">
                                         <span class="fw-bolder" style="font-size: 1.15rem; color: <?= $scoreColor ?>;">
-                                            <?= number_format($scoreVal, 1) ?>
+                                            <?= format_ielts_score($scoreVal) ?>
                                         </span>
-                                        <span style="font-size: .72rem; color: var(--outline);">/9.0</span>
-                                        <?php if ($skill !== 'writing' && $g['total_questions'] > 0): ?>
-                                            <span class="text-outline small ms-1" style="font-size: .72rem;">(<?= $g['correct_count'] ?>/<?= $g['total_questions'] ?> câu)</span>
-                                        <?php endif; ?>
+                                        <span class="text-outline" style="font-size: .75rem;">/ 9.0</span>
                                     </div>
+                                    <?php if ($skill !== 'writing' && $g['total_questions'] > 0): ?>
+                                        <div class="text-muted" style="font-size: .72rem;"><?= $g['correct_count'] ?>/<?= $g['total_questions'] ?> câu đúng</div>
+                                    <?php endif; ?>
                                     <div class="rounded-pill mt-1" style="height: 5px; background: rgba(195,201,176,.3); width: 88px; overflow: hidden;">
                                         <div class="rounded-pill h-100" style="width: <?= $barPercent ?>%; background: <?= $scoreColor ?>;"></div>
                                     </div>

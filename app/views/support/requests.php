@@ -203,7 +203,7 @@ $typeOptions = [
                             <th class="pe-4 py-3 text-end" style="font-weight: 700; font-size: 0.85rem; text-transform: uppercase; color: var(--outline, #6B7A99);">Thao tác</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="requestsTableBody">
                     <?php foreach ($requests as $request): 
                         $createdTime = strtotime($request['created_at']);
                     ?>
@@ -238,24 +238,33 @@ $typeOptions = [
                                 <span><?= e(date('H:i', $createdTime)) ?></span>
                             </td>
                             <td class="pe-4 py-3 text-end">
-                                <div class="d-flex justify-content-end gap-2 align-items-center">
-                                    <a class="btn btn-sm btn-light border rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" href="<?= url('support/show?id=' . $request['id']) ?>">
-                                        <span class="material-symbols-outlined fs-6">visibility</span>
-                                        Chi tiết
-                                    </a>
-                                    <?php 
-                                    $canEditOrDelete = in_array($request['status'], ['sent', 'pending_approval', 'rejected'], true);
-                                    if ($canEditOrDelete):
-                                    ?>
-                                        <a class="btn btn-sm btn-outline-secondary rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" href="<?= url('support/edit?id=' . $request['id']) ?>">
-                                            <span class="material-symbols-outlined fs-6">edit</span>
-                                            Sửa
-                                        </a>
-                                        <button class="btn btn-sm btn-outline-danger rounded-pill d-inline-flex align-items-center gap-1 px-3 fw-semibold" onclick="clientDeleteRequest(<?= (int)$request['id'] ?>)">
-                                            <span class="material-symbols-outlined fs-6">delete</span>
-                                            Xóa
-                                        </button>
-                                    <?php endif; ?>
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                        <span class="material-symbols-outlined fs-5">settings</span>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+                                        <li>
+                                            <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url('support/show?id=' . $request['id']) ?>">
+                                                <span class="material-symbols-outlined text-primary fs-5">visibility</span> Xem chi tiết
+                                            </a>
+                                        </li>
+                                        <?php 
+                                        $canEditOrDelete = in_array($request['status'], ['sent', 'pending_approval', 'rejected'], true);
+                                        if ($canEditOrDelete):
+                                        ?>
+                                        <li>
+                                            <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url('support/edit?id=' . $request['id']) ?>">
+                                                <span class="material-symbols-outlined text-warning fs-5">edit</span> Chỉnh sửa
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li>
+                                            <button type="button" class="dropdown-item rounded-3 text-danger d-flex align-items-center gap-2 py-2 w-100 text-start border-0 bg-transparent" onclick="clientDeleteRequest(<?= (int)$request['id'] ?>)">
+                                                <span class="material-symbols-outlined fs-5">delete</span> Xóa yêu cầu
+                                            </button>
+                                        </li>
+                                        <?php endif; ?>
+                                    </ul>
                                 </div>
                             </td>
                         </tr>
@@ -266,7 +275,7 @@ $typeOptions = [
 
             <!-- Mobile View: Card List Layout (Hidden on Desktop) -->
             <div class="d-block d-md-none p-3" id="mobileCardsContainer">
-                <div class="row g-3">
+                <div class="row g-3" id="mobileCardsList">
                     <?php foreach ($requests as $request): 
                         $createdTime = strtotime($request['created_at']);
                     ?>
@@ -485,7 +494,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Prev button
         const prevLi = document.createElement('li');
         prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
-        prevLi.innerHTML = `<a class="page-link rounded-pill px-3 py-1.5" href="javascript:void(0)"><i class="fas fa-chevron-left me-1"></i>Trước</a>`;
+        prevLi.innerHTML = `<a class="page-link rounded-pill px-3 py-1.5 d-inline-flex align-items-center gap-1" href="javascript:void(0)"><span class="material-symbols-outlined fs-6">chevron_left</span>Trước</a>`;
         prevLi.onclick = (e) => {
             e.preventDefault();
             if (currentPage > 1) {
@@ -529,7 +538,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Next button
         const nextLi = document.createElement('li');
         nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
-        nextLi.innerHTML = `<a class="page-link rounded-pill px-3 py-1.5" href="javascript:void(0)">Sau<i class="fas fa-chevron-right ms-1"></i></a>`;
+        nextLi.innerHTML = `<a class="page-link rounded-pill px-3 py-1.5 d-inline-flex align-items-center gap-1" href="javascript:void(0)">Sau<span class="material-symbols-outlined fs-6">chevron_right</span></a>`;
         nextLi.onclick = (e) => {
             e.preventDefault();
             if (currentPage < totalPages) {

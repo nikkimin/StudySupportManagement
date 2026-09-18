@@ -62,12 +62,6 @@ $growthColor = $growth !== null && $growth < 0 ? '#dc2626' : '#059669';
                 <span>Chỉ số hoạt động & Hiệu suất</span>
             </a>
         </li>
-        <li class="nav-item">
-            <a class="nav-link rounded-pill fw-bold px-4 py-2 d-flex align-items-center gap-2" href="<?= url($reportPrefix . '/dashboard') ?>" style="font-size: 0.9rem; background: var(--surface-container-low); color: var(--on-surface-variant);">
-                <span class="material-symbols-outlined" style="font-size: 1.15rem;">analytics</span>
-                <span>Tổng quan</span>
-            </a>
-        </li>
     </ul>
     <div class="d-flex align-items-center gap-2">
         <a href="<?= url($reportPrefix . '/reports/export?' . http_build_query($_GET)) ?>" class="btn btn-sm btn-success rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 no-print text-white shadow-sm" title="Tải file Excel (CSV)">
@@ -91,68 +85,29 @@ $parsedFilter = $parsedFilter ?? DateFilterHelper::parse($filters);
 require BASE_PATH . '/app/views/partials/date_filter_bar.php';
 ?>
 
-<!-- KPIs Row -->
-<div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <a href="<?= url('admin/users/students') ?>" class="text-decoration-none text-body">
-            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4" style="transition:transform .15s; background: var(--surface-container-lowest);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
-                <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Tổng học viên</p>
-                <p class="fs-3 fw-bolder mb-0 text-primary-custom"><?= number_format((int)($overview['total_students'] ?? 0)) ?></p>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg-3">
-        <a href="<?= url('admin/enrollments') ?>" class="text-decoration-none text-body">
-            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4" style="transition:transform .15s; background: var(--surface-container-lowest);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
-                <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Lượt ghi danh</p>
-                <p class="fs-3 fw-bolder mb-0 text-primary-custom"><?= number_format((int)($overview['total_enrollments'] ?? 0)) ?></p>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg-3">
-        <a href="#academicResultsSection" class="text-decoration-none text-body">
-            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 clickable-interactive" style="transition:transform .15s; background: var(--surface-container-lowest);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
-                <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Tỷ lệ đạt học tập</p>
-                <p class="fs-3 fw-bolder mb-0" style="color: #059669;"><?= (int)($overview['pass_rate'] ?? 0) ?>%</p>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg-3">
-        <a href="<?= url('admin/reports/compliance#absenceStatsSection') ?>" class="text-decoration-none text-body">
-            <div class="card-custom h-100 p-3 border-0 shadow-sm rounded-4 clickable-interactive" style="transition:transform .15s; background: var(--surface-container-lowest);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
-                <p class="text-outline text-uppercase fw-bold mb-2" style="font-size:.7rem;">Chuyên cần trung bình</p>
-                <p class="fs-3 fw-bolder mb-0" style="color: #2563eb;"><?= (int)($overview['attendance_rate'] ?? 0) ?>%</p>
-            </div>
-        </a>
-    </div>
-</div>
+<!-- 2 Consolidating Tabs -->
+<ul class="nav nav-pills gap-2 mb-4" id="reportTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active rounded-pill fw-bold d-flex align-items-center gap-2 px-3 py-2" id="tab-academic-btn" data-bs-toggle="pill" data-bs-target="#tab-academic" type="button" role="tab" style="font-size:0.85rem;">
+            <span class="material-symbols-outlined fs-6">analytics</span>
+            Khóa học & Năng lực 4 Kỹ năng
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill fw-bold d-flex align-items-center gap-2 px-3 py-2" id="tab-faculty-students-btn" data-bs-toggle="pill" data-bs-target="#tab-faculty-students" type="button" role="tab" style="font-size:0.85rem;">
+            <span class="material-symbols-outlined fs-6">groups</span>
+            Hiệu suất Giảng viên & Học viên Can thiệp
+        </button>
+    </li>
+</ul>
 
-<div class="row g-4 mb-4">
-    <!-- Cảnh báo & khuyến nghị -->
-    <div class="col-12 col-xl-5">
-        <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4" style="background: var(--surface-container-lowest);">
-            <h2 class="fs-5 fw-bolder mb-1">Cảnh báo & Khuyến nghị</h2>
-            <p class="text-outline small mb-4">Các vấn đề cần lưu ý từ hệ thống dữ liệu hiện tại.</p>
-            <div class="overflow-y-auto" style="max-height: 290px;">
-                <?php foreach (($academic['alerts'] ?? []) as $alert): ?>
-                    <?php $alertStyle = $alert['type'] === 'warning' ? ['#fff7ed', '#d97706', 'warning'] : ($alert['type'] === 'success' ? ['#ecfdf5', '#059669', 'check_circle'] : ['#eff6ff', '#2563eb', 'info']); ?>
-                    <div class="d-flex gap-3 p-3 rounded-3 mb-3 clickable-row" 
-                         style="background:<?= $alertStyle[0] ?>; cursor: pointer;"
-                         onclick="window.location.href='<?= url('admin/reports/compliance#absenceStatsSection') ?>'">
-                        <span class="material-symbols-outlined" style="color:<?= $alertStyle[1] ?>;font-size:1.25rem;"><?= $alertStyle[2] ?></span>
-                        <p class="mb-0 small" style="color:var(--on-surface-variant);"><?= e($alert['message']) ?></p>
-                    </div>
-                <?php endforeach; ?>
-                <?php if (empty($academic['alerts'])): ?>
-                    <p class="text-center text-outline py-4 small">Chưa có cảnh báo nào.</p>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
-
-    <!-- Chất lượng học tập chi tiết -->
-    <div class="col-12 col-xl-7">
-        <div class="card-custom h-100 p-4 border-0 shadow-sm rounded-4" id="academicResultsSection" style="background: var(--surface-container-lowest);">
+<div class="tab-content" id="reportTabsContent">
+    <!-- ══════════════════════════════════════════
+         TAB 1: KHÓA HỌC & NĂNG LỰC 4 KỸ NĂNG
+         ══════════════════════════════════════════ -->
+    <div class="tab-pane fade show active" id="tab-academic" role="tabpanel" aria-labelledby="tab-academic-btn">
+        <!-- Chất lượng học tập chi tiết -->
+        <div class="card-custom mb-4 p-4 border-0 shadow-sm rounded-4" id="academicResultsSection" style="background: var(--surface-container-lowest);">
             <div class="d-flex align-items-start justify-content-between gap-3 mb-4">
                 <div>
                     <h2 class="fs-5 fw-bolder mb-1">Chất lượng học vụ & Điểm danh</h2>
@@ -198,8 +153,6 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                 </div>
             </div>
         </div>
-    </div>
-</div>
 
 <!-- Khóa học & Lớp học -->
 <div class="row g-4 mb-4">
@@ -252,10 +205,24 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                         <span class="text-outline small d-block">Tin nháp</span><strong class="fs-4"><?= (int)(($contentAnalytics['news_by_status'] ?? [])['draft'] ?? 0) ?></strong>
                     </div>
                 </div>
-                <?php foreach (($contentAnalytics['documents_by_category'] ?? []) as $document): ?>
+                <?php 
+                $catMap = [
+                    'bo-de-r'    => 'Bộ đề Reading',
+                    'bo-de-l'    => 'Bộ đề Listening',
+                    'bo-de-s'    => 'Bộ đề Speaking',
+                    'bo-de-w'    => 'Bộ đề Writing',
+                    'tai-lieu'   => 'Tài liệu học tập',
+                    'giao-trinh' => 'Giáo trình đào tạo',
+                    'bai-tap'    => 'Bài tập bổ trợ',
+                    'de-thi'     => 'Đề thi thử',
+                ];
+                foreach (($contentAnalytics['documents_by_category'] ?? []) as $document): 
+                    $normalizedCat = strtolower(trim(str_replace([' ', '_'], '-', (string)($document['category'] ?? ''))));
+                    $displayCat = $catMap[$normalizedCat] ?? ucwords(str_replace(['-', '_'], ' ', (string)($document['category'] ?? 'Tài liệu')));
+                ?>
                     <div class="d-flex justify-content-between align-items-center py-2 border-top" style="border-color:var(--outline-variant)!important;">
-                        <span class="text-capitalize small"><?= e(str_replace('-', ' ', $document['category'])) ?></span>
-                        <span class="badge rounded-pill px-2 py-1" style="background:var(--primary-container);color:var(--on-primary-container);"><?= (int)$document['total'] ?></span>
+                        <span class="small fw-semibold text-dark"><?= e($displayCat) ?></span>
+                        <span class="badge rounded-pill px-2.5 py-1 fw-bold" style="background:var(--primary-container);color:var(--on-primary-container);"><?= (int)$document['total'] ?> tài liệu</span>
                     </div>
                 <?php endforeach; ?>
                 <?php if (empty($contentAnalytics['documents_by_category'])): ?>
@@ -341,6 +308,12 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
         <?php endif; ?>
     </div>
 </div>
+    </div><!-- End Tab 1: tab-academic -->
+
+    <!-- ══════════════════════════════════════════
+         TAB 2: HIỆU SUẤT GIẢNG VIÊN & HỌC VIÊN CAN THIỆP
+         ══════════════════════════════════════════ -->
+    <div class="tab-pane fade" id="tab-faculty-students" role="tabpanel" aria-labelledby="tab-faculty-students-btn">
 
 <!-- Báo cáo hiệu suất giảng dạy giáo viên (Có phân trang, tìm kiếm, sắp xếp) -->
 <div class="card-custom mb-4 border-0 shadow-sm rounded-4 overflow-hidden" id="teacherSection" style="background: var(--surface-container-lowest);">
@@ -421,7 +394,7 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                     <th class="px-3 py-3" style="cursor: pointer;" onclick="sortTable('studentTable', 1)">Email <span class="sort-icon small text-muted">↕</span></th>
                     <th class="px-3 py-3 text-center" style="cursor: pointer;" onclick="sortTable('studentTable', 2)">Chuyên cần <span class="sort-icon small text-muted">↕</span></th>
                     <th class="px-3 py-3 text-center" style="cursor: pointer;" onclick="sortTable('studentTable', 3)">Điểm trung bình <span class="sort-icon small text-muted">↕</span></th>
-                    <th class="px-4 py-3 text-end">Hành động</th>
+                    <th class="px-4 py-3 text-end" style="width: 80px;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -452,12 +425,30 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                             </span>
                         </td>
                         <td class="px-4 py-3 text-end" onclick="event.stopPropagation();">
-                            <a href="<?= url('admin/users/edit/' . $s['id']) ?>" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-bold" style="font-size: 0.75rem;">Chi tiết</a>
+                            <div class="dropdown">
+                                <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                    <span class="material-symbols-outlined fs-5">settings</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2" href="<?= url('admin/users/edit/' . $s['id']) ?>">
+                                            <span class="material-symbols-outlined fs-6 text-primary">person</span>
+                                            <span>Hồ sơ học viên</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2" href="<?= url('admin/users/edit/' . $s['id']) ?>">
+                                            <span class="material-symbols-outlined fs-6 text-secondary">visibility</span>
+                                            <span>Chi tiết can thiệp</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                         </td>
                     </tr>
                 <?php endforeach; ?>
                 <?php if ($alertCount === 0): ?>
-                    <tr class="no-data"><td colspan="5" class="text-center text-outline py-4">Chúc mừng! Không có học viên nào bị cảnh báo.</td></tr>
+                    <tr class="no-data"><td colspan="5" class="text-center text-outline py-4">Không có học viên nào bị cảnh báo.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>
@@ -470,182 +461,24 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
     </div>
 </div>
 
-<!-- Báo cáo Giám sát Tuân thủ Giảng viên (Attendance Compliance Auditing) -->
-<div class="card-custom mb-4 border-0 shadow-sm rounded-4 overflow-hidden" style="background: var(--surface-container-lowest);">
-    <div class="p-4 border-bottom" style="border-color:var(--outline-variant)!important;">
-        <h2 class="fs-5 fw-bolder mb-3">Giám sát & Đánh giá Tuân thủ Giảng viên</h2>
-        
-        <!-- Điều hướng Tabs -->
-        <ul class="nav nav-pills gap-2 no-print" id="complianceTabs" role="tablist" style="border: none;">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link active rounded-pill fw-bold" id="compliance-tab" data-bs-toggle="tab" data-bs-target="#compliance-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
-                    Giám sát điểm danh
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link rounded-pill fw-bold" id="absentee-tab" data-bs-toggle="tab" data-bs-target="#absentee-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
-                    Tỷ lệ vắng học
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link rounded-pill fw-bold" id="materials-alert-tab" data-bs-toggle="tab" data-bs-target="#materials-alert-pane" type="button" role="tab" style="font-size: 0.8rem; padding: 8px 16px;">
-                    Cảnh báo bài học chưa cập nhật
-                </button>
-            </li>
-        </ul>
+    <!-- Banner điều hướng Báo cáo Tuân thủ -->
+    <div class="card-custom border-0 shadow-sm rounded-4 p-4 d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 mb-4" style="background: linear-gradient(135deg, rgba(22, 83, 142, 0.08), rgba(22, 83, 142, 0.02)); border: 1px solid rgba(22, 83, 142, 0.15) !important;">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center text-primary flex-shrink-0" style="width: 48px; height: 48px; background: rgba(22, 83, 142, 0.12);">
+                <span class="material-symbols-outlined fs-4">verified_user</span>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-1 text-on-surface">Giám sát & Đánh giá Tuân thủ Giảng dạy</h5>
+                <p class="text-outline small mb-0">Giám sát ca học trễ điểm danh, tỷ lệ vắng học và tiến độ giáo án.</p>
+            </div>
+        </div>
+        <a href="<?= url('admin/reports/compliance') ?>" class="btn btn-primary rounded-pill px-4 py-2 fw-bold text-nowrap d-inline-flex align-items-center gap-2 shadow-xs">
+            <span>Xem báo cáo tuân thủ</span>
+            <span class="material-symbols-outlined fs-6">arrow_forward</span>
+        </a>
     </div>
-    
-    <div class="tab-content" id="complianceTabContent">
-        <!-- TAB 1: Giám sát điểm danh -->
-        <div class="tab-pane fade show active" id="compliance-pane" role="tabpanel" aria-labelledby="compliance-tab">
-            <div class="p-3 bg-light d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom" style="border-color:var(--outline-variant)!important;">
-                <span class="small text-outline">Danh sách ca học quá hạn chưa điểm danh hoặc điểm danh trễ > 24 giờ.</span>
-                <div class="d-flex align-items-center gap-2 no-print">
-                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('complianceTable', 'Bao_cao_tuan_thu_diem_danh.csv')" title="Xuất file CSV cho Excel">
-                        <span class="material-symbols-outlined fs-6">download</span>
-                        <span class="d-none d-sm-inline">Xuất CSV</span>
-                    </button>
-                    <input type="text" id="complianceSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm kiếm..." style="max-width: 250px;">
-                </div>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-custom align-middle mb-0" id="complianceTable">
-                    <thead>
-                        <tr>
-                            <th class="px-4 py-3" style="cursor: pointer;" onclick="sortTable('complianceTable', 0)">Lớp học <span class="sort-icon small text-muted">↕</span></th>
-                            <th class="px-3 py-3" style="cursor: pointer;" onclick="sortTable('complianceTable', 1)">Giáo viên <span class="sort-icon small text-muted">↕</span></th>
-                            <th class="px-3 py-3">Buổi học</th>
-                            <th class="px-3 py-3 text-center">Ca học</th>
-                            <th class="px-3 py-3 text-center" style="cursor: pointer;" onclick="sortTable('complianceTable', 4)">Thời gian lưu <span class="sort-icon small text-muted">↕</span></th>
-                            <th class="px-4 py-3 text-end">Tình trạng</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach (($report['compliance']['attendance_compliance'] ?? []) as $row): ?>
-                            <tr>
-                                <td class="px-4 py-3 fw-bold"><?= e($row['class_name']) ?></td>
-                                <td class="px-3 py-3"><?= e($row['teacher_name']) ?></td>
-                                <td class="px-3 py-3 small text-outline"><?= e($row['lesson_title']) ?></td>
-                                <td class="px-3 py-3 text-center small"><?= e($row['session_time']) ?></td>
-                                <td class="px-3 py-3 text-center small text-outline"><?= $row['recorded_at'] ? date('d/m/Y H:i:s', strtotime($row['recorded_at'])) : 'N/A' ?></td>
-                                <td class="px-4 py-3 text-end">
-                                    <?php if ($row['issue_type'] === 'unrecorded'): ?>
-                                        <span class="badge bg-danger text-white px-2 py-1 rounded-pill small fw-bold" style="font-size:0.75rem;">Chưa điểm danh (Trễ <?= $row['delay_hours'] ?>h)</span>
-                                    <?php else: ?>
-                                        <span class="badge bg-warning text-dark px-2 py-1 rounded-pill small fw-bold" style="font-size:0.75rem;">Điểm danh trễ (<?= $row['delay_hours'] ?>h)</span>
-                                    <?php endif; ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                        <?php if (empty($report['compliance']['attendance_compliance'])): ?>
-                            <tr class="no-data"><td colspan="6" class="text-center text-outline py-4">Tuyệt vời! Không phát hiện vi phạm điểm danh nào.</td></tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
-            <div class="p-3 border-top d-flex justify-content-between align-items-center" style="border-color:var(--outline-variant)!important;">
-                <span class="small text-outline" id="complianceTableInfo">Đang hiển thị...</span>
-                <nav><ul class="pagination pagination-sm mb-0" id="compliancePagination"></ul></nav>
-            </div>
-        </div>
-
-        <!-- TAB 2: Tỷ lệ vắng học -->
-        <div class="tab-pane fade" id="absentee-pane" role="tabpanel" aria-labelledby="absentee-tab">
-            <div class="p-3 bg-light d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom" style="border-color:var(--outline-variant)!important;">
-                <span class="small text-outline">Danh sách các lớp học có học viên vắng học cần lưu ý.</span>
-                <div class="d-flex align-items-center gap-2 no-print">
-                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('absenteeTable', 'Bao_cao_ty_le_vang_hoc.csv')" title="Xuất file CSV cho Excel">
-                        <span class="material-symbols-outlined fs-6">download</span>
-                        <span class="d-none d-sm-inline">Xuất CSV</span>
-                    </button>
-                    <input type="text" id="absenteeSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm lớp..." style="max-width: 250px;">
-                </div>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-custom align-middle mb-0" id="absenteeTable">
-                    <thead>
-                        <tr>
-                            <th class="px-4 py-3" style="cursor: pointer;" onclick="sortTable('absenteeTable', 0)">Lớp học <span class="sort-icon small text-muted">↕</span></th>
-                            <th class="px-3 py-3" style="cursor: pointer;" onclick="sortTable('absenteeTable', 1)">Giáo viên <span class="sort-icon small text-muted">↕</span></th>
-                            <th class="px-3 py-3 text-center" style="cursor: pointer;" onclick="sortTable('absenteeTable', 2)">Tổng lượt điểm danh <span class="sort-icon small text-muted">↕</span></th>
-                            <th class="px-3 py-3 text-center" style="cursor: pointer;" onclick="sortTable('absenteeTable', 3)">Lượt học sinh vắng <span class="sort-icon small text-muted">↕</span></th>
-                            <th class="px-4 py-3 text-end" style="cursor: pointer;" onclick="sortTable('absenteeTable', 4)">Tỷ lệ vắng <span class="sort-icon small text-muted">↕</span></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach (($report['compliance']['high_absentee_classes'] ?? []) as $row): ?>
-                            <tr>
-                                <td class="px-4 py-3 fw-bold"><?= e($row['class_name']) ?></td>
-                                <td class="px-3 py-3"><?= e($row['teacher_name']) ?></td>
-                                <td class="px-3 py-3 text-center fw-semibold"><?= (int)$row['total_records'] ?></td>
-                                <td class="px-3 py-3 text-center text-danger fw-semibold"><?= (int)$row['absent_count'] ?></td>
-                                <td class="px-4 py-3 text-end">
-                                    <span class="badge rounded-pill px-2 py-1 <?= $row['absent_rate'] >= 20 ? 'bg-danger text-white' : 'bg-warning text-dark' ?> fw-bold">
-                                        <?= $row['absent_rate'] ?>%
-                                    </span>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                        <?php if (empty($report['compliance']['high_absentee_classes'])): ?>
-                            <tr class="no-data"><td colspan="5" class="text-center text-outline py-4">Chưa có dữ liệu chuyên cần vắng học.</td></tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
-            <div class="p-3 border-top d-flex justify-content-between align-items-center" style="border-color:var(--outline-variant)!important;">
-                <span class="small text-outline" id="absenteeTableInfo">Đang hiển thị...</span>
-                <nav><ul class="pagination pagination-sm mb-0" id="absenteePagination"></ul></nav>
-            </div>
-        </div>
-
-        <!-- TAB 3: Cảnh báo bài học chưa cập nhật -->
-        <div class="tab-pane fade" id="materials-alert-pane" role="tabpanel" aria-labelledby="materials-alert-tab">
-            <div class="p-3 bg-light d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom" style="border-color:var(--outline-variant)!important;">
-                <span class="small text-outline">Danh sách các buổi học đã dạy nhưng giáo viên chưa cập nhật tóm tắt nội dung bài học.</span>
-                <div class="d-flex align-items-center gap-2 no-print">
-                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold d-flex align-items-center gap-1" onclick="exportTableToCSV('materialsTable', 'Bao_cao_canh_bao_bai_hoc.csv')" title="Xuất file CSV cho Excel">
-                        <span class="material-symbols-outlined fs-6">download</span>
-                        <span class="d-none d-sm-inline">Xuất CSV</span>
-                    </button>
-                    <input type="text" id="materialsSearchInput" class="form-control form-control-sm rounded-pill px-3" placeholder="Tìm kiếm..." style="max-width: 250px;">
-                </div>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-custom align-middle mb-0" id="materialsTable">
-                    <thead>
-                        <tr>
-                            <th class="px-4 py-3" style="cursor: pointer;" onclick="sortTable('materialsTable', 0)">Lớp học <span class="sort-icon small text-muted">↕</span></th>
-                            <th class="px-3 py-3" style="cursor: pointer;" onclick="sortTable('materialsTable', 1)">Giáo viên <span class="sort-icon small text-muted">↕</span></th>
-                            <th class="px-3 py-3">Buổi học</th>
-                            <th class="px-3 py-3 text-center" style="cursor: pointer;" onclick="sortTable('materialsTable', 3)">Ngày dạy <span class="sort-icon small text-muted">↕</span></th>
-                            <th class="px-4 py-3 text-end">Tình trạng</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach (($report['compliance']['lesson_material_alerts'] ?? []) as $row): ?>
-                            <tr>
-                                <td class="px-4 py-3 fw-bold"><?= e($row['class_name']) ?></td>
-                                <td class="px-3 py-3"><?= e($row['teacher_name']) ?></td>
-                                <td class="px-3 py-3 small text-outline"><?= e($row['title']) ?></td>
-                                <td class="px-3 py-3 text-center small"><?= date('d/m/Y', strtotime($row['lesson_date'])) ?></td>
-                                <td class="px-4 py-3 text-end">
-                                    <span class="badge bg-warning text-dark px-2 py-1 rounded-pill small fw-bold" style="font-size:0.75rem;">Chưa cập nhật bài học</span>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                        <?php if (empty($report['compliance']['lesson_material_alerts'])): ?>
-                            <tr class="no-data"><td colspan="5" class="text-center text-outline py-4">Tốt lắm! 100% buổi học đã được cập nhật bài học đầy đủ.</td></tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
-            <div class="p-3 border-top d-flex justify-content-between align-items-center" style="border-color:var(--outline-variant)!important;">
-                <span class="small text-outline" id="materialsTableInfo">Đang hiển thị...</span>
-                <nav><ul class="pagination pagination-sm mb-0" id="materialsPagination"></ul></nav>
-            </div>
-        </div>
-    </div>
-</div>
+</div><!-- End Tab 2: tab-faculty-students -->
+</div><!-- End reportTabsContent -->
 
 <script>
 function toggleCustomDates(val) {
@@ -792,12 +625,6 @@ function sortTable(tableId, colIndex) {
         initTableControls('teacherTable', 'teacherSearchInput', 'teacherPagination', 'teacherTableInfo');
     } else if (tableId === 'studentTable') {
         initTableControls('studentTable', 'studentSearchInput', 'studentPagination', 'studentTableInfo', 'studentAlertFilter');
-    } else if (tableId === 'complianceTable') {
-        initTableControls('complianceTable', 'complianceSearchInput', 'compliancePagination', 'complianceTableInfo');
-    } else if (tableId === 'absenteeTable') {
-        initTableControls('absenteeTable', 'absenteeSearchInput', 'absenteePagination', 'absenteeTableInfo');
-    } else if (tableId === 'materialsTable') {
-        initTableControls('materialsTable', 'materialsSearchInput', 'materialsPagination', 'materialsTableInfo');
     }
 }
 
@@ -856,8 +683,5 @@ document.addEventListener('DOMContentLoaded', function () {
     
     initTableControls('teacherTable', 'teacherSearchInput', 'teacherPagination', 'teacherTableInfo');
     initTableControls('studentTable', 'studentSearchInput', 'studentPagination', 'studentTableInfo', 'studentAlertFilter');
-    initTableControls('complianceTable', 'complianceSearchInput', 'compliancePagination', 'complianceTableInfo');
-    initTableControls('absenteeTable', 'absenteeSearchInput', 'absenteePagination', 'absenteeTableInfo');
-    initTableControls('materialsTable', 'materialsSearchInput', 'materialsPagination', 'materialsTableInfo');
 });
 </script>

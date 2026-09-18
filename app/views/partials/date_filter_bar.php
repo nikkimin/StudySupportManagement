@@ -32,7 +32,7 @@ $hasFilter    = !empty($parsedFilter['has_filter']);
             </div>
 
             <!-- Dropdown Mốc thời gian -->
-            <select name="date_preset" id="timeFilterPresetSelect" class="form-select form-select-sm rounded-pill px-3 fw-semibold border-0 shadow-xs" style="min-width: 190px; background-color: var(--surface-container-lowest);" onchange="onTimeFilterPresetChange(this.value)">
+            <select name="date_preset" id="timeFilterPresetSelect" class="form-select form-select-sm w-auto rounded-pill px-3 fw-semibold border-0 shadow-xs" style="width: auto; min-width: 180px; max-width: 260px; background-color: var(--surface-container-lowest);" onchange="onTimeFilterPresetChange(this.value)">
                 <option value="" <?= empty($preset) ? 'selected' : '' ?>>Toàn bộ thời gian</option>
                 <optgroup label="⏱️ Gần đây">
                     <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>

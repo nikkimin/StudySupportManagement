@@ -39,7 +39,6 @@ $allCount   ??= $total;
 <div class="card border-0 rounded-4 shadow-sm mb-4 p-0 overflow-hidden" style="background:var(--surface-container-lowest, #ffffff); border:1px solid rgba(195,201,176,.25)!important;">
     <!-- Quick Filter Pills -->
     <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center">
-        <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
         <a href="?<?= http_build_query(array_merge($_GET, ['status' => 'all', 'page' => 1])) ?>"
            class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $status === 'all' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
             Tất cả (<?= $allCount ?>)
@@ -117,9 +116,10 @@ $allCount   ??= $total;
                          class="rounded-3 shadow-sm border border-2 border-white object-fit-cover"
                          style="width:38px; height:38px; background:#fff;"
                          title="Khóa học: <?= e($course['course_name']) ?>">
-                    <span class="badge rounded-pill fw-bold text-white shadow-sm"
-                          style="background: rgba(0,0,0,0.55); font-size:0.72rem; padding:4px 10px; backdrop-filter: blur(4px);">
-                        LV-<?= str_pad($course['class_id'], 4, '0', STR_PAD_LEFT) ?>
+                    <span class="badge rounded-pill fw-bold text-white shadow-sm text-truncate"
+                          style="background: rgba(0,0,0,0.55); font-size:0.72rem; padding:4px 10px; backdrop-filter: blur(4px); max-width: 160px;"
+                          title="<?= e($course['course_name']) ?>">
+                        <?= e($course['course_name']) ?>
                     </span>
                 </div>
 

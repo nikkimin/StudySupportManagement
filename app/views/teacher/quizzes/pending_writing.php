@@ -219,7 +219,7 @@ $baseRole = currentRole() === 'admin' ? 'admin' : 'teacher';
                         <th class="py-3 text-center" style="width: 20%;">4 Tiêu chí IELTS</th>
                         <th class="py-3 text-center" style="width: 10%;">Band Score</th>
                         <th class="py-3" style="width: 13%;">Ngày chấm</th>
-                        <th class="pe-4 py-3 text-end" style="width: 10%;">Hành động</th>
+                        <th class="pe-4 py-3 text-end" style="width: 10%;">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -287,11 +287,18 @@ $baseRole = currentRole() === 'admin' ? 'admin' : 'teacher';
 
                         <!-- Action: Sửa điểm -->
                         <td class="pe-4 py-3 text-end">
-                            <a href="<?= url($baseRole . '/quizzes/grade-writing/' . $g['submission_id']) ?>"
-                               class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-bold d-inline-flex align-items-center gap-1 shadow-xs" title="Chỉnh sửa điểm và nhận xét">
-                                <span class="material-symbols-outlined fs-6">edit</span>
-                                <span>Sửa điểm</span>
-                            </a>
+                            <div class="dropdown">
+                                <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                    <span class="material-symbols-outlined fs-5">settings</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+                                    <li>
+                                        <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url($baseRole . '/quizzes/grade-writing/' . $g['submission_id']) ?>">
+                                            <span class="material-symbols-outlined text-warning fs-5">edit</span> Chỉnh sửa điểm &amp; nhận xét
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                         </td>
                     </tr>
                     <?php endforeach; ?>

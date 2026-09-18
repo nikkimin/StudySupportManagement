@@ -12,12 +12,14 @@ class AssignmentController extends Controller
 
     public function index(?int $targetId = null): void
     {
+        $this->redirect('student/quizzes');
+        return;
+
         $currentUser = $this->session->currentUser();
         $studentId   = (int)($currentUser['id'] ?? 0);
 
         $db = Database::getInstance();
         $dbRows = $db->query(
-            "SELECT a.id, a.title, a.description, a.due_date, a.max_score, a.file_path,
                     cl.name AS course, u.full_name AS teacher,
                     s.id AS submission_id, s.score, s.feedback, s.submitted_at,
                     s.file_path AS submission_file, s.note AS submission_content,

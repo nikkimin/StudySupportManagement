@@ -37,102 +37,32 @@ $currentKeyword = $filters['keyword'] ?? '';
         </div>
     </div>
 
-    <!-- ═══ 2. 4 INTERACTIVE BENTO KPI STATUS CARDS ═══ -->
-    <div class="row g-3 mb-4">
-        <!-- 1. Tất cả yêu cầu -->
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="<?= url('manager/change-requests?' . http_build_query(array_merge($filters, ['status' => '', 'page' => 1]))) ?>" class="text-decoration-none text-body">
-                <div class="card-custom h-100 p-3.5 p-md-4 border-0 shadow-sm rounded-4 position-relative overflow-hidden hover-elevate transition-all <?= empty($currentStatus) ? 'border border-primary border-2 shadow-md' : '' ?>" 
-                     style="background: var(--surface-container-lowest);">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="text-outline text-uppercase fw-bold small" style="letter-spacing: .05em; font-size: .72rem;">Tổng Số Đề Xuất</span>
-                        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; background: rgba(22, 83, 142, 0.12); color: var(--primary);">
-                            <span class="material-symbols-outlined fs-5">fact_check</span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-baseline gap-2 mt-1">
-                        <h3 class="fw-extrabold mb-0 text-on-surface"><?= number_format($stats['total'] ?? 0) ?></h3>
-                        <span class="text-outline small">yêu cầu</span>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-2 text-outline small" style="border-color: var(--outline-variant) !important; font-size: .75rem;">
-                        <span>Toàn bộ đề xuất gửi lên</span>
-                        <span class="fw-bold <?= empty($currentStatus) ? 'text-primary' : '' ?>"><?= empty($currentStatus) ? 'Đang chọn' : 'Xem tất cả →' ?></span>
-                    </div>
-                </div>
-            </a>
-        </div>
-
-        <!-- 2. Chờ phê duyệt -->
-        <?php $mgrPendingCount = (int)($stats['pending'] ?? 0); ?>
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="<?= url('manager/change-requests?' . http_build_query(array_merge($filters, ['status' => 'pending', 'page' => 1]))) ?>" class="text-decoration-none text-body">
-                <div class="card-custom h-100 p-3.5 p-md-4 border-0 shadow-sm rounded-4 position-relative overflow-hidden hover-elevate transition-all <?= $currentStatus === 'pending' ? 'border border-warning border-2 shadow-md' : ($mgrPendingCount > 0 ? 'border border-warning-subtle' : '') ?>" 
-                     style="background: var(--surface-container-lowest);">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="text-outline text-uppercase fw-bold small" style="letter-spacing: .05em; font-size: .72rem;">Cần Duyệt Khẩn</span>
-                        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; background: rgba(217, 119, 6, 0.12); color: #d97706;">
-                            <span class="material-symbols-outlined fs-5">pending_actions</span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-baseline gap-2 mt-1">
-                        <h3 class="fw-extrabold mb-0 <?= $mgrPendingCount > 0 ? 'text-warning-emphasis' : 'text-success' ?>"><?= number_format($mgrPendingCount) ?></h3>
-                        <span class="badge <?= $mgrPendingCount > 0 ? 'bg-warning-subtle text-warning-emphasis pulse-badge' : 'bg-success-subtle text-success' ?> rounded-pill fw-bold" style="font-size: .72rem;">
-                            <?= $mgrPendingCount > 0 ? 'Cần xử lý' : 'Đã sạch tồn' ?>
-                        </span>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-2 text-outline small" style="border-color: var(--outline-variant) !important; font-size: .75rem;">
-                        <span>Đang đợi Manager xét duyệt</span>
-                        <span class="fw-bold <?= $currentStatus === 'pending' ? 'text-warning-emphasis' : '' ?>"><?= $currentStatus === 'pending' ? 'Đang chọn' : 'Duyệt ngay →' ?></span>
-                    </div>
-                </div>
-            </a>
-        </div>
-
-        <!-- 3. Đã phê duyệt -->
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="<?= url('manager/change-requests?' . http_build_query(array_merge($filters, ['status' => 'approved', 'page' => 1]))) ?>" class="text-decoration-none text-body">
-                <div class="card-custom h-100 p-3.5 p-md-4 border-0 shadow-sm rounded-4 position-relative overflow-hidden hover-elevate transition-all <?= $currentStatus === 'approved' ? 'border border-success border-2 shadow-md' : '' ?>" 
-                     style="background: var(--surface-container-lowest);">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="text-outline text-uppercase fw-bold small" style="letter-spacing: .05em; font-size: .72rem;">Đã Phê Duyệt</span>
-                        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; background: rgba(5, 150, 105, 0.12); color: #059669;">
-                            <span class="material-symbols-outlined fs-5">check_circle</span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-baseline gap-2 mt-1">
-                        <h3 class="fw-extrabold mb-0 text-success"><?= number_format($stats['approved'] ?? 0) ?></h3>
-                        <span class="badge bg-success-subtle text-success rounded-pill fw-bold" style="font-size: .72rem;">Đã thực thi</span>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-2 text-outline small" style="border-color: var(--outline-variant) !important; font-size: .75rem;">
-                        <span>Đã xác nhận &amp; lưu CSDL</span>
-                        <span class="fw-bold <?= $currentStatus === 'approved' ? 'text-success' : '' ?>"><?= $currentStatus === 'approved' ? 'Đang chọn' : 'Lọc đã duyệt →' ?></span>
-                    </div>
-                </div>
-            </a>
-        </div>
-
-        <!-- 4. Đã từ chối -->
-        <div class="col-12 col-sm-6 col-xl-3">
-            <a href="<?= url('manager/change-requests?' . http_build_query(array_merge($filters, ['status' => 'rejected', 'page' => 1]))) ?>" class="text-decoration-none text-body">
-                <div class="card-custom h-100 p-3.5 p-md-4 border-0 shadow-sm rounded-4 position-relative overflow-hidden hover-elevate transition-all <?= $currentStatus === 'rejected' ? 'border border-danger border-2 shadow-md' : '' ?>" 
-                     style="background: var(--surface-container-lowest);">
-                    <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="text-outline text-uppercase fw-bold small" style="letter-spacing: .05em; font-size: .72rem;">Đã Từ Chối</span>
-                        <div class="rounded-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px; background: rgba(220, 38, 38, 0.12); color: #dc2626;">
-                            <span class="material-symbols-outlined fs-5">cancel</span>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-baseline gap-2 mt-1">
-                        <h3 class="fw-extrabold mb-0 text-danger"><?= number_format($stats['rejected'] ?? 0) ?></h3>
-                        <span class="badge bg-danger-subtle text-danger rounded-pill fw-bold" style="font-size: .72rem;">Không chấp thuận</span>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between pt-2 border-top mt-2 text-outline small" style="border-color: var(--outline-variant) !important; font-size: .75rem;">
-                        <span>Đã gửi phản hồi lý do</span>
-                        <span class="fw-bold <?= $currentStatus === 'rejected' ? 'text-danger' : '' ?>"><?= $currentStatus === 'rejected' ? 'Đang chọn' : 'Lọc từ chối →' ?></span>
-                    </div>
-                </div>
-            </a>
-        </div>
+    <!-- ═══ METRIC PILL STATUS SELECTOR (REPLACES BENTO - COMPACT & CLEAN) ═══ -->
+    <?php $mgrPendingCount = (int)($stats['pending'] ?? 0); ?>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <a href="<?= url('manager/change-requests?' . http_build_query(array_merge($filters, ['status' => '', 'page' => 1]))) ?>" 
+           class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-2 <?= empty($currentStatus) ? 'btn-primary shadow-xs' : 'btn-light border text-secondary' ?>">
+            <span>Tất cả đề xuất</span>
+            <span class="badge <?= empty($currentStatus) ? 'bg-white text-primary' : 'bg-secondary-subtle text-secondary' ?> rounded-pill"><?= number_format($stats['total'] ?? 0) ?></span>
+        </a>
+        <a href="<?= url('manager/change-requests?' . http_build_query(array_merge($filters, ['status' => 'pending', 'page' => 1]))) ?>" 
+           class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-2 <?= $currentStatus === 'pending' ? 'btn-warning text-dark shadow-xs' : 'btn-light border text-secondary' ?>">
+            <span class="material-symbols-outlined fs-6 text-warning-emphasis">hourglass_top</span>
+            <span>Chờ phê duyệt</span>
+            <span class="badge <?= $currentStatus === 'pending' ? 'bg-white text-dark' : 'bg-warning-subtle text-warning-emphasis' ?> rounded-pill"><?= number_format($mgrPendingCount) ?></span>
+        </a>
+        <a href="<?= url('manager/change-requests?' . http_build_query(array_merge($filters, ['status' => 'approved', 'page' => 1]))) ?>" 
+           class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-2 <?= $currentStatus === 'approved' ? 'btn-success text-white shadow-xs' : 'btn-light border text-secondary' ?>">
+            <span class="material-symbols-outlined fs-6 <?= $currentStatus === 'approved' ? 'text-white' : 'text-success' ?>">verified</span>
+            <span>Đã phê duyệt</span>
+            <span class="badge <?= $currentStatus === 'approved' ? 'bg-white text-success' : 'bg-success-subtle text-success' ?> rounded-pill"><?= number_format($stats['approved'] ?? 0) ?></span>
+        </a>
+        <a href="<?= url('manager/change-requests?' . http_build_query(array_merge($filters, ['status' => 'rejected', 'page' => 1]))) ?>" 
+           class="btn btn-sm rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-2 <?= $currentStatus === 'rejected' ? 'btn-danger text-white shadow-xs' : 'btn-light border text-secondary' ?>">
+            <span class="material-symbols-outlined fs-6 <?= $currentStatus === 'rejected' ? 'text-white' : 'text-danger' ?>">cancel</span>
+            <span>Đã từ chối</span>
+            <span class="badge <?= $currentStatus === 'rejected' ? 'bg-white text-danger' : 'bg-danger-subtle text-danger' ?> rounded-pill"><?= number_format($stats['rejected'] ?? 0) ?></span>
+        </a>
     </div>
 
     <!-- ═══ 3. SMART FILTER TOOLBAR ═══ -->
@@ -230,12 +160,12 @@ $currentKeyword = $filters['keyword'] ?? '';
                     <tr class="text-outline small text-uppercase" style="background: var(--surface-container-low); border-bottom: 1px solid var(--outline-variant);">
                         <th class="ps-4 py-3" style="width: 80px;">Mã YC</th>
                         <th class="py-3" style="width: 100px;">Phân Hệ</th>
-                        <th class="py-3" style="width: 95px;">Thao Tác</th>
+                        <th class="py-3" style="width: 105px;">Loại yêu cầu</th>
                         <th class="py-3" style="min-width: 220px;">Tiêu Đề &amp; Chi Tiết</th>
                         <th class="py-3" style="width: 140px;">Người Đề Xuất</th>
                         <th class="py-3" style="width: 140px;">Thời Gian</th>
                         <th class="py-3" style="width: 120px;">Trạng Thái</th>
-                        <th class="pe-4 py-3 text-end" style="width: 140px;">Hành Động</th>
+                        <th class="pe-4 py-3 text-end" style="width: 80px;">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -360,13 +290,23 @@ $currentKeyword = $filters['keyword'] ?? '';
                                     <?php endif; ?>
                                 </td>
 
-                                <!-- Hành động -->
-                                <td class="pe-4 text-end" style="width: 140px;">
-                                    <a href="<?= url('manager/change-requests/show/' . $r['id']) ?>" 
-                                       class="btn btn-sm <?= $r['status'] === 'pending' ? 'btn-primary shadow-xs' : 'btn-outline-primary' ?> rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1">
-                                        <span><?= $r['status'] === 'pending' ? 'Xem &amp; Duyệt' : 'Chi tiết' ?></span>
-                                        <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
-                                    </a>
+                                <!-- Thao tác -->
+                                <td class="pe-4 text-end" style="width: 80px;" onclick="event.stopPropagation();">
+                                    <div class="dropdown">
+                                        <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                            <span class="material-symbols-outlined fs-5">settings</span>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                            <li>
+                                                <a class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2" href="<?= url('manager/change-requests/show/' . $r['id']) ?>">
+                                                    <span class="material-symbols-outlined fs-6 <?= $r['status'] === 'pending' ? 'text-primary' : 'text-secondary' ?>">
+                                                        <?= $r['status'] === 'pending' ? 'rule' : 'visibility' ?>
+                                                    </span>
+                                                    <span><?= $r['status'] === 'pending' ? 'Xem &amp; Duyệt' : 'Chi tiết đề xuất' ?></span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

@@ -574,3 +574,216 @@ textarea.dashboard-control,
     .btn { transition: none !important; }
 }
 
+/* ==========================================================================
+   Bento Box V4 — Minimalist Anti-AI-Slop Metric Card System
+   Format: Top-Left (Title) | Top-Right (Value) | Middle (Gauge/Trend) | Bottom (Action Pills)
+   ========================================================================== */
+.bento-stat-card {
+    background: var(--dashboard-surface-raised);
+    border: 1px solid var(--dashboard-border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 156px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    text-decoration: none !important;
+}
+
+.bento-stat-card:hover {
+    border-color: var(--dashboard-primary-hover);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.bento-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.bento-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--dashboard-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 65%;
+}
+
+.bento-value {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--dashboard-text);
+    font-feature-settings: 'tnum';
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.bento-desc {
+    font-size: 0.76rem;
+    color: var(--dashboard-text-secondary);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bento-progress-track {
+    width: 100%;
+    height: 5px;
+    border-radius: var(--radius-full);
+    background-color: var(--dashboard-border-light);
+    overflow: hidden;
+}
+
+.bento-progress-fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    background-color: var(--dashboard-primary);
+    transition: width 0.4s ease;
+}
+
+.bento-footer {
+    padding-top: 8px;
+    margin-top: 8px;
+    border-top: 1px solid var(--dashboard-border-light);
+    display: flex;
+    align-items: center;
+}
+
+/* Actionable Pills */
+.bento-action-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+    text-decoration: none !important;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.bento-action-pill:hover {
+    filter: brightness(0.94);
+    transform: translateY(-1px);
+}
+
+.bento-action-pill .action-arrow {
+    font-weight: 700;
+    font-size: 0.72rem;
+    transition: transform 0.15s ease;
+    display: inline-block;
+}
+
+.bento-action-pill:hover .action-arrow {
+    transform: translateX(2px);
+}
+
+.bento-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+}
+
+.pill-action-danger {
+    background-color: var(--dashboard-danger-bg);
+    color: var(--dashboard-danger);
+    border-color: rgba(186, 26, 26, 0.25);
+}
+.pill-action-danger .bento-status-dot {
+    background-color: var(--dashboard-danger);
+}
+
+.pill-action-warning {
+    background-color: var(--dashboard-warning-bg);
+    color: var(--dashboard-warning);
+    border-color: rgba(184, 106, 4, 0.25);
+}
+.pill-action-warning .bento-status-dot {
+    background-color: var(--dashboard-warning);
+}
+
+.pill-action-primary {
+    background-color: var(--dashboard-primary-subtle);
+    color: var(--dashboard-primary);
+    border-color: rgba(22, 83, 142, 0.25);
+}
+.pill-action-primary .bento-status-dot {
+    background-color: var(--dashboard-primary);
+}
+
+.pill-action-success {
+    background-color: var(--dashboard-success-bg);
+    color: var(--dashboard-success);
+    border-color: rgba(25, 135, 84, 0.25);
+}
+.pill-action-success .bento-status-dot {
+    background-color: var(--dashboard-success);
+}
+
+/* Clickable Bento Card Navigation */
+.bento-stat-card.clickable {
+    cursor: pointer;
+}
+.bento-stat-card.clickable:hover {
+    border-color: var(--dashboard-primary);
+    box-shadow: 0 8px 22px rgba(22, 83, 142, 0.12);
+    transform: translateY(-2px);
+}
+
+/* Active Pill Highlight when Drawer is open */
+.bento-action-pill.active {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--dashboard-primary), 0 2px 8px rgba(22, 83, 142, 0.18) !important;
+    transform: translateY(-1px);
+}
+.bento-action-pill.active .action-arrow {
+    transform: translateY(2px) scale(1.2);
+    font-weight: 900;
+}
+
+/* Bento Inline Action Drawer */
+.bento-action-drawer {
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.bento-action-drawer .drawer-card {
+    background: #ffffff;
+    border: 1px solid var(--dashboard-border);
+    border-top: 3px solid var(--dashboard-primary);
+    box-shadow: 0 10px 30px rgba(13, 28, 56, 0.08);
+}
+.bento-action-drawer .drawer-header-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--dashboard-text);
+}
+.bento-action-drawer .drawer-item {
+    background: var(--dashboard-card-bg);
+    border: 1px solid var(--dashboard-border-light);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    transition: all 0.15s ease;
+}
+.bento-action-drawer .drawer-item:hover {
+    background: #ffffff;
+    border-color: var(--dashboard-primary);
+    box-shadow: 0 2px 10px rgba(22, 83, 142, 0.06);
+}
+
+

@@ -31,7 +31,6 @@
         <!-- 1. Lọc nhanh (Quick Filter Pills) -->
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
             <div class="d-flex flex-wrap gap-2 align-items-center">
-                <span class="text-secondary small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
                 <?php foreach ($specOptions as $sKey => $sLabel):
                     $isActive = ($curSpec === $sKey);
                 ?>

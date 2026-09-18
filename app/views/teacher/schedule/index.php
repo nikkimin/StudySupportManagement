@@ -454,6 +454,13 @@ foreach ($scheduleData as $dateStr => $events) {
                                         <?php endif; ?>
                                     </div>
 
+                                    <?php if ($isToday && empty($events)): ?>
+                                        <div class="d-flex flex-column align-items-center justify-content-center flex-grow-1 text-center py-2 px-1" style="background: rgba(22, 83, 142, 0.02); border-radius: 6px;">
+                                            <span class="material-symbols-outlined fs-5 mb-0.5" style="color: #94a3b8;">event_available</span>
+                                            <span class="fw-bold" style="font-size: 0.68rem; color: #64748b; line-height: 1.2;">Không có ca dạy</span>
+                                        </div>
+                                    <?php endif; ?>
+
                                     <!-- Danh sách ca dạy bên trong ô -->
                                     <?php if (!empty($events)): ?>
                                         <div class="d-flex flex-column gap-1 overflow-hidden" style="flex-grow: 1;">

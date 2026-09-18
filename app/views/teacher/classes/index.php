@@ -11,7 +11,6 @@ $statusStyle = [
 <!-- Quick Filters & Search -->
 <div class="card-custom p-0 overflow-hidden border-0 mb-4" style="background:var(--surface-container-lowest,#fff);">
     <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center">
-        <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
         <?php
         $curStatus = $status ?? '';
         $quickOpts = [
@@ -90,11 +89,12 @@ $statusStyle = [
                         <?= $statusLabel[$st] ?? $st ?>
                     </span>
 
-                    <!-- Mã lớp trên ảnh -->
-                    <span class="badge rounded-pill fw-bold position-absolute bottom-0 start-0 m-3 text-white shadow-sm"
-                          style="background: rgba(0, 0, 0, 0.55); font-size: 0.72rem; padding: 4px 10px; backdrop-filter: blur(4px);">
-                        <span class="material-symbols-outlined align-middle" style="font-size:0.8rem;">tag</span>
-                        LV-<?= str_pad($c['id'], 4, '0', STR_PAD_LEFT) ?>
+                    <!-- Tên khóa học trên ảnh -->
+                    <span class="badge rounded-pill fw-bold position-absolute bottom-0 start-0 m-3 text-white shadow-sm text-truncate"
+                          style="background: rgba(0, 0, 0, 0.55); font-size: 0.72rem; padding: 4px 10px; backdrop-filter: blur(4px); max-width: 180px;"
+                          title="<?= e($c['course_name'] ?? 'Khóa học') ?>">
+                        <span class="material-symbols-outlined align-middle me-0.5" style="font-size:0.85rem;">school</span>
+                        <?= e($c['course_name'] ?? 'Khóa học') ?>
                     </span>
                 </div>
 

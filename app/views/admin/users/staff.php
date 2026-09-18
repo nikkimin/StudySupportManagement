@@ -15,7 +15,6 @@
 <div class="card-custom p-0 overflow-hidden border-0 mb-4">
     <!-- Quick Filter Pills -->
     <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center" style="background:white;">
-        <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
         <?php
         $curRoleArr = (array)($role ?? []);
         $quickOpts = [
@@ -273,7 +272,7 @@
                     <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom" style="font-size:0.75rem; letter-spacing:1px;">Trạng thái</th>
                     <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Ngày tạo</th>
                     <th class="column-extra px-4 py-4 text-outline text-uppercase fw-bolder border-bottom column-extra" style="font-size:0.75rem; letter-spacing:1px;">Cập nhật</th>
-                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom text-end" style="font-size:0.75rem; letter-spacing:1px;">Hành động</th>
+                    <th class="px-4 py-4 text-outline text-uppercase fw-bolder border-bottom text-end" style="font-size:0.75rem; letter-spacing:1px;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>

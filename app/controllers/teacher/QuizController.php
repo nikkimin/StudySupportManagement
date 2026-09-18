@@ -868,7 +868,7 @@ class QuizController extends Controller
         $this->quizModel->gradeWriting($submissionId, $scores, $feedback);
         $this->quizModel->checkAndUpdateAttemptScore((int) $submission['attempt_id']);
 
-        $avgScore = round(array_sum($scores) / 4, 1);
+        $avgScore = round_ielts_band(array_sum($scores) / 4);
 
         if ($isEdit) {
             audit_log(

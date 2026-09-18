@@ -95,7 +95,7 @@ class GradeController extends Controller
         $exerciseCount   = count(array_filter($grades, fn($g) => $g['category'] === 'exercise'));
 
         $avgScore = !empty($gradedGrades)
-            ? round(array_sum(array_column(array_values($gradedGrades), 'score')) / count($gradedGrades), 1)
+            ? round_ielts_band(array_sum(array_column(array_values($gradedGrades), 'score')) / count($gradedGrades))
             : 0.0;
 
         audit_log(

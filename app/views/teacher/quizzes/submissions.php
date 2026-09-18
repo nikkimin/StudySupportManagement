@@ -146,7 +146,6 @@ if ($targetStudentId > 0) {
 <!-- Quick Filter & Search -->
 <div class="card-custom p-0 overflow-hidden border-0 mb-4" style="background:var(--surface-container-lowest,#fff);">
     <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center">
-        <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
         <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold sub-filter-pill btn-primary text-white shadow-sm" data-filter="all">Tất cả học viên</button>
         <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold sub-filter-pill btn-outline-secondary" data-filter="done">Đã nộp bài</button>
         <button type="button" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold sub-filter-pill btn-outline-secondary" data-filter="not_done">Chưa nộp bài</button>
@@ -177,7 +176,7 @@ if ($targetStudentId > 0) {
                     <th class="px-3 py-3 text-center">Điểm cao nhất</th>
                     <th class="px-3 py-3 text-center">Đánh giá</th>
                     <th class="px-3 py-3">Lần nộp gần nhất</th>
-                    <th class="px-3 py-3 text-center">Hành động</th>
+                    <th class="px-3 py-3 text-center">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -295,8 +294,8 @@ if ($targetStudentId > 0) {
                             <div class="d-flex align-items-center justify-content-center gap-2">
                             <?php if ($done): ?>
                                 <div class="dropdown">
-                                    <button class="btn btn-sm btn-outline-primary rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                        Xem bài &amp; Xử lý
+                                    <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác &amp; Xử lý bài làm">
+                                        <span class="material-symbols-outlined fs-5">settings</span>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="min-width: 250px;">
                                         <?php foreach ($s['attempts'] as $ai => $att): 

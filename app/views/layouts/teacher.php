@@ -12,7 +12,8 @@ $mainClass = ($sidebarState === 'collapsed') ? 'main-collapsed' : '';
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <?php require_once BASE_PATH . '/app/views/partials/csrf_protection.php'; ?>
-    <title><?= e($title ?? APP_NAME) ?></title>
+    <title><?= e(!empty($title) ? ($title . ' - ' . APP_NAME) : APP_NAME) ?></title>
+    <link rel="icon" type="image/svg+xml" href="<?= url('default_images/logo-small.svg') ?>">
     
     <!-- Script áp dụng theme trước khi render (tránh chớp sáng FOUC) -->
     <script>
@@ -1453,9 +1454,6 @@ body.modal-open .sidebar-collapse-btn {
             <button type="button" class="sidebar-toggle-btn" onclick="handleBackButton()" title="Quay lại trang trước" style="background: transparent; border: 1px solid var(--outline-variant); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--on-surface);">
                 <span class="material-symbols-outlined fs-4" id="backIcon">arrow_back</span>
             </button>
-            <div id="topbarPageTitle" class="h5 mb-0 fw-bold ms-1 text-on-surface d-flex align-items-center gap-2 text-truncate" style="max-width: 500px;">
-                <?= e(trim(explode('|', $title ?? '')[0])) ?>
-            </div>
         </div>
         <div class="d-flex align-items-center gap-2 gap-sm-3">
 
@@ -1539,44 +1537,12 @@ body.modal-open .sidebar-collapse-btn {
     
     <script>
             (function(){
+                // Đảm bảo tiêu đề Topbar luôn hiển thị chính xác từ server ($title), không cướp thẻ h1-h4 hay ẩn số liệu
                 const topbarTitle = document.getElementById('topbarPageTitle');
-                const mainContent = document.querySelector('main.flex-grow-1');
-                if (topbarTitle && mainContent) {
-                    const titles = mainContent.querySelectorAll('h1, h2, h3, h4');
-                    for (const title of titles) {
-                        if (title.closest('.modal, .card, .card-custom, .stat-card, .table-responsive, [class*="contract-paper"], .certificate-box, [class*="paper"]')) continue;
-                        
-                        let isMainTitle = false;
-                        const inlineSize = title.style.fontSize;
-                        const topText = topbarTitle.textContent.trim().toLowerCase();
-                        const thisText = title.textContent.trim().toLowerCase();
-
-                        if (title.tagName === 'H1' || (topText && (thisText === topText || thisText.startsWith(topText) || topText.startsWith(thisText)))) {
-                            isMainTitle = true;
-                        } else if (inlineSize && inlineSize.includes('rem') && parseFloat(inlineSize) >= 1.5) {
-                            isMainTitle = true;
-                        } else if (title.classList.contains('fs-1') || title.classList.contains('fs-2') || title.classList.contains('fs-3') || title.classList.contains('fs-4') || inlineSize.includes('20px')) {
-                            isMainTitle = true;
-                        } else if (title.classList.contains('fw-bolder') || title.classList.contains('fw-black') || title.classList.contains('fw-bold')) {
-                            const computed = parseFloat(window.getComputedStyle(title).fontSize);
-                            if (computed >= 22) isMainTitle = true;
-                        }
-                        
-                        if (isMainTitle) {
-                            topbarTitle.innerHTML = title.innerHTML;
-                            topbarTitle.style.setProperty('display', 'flex', 'important');
-                            const icons = topbarTitle.querySelectorAll('.material-symbols-outlined, i');
-                            icons.forEach(icon => {
-                                icon.className = icon.className.replace(/fs-\d/g, '').trim();
-                                icon.style.fontSize = '1.4rem';
-                            });
-                            title.style.display = 'none';
-                            const parent = title.parentElement;
-                            if (parent && parent !== mainContent && parent.children.length === 1) {
-                                parent.style.display = 'none';
-                            }
-                            break;
-                        }
+                if (topbarTitle && !topbarTitle.textContent.trim()) {
+                    const pageHeading = document.querySelector('main.flex-grow-1 h1, main.flex-grow-1 .page-title');
+                    if (pageHeading) {
+                        topbarTitle.textContent = pageHeading.textContent.trim();
                     }
                 }
             })();

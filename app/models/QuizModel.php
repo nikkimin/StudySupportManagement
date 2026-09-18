@@ -577,11 +577,11 @@ class QuizModel extends Model
     /** Chấm điểm bài Writing với rubric 4 tiêu chí */
     public function gradeWriting(int $submissionId, array $scores, string $feedback): void
     {
-        $ta = round((float) ($scores['task_achievement'] ?? 0), 1);
-        $cc = round((float) ($scores['coherence'] ?? 0), 1);
-        $lr = round((float) ($scores['lexical'] ?? 0), 1);
-        $gr = round((float) ($scores['grammar'] ?? 0), 1);
-        $total = round(($ta + $cc + $lr + $gr) / 4, 1);
+        $ta = round_ielts_band((float) ($scores['task_achievement'] ?? 0));
+        $cc = round_ielts_band((float) ($scores['coherence'] ?? 0));
+        $lr = round_ielts_band((float) ($scores['lexical'] ?? 0));
+        $gr = round_ielts_band((float) ($scores['grammar'] ?? 0));
+        $total = round_ielts_band(($ta + $cc + $lr + $gr) / 4);
 
         $this->db->execute(
             "UPDATE writing_submissions
@@ -613,7 +613,7 @@ class QuizModel extends Model
 
         // Writing quiz: điểm = trung bình các tiêu chí, thang 9.0 IELTS
         $writingAvg = (float) $stat['avg_writing'];
-        $finalScore = min(9.0, round($writingAvg, 1));
+        $finalScore = round_ielts_band($writingAvg);
 
         $this->db->execute(
             "UPDATE quiz_attempts SET score = ?, submitted_at = COALESCE(submitted_at, NOW()) WHERE id = ?",

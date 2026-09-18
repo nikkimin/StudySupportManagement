@@ -38,7 +38,6 @@ $hasAdvAssess = (!empty($curKeyword) || $curClassId > 0 || !empty($curBandRange)
     <!-- 1. Lọc nhanh (Quick Filter Pills) -->
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
         <div class="d-flex flex-wrap gap-2 align-items-center">
-            <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
             <?php
             $resultOptions = [
                 'all'  => 'Tất cả kết quả',
@@ -140,7 +139,7 @@ $hasAdvAssess = (!empty($curKeyword) || $curClassId > 0 || !empty($curBandRange)
                     <th class="px-3 py-3 text-outline text-uppercase fw-bolder text-center" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);">Overall Band</th>
                     <th class="px-3 py-3 text-outline text-uppercase fw-bolder text-center" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);">Xếp loại</th>
                     <th class="px-3 py-3 text-outline text-uppercase fw-bolder text-center" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);">Ngày đánh giá</th>
-                    <th class="px-4 py-3 text-outline text-uppercase fw-bolder text-end text-nowrap" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);min-width:195px;">Thao tác</th>
+                    <th class="px-4 py-3 text-outline text-uppercase fw-bolder text-end" style="font-size:0.7rem;letter-spacing:1px;border-color:var(--outline-variant);width:80px;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -176,26 +175,35 @@ $hasAdvAssess = (!empty($curKeyword) || $curClassId > 0 || !empty($curBandRange)
                         <?= !empty($r['report_date']) ? date('d/m/Y', strtotime($r['report_date'])) : '—' ?>
                     </td>
                     <td class="px-4 py-3 text-end" onclick="event.stopPropagation();">
-                        <div class="d-flex gap-2 justify-content-end">
-                            <a href="<?= url('assessments/show/' . $r['id']) ?>" 
-                                class="btn btn-sm rounded-pill fw-bold px-3 py-1"
-                                style="background:var(--primary-container);color:var(--on-primary-container);border:none;font-size:0.75rem;">
-                                Xem
-                            </a>
-                            <?php if ($role === 'admin' || $role === 'teacher' || $role === 'manager'): ?>
-                            <a href="<?= url('assessments/edit/' . $r['id']) ?>" 
-                                class="btn btn-sm rounded-pill fw-bold px-3 py-1"
-                                style="background:var(--surface-container-high);color:var(--on-surface);border:none;font-size:0.75rem;">
-                                Sửa
-                            </a>
-                            <?php endif; ?>
-                            <?php if ($role === 'admin' || $role === 'manager'): ?>
-                            <button type="button" onclick="confirmDelete(<?= $r['id'] ?>)" 
-                                    class="btn btn-sm rounded-pill fw-bold text-white px-3 py-1"
-                                    style="background:#C62828;border:none;font-size:0.75rem;">
-                                Xóa
+                        <div class="dropdown">
+                            <button class="btn btn-link text-outline p-1 rounded-circle hover-bg-surface text-decoration-none" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Thao tác">
+                                <span class="material-symbols-outlined fs-5">settings</span>
                             </button>
-                            <?php endif; ?>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2" href="<?= url('assessments/show/' . $r['id']) ?>">
+                                        <span class="material-symbols-outlined fs-6 text-primary">visibility</span>
+                                        <span>Xem đánh giá</span>
+                                    </a>
+                                </li>
+                                <?php if ($role === 'admin' || $role === 'teacher' || $role === 'manager'): ?>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2" href="<?= url('assessments/edit/' . $r['id']) ?>">
+                                        <span class="material-symbols-outlined fs-6 text-secondary">edit</span>
+                                        <span>Chỉnh sửa</span>
+                                    </a>
+                                </li>
+                                <?php endif; ?>
+                                <?php if ($role === 'admin' || $role === 'manager'): ?>
+                                <li><hr class="dropdown-divider my-1"></li>
+                                <li>
+                                    <button type="button" class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2 text-danger" onclick="confirmDelete(<?= $r['id'] ?>)">
+                                        <span class="material-symbols-outlined fs-6 text-danger">delete</span>
+                                        <span>Xóa phiếu</span>
+                                    </button>
+                                </li>
+                                <?php endif; ?>
+                            </ul>
                         </div>
                     </td>
                 </tr>

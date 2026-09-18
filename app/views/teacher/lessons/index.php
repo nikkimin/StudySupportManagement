@@ -334,7 +334,6 @@ $myClasses ??= [];
 
 <!-- Quick Filter Pills -->
 <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
-    <span class="text-outline small fw-bold me-1"><i class="fas fa-bolt text-warning me-1"></i>Lọc nhanh:</span>
     <?php foreach ($quickLessonOpts as $qKey => $qLbl):
         $isActive = ($qKey === 'all' && empty($curStatusArr)) || (count($curStatusArr) === 1 && in_array($qKey, $curStatusArr));
         $targetUrl = ($qKey === 'all')
