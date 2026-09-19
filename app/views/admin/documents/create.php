@@ -380,6 +380,10 @@ hoặc dạng JSON: {&quot;1&quot;:&quot;A&quot;, &quot;2&quot;:&quot;B&quot;}">
         extraAllowedContent: 'iframe[*]; div[*]; @*',
         versionCheck: false,
         toolbarLocation: 'top',
+        entities: false,
+        basicEntities: false,
+        entities_latin: false,
+        entities_greek: false,
         toolbar: [
             { name: 'mode', items: [ 'Source', '-', 'Preview' ] },
             { name: 'clipboard', items: [ 'Cut', 'Copy', 'Paste', 'PasteText', '-', 'Undo', 'Redo' ] },

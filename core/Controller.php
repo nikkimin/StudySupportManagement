@@ -98,7 +98,7 @@ abstract class Controller
     protected function input(string $key, mixed $default = null): mixed
     {
         $value = $_POST[$key] ?? $_GET[$key] ?? $default;
-        return is_string($value) ? htmlspecialchars(trim($value), ENT_QUOTES, 'UTF-8') : $value;
+        return is_string($value) ? trim($value) : $value;
     }
 
     protected function isAjaxRequest(): bool
