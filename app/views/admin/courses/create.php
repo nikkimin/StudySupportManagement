@@ -269,6 +269,10 @@ document.getElementById('courseForm').addEventListener('submit', function () {
         allowedContent: true,
         versionCheck: false,
         toolbarLocation: 'top',
+        entities: false,
+        basicEntities: false,
+        entities_latin: false,
+        entities_greek: false,
         
         toolbar: [
             { name: 'mode', items: [ 'Source', '-', 'Preview' ] },
