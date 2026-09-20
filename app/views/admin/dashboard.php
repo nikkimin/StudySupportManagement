@@ -684,16 +684,16 @@ function closeBentoDrawer() {
                             $cnt = (int)($class['student_count'] ?? 0);
                             $pct = $max > 0 ? round(($cnt / $max) * 100) : 0;
                         ?>
-                            <div class="p-3 rounded-3 hover-row" style="background: var(--surface-container-low); cursor: pointer;" onclick="window.location.href='<?= url('admin/classes/' . $class['id']) ?>'">
+                            <div class="p-3 rounded-3 hover-row" style="background: var(--surface-container-low); cursor: pointer;" onclick="window.location.href='<?= url('admin/classes/' . (int)$class['id']) ?>'">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <span class="fw-bold text-on-surface text-truncate flex-grow-1 me-2" title="<?= e($class['name']) ?>"><?= e($class['name']) ?></span>
                                     <span class="badge <?= $pct >= 85 ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary' ?> rounded-pill text-nowrap flex-shrink-0">
-                                        <?= $cnt ?>/<?= $max ?> HV (<?= $pct ?>%)
+                                        <?= (int)$cnt ?>/<?= (int)$max ?> HV (<?= (int)$pct ?>%)
                                     </span>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center text-outline small mb-2">
                                     <span class="text-truncate flex-grow-1 me-2" title="<?= e($class['course_name'] ?? 'Chưa gán khóa') ?>"><?= e($class['course_name'] ?? 'Chưa gán khóa') ?></span>
-                                    <span class="text-nowrap flex-shrink-0">GV: <?= to_title_case($class['teacher_name'] ?? 'Chưa có') ?></span>
+                                    <span class="text-nowrap flex-shrink-0">GV: <?= e(to_title_case($class['teacher_name'] ?? 'Chưa có')) ?></span>
                                 </div>
                                 <div class="progress" style="height: 5px; background: var(--surface-container-high); border-radius: 3px;">
                                     <div class="progress-bar" style="width: <?= min(100, $pct) ?>%; background: var(--primary); border-radius: 3px;"></div>
@@ -740,15 +740,15 @@ function closeBentoDrawer() {
                         ?>
                             <div class="p-3 rounded-3 hover-row clickable-row" 
                                  style="background: var(--surface-container-low); cursor: pointer;"
-                                 onclick="window.location.href='<?= url('admin/audit-logs#log-' . ($log['id'] ?? '')) ?>'"
+                                 onclick="window.location.href='<?= url('admin/audit-logs#log-' . (int)($log['id'] ?? 0)) ?>'"
                                  title="Xem chi tiết trong Nhật ký hệ thống">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <div class="d-flex align-items-center gap-2">
                                         <span class="badge rounded-pill px-2 py-0.5 fw-bold d-inline-flex align-items-center gap-1" style="<?= $roleBadgeStyle ?> font-size: .68rem;">
                                             <span class="material-symbols-outlined" style="font-size: .8rem;"><?= $roleIcon ?></span>
-                                            <?= $roleName ?>
+                                            <?= e($roleName) ?>
                                         </span>
-                                        <strong class="text-on-surface small"><?= to_title_case($log['user_name'] ?? 'Hệ thống') ?></strong>
+                                        <strong class="text-on-surface small"><?= e(to_title_case($log['user_name'] ?? 'Hệ thống')) ?></strong>
                                     </div>
                                     <small class="text-outline" style="font-size: .75rem;"><?= !empty($log['created_at']) ? date('H:i · d/m/Y', strtotime($log['created_at'])) : '—' ?></small>
                                 </div>
@@ -783,10 +783,10 @@ function closeBentoDrawer() {
                         <?php foreach (array_slice($topTeachers, 0, 4) as $tc): ?>
                             <div class="d-flex align-items-center gap-3 p-3 rounded-3 hover-row" 
                                  style="background: var(--surface-container-low); cursor: pointer;" 
-                                 onclick="window.location.href='<?= url('admin/users/edit/' . $tc['id']) ?>'">
+                                 onclick="window.location.href='<?= url('admin/users/edit/' . (int)$tc['id']) ?>'">
                                 <?= renderAvatar($tc['avatar'] ?? null, $tc['full_name'], 38, '.75rem', '', 'teacher') ?>
                                 <div class="flex-grow-1 overflow-hidden" style="min-width: 0;">
-                                    <p class="fw-bold mb-0 text-truncate text-on-surface" title="<?= e($tc['full_name']) ?>"><?= to_title_case($tc['full_name']) ?></p>
+                                    <p class="fw-bold mb-0 text-truncate text-on-surface" title="<?= e($tc['full_name']) ?>"><?= e(to_title_case($tc['full_name'])) ?></p>
                                     <span class="text-outline small text-truncate d-block"><?= (int)$tc['active_classes_count'] ?> lớp phụ trách</span>
                                 </div>
                                 <div class="text-end flex-shrink-0 text-nowrap ms-2">
@@ -848,7 +848,7 @@ function closeBentoDrawer() {
             </div>
 
             <div class="pt-3 border-top mt-3 d-flex justify-content-between align-items-center text-outline extra-small">
-                <span>Hệ thống quản trị <?= APP_NAME ?></span>
+                <span>Hệ thống quản trị <?= e(APP_NAME) ?></span>
                 <a href="<?= url('admin/reports') ?>" class="fw-bold text-primary text-decoration-none">Trung tâm báo cáo &rarr;</a>
             </div>
         </div>

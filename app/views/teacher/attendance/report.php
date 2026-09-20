@@ -315,7 +315,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Build pagination
         if (paginationNav) {
-            paginationNav.innerHTML = '';
+            paginationNav.textContent = '';
             if (totalPages <= 1) {
                 if (paginationContainer) paginationContainer.style.display = totalFiltered > 0 ? 'flex' : 'none';
                 return;
@@ -325,7 +325,17 @@ document.addEventListener('DOMContentLoaded', function() {
             // Prev button
             const prevLi = document.createElement('li');
             prevLi.className = 'page-item' + (currentPage === 1 ? ' disabled' : '');
-            prevLi.innerHTML = `<button class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;"><i class="fas fa-chevron-left" style="font-size:0.75rem;"></i></button>`;
+            const prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.className = 'page-link rounded-circle d-flex align-items-center justify-content-center';
+            prevBtn.style.width = '34px';
+            prevBtn.style.height = '34px';
+            prevBtn.style.padding = '0';
+            const prevIcon = document.createElement('i');
+            prevIcon.className = 'fas fa-chevron-left';
+            prevIcon.style.fontSize = '0.75rem';
+            prevBtn.appendChild(prevIcon);
+            prevLi.appendChild(prevBtn);
             prevLi.onclick = () => { if (currentPage > 1) { currentPage--; applyFilterAndPagination(); } };
             paginationNav.appendChild(prevLi);
 
@@ -334,13 +344,29 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (p === 1 || p === totalPages || (p >= currentPage - 2 && p <= currentPage + 2)) {
                     const li = document.createElement('li');
                     li.className = 'page-item' + (p === currentPage ? ' active' : '');
-                    li.innerHTML = `<button class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;font-size:0.85rem;">${p}</button>`;
+                    const pBtn = document.createElement('button');
+                    pBtn.type = 'button';
+                    pBtn.className = 'page-link rounded-circle d-flex align-items-center justify-content-center';
+                    pBtn.style.width = '34px';
+                    pBtn.style.height = '34px';
+                    pBtn.style.padding = '0';
+                    pBtn.style.fontSize = '0.85rem';
+                    pBtn.textContent = p;
+                    li.appendChild(pBtn);
                     li.onclick = () => { currentPage = p; applyFilterAndPagination(); };
                     paginationNav.appendChild(li);
                 } else if (p === currentPage - 3 || p === currentPage + 3) {
                     const li = document.createElement('li');
                     li.className = 'page-item disabled';
-                    li.innerHTML = `<span class="page-link border-0 bg-transparent" style="width:28px;height:34px;line-height:34px;padding:0;text-align:center;">...</span>`;
+                    const span = document.createElement('span');
+                    span.className = 'page-link border-0 bg-transparent';
+                    span.style.width = '28px';
+                    span.style.height = '34px';
+                    span.style.lineHeight = '34px';
+                    span.style.padding = '0';
+                    span.style.textAlign = 'center';
+                    span.textContent = '...';
+                    li.appendChild(span);
                     paginationNav.appendChild(li);
                 }
             }
@@ -348,7 +374,17 @@ document.addEventListener('DOMContentLoaded', function() {
             // Next button
             const nextLi = document.createElement('li');
             nextLi.className = 'page-item' + (currentPage === totalPages ? ' disabled' : '');
-            nextLi.innerHTML = `<button class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;"><i class="fas fa-chevron-right" style="font-size:0.75rem;"></i></button>`;
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'page-link rounded-circle d-flex align-items-center justify-content-center';
+            nextBtn.style.width = '34px';
+            nextBtn.style.height = '34px';
+            nextBtn.style.padding = '0';
+            const nextIcon = document.createElement('i');
+            nextIcon.className = 'fas fa-chevron-right';
+            nextIcon.style.fontSize = '0.75rem';
+            nextBtn.appendChild(nextIcon);
+            nextLi.appendChild(nextBtn);
             nextLi.onclick = () => { if (currentPage < totalPages) { currentPage++; applyFilterAndPagination(); } };
             paginationNav.appendChild(nextLi);
         }

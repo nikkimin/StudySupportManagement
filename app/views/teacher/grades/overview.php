@@ -49,54 +49,51 @@ $classes = $classes ?? [];
     <div class="col-12 col-md-6 col-lg-4 grade-ov-card-col" 
          data-warning="<?= $isWarning ? '1' : '0' ?>"
          data-search="<?= strtolower(e($c['class_name'] . ' ' . $c['course_name'])) ?>">
-        <a href="<?= url('teacher/grades/' . $c['class_id']) ?>" class="text-decoration-none">
-            <div class="card-custom h-100 position-relative overflow-hidden" style="transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 24px rgba(26,52,100,0.1)';" onmouseout="this.style.transform='';this.style.boxShadow='';">
-                
-                <?php if ($isWarning): ?>
-                <div class="position-absolute top-0 end-0 p-3">
-                    <span class="material-symbols-outlined" style="color:var(--error);font-size:1.5rem;" title="Cần chú ý">warning</span>
-                </div>
-                <?php endif; ?>
-
-                <div class="d-flex align-items-start gap-3 mb-4">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                         style="width:48px;height:48px;background:var(--primary-container);">
-                        <span class="material-symbols-outlined" style="color:var(--on-primary-container);">school</span>
-                    </div>
+        <a href="<?= url('teacher/grades/' . (int)$c['class_id']) ?>" class="text-decoration-none">
+            <div class="card h-100 border-0 shadow-xs rounded-4 transition-all hover-translate-y" style="border: 1px solid var(--outline-variant) !important;">
+                <div class="card-body p-4 d-flex flex-column justify-content-between">
                     <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="badge rounded-pill px-3 py-1.5 fw-bold" style="font-size:0.75rem;background-color:rgba(22,83,142,0.08);color:var(--primary);">
+                                <span class="material-symbols-outlined align-middle fs-6 me-1">school</span>
+                                <?= e($c['class_code'] ?? 'CLASS') ?>
+                            </span>
+                            <?php if ($isWarning): ?>
+                                <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle px-2.5 py-1 fw-bold" style="font-size:0.72rem;">
+                                    <span class="material-symbols-outlined align-middle fs-6 me-0.5">warning</span> Cảnh báo
+                                </span>
+                            <?php endif; ?>
+                        </div>
+
                         <h5 class="fw-bolder mb-1" style="color:var(--on-surface);"><?= e($c['class_name']) ?></h5>
-                        <p class="fw-medium text-outline mb-0" style="font-size:0.8rem;">
+                        <div class="text-outline small mb-4" style="font-size:0.85rem;">
                             <?= e($c['course_name']) ?>
-                        </p>
-                    </div>
-                </div>
+                        </div>
 
-                <div class="row g-2 mb-3">
-                    <div class="col-6">
-                        <div class="p-2 rounded-3" style="background:var(--surface-container-lowest);border:1px solid rgba(195,201,176,0.3);">
-                            <div class="text-outline fw-bolder text-uppercase mb-1" style="font-size:0.65rem;letter-spacing:0.5px;">Điểm trung bình</div>
-                            <div class="fw-bolder" style="font-size:1.2rem;color:<?= $isWarning ? 'var(--error)' : 'var(--primary)' ?>;">
-                                <?= number_format($classAvg, 1) ?>
+                        <div class="row g-2 text-center p-3 rounded-3 mb-3" style="background-color:var(--surface-container-low);">
+                            <div class="col-6 border-end">
+                                <div class="text-outline small mb-1" style="font-size:0.75rem;">Điểm TB lớp</div>
+                                <div class="fw-bolder" style="font-size:1.2rem;color:<?= $isWarning ? 'var(--error)' : 'var(--primary)' ?>;">
+                                    <?= number_format($classAvg, 1) ?>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-outline small mb-1" style="font-size:0.75rem;">Tỷ lệ Đạt</div>
+                                <div class="fw-bolder" style="font-size:1.2rem;color:<?= $passRate >= 50 ? 'var(--secondary)' : 'var(--error)' ?>;">
+                                    <?= $passRate ?>%
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-6">
-                        <div class="p-2 rounded-3" style="background:var(--surface-container-lowest);border:1px solid rgba(195,201,176,0.3);">
-                            <div class="text-outline fw-bolder text-uppercase mb-1" style="font-size:0.65rem;letter-spacing:0.5px;">Tỷ lệ đạt (>= 5.0)</div>
-                            <div class="fw-bolder" style="font-size:1.2rem;color:<?= $passRate >= 50 ? 'var(--secondary)' : 'var(--error)' ?>;">
-                                <?= $passRate ?>%
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color:rgba(195,201,176,0.3)!important;">
-                    <div class="fw-medium text-outline" style="font-size:0.8rem;">
-                        <span class="material-symbols-outlined align-middle me-1" style="font-size:1.1rem;">group</span>
-                        Sĩ số: <strong><?= $studentCount ?></strong>/<?= $c['max_students'] ?>
-                    </div>
-                    <div class="fw-medium" style="font-size:0.8rem;color:var(--primary);">
-                        Xem chi tiết <span class="material-symbols-outlined align-middle" style="font-size:1.1rem;">arrow_right_alt</span>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="font-size:0.85rem;color:var(--outline);">
+                        <span>
+                            <span class="material-symbols-outlined align-middle fs-6 me-1">group</span>
+                            Sĩ số: <strong><?= (int)$studentCount ?></strong>/<?= (int)$c['max_students'] ?>
+                        </span>
+                        <div class="fw-medium" style="font-size:0.8rem;color:var(--primary);">
+                            Xem chi tiết <span class="material-symbols-outlined align-middle" style="font-size:1.1rem;">arrow_right_alt</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -168,13 +165,22 @@ $classes = $classes ?? [];
 
     function renderPagination(totalPages) {
         if (!paginationNav) return;
-        paginationNav.innerHTML = '';
+        paginationNav.textContent = '';
         if (totalPages <= 1) return;
 
         // Prev
         const prevLi = document.createElement('li');
         prevLi.className = `page-item ${currentPage <= 1 ? 'disabled' : ''}`;
-        prevLi.innerHTML = `<button type="button" class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"><span class="material-symbols-outlined fs-6">chevron_left</span></button>`;
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center';
+        prevBtn.style.width = '32px';
+        prevBtn.style.height = '32px';
+        const prevIcon = document.createElement('span');
+        prevIcon.className = 'material-symbols-outlined fs-6';
+        prevIcon.textContent = 'chevron_left';
+        prevBtn.appendChild(prevIcon);
+        prevLi.appendChild(prevBtn);
         if (currentPage > 1) {
             prevLi.onclick = () => { currentPage--; applyFilterAndPagination(); };
         }
@@ -200,7 +206,16 @@ $classes = $classes ?? [];
         // Next
         const nextLi = document.createElement('li');
         nextLi.className = `page-item ${currentPage >= totalPages ? 'disabled' : ''}`;
-        nextLi.innerHTML = `<button type="button" class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"><span class="material-symbols-outlined fs-6">chevron_right</span></button>`;
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center';
+        nextBtn.style.width = '32px';
+        nextBtn.style.height = '32px';
+        const nextIcon = document.createElement('span');
+        nextIcon.className = 'material-symbols-outlined fs-6';
+        nextIcon.textContent = 'chevron_right';
+        nextBtn.appendChild(nextIcon);
+        nextLi.appendChild(nextBtn);
         if (currentPage < totalPages) {
             nextLi.onclick = () => { currentPage++; applyFilterAndPagination(); };
         }
@@ -211,7 +226,14 @@ $classes = $classes ?? [];
         const li = document.createElement('li');
         const isActive = (p === currentPage);
         li.className = `page-item ${isActive ? 'active' : ''}`;
-        li.innerHTML = `<button type="button" class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center ${isActive ? 'text-white' : 'bg-white shadow-xs text-outline'}" style="width:32px;height:32px;${isActive ? 'background-color:var(--primary);' : ''}">${p}</button>`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center ${isActive ? 'text-white' : 'bg-white shadow-xs text-outline'}`;
+        btn.style.width = '32px';
+        btn.style.height = '32px';
+        if (isActive) btn.style.backgroundColor = 'var(--primary)';
+        btn.textContent = p;
+        li.appendChild(btn);
         li.onclick = () => { currentPage = p; applyFilterAndPagination(); };
         paginationNav.appendChild(li);
     }
@@ -219,7 +241,12 @@ $classes = $classes ?? [];
     function addEllipsis() {
         const li = document.createElement('li');
         li.className = 'page-item disabled';
-        li.innerHTML = `<span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span>`;
+        const span = document.createElement('span');
+        span.className = 'page-link border-0 bg-transparent text-outline';
+        span.style.width = '32px';
+        span.style.height = '32px';
+        span.textContent = '…';
+        li.appendChild(span);
         paginationNav.appendChild(li);
     }
 

@@ -606,14 +606,15 @@ document.addEventListener('DOMContentLoaded', function () {
                 const st = statusConfigs[stKey] || statusConfigs.upcoming;
                 const courseName = escapeHtml(session.course_name || session.class_name || 'Khóa học');
                 const className = escapeHtml(session.class_name || '');
-                const sessionNum = session.session_num || 1;
+                const sessionNum = escapeHtml(String(session.session_num || 1));
                 const timeStr = escapeHtml(session.shift_label || session.time || `${(session.start_time || '').slice(0, 5)} - ${(session.end_time || '').slice(0, 5)}`);
                 const roomStr = escapeHtml(session.room || 'Chưa xếp phòng');
                 const teacherStr = escapeHtml(session.teacher || 'Chưa phân công');
                 const topicStr = escapeHtml(session.topic || 'Chưa có thông tin bài học');
-                const classUrl = session.class_id ? `<?= url('student/courses/') ?>${Number(session.class_id)}` : '#';
+                const classId = session.class_id ? Number(session.class_id) : 0;
+                const classUrl = classId > 0 ? `<?= url('student/courses/') ?>${classId}` : '#';
 
-                const btnLink = session.class_id ? `<div class="d-flex justify-content-end mt-3 pt-2 border-top"><a href="${encodeURI(classUrl)}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" style="font-size: 0.78rem;">Xem lớp học <i class="fa-solid fa-arrow-right ms-1"></i></a></div>` : '';
+                const btnLink = classId > 0 ? `<div class="d-flex justify-content-end mt-3 pt-2 border-top"><a href="${classUrl}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" style="font-size: 0.78rem;">Xem lớp học <i class="fa-solid fa-arrow-right ms-1"></i></a></div>` : '';
 
                 return `
                 <div class="card border rounded-3 overflow-hidden shadow-sm modal-session-card" style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important;">

@@ -594,65 +594,153 @@ document.addEventListener('DOMContentLoaded', function () {
             };
 
             const listEl = modal.querySelector('#modal-session-list');
+            listEl.replaceChildren();
+
             if (sessions.length === 0) {
-                listEl.innerHTML = '<div class="text-center text-muted py-4">Không có ca dạy nào trong ngày này.</div>';
+                const emptyDiv = document.createElement('div');
+                emptyDiv.className = 'text-center text-muted py-4';
+                emptyDiv.textContent = 'Không có ca dạy nào trong ngày này.';
+                listEl.appendChild(emptyDiv);
                 return;
             }
 
-            listEl.innerHTML = sessions.map(session => {
+            sessions.forEach(session => {
                 const stKey = session.status || 'upcoming';
                 const st = statusConfigs[stKey] || statusConfigs.upcoming;
-                const courseName = escapeHtml(session.course_name || session.class_name || 'Khóa học');
-                const className = escapeHtml(session.class_name || '');
+                const courseName = session.course_name || session.class_name || 'Khóa học';
+                const className = session.class_name || '';
                 const sessionNum = session.session_num || 1;
-                const timeStr = escapeHtml(session.shift_label || session.time || `${(session.start_time || '').slice(0, 5)} - ${(session.end_time || '').slice(0, 5)}`);
-                const roomStr = escapeHtml(session.room || 'Chưa xếp phòng');
-                const topicStr = escapeHtml(session.topic || 'Chưa cập nhật nội dung bài học');
+                const timeStr = session.shift_label || session.time || `${(session.start_time || '').slice(0, 5)} - ${(session.end_time || '').slice(0, 5)}`;
+                const roomStr = session.room || 'Chưa xếp phòng';
+                const topicStr = session.topic || 'Chưa cập nhật nội dung bài học';
                 const attendanceUrl = `<?= url('teacher/attendance/') ?>${Number(session.class_id) || 0}?lesson_id=${Number(session.id) || 0}`;
-                const attendanceBtn = session.can_take_attendance !== false ?
-                    ('<a href="' + attendanceUrl + '" class="btn btn-sm btn-primary rounded-pill px-3 fw-bold" style="font-size: 0.78rem;"><i class="fa-solid fa-user-check me-1"></i> Điểm danh ca này</a>') :
-                    ('<div class="d-flex align-items-center gap-2"><button type="button" class="btn btn-sm btn-light border text-muted rounded-pill px-3 fw-bold" disabled title="' + escapeHtml(session.attendance_message || 'Chưa tới giờ điểm danh') + '" style="font-size: 0.78rem; cursor: not-allowed;"><i class="fa-solid fa-lock me-1"></i> Chưa đến giờ điểm danh</button><a href="' + attendanceUrl + '" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold" style="font-size: 0.78rem;"><i class="fa-solid fa-eye me-1"></i> Xem buổi học</a></div>');
 
-                return `
-                <div class="card border rounded-3 overflow-hidden shadow-sm modal-session-card" style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important;">
-                    <div class="card-body p-3 p-md-4">
-                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-                            <div>
-                                <div class="d-flex align-items-center gap-2 mb-1">
-                                    <h6 class="fw-bolder mb-0" style="font-size: 1.05rem; color: var(--on-surface);">${courseName}</h6>
-                                    <span class="badge rounded-pill" style="background: var(--surface-container); color: var(--on-surface-variant); font-size: 0.72rem; border: 1px solid var(--outline-variant);">
-                                        Buổi ${sessionNum}
-                                    </span>
-                                </div>
-                                <div class="text-muted small fw-medium">Lớp: ${className}</div>
-                            </div>
-                            <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: ${st.bg}; color: ${st.color}; border: 1px solid ${st.border}; font-size: 0.78rem;">
-                                <i class="${st.icon} me-1"></i> ${st.label}
-                            </span>
-                        </div>
+                const card = document.createElement('div');
+                card.className = 'card border rounded-3 overflow-hidden shadow-sm modal-session-card';
+                card.style.cssText = 'background: var(--surface-container-lowest); border-color: var(--outline-variant) !important;';
 
-                        <div class="row g-2 pt-2 border-top" style="font-size: 0.82rem; border-color: var(--outline-variant) !important;">
-                            <div class="col-sm-6 d-flex align-items-center gap-2 text-secondary">
-                                <i class="fa-regular fa-clock text-primary" style="width: 16px;"></i>
-                                <span><strong>Thời gian:</strong> ${timeStr}</span>
-                            </div>
-                            <div class="col-sm-6 d-flex align-items-center gap-2 text-secondary">
-                                <i class="fa-solid fa-location-dot text-danger" style="width: 16px;"></i>
-                                <span><strong>Phòng:</strong> ${roomStr}</span>
-                            </div>
-                            <div class="col-sm-12 d-flex align-items-center gap-2 text-secondary">
-                                <i class="fa-solid fa-book-bookmark text-warning" style="width: 16px;"></i>
-                                <span class="text-truncate"><strong>Bài học:</strong> ${topicStr}</span>
-                            </div>
-                        </div>
+                const cardBody = document.createElement('div');
+                cardBody.className = 'card-body p-3 p-md-4';
 
-                        <div class="d-flex justify-content-end mt-3 pt-2 border-top" style="border-color: var(--outline-variant) !important;">
-                            ${attendanceBtn}
-                        </div>
-                    </div>
-                </div>
-                `;
-            }).join('');
+                // Top row
+                const topRow = document.createElement('div');
+                topRow.className = 'd-flex flex-wrap justify-content-between align-items-start gap-2 mb-3';
+
+                const infoCol = document.createElement('div');
+                const titleRow = document.createElement('div');
+                titleRow.className = 'd-flex align-items-center gap-2 mb-1';
+                const h6 = document.createElement('h6');
+                h6.className = 'fw-bolder mb-0';
+                h6.style.cssText = 'font-size: 1.05rem; color: var(--on-surface);';
+                h6.textContent = courseName;
+                const badgeSession = document.createElement('span');
+                badgeSession.className = 'badge rounded-pill';
+                badgeSession.style.cssText = 'background: var(--surface-container); color: var(--on-surface-variant); font-size: 0.72rem; border: 1px solid var(--outline-variant);';
+                badgeSession.textContent = `Buổi ${sessionNum}`;
+                titleRow.append(h6, badgeSession);
+
+                const classDiv = document.createElement('div');
+                classDiv.className = 'text-muted small fw-medium';
+                classDiv.textContent = `Lớp: ${className}`;
+                infoCol.append(titleRow, classDiv);
+
+                const statusBadge = document.createElement('span');
+                statusBadge.className = 'badge rounded-pill px-3 py-2 fw-bold';
+                statusBadge.style.cssText = `background: ${st.bg}; color: ${st.color}; border: 1px solid ${st.border}; font-size: 0.78rem;`;
+                const stIcon = document.createElement('i');
+                stIcon.className = `${st.icon} me-1`;
+                statusBadge.append(stIcon, document.createTextNode(st.label));
+
+                topRow.append(infoCol, statusBadge);
+
+                // Meta row
+                const metaRow = document.createElement('div');
+                metaRow.className = 'row g-2 pt-2 border-top';
+                metaRow.style.cssText = 'font-size: 0.82rem; border-color: var(--outline-variant) !important;';
+
+                // Time
+                const colTime = document.createElement('div');
+                colTime.className = 'col-sm-6 d-flex align-items-center gap-2 text-secondary';
+                const iTime = document.createElement('i');
+                iTime.className = 'fa-regular fa-clock text-primary';
+                iTime.style.width = '16px';
+                const spanTime = document.createElement('span');
+                const strongTime = document.createElement('strong');
+                strongTime.textContent = 'Thời gian: ';
+                spanTime.append(strongTime, document.createTextNode(timeStr));
+                colTime.append(iTime, spanTime);
+
+                // Room
+                const colRoom = document.createElement('div');
+                colRoom.className = 'col-sm-6 d-flex align-items-center gap-2 text-secondary';
+                const iRoom = document.createElement('i');
+                iRoom.className = 'fa-solid fa-location-dot text-danger';
+                iRoom.style.width = '16px';
+                const spanRoom = document.createElement('span');
+                const strongRoom = document.createElement('strong');
+                strongRoom.textContent = 'Phòng: ';
+                spanRoom.append(strongRoom, document.createTextNode(roomStr));
+                colRoom.append(iRoom, spanRoom);
+
+                // Topic
+                const colTopic = document.createElement('div');
+                colTopic.className = 'col-sm-12 d-flex align-items-center gap-2 text-secondary';
+                const iTopic = document.createElement('i');
+                iTopic.className = 'fa-solid fa-book-bookmark text-warning';
+                iTopic.style.width = '16px';
+                const spanTopic = document.createElement('span');
+                spanTopic.className = 'text-truncate';
+                const strongTopic = document.createElement('strong');
+                strongTopic.textContent = 'Bài học: ';
+                spanTopic.append(strongTopic, document.createTextNode(topicStr));
+                colTopic.append(iTopic, spanTopic);
+
+                metaRow.append(colTime, colRoom, colTopic);
+
+                // Bottom action
+                const bottomRow = document.createElement('div');
+                bottomRow.className = 'd-flex justify-content-end mt-3 pt-2 border-top';
+                bottomRow.style.cssText = 'border-color: var(--outline-variant) !important;';
+
+                if (session.can_take_attendance !== false) {
+                    const btnAtt = document.createElement('a');
+                    btnAtt.href = attendanceUrl;
+                    btnAtt.className = 'btn btn-sm btn-primary rounded-pill px-3 fw-bold';
+                    btnAtt.style.fontSize = '0.78rem';
+                    const iconAtt = document.createElement('i');
+                    iconAtt.className = 'fa-solid fa-user-check me-1';
+                    btnAtt.append(iconAtt, document.createTextNode('Điểm danh ca này'));
+                    bottomRow.appendChild(btnAtt);
+                } else {
+                    const wrapperDiv = document.createElement('div');
+                    wrapperDiv.className = 'd-flex align-items-center gap-2';
+
+                    const lockBtn = document.createElement('button');
+                    lockBtn.type = 'button';
+                    lockBtn.className = 'btn btn-sm btn-light border text-muted rounded-pill px-3 fw-bold';
+                    lockBtn.disabled = true;
+                    lockBtn.title = session.attendance_message || 'Chưa tới giờ điểm danh';
+                    lockBtn.style.cssText = 'font-size: 0.78rem; cursor: not-allowed;';
+                    const lockIcon = document.createElement('i');
+                    lockIcon.className = 'fa-solid fa-lock me-1';
+                    lockBtn.append(lockIcon, document.createTextNode('Chưa đến giờ điểm danh'));
+
+                    const viewBtn = document.createElement('a');
+                    viewBtn.href = attendanceUrl;
+                    viewBtn.className = 'btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold';
+                    viewBtn.style.fontSize = '0.78rem';
+                    const viewIcon = document.createElement('i');
+                    viewIcon.className = 'fa-solid fa-eye me-1';
+                    viewBtn.append(viewIcon, document.createTextNode('Xem buổi học'));
+
+                    wrapperDiv.append(lockBtn, viewBtn);
+                    bottomRow.appendChild(wrapperDiv);
+                }
+
+                cardBody.append(topRow, metaRow, bottomRow);
+                card.appendChild(cardBody);
+                listEl.appendChild(card);
+            });
         });
     }
 

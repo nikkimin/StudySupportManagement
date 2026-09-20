@@ -355,7 +355,7 @@ if (!empty($linkedQuiz['parts'])) {
     <!-- Topbar chuẩn học viên -->
     <div class="take-topbar d-flex justify-content-between align-items-center gap-2 flex-wrap">
         <div class="d-flex align-items-center gap-2">
-            <a href="<?= url('tai-lieu/' . $document['slug']) ?>" id="btnExitPractice" class="btn btn-outline-secondary rounded-pill px-3 py-1 fw-bold d-flex align-items-center gap-1 shadow-sm" style="font-size: 0.85rem;" title="Thoát phòng thi">
+            <a href="<?= url('tai-lieu/' . e($document['slug'])) ?>" id="btnExitPractice" class="btn btn-outline-secondary rounded-pill px-3 py-1 fw-bold d-flex align-items-center gap-1 shadow-sm" style="font-size: 0.85rem;" title="Thoát phòng thi">
                 <span class="material-symbols-outlined fs-6">arrow_back</span> Thoát
             </a>
             <div>
@@ -442,7 +442,7 @@ if (!empty($linkedQuiz['parts'])) {
     </div>
 
     <!-- Main Workspace Form -->
-    <form id="practiceExamForm" method="POST" action="<?= url('tai-lieu/' . $document['slug'] . '/nop-bai') ?>" class="take-container m-0">
+    <form id="practiceExamForm" method="POST" action="<?= url('tai-lieu/' . e($document['slug']) . '/nop-bai') ?>" class="take-container m-0">
         <?= csrfField() ?>
         
         <!-- Cột Trái: Đề bài PDF & Audio -->
@@ -770,7 +770,7 @@ if (!empty($linkedQuiz['parts'])) {
     const DURATION_MINUTES = <?= (int)$duration ?>;
     const IS_WRITING = <?= $isWriting ? 'true' : 'false' ?>;
     const IS_LOGGED_IN = <?= $isLoggedIn ? 'true' : 'false' ?>;
-    const SKILL_TYPE = '<?= $skillType ?>';
+    const SKILL_TYPE = <?= json_encode($skillType) ?>;
     
     // ═══════════════════════════════════════════════════════════
     // 1. CHUYỂN TABS (PARTS / TASKS)
@@ -930,7 +930,7 @@ if (!empty($linkedQuiz['parts'])) {
         const grid = document.getElementById('progressGrid');
         if (!grid || TOTAL_QUESTIONS === 0 || IS_WRITING) return;
 
-        grid.innerHTML = '';
+        grid.replaceChildren();
         for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -1039,7 +1039,7 @@ if (!empty($linkedQuiz['parts'])) {
     }
 
     // ─── AUTO-SAVE SYSTEM (localStorage) ───
-    const DOC_STORAGE_KEY = `doc_autosave_<?= $document['id'] ?>_<?= Session::get('user_id') ?? 'guest' ?>`;
+    const DOC_STORAGE_KEY = `doc_autosave_<?= (int)$document['id'] ?>_<?= (int)(Session::get('user_id') ?? 0) ?>`;
     let isPracticeSubmitting = false;
 
     function savePracticeAnswers() {

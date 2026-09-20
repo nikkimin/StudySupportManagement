@@ -29,8 +29,8 @@
                 ? url('admin/users/staff?' . http_build_query(array_diff_key($_GET, ['role' => ''])))
                 : url('admin/users/staff?' . http_build_query(array_merge($_GET, ['role' => [$optKey], 'page' => 1])));
         ?>
-            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
-                <?= $optLbl ?>
+            <a href="<?= e($targetUrl) ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
+                <?= e($optLbl) ?>
             </a>
         <?php endforeach; ?>
     </div>
@@ -87,7 +87,7 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4 mt-2 p-2" style="min-width:180px;">
                         <?php foreach($sortMap as $k => $v): ?>
-                            <li><a class="dropdown-item rounded-3 mb-1 <?= ($sort ?? 'id_desc')===$k?'active-dropdown':'' ?>" href="javascript:void(0)" onclick="document.getElementById('sortHidden').value='<?= $k ?>'; document.getElementById('filterForm').submit();"><?= $v ?></a></li>
+                            <li><a class="dropdown-item rounded-3 mb-1 <?= ($sort ?? 'id_desc')===$k?'active-dropdown':'' ?>" href="javascript:void(0)" onclick="document.getElementById('sortHidden').value='<?= e($k) ?>'; document.getElementById('filterForm').submit();"><?= e($v) ?></a></li>
                         <?php endforeach; ?>
                     </ul>
                 </div>
@@ -131,8 +131,8 @@
                                         $isChecked = in_array($val, (array)($role ?? []));
                                     ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                        <input type="checkbox" name="role[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
-                                        <span><?= $label ?></span>
+                                        <input type="checkbox" name="role[]" value="<?= e($val) ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($label) ?></span>
                                     </label>
                                     <?php endforeach; ?>
                                 </div>
@@ -173,8 +173,8 @@
                                         $isChecked = in_array($val, (array)($status ?? []));
                                     ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                        <input type="checkbox" name="status[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
-                                        <span><?= $label ?></span>
+                                        <input type="checkbox" name="status[]" value="<?= e($val) ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($label) ?></span>
                                     </label>
                                     <?php endforeach; ?>
                                 </div>
@@ -214,8 +214,8 @@
                                         $isChecked = in_array($val, (array)($gender ?? []));
                                     ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                        <input type="checkbox" name="gender[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
-                                        <span><?= $label ?></span>
+                                        <input type="checkbox" name="gender[]" value="<?= e($val) ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($label) ?></span>
                                     </label>
                                     <?php endforeach; ?>
                                 </div>
@@ -318,7 +318,7 @@
                             ?>
                             <span class="badge rounded-pill fw-bolder text-uppercase border"
                                   style="<?= $roleStyle ?>; font-size:0.65rem; padding:5px 12px; letter-spacing:0.5px;">
-                                <?= $roleLabel ?>
+                                <?= e($roleLabel) ?>
                             </span>
                         </td>
 
@@ -380,12 +380,12 @@
                                     <span class="material-symbols-outlined fs-5">settings</span>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
-                                    <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/users/edit/' . $u['id'] . '?view=1') ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">visibility</span> Xem</a></li>
+                                    <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/users/edit/' . (int)$u['id'] . '?view=1') ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">visibility</span> Xem</a></li>
                                     <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
-                                    <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/users/edit/' . $u['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">edit</span> Sửa</a></li>
+                                    <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/users/edit/' . (int)$u['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">edit</span> Sửa</a></li>
                                     <?php if ((int)$u['id'] !== (int)($currentUser['id'] ?? 0)): ?>
                                     <li>
-                                        <form action="<?= url('admin/users/toggle-status/' . $u['id']) ?>" method="POST" class="d-inline w-100">
+                                        <form action="<?= url('admin/users/toggle-status/' . (int)$u['id']) ?>" method="POST" class="d-inline w-100">
                                             <?= csrfField() ?>
                                             <button type="submit" class="dropdown-item d-flex align-items-center gap-2 w-100 text-start border-0 bg-transparent">
                                                 <span class="material-symbols-outlined" style="font-size:1.1rem;"><?= ($u['status'] ?? 'active') === 'active' ? 'block' : 'check_circle' ?></span>
@@ -394,7 +394,7 @@
                                         </form>
                                     </li>
                                     <li>
-                                        <form action="<?= url('admin/users/delete/' . $u['id']) ?>" method="POST" class="d-inline form-delete-user w-100" data-role="<?= $u['role'] ?>" data-name="<?= e($u['full_name']) ?>">
+                                        <form action="<?= url('admin/users/delete/' . (int)$u['id']) ?>" method="POST" class="d-inline form-delete-user w-100" data-role="<?= e($u['role']) ?>" data-name="<?= e($u['full_name']) ?>">
                                             <?= csrfField() ?>
                                             <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger w-100 text-start border-0 bg-transparent"><span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span> Xóa</button>
                                         </form>
@@ -556,31 +556,93 @@ document.getElementById('addMoreStaffRowBtn')?.addEventListener('click', functio
     const container = document.getElementById('quickAddStaffRows');
     const newRow = document.createElement('div');
     newRow.className = 'row g-2 mb-3 align-items-end quick-add-row';
-    newRow.innerHTML = `
-        <div class="col-md-3">
-            <label class="form-label fw-bold">Họ tên <span class="text-danger">*</span></label>
-            <input type="text" name="users[${staffRowIdx}][name]" class="form-control rounded-3" required placeholder="Tên nhân viên">
-        </div>
-        <div class="col-md-3">
-            <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
-            <input type="email" name="users[${staffRowIdx}][email]" class="form-control rounded-3" required placeholder="Nhập email">
-        </div>
-        <div class="col-md-3">
-            <label class="form-label fw-bold">Phân quyền</label>
-            <select name="users[${staffRowIdx}][role]" class="form-select rounded-3">
-                <option value="teacher">Giảng viên</option>
-                <option value="manager">Quản lý</option>
-                <option value="admin">Quản trị viên</option>
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label fw-bold">Mật khẩu</label>
-            <input type="text" name="users[${staffRowIdx}][password]" class="form-control rounded-3" placeholder="123456">
-        </div>
-        <div class="col-md-1 text-end">
-            <button type="button" class="btn btn-outline-danger border-0 remove-row-btn" style="padding:0.375rem 0.5rem;"><span class="material-symbols-outlined fs-5 align-middle">delete</span></button>
-        </div>
-    `;
+
+    // Col 1: Name
+    const colName = document.createElement('div');
+    colName.className = 'col-md-3';
+    const lblName = document.createElement('label');
+    lblName.className = 'form-label fw-bold';
+    lblName.textContent = 'Họ tên ';
+    const reqStar1 = document.createElement('span');
+    reqStar1.className = 'text-danger';
+    reqStar1.textContent = '*';
+    lblName.appendChild(reqStar1);
+    const inpName = document.createElement('input');
+    inpName.type = 'text';
+    inpName.name = `users[${staffRowIdx}][name]`;
+    inpName.className = 'form-control rounded-3';
+    inpName.required = true;
+    inpName.placeholder = 'Tên nhân viên';
+    colName.appendChild(lblName);
+    colName.appendChild(inpName);
+
+    // Col 2: Email
+    const colEmail = document.createElement('div');
+    colEmail.className = 'col-md-3';
+    const lblEmail = document.createElement('label');
+    lblEmail.className = 'form-label fw-bold';
+    lblEmail.textContent = 'Email ';
+    const reqStar2 = document.createElement('span');
+    reqStar2.className = 'text-danger';
+    reqStar2.textContent = '*';
+    lblEmail.appendChild(reqStar2);
+    const inpEmail = document.createElement('input');
+    inpEmail.type = 'email';
+    inpEmail.name = `users[${staffRowIdx}][email]`;
+    inpEmail.className = 'form-control rounded-3';
+    inpEmail.required = true;
+    inpEmail.placeholder = 'Nhập email';
+    colEmail.appendChild(lblEmail);
+    colEmail.appendChild(inpEmail);
+
+    // Col 3: Role
+    const colRole = document.createElement('div');
+    colRole.className = 'col-md-3';
+    const lblRole = document.createElement('label');
+    lblRole.className = 'form-label fw-bold';
+    lblRole.textContent = 'Phân quyền';
+    const selRole = document.createElement('select');
+    selRole.name = `users[${staffRowIdx}][role]`;
+    selRole.className = 'form-select rounded-3';
+    selRole.add(new Option('Giảng viên', 'teacher'));
+    selRole.add(new Option('Quản lý', 'manager'));
+    selRole.add(new Option('Quản trị viên', 'admin'));
+    colRole.appendChild(lblRole);
+    colRole.appendChild(selRole);
+
+    // Col 4: Password
+    const colPass = document.createElement('div');
+    colPass.className = 'col-md-2';
+    const lblPass = document.createElement('label');
+    lblPass.className = 'form-label fw-bold';
+    lblPass.textContent = 'Mật khẩu';
+    const inpPass = document.createElement('input');
+    inpPass.type = 'text';
+    inpPass.name = `users[${staffRowIdx}][password]`;
+    inpPass.className = 'form-control rounded-3';
+    inpPass.placeholder = '123456';
+    colPass.appendChild(lblPass);
+    colPass.appendChild(inpPass);
+
+    // Col 5: Remove
+    const colBtn = document.createElement('div');
+    colBtn.className = 'col-md-1 text-end';
+    const btnDel = document.createElement('button');
+    btnDel.type = 'button';
+    btnDel.className = 'btn btn-outline-danger border-0 remove-row-btn';
+    btnDel.style.cssText = 'padding:0.375rem 0.5rem;';
+    const delIcon = document.createElement('span');
+    delIcon.className = 'material-symbols-outlined fs-5 align-middle';
+    delIcon.textContent = 'delete';
+    btnDel.appendChild(delIcon);
+    colBtn.appendChild(btnDel);
+
+    newRow.appendChild(colName);
+    newRow.appendChild(colEmail);
+    newRow.appendChild(colRole);
+    newRow.appendChild(colPass);
+    newRow.appendChild(colBtn);
+
     container.appendChild(newRow);
     staffRowIdx++;
     updateRemoveStaffButtons(container);

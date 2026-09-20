@@ -24,7 +24,7 @@
                         <select name="course_id" class="form-select form-select-lg form-control-custom px-4" required>
                             <option value="">— Chọn khóa học —</option>
                             <?php foreach ($courses as $course): ?>
-                            <option value="<?= $course['id'] ?>"
+                            <option value="<?= (int)$course['id'] ?>"
                                 <?= old('course_id') == $course['id'] ? 'selected' : '' ?>>
                                 <?= e($course['name']) ?>
                             </option>
@@ -37,7 +37,7 @@
                         <select name="teacher_id" class="form-select form-select-lg form-control-custom px-4">
                             <option value="">— Chưa phân công —</option>
                             <?php foreach ($teachers as $teacher): ?>
-                            <option value="<?= $teacher['id'] ?>"
+                            <option value="<?= (int)$teacher['id'] ?>"
                                 <?= old('teacher_id') == $teacher['id'] ? 'selected' : '' ?>>
                                 <?= e($teacher['full_name']) ?>
                             </option>
@@ -63,7 +63,7 @@
                                 $roomName = "Phòng " . $r;
                                 $selected = (old('room') === $roomName) ? 'selected' : '';
                             ?>
-                            <option value="<?= $roomName ?>" <?= $selected ?>><?= $roomName ?></option>
+                            <option value="<?= e($roomName) ?>" <?= $selected ?>><?= e($roomName) ?></option>
                             <?php endfor; ?>
                         </select>
                     </div>
@@ -72,7 +72,7 @@
                         <div class="input-group">
                             <input type="number" name="max_students" class="form-control form-control-custom form-control-lg border-0 ps-4"
                                    style="background: var(--surface-container-high);"
-                                   min="1" max="200" value="<?= old('max_students', '30') ?>">
+                                   min="1" max="200" value="<?= e(old('max_students', '30')) ?>">
                             <span class="input-group-text border-0 fw-medium" style="background: var(--surface-container-high); padding-right: 20px;">học viên</span>
                         </div>
                     </div>
@@ -89,8 +89,8 @@
                                       $shortDay = str_replace('Thứ ', 'T', $day);
                                       if($shortDay === 'Chủ nhật') $shortDay = 'CN';
                                 ?>
-                                <button type="button" class="btn day-toggle-btn rounded-pill fw-bold px-3 py-2" data-day="<?= $day ?>" style="background: var(--surface-container-high); color: var(--on-surface-variant); border: 1px solid transparent; font-size: .9rem; transition: all 0.2s;">
-                                    <?= $shortDay ?>
+                                <button type="button" class="btn day-toggle-btn rounded-pill fw-bold px-3 py-2" data-day="<?= e($day) ?>" style="background: var(--surface-container-high); color: var(--on-surface-variant); border: 1px solid transparent; font-size: .9rem; transition: all 0.2s;">
+                                    <?= e($shortDay) ?>
                                 </button>
                                 <?php endforeach; ?>
                             </div>
@@ -107,7 +107,7 @@
                             </div>
                         </div>
                     </div>
-                    <input type="hidden" name="schedule" id="schedule-input" value="<?= old('schedule') ?>">
+                    <input type="hidden" name="schedule" id="schedule-input" value="<?= e(old('schedule')) ?>">
                 </div>
 
 <style>
@@ -375,22 +375,55 @@ document.addEventListener('DOMContentLoaded', function() {
 
             function renderPreview() {
                 const preview = document.getElementById('filePreview');
-                preview.innerHTML = '';
+                preview.replaceChildren();
                 [...dt.files].forEach((f, index) => {
                     const div = document.createElement('div');
                     div.className = 'd-flex align-items-center gap-3 p-3 rounded-3 mb-2';
                     div.style.cssText = 'background:var(--surface-container-low);border:1px solid var(--outline-variant);';
                     
-                    div.innerHTML = `
-                        <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.5rem;">attach_file</span>
-                        <div class="flex-grow-1 overflow-hidden">
-                            <p class="mb-1 fw-medium text-truncate" style="font-size:0.85rem;">${f.name} <span class="text-outline" style="font-size:0.75rem;">(${(f.size/1024).toFixed(0)} KB)</span></p>
-                            <input type="text" name="material_titles[]" class="form-control form-control-sm" placeholder="Nhập tiêu đề cho file này (tuỳ chọn)..." value="${customTitles[index]}" oninput="updateTitle(${index}, this.value)">
-                        </div>
-                        <button type="button" class="btn btn-sm text-danger p-1" onclick="removeFile(${index})" title="Xóa file này">
-                            <span class="material-symbols-outlined fs-5">close</span>
-                        </button>
-                    `;
+                    const iconSpan = document.createElement('span');
+                    iconSpan.className = 'material-symbols-outlined';
+                    iconSpan.style.cssText = 'color:var(--primary);font-size:1.5rem;';
+                    iconSpan.textContent = 'attach_file';
+
+                    const contentDiv = document.createElement('div');
+                    contentDiv.className = 'flex-grow-1 overflow-hidden';
+
+                    const p = document.createElement('p');
+                    p.className = 'mb-1 fw-medium text-truncate';
+                    p.style.fontSize = '0.85rem';
+                    p.textContent = f.name + ' ';
+
+                    const sizeSpan = document.createElement('span');
+                    sizeSpan.className = 'text-outline';
+                    sizeSpan.style.fontSize = '0.75rem';
+                    sizeSpan.textContent = `(${(f.size/1024).toFixed(0)} KB)`;
+                    p.appendChild(sizeSpan);
+
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.name = 'material_titles[]';
+                    input.className = 'form-control form-control-sm';
+                    input.placeholder = 'Nhập tiêu đề cho file này (tuỳ chọn)...';
+                    input.value = customTitles[index] || '';
+                    input.oninput = (e) => updateTitle(index, e.target.value);
+
+                    contentDiv.appendChild(p);
+                    contentDiv.appendChild(input);
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = 'button';
+                    removeBtn.className = 'btn btn-sm text-danger p-1';
+                    removeBtn.title = 'Xóa file này';
+                    removeBtn.onclick = () => removeFile(index);
+                    const closeIcon = document.createElement('span');
+                    closeIcon.className = 'material-symbols-outlined fs-5';
+                    closeIcon.textContent = 'close';
+                    removeBtn.appendChild(closeIcon);
+
+                    div.appendChild(iconSpan);
+                    div.appendChild(contentDiv);
+                    div.appendChild(removeBtn);
                     preview.appendChild(div);
                 });
             }

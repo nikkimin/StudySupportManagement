@@ -29,8 +29,8 @@
                 ? url('admin/users/students?' . http_build_query(array_diff_key($_GET, ['status' => ''])))
                 : url('admin/users/students?' . http_build_query(array_merge($_GET, ['status' => [$optKey], 'page' => 1])));
         ?>
-            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
-                <?= $optLbl ?>
+            <a href="<?= e($targetUrl) ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
+                <?= e($optLbl) ?>
             </a>
         <?php endforeach; ?>
     </div>
@@ -86,7 +86,7 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-4 mt-2 p-2" style="min-width:180px;">
                         <?php foreach($sortMap as $k => $v): ?>
-                            <li><a class="dropdown-item rounded-3 mb-1 <?= ($sort ?? 'id_desc')===$k?'active-dropdown':'' ?>" href="javascript:void(0)" onclick="document.getElementById('sortHidden').value='<?= $k ?>'; document.getElementById('filterForm').submit();"><?= $v ?></a></li>
+                            <li><a class="dropdown-item rounded-3 mb-1 <?= ($sort ?? 'id_desc')===$k?'active-dropdown':'' ?>" href="javascript:void(0)" onclick="document.getElementById('sortHidden').value='<?= htmlspecialchars($k, ENT_QUOTES, 'UTF-8') ?>'; document.getElementById('filterForm').submit();"><?= e($v) ?></a></li>
                         <?php endforeach; ?>
                     </ul>
                 </div>
@@ -130,8 +130,8 @@
                                         $isChecked = in_array($val, (array)($status ?? []));
                                     ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                        <input type="checkbox" name="status[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
-                                        <span><?= $label ?></span>
+                                        <input type="checkbox" name="status[]" value="<?= e($val) ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($label) ?></span>
                                     </label>
                                     <?php endforeach; ?>
                                 </div>
@@ -171,8 +171,8 @@
                                         $isChecked = in_array($val, (array)($gender ?? []));
                                     ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                        <input type="checkbox" name="gender[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
-                                        <span><?= $label ?></span>
+                                        <input type="checkbox" name="gender[]" value="<?= e($val) ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($label) ?></span>
                                     </label>
                                     <?php endforeach; ?>
                                 </div>
@@ -250,14 +250,14 @@
                 <?php $stt = isset($page, $limit) ? ($page - 1) * $limit + 1 : (isset($stt) ? $stt : 1); ?>
                 <?php if (!empty($users)): ?>
                     <?php foreach ($users as $u): ?>
-                    <tr class="hover-bg-surface-low border-bottom" id="user-<?= $u['id'] ?>" data-highlight-id="<?= $u['id'] ?>">
+                    <tr class="hover-bg-surface-low border-bottom" id="user-<?= (int)$u['id'] ?>" data-highlight-id="<?= (int)$u['id'] ?>">
 
                         <!-- ID -->
                         <td class="px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
                             <span class="fw-bold text-outline"><?= $stt++ ?></span>
                         </td>
                         <td class="column-extra px-4 py-3 fw-bold text-outline" style="font-size:0.85rem;">
-                            #LS-<?= str_pad($u['id'], 4, '0', STR_PAD_LEFT) ?>
+                            #LS-<?= str_pad((string)(int)$u['id'], 4, '0', STR_PAD_LEFT) ?>
                         </td>
 
                         <!-- Họ tên & Email -->
@@ -379,7 +379,7 @@
                                     <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/users/edit/' . $u['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">edit</span> Sửa</a></li>
                                     <?php if ((int)$u['id'] !== (int)($currentUser['id'] ?? 0)): ?>
                                     <li>
-                                        <form action="<?= url('admin/users/toggle-status/' . $u['id']) ?>" method="POST" class="d-inline w-100">
+                                        <form action="<?= url('admin/users/toggle-status/' . (int)$u['id']) ?>" method="POST" class="d-inline w-100">
                                             <?= csrfField() ?>
                                             <button type="submit" class="dropdown-item d-flex align-items-center gap-2 w-100 text-start border-0 bg-transparent">
                                                 <span class="material-symbols-outlined" style="font-size:1.1rem;"><?= ($u['status'] ?? 'active') === 'active' ? 'block' : 'check_circle' ?></span>
@@ -388,7 +388,7 @@
                                         </form>
                                     </li>
                                     <li>
-                                        <form action="<?= url('admin/users/delete/' . $u['id']) ?>" method="POST" class="d-inline form-delete-user w-100" data-role="<?= $u['role'] ?>" data-name="<?= e($u['full_name']) ?>">
+                                        <form action="<?= url('admin/users/delete/' . (int)$u['id']) ?>" method="POST" class="d-inline form-delete-user w-100" data-role="<?= e($u['role']) ?>" data-name="<?= e($u['full_name']) ?>">
                                             <?= csrfField() ?>
                                             <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger w-100 text-start border-0 bg-transparent"><span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span> Xóa</button>
                                         </form>
@@ -542,23 +542,73 @@ document.getElementById('addMoreStudentRowBtn')?.addEventListener('click', funct
     const container = document.getElementById('quickAddStudentRows');
     const newRow = document.createElement('div');
     newRow.className = 'row g-2 mb-3 align-items-end quick-add-row';
-    newRow.innerHTML = `
-        <div class="col-md-4">
-            <label class="form-label fw-bold">Họ tên <span class="text-danger">*</span></label>
-            <input type="text" name="users[${studentRowIdx}][name]" class="form-control rounded-3" required placeholder="Tên học viên">
-        </div>
-        <div class="col-md-5">
-            <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
-            <input type="email" name="users[${studentRowIdx}][email]" class="form-control rounded-3" required placeholder="Nhập email">
-        </div>
-        <div class="col-md-2">
-            <label class="form-label fw-bold">Mật khẩu</label>
-            <input type="text" name="users[${studentRowIdx}][password]" class="form-control rounded-3" placeholder="123456">
-        </div>
-        <div class="col-md-1 text-end">
-            <button type="button" class="btn btn-outline-danger border-0 remove-row-btn" style="padding:0.375rem 0.5rem;"><span class="material-symbols-outlined fs-5 align-middle">delete</span></button>
-        </div>
-    `;
+
+    // Col 1: Name
+    const colName = document.createElement('div');
+    colName.className = 'col-md-4';
+    const lblName = document.createElement('label');
+    lblName.className = 'form-label fw-bold';
+    lblName.textContent = 'Họ tên ';
+    const reqStar1 = document.createElement('span');
+    reqStar1.className = 'text-danger';
+    reqStar1.textContent = '*';
+    lblName.appendChild(reqStar1);
+    const inpName = document.createElement('input');
+    inpName.type = 'text';
+    inpName.name = `users[${studentRowIdx}][name]`;
+    inpName.className = 'form-control rounded-3';
+    inpName.required = true;
+    inpName.placeholder = 'Tên học viên';
+    colName.appendChild(lblName);
+    colName.appendChild(inpName);
+
+    // Col 2: Email
+    const colEmail = document.createElement('div');
+    colEmail.className = 'col-md-5';
+    const lblEmail = document.createElement('label');
+    lblEmail.className = 'form-label fw-bold';
+    lblEmail.textContent = 'Email ';
+    const reqStar2 = document.createElement('span');
+    reqStar2.className = 'text-danger';
+    reqStar2.textContent = '*';
+    lblEmail.appendChild(reqStar2);
+    const inpEmail = document.createElement('input');
+    inpEmail.type = 'email';
+    inpEmail.name = `users[${studentRowIdx}][email]`;
+    inpEmail.className = 'form-control rounded-3';
+    inpEmail.required = true;
+    inpEmail.placeholder = 'Nhập email';
+    colEmail.appendChild(lblEmail);
+    colEmail.appendChild(inpEmail);
+
+    // Col 3: Password
+    const colPwd = document.createElement('div');
+    colPwd.className = 'col-md-2';
+    const lblPwd = document.createElement('label');
+    lblPwd.className = 'form-label fw-bold';
+    lblPwd.textContent = 'Mật khẩu';
+    const inpPwd = document.createElement('input');
+    inpPwd.type = 'text';
+    inpPwd.name = `users[${studentRowIdx}][password]`;
+    inpPwd.className = 'form-control rounded-3';
+    inpPwd.placeholder = '123456';
+    colPwd.appendChild(lblPwd);
+    colPwd.appendChild(inpPwd);
+
+    // Col 4: Action button
+    const colAct = document.createElement('div');
+    colAct.className = 'col-md-1 text-end';
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn btn-outline-danger border-0 remove-row-btn';
+    delBtn.style.padding = '0.375rem 0.5rem';
+    const iconSpan = document.createElement('span');
+    iconSpan.className = 'material-symbols-outlined fs-5 align-middle';
+    iconSpan.textContent = 'delete';
+    delBtn.appendChild(iconSpan);
+    colAct.appendChild(delBtn);
+
+    newRow.append(colName, colEmail, colPwd, colAct);
     container.appendChild(newRow);
     studentRowIdx++;
     updateRemoveButtons(container);

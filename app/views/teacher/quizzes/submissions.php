@@ -224,7 +224,7 @@ if ($targetStudentId > 0) {
                                     $bg = $colors[crc32($name) % count($colors)];
                                 ?>
                                     <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width:36px;height:36px;background:<?= $bg ?>;font-size:.75rem;">
-                                        <?= $initial ?>
+                                        <?= e($initial) ?>
                                     </div>
                                 <?php endif; ?>
                                 <div>
@@ -263,7 +263,7 @@ if ($targetStudentId > 0) {
                         <td class="px-3 py-3 text-center">
                             <?php if ($s['best_score'] !== null): ?>
                                 <span class="fw-bold fs-6 <?= $passed ? 'text-success' : 'text-danger' ?>">
-                                    <?= $s['best_score'] ?>
+                                    <?= e($s['best_score']) ?>
                                 </span>
                                 <span class="text-secondary small">/9.0</span>
                             <?php else: ?>
@@ -348,17 +348,17 @@ if ($targetStudentId > 0) {
                                                         </form>
                                                     <?php endif; ?>
                                                     <?php if ($attAppeal && in_array($attAppeal['status'], ['processing', 'sent'], true)): ?>
-                                                        <button type="button" class="btn btn-xs btn-outline-success py-0.5 px-2 rounded small" style="font-size:0.75rem;" onclick="openProposeAppealModal(<?= (int)$att['id'] ?>, '<?= e(addslashes($s['full_name'])) ?>', <?= (float)($att['score'] ?? 0) ?>, '<?= e(addslashes($attAppeal['reason'] ?? '')) ?>')">
+                                                        <button type="button" class="btn btn-xs btn-outline-success py-0.5 px-2 rounded small" style="font-size:0.75rem;" onclick="openProposeAppealModal(<?= (int)$att['id'] ?>, <?= htmlspecialchars(json_encode($s['full_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>, <?= (float)($att['score'] ?? 0) ?>, <?= htmlspecialchars(json_encode($attAppeal['reason'] ?? ''), ENT_QUOTES, 'UTF-8') ?>)">
                                                             <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">rate_review</span> Sửa điểm
                                                         </button>
                                                     <?php endif; ?>
                                                     <?php if (!$isDisq && ($att['status'] ?? '') !== 'archived'): ?>
-                                                        <button type="button" class="btn btn-xs btn-outline-danger py-0.5 px-2 rounded small" style="font-size:0.75rem;" onclick="openDisqualifyModal(<?= (int)$att['id'] ?>, '<?= e(addslashes($s['full_name'])) ?>', <?= $attemptNum ?>)">
+                                                        <button type="button" class="btn btn-xs btn-outline-danger py-0.5 px-2 rounded small" style="font-size:0.75rem;" onclick="openDisqualifyModal(<?= (int)$att['id'] ?>, <?= htmlspecialchars(json_encode($s['full_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>, <?= (int)$attemptNum ?>)">
                                                             <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">gavel</span> Hủy
                                                         </button>
                                                     <?php endif; ?>
                                                     <?php if (($att['status'] ?? '') !== 'archived'): ?>
-                                                        <button type="button" class="btn btn-xs btn-outline-warning py-0.5 px-2 rounded small text-dark" style="font-size:0.75rem;" onclick="openResetModal(<?= (int)$att['id'] ?>, '<?= e(addslashes($s['full_name'])) ?>', <?= $attemptNum ?>)">
+                                                        <button type="button" class="btn btn-xs btn-outline-warning py-0.5 px-2 rounded small text-dark" style="font-size:0.75rem;" onclick="openResetModal(<?= (int)$att['id'] ?>, <?= htmlspecialchars(json_encode($s['full_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?>, <?= (int)$attemptNum ?>)">
                                                             <span class="material-symbols-outlined align-middle" style="font-size:0.85rem;">restart_alt</span> Reset
                                                         </button>
                                                     <?php endif; ?>
@@ -710,13 +710,21 @@ function exportGradesToCSV() {
 
     function renderPagination(totalPages) {
         if (!paginationNav) return;
-        paginationNav.innerHTML = '';
+        paginationNav.replaceChildren();
         if (totalPages <= 1) return;
 
         // Prev
         const prevLi = document.createElement('li');
         prevLi.className = `page-item ${currentPage <= 1 ? 'disabled' : ''}`;
-        prevLi.innerHTML = `<button type="button" class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"><span class="material-symbols-outlined fs-6">chevron_left</span></button>`;
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center';
+        prevBtn.style.cssText = 'width:32px;height:32px;';
+        const prevIcon = document.createElement('span');
+        prevIcon.className = 'material-symbols-outlined fs-6';
+        prevIcon.textContent = 'chevron_left';
+        prevBtn.appendChild(prevIcon);
+        prevLi.appendChild(prevBtn);
         if (currentPage > 1) {
             prevLi.onclick = () => { currentPage--; applyFilterAndPagination(); };
         }
@@ -743,7 +751,15 @@ function exportGradesToCSV() {
         // Next
         const nextLi = document.createElement('li');
         nextLi.className = `page-item ${currentPage >= totalPages ? 'disabled' : ''}`;
-        nextLi.innerHTML = `<button type="button" class="page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center" style="width:32px;height:32px;"><span class="material-symbols-outlined fs-6">chevron_right</span></button>`;
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center';
+        nextBtn.style.cssText = 'width:32px;height:32px;';
+        const nextIcon = document.createElement('span');
+        nextIcon.className = 'material-symbols-outlined fs-6';
+        nextIcon.textContent = 'chevron_right';
+        nextBtn.appendChild(nextIcon);
+        nextLi.appendChild(nextBtn);
         if (currentPage < totalPages) {
             nextLi.onclick = () => { currentPage++; applyFilterAndPagination(); };
         }
@@ -754,7 +770,12 @@ function exportGradesToCSV() {
         const li = document.createElement('li');
         const isActive = (p === currentPage);
         li.className = `page-item ${isActive ? 'active' : ''}`;
-        li.innerHTML = `<button type="button" class="page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center ${isActive ? 'text-white' : 'bg-white shadow-xs text-outline'}" style="width:32px;height:32px;${isActive ? 'background-color:var(--primary);' : ''}">${p}</button>`;
+        const pageBtn = document.createElement('button');
+        pageBtn.type = 'button';
+        pageBtn.className = `page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center ${isActive ? 'text-white' : 'bg-white shadow-xs text-outline'}`;
+        pageBtn.style.cssText = `width:32px;height:32px;${isActive ? 'background-color:var(--primary);' : ''}`;
+        pageBtn.textContent = String(p);
+        li.appendChild(pageBtn);
         li.onclick = () => { currentPage = p; applyFilterAndPagination(); };
         paginationNav.appendChild(li);
     }
@@ -762,7 +783,11 @@ function exportGradesToCSV() {
     function addEllipsis() {
         const li = document.createElement('li');
         li.className = 'page-item disabled';
-        li.innerHTML = `<span class="page-link border-0 bg-transparent text-outline" style="width:32px;height:32px;">…</span>`;
+        const span = document.createElement('span');
+        span.className = 'page-link border-0 bg-transparent text-outline';
+        span.style.cssText = 'width:32px;height:32px;';
+        span.textContent = '…';
+        li.appendChild(span);
         paginationNav.appendChild(li);
     }
 

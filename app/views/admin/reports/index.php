@@ -341,7 +341,7 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
             </thead>
             <tbody>
                 <?php foreach ($teachersPerformance as $t): ?>
-                    <tr id="teacher-row-<?= $t['id'] ?>" class="clickable-row" style="cursor: pointer;" onclick="window.location='<?= url('admin/users/edit/' . $t['id']) ?>'">
+                    <tr id="teacher-row-<?= (int)$t['id'] ?>" class="clickable-row" style="cursor: pointer;" onclick="window.location='<?= url('admin/users/edit/' . (int)$t['id']) ?>'">
                         <td class="px-4 py-3">
                             <div class="d-flex align-items-center gap-2">
                                 <?= renderAvatar($t['avatar'] ?? null, $t['full_name'], 30, '0.65rem', '', 'teacher') ?>
@@ -406,7 +406,7 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                     if (!$isAttendanceAlert && !$isGpaAlert) continue; // Chỉ hiển thị học sinh bị cảnh báo
                     $alertCount++;
                 ?>
-                    <tr id="student-row-<?= $s['id'] ?>" class="clickable-row" data-alert-type="<?= $isAttendanceAlert && $isGpaAlert ? 'both' : ($isAttendanceAlert ? 'attendance' : 'gpa') ?>" style="cursor: pointer;" onclick="window.location='<?= url('admin/users/edit/' . $s['id']) ?>'">
+                    <tr id="student-row-<?= (int)$s['id'] ?>" class="clickable-row" data-alert-type="<?= $isAttendanceAlert && $isGpaAlert ? 'both' : ($isAttendanceAlert ? 'attendance' : 'gpa') ?>" style="cursor: pointer;" onclick="window.location='<?= url('admin/users/edit/' . (int)$s['id']) ?>'">
                         <td class="px-4 py-3">
                             <div class="d-flex align-items-center gap-2">
                                 <?= renderAvatar($s['avatar'] ?? null, $s['full_name'], 30, '0.65rem', '', 'student') ?>
@@ -552,12 +552,17 @@ function initTableControls(tableId, searchInputId, paginationId, infoId, selectF
         info.textContent = `Hiển thị từ ${startIdx} đến ${endIdx} trong tổng số ${totalRows} dòng`;
         
         // Pagination buttons
-        pagination.innerHTML = '';
+        pagination.replaceChildren();
         if (totalPages > 1) {
             // Prev
             const prevLi = document.createElement('li');
             prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
-            prevLi.innerHTML = `<a class="page-link" href="#" onclick="event.preventDefault();">Trước</a>`;
+            const prevA = document.createElement('a');
+            prevA.className = 'page-link';
+            prevA.href = '#';
+            prevA.textContent = 'Trước';
+            prevA.onclick = (e) => { e.preventDefault(); };
+            prevLi.appendChild(prevA);
             prevLi.onclick = () => { if (currentPage > 1) { currentPage--; updateTable(); } };
             pagination.appendChild(prevLi);
             
@@ -565,7 +570,12 @@ function initTableControls(tableId, searchInputId, paginationId, infoId, selectF
             for (let i = 1; i <= totalPages; i++) {
                 const li = document.createElement('li');
                 li.className = `page-item ${currentPage === i ? 'active' : ''}`;
-                li.innerHTML = `<a class="page-link" href="#" onclick="event.preventDefault();">${i}</a>`;
+                const a = document.createElement('a');
+                a.className = 'page-link';
+                a.href = '#';
+                a.textContent = String(i);
+                a.onclick = (e) => { e.preventDefault(); };
+                li.appendChild(a);
                 li.onclick = () => { currentPage = i; updateTable(); };
                 pagination.appendChild(li);
             }
@@ -573,7 +583,12 @@ function initTableControls(tableId, searchInputId, paginationId, infoId, selectF
             // Next
             const nextLi = document.createElement('li');
             nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
-            nextLi.innerHTML = `<a class="page-link" href="#" onclick="event.preventDefault();">Sau</a>`;
+            const nextA = document.createElement('a');
+            nextA.className = 'page-link';
+            nextA.href = '#';
+            nextA.textContent = 'Sau';
+            nextA.onclick = (e) => { e.preventDefault(); };
+            nextLi.appendChild(nextA);
             nextLi.onclick = () => { if (currentPage < totalPages) { currentPage++; updateTable(); } };
             pagination.appendChild(nextLi);
         }

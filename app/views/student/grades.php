@@ -330,14 +330,14 @@ $exerciseCount  = $exerciseCount  ?? 0;
                         default     => ['icon' => 'edit_note', 'bg' => 'rgba(69,90,100,.12)', 'color' => '#455A64', 'label' => 'Writing'],
                     };
                 ?>
-                    <tr id="grade-row-<?= $g['id'] ?>" 
-                        data-highlight-id="grade-row-<?= $g['id'] ?>"
+                    <tr id="grade-row-<?= (int)$g['id'] ?>" 
+                        data-highlight-id="grade-row-<?= (int)$g['id'] ?>"
                         class="grade-row-item clickable-row"
-                        data-skill="<?= $g['skill_type'] ?>"
-                        data-cat="<?= $g['category'] ?>"
+                        data-skill="<?= e($g['skill_type']) ?>"
+                        data-cat="<?= e($g['category']) ?>"
                         data-search="<?= strtolower(e($g['title'] . ' ' . ($g['class_name'] ?? ''))) ?>"
                         style="cursor: pointer;"
-                        onclick="window.location.href='<?= $resultUrl ?>'"
+                        onclick="window.location.href='<?= e($resultUrl) ?>'"
                     >
                         <!-- Bài tập & icon -->
                         <td>
@@ -463,7 +463,7 @@ $exerciseCount  = $exerciseCount  ?? 0;
 
                         <!-- Nút hành động xem chi tiết đáp án & nhận xét -->
                         <td class="text-end pe-3">
-                            <a href="<?= $resultUrl ?>" 
+                            <a href="<?= e($resultUrl) ?>" 
                                class="btn btn-sm rounded-pill px-3 py-1 fw-bold d-inline-flex align-items-center gap-1 shadow-2xs"
                                style="background: rgba(22,83,142,.08); color: var(--primary); font-size: .78rem;"
                                onclick="event.stopPropagation();">
@@ -544,7 +544,14 @@ function applyFilters() {
         // Nút Trước
         const prevLi = document.createElement('li');
         prevLi.className = 'page-item' + (currentPage === 1 ? ' disabled' : '');
-        prevLi.innerHTML = `<button class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;"><i class="fas fa-chevron-left" style="font-size:0.75rem;"></i></button>`;
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'page-link rounded-circle d-flex align-items-center justify-content-center';
+        prevBtn.style.cssText = 'width:34px;height:34px;padding:0;';
+        const prevIcon = document.createElement('i');
+        prevIcon.className = 'fas fa-chevron-left';
+        prevIcon.style.fontSize = '0.75rem';
+        prevBtn.appendChild(prevIcon);
+        prevLi.appendChild(prevBtn);
         prevLi.onclick = () => { if (currentPage > 1) { currentPage--; applyFilters(); } };
         paginationNav.appendChild(prevLi);
 
@@ -553,13 +560,21 @@ function applyFilters() {
             if (p === 1 || p === totalPages || (p >= currentPage - 2 && p <= currentPage + 2)) {
                 const li = document.createElement('li');
                 li.className = 'page-item' + (p === currentPage ? ' active' : '');
-                li.innerHTML = `<button class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;font-size:0.85rem;">${p}</button>`;
+                const pBtn = document.createElement('button');
+                pBtn.className = 'page-link rounded-circle d-flex align-items-center justify-content-center';
+                pBtn.style.cssText = 'width:34px;height:34px;padding:0;font-size:0.85rem;';
+                pBtn.textContent = String(p);
+                li.appendChild(pBtn);
                 li.onclick = () => { currentPage = p; applyFilters(); };
                 paginationNav.appendChild(li);
             } else if (p === currentPage - 3 || p === currentPage + 3) {
                 const li = document.createElement('li');
                 li.className = 'page-item disabled';
-                li.innerHTML = `<span class="page-link border-0 bg-transparent" style="width:28px;height:34px;line-height:34px;padding:0;text-align:center;">...</span>`;
+                const pSpan = document.createElement('span');
+                pSpan.className = 'page-link border-0 bg-transparent';
+                pSpan.style.cssText = 'width:28px;height:34px;line-height:34px;padding:0;text-align:center;';
+                pSpan.textContent = '...';
+                li.appendChild(pSpan);
                 paginationNav.appendChild(li);
             }
         }
@@ -567,7 +582,14 @@ function applyFilters() {
         // Nút Sau
         const nextLi = document.createElement('li');
         nextLi.className = 'page-item' + (currentPage === totalPages ? ' disabled' : '');
-        nextLi.innerHTML = `<button class="page-link rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;padding:0;"><i class="fas fa-chevron-right" style="font-size:0.75rem;"></i></button>`;
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'page-link rounded-circle d-flex align-items-center justify-content-center';
+        nextBtn.style.cssText = 'width:34px;height:34px;padding:0;';
+        const nextIcon = document.createElement('i');
+        nextIcon.className = 'fas fa-chevron-right';
+        nextIcon.style.fontSize = '0.75rem';
+        nextBtn.appendChild(nextIcon);
+        nextLi.appendChild(nextBtn);
         nextLi.onclick = () => { if (currentPage < totalPages) { currentPage++; applyFilters(); } };
         paginationNav.appendChild(nextLi);
     }

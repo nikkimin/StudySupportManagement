@@ -414,32 +414,8 @@ class NewsController extends Controller
 
     private function handleThumbnailUpload(array $file): ?string
     {
-        if ($file['error'] !== UPLOAD_ERR_OK) {
-            return null;
-        }
-
-        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
-            return null;
-        }
-
-        if ($file['size'] > 5 * 1024 * 1024) { // 5MB
-            return null;
-        }
-
-        $uploadDir = PUBLIC_PATH . '/uploads/news/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-
-        $filename = uniqid('news_') . '.' . $ext;
-        $filepath = $uploadDir . $filename;
-
-        if (move_uploaded_file($file['tmp_name'], $filepath)) {
-            return 'uploads/news/' . $filename;
-        }
-
-        return null;
+        $result = UploadHelper::uploadFile($file, 'uploads/news', ['jpg', 'jpeg', 'png', 'gif', 'webp'], 5 * 1024 * 1024, 'news_');
+        return $result ?: null;
     }
 
     private function getThumbnailUploadError(array $file): string
