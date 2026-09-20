@@ -504,16 +504,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
-// Toggle hiện/ẩn mật khẩu
-function togglePw(inputId, iconId) {
-    const inp  = document.getElementById(inputId);
-    const icon = document.getElementById(iconId);
-    const show = inp.type === 'password';
-    inp.type   = show ? 'text' : 'password';
-    icon.textContent = show ? 'visibility' : 'visibility_off';
-    inp.focus();
-}
-
 // Lưu sẵn source avatar ban đầu
 const originalAvatarSrc = '<?= get_image($user['avatar'] ?? '', $defaultAvatar) ?>';
 

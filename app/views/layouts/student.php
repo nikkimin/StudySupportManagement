@@ -2135,6 +2135,7 @@ body.modal-open .sidebar-collapse-btn {
         };
     })();
     </script>
+    <script src="<?= asset('js/dashboard-ui.js') ?>"></script>
     <?php require_once __DIR__ . '/../partials/deep_linking_helper.php'; ?>
     <?php require_once __DIR__ . '/../partials/image_picker_modal.php'; ?>
 </body>

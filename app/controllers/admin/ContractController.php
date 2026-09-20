@@ -32,7 +32,8 @@ class ContractController extends Controller
             'status' => $status,
             'page' => $page,
             'total' => $total,
-            'totalPages' => (int)ceil($total / self::PER_PAGE)
+            'totalPages' => (int)ceil($total / self::PER_PAGE),
+            'pendingContractCount' => (class_exists('ChangeRequestModel') ? (new ChangeRequestModel())->countPending('contract') : 0),
         ], 'admin');
     }
 

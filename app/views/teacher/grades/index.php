@@ -264,90 +264,14 @@ $students = $students ?? [];
     }
 
     function renderPagination(totalPages) {
-        if (!paginationNav) return;
-        paginationNav.textContent = '';
-        if (totalPages <= 1) return;
-
-        // Prev
-        const prevLi = document.createElement('li');
-        prevLi.className = `page-item ${currentPage <= 1 ? 'disabled' : ''}`;
-        const prevBtn = document.createElement('button');
-        prevBtn.type = 'button';
-        prevBtn.className = 'page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center';
-        prevBtn.style.width = '32px';
-        prevBtn.style.height = '32px';
-        const prevIcon = document.createElement('span');
-        prevIcon.className = 'material-symbols-outlined fs-6';
-        prevIcon.textContent = 'chevron_left';
-        prevBtn.appendChild(prevIcon);
-        prevLi.appendChild(prevBtn);
-        if (currentPage > 1) {
-            prevLi.onclick = () => { currentPage--; applyFilterAndPagination(); };
+        if (typeof window.renderClientPagination === 'function') {
+            window.renderClientPagination({
+                navEl: paginationNav,
+                currentPage: currentPage,
+                totalPages: totalPages,
+                onPageChange: (p) => { currentPage = p; applyFilterAndPagination(); }
+            });
         }
-        paginationNav.appendChild(prevLi);
-
-        const start = Math.max(1, currentPage - 2);
-        const end = Math.min(totalPages, currentPage + 2);
-
-        if (start > 1) {
-            addPageBtn(1);
-            if (start > 2) addEllipsis();
-        }
-
-        for (let p = start; p <= end; p++) {
-            addPageBtn(p);
-        }
-
-        if (end < totalPages) {
-            if (end < totalPages - 1) addEllipsis();
-            addPageBtn(totalPages);
-        }
-
-        // Next
-        const nextLi = document.createElement('li');
-        nextLi.className = `page-item ${currentPage >= totalPages ? 'disabled' : ''}`;
-        const nextBtn = document.createElement('button');
-        nextBtn.type = 'button';
-        nextBtn.className = 'page-link rounded-circle border-0 text-outline bg-white shadow-xs d-flex align-items-center justify-content-center';
-        nextBtn.style.width = '32px';
-        nextBtn.style.height = '32px';
-        const nextIcon = document.createElement('span');
-        nextIcon.className = 'material-symbols-outlined fs-6';
-        nextIcon.textContent = 'chevron_right';
-        nextBtn.appendChild(nextIcon);
-        nextLi.appendChild(nextBtn);
-        if (currentPage < totalPages) {
-            nextLi.onclick = () => { currentPage++; applyFilterAndPagination(); };
-        }
-        paginationNav.appendChild(nextLi);
-    }
-
-    function addPageBtn(p) {
-        const li = document.createElement('li');
-        const isActive = (p === currentPage);
-        li.className = `page-item ${isActive ? 'active' : ''}`;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `page-link rounded-circle border-0 fw-bold d-flex align-items-center justify-content-center ${isActive ? 'text-white' : 'bg-white shadow-xs text-outline'}`;
-        btn.style.width = '32px';
-        btn.style.height = '32px';
-        if (isActive) btn.style.backgroundColor = 'var(--primary)';
-        btn.textContent = p;
-        li.appendChild(btn);
-        li.onclick = () => { currentPage = p; applyFilterAndPagination(); };
-        paginationNav.appendChild(li);
-    }
-
-    function addEllipsis() {
-        const li = document.createElement('li');
-        li.className = 'page-item disabled';
-        const span = document.createElement('span');
-        span.className = 'page-link border-0 bg-transparent text-outline';
-        span.style.width = '32px';
-        span.style.height = '32px';
-        span.textContent = '…';
-        li.appendChild(span);
-        paginationNav.appendChild(li);
     }
 
     if (searchInput) {

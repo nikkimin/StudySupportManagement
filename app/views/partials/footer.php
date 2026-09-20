@@ -9,12 +9,7 @@ $footerIsLoggedIn = Session::isLoggedIn();
 
 // Danh sách khóa học cho modal Đăng ký (chỉ cần khi hiển thị cho khách chưa đăng nhập)
 if (!$footerIsLoggedIn && !isset($footerCourses)) {
-    if (isset($courses) && is_array($courses)) {
-        $footerCourses = $courses;
-    } else {
-        require_once BASE_PATH . '/app/models/CourseModel.php';
-        $footerCourses = (new CourseModel())->getActive();
-    }
+    $footerCourses = (isset($courses) && is_array($courses)) ? $courses : [];
 }
 ?>
 <?php

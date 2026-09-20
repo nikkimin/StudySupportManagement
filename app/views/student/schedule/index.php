@@ -596,73 +596,120 @@ document.addEventListener('DOMContentLoaded', function () {
             };
 
             const listEl = modal.querySelector('#modal-session-list');
+            listEl.replaceChildren();
+
             if (sessions.length === 0) {
-                listEl.innerHTML = '<div class="text-center text-muted py-4">Không có ca học nào trong ngày này.</div>';
+                const emptyDiv = document.createElement('div');
+                emptyDiv.className = 'text-center text-muted py-4';
+                emptyDiv.textContent = 'Không có ca học nào trong ngày này.';
+                listEl.appendChild(emptyDiv);
                 return;
             }
 
-            listEl.innerHTML = sessions.map(session => {
+            sessions.forEach(session => {
                 const stKey = session.status || 'upcoming';
                 const st = statusConfigs[stKey] || statusConfigs.upcoming;
-                const courseName = escapeHtml(session.course_name || session.class_name || 'Khóa học');
-                const className = escapeHtml(session.class_name || '');
-                const sessionNum = escapeHtml(String(session.session_num || 1));
-                const timeStr = escapeHtml(session.shift_label || session.time || `${(session.start_time || '').slice(0, 5)} - ${(session.end_time || '').slice(0, 5)}`);
-                const roomStr = escapeHtml(session.room || 'Chưa xếp phòng');
-                const teacherStr = escapeHtml(session.teacher || 'Chưa phân công');
-                const topicStr = escapeHtml(session.topic || 'Chưa có thông tin bài học');
+                const courseName = session.course_name || session.class_name || 'Khóa học';
+                const className = session.class_name || '';
+                const sessionNum = String(session.session_num || 1);
+                const timeStr = session.shift_label || session.time || `${(session.start_time || '').slice(0, 5)} - ${(session.end_time || '').slice(0, 5)}`;
+                const roomStr = session.room || 'Chưa xếp phòng';
+                const teacherStr = session.teacher || 'Chưa phân công';
+                const topicStr = session.topic || 'Chưa có thông tin bài học';
                 const classId = session.class_id ? Number(session.class_id) : 0;
                 const classUrl = classId > 0 ? `<?= url('student/courses/') ?>${classId}` : '#';
 
-                const btnLink = classId > 0 ? `<div class="d-flex justify-content-end mt-3 pt-2 border-top"><a href="${classUrl}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold" style="font-size: 0.78rem;">Xem lớp học <i class="fa-solid fa-arrow-right ms-1"></i></a></div>` : '';
+                const card = document.createElement('div');
+                card.className = 'card border rounded-3 overflow-hidden shadow-sm modal-session-card';
+                card.style.cssText = 'background: var(--surface-container-lowest); border-color: var(--outline-variant) !important;';
 
-                return `
-                <div class="card border rounded-3 overflow-hidden shadow-sm modal-session-card" style="background: var(--surface-container-lowest); border-color: var(--outline-variant) !important;">
-                    <div class="card-body p-3 p-md-4">
-                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-                            <div>
-                                <div class="d-flex align-items-center gap-2 mb-1">
-                                    <h6 class="fw-bolder mb-0" style="font-size: 1.05rem; color: var(--on-surface);">${courseName}</h6>
-                                    <span class="badge rounded-pill" style="background: var(--surface-container); color: var(--on-surface-variant); font-size: 0.72rem; border: 1px solid var(--outline-variant);">
-                                        Buổi ${sessionNum}
-                                    </span>
-                                </div>
-                                <div class="text-muted small fw-medium">Lớp: ${className}</div>
-                            </div>
-                            <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: ${st.bg}; color: ${st.color}; border: 1px solid ${st.border}; font-size: 0.78rem;">
-                                <i class="${st.icon} me-1"></i> ${st.label}
-                            </span>
-                        </div>
+                const cardBody = document.createElement('div');
+                cardBody.className = 'card-body p-3 p-md-4';
 
-                        <div class="row g-2 pt-2 border-top" style="font-size: 0.82rem; border-color: var(--outline-variant) !important;">
-                            <div class="col-sm-6 d-flex align-items-center gap-2 text-secondary">
-                                <i class="fa-regular fa-clock text-primary" style="width: 16px;"></i>
-                                <span><strong>Thời gian:</strong> ${timeStr}</span>
-                            </div>
-                            <div class="col-sm-6 d-flex align-items-center gap-2 text-secondary">
-                                <i class="fa-solid fa-location-dot text-danger" style="width: 16px;"></i>
-                                <span><strong>Phòng:</strong> ${roomStr}</span>
-                            </div>
-                            <div class="col-sm-6 d-flex align-items-center gap-2 text-secondary">
-                                <i class="fa-solid fa-chalkboard-user text-success" style="width: 16px;"></i>
-                                <span><strong>Giáo viên:</strong> ${teacherStr}</span>
-                            </div>
-                            <div class="col-sm-6 d-flex align-items-center gap-2 text-secondary">
-                                <i class="fa-solid fa-book-bookmark text-warning" style="width: 16px;"></i>
-                                <span class="text-truncate"><strong>Bài học:</strong> ${topicStr}</span>
-                            </div>
-                        </div>
+                // Top row
+                const topRow = document.createElement('div');
+                topRow.className = 'd-flex flex-wrap justify-content-between align-items-start gap-2 mb-3';
 
-                        ${btnLink}
-                    </div>
-                </div>
-                `;
-            }).join('');
+                const leftCol = document.createElement('div');
+                const titleWrap = document.createElement('div');
+                titleWrap.className = 'd-flex align-items-center gap-2 mb-1';
+
+                const h6 = document.createElement('h6');
+                h6.className = 'fw-bolder mb-0';
+                h6.style.cssText = 'font-size: 1.05rem; color: var(--on-surface);';
+                h6.textContent = courseName;
+
+                const badgeSession = document.createElement('span');
+                badgeSession.className = 'badge rounded-pill';
+                badgeSession.style.cssText = 'background: var(--surface-container); color: var(--on-surface-variant); font-size: 0.72rem; border: 1px solid var(--outline-variant);';
+                badgeSession.textContent = `Buổi ${sessionNum}`;
+
+                titleWrap.append(h6, badgeSession);
+
+                const classDiv = document.createElement('div');
+                classDiv.className = 'text-muted small fw-medium';
+                classDiv.textContent = `Lớp: ${className}`;
+
+                leftCol.append(titleWrap, classDiv);
+
+                const badgeStatus = document.createElement('span');
+                badgeStatus.className = 'badge rounded-pill px-3 py-2 fw-bold';
+                badgeStatus.style.cssText = `background: ${st.bg}; color: ${st.color}; border: 1px solid ${st.border}; font-size: 0.78rem;`;
+                const iconStatus = document.createElement('i');
+                iconStatus.className = `${st.icon} me-1`;
+                badgeStatus.append(iconStatus, document.createTextNode(st.label));
+
+                topRow.append(leftCol, badgeStatus);
+
+                // Meta row
+                const metaRow = document.createElement('div');
+                metaRow.className = 'row g-2 pt-2 border-top';
+                metaRow.style.cssText = 'font-size: 0.82rem; border-color: var(--outline-variant) !important;';
+
+                const createCol = (iconClass, iconColor, label, text) => {
+                    const col = document.createElement('div');
+                    col.className = 'col-sm-6 d-flex align-items-center gap-2 text-secondary';
+                    const icon = document.createElement('i');
+                    icon.className = `${iconClass} ${iconColor}`;
+                    icon.style.width = '16px';
+                    const span = document.createElement('span');
+                    if (label === 'Bài học:') {
+                        span.className = 'text-truncate';
+                    }
+                    const strong = document.createElement('strong');
+                    strong.textContent = `${label} `;
+                    span.append(strong, document.createTextNode(text));
+                    col.append(icon, span);
+                    return col;
+                };
+
+                metaRow.append(
+                    createCol('fa-regular fa-clock', 'text-primary', 'Thời gian:', timeStr),
+                    createCol('fa-solid fa-location-dot', 'text-danger', 'Phòng:', roomStr),
+                    createCol('fa-solid fa-chalkboard-user', 'text-success', 'Giáo viên:', teacherStr),
+                    createCol('fa-solid fa-book-bookmark', 'text-warning', 'Bài học:', topicStr)
+                );
+
+                cardBody.append(topRow, metaRow);
+
+                if (classId > 0) {
+                    const btnLinkRow = document.createElement('div');
+                    btnLinkRow.className = 'd-flex justify-content-end mt-3 pt-2 border-top';
+                    const aLink = document.createElement('a');
+                    aLink.href = classUrl;
+                    aLink.className = 'btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold';
+                    aLink.style.fontSize = '0.78rem';
+                    const arrowIcon = document.createElement('i');
+                    arrowIcon.className = 'fa-solid fa-arrow-right ms-1';
+                    aLink.append(document.createTextNode('Xem lớp học '), arrowIcon);
+                    btnLinkRow.appendChild(aLink);
+                    cardBody.appendChild(btnLinkRow);
+                }
+
+                card.appendChild(cardBody);
+                listEl.appendChild(card);
+            });
         });
-    }
-
-    function escapeHtml(value) {
-        return String(value ?? '').replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character]));
     }
 });
 </script>

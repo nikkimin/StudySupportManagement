@@ -257,7 +257,7 @@ const dropzone = document.getElementById('dropzone');
 
 // Xử lý xem trước file đính kèm
 function updatePreviews() {
-    filePreviewContainer.innerHTML = '';
+    filePreviewContainer.replaceChildren();
     
     // Đồng bộ lại danh sách files vào input element
     const dataTransfer = new DataTransfer();
@@ -286,7 +286,10 @@ function updatePreviews() {
             iconWrap.className = 'rounded bg-light d-flex align-items-center justify-content-center border';
             iconWrap.style.width = '48px';
             iconWrap.style.height = '48px';
-            iconWrap.innerHTML = '<span class="material-symbols-outlined text-secondary fs-4">insert_drive_file</span>';
+            const iconSpan = document.createElement('span');
+            iconSpan.className = 'material-symbols-outlined text-secondary fs-4';
+            iconSpan.textContent = 'insert_drive_file';
+            iconWrap.appendChild(iconSpan);
             fileInfo.appendChild(iconWrap);
         }
         
@@ -308,7 +311,10 @@ function updatePreviews() {
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
         removeBtn.className = 'btn btn-link text-danger p-1 d-inline-flex align-items-center border-0 bg-transparent';
-        removeBtn.innerHTML = '<span class="material-symbols-outlined">delete</span>';
+        const delSpan = document.createElement('span');
+        delSpan.className = 'material-symbols-outlined';
+        delSpan.textContent = 'delete';
+        removeBtn.appendChild(delSpan);
         removeBtn.addEventListener('click', () => {
             selectedFilesList.splice(index, 1);
             updatePreviews();
@@ -317,15 +323,6 @@ function updatePreviews() {
         
         filePreviewContainer.appendChild(itemDiv);
     });
-}
-
-function escapeHtml(text) {
-    return text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
 }
 
 // Bắt sự kiện file selection
@@ -439,21 +436,33 @@ function handleTypeChange(selectedType) {
     hideField(pageUrlField);
     hideField(deviceField);
     
+    function setLabel(labelEl, text, isRequired = false) {
+        if (!labelEl) return;
+        labelEl.replaceChildren();
+        labelEl.append(document.createTextNode(text));
+        if (isRequired) {
+            const star = document.createElement('span');
+            star.className = 'text-danger';
+            star.textContent = ' *';
+            labelEl.append(star);
+        }
+    }
+
     // Tắt required mặc định
     titleInput.required = false;
     if (courseSelect) courseSelect.required = false;
     if (classSelect) classSelect.required = false;
     contractInput.required = false;
-    contentLabel.innerHTML = 'Nội dung chi tiết <span class="text-danger">*</span>';
+    setLabel(contentLabel, 'Nội dung chi tiết', true);
     
     if (guestPhoneInput && guestPhoneLabel) {
         guestPhoneInput.required = false;
-        guestPhoneLabel.innerHTML = 'Số điện thoại';
+        setLabel(guestPhoneLabel, 'Số điện thoại', false);
     }
 
     if (classSelectCol) classSelectCol.className = 'col-12';
     if (transferScheduleCol) transferScheduleCol.hidden = false;
-    if (classSelectLabel) classSelectLabel.innerHTML = 'Lớp học hiện tại <span class="text-danger">*</span>';
+    if (classSelectLabel) setLabel(classSelectLabel, 'Lớp học hiện tại', true);
 
     // Hiển thị động theo loại
     if (selectedType === 'feedback' || selectedType === 'other') {
@@ -462,23 +471,23 @@ function handleTypeChange(selectedType) {
     } else if (selectedType === 'course_registration') {
         showField(courseRegistrationFields);
         if (courseSelect) courseSelect.required = true;
-        contentLabel.innerHTML = 'Ghi chú / Mục tiêu học tập';
+        setLabel(contentLabel, 'Ghi chú / Mục tiêu học tập', false);
         if (guestPhoneInput && guestPhoneLabel) {
             guestPhoneInput.required = true;
-            guestPhoneLabel.innerHTML = 'Số điện thoại <span class="text-danger">*</span>';
+            setLabel(guestPhoneLabel, 'Số điện thoại', true);
         }
     } else if (selectedType === 'class_transfer') {
         showField(classTransferFields);
         if (classSelect) classSelect.required = true;
         if (classSelectCol) classSelectCol.className = 'col-md-6';
-        contentLabel.innerHTML = 'Lý do xin chuyển lớp <span class="text-danger">*</span>';
+        setLabel(contentLabel, 'Lý do xin chuyển lớp', true);
     } else if (selectedType === 'leave_request') {
         showField(classTransferFields);
         if (classSelect) classSelect.required = true;
-        if (classSelectLabel) classSelectLabel.innerHTML = 'Lớp học muốn xin nghỉ <span class="text-danger">*</span>';
+        if (classSelectLabel) setLabel(classSelectLabel, 'Lớp học muốn xin nghỉ', true);
         if (classSelectCol) classSelectCol.className = 'col-12';
         if (transferScheduleCol) transferScheduleCol.hidden = true;
-        contentLabel.innerHTML = 'Lý do xin nghỉ học & Buổi xin nghỉ (Ngày/Ca) <span class="text-danger">*</span>';
+        setLabel(contentLabel, 'Lý do xin nghỉ học & Buổi xin nghỉ (Ngày/Ca)', true);
     } else if (selectedType === 'contract_support') {
         showField(contractFields);
         contractInput.required = true;

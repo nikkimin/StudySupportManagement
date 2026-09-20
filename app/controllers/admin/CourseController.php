@@ -56,6 +56,7 @@ class CourseController extends Controller
             'perPage'     => $perPage,
             'total'       => $total,
             'totalPages'  => $totalPages,
+            'pendingCourseCount' => (class_exists('ChangeRequestModel') ? (new ChangeRequestModel())->countPending('course') : 0),
         ], 'admin');
     }
 

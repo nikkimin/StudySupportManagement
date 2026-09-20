@@ -490,52 +490,7 @@ function markNotifRead(id) {
     </div>
 </div>
 
-<script>
-function toggleBentoActionDrawer(targetPaneId, pillBtn) {
-    const drawer = document.getElementById('bentoActionDrawer');
-    if (!drawer) return;
 
-    const isOpen = drawer.classList.contains('show');
-    const isCurrentActive = pillBtn && pillBtn.classList.contains('active');
-
-    document.querySelectorAll('.bento-action-pill').forEach(p => p.classList.remove('active'));
-
-    if (isOpen && isCurrentActive) {
-        closeBentoDrawer();
-        return;
-    }
-
-    if (pillBtn) pillBtn.classList.add('active');
-
-    drawer.querySelectorAll('.drawer-pane').forEach(pane => {
-        pane.classList.add('d-none');
-    });
-
-    const targetPane = document.getElementById(targetPaneId);
-    if (targetPane) {
-        targetPane.classList.remove('d-none');
-    }
-
-    const headerTitle = document.getElementById('bentoDrawerHeading');
-    if (headerTitle && pillBtn) {
-        headerTitle.textContent = pillBtn.innerText.replace(/[↓→]/g, '').trim();
-    }
-
-    if (!isOpen) {
-        drawer.classList.remove('collapse');
-        drawer.classList.add('show');
-    }
-    drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
-function closeBentoDrawer() {
-    const drawer = document.getElementById('bentoActionDrawer');
-    if (!drawer) return;
-    drawer.classList.remove('show');
-    drawer.classList.add('collapse');
-    document.querySelectorAll('.bento-action-pill').forEach(p => p.classList.remove('active'));
-}
-</script>
 
 
 

@@ -525,53 +525,6 @@ $hasFilter    = !empty($parsedFilter['has_filter']);
     </div>
 </div>
 
-<script>
-function toggleBentoActionDrawer(targetPaneId, pillBtn) {
-    const drawer = document.getElementById('bentoActionDrawer');
-    if (!drawer) return;
-
-    const isOpen = drawer.classList.contains('show');
-    const isCurrentActive = pillBtn && pillBtn.classList.contains('active');
-
-    document.querySelectorAll('.bento-action-pill').forEach(p => p.classList.remove('active'));
-
-    if (isOpen && isCurrentActive) {
-        closeBentoDrawer();
-        return;
-    }
-
-    if (pillBtn) pillBtn.classList.add('active');
-
-    drawer.querySelectorAll('.drawer-pane').forEach(pane => {
-        pane.classList.add('d-none');
-    });
-
-    const targetPane = document.getElementById(targetPaneId);
-    if (targetPane) {
-        targetPane.classList.remove('d-none');
-    }
-
-    const headerTitle = document.getElementById('bentoDrawerHeading');
-    if (headerTitle && pillBtn) {
-        headerTitle.textContent = pillBtn.innerText.replace(/[↓→]/g, '').trim();
-    }
-
-    if (!isOpen) {
-        drawer.classList.remove('collapse');
-        drawer.classList.add('show');
-    }
-    drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
-function closeBentoDrawer() {
-    const drawer = document.getElementById('bentoActionDrawer');
-    if (!drawer) return;
-    drawer.classList.remove('show');
-    drawer.classList.add('collapse');
-    document.querySelectorAll('.bento-action-pill').forEach(p => p.classList.remove('active'));
-}
-</script>
-
 
 
 
@@ -903,10 +856,14 @@ function sendTeacherReminder(teacherId, type, title, content, linkUrl, btn) {
         return;
     }
 
-    const originalHtml = btn ? btn.innerHTML : '';
+    const originalNodes = btn ? Array.from(btn.childNodes).map(n => n.cloneNode(true)) : [];
     if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang gửi...';
+        const spinner = document.createElement('span');
+        spinner.className = 'spinner-border spinner-border-sm';
+        spinner.setAttribute('role', 'status');
+        spinner.setAttribute('aria-hidden', 'true');
+        btn.replaceChildren(spinner, document.createTextNode(' Đang gửi...'));
     }
 
     fetch('<?= url('admin/reminders/send') ?>', {
@@ -928,7 +885,11 @@ function sendTeacherReminder(teacherId, type, title, content, linkUrl, btn) {
         if (data.success) {
             if (btn) {
                 btn.className = 'btn btn-success btn-sm rounded-pill px-2.5 py-1 extra-small fw-bold d-inline-flex align-items-center gap-1';
-                btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:0.9rem;">check_circle</span> Đã nhắc GV';
+                const checkIcon = document.createElement('span');
+                checkIcon.className = 'material-symbols-outlined';
+                checkIcon.style.fontSize = '0.9rem';
+                checkIcon.textContent = 'check_circle';
+                btn.replaceChildren(checkIcon, document.createTextNode(' Đã nhắc GV'));
             }
             if (typeof showToast === 'function') {
                 showToast(data.message || 'Đã gửi nhắc nhở khẩn cấp đến giáo viên!', 'success');
@@ -939,7 +900,7 @@ function sendTeacherReminder(teacherId, type, title, content, linkUrl, btn) {
             alert(data.message || 'Có lỗi xảy ra khi gửi nhắc nhở.');
             if (btn) {
                 btn.disabled = false;
-                btn.innerHTML = originalHtml;
+                btn.replaceChildren(...originalNodes.map(n => n.cloneNode(true)));
             }
         }
     })
@@ -948,7 +909,7 @@ function sendTeacherReminder(teacherId, type, title, content, linkUrl, btn) {
         alert('Lỗi kết nối máy chủ khi gửi nhắc nhở.');
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = originalHtml;
+            btn.replaceChildren(...originalNodes.map(n => n.cloneNode(true)));
         }
     });
 }

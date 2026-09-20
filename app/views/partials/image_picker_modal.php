@@ -497,7 +497,7 @@ window.ImagePicker = (function() {
         const loading = document.getElementById('ip-gallery-loading');
         const empty = document.getElementById('ip-gallery-empty');
 
-        grid.innerHTML = '';
+        grid.replaceChildren();
         loading.classList.remove('d-none');
         empty.classList.add('d-none');
 
@@ -525,20 +525,10 @@ window.ImagePicker = (function() {
             });
     }
 
-    function ipEscapeHtml(text) {
-        if (!text) return '';
-        return String(text)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
-    }
-
     function renderFilteredCards(query) {
         const grid = document.getElementById('ip-gallery-grid');
         const empty = document.getElementById('ip-gallery-empty');
-        grid.innerHTML = '';
+        grid.replaceChildren();
 
         const filtered = galleryItems.filter(item => {
             if (!query) return true;
@@ -556,31 +546,49 @@ window.ImagePicker = (function() {
             col.className = 'col-6 col-sm-4 col-md-3 col-lg-2';
 
             const isSelected = selectedItem && selectedItem.type === 'preset' && selectedItem.path === item.relative_path;
-            const safeName = ipEscapeHtml(item.name);
-            const safePath = ipEscapeHtml(item.relative_path);
-            const safeUrl = ipEscapeHtml(item.url);
-            const safeSub = item.sub ? (ipEscapeHtml(item.sub) + ' · ') : '';
             const sizeKb = Math.round((item.size || 0) / 1024);
+            const subText = (item.sub ? (item.sub + ' · ') : '') + sizeKb + ' KB';
 
-            col.innerHTML = `
-                <div class="ip-card ${isSelected ? 'selected' : ''}" data-path="${safePath}">
-                    <div class="ip-check-badge">
-                        <span class="material-symbols-outlined fs-6">check</span>
-                    </div>
-                    <div class="ip-thumb-wrapper">
-                        <img src="${safeUrl}" alt="${safeName}" class="ip-thumb-img" loading="lazy">
-                    </div>
-                    <div class="ip-card-body">
-                        <div class="ip-card-title" title="${safeName}">${safeName}</div>
-                        <div class="ip-card-sub">${safeSub}${sizeKb} KB</div>
-                    </div>
-                </div>
-            `;
+            const card = document.createElement('div');
+            card.className = `ip-card ${isSelected ? 'selected' : ''}`.trim();
+            card.setAttribute('data-path', item.relative_path || '');
 
-            col.querySelector('.ip-card').addEventListener('click', function() {
+            const badge = document.createElement('div');
+            badge.className = 'ip-check-badge';
+            const badgeIcon = document.createElement('span');
+            badgeIcon.className = 'material-symbols-outlined fs-6';
+            badgeIcon.textContent = 'check';
+            badge.appendChild(badgeIcon);
+
+            const thumbWrapper = document.createElement('div');
+            thumbWrapper.className = 'ip-thumb-wrapper';
+            const img = document.createElement('img');
+            img.src = item.url || '';
+            img.alt = item.name || '';
+            img.className = 'ip-thumb-img';
+            img.loading = 'lazy';
+            thumbWrapper.appendChild(img);
+
+            const cardBody = document.createElement('div');
+            cardBody.className = 'ip-card-body';
+
+            const titleEl = document.createElement('div');
+            titleEl.className = 'ip-card-title';
+            titleEl.title = item.name || '';
+            titleEl.textContent = item.name || '';
+
+            const subEl = document.createElement('div');
+            subEl.className = 'ip-card-sub';
+            subEl.textContent = subText;
+
+            cardBody.append(titleEl, subEl);
+            card.append(badge, thumbWrapper, cardBody);
+
+            card.addEventListener('click', function() {
                 selectPresetItem(item);
             });
 
+            col.appendChild(card);
             grid.appendChild(col);
         });
     }

@@ -744,19 +744,27 @@ function viewLogDetail(id) {
     const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
     const contentEl = document.getElementById('logDetailContent');
     
-    contentEl.innerHTML = `
-        <div class="text-center py-5">
-            <div class="spinner-border text-primary" role="status"></div>
-            <div class="small text-muted mt-2">Đang tải chi tiết hoạt động...</div>
-        </div>
-    `;
+    contentEl.replaceChildren();
+    const spinWrap = document.createElement('div');
+    spinWrap.className = 'text-center py-5';
+    const spinner = document.createElement('div');
+    spinner.className = 'spinner-border text-primary';
+    spinner.setAttribute('role', 'status');
+    const spinText = document.createElement('div');
+    spinText.className = 'small text-muted mt-2';
+    spinText.textContent = 'Đang tải chi tiết hoạt động...';
+    spinWrap.append(spinner, spinText);
+    contentEl.appendChild(spinWrap);
     modal.show();
 
     fetch('<?= url("admin/audit-logs/detail") ?>/' + encodeURIComponent(id))
         .then(res => res.json())
         .then(res => {
             if (!res.success) {
-                contentEl.innerHTML = `<div class="alert alert-danger mb-0">${escapeHtml(res.message || 'Không thể tải thông tin.')}</div>`;
+                const errAlert = document.createElement('div');
+                errAlert.className = 'alert alert-danger mb-0';
+                errAlert.textContent = res.message || 'Không thể tải thông tin.';
+                contentEl.replaceChildren(errAlert);
                 return;
             }
 
@@ -888,7 +896,7 @@ function viewLogDetail(id) {
                         const oldValHtml = isOldDefined ? formatFriendlyValue(oldData[key], key) : '<span class="text-muted fst-italic">(trống)</span>';
                         const newValHtml = isNewDefined ? formatFriendlyValue(newData[key], key) : '<span class="text-muted fst-italic">(trống)</span>';
                         
-                        // Làm sạch để so sánh trực quan (Visual Diff Check) an toàn không dùng innerHTML
+                        // Làm sạch để so sánh trực quan (Visual Diff Check) an toàn qua DOMParser
                         const plainB = (new DOMParser().parseFromString(oldValHtml, 'text/html').body.textContent || '').trim().replace(/\s+/g, ' ');
                         const plainA = (new DOMParser().parseFromString(newValHtml, 'text/html').body.textContent || '').trim().replace(/\s+/g, ' ');
 
@@ -979,7 +987,7 @@ function viewLogDetail(id) {
                 }
             }
 
-            contentEl.innerHTML = `
+            const modalDoc = new DOMParser().parseFromString(`
                 <!-- Thông tin tóm tắt thân thiện -->
                 <div class="card border-0 bg-light rounded-3 p-3 mb-3">
                     <div class="row g-3">
@@ -1027,10 +1035,14 @@ function viewLogDetail(id) {
 
                 <!-- Bảng So Sánh Thay Đổi (Diff) 2 Bên -->
                 ${diffSection}
-            `;
+            `, 'text/html');
+            contentEl.replaceChildren(...modalDoc.body.childNodes);
         })
         .catch(err => {
-            contentEl.innerHTML = `<div class="alert alert-danger mb-0">Lỗi khi tải chi tiết: ${escapeHtml(err.message)}</div>`;
+            const errAlert = document.createElement('div');
+            errAlert.className = 'alert alert-danger mb-0';
+            errAlert.textContent = 'Lỗi khi tải chi tiết: ' + (err.message || '');
+            contentEl.replaceChildren(errAlert);
         });
 }
 </script>

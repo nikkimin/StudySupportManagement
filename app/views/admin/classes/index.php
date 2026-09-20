@@ -16,14 +16,7 @@ $courseId     = $courseId     ?? 0;
     <?php endif; ?>
 </div>
 
-<?php
-$pendingClassCount = 0;
-if (class_exists('ChangeRequestModel')) {
-    try {
-        $pendingClassCount = (new ChangeRequestModel())->countPending('class');
-    } catch (\Throwable $e) {}
-}
-?>
+<?php $pendingClassCount = (int)($pendingClassCount ?? 0); ?>
 <?php if ($pendingClassCount > 0): ?>
 <div class="alert alert-warning border-0 shadow-sm rounded-4 d-flex align-items-center justify-content-between p-3 mb-4">
     <div class="d-flex align-items-center gap-2">
