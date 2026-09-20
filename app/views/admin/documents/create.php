@@ -74,14 +74,14 @@ $oldFilePath = htmlspecialchars($old['file_path'] ?? '', ENT_QUOTES, 'UTF-8');
                     <input type="text" name="title"
                            class="form-control form-control-custom shadow-sm"
                            placeholder="Nhập tiêu đề tài liệu học tập..."
-                           value="<?= $oldTitle ?>" required>
+                           value="<?= e($oldTitle) ?>" required>
                 </div>
 
                 <div class="mb-4" id="summaryFieldBlock">
                     <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Mô tả ngắn / Tóm tắt</label>
                     <textarea name="summary" rows="3"
                               class="form-control form-control-custom shadow-sm"
-                              placeholder="Mô tả ngắn gọn về tài liệu này..."><?= $oldSummary ?></textarea>
+                              placeholder="Mô tả ngắn gọn về tài liệu này..."><?= e($oldSummary) ?></textarea>
                 </div>
 
                 <?php if (!empty($quizzes)): ?>
@@ -202,16 +202,16 @@ hoặc dạng JSON: {&quot;1&quot;:&quot;A&quot;, &quot;2&quot;:&quot;B&quot;}">
                 <div>
                     <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Ảnh đại diện</label>
                     
-                    <input type="hidden" name="thumbnail" id="docThumbnailPreset" value="<?= $oldThumbnail ?>">
+                    <input type="hidden" name="thumbnail" id="docThumbnailPreset" value="<?= e($oldThumbnail) ?>">
                     <input type="file" class="d-none" id="docThumbnailFile" name="thumbnail_file" accept="image/*">
 
                     <?php
                     $docThumbSrc = !empty($oldThumbnail) ? get_image($oldThumbnail, 'default_images/document-default.jpg') : default_document_image();
                     ?>
                     <div class="rounded-3 overflow-hidden mb-3 border position-relative d-flex align-items-center justify-content-center" style="height: 180px; background: #f8fafc;">
-                        <img id="docThumbnailPreview" src="<?= $docThumbSrc ?>" alt="Ảnh tài liệu"
+                        <img id="docThumbnailPreview" src="<?= e($docThumbSrc) ?>" alt="Ảnh tài liệu"
                              class="w-100 h-100 object-fit-contain" style="display: block;">
-                        <a href="<?= $docThumbSrc ?>" target="_blank" id="docThumbnailZoom" class="btn btn-sm btn-light position-absolute bottom-0 end-0 m-2 rounded-circle shadow-sm p-1 d-flex align-items-center justify-content-center" title="Xem ảnh gốc" style="width: 28px; height: 28px;">
+                        <a href="<?= e($docThumbSrc) ?>" target="_blank" id="docThumbnailZoom" class="btn btn-sm btn-light position-absolute bottom-0 end-0 m-2 rounded-circle shadow-sm p-1 d-flex align-items-center justify-content-center" title="Xem ảnh gốc" style="width: 28px; height: 28px;">
                             <span class="material-symbols-outlined" style="font-size: 1rem;">zoom_in</span>
                         </a>
                     </div>
@@ -253,7 +253,7 @@ hoặc dạng JSON: {&quot;1&quot;:&quot;A&quot;, &quot;2&quot;:&quot;B&quot;}">
                 </div>
                 <div>
                     <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Hoặc Đường dẫn URL file bên ngoài</label>
-                    <input type="text" class="form-control form-control-custom shadow-sm" name="file_path" placeholder="https://... hoặc uploads/..." value="<?= $oldFilePath ?>">
+                    <input type="text" class="form-control form-control-custom shadow-sm" name="file_path" placeholder="https://... hoặc uploads/..." value="<?= e($oldFilePath) ?>">
                 </div>
             </div>
 
@@ -278,7 +278,7 @@ hoặc dạng JSON: {&quot;1&quot;:&quot;A&quot;, &quot;2&quot;:&quot;B&quot;}">
                             <label class="d-flex align-items-start gap-3 p-3 rounded-3 cursor-pointer hover-bg-surface"
                                    style="border:1.5px solid <?= $curAccessType === $aKey ? $aColor : 'var(--outline-variant)' ?>; background:<?= $curAccessType === $aKey ? 'rgba(0,0,0,0.02)' : 'transparent' ?>; transition: all .2s;"
                                    onclick="document.querySelectorAll('.access-option-card').forEach(el=>el.style.border='1.5px solid var(--outline-variant)'); this.style.border='1.5px solid <?= $aColor ?>'; var rb = this.querySelector('input[type=radio]'); if(rb) rb.checked=true;">
-                                <input type="radio" name="access_type" value="<?= $aKey ?>" <?= $curAccessType === $aKey ? 'checked' : '' ?> class="form-check-input access-option-card mt-1" style="border-color:<?= $aColor ?>; accent-color:<?= $aColor ?>;">
+                                <input type="radio" name="access_type" value="<?= e($aKey) ?>" <?= $curAccessType === $aKey ? 'checked' : '' ?> class="form-check-input access-option-card mt-1" style="border-color:<?= $aColor ?>; accent-color:<?= $aColor ?>;">
                                 <div>
                                     <div class="fw-bold" style="font-size:0.9rem; color:<?= $aColor ?>;"><?= $aLabel ?></div>
                                     <div class="text-muted small"><?= $aDesc ?></div>
@@ -302,7 +302,7 @@ hoặc dạng JSON: {&quot;1&quot;:&quot;A&quot;, &quot;2&quot;:&quot;B&quot;}">
                         <label class="d-flex align-items-center gap-3 p-3 rounded-3 cursor-pointer hover-bg-surface"
                                style="border:1.5px solid <?= $oldCreatorType === $cVal ? $cColor : 'var(--outline-variant)' ?>;background:<?= $oldCreatorType === $cVal ? 'rgba(0,0,0,0.03)' : 'transparent' ?>;transition:all .2s;"
                                onclick="document.querySelectorAll('.creator-option').forEach(el=>el.style.border='1.5px solid var(--outline-variant)');this.style.border='1.5px solid <?= $cColor ?>'; var rb = this.querySelector('input[type=radio]'); if(rb) rb.checked=true;">
-                            <input type="radio" name="creator_type" value="<?= $cVal ?>"
+                            <input type="radio" name="creator_type" value="<?= e($cVal) ?>"
                                    <?= $oldCreatorType === $cVal ? 'checked' : '' ?>
                                    class="form-check-input creator-option mt-0" style="border-color:<?= $cColor ?>;accent-color:<?= $cColor ?>;">
                             <div class="rounded-circle" style="width:8px;height:8px;background:<?= $cColor ?>;flex-shrink:0;"></div>
@@ -326,7 +326,7 @@ hoặc dạng JSON: {&quot;1&quot;:&quot;A&quot;, &quot;2&quot;:&quot;B&quot;}">
                         <label class="d-flex align-items-center gap-3 p-3 rounded-3 cursor-pointer hover-bg-surface"
                                style="border:1.5px solid <?= $curStatus === $val ? $color : 'var(--outline-variant)' ?>;background:<?= $curStatus === $val ? 'rgba(0,0,0,0.03)' : 'transparent' ?>;transition:all .2s;"
                                onclick="document.querySelectorAll('.status-option').forEach(el=>el.style.border='1.5px solid var(--outline-variant)');this.style.border='1.5px solid <?= $color ?>'; var rb = this.querySelector('input[type=radio]'); if(rb) rb.checked=true;">
-                            <input type="radio" name="status" value="<?= $val ?>"
+                            <input type="radio" name="status" value="<?= e($val) ?>"
                                    <?= $curStatus === $val ? 'checked' : '' ?>
                                    class="form-check-input status-option mt-0" style="border-color:<?= $color ?>;accent-color:<?= $color ?>;">
                             <div class="rounded-circle" style="width:8px;height:8px;background:<?= $color ?>;flex-shrink:0;"></div>
@@ -649,17 +649,21 @@ function applyQuizSync(btn) {
         return;
     }
 
-    var originalText = btn.innerHTML;
+    var originalNodes = Array.from(btn.childNodes);
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Đang nạp...';
+    btn.replaceChildren();
+    var sp = document.createElement('span');
+    sp.className = 'spinner-border spinner-border-sm me-1';
+    btn.appendChild(sp);
+    btn.appendChild(document.createTextNode(' Đang nạp...'));
 
-    fetch('<?= url("admin/quizzes/api-info/") ?>' + quizId, {
+    fetch('<?= url("admin/quizzes/api-info/") ?>' + encodeURIComponent(quizId), {
         headers: { 'X-Requested-With': 'XMLHttpRequest' }
     })
     .then(function (response) { return response.json(); })
     .then(function (data) {
         btn.disabled = false;
-        btn.innerHTML = originalText;
+        btn.replaceChildren(...originalNodes);
 
         if (!data.success || !data.quiz) {
             if (alertBox) {
@@ -697,13 +701,21 @@ function applyQuizSync(btn) {
         handleCategoryChange();
         if (alertBox) {
             alertBox.className = 'mt-2 small alert alert-success py-1 px-2';
-            alertBox.innerHTML = '<i class="fas fa-check-circle me-1"></i> Đã nạp đề <strong>' + quiz.title + '</strong> vào form.';
+            alertBox.replaceChildren();
+            var icon = document.createElement('i');
+            icon.className = 'fas fa-check-circle me-1';
+            var strong = document.createElement('strong');
+            strong.textContent = quiz.title || '';
+            alertBox.appendChild(icon);
+            alertBox.appendChild(document.createTextNode(' Đã nạp đề '));
+            alertBox.appendChild(strong);
+            alertBox.appendChild(document.createTextNode(' vào form.'));
             alertBox.classList.remove('d-none');
         }
     })
     .catch(function (error) {
         btn.disabled = false;
-        btn.innerHTML = originalText;
+        btn.replaceChildren(...originalNodes);
         if (alertBox) {
             alertBox.className = 'mt-2 small alert alert-danger py-1 px-2';
             alertBox.textContent = 'Đã xảy ra lỗi khi kết nối server: ' + error.message;

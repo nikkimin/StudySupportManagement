@@ -1128,7 +1128,10 @@ document.addEventListener('DOMContentLoaded', function() {
             const checked = this.closest('.dropdown-menu').querySelectorAll('input:checked');
             
             if (checked.length === 0) {
-                textSpan.innerHTML = '<span class="text-muted">' + textSpan.dataset.default + '</span>';
+                const span = document.createElement('span');
+                span.className = 'text-muted';
+                span.textContent = textSpan.dataset.default || '';
+                textSpan.replaceChildren(span);
             } else if (checked.length === 1) {
                 textSpan.textContent = checked[0].nextElementSibling.textContent;
             } else {
@@ -1157,7 +1160,7 @@ function openPublishModal(quizId, title, skillType, duration) {
     const modalEl = document.getElementById('publishToDocModal');
     const form = document.getElementById('formPublishToDoc');
     const rolePrefix = '<?= currentRole() === "admin" ? "admin" : "teacher" ?>';
-    form.action = '<?= url("") ?>' + '/' + rolePrefix + '/quizzes/publish-to-document/' + quizId;
+    form.action = '<?= url("") ?>' + '/' + rolePrefix + '/quizzes/publish-to-document/' + encodeURIComponent(quizId);
     document.getElementById('modalQuizTitle').textContent = title;
     document.getElementById('modalDuration').value = duration || 60;
     

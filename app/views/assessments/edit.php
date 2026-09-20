@@ -417,6 +417,16 @@
 </form>
 
 <script>
+function escapeHtml(text) {
+    if (text === null || text === undefined) return '';
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     loadStudentData();
 });
@@ -540,8 +550,8 @@ function loadStudentData() {
                 data.quizzes.forEach(q => {
                     quizHtml += `
                         <div class="p-2 border rounded bg-light" style="font-size:0.75rem;">
-                            <div class="fw-bold">${q.title}</div>
-                            <div class="text-outline">Điểm nộp bài: <span class="fw-bold text-primary">${q.score}</span></div>
+                            <div class="fw-bold">${escapeHtml(q.title)}</div>
+                            <div class="text-outline">Điểm nộp bài: <span class="fw-bold text-primary">${escapeHtml(q.score)}</span></div>
                             <div style="font-size:0.68rem;color:var(--outline);">${new Date(q.submitted_at).toLocaleDateString('vi-VN')}</div>
                         </div>
                     `;
@@ -566,9 +576,9 @@ function loadStudentData() {
                 data.submissions.forEach(s => {
                     subHtml += `
                         <div class="p-2 border rounded bg-light" style="font-size:0.75rem;">
-                            <div class="fw-bold">${s.title}</div>
-                            <div class="text-outline">Điểm: <span class="fw-bold text-success">${s.grade || 'Chưa chấm'}</span></div>
-                            ${s.feedback ? `<div class="text-muted fst-italic mt-1" style="font-size:0.7rem; border-top: 1px dashed #ccc; padding-top:4px; white-space: pre-wrap;">Nhận xét: ${s.feedback}</div>` : ''}
+                            <div class="fw-bold">${escapeHtml(s.title)}</div>
+                            <div class="text-outline">Điểm: <span class="fw-bold text-success">${escapeHtml(s.grade || 'Chưa chấm')}</span></div>
+                            ${s.feedback ? `<div class="text-muted fst-italic mt-1" style="font-size:0.7rem; border-top: 1px dashed #ccc; padding-top:4px; white-space: pre-wrap;">Nhận xét: ${escapeHtml(s.feedback)}</div>` : ''}
                             <div class="text-end" style="font-size:0.68rem;color:var(--outline);">${new Date(s.submitted_at).toLocaleDateString('vi-VN')}</div>
                         </div>
                     `;
@@ -582,7 +592,7 @@ function loadStudentData() {
 
             refContainer.innerHTML = html;
         } else {
-            refContainer.innerHTML = '<p class="text-danger" style="font-size:0.82rem;">Lỗi tải dữ liệu: ' + data.message + '</p>';
+            refContainer.innerHTML = '<p class="text-danger" style="font-size:0.82rem;">Lỗi tải dữ liệu: ' + escapeHtml(data.message) + '</p>';
         }
     })
     .catch(err => {

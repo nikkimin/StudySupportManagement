@@ -414,12 +414,12 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
                                     <?php foreach ($classes as $c): ?>
                                         <?php $isClassChecked = in_array((int)$c['id'], $oldClassIds, true); ?>
                                         <div class="form-check py-1 px-2 rounded quiz-class-option-item d-flex align-items-center gap-2" data-name="<?= e(mb_strtolower($c['name'])) ?>" style="cursor: pointer;">
-                                            <input type="checkbox" name="class_ids[]" value="<?= $c['id'] ?>"
-                                                   class="form-check-input quiz-class-check-dropdown mt-0" id="quiz-cls-check-<?= $c['id'] ?>"
+                                            <input type="checkbox" name="class_ids[]" value="<?= (int)$c['id'] ?>"
+                                                   class="form-check-input quiz-class-check-dropdown mt-0" id="quiz-cls-check-<?= (int)$c['id'] ?>"
                                                    <?= $isClassChecked ? 'checked' : '' ?>
                                                    style="width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer;"
                                                    onchange="updateQuizClassDropdownText()">
-                                            <label class="form-check-label fw-semibold cursor-pointer w-100 ps-1" for="quiz-cls-check-<?= $c['id'] ?>" style="font-size: 0.85rem; color: var(--on-surface); cursor: pointer;">
+                                            <label class="form-check-label fw-semibold cursor-pointer w-100 ps-1" for="quiz-cls-check-<?= (int)$c['id'] ?>" style="font-size: 0.85rem; color: var(--on-surface); cursor: pointer;">
                                                 <?= e($c['name']) ?>
                                             </label>
                                         </div>
@@ -957,7 +957,7 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
     function renderWritingTasks() {
         const container = document.getElementById('writingTasksContainer');
         const count = parseInt(document.getElementById('writingTaskCount').value);
-        container.innerHTML = '';
+        container.replaceChildren();
 
         for (let i = 1; i <= count; i++) {
             const card = document.createElement('div');
@@ -982,7 +982,7 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
         partDiv.id = `partCard_${partCounter}`;
         partDiv.dataset.partId = partCounter;
         
-        const partTitle = title || `Part ${partCounter}`;
+        const partTitle = escapeHtml(title || `Part ${partCounter}`);
         partDiv.innerHTML = `
             <div class="part-card-header">
                 <input type="text" name="parts[${partCounter}][title]" value="${partTitle}" class="form-control form-control-sm fw-bold border-0 bg-transparent p-0 text-primary fs-6" style="width: auto;" required>
@@ -1018,7 +1018,7 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
         secDiv.id = `sectionBox_${sectionCounter}`;
         secDiv.dataset.sectionId = sectionCounter;
 
-        const secTitle = title || `Section ${container.children.length + 1}`;
+        const secTitle = escapeHtml(title || `Section ${container.children.length + 1}`);
 
         let typesHtml = '';
         for (const [key, val] of Object.entries(questionTypes)) {
@@ -1667,7 +1667,7 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
 
         // Clear existing parts
         const partsContainer = document.getElementById('partsContainer');
-        partsContainer.innerHTML = '';
+        partsContainer.replaceChildren();
         partCounter = 0;
         sectionCounter = 0;
 
@@ -1825,7 +1825,7 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
     if (oldPartsData && Object.keys(oldPartsData).length > 0 && document.getElementById('inputSkillType').value !== 'writing') {
         const partsCont = document.getElementById('partsContainer');
         if (partsCont) {
-            partsCont.innerHTML = '';
+            partsCont.replaceChildren();
             partCounter = 0;
             sectionCounter = 0;
             for (const [pKey, pVal] of Object.entries(oldPartsData)) {

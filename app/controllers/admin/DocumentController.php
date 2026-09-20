@@ -372,9 +372,6 @@ class DocumentController extends Controller
 
     private function handleFileUpload(array $file, string $subFolder, string $prefix): ?string
     {
-        if ($file['error'] !== UPLOAD_ERR_OK) return null;
-        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-        
         $allowedExtensions = [
             'images' => ['jpg', 'jpeg', 'png', 'gif', 'webp'],
             'files'  => ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'rar', 'txt'],
@@ -382,20 +379,9 @@ class DocumentController extends Controller
             'editor' => ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'doc', 'docx']
         ];
         $validExts = $allowedExtensions[$subFolder] ?? ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'mp3'];
-        if (!in_array($ext, $validExts, true)) {
-            return null;
-        }
 
-        $uploadDir = PUBLIC_PATH . "/uploads/documents/{$subFolder}/";
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-
-        $filename = uniqid($prefix) . '.' . $ext;
-        if (move_uploaded_file($file['tmp_name'], $uploadDir . $filename)) {
-            return "uploads/documents/{$subFolder}/" . $filename;
-        }
-        return null;
+        $result = UploadHelper::uploadFile($file, "uploads/documents/{$subFolder}", $validExts, 50 * 1024 * 1024, $prefix);
+        return $result ?: null;
     }
 
     private function validateDocument(array $data, bool $isCreate = false): array

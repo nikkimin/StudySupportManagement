@@ -112,6 +112,22 @@ abstract class Controller
         return $_SERVER['REQUEST_METHOD'] === 'POST';
     }
 
+    /**
+     * Flash danh sách lỗi vào session dưới dạng danh sách HTML đã escape
+     */
+    protected function flashErrors(array $errors, string $prefix = 'Vui lòng kiểm tra lại:'): void
+    {
+        if (empty($errors)) {
+            return;
+        }
+        $list = '<ul class="mb-0 ps-3 mt-1">';
+        foreach ($errors as $err) {
+            $list .= '<li>' . htmlspecialchars((string)$err, ENT_QUOTES, 'UTF-8') . '</li>';
+        }
+        $list .= '</ul>';
+        $this->session->flash('error', $prefix . $list);
+    }
+
     protected function verifyCsrf(?string $token = null): bool
     {
         if ($token === null) {

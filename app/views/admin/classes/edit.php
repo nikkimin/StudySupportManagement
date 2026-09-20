@@ -32,7 +32,7 @@ $enrolled     = count($students ?? []);
                         <select name="course_id" class="form-select form-select-lg form-control-custom px-4" required>
                             <option value="">— Chọn khóa học —</option>
                             <?php foreach ($courses as $course): ?>
-                            <option value="<?= $course['id'] ?>"
+                            <option value="<?= (int)$course['id'] ?>"
                                 <?= $class['course_id'] == $course['id'] ? 'selected' : '' ?>>
                                 <?= e($course['name']) ?>
                             </option>
@@ -44,7 +44,7 @@ $enrolled     = count($students ?? []);
                         <select name="teacher_id" class="form-select form-select-lg form-control-custom px-4">
                             <option value="">— Chưa phân công —</option>
                             <?php foreach ($teachers as $teacher): ?>
-                            <option value="<?= $teacher['id'] ?>"
+                            <option value="<?= (int)$teacher['id'] ?>"
                                 <?= $class['teacher_id'] == $teacher['id'] ? 'selected' : '' ?>>
                                 <?= e($teacher['full_name']) ?>
                             </option>
@@ -70,7 +70,7 @@ $enrolled     = count($students ?? []);
                                 $roomName = "Phòng " . $r;
                                 $selected = (($old['room'] ?? $class['room'] ?? '') === $roomName) ? 'selected' : '';
                             ?>
-                            <option value="<?= $roomName ?>" <?= $selected ?>><?= $roomName ?></option>
+                            <option value="<?= e($roomName) ?>" <?= $selected ?>><?= e($roomName) ?></option>
                             <?php endfor; ?>
                         </select>
                     </div>
@@ -79,13 +79,13 @@ $enrolled     = count($students ?? []);
                         <div class="input-group">
                             <input type="number" name="max_students" class="form-control form-control-custom form-control-lg border-0 ps-4"
                                    style="background: var(--surface-container-high);"
-                                   min="<?= $enrolled ?>" max="200"
+                                   min="<?= (int)$enrolled ?>" max="200"
                                    value="<?= e($class['max_students'] ?? 30) ?>">
                             <span class="input-group-text border-0 fw-medium" style="background: var(--surface-container-high); padding-right: 20px;">học viên</span>
                         </div>
                         <?php if ($enrolled > 0): ?>
                         <div class="form-text text-warning mt-2 fw-medium">
-                            <i class="fas fa-circle-info me-1"></i> Hiện có <?= $enrolled ?> học viên, không thể đặt thấp hơn.
+                            <i class="fas fa-circle-info me-1"></i> Hiện có <?= (int)$enrolled ?> học viên, không thể đặt thấp hơn.
                         </div>
                         <?php endif; ?>
                     </div>
@@ -102,8 +102,8 @@ $enrolled     = count($students ?? []);
                                       $shortDay = str_replace('Thứ ', 'T', $day);
                                       if($shortDay === 'Chủ nhật') $shortDay = 'CN';
                                 ?>
-                                <button type="button" class="btn day-toggle-btn rounded-pill fw-bold px-3 py-2" data-day="<?= $day ?>" style="background: var(--surface-container-high); color: var(--on-surface-variant); border: 1px solid transparent; font-size: .9rem; transition: all 0.2s;">
-                                    <?= $shortDay ?>
+                                <button type="button" class="btn day-toggle-btn rounded-pill fw-bold px-3 py-2" data-day="<?= e($day) ?>" style="background: var(--surface-container-high); color: var(--on-surface-variant); border: 1px solid transparent; font-size: .9rem; transition: all 0.2s;">
+                                    <?= e($shortDay) ?>
                                 </button>
                                 <?php endforeach; ?>
                             </div>
@@ -373,7 +373,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <p class="mb-0 text-outline" style="font-size:0.75rem;"><?= $sizeKB ?>KB</p>
                             </div>
                             <label class="d-flex align-items-center gap-1 text-danger fw-medium" style="font-size:0.78rem;cursor:pointer;">
-                                <input type="checkbox" name="delete_material[]" value="<?= $mat['id'] ?>" class="form-check-input mt-0" style="accent-color:#E53935;">
+                                <input type="checkbox" name="delete_material[]" value="<?= (int)$mat['id'] ?>" class="form-check-input mt-0" style="accent-color:#E53935;">
                                 Xóa
                             </label>
                         </div>
@@ -426,22 +426,55 @@ function removeFile(index) {
 
 function renderPreview() {
     const preview = document.getElementById('filePreview');
-    preview.innerHTML = '';
+    preview.replaceChildren();
     [...dt.files].forEach((f, index) => {
         const div = document.createElement('div');
         div.className = 'd-flex align-items-center gap-3 p-3 rounded-3 mb-2';
         div.style.cssText = 'background:var(--surface-container-low);border:1px solid var(--outline-variant);';
         
-        div.innerHTML = `
-            <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.5rem;">attach_file</span>
-            <div class="flex-grow-1 overflow-hidden">
-                <p class="mb-1 fw-medium text-truncate" style="font-size:0.85rem;">${f.name} <span class="text-outline" style="font-size:0.75rem;">(${(f.size/1024).toFixed(0)} KB)</span></p>
-                <input type="text" name="material_titles[]" class="form-control form-control-sm" placeholder="Nhập tiêu đề cho file này (tuỳ chọn)..." value="${customTitles[index]}" oninput="updateTitle(${index}, this.value)">
-            </div>
-            <button type="button" class="btn btn-sm text-danger p-1" onclick="removeFile(${index})" title="Xóa file này">
-                <span class="material-symbols-outlined fs-5">close</span>
-            </button>
-        `;
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'material-symbols-outlined';
+        iconSpan.style.cssText = 'color:var(--primary);font-size:1.5rem;';
+        iconSpan.textContent = 'attach_file';
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'flex-grow-1 overflow-hidden';
+
+        const p = document.createElement('p');
+        p.className = 'mb-1 fw-medium text-truncate';
+        p.style.fontSize = '0.85rem';
+        p.textContent = f.name + ' ';
+
+        const sizeSpan = document.createElement('span');
+        sizeSpan.className = 'text-outline';
+        sizeSpan.style.fontSize = '0.75rem';
+        sizeSpan.textContent = `(${(f.size/1024).toFixed(0)} KB)`;
+        p.appendChild(sizeSpan);
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.name = 'material_titles[]';
+        input.className = 'form-control form-control-sm';
+        input.placeholder = 'Nhập tiêu đề cho file này (tuỳ chọn)...';
+        input.value = customTitles[index] || '';
+        input.oninput = (e) => updateTitle(index, e.target.value);
+
+        contentDiv.appendChild(p);
+        contentDiv.appendChild(input);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn btn-sm text-danger p-1';
+        removeBtn.title = 'Xóa file này';
+        removeBtn.onclick = () => removeFile(index);
+        const closeIcon = document.createElement('span');
+        closeIcon.className = 'material-symbols-outlined fs-5';
+        closeIcon.textContent = 'close';
+        removeBtn.appendChild(closeIcon);
+
+        div.appendChild(iconSpan);
+        div.appendChild(contentDiv);
+        div.appendChild(removeBtn);
         preview.appendChild(div);
     });
 }
@@ -460,7 +493,7 @@ function handleDrop(e) {
                         <span class="material-symbols-outlined text-outline">group</span>
                         <h5 class="fw-bold mb-0">Học viên trong lớp</h5>
                     </div>
-                    <span class="badge rounded-pill fw-bold" style="background: var(--primary); font-size: 1rem; padding: 6px 12px;"><?= $enrolled ?></span>
+                    <span class="badge rounded-pill fw-bold" style="background: var(--primary); font-size: 1rem; padding: 6px 12px;"><?= (int)$enrolled ?></span>
                 </div>
                 <div class="table-responsive">
                     <table class="table mb-0 align-middle">
@@ -475,7 +508,7 @@ function handleDrop(e) {
                         <tbody>
                         <?php foreach ($students as $i => $s): ?>
                             <tr style="border-bottom: 1px solid var(--surface-container-high);">
-                                <td class="px-4 py-3 fw-bold text-outline"><?= $i + 1 ?></td>
+                                <td class="px-4 py-3 fw-bold text-outline"><?= (int)($i + 1) ?></td>
                                 <td class="px-4 py-3">
                                     <div class="d-flex align-items-center gap-3">
                                         <?= renderAvatar($s['avatar'] ?? null, $s['full_name'], 40, '0.85rem', '', 'student') ?>
@@ -503,7 +536,7 @@ function handleDrop(e) {
             <div class="card-custom p-4 border-0 mb-4">
                 <div class="d-flex align-items-center gap-2 mb-3 pb-3 border-bottom" style="border-color: var(--outline-variant)!important;">
                     <span class="material-symbols-outlined text-primary fs-4">image</span>
-                    <h5 class="fw-bold mb-0">Ảnh lớp học</h5>
+                    <h5 class="fw-bold mb-0">Ảnh đại diện</h5>
                 </div>
 
                 <!-- Hidden inputs -->
@@ -514,7 +547,7 @@ function handleDrop(e) {
                 $classImgSrc = !empty($class['image']) ? get_image($class['image']) : default_class_image();
                 ?>
                 <div class="rounded-3 overflow-hidden mb-3" style="height: 140px; background: var(--surface-container-high);">
-                    <img id="classImagePreview" src="<?= $classImgSrc ?>" alt="Ảnh lớp học"
+                    <img id="classImagePreview" src="<?= e($classImgSrc) ?>" alt="Ảnh lớp học"
                          class="w-100 h-100 object-fit-cover" style="display: block;">
                 </div>
 
@@ -564,7 +597,7 @@ function handleDrop(e) {
                     ?>
                     <label class="form-check d-flex align-items-center gap-3 p-3 rounded-4 mb-0" 
                            style="border: 2px solid <?= $class['status'] === $val ? $meta['color'] : 'transparent' ?>; background: <?= $class['status'] === $val ? $meta['bg'] : 'var(--surface-container-low)' ?>; cursor: pointer; transition: all 0.2s;">
-                        <input class="form-check-input mt-0" type="radio" name="status" value="<?= $val ?>" <?= $class['status'] === $val ? 'checked' : '' ?>
+                        <input class="form-check-input mt-0" type="radio" name="status" value="<?= e($val) ?>" <?= $class['status'] === $val ? 'checked' : '' ?>
                                style="width: 20px; height: 20px; border-color: <?= $meta['color'] ?>;"
                                onchange="this.closest('form').querySelectorAll('label.form-check').forEach(l => {l.style.borderColor='transparent'; l.style.background='var(--surface-container-low)'}); this.closest('label').style.borderColor='<?= $meta['color'] ?>'; this.closest('label').style.background='<?= $meta['bg'] ?>';">
                         <div class="d-flex align-items-center gap-2" style="color: <?= $meta['color'] ?>">
@@ -594,11 +627,11 @@ function handleDrop(e) {
                 <div class="d-flex flex-column gap-3" style="font-size: 0.95rem;">
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="text-outline fw-medium">Mã lớp</span>
-                        <strong class="text-on-surface">#<?= $class['id'] ?></strong>
+                        <strong class="text-on-surface">#<?= (int)$class['id'] ?></strong>
                     </div>
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="text-outline fw-medium">Sĩ số hiện tại</span>
-                        <strong class="text-primary"><?= $enrolled ?> / <?= $class['max_students'] ?></strong>
+                        <strong class="text-primary"><?= (int)$enrolled ?> / <?= (int)$class['max_students'] ?></strong>
                     </div>
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="text-outline fw-medium">Ngày tạo</span>

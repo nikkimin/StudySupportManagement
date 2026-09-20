@@ -800,7 +800,7 @@ $isPracticeMode = $isPracticeMode ?? false;
         const grid = document.getElementById('progressGrid');
         if (!grid || totalQ === 0) return;
 
-        grid.innerHTML = '';
+        grid.replaceChildren();
         for (let i = 1; i <= totalQ; i++) {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -920,7 +920,7 @@ $isPracticeMode = $isPracticeMode ?? false;
     }
 
     // ─── AUTO-SAVE SYSTEM (localStorage) ───
-    const QUIZ_STORAGE_KEY = `quiz_autosave_<?= $quiz['id'] ?>_<?= Session::get('user_id') ?? '0' ?>`;
+    const QUIZ_STORAGE_KEY = `quiz_autosave_<?= (int)$quiz['id'] ?>_<?= (int)(Session::get('user_id') ?? 0) ?>`;
     let isSubmitting = false;
 
     function saveAnswers() {
@@ -1133,7 +1133,7 @@ $isPracticeMode = $isPracticeMode ?? false;
     const durationMinutes = <?= $duration ?>;
 
     if (isTestMode && durationMinutes > 0) {
-        const endTimeKey = `quiz_end_time_<?= $quiz['id'] ?>`;
+        const endTimeKey = `quiz_end_time_<?= (int)$quiz['id'] ?>`;
         let endTime = sessionStorage.getItem(endTimeKey);
         
         if (!endTime) {
@@ -1195,7 +1195,7 @@ $isPracticeMode = $isPracticeMode ?? false;
 
     // Confirm Submission
     function confirmQuizSubmit() {
-        const skill = '<?= $skill ?>';
+        const skill = '<?= e($skill) ?>';
         let total = <?= (int)($quiz['total_questions'] ?? 0) ?>;
         let answered = 0;
         
@@ -1276,7 +1276,7 @@ $isPracticeMode = $isPracticeMode ?? false;
 
         function doSubmit() {
             isSubmitting = true;
-            sessionStorage.removeItem(`quiz_end_time_<?= $quiz['id'] ?>`);
+            sessionStorage.removeItem(`quiz_end_time_<?= (int)$quiz['id'] ?>`);
             try { localStorage.removeItem(QUIZ_STORAGE_KEY); } catch(e) {}
             document.getElementById('takeQuizForm').submit();
         }

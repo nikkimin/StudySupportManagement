@@ -525,6 +525,16 @@ window.ImagePicker = (function() {
             });
     }
 
+    function ipEscapeHtml(text) {
+        if (!text) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
     function renderFilteredCards(query) {
         const grid = document.getElementById('ip-gallery-grid');
         const empty = document.getElementById('ip-gallery-empty');
@@ -546,18 +556,23 @@ window.ImagePicker = (function() {
             col.className = 'col-6 col-sm-4 col-md-3 col-lg-2';
 
             const isSelected = selectedItem && selectedItem.type === 'preset' && selectedItem.path === item.relative_path;
+            const safeName = ipEscapeHtml(item.name);
+            const safePath = ipEscapeHtml(item.relative_path);
+            const safeUrl = ipEscapeHtml(item.url);
+            const safeSub = item.sub ? (ipEscapeHtml(item.sub) + ' · ') : '';
+            const sizeKb = Math.round((item.size || 0) / 1024);
 
             col.innerHTML = `
-                <div class="ip-card ${isSelected ? 'selected' : ''}" data-path="${item.relative_path}">
+                <div class="ip-card ${isSelected ? 'selected' : ''}" data-path="${safePath}">
                     <div class="ip-check-badge">
                         <span class="material-symbols-outlined fs-6">check</span>
                     </div>
                     <div class="ip-thumb-wrapper">
-                        <img src="${item.url}" alt="${item.name}" class="ip-thumb-img" loading="lazy">
+                        <img src="${safeUrl}" alt="${safeName}" class="ip-thumb-img" loading="lazy">
                     </div>
                     <div class="ip-card-body">
-                        <div class="ip-card-title" title="${item.name}">${item.name}</div>
-                        <div class="ip-card-sub">${item.sub ? item.sub + ' · ' : ''}${Math.round(item.size / 1024)} KB</div>
+                        <div class="ip-card-title" title="${safeName}">${safeName}</div>
+                        <div class="ip-card-sub">${safeSub}${sizeKb} KB</div>
                     </div>
                 </div>
             `;
@@ -648,7 +663,12 @@ window.ImagePicker = (function() {
             confirmBtn.disabled = true;
         } else {
             const prefix = selectedItem.type === 'preset' ? 'Thư viện' : 'Từ máy';
-            badge.innerHTML = `<span class="badge bg-primary me-1">${prefix}</span> ${selectedItem.name}`;
+            badge.textContent = '';
+            const spanPrefix = document.createElement('span');
+            spanPrefix.className = 'badge bg-primary me-1';
+            spanPrefix.textContent = prefix;
+            badge.appendChild(spanPrefix);
+            badge.appendChild(document.createTextNode(' ' + (selectedItem.name || '')));
             badge.className = 'badge rounded-pill bg-white text-dark border px-3 py-2 fw-bold shadow-sm';
             confirmBtn.disabled = false;
         }

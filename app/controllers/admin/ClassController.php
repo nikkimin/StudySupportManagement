@@ -837,22 +837,7 @@ class ClassController extends Controller
 
     private function handleClassImageUpload(array $file): string|false
     {
-        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) return false;
-        if (($file['size'] ?? 0) > 10 * 1024 * 1024) return false;
-        if (!is_uploaded_file($file['tmp_name'] ?? '')) return false;
-
-        $finfo = new finfo(FILEINFO_MIME_TYPE);
-        $mime  = $finfo->file($file['tmp_name']);
-        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) return false;
-
-        $extMap   = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
-        $ext      = $extMap[$mime] ?? 'jpg';
-        $filename = 'class_' . uniqid('', true) . '.' . $ext;
-        $uploadDir = PUBLIC_PATH . '/uploads/classes/covers/';
-        if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
-
-        $dest = $uploadDir . $filename;
-        return move_uploaded_file($file['tmp_name'], $dest) ? 'uploads/classes/covers/' . $filename : false;
+        return UploadHelper::uploadImage($file, 'uploads/classes/covers', 10 * 1024 * 1024, 'class_');
     }
 
     private function validateClass(array $data): array
@@ -876,16 +861,6 @@ class ClassController extends Controller
         }
 
         return $errors;
-    }
-
-    private function flashErrors(array $errors): void
-    {
-        $list = '<ul class="mb-0 ps-3 mt-1">';
-        foreach ($errors as $err) {
-            $list .= '<li>' . htmlspecialchars($err, ENT_QUOTES, 'UTF-8') . '</li>';
-        }
-        $list .= '</ul>';
-        $this->session->flash('error', 'Vui lòng kiểm tra lại:' . $list);
     }
 
     private function findOr404(int $id): array

@@ -44,8 +44,8 @@ if (class_exists('ChangeRequestModel')) {
                 ? url('admin/enrollments?' . http_build_query(array_diff_key($_GET, ['status' => ''])))
                 : url('admin/enrollments?' . http_build_query(array_merge($_GET, ['status' => [$optKey], 'page' => 1])));
         ?>
-            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
-                <?= $optLbl ?>
+            <a href="<?= e($targetUrl) ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
+                <?= e($optLbl) ?>
             </a>
         <?php endforeach; ?>
     </div>
@@ -132,7 +132,7 @@ if (class_exists('ChangeRequestModel')) {
                                     <?php foreach (($courses ?? []) as $c):
                                         $isChecked = in_array((string)$c['id'], (array)($course_ids ?? [])); ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                        <input type="checkbox" name="course_ids[]" value="<?= $c['id'] ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <input type="checkbox" name="course_ids[]" value="<?= (int)$c['id'] ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
                                         <span><?= e($c['name']) ?></span>
                                     </label>
                                     <?php endforeach; ?>
@@ -181,7 +181,7 @@ if (class_exists('ChangeRequestModel')) {
                                     <?php foreach (($classes ?? []) as $cl):
                                         $isChecked = in_array((string)$cl['id'], (array)($class_ids ?? [])); ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                        <input type="checkbox" name="class_ids[]" value="<?= $cl['id'] ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <input type="checkbox" name="class_ids[]" value="<?= (int)$cl['id'] ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
                                         <span><?= e($cl['name']) ?></span>
                                     </label>
                                     <?php endforeach; ?>
@@ -199,19 +199,19 @@ if (class_exists('ChangeRequestModel')) {
                                     style="font-size:0.85rem; border-color:var(--outline-variant) !important; min-height:38px;">
                                 <span class="text-truncate filter-dropdown-text" data-default="Tất cả trạng thái">
                                     <?php 
-                                    $selected = (array)($status ?? []);
-                                    $labels = ['active' => 'Đang hoạt động (Active)', 'completed' => 'Đã hoàn thành', 'dropped' => 'Đã hủy (Dropped)'];
-                                    $selectedNames = [];
-                                    foreach ($selected as $s) {
-                                        if (isset($labels[$s])) $selectedNames[] = $labels[$s];
+                                    $labels = [
+                                        'active'    => 'Đang học',
+                                        'completed' => 'Hoàn thành',
+                                        'dropped'   => 'Đã hủy'
+                                    ];
+                                    $selectedSt = (array)($status ?? []);
+                                    $stNames = [];
+                                    foreach ($selectedSt as $stVal) {
+                                        if (isset($labels[$stVal])) $stNames[] = $labels[$stVal];
                                     }
-                                    if (empty($selectedNames)) {
-                                        echo '<span class="text-muted">Tất cả trạng thái</span>';
-                                    } elseif (count($selectedNames) === 1) {
-                                        echo e($selectedNames[0]);
-                                    } else {
-                                        echo 'Đã chọn (' . count($selectedNames) . ')';
-                                    }
+                                    if (empty($stNames)) echo '<span class="text-muted">Tất cả trạng thái</span>';
+                                    elseif (count($stNames) === 1) echo e($stNames[0]);
+                                    else echo 'Đã chọn (' . count($stNames) . ')';
                                     ?>
                                 </span>
                                 <span class="material-symbols-outlined ms-2 flex-shrink-0" style="font-size:1.1rem; color:var(--outline);">expand_more</span>
@@ -222,8 +222,8 @@ if (class_exists('ChangeRequestModel')) {
                                     foreach ($labels as $val => $lbl):
                                         $isChecked = in_array($val, (array)($status ?? [])); ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                        <input type="checkbox" name="status[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
-                                        <span><?= $lbl ?></span>
+                                        <input type="checkbox" name="status[]" value="<?= e($val) ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($lbl) ?></span>
                                     </label>
                                     <?php endforeach; ?>
                                 </div>
@@ -343,20 +343,20 @@ if (class_exists('ChangeRequestModel')) {
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" style="min-width: 150px;">
                                     <li>
-                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= $en['id'] ?>, <?= (int)$en['student_id'] ?>, '<?= e(addslashes($en['student_name'] ?? '')) ?>', '<?= e(addslashes($en['student_email'] ?? '')) ?>', <?= (int)($en['course_id'] ?? 0) ?>, <?= (int)($en['class_id'] ?? 0) ?>, true)">
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= (int)$en['id'] ?>, <?= (int)$en['student_id'] ?>, <?= htmlspecialchars(json_encode($en['student_name'] ?? '')) ?>, <?= htmlspecialchars(json_encode($en['student_email'] ?? '')) ?>, <?= (int)($en['course_id'] ?? 0) ?>, <?= (int)($en['class_id'] ?? 0) ?>, true)">
                                             <span class="material-symbols-outlined fs-6 text-info">visibility</span>
                                             <span style="font-size: 0.85rem;">Xem</span>
                                         </button>
                                     </li>
                                     <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                                     <li>
-                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= $en['id'] ?>, <?= (int)$en['student_id'] ?>, '<?= e(addslashes($en['student_name'] ?? '')) ?>', '<?= e(addslashes($en['student_email'] ?? '')) ?>', <?= (int)($en['course_id'] ?? 0) ?>, <?= (int)($en['class_id'] ?? 0) ?>)">
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= (int)$en['id'] ?>, <?= (int)$en['student_id'] ?>, <?= htmlspecialchars(json_encode($en['student_name'] ?? '')) ?>, <?= htmlspecialchars(json_encode($en['student_email'] ?? '')) ?>, <?= (int)($en['course_id'] ?? 0) ?>, <?= (int)($en['class_id'] ?? 0) ?>)">
                                             <span class="material-symbols-outlined fs-6 text-warning">edit</span>
                                             <span style="font-size: 0.85rem;">Sửa</span>
                                         </button>
                                     </li>
                                     <li>
-                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" onclick="deleteEnrollment(<?= $en['id'] ?>)">
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" onclick="deleteEnrollment(<?= (int)$en['id'] ?>)">
                                             <span class="material-symbols-outlined fs-6">delete</span>
                                             <span style="font-size: 0.85rem;">Xóa</span>
                                         </button>
@@ -473,7 +473,14 @@ function openEditEnrollmentModal(id, studentId, studentName, studentEmail, cours
     document.getElementById('edit_course_id').disabled = isReadonly;
     document.getElementById('edit_class_id').disabled = isReadonly || (!courseId || courseId == 0);
     document.getElementById('btnSaveEnrollment').style.display = isReadonly ? 'none' : 'block';
-    document.getElementById('editEnrollmentModalLabel').innerHTML = isReadonly ? '<span class="material-symbols-outlined align-middle me-2">visibility</span>Xem thông tin đăng ký' : '<span class="material-symbols-outlined align-middle me-2">edit_document</span>Sửa thông tin đăng ký';
+    
+    const modalLabel = document.getElementById('editEnrollmentModalLabel');
+    modalLabel.replaceChildren();
+    const lblIcon = document.createElement('span');
+    lblIcon.className = 'material-symbols-outlined align-middle me-2';
+    lblIcon.textContent = isReadonly ? 'visibility' : 'edit_document';
+    modalLabel.appendChild(lblIcon);
+    modalLabel.appendChild(document.createTextNode(isReadonly ? 'Xem thông tin đăng ký' : 'Sửa thông tin đăng ký'));
 
     if (!editModalInstance) {
         editModalInstance = new bootstrap.Modal(document.getElementById('editEnrollmentModal'));
@@ -486,7 +493,11 @@ function onEditCourseChange() {
     const classSelect = document.getElementById('edit_class_id');
     const selectedCourseId = parseInt(courseSelect.value || 0, 10);
 
-    classSelect.innerHTML = '<option value="0">-- Chưa xếp lớp --</option>';
+    classSelect.replaceChildren();
+    const defaultOption = document.createElement('option');
+    defaultOption.value = '0';
+    defaultOption.textContent = '-- Chưa xếp lớp --';
+    classSelect.appendChild(defaultOption);
 
     if (selectedCourseId > 0) {
         if (!courseSelect.disabled) {
@@ -521,16 +532,22 @@ function submitEditEnrollment(e) {
     const classId = document.getElementById('edit_class_id').value;
 
     const btn = document.getElementById('btnSaveEnrollment');
-    const oldText = btn.innerHTML;
+    const origNodes = Array.from(btn.childNodes);
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Đang lưu...';
+    btn.replaceChildren();
+    const sp = document.createElement('span');
+    sp.className = 'spinner-border spinner-border-sm me-2';
+    sp.setAttribute('role', 'status');
+    sp.setAttribute('aria-hidden', 'true');
+    btn.appendChild(sp);
+    btn.appendChild(document.createTextNode('Đang lưu...'));
 
     const params = new URLSearchParams();
     params.append('course_id', courseId);
     params.append('class_id', classId);
     params.append('<?= CSRF_TOKEN_NAME ?>', '<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>');
 
-    fetch('<?= url("admin/enrollments/update") ?>/' + id, {
+    fetch('<?= url("admin/enrollments/update") ?>/' + encodeURIComponent(id), {
         method: 'POST',
         headers: {
             'X-Requested-With': 'XMLHttpRequest',
@@ -542,7 +559,7 @@ function submitEditEnrollment(e) {
     .then(response => response.json())
     .then(data => {
         btn.disabled = false;
-        btn.innerHTML = oldText;
+        btn.replaceChildren(...origNodes);
         if (data.success) {
             location.reload();
         } else {
@@ -553,7 +570,7 @@ function submitEditEnrollment(e) {
     .catch(error => {
         console.error('Error:', error);
         btn.disabled = false;
-        btn.innerHTML = oldText;
+        btn.replaceChildren(...origNodes);
         alertEl.textContent = 'Có lỗi kết nối đến máy chủ!';
         alertEl.classList.remove('d-none');
     });
@@ -595,7 +612,7 @@ function submitEditEnrollment(e) {
                         <select class="form-select rounded-3 border-outline-variant" id="edit_course_id" name="course_id" onchange="onEditCourseChange()">
                             <option value="0">-- Chưa xếp khóa học --</option>
                             <?php foreach (($courses ?? []) as $c): ?>
-                                <option value="<?= $c['id'] ?>"><?= e($c['name']) ?></option>
+                                <option value="<?= (int)$c['id'] ?>"><?= e($c['name']) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -633,7 +650,10 @@ document.addEventListener('DOMContentLoaded', function() {
             const checked = this.closest('.dropdown-menu').querySelectorAll('input:checked');
             
             if (checked.length === 0) {
-                textSpan.innerHTML = '<span class="text-muted">' + textSpan.dataset.default + '</span>';
+                const mutedSpan = document.createElement('span');
+                mutedSpan.className = 'text-muted';
+                mutedSpan.textContent = textSpan.dataset.default || '';
+                textSpan.replaceChildren(mutedSpan);
             } else if (checked.length === 1) {
                 let lbl = checked[0].nextElementSibling.textContent.trim();
                 textSpan.textContent = lbl;

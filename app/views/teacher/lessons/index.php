@@ -450,8 +450,8 @@ $myClasses ??= [];
                             <?php foreach ($labels as $val => $lbl):
                                 $isChecked = in_array($val, (array)($_GET['status'] ?? [])); ?>
                             <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                <input type="checkbox" name="status[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
-                                <span><?= $lbl ?></span>
+                                <input type="checkbox" name="status[]" value="<?= e($val) ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                <span><?= e($lbl) ?></span>
                             </label>
                             <?php endforeach; ?>
                         </div>
@@ -505,7 +505,7 @@ $myClasses ??= [];
             <!-- Body -->
             <div class="lesson-card-body">
                 <h5 class="lesson-card-title">
-                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/' . $l['id']) ?>"><?= e($l['title']) ?></a>
+                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/' . (int)$l['id']) ?>"><?= e($l['title']) ?></a>
                 </h5>
 
                 <!-- Meta chips -->
@@ -540,14 +540,14 @@ $myClasses ??= [];
                     <?php if (!empty($l['material_count'])): ?>
                     <span class="meta-chip chip-primary">
                         <span class="material-symbols-outlined">attach_file</span>
-                        <?= $l['material_count'] ?> file
+                        <?= (int)$l['material_count'] ?> file
                     </span>
                     <?php endif; ?>
 
                     <?php if (!empty($l['attendance_count'])): ?>
                     <span class="meta-chip chip-success">
                         <span class="material-symbols-outlined">how_to_reg</span>
-                        <?= $l['attendance_count'] ?> ĐD
+                        <?= (int)$l['attendance_count'] ?> ĐD
                     </span>
                     <?php endif; ?>
                 </div>
@@ -561,15 +561,15 @@ $myClasses ??= [];
 
                 <!-- Actions -->
                 <div class="lesson-card-actions">
-                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/' . $l['id']) ?>" class="btn-action btn-view" title="Xem chi tiết">
+                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/' . (int)$l['id']) ?>" class="btn-action btn-view" title="Xem chi tiết">
                         <span class="material-symbols-outlined" style="font-size:0.9rem;">visibility</span> Xem
                     </a>
 
                     <?php if (currentRole() !== ROLE_MANAGER): ?>
-                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/edit/' . $l['id']) ?>" class="btn-action btn-edit" title="Sửa">
+                    <a href="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/edit/' . (int)$l['id']) ?>" class="btn-action btn-edit" title="Sửa">
                         <span class="material-symbols-outlined" style="font-size:0.9rem;">edit</span>
                     </a>
-                    <form action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/delete/' . $l['id']) ?>" method="POST"
+                    <form action="<?= url((currentRole() === 'admin' ? 'admin' : 'teacher') . '/lessons/delete/' . (int)$l['id']) ?>" method="POST"
                           class="d-inline form-delete-lesson" data-title="<?= e($l['title']) ?>">
                         <?= csrfField() ?>
                         <button type="submit" class="btn-action btn-del" title="Xóa">
@@ -668,7 +668,10 @@ document.addEventListener('DOMContentLoaded', function() {
             const checked = this.closest('.dropdown-menu').querySelectorAll('input:checked');
             
             if (checked.length === 0) {
-                textSpan.innerHTML = '<span class="text-muted">' + textSpan.dataset.default + '</span>';
+                const span = document.createElement('span');
+                span.className = 'text-muted';
+                span.textContent = textSpan.dataset.default || '';
+                textSpan.replaceChildren(span);
             } else if (checked.length === 1) {
                 textSpan.textContent = checked[0].nextElementSibling.textContent;
             } else {

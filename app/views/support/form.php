@@ -292,8 +292,15 @@ function updatePreviews() {
         
         const textContainer = document.createElement('div');
         textContainer.className = 'overflow-hidden';
-        textContainer.innerHTML = `<div class="fw-bold text-dark text-truncate small" style="max-width: 250px;">${escapeHtml(file.name)}</div>
-                                   <div class="text-muted small">${sizeStr}</div>`;
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'fw-bold text-dark text-truncate small';
+        nameDiv.style.maxWidth = '250px';
+        nameDiv.textContent = file.name;
+        const sizeDiv = document.createElement('div');
+        sizeDiv.className = 'text-muted small';
+        sizeDiv.textContent = sizeStr;
+        textContainer.appendChild(nameDiv);
+        textContainer.appendChild(sizeDiv);
         fileInfo.appendChild(textContainer);
         itemDiv.appendChild(fileInfo);
         

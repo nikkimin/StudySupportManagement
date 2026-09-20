@@ -405,6 +405,16 @@
 <script>
 const allStudents = <?= json_encode($students, JSON_UNESCAPED_UNICODE) ?>;
 
+function escapeHtml(text) {
+    if (text === null || text === undefined) return '';
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
 function handleClassChange() {
     const classId = document.getElementById('class_selector').value;
     const studentSelector = document.getElementById('student_selector');
@@ -417,8 +427,12 @@ function handleClassChange() {
     // Clear sidebar reference
     document.getElementById('referenceContent').innerHTML = '<p class="text-muted" style="font-size:0.82rem; font-style:italic;">Vui lòng chọn học viên ở cột bên trái để hiển thị thông tin điểm và bài tập tham khảo.</p>';
     
+    studentSelector.textContent = '';
     if (!classId) {
-        studentSelector.innerHTML = '<option value="">-- Vui lòng chọn lớp học trước --</option>';
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = '-- Vui lòng chọn lớp học trước --';
+        studentSelector.appendChild(defaultOpt);
         studentSelector.disabled = true;
         return;
     }
@@ -426,12 +440,18 @@ function handleClassChange() {
     // Filter students by class_id
     const filtered = allStudents.filter(s => s.class_id == classId);
     
-    let html = '<option value="">-- Chọn học viên --</option>';
+    const chooseOpt = document.createElement('option');
+    chooseOpt.value = '';
+    chooseOpt.textContent = '-- Chọn học viên --';
+    studentSelector.appendChild(chooseOpt);
+
     filtered.forEach(s => {
-        html += `<option value="${s.id}">${s.full_name}</option>`;
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.full_name;
+        studentSelector.appendChild(opt);
     });
     
-    studentSelector.innerHTML = html;
     studentSelector.disabled = false;
 }
 
@@ -575,8 +595,8 @@ function handleStudentChange() {
                 data.quizzes.forEach(q => {
                     quizHtml += `
                         <div class="p-2 border rounded bg-light" style="font-size:0.75rem;">
-                            <div class="fw-bold">${q.title}</div>
-                            <div class="text-outline">Điểm nộp bài: <span class="fw-bold text-primary">${q.score}</span></div>
+                            <div class="fw-bold">${escapeHtml(q.title)}</div>
+                            <div class="text-outline">Điểm nộp bài: <span class="fw-bold text-primary">${escapeHtml(q.score)}</span></div>
                             <div style="font-size:0.68rem;color:var(--outline);">${new Date(q.submitted_at).toLocaleDateString('vi-VN')}</div>
                         </div>
                     `;
@@ -601,9 +621,9 @@ function handleStudentChange() {
                 data.submissions.forEach(s => {
                     subHtml += `
                         <div class="p-2 border rounded bg-light" style="font-size:0.75rem;">
-                            <div class="fw-bold">${s.title}</div>
-                            <div class="text-outline">Điểm: <span class="fw-bold text-success">${s.grade || 'Chưa chấm'}</span></div>
-                            ${s.feedback ? `<div class="text-muted fst-italic mt-1" style="font-size:0.7rem; border-top: 1px dashed #ccc; padding-top:4px; white-space: pre-wrap;">Nhận xét: ${s.feedback}</div>` : ''}
+                            <div class="fw-bold">${escapeHtml(s.title)}</div>
+                            <div class="text-outline">Điểm: <span class="fw-bold text-success">${escapeHtml(s.grade || 'Chưa chấm')}</span></div>
+                            ${s.feedback ? `<div class="text-muted fst-italic mt-1" style="font-size:0.7rem; border-top: 1px dashed #ccc; padding-top:4px; white-space: pre-wrap;">Nhận xét: ${escapeHtml(s.feedback)}</div>` : ''}
                             <div class="text-end" style="font-size:0.68rem;color:var(--outline);">${new Date(s.submitted_at).toLocaleDateString('vi-VN')}</div>
                         </div>
                     `;
@@ -617,7 +637,7 @@ function handleStudentChange() {
 
             refContainer.innerHTML = html;
         } else {
-            refContainer.innerHTML = '<p class="text-danger" style="font-size:0.82rem;">Lỗi tải dữ liệu: ' + data.message + '</p>';
+            refContainer.innerHTML = '<p class="text-danger" style="font-size:0.82rem;">Lỗi tải dữ liệu: ' + escapeHtml(data.message) + '</p>';
         }
     })
     .catch(err => {

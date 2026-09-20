@@ -1689,7 +1689,11 @@ function updateFilterDropdownText(dropdown) {
     const defaultText = btnText.getAttribute('data-default') || 'Tất cả';
     const checked = dropdown.querySelectorAll('.filter-checkbox-item:checked');
     if (checked.length === 0) {
-        btnText.innerHTML = '<span class="text-muted">' + defaultText + '</span>';
+        btnText.textContent = '';
+        const muteSpan = document.createElement('span');
+        muteSpan.className = 'text-muted';
+        muteSpan.textContent = defaultText;
+        btnText.appendChild(muteSpan);
     } else if (checked.length === 1) {
         const label = checked[0].closest('label');
         const span = label ? label.querySelector('span:not(.badge)') : null;
@@ -1712,7 +1716,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const fd = new FormData(this);
         const btn = this.querySelector('button[type="submit"]');
         btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Đang gửi...';
+        btn.textContent = '';
+        const spinSpan = document.createElement('span');
+        spinSpan.className = 'spinner-border spinner-border-sm me-1';
+        btn.appendChild(spinSpan);
+        btn.appendChild(document.createTextNode('Đang gửi...'));
 
         fetch('<?= url('api/support/submit') ?>', {
             method: 'POST',

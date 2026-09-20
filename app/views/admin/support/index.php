@@ -128,8 +128,8 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
                 ? url('admin/support?' . http_build_query(array_diff_key($_GET, ['status' => ''])))
                 : url('admin/support?' . http_build_query(array_merge($_GET, ['status' => $optKey, 'page' => 1])));
         ?>
-            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
-                <?= $optLbl ?>
+            <a href="<?= e($targetUrl) ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
+                <?= e($optLbl) ?>
             </a>
         <?php endforeach; ?>
     </div>
@@ -171,7 +171,7 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
                         'leave_request' => 'Xin nghỉ học',
                         'other' => 'Khác'
                     ] as $val => $lbl): ?>
-                        <option value="<?= $val ?>" <?= $typeFilter === $val ? 'selected' : '' ?>><?= $lbl ?></option>
+                        <option value="<?= e($val) ?>" <?= $typeFilter === $val ? 'selected' : '' ?>><?= e($lbl) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -180,7 +180,7 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
                 <select name="status" class="form-select filter-select" onchange="this.form.submit()">
                     <option value="">Tất cả trạng thái</option>
                     <?php foreach (['sent' => 'Đã gửi', 'pending_approval' => 'Chờ duyệt', 'processing' => 'Đang xử lý', 'rejected' => 'Bị từ chối', 'completed' => 'Đã hoàn thành'] as $val => $lbl): ?>
-                        <option value="<?= $val ?>" <?= $statusFilter === $val ? 'selected' : '' ?>><?= $lbl ?></option>
+                        <option value="<?= e($val) ?>" <?= $statusFilter === $val ? 'selected' : '' ?>><?= e($lbl) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
@@ -193,13 +193,13 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
 
     <div class="px-4 py-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3" style="background-color: var(--surface-container-low, #fcfcfc);">
         <div class="d-flex gap-2">
-            <a href="?tab=all&q=<?= urlencode($qFilter) ?>&role=<?= urlencode($roleFilter) ?>&request_type=<?= urlencode($typeFilter) ?>&status=<?= urlencode($statusFilter) ?>&sort=<?= $sort ?>" class="btn rounded-pill fw-medium px-3 <?= $activeTab === 'all' ? 'btn-primary' : 'btn-light border' ?>" style="font-size:0.85rem;">
+            <a href="?tab=all&q=<?= urlencode($qFilter) ?>&role=<?= urlencode($roleFilter) ?>&request_type=<?= urlencode($typeFilter) ?>&status=<?= urlencode($statusFilter) ?>&sort=<?= e($sort) ?>" class="btn rounded-pill fw-medium px-3 <?= $activeTab === 'all' ? 'btn-primary' : 'btn-light border' ?>" style="font-size:0.85rem;">
                 Tất cả (<?= count($requests) ?>)
             </a>
-            <a href="?tab=pending&q=<?= urlencode($qFilter) ?>&role=<?= urlencode($roleFilter) ?>&request_type=<?= urlencode($typeFilter) ?>&status=<?= urlencode($statusFilter) ?>&sort=<?= $sort ?>" class="btn rounded-pill fw-medium px-3 <?= $activeTab === 'pending' ? 'btn-primary' : 'btn-light border' ?>" style="font-size:0.85rem;">
+            <a href="?tab=pending&q=<?= urlencode($qFilter) ?>&role=<?= urlencode($roleFilter) ?>&request_type=<?= urlencode($typeFilter) ?>&status=<?= urlencode($statusFilter) ?>&sort=<?= e($sort) ?>" class="btn rounded-pill fw-medium px-3 <?= $activeTab === 'pending' ? 'btn-primary' : 'btn-light border' ?>" style="font-size:0.85rem;">
                 Cần xử lý (<?= count(array_filter($requests, fn($r) => $r['status'] !== 'completed' && $r['status'] !== 'rejected')) ?>)
             </a>
-            <a href="?tab=completed&q=<?= urlencode($qFilter) ?>&role=<?= urlencode($roleFilter) ?>&request_type=<?= urlencode($typeFilter) ?>&status=<?= urlencode($statusFilter) ?>&sort=<?= $sort ?>" class="btn rounded-pill fw-medium px-3 <?= $activeTab === 'completed' ? 'btn-primary' : 'btn-light border' ?>" style="font-size:0.85rem;">
+            <a href="?tab=completed&q=<?= urlencode($qFilter) ?>&role=<?= urlencode($roleFilter) ?>&request_type=<?= urlencode($typeFilter) ?>&status=<?= urlencode($statusFilter) ?>&sort=<?= e($sort) ?>" class="btn rounded-pill fw-medium px-3 <?= $activeTab === 'completed' ? 'btn-primary' : 'btn-light border' ?>" style="font-size:0.85rem;">
                 Đã hoàn thành (<?= count(array_filter($requests, fn($r) => $r['status'] === 'completed')) ?>)
             </a>
         </div>
@@ -273,7 +273,7 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
                             <?php if ($req['user_id']): ?>
                                 <div class="fw-bold" style="font-size:0.9rem;color:var(--on-surface);"><?= e($req['full_name']) ?></div>
                                 <div class="text-muted small text-capitalize">
-                                    <span class="badge bg-secondary-subtle text-secondary border px-2 py-0 fw-semibold" style="font-size: 0.72rem;"><?= $accTypeLabel ?></span>
+                                    <span class="badge bg-secondary-subtle text-secondary border px-2 py-0 fw-semibold" style="font-size: 0.72rem;"><?= e($accTypeLabel) ?></span>
                                     &bull; <?= e($req['email']) ?>
                                 </div>
                             <?php else: ?>
@@ -283,7 +283,7 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
                         </td>
                         <td class="px-4 py-3">
                             <span class="badge bg-primary-subtle text-primary border border-primary px-2 py-1 mb-1 fw-bold" style="font-size:0.75rem;">
-                                <?= $typeLabel ?>
+                                <?= e($typeLabel) ?>
                             </span>
                             <div class="fw-bold text-dark" style="font-size:0.9rem;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                                 <?= e($req['title']) ?>
@@ -293,7 +293,7 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
                             <div class="d-inline-flex align-items-center px-2 py-1 rounded-pill fw-bold"
                                  style="background-color:<?= $sc['bg'] ?>;color:<?= $sc['txt'] ?>;font-size:0.75rem;">
                                 <span style="width:6px;height:6px;border-radius:50%;background-color:<?= $sc['dot'] ?>;margin-right:6px;"></span>
-                                <?= $lbl ?>
+                                <?= e($lbl) ?>
                             </div>
                         </td>
                         <td class="px-4 py-3 text-muted" style="font-size:0.85rem;">
@@ -342,7 +342,7 @@ $sort = strtolower(trim($_GET['sort'] ?? 'desc'));
                                         <?php if ($isAdmin): ?>
                                             <li><hr class="dropdown-divider"></li>
                                             <li>
-                                                <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" onclick="deleteRequest(<?= $req['id'] ?>)">
+                                                <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger" onclick="deleteRequest(<?= (int)$req['id'] ?>)">
                                                     <span class="material-symbols-outlined fs-6">delete</span>
                                                     <span style="font-size: 0.85rem;">Xóa đơn</span>
                                                 </button>
@@ -730,7 +730,12 @@ function viewDetails(req) {
         rejected: 'Bị từ chối',
         completed: 'Hoàn thành'
     };
-    document.getElementById('detailStatus').innerHTML = '<span class="badge bg-secondary rounded-pill fw-bold">' + (labels[req.status] || req.status) + '</span>';
+    const detailStatus = document.getElementById('detailStatus');
+    detailStatus.replaceChildren();
+    const stBadge = document.createElement('span');
+    stBadge.className = 'badge bg-secondary rounded-pill fw-bold';
+    stBadge.textContent = labels[req.status] || req.status;
+    detailStatus.appendChild(stBadge);
 
     // Hiển thị metadata bổ sung
     let hasMeta = false;
@@ -769,7 +774,18 @@ function viewDetails(req) {
         hasMeta = true;
     }
     if (req.page_url || req.device_info) {
-        document.getElementById('detailMetaPageUrlValue').innerHTML = req.page_url ? `<a href="${req.page_url}" target="_blank">${req.page_url}</a>` : '—';
+        const pageUrlContainer = document.getElementById('detailMetaPageUrlValue');
+        pageUrlContainer.replaceChildren();
+        if (req.page_url) {
+            const a = document.createElement('a');
+            a.href = req.page_url;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = req.page_url;
+            pageUrlContainer.appendChild(a);
+        } else {
+            pageUrlContainer.textContent = '—';
+        }
         document.getElementById('detailMetaDeviceValue').textContent = req.device_info || '—';
         metaBug.hidden = false;
         hasMeta = true;
@@ -785,7 +801,13 @@ function viewDetails(req) {
             const displayRole = roleLabels[req.completer_role] || req.completer_role || '';
             responderInfo = ` (Phản hồi bởi ${displayRole}: ${req.completer_name})`;
         }
-        document.getElementById('detailResponseCardTitle').innerHTML = `<span class="material-symbols-outlined fs-5 align-middle me-1">comment</span>Kết quả phản hồi của Trung tâm${responderInfo}:`;
+        const respTitle = document.getElementById('detailResponseCardTitle');
+        respTitle.replaceChildren();
+        const cIcon = document.createElement('span');
+        cIcon.className = 'material-symbols-outlined fs-5 align-middle me-1';
+        cIcon.textContent = 'comment';
+        respTitle.appendChild(cIcon);
+        respTitle.appendChild(document.createTextNode(`Kết quả phản hồi của Trung tâm${responderInfo}:`));
         document.getElementById('detailResponseText').textContent = req.admin_note;
         responseCard.classList.remove('d-none');
     } else {
@@ -800,7 +822,13 @@ function viewDetails(req) {
             const displayRole = roleLabels[req.reviewer_role] || req.reviewer_role || '';
             reviewerInfo = ` (Từ chối bởi ${displayRole}: ${req.reviewer_name})`;
         }
-        document.getElementById('detailRejectionCardTitle').innerHTML = `<span class="material-symbols-outlined fs-5 align-middle me-1">error</span>Yêu cầu bị từ chối${reviewerInfo}:`;
+        const rejTitle = document.getElementById('detailRejectionCardTitle');
+        rejTitle.replaceChildren();
+        const errIcon = document.createElement('span');
+        errIcon.className = 'material-symbols-outlined fs-5 align-middle me-1';
+        errIcon.textContent = 'error';
+        rejTitle.appendChild(errIcon);
+        rejTitle.appendChild(document.createTextNode(`Yêu cầu bị từ chối${reviewerInfo}:`));
         document.getElementById('detailRejectionText').textContent = req.rejection_reason;
         rejectionCard.classList.remove('d-none');
     } else {
@@ -877,7 +905,8 @@ function viewDetails(req) {
                 if (needsClass && isAdmin) {
                     adminClassSelectionArea.classList.remove('d-none');
                     const classSelect = document.getElementById('processClassId');
-                    classSelect.innerHTML = '<option value="">Chọn lớp học...</option>';
+                    classSelect.replaceChildren();
+                    classSelect.add(new Option('Chọn lớp học...', ''));
                     classSelect.required = true;
                     
                     activeClasses

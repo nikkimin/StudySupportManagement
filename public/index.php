@@ -13,6 +13,7 @@ require_once BASE_PATH . '/core/Model.php';
 require_once BASE_PATH . '/core/Database.php';
 require_once BASE_PATH . '/core/Session.php';
 require_once BASE_PATH . '/core/helpers.php';
+require_once BASE_PATH . '/core/UploadHelper.php';
 
 $app = new App();
 $app->run();

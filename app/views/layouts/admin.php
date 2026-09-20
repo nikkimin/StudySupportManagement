@@ -2267,7 +2267,11 @@ body.modal-open .sidebar-collapse-btn {
         const defaultText = btnText.getAttribute('data-default') || 'Tất cả';
         const checked = dropdown.querySelectorAll('.filter-checkbox-item:checked');
         if (checked.length === 0) {
-            btnText.innerHTML = '<span class="text-muted">' + defaultText + '</span>';
+            btnText.textContent = '';
+            const muteSpan = document.createElement('span');
+            muteSpan.className = 'text-muted';
+            muteSpan.textContent = defaultText;
+            btnText.appendChild(muteSpan);
         } else if (checked.length === 1) {
             const label = checked[0].closest('label');
             const span = label ? label.querySelector('span:not(.badge)') : null;

@@ -264,19 +264,29 @@
         })
         .then(data => {
             msgBox.classList.remove('d-none');
+            msgBox.textContent = '';
+            const icon = document.createElement('i');
             if (data.success) {
                 msgBox.classList.add('alert-success');
-                msgBox.innerHTML = '<i class="fas fa-check-circle me-1"></i> ' + data.message;
+                icon.className = 'fas fa-check-circle me-1';
+                msgBox.appendChild(icon);
+                msgBox.appendChild(document.createTextNode(' ' + (data.message || 'Yêu cầu đã được gửi.')));
                 document.getElementById('forgotEmail').value = '';
             } else {
                 msgBox.classList.add('alert-danger');
-                msgBox.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i> ' + (data.message || 'Có lỗi xảy ra.');
+                icon.className = 'fas fa-exclamation-circle me-1';
+                msgBox.appendChild(icon);
+                msgBox.appendChild(document.createTextNode(' ' + (data.message || 'Có lỗi xảy ra.')));
             }
         })
         .catch(err => {
             msgBox.classList.remove('d-none');
             msgBox.classList.add('alert-danger');
-            msgBox.innerHTML = '<i class="fas fa-exclamation-circle me-1"></i> Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại đường truyền mạng.';
+            msgBox.textContent = '';
+            const icon = document.createElement('i');
+            icon.className = 'fas fa-exclamation-circle me-1';
+            msgBox.appendChild(icon);
+            msgBox.appendChild(document.createTextNode(' Không thể kết nối đến máy chủ. Vui lòng kiểm tra lại đường truyền mạng.'));
         })
         .finally(() => {
             btn.disabled = false;

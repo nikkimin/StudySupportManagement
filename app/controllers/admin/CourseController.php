@@ -340,22 +340,7 @@ class CourseController extends Controller
 
     private function handleThumbnailUpload(array $file): string|false
     {
-        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) return false;
-        if (($file['size'] ?? 0) > 10 * 1024 * 1024) return false;
-        if (!is_uploaded_file($file['tmp_name'] ?? '')) return false;
-
-        $finfo = new finfo(FILEINFO_MIME_TYPE);
-        $mime  = $finfo->file($file['tmp_name']);
-        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) return false;
-
-        $extMap = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
-        $ext      = $extMap[$mime] ?? 'jpg';
-        $filename = 'course_' . uniqid('', true) . '.' . $ext;
-        $uploadDir = PUBLIC_PATH . '/uploads/courses/';
-        if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
-
-        $dest = $uploadDir . $filename;
-        return move_uploaded_file($file['tmp_name'], $dest) ? 'uploads/courses/' . $filename : false;
+        return UploadHelper::uploadImage($file, 'uploads/courses', 10 * 1024 * 1024, 'course_');
     }
 
     private function validateCourse(array $data): array
@@ -379,16 +364,6 @@ class CourseController extends Controller
         }
 
         return $errors;
-    }
-
-    private function flashErrors(array $errors): void
-    {
-        $list = '<ul class="mb-0 ps-3 mt-1">';
-        foreach ($errors as $err) {
-            $list .= '<li>' . htmlspecialchars($err, ENT_QUOTES, 'UTF-8') . '</li>';
-        }
-        $list .= '</ul>';
-        $this->session->flash('error', 'Vui lòng kiểm tra lại thông tin:' . $list);
     }
 
     private function findOr404(int $id): array

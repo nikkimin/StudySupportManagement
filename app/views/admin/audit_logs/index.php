@@ -888,14 +888,9 @@ function viewLogDetail(id) {
                         const oldValHtml = isOldDefined ? formatFriendlyValue(oldData[key], key) : '<span class="text-muted fst-italic">(trống)</span>';
                         const newValHtml = isNewDefined ? formatFriendlyValue(newData[key], key) : '<span class="text-muted fst-italic">(trống)</span>';
                         
-                        // Làm sạch để so sánh trực quan (Visual Diff Check)
-                        const tmpB = document.createElement('DIV');
-                        tmpB.innerHTML = oldValHtml;
-                        const plainB = (tmpB.textContent || tmpB.innerText || '').trim().replace(/\s+/g, ' ');
-
-                        const tmpA = document.createElement('DIV');
-                        tmpA.innerHTML = newValHtml;
-                        const plainA = (tmpA.textContent || tmpA.innerText || '').trim().replace(/\s+/g, ' ');
+                        // Làm sạch để so sánh trực quan (Visual Diff Check) an toàn không dùng innerHTML
+                        const plainB = (new DOMParser().parseFromString(oldValHtml, 'text/html').body.textContent || '').trim().replace(/\s+/g, ' ');
+                        const plainA = (new DOMParser().parseFromString(newValHtml, 'text/html').body.textContent || '').trim().replace(/\s+/g, ' ');
 
                         // Nếu giá trị trực quan trước và sau đều giống nhau -> BỎ QUA KHÔNG HIỂN THỊ
                         if (plainB === plainA) {

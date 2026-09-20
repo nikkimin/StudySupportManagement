@@ -580,14 +580,6 @@ class LessonController extends Controller
         return $errors;
     }
 
-    private function flashErrors(array $errors): void
-    {
-        $list = '<ul class="mb-0 ps-3 mt-1">';
-        foreach ($errors as $e) $list .= '<li>' . htmlspecialchars($e, ENT_QUOTES, 'UTF-8') . '</li>';
-        $list .= '</ul>';
-        $this->session->flash('error', 'Vui lòng kiểm tra lại:' . $list);
-    }
-
     private function findOr404(int $id): array
     {
         $lesson    = $this->lessonModel->find($id);

@@ -218,7 +218,7 @@ $typeOptions = [
                                         <span class="material-symbols-outlined text-primary fs-5"><?= getTypeIconName($request['request_type']) ?></span>
                                     </div>
                                     <div style="max-width: 320px; white-space: normal;">
-                                        <a class="fw-bold text-decoration-none d-block mb-1 text-dark text-hover-primary" href="<?= url('support/show?id=' . $request['id']) ?>">
+                                        <a class="fw-bold text-decoration-none d-block mb-1 text-dark text-hover-primary" href="<?= url('support/show?id=' . (int)$request['id']) ?>">
                                             <?= e($request['title']) ?>
                                         </a>
                                         <span class="text-muted small text-truncate d-block" style="max-width: 300px;">
@@ -244,7 +244,7 @@ $typeOptions = [
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
                                         <li>
-                                            <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url('support/show?id=' . $request['id']) ?>">
+                                            <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url('support/show?id=' . (int)$request['id']) ?>">
                                                 <span class="material-symbols-outlined text-primary fs-5">visibility</span> Xem chi tiết
                                             </a>
                                         </li>
@@ -253,7 +253,7 @@ $typeOptions = [
                                         if ($canEditOrDelete):
                                         ?>
                                         <li>
-                                            <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url('support/edit?id=' . $request['id']) ?>">
+                                            <a class="dropdown-item rounded-3 d-flex align-items-center gap-2 py-2" href="<?= url('support/edit?id=' . (int)$request['id']) ?>">
                                                 <span class="material-symbols-outlined text-warning fs-5">edit</span> Chỉnh sửa
                                             </a>
                                         </li>
@@ -295,7 +295,7 @@ $typeOptions = [
                                     </div>
                                 </div>
                                 <h6 class="fw-bold mb-1">
-                                    <a href="<?= url('support/show?id=' . $request['id']) ?>" class="text-decoration-none text-dark"><?= e($request['title']) ?></a>
+                                    <a href="<?= url('support/show?id=' . (int)$request['id']) ?>" class="text-decoration-none text-dark"><?= e($request['title']) ?></a>
                                 </h6>
                                 <p class="text-muted small mb-3 text-truncate-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; line-height: 1.4;">
                                     <?= e($request['content']) ?>
@@ -305,9 +305,9 @@ $typeOptions = [
                                         <span class="material-symbols-outlined fs-6 align-middle me-1">schedule</span><?= date('d/m/Y H:i', $createdTime) ?>
                                     </div>
                                     <div class="d-flex gap-1">
-                                        <a href="<?= url('support/show?id=' . $request['id']) ?>" class="btn btn-sm btn-light border rounded-pill px-2">Chi tiết</a>
+                                        <a href="<?= url('support/show?id=' . (int)$request['id']) ?>" class="btn btn-sm btn-light border rounded-pill px-2">Chi tiết</a>
                                         <?php if (in_array($request['status'], ['sent', 'pending_approval', 'rejected'], true)): ?>
-                                            <a href="<?= url('support/edit?id=' . $request['id']) ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-2">Sửa</a>
+                                            <a href="<?= url('support/edit?id=' . (int)$request['id']) ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-2">Sửa</a>
                                             <button class="btn btn-sm btn-outline-danger rounded-pill px-2" onclick="clientDeleteRequest(<?= (int)$request['id'] ?>)">Xóa</button>
                                         <?php endif; ?>
                                     </div>
@@ -488,13 +488,21 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function renderPagination(totalPages) {
-        paginationList.innerHTML = '';
+        paginationList.textContent = '';
         if (totalPages <= 1) return;
 
         // Prev button
         const prevLi = document.createElement('li');
         prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
-        prevLi.innerHTML = `<a class="page-link rounded-pill px-3 py-1.5 d-inline-flex align-items-center gap-1" href="javascript:void(0)"><span class="material-symbols-outlined fs-6">chevron_left</span>Trước</a>`;
+        const prevA = document.createElement('a');
+        prevA.className = 'page-link rounded-pill px-3 py-1.5 d-inline-flex align-items-center gap-1';
+        prevA.href = 'javascript:void(0)';
+        const prevIcon = document.createElement('span');
+        prevIcon.className = 'material-symbols-outlined fs-6';
+        prevIcon.textContent = 'chevron_left';
+        prevA.appendChild(prevIcon);
+        prevA.appendChild(document.createTextNode('Trước'));
+        prevLi.appendChild(prevA);
         prevLi.onclick = (e) => {
             e.preventDefault();
             if (currentPage > 1) {
@@ -514,7 +522,10 @@ document.addEventListener('DOMContentLoaded', function () {
             if (startP > 2) {
                 const dots = document.createElement('li');
                 dots.className = 'page-item disabled';
-                dots.innerHTML = '<span class="page-link border-0">…</span>';
+                const dotsSpan = document.createElement('span');
+                dotsSpan.className = 'page-link border-0';
+                dotsSpan.textContent = '…';
+                dots.appendChild(dotsSpan);
                 paginationList.appendChild(dots);
             }
         }
@@ -528,7 +539,10 @@ document.addEventListener('DOMContentLoaded', function () {
             if (endP < totalPages - 1) {
                 const dots = document.createElement('li');
                 dots.className = 'page-item disabled';
-                dots.innerHTML = '<span class="page-link border-0">…</span>';
+                const dotsSpan = document.createElement('span');
+                dotsSpan.className = 'page-link border-0';
+                dotsSpan.textContent = '…';
+                dots.appendChild(dotsSpan);
                 paginationList.appendChild(dots);
             }
             const lastLi = createPageLi(totalPages);
@@ -538,7 +552,15 @@ document.addEventListener('DOMContentLoaded', function () {
         // Next button
         const nextLi = document.createElement('li');
         nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
-        nextLi.innerHTML = `<a class="page-link rounded-pill px-3 py-1.5 d-inline-flex align-items-center gap-1" href="javascript:void(0)">Sau<span class="material-symbols-outlined fs-6">chevron_right</span></a>`;
+        const nextA = document.createElement('a');
+        nextA.className = 'page-link rounded-pill px-3 py-1.5 d-inline-flex align-items-center gap-1';
+        nextA.href = 'javascript:void(0)';
+        nextA.appendChild(document.createTextNode('Sau'));
+        const nextIcon = document.createElement('span');
+        nextIcon.className = 'material-symbols-outlined fs-6';
+        nextIcon.textContent = 'chevron_right';
+        nextA.appendChild(nextIcon);
+        nextLi.appendChild(nextA);
         nextLi.onclick = (e) => {
             e.preventDefault();
             if (currentPage < totalPages) {
@@ -552,7 +574,14 @@ document.addEventListener('DOMContentLoaded', function () {
     function createPageLi(p) {
         const li = document.createElement('li');
         li.className = `page-item ${p === currentPage ? 'active' : ''}`;
-        li.innerHTML = `<a class="page-link rounded-circle text-center fw-bold ${p === currentPage ? 'bg-primary text-white border-primary shadow-sm' : ''}" style="width:32px;height:32px;line-height:18px;" href="javascript:void(0)">${p}</a>`;
+        const a = document.createElement('a');
+        a.className = `page-link rounded-circle text-center fw-bold ${p === currentPage ? 'bg-primary text-white border-primary shadow-sm' : ''}`;
+        a.style.width = '32px';
+        a.style.height = '32px';
+        a.style.lineHeight = '18px';
+        a.href = 'javascript:void(0)';
+        a.textContent = p;
+        li.appendChild(a);
         li.onclick = (e) => {
             e.preventDefault();
             if (currentPage !== p) {

@@ -55,8 +55,8 @@ if (class_exists('ChangeRequestModel')) {
                 ? url('admin/classes?' . http_build_query(array_diff_key($_GET, ['status' => ''])))
                 : url('admin/classes?' . http_build_query(array_merge($_GET, ['status' => [$cKey], 'page' => 1])));
         ?>
-            <a href="<?= $targetUrl ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
-                <?= $cLbl ?>
+            <a href="<?= e($targetUrl) ?>" class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $isActive ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>" style="font-size:0.8rem;">
+                <?= e($cLbl) ?>
             </a>
         <?php endforeach; ?>
     </div>
@@ -112,7 +112,7 @@ if (class_exists('ChangeRequestModel')) {
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end border-0 shadow rounded-4 p-2 mt-2" style="min-width:160px;">
                         <?php foreach($sortMap as $k => $v): ?>
-                            <li><a class="dropdown-item rounded-3 mb-1 <?= ($sort??'newest')===$k?'active':'' ?>" href="javascript:void(0)" onclick="document.getElementById('hSort').value='<?= $k ?>'; document.getElementById('filterForm').submit();"><?= $v ?></a></li>
+                            <li><a class="dropdown-item rounded-3 mb-1 <?= ($sort??'newest')===$k?'active':'' ?>" href="javascript:void(0)" onclick="document.getElementById('hSort').value='<?= e($k) ?>'; document.getElementById('filterForm').submit();"><?= e($v) ?></a></li>
                         <?php endforeach; ?>
                     </ul>
                 </div>
@@ -154,8 +154,8 @@ if (class_exists('ChangeRequestModel')) {
                                     foreach ($labels as $val => $lbl):
                                         $isChecked = in_array($val, (array)($filterStatus ?? [])); ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                        <input type="checkbox" name="status[]" value="<?= $val ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
-                                        <span><?= $lbl ?></span>
+                                        <input type="checkbox" name="status[]" value="<?= e($val) ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <span><?= e($lbl) ?></span>
                                     </label>
                                     <?php endforeach; ?>
                                 </div>
@@ -198,7 +198,7 @@ if (class_exists('ChangeRequestModel')) {
                                     <?php foreach ($teachers as $t):
                                         $isChecked = in_array((string)$t['id'], $selectedT); ?>
                                     <label class="d-flex align-items-center gap-2 m-0 px-2 py-1 rounded hover-bg-surface text-on-surface" style="cursor:pointer;font-size:0.85rem;">
-                                        <input type="checkbox" name="teacher_ids[]" value="<?= $t['id'] ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
+                                        <input type="checkbox" name="teacher_ids[]" value="<?= (int)$t['id'] ?>" <?= $isChecked ? 'checked' : '' ?> class="form-check-input mt-0 filter-checkbox-item" style="cursor:pointer;">
                                         <span><?= e($t['full_name']) ?></span>
                                     </label>
                                     <?php endforeach; ?>
@@ -385,12 +385,12 @@ if (class_exists('ChangeRequestModel')) {
                                 <span class="material-symbols-outlined fs-5">settings</span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
-                                <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/classes/'.$c['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">visibility</span> Xem</a></li>
+                                <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/classes/'.(int)$c['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">visibility</span> Xem</a></li>
                                 <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
-                                <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/classes/edit/'.$c['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">edit</span> Sửa</a></li>
+                                <li><a class="dropdown-item d-flex align-items-center gap-2" href="<?= url('admin/classes/edit/'.(int)$c['id']) ?>"><span class="material-symbols-outlined" style="font-size: 1.1rem;">edit</span> Sửa</a></li>
                                 <?php if ($cur === 0): ?>
                                 <li>
-                                    <form action="<?= url('admin/classes/delete/'.$c['id']) ?>" method="POST" class="d-inline form-del w-100" data-name="<?= e($c['name']) ?>" data-count="<?= $cur ?>">
+                                    <form action="<?= url('admin/classes/delete/'.(int)$c['id']) ?>" method="POST" class="d-inline form-del w-100" data-name="<?= e($c['name']) ?>" data-count="<?= (int)$cur ?>">
                                         <?= csrfField() ?>
                                         <button type="submit" class="dropdown-item d-flex align-items-center gap-2 text-danger w-100 text-start border-0 bg-transparent"><span class="material-symbols-outlined" style="font-size: 1.1rem;">delete</span> Xóa</button>
                                     </form>
@@ -517,7 +517,10 @@ document.addEventListener('DOMContentLoaded', function() {
             const checked = this.closest('.dropdown-menu').querySelectorAll('input:checked');
             
             if (checked.length === 0) {
-                textSpan.innerHTML = '<span class="text-muted">' + textSpan.dataset.default + '</span>';
+                const mutedSpan = document.createElement('span');
+                mutedSpan.className = 'text-muted';
+                mutedSpan.textContent = textSpan.dataset.default || '';
+                textSpan.replaceChildren(mutedSpan);
             } else if (checked.length === 1) {
                 let lbl = checked[0].nextElementSibling.textContent.trim();
                 textSpan.textContent = lbl;

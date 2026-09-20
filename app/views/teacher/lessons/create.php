@@ -23,7 +23,7 @@ $fileIcons = [
 $sessionsByClass = $sessionsByClass ?? [];
 ?>
 
-<form action="<?= url($isEdit ? 'teacher/lessons/edit/'.$lesson['id'] : 'teacher/lessons/create') ?>"
+<form action="<?= url($isEdit ? 'teacher/lessons/edit/' . (int)$lesson['id'] : 'teacher/lessons/create') ?>"
       method="POST" enctype="multipart/form-data" id="lessonForm" novalidate>
 <?= csrfField() ?>
 
@@ -97,10 +97,10 @@ $sessionsByClass = $sessionsByClass ?? [];
                                 $isChecked = in_array((int)$cls['id'], $selectedIds);
                             ?>
                             <div class="form-check py-1 class-option-item rounded px-2" data-name="<?= e(strtolower($cls['name'])) ?>" data-course-id="<?= (int)$cls['course_id'] ?>" style="transition: background 0.15s;">
-                                <input type="checkbox" name="class_ids[]" value="<?= $cls['id'] ?>"
+                                <input type="checkbox" name="class_ids[]" value="<?= (int)$cls['id'] ?>"
                                        <?= $isChecked ? 'checked' : '' ?>
-                                       class="form-check-input class-check-dropdown" id="cls-check-<?= $cls['id'] ?>" style="width: 16px; height: 16px; accent-color: var(--primary);">
-                                <label class="form-check-label fw-bold cursor-pointer w-100 ps-1" for="cls-check-<?= $cls['id'] ?>" style="font-size:0.85rem; color: var(--on-surface);">
+                                       class="form-check-input class-check-dropdown" id="cls-check-<?= (int)$cls['id'] ?>" style="width: 16px; height: 16px; accent-color: var(--primary);">
+                                <label class="form-check-label fw-bold cursor-pointer w-100 ps-1" for="cls-check-<?= (int)$cls['id'] ?>" style="font-size:0.85rem; color: var(--on-surface);">
                                     <?= e($cls['name']) ?>
                                 </label>
                             </div>
@@ -238,10 +238,10 @@ function updateSessionDropdown() {
         return updateSessionDropdown();
     }
 
-    container.innerHTML = '';
+    container.replaceChildren();
 
     const statusContainer = document.getElementById('statusSelectsContainer');
-    if (statusContainer) statusContainer.innerHTML = '';
+    if (statusContainer) statusContainer.replaceChildren();
 
     if (selectedIds.length === 0) {
         const empty = document.createElement('div');
@@ -249,7 +249,13 @@ function updateSessionDropdown() {
         empty.style.fontSize = '0.85rem';
         empty.textContent = 'Vui lòng chọn lớp học trước...';
         container.appendChild(empty);
-        if (statusContainer) statusContainer.innerHTML = '<div class="text-muted" style="font-size:0.85rem;">Vui lòng chọn lớp học trước...</div>';
+        if (statusContainer) {
+            const emptyStatus = document.createElement('div');
+            emptyStatus.className = 'text-muted';
+            emptyStatus.style.fontSize = '0.85rem';
+            emptyStatus.textContent = 'Vui lòng chọn lớp học trước...';
+            statusContainer.appendChild(emptyStatus);
+        }
         
         const selectedTextEl = document.getElementById('selectedClassesText');
         if (selectedTextEl) selectedTextEl.textContent = 'Chọn lớp học...';

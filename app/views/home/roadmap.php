@@ -1835,7 +1835,11 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             const modalTitleEl = document.getElementById('registerModalLabel');
             if (modalTitleEl && courseName) {
-                modalTitleEl.innerHTML = `<i class="fas fa-pen-nib text-warning me-2"></i>Đăng Ký Khóa Học: ${courseName}`;
+                modalTitleEl.textContent = '';
+                const titleIcon = document.createElement('i');
+                titleIcon.className = 'fas fa-pen-nib text-warning me-2';
+                modalTitleEl.appendChild(titleIcon);
+                modalTitleEl.appendChild(document.createTextNode('Đăng Ký Khóa Học: ' + courseName));
             }
             const reasonEl = document.querySelector('#modalRegisterForm textarea[name="reason"]');
             if (reasonEl && courseName) {
@@ -1911,14 +1915,20 @@ document.addEventListener('DOMContentLoaded', function() {
         summaryBadgeEl.textContent = `${sequence.length} Khóa liên hoàn`;
 
         // Render course chips
-        courseFlowEl.innerHTML = '';
+        courseFlowEl.textContent = '';
         if (sequence.length === 0) {
-            courseFlowEl.innerHTML = '<span class="text-muted small">Bạn đã đạt mức điểm mục tiêu hoặc vượt mức đào tạo chuẩn. Hãy liên hệ hotline để được cố vấn 1:1!</span>';
+            const emptySpan = document.createElement('span');
+            emptySpan.className = 'text-muted small';
+            emptySpan.textContent = 'Bạn đã đạt mức điểm mục tiêu hoặc vượt mức đào tạo chuẩn. Hãy liên hệ hotline để được cố vấn 1:1!';
+            courseFlowEl.appendChild(emptySpan);
         } else {
             sequence.forEach((c, idx) => {
                 const chip = document.createElement('span');
                 chip.className = 'finder-chip';
-                chip.innerHTML = `<i class="fas fa-check-circle text-success"></i> ${c.name} (${c.entry} &rarr; ${c.target})`;
+                const checkIcon = document.createElement('i');
+                checkIcon.className = 'fas fa-check-circle text-success me-1';
+                chip.appendChild(checkIcon);
+                chip.appendChild(document.createTextNode(`${c.name} (${c.entry} → ${c.target})`));
                 chip.title = `Nhấn để xem chi tiết ${c.name}`;
                 chip.addEventListener('click', () => {
                     switchActiveCourse(c.id);
@@ -1979,7 +1989,11 @@ document.addEventListener('DOMContentLoaded', function() {
             // 4. Cập nhật tiêu đề Modal thể hiện rõ Tư vấn lộ trình
             const modalTitleEl = document.getElementById('registerModalLabel');
             if (modalTitleEl) {
-                modalTitleEl.innerHTML = `<i class="fas fa-route text-warning me-2"></i>Tư Vấn Lộ Trình: ${currentScore} &rarr; ${targetScore} Band`;
+                modalTitleEl.textContent = '';
+                const routeIcon = document.createElement('i');
+                routeIcon.className = 'fas fa-route text-warning me-2';
+                modalTitleEl.appendChild(routeIcon);
+                modalTitleEl.appendChild(document.createTextNode(`Tư Vấn Lộ Trình: ${currentScore} → ${targetScore} Band`));
             }
 
             // 5. Tự động điền chi tiết lộ trình vào textarea "Ghi chú / mục tiêu học"
@@ -2008,7 +2022,7 @@ Tôi muốn được tư vấn chi tiết lộ trình học này và đăng ký 
         modalEl.addEventListener('hidden.bs.modal', function() {
             const modalTitleEl = document.getElementById('registerModalLabel');
             if (modalTitleEl) {
-                modalTitleEl.innerHTML = 'Đăng ký học';
+                modalTitleEl.textContent = 'Đăng ký học';
             }
         });
     }
