@@ -7,14 +7,7 @@
     </div>
 <?php endif; ?>
 
-<?php
-$pendingEnrollmentCount = 0;
-if (class_exists('ChangeRequestModel')) {
-    try {
-        $pendingEnrollmentCount = (new ChangeRequestModel())->countPending('enrollment');
-    } catch (\Throwable $e) {}
-}
-?>
+<?php $pendingEnrollmentCount = (int)($pendingEnrollmentCount ?? 0); ?>
 <?php if ($pendingEnrollmentCount > 0): ?>
 <div class="alert alert-warning border-0 shadow-sm rounded-4 d-flex align-items-center justify-content-between p-3 mb-4">
     <div class="d-flex align-items-center gap-2">

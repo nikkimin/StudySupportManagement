@@ -81,6 +81,7 @@ class EnrollmentController extends Controller
             'perPage'        => $perPage,
             'total'          => $total,
             'totalPages'     => (int) ceil($total / $perPage),
+            'pendingEnrollmentCount' => (class_exists('ChangeRequestModel') ? (new ChangeRequestModel())->countPending('enrollment') : 0),
         ], 'admin');
     }
 

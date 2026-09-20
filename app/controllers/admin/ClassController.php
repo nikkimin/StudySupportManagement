@@ -75,6 +75,7 @@ class ClassController extends Controller
             'total'        => $total,
             'totalPages'   => $totalPages,
             'teachers'     => $teachers,
+            'pendingClassCount' => (class_exists('ChangeRequestModel') ? (new ChangeRequestModel())->countPending('class') : 0),
         ], 'admin');
     }
 

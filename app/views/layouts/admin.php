@@ -1742,12 +1742,6 @@ body.modal-open .sidebar-collapse-btn {
             </a>
 
             <!-- 2. PHÊ DUYỆT -->
-            <?php
-            $pendingChangeCount = 0;
-            if (class_exists('ChangeRequestModel')) {
-                try { $pendingChangeCount = (new ChangeRequestModel())->countPending(); } catch (\Throwable $e) {}
-            }
-            ?>
             <div class="sidebar-dropdown-wrapper position-relative">
                 <a href="javascript:void(0)"
                    class="sidebar-nav-link sidebar-dropdown-toggle <?= $isManagerApprovalActive ? 'active-parent expanded-open' : '' ?>"
@@ -2448,6 +2442,7 @@ body.modal-open .sidebar-collapse-btn {
         };
     })();
     </script>
+    <script src="<?= asset('js/dashboard-ui.js') ?>"></script>
     <?php require_once __DIR__ . '/../partials/deep_linking_helper.php'; ?>
     <?php require_once __DIR__ . '/../partials/image_picker_modal.php'; ?>
 </body>

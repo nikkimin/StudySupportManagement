@@ -324,16 +324,6 @@ $isViewMode = $isViewMode ?? false;
         txt.style.opacity = '0.7';
         spinner.classList.remove('d-none');
     });
-
-    function toggleViewMode() {
-        if (document.getElementById('mode_content').checked) {
-            document.getElementById('section_content').classList.remove('d-none');
-            document.getElementById('section_settings').classList.add('d-none');
-        } else {
-            document.getElementById('section_content').classList.add('d-none');
-            document.getElementById('section_settings').classList.remove('d-none');
-        }
-    }
 </script>
 <?php if ($isViewMode): ?>
 <script>

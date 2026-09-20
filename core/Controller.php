@@ -17,6 +17,15 @@ abstract class Controller
             $data['currentUser'] = Session::currentUser();
         }
 
+        // Tự động inject footerCourses cho modal đăng ký khi khách chưa đăng nhập
+        if (!isset($data['footerCourses']) && !Session::isLoggedIn() && class_exists('CourseModel')) {
+            try {
+                $data['footerCourses'] = (new CourseModel())->getActive();
+            } catch (\Throwable $e) {
+                $data['footerCourses'] = [];
+            }
+        }
+
         extract($data);
 
         $viewFile = APP_PATH . "/views/{$view}.php";

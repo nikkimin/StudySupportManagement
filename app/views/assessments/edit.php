@@ -621,13 +621,6 @@ function loadStudentData() {
     });
 }
 
-function switchTab(tabId) {
-    const tabEl = document.getElementById(tabId);
-    if (tabEl) {
-        bootstrap.Tab.getInstance(tabEl)?.show() || new bootstrap.Tab(tabEl).show();
-    }
-}
-
 function calculateOverallBand() {
     const l = parseFloat(document.getElementById('listening_ielts').value) || 0;
     const r = parseFloat(document.getElementById('reading_ielts').value) || 0;

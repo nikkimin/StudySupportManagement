@@ -35,12 +35,7 @@ $materialCount   = (int) ($alerts['missing_materials_count'] ?? count($complianc
 $supportCount    = (int) ($managerData['pending_support_count'] ?? ($managerData['pending_support_requests_count'] ?? 0));
 $contractsCount  = (int) ($managerData['pending_contracts_count'] ?? 0);
 $enrollmentsCount= (int) ($managerData['pending_enrollments_count'] ?? 0);
-$changeRequestsCount = (int) ($managerData['pending_change_requests_count'] ?? 0);
-if ($changeRequestsCount === 0 && class_exists('ChangeRequestModel')) {
-    try {
-        $changeRequestsCount = (new ChangeRequestModel())->countPending();
-    } catch (\Throwable $e) {}
-}
+$changeRequestsCount = (int) ($managerData['pending_change_requests_count'] ?? ($approvalStats['pending'] ?? 0));
 $pendingChangeRequestsList = $managerData['pending_change_requests_list'] ?? [];
 $pendingSupportList        = $managerData['pending_support_list'] ?? [];
 $pendingContractsList      = $managerData['pending_contracts_list'] ?? [];
@@ -617,59 +612,7 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
     </div>
 </div>
 
-<script>
-function toggleBentoActionDrawer(targetPaneId, pillBtn) {
-    const drawer = document.getElementById('bentoActionDrawer');
-    if (!drawer) return;
 
-    const isOpen = drawer.classList.contains('show');
-    const isCurrentActive = pillBtn && pillBtn.classList.contains('active');
-
-    // Bỏ trạng thái active của tất cả pill
-    document.querySelectorAll('.bento-action-pill').forEach(p => p.classList.remove('active'));
-
-    // Nếu đang mở đúng tab đó thì bấm vào sẽ thu gọn lại
-    if (isOpen && isCurrentActive) {
-        closeBentoDrawer();
-        return;
-    }
-
-    // Đánh dấu pill hiện tại đang active
-    if (pillBtn) pillBtn.classList.add('active');
-
-    // Ẩn tất cả các pane trong drawer
-    drawer.querySelectorAll('.drawer-pane').forEach(pane => {
-        pane.classList.add('d-none');
-    });
-
-    // Hiện pane tương ứng
-    const targetPane = document.getElementById(targetPaneId);
-    if (targetPane) {
-        targetPane.classList.remove('d-none');
-    }
-
-    // Cập nhật tiêu đề ngăn kéo nếu có
-    const headerTitle = document.getElementById('bentoDrawerHeading');
-    if (headerTitle && pillBtn) {
-        headerTitle.textContent = pillBtn.innerText.replace(/[↓→]/g, '').trim();
-    }
-
-    // Mở drawer nếu chưa mở
-    if (!isOpen) {
-        drawer.classList.remove('collapse');
-        drawer.classList.add('show');
-    }
-    drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
-function closeBentoDrawer() {
-    const drawer = document.getElementById('bentoActionDrawer');
-    if (!drawer) return;
-    drawer.classList.remove('show');
-    drawer.classList.add('collapse');
-    document.querySelectorAll('.bento-action-pill').forEach(p => p.classList.remove('active'));
-}
-</script>
 
 
 

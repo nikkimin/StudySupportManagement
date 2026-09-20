@@ -337,15 +337,6 @@ $errors = $errors ?? [];
 </style>
 
 <script>
-function togglePw(inputId, iconId) {
-    const input = document.getElementById(inputId);
-    const icon  = document.getElementById(iconId);
-    const show  = input.type === 'password';
-    input.type = show ? 'text' : 'password';
-    icon.textContent = show ? 'visibility_off' : 'visibility';
-    input.focus();
-}
-
 function toggleRoleFields() {
     const role = document.querySelector('input[name="role"]:checked').value;
     document.querySelectorAll('.role-fields').forEach(el => el.style.display = 'none');
