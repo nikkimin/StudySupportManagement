@@ -69,14 +69,6 @@ function has_valid_pdf(?string $path): bool
     return file_exists($realPath) && !is_dir($realPath) && strtolower(pathinfo($realPath, PATHINFO_EXTENSION)) === 'pdf';
 }
 
-function get_pdf_url(?string $path): ?string
-{
-    if (!has_valid_pdf($path)) {
-        return null;
-    }
-    return url($path);
-}
-
 function e(mixed $value): string
 {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
@@ -131,36 +123,6 @@ function formatCurrency(int|float $amount): string
     return number_format($amount, 0, ',', '.') . ' đ';
 }
 
-function formatNumber(int|float $num, int $decimals = 0): string
-{
-    return number_format($num, $decimals, ',', '.');
-}
-
-function renderRequiredLabel(string $labelText, string $forId = ''): string
-{
-    $forAttr = !empty($forId) ? ' for="' . htmlspecialchars($forId, ENT_QUOTES, 'UTF-8') . '"' : '';
-    return '<label class="form-label fw-semibold mb-1"' . $forAttr . '>' 
-        . htmlspecialchars($labelText, ENT_QUOTES, 'UTF-8') 
-        . ' <span class="text-danger ms-1" aria-hidden="true" title="Bắt buộc">*</span>'
-        . '</label>';
-}
-
-function renderEmptyState(string $title, string $description = '', string $actionUrl = '', string $actionText = '', string $icon = 'fa-inbox'): string
-{
-    $html = '<div class="dashboard-empty-state text-center py-5 px-3 my-3">';
-    $html .= '<div class="empty-state-icon mb-3"><i class="fa-solid ' . htmlspecialchars($icon, ENT_QUOTES, 'UTF-8') . ' fa-3x text-muted opacity-50"></i></div>';
-    $html .= '<h5 class="empty-state-title fw-bold text-secondary mb-2">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h5>';
-    if (!empty($description)) {
-        $html .= '<p class="empty-state-desc text-muted mb-3 mx-auto" style="max-width: 480px;">' . htmlspecialchars($description, ENT_QUOTES, 'UTF-8') . '</p>';
-    }
-    if (!empty($actionUrl) && !empty($actionText)) {
-        $html .= '<a href="' . htmlspecialchars(url($actionUrl), ENT_QUOTES, 'UTF-8') . '" class="btn btn-primary btn-sm px-3">' . htmlspecialchars($actionText, ENT_QUOTES, 'UTF-8') . '</a>';
-    }
-    $html .= '</div>';
-    return $html;
-}
-
-
 function truncate(string $text, int $length = 100, string $suffix = '...'): string
 {
     if (mb_strlen($text) <= $length) return $text;
@@ -203,11 +165,6 @@ function avatar(?string $path, ?string $role = null): string
 {
     $default = default_avatar($role);
     return get_image($path, $default);
-}
-
-function avatarUrl(?string $path, ?string $role = null): string
-{
-    return avatar($path, $role);
 }
 
 /** Render avatar theo role */
@@ -364,31 +321,6 @@ function logError(string $message, string $level = 'ERROR'): void
     $logFile = $logDir . '/' . date('Y-m-d') . '.log';
     $line    = "[{$date}] [{$level}] {$message}" . PHP_EOL;
     @file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
-}
-
-function uploadImage(array $file, string $folder = 'uploads'): string|false
-{
-    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) return false;
-    if (($file['size'] ?? 0) > MAX_FILE_SIZE) return false;
-
-    $tmpFile = $file['tmp_name'] ?? '';
-    if (!is_uploaded_file($tmpFile)) return false;
-
-    // Kiểm tra MIME-type thực tế của file bằng finfo
-    $finfo = new finfo(FILEINFO_MIME_TYPE);
-    $mime  = $finfo->file($tmpFile);
-    if (!in_array($mime, ALLOWED_IMAGE_TYPES, true)) return false;
-
-    $ext = strtolower(pathinfo($file['name'] ?? '', PATHINFO_EXTENSION));
-    $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
-    if (!in_array($ext, $allowedExtensions, true)) return false;
-
-    $filename = uniqid('img_', true) . '.' . $ext;
-    $dir      = BASE_PATH . "/public/uploads/{$folder}";
-    if (!is_dir($dir)) mkdir($dir, 0755, true);
-
-    $dest = "{$dir}/{$filename}";
-    return move_uploaded_file($tmpFile, $dest) ? "uploads/{$folder}/{$filename}" : false;
 }
 
 /**

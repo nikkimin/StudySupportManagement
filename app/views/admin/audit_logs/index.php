@@ -627,40 +627,6 @@ function formatObjectAsFriendlyText(obj) {
     return `<div class="p-2 rounded bg-white border small">${pairs.join('')}</div>`;
 }
 
-function getConciseStringValue(val, key) {
-    if (val === null || val === undefined || val === '' || (Array.isArray(val) && val.length === 0)) {
-        return '(trống)';
-    }
-    if (key === 'max_students') {
-        return `${val} học viên`;
-    }
-    if (typeof val === 'number' && key && (key.includes('price') || key.includes('amount'))) {
-        return new Intl.NumberFormat('vi-VN').format(val) + ' đ';
-    }
-    if (typeof val === 'boolean') {
-        return val ? 'Bật / Có' : 'Tắt / Không';
-    }
-    if (typeof val === 'object') {
-        if (Array.isArray(val)) {
-            return val.length ? val.join(', ') : '(trống)';
-        }
-        return Object.entries(val).map(([k, v]) => `${fieldDictionary[k] || k}: ${v}`).join('; ');
-    }
-    const plainMap = {
-        'active': 'Đang hoạt động',
-        'inactive': 'Đã khóa',
-        'locked': 'Đã khóa',
-        'draft': 'Bản nháp',
-        'approved': 'Đã phê duyệt',
-        'rejected': 'Đã từ chối',
-        'pending': 'Chờ duyệt',
-        'pending_approval': 'Chờ phê duyệt',
-        'in_progress': 'Đang xử lý',
-        'completed': 'Hoàn thành'
-    };
-    return plainMap[String(val)] || String(val);
-}
-
 // Từ điển dịch giá trị sang tiếng Việt
 function formatFriendlyValue(val, key) {
     if (val === null || val === undefined || val === '' || (Array.isArray(val) && val.length === 0)) {
@@ -690,11 +656,10 @@ function formatFriendlyValue(val, key) {
         </div>`;
     }
 
-    // Mô tả / Ghi chú / Text dài (loại bỏ HTML và decode entities, scroll container)
+    // Mô tả / Ghi chú / Text dài (loại bỏ HTML an toàn qua DOMParser tránh DOM XSS)
     if (['description', 'note', 'reason', 'reject_reason', 'content'].includes(key)) {
-        const tmp = document.createElement('DIV');
-        tmp.innerHTML = String(val);
-        const cleanText = (tmp.textContent || tmp.innerText || '').trim().replace(/\s+/g, ' ');
+        const doc = new DOMParser().parseFromString(String(val), 'text/html');
+        const cleanText = (doc.body.textContent || '').trim().replace(/\s+/g, ' ');
         if (!cleanText) return '<span class="text-muted fst-italic">(trống)</span>';
         if (cleanText.length > 200) {
             return `<div class="small text-body" style="max-height: 110px; overflow-y: auto; line-height: 1.5;">${escapeHtml(cleanText)}</div>`;

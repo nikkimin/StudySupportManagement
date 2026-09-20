@@ -268,12 +268,14 @@ $oldStatus = $old['status'] ?? 'draft';
 </style>
 
 <script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
+<script src="<?= asset('js/ckeditor-theme.js') ?>"></script>
 
 <script>
     // 1. Khởi tạo CKEditor 4
     var editor = CKEDITOR.replace('content', {
         height: 500,
         allowedContent: true,
+        extraAllowedContent: 'iframe[*]; div[*]; @*',
         versionCheck: false,
         toolbarLocation: 'top',
         entities: false,
@@ -295,29 +297,7 @@ $oldStatus = $old['status'] ?? 'draft';
         ]
     });
 
-    // Cập nhật giao diện CKEditor theo theme (Light/Dark)
-    function applyEditorTheme() {
-        var theme = document.documentElement.getAttribute('data-theme') || 'light';
-        var uiColor = (theme === 'dark') ? '#1e2433' : '#f8f9fa';
-        var bgColor = (theme === 'dark') ? '#161b27' : '#ffffff';
-        var textColor = (theme === 'dark') ? '#e2e8f0' : '#212529';
-        
-        try {
-            editor.setUiColor(uiColor);
-            var iframeDoc = editor.document;
-            if (iframeDoc) {
-                var body = iframeDoc.getBody();
-                if (body) {
-                    body.setStyle('background-color', bgColor);
-                    body.setStyle('color', textColor);
-                }
-            }
-        } catch(e) {}
-    }
-
-    
-
-    
+    CKEditorTheme.attach(editor);
 
     document.getElementById('btn-add-image').addEventListener('click', function() {
         openInsertModal('image', 'content');
@@ -330,37 +310,6 @@ $oldStatus = $old['status'] ?? 'draft';
     document.getElementById('btn-add-pdf').addEventListener('click', function() {
         openInsertModal('pdf', 'content');
     });
-
-    function uploadMedia(file, type, title, uploadUrl) {
-        var formData = new FormData();
-        formData.append(type === 'image' ? 'image' : 'file', file);
-        
-        fetch(uploadUrl, {
-            method: 'POST',
-            body: formData
-        })
-        .then(function(response) { 
-            if (!response.ok) throw new Error('Server error: ' + response.status);
-            return response.json(); 
-        })
-        .then(function(result) {
-            if (result.success && result.url) {
-                var html = '';
-                if (type === 'image') {
-                    html = '<div style="margin:20px 0; text-align:center;"><h4 style="margin-bottom:10px;">' + title + '</h4><img src="' + result.url + '" alt="' + title + '" style="max-width:100%; height:auto; display:inline-block;" /></div><p></p>';
-                } else {
-                    html = '<div style="margin:15px 0; padding:15px; background:#f0f4f8; border-left:4px solid #1976d2;"><h4 style="margin:0 0 5px 0;">' + title + '</h4><a href="' + result.url + '" target="_blank" style="text-decoration:none; font-weight:bold; color:#1976d2;">📄 Xem / Tải file</a></div><p></p>';
-                }
-                editor.insertHtml(html);
-            } else {
-                alert(result.message || 'Không thể tải lên.');
-            }
-        })
-        .catch(function(error) {
-            console.error('Upload error:', error);
-            alert('Lỗi tải lên. Vui lòng kiểm tra lại.');
-        });
-    }
 
     // Submit handler cho spinner
     document.getElementById('newsForm').addEventListener('submit', function () {

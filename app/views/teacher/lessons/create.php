@@ -201,32 +201,6 @@ $sessionsByClass = $sessionsByClass ?? [];
 </style>
 
 <script>
-function previewFiles(files) { //hàm này sẽ được gọi khi người dùng chọn file mới để upload, nó sẽ hiển thị preview của các file đó trong phần #filePreview, với mỗi file sẽ có một div chứa icon tương ứng với loại file, tên file và kích thước. Đầu tiên nó sẽ xóa hết nội dung cũ trong #filePreview, sau đó duyệt qua từng file được chọn và tạo một div mới cho mỗi file, cuối cùng thêm div đó vào #filePreview để hiển thị.
-    const preview = document.getElementById('filePreview');
-    preview.innerHTML = '';
-    [...files].forEach(f => {
-        const div = document.createElement('div');
-        div.className = 'd-flex align-items-center gap-3 p-2 rounded-3';
-        div.style.cssText = 'background:var(--surface-container-low);border:1px solid var(--outline-variant);';
-        div.innerHTML = `
-            <span class="material-symbols-outlined" style="color:var(--primary);font-size:1.3rem;">attach_file</span>
-            <div class="flex-grow-1 overflow-hidden">
-                <p class="mb-0 fw-medium text-truncate" style="font-size:0.82rem;">${f.name}</p>
-                <p class="mb-0 text-outline" style="font-size:0.72rem;">${(f.size/1024).toFixed(0)} KB</p>
-            </div>`;
-        preview.appendChild(div);
-    });
-}
-
-function handleDrop(e) { //hàm này sẽ được gọi khi người dùng kéo thả file vào vùng upload, nó sẽ ngăn hành vi mặc định của trình duyệt khi thả file (mở file đó), sau đó thay đổi style của vùng upload để trở về trạng thái bình thường, tiếp theo lấy danh sách file từ sự kiện drop và gán cho input file ẩn để có thể submit cùng form, cuối cùng gọi hàm previewFiles để hiển thị preview của các file vừa thả.
-    e.preventDefault(); 
-    document.getElementById('uploadZone').style.borderColor = 'var(--outline-variant)';
-    document.getElementById('uploadZone').style.background = '';
-    const input = document.getElementById('fileInput');
-    input.files = e.dataTransfer.files;
-    previewFiles(e.dataTransfer.files);
-}
-
 document.getElementById('lessonForm').addEventListener('submit', function() { //khi form được submit, sẽ có một số thay đổi về giao diện để phản hồi lại người dùng rằng form đang được xử lý, cụ thể là sẽ disable nút submit để tránh việc bấm nhiều lần, giảm độ nổi của text trong nút submit để tạo hiệu ứng mờ đi, và hiển thị spinner loading bên cạnh text để cho biết đang có tiến trình đang diễn ra.
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;

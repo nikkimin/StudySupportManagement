@@ -840,21 +840,6 @@ function closeBentoDrawer() {
 <!-- ═══ CHART.JS SCRIPTS ═══ -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
-function toggleCustomDates(value) {
-    const customDiv = document.getElementById('customDateRange');
-    if (customDiv) {
-        customDiv.classList.toggle('d-none', value !== 'custom');
-    }
-}
-
-function validateDates() {
-    const start = document.getElementById('global_start_date');
-    const end = document.getElementById('global_end_date');
-    if (start && end && start.value && end.value && start.value > end.value) {
-        end.value = start.value;
-    }
-}
-
 document.addEventListener('DOMContentLoaded', function () {
 
     // 1. Enrollment Trend Chart

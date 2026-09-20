@@ -380,6 +380,7 @@ hoặc dạng JSON: {&quot;1&quot;:&quot;A&quot;, &quot;2&quot;:&quot;B&quot;}">
 </style>
 
 <script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
+<script src="<?= asset('js/ckeditor-theme.js') ?>"></script>
 <script>
     var editor = CKEDITOR.replace('content', {
         height: 500,
@@ -405,24 +406,7 @@ hoặc dạng JSON: {&quot;1&quot;:&quot;A&quot;, &quot;2&quot;:&quot;B&quot;}">
         ]
     });
 
-    // Cập nhật giao diện CKEditor theo theme (Light/Dark)
-    function applyEditorTheme() {
-        var theme = document.documentElement.getAttribute('data-theme') || 'light';
-        var uiColor = (theme === 'dark') ? '#1e2433' : '#f8f9fa';
-        var bgColor = (theme === 'dark') ? '#161b27' : '#ffffff';
-        var textColor = (theme === 'dark') ? '#e2e8f0' : '#212529';
-        try {
-            editor.setUiColor(uiColor);
-            var iframeDoc = editor.document;
-            if (iframeDoc) {
-                var body = iframeDoc.getBody();
-                if (body) {
-                    body.setStyle('background-color', bgColor);
-                    body.setStyle('color', textColor);
-                }
-            }
-        } catch(e) {}
-    }
+    CKEditorTheme.attach(editor);
 
     document.getElementById('btn-add-image')?.addEventListener('click', function() {
         openInsertModal('image', 'content');

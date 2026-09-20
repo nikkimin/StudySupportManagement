@@ -1269,10 +1269,6 @@ $selectedClassIds = array_map('intval', (array)($old['class_ids'] ?? ($quiz['cla
         }
     }
 
-    function updateTotalQuestionCount() {
-        reindexAllQuestions();
-    }
-
     // ==========================================
     // QUICK IMPORT ENGINE & LOGIC
     // ==========================================
