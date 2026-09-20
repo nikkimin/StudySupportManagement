@@ -285,6 +285,23 @@ class AttendanceController extends Controller
         $notes    = $_POST['note']     ?? [];
         $completedInputs = $_POST['is_completed'] ?? [];
 
+        $actionType = $_POST['action_type'] ?? 'attendance';
+
+        if ($actionType === 'lesson') {
+            $currentStatus = trim($_POST['session_status'] ?? 'upcoming');
+            
+            $this->lessonModel->update($lessonId, [
+                'title'     => $lessonTitle,
+                'content'   => $lessonContent ?: null,
+                'video_url' => $lessonVideoUrl ?: null,
+                'status'    => $currentStatus
+            ]);
+            
+            $this->session->flash('success', 'Đã lưu nội dung bài học.');
+            $this->redirect($redirectUrl);
+            return;
+        }
+
         // RÀNG BUỘC THỜI GIAN: Chưa tới ngày học hoặc chưa tới giờ dạy thì chưa cho phép điểm danh
         if (!$attCheck['allowed']) {
             if (!empty($statuses)) {
@@ -358,7 +375,7 @@ class AttendanceController extends Controller
         } elseif ($requestedStatus === 'cancelled') {
             $finalStatus = 'cancelled';
         } else {
-            $finalStatus = 'upcoming';
+            $finalStatus = 'taught';
         }
 
         // Cập nhật thông tin bài học và trạng thái buổi học
