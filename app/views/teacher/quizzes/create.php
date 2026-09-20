@@ -927,15 +927,34 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
         if (!previewBox || !file) return;
         const fileURL = URL.createObjectURL(file);
         if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
-            previewBox.innerHTML = `<iframe src="${fileURL}#toolbar=1" width="100%" height="100%" style="border:none;min-height:440px;"></iframe>`;
+            const iframe = document.createElement('iframe');
+            iframe.src = `${fileURL}#toolbar=1`;
+            iframe.width = '100%';
+            iframe.height = '100%';
+            iframe.style.cssText = 'border:none;min-height:440px;';
+            previewBox.replaceChildren(iframe);
         } else if (file.type.startsWith('image/')) {
-            previewBox.innerHTML = `<div class="p-3 text-center w-100"><img src="${fileURL}" class="img-fluid rounded shadow-sm" style="max-height:420px;object-fit:contain;" alt="Preview"></div>`;
+            const wrap = document.createElement('div');
+            wrap.className = 'p-3 text-center w-100';
+            const img = document.createElement('img');
+            img.src = fileURL;
+            img.className = 'img-fluid rounded shadow-sm';
+            img.style.cssText = 'max-height:420px;object-fit:contain;';
+            img.alt = 'Preview';
+            wrap.appendChild(img);
+            previewBox.replaceChildren(wrap);
         } else {
-            previewBox.innerHTML = `
-                <div class="text-center p-3" id="pdfPlaceholder">
-                    <span class="material-symbols-outlined fs-1 mb-2 text-danger">error</span>
-                    <p class="mb-0 fw-medium text-muted small">Định dạng không hỗ trợ. Vui lòng chọn file PDF hoặc hình ảnh đề bài.</p>
-                </div>`;
+            const wrap = document.createElement('div');
+            wrap.className = 'text-center p-3';
+            wrap.id = 'pdfPlaceholder';
+            const icon = document.createElement('span');
+            icon.className = 'material-symbols-outlined fs-1 mb-2 text-danger';
+            icon.textContent = 'error';
+            const p = document.createElement('p');
+            p.className = 'mb-0 fw-medium text-muted small';
+            p.textContent = 'Định dạng không hỗ trợ. Vui lòng chọn file PDF hoặc hình ảnh đề bài.';
+            wrap.append(icon, p);
+            previewBox.replaceChildren(wrap);
         }
     }
 
@@ -962,13 +981,19 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
         for (let i = 1; i <= count; i++) {
             const card = document.createElement('div');
             card.className = 'card card-body border p-3 mb-3 bg-light';
-            card.innerHTML = `
-                <h6 class="fw-bold mb-2 text-secondary">Task ${i}</h6>
-                <div class="text-muted small">
-                    <span class="material-symbols-outlined align-middle fs-6 me-1">info</span>
-                    Học sinh sẽ xem đề bài (yêu cầu cụ thể) trực tiếp từ file PDF đính kèm bên trái và soạn thảo bài viết ở khung bên phải khi làm bài.
-                </div>
-            `;
+
+            const h6 = document.createElement('h6');
+            h6.className = 'fw-bold mb-2 text-secondary';
+            h6.textContent = `Task ${i}`;
+
+            const desc = document.createElement('div');
+            desc.className = 'text-muted small';
+            const icon = document.createElement('span');
+            icon.className = 'material-symbols-outlined align-middle fs-6 me-1';
+            icon.textContent = 'info';
+            desc.append(icon, document.createTextNode(' Học sinh sẽ xem đề bài (yêu cầu cụ thể) trực tiếp từ file PDF đính kèm bên trái và soạn thảo bài viết ở khung bên phải khi làm bài.'));
+
+            card.append(h6, desc);
             container.appendChild(card);
         }
     }
@@ -982,19 +1007,46 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
         partDiv.id = `partCard_${partCounter}`;
         partDiv.dataset.partId = partCounter;
         
-        const partTitle = escapeHtml(title || `Part ${partCounter}`);
-        partDiv.innerHTML = `
-            <div class="part-card-header">
-                <input type="text" name="parts[${partCounter}][title]" value="${partTitle}" class="form-control form-control-sm fw-bold border-0 bg-transparent p-0 text-primary fs-6" style="width: auto;" required>
-                <button type="button" class="remove-btn" onclick="removePart(${partCounter})" title="Xóa Part">
-                    <span class="material-symbols-outlined">delete</span>
-                </button>
-            </div>
-            <div class="sections-container" id="sectionsContainer_${partCounter}"></div>
-            <button type="button" class="btn btn-xs btn-secondary rounded-pill fw-bold d-flex align-items-center gap-1 mx-auto mt-2" onclick="addSection(${partCounter})" style="font-size:0.75rem;">
-                <span class="material-symbols-outlined fs-6">add</span> Thêm Section
-            </button>
-        `;
+        const partTitle = title || `Part ${partCounter}`;
+        const partHeader = document.createElement('div');
+        partHeader.className = 'part-card-header';
+
+        const titleInput = document.createElement('input');
+        titleInput.type = 'text';
+        titleInput.name = `parts[${partCounter}][title]`;
+        titleInput.value = partTitle;
+        titleInput.className = 'form-control form-control-sm fw-bold border-0 bg-transparent p-0 text-primary fs-6';
+        titleInput.style.width = 'auto';
+        titleInput.required = true;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'remove-btn';
+        removeBtn.title = 'Xóa Part';
+        const currentPartId = partCounter;
+        removeBtn.onclick = () => removePart(currentPartId);
+        const delIcon = document.createElement('span');
+        delIcon.className = 'material-symbols-outlined';
+        delIcon.textContent = 'delete';
+        removeBtn.appendChild(delIcon);
+
+        partHeader.append(titleInput, removeBtn);
+
+        const secContainer = document.createElement('div');
+        secContainer.className = 'sections-container';
+        secContainer.id = `sectionsContainer_${partCounter}`;
+
+        const addSecBtn = document.createElement('button');
+        addSecBtn.type = 'button';
+        addSecBtn.className = 'btn btn-xs btn-secondary rounded-pill fw-bold d-flex align-items-center gap-1 mx-auto mt-2';
+        addSecBtn.style.fontSize = '0.75rem';
+        addSecBtn.onclick = () => addSection(currentPartId);
+        const addIcon = document.createElement('span');
+        addIcon.className = 'material-symbols-outlined fs-6';
+        addIcon.textContent = 'add';
+        addSecBtn.append(addIcon, document.createTextNode(' Thêm Section'));
+
+        partDiv.append(partHeader, secContainer, addSecBtn);
         partsContainer.appendChild(partDiv);
         reindexAllQuestions();
         return partCounter;
@@ -1026,7 +1078,7 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
             typesHtml += `<option value="${key}" ${sel}>${val}</option>`;
         }
 
-        secDiv.innerHTML = `
+        const secDoc = new DOMParser().parseFromString(`
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <input type="text" name="parts[${partId}][sections][${sectionCounter}][title]" value="${secTitle}" class="form-control form-control-sm fw-bold border-0 bg-transparent p-0 text-dark small" style="width: auto;" required>
                 <button type="button" class="remove-btn" onclick="removeSection(${sectionCounter})" title="Xóa Section">
@@ -1059,7 +1111,8 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
 
             <!-- Khung đáp án -->
             <div class="answers-grid" id="answersGrid_${sectionCounter}"></div>
-        `;
+        `, 'text/html');
+        secDiv.replaceChildren(...secDoc.body.childNodes);
         container.appendChild(secDiv);
         renderSectionAnswers(partId, sectionCounter, type, qCount, optCount, savedAnswers);
         return sectionCounter;
@@ -1106,7 +1159,7 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
 
     function renderSectionAnswers(partId, secId, type, count, optCount, savedAnswers) {
         const grid = document.getElementById(`answersGrid_${secId}`);
-        grid.innerHTML = '';
+        grid.replaceChildren();
 
         if (type === 'mcq_multiple') {
             const div = document.createElement('div');
@@ -1117,20 +1170,28 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
                 selectedList = savedAnswers.map(ans => (typeof ans === 'object' ? (ans.answer_text || '') : ans).trim()).filter(val => val !== '');
             }
             
-            let checks = '';
+            const lbl = document.createElement('label');
+            lbl.className = 'd-block mb-1';
+            lbl.textContent = `Đáp án nhóm câu (Chọn đúng ${count} đáp án):`;
+
+            const multiOpts = document.createElement('div');
+            multiOpts.className = 'mcq-multi-opts';
+            multiOpts.id = `mcqMulti_${secId}`;
+
             for (let i = 0; i < optCount; i++) {
                 const char = String.fromCharCode(65 + i);
-                const isSel = selectedList.includes(char) ? 'selected' : '';
-                checks += `<span class="mcq-multi-opt ${isSel}" onclick="toggleTeacherMultiOpt(this, '${char}', ${secId}, ${count})">${char}</span>`;
+                const isSel = selectedList.includes(char);
+                const optSpan = document.createElement('span');
+                optSpan.className = `mcq-multi-opt ${isSel ? 'selected' : ''}`.trim();
+                optSpan.textContent = char;
+                optSpan.onclick = function() { toggleTeacherMultiOpt(this, char, secId, count); };
+                multiOpts.appendChild(optSpan);
             }
-            
-            div.innerHTML = `
-                <label class="d-block mb-1">Đáp án nhóm câu (Chọn đúng ${count} đáp án):</label>
-                <div class="mcq-multi-opts" id="mcqMulti_${secId}">
-                    ${checks}
-                </div>
-                <div id="hiddenInputs_${secId}"></div>
-            `;
+
+            const hiddenWrap = document.createElement('div');
+            hiddenWrap.id = `hiddenInputs_${secId}`;
+
+            div.append(lbl, multiOpts, hiddenWrap);
             grid.appendChild(div);
             
             syncTeacherMultiHidden(secId, count, partId);
@@ -1145,42 +1206,77 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
                 }
                 const oldValUpper = String(oldVal || '').trim().toUpperCase();
 
-                let inputHtml = '';
+                const qLabel = document.createElement('label');
+                qLabel.textContent = `Câu hỏi ${q}`;
+                div.appendChild(qLabel);
+
                 if (type === 'mcq_single') {
-                    inputHtml += `<select name="parts[${partId}][sections][${secId}][answers][${q}]" class="form-select form-select-sm">`;
-                    inputHtml += `<option value="">-- Chọn đáp án --</option>`;
+                    const sel = document.createElement('select');
+                    sel.name = `parts[${partId}][sections][${secId}][answers][${q}]`;
+                    sel.className = 'form-select form-select-sm';
+                    const defOpt = document.createElement('option');
+                    defOpt.value = '';
+                    defOpt.textContent = '-- Chọn đáp án --';
+                    sel.appendChild(defOpt);
                     for (let i = 0; i < optCount; i++) {
                         const char = String.fromCharCode(65 + i);
-                        const sel = (char === oldValUpper) ? 'selected' : '';
-                        inputHtml += `<option value="${char}" ${sel}>${char}</option>`;
+                        const opt = document.createElement('option');
+                        opt.value = char;
+                        opt.textContent = char;
+                        if (char === oldValUpper) opt.selected = true;
+                        sel.appendChild(opt);
                     }
-                    inputHtml += `</select>`;
+                    div.appendChild(sel);
                 } else if (type === 'true_false_ng') {
-                    inputHtml += `
-                        <select name="parts[${partId}][sections][${secId}][answers][${q}]" class="form-select form-select-sm">
-                            <option value="">-- Chọn đáp án --</option>
-                            <option value="TRUE" ${oldValUpper === 'TRUE' ? 'selected' : ''}>True</option>
-                            <option value="FALSE" ${oldValUpper === 'FALSE' ? 'selected' : ''}>False</option>
-                            <option value="NOT GIVEN" ${oldValUpper === 'NOT GIVEN' ? 'selected' : ''}>Not Given</option>
-                        </select>
-                    `;
+                    const sel = document.createElement('select');
+                    sel.name = `parts[${partId}][sections][${secId}][answers][${q}]`;
+                    sel.className = 'form-select form-select-sm';
+                    const defOpt = document.createElement('option');
+                    defOpt.value = '';
+                    defOpt.textContent = '-- Chọn đáp án --';
+                    sel.appendChild(defOpt);
+                    [
+                        { val: 'TRUE', label: 'True' },
+                        { val: 'FALSE', label: 'False' },
+                        { val: 'NOT GIVEN', label: 'Not Given' }
+                    ].forEach(item => {
+                        const opt = document.createElement('option');
+                        opt.value = item.val;
+                        opt.textContent = item.label;
+                        if (oldValUpper === item.val) opt.selected = true;
+                        sel.appendChild(opt);
+                    });
+                    div.appendChild(sel);
                 } else if (type === 'yes_no_ng') {
-                    inputHtml += `
-                        <select name="parts[${partId}][sections][${secId}][answers][${q}]" class="form-select form-select-sm">
-                            <option value="">-- Chọn đáp án --</option>
-                            <option value="YES" ${oldValUpper === 'YES' ? 'selected' : ''}>Yes</option>
-                            <option value="NO" ${oldValUpper === 'NO' ? 'selected' : ''}>No</option>
-                            <option value="NOT GIVEN" ${oldValUpper === 'NOT GIVEN' ? 'selected' : ''}>Not Given</option>
-                        </select>
-                    `;
+                    const sel = document.createElement('select');
+                    sel.name = `parts[${partId}][sections][${secId}][answers][${q}]`;
+                    sel.className = 'form-select form-select-sm';
+                    const defOpt = document.createElement('option');
+                    defOpt.value = '';
+                    defOpt.textContent = '-- Chọn đáp án --';
+                    sel.appendChild(defOpt);
+                    [
+                        { val: 'YES', label: 'Yes' },
+                        { val: 'NO', label: 'No' },
+                        { val: 'NOT GIVEN', label: 'Not Given' }
+                    ].forEach(item => {
+                        const opt = document.createElement('option');
+                        opt.value = item.val;
+                        opt.textContent = item.label;
+                        if (oldValUpper === item.val) opt.selected = true;
+                        sel.appendChild(opt);
+                    });
+                    div.appendChild(sel);
                 } else {
-                    inputHtml += `<input type="text" name="parts[${partId}][sections][${secId}][answers][${q}]" class="form-control form-control-sm" placeholder="Nhập đáp án..." value="${escapeHtml(oldVal)}">`;
+                    const inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.name = `parts[${partId}][sections][${secId}][answers][${q}]`;
+                    inp.className = 'form-control form-control-sm';
+                    inp.placeholder = 'Nhập đáp án...';
+                    inp.value = oldVal;
+                    div.appendChild(inp);
                 }
 
-                div.innerHTML = `
-                    <label>Câu hỏi ${q}</label>
-                    ${inputHtml}
-                `;
                 grid.appendChild(div);
             }
         }
@@ -1209,7 +1305,7 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
         const parent = document.getElementById(`mcqMulti_${secId}`);
         if (!parent) return;
         const container = document.getElementById(`hiddenInputs_${secId}`);
-        container.innerHTML = '';
+        container.replaceChildren();
         
         const selected = Array.from(parent.querySelectorAll('.mcq-multi-opt.selected')).map(el => el.textContent);
         
@@ -1605,7 +1701,14 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
         badgeSecs.textContent = `${totalSecs} Section`;
 
         if (!structuredParts || structuredParts.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">Chưa có dữ liệu</td></tr>`;
+            tbody.replaceChildren();
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 4;
+            td.className = 'text-center text-muted py-4';
+            td.textContent = 'Chưa có dữ liệu';
+            tr.appendChild(td);
+            tbody.appendChild(tr);
             return;
         }
 
@@ -1635,7 +1738,8 @@ $oldDocWritingGuide = $old['document_writing_guide'] ?? '';
             });
         });
 
-        tbody.innerHTML = html;
+        const parsedTbody = new DOMParser().parseFromString(`<table><tbody>${html}</tbody></table>`, 'text/html');
+        tbody.replaceChildren(...parsedTbody.querySelector('tbody').childNodes);
     }
 
     function changePreviewQuestionType(qNum, newType) {

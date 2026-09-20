@@ -425,7 +425,11 @@ function handleClassChange() {
     document.getElementById('studentInfoBadges').classList.add('d-none');
     
     // Clear sidebar reference
-    document.getElementById('referenceContent').innerHTML = '<p class="text-muted" style="font-size:0.82rem; font-style:italic;">Vui lòng chọn học viên ở cột bên trái để hiển thị thông tin điểm và bài tập tham khảo.</p>';
+    const emptyRefP = document.createElement('p');
+    emptyRefP.className = 'text-muted';
+    emptyRefP.style.cssText = 'font-size:0.82rem; font-style:italic;';
+    emptyRefP.textContent = 'Vui lòng chọn học viên ở cột bên trái để hiển thị thông tin điểm và bài tập tham khảo.';
+    document.getElementById('referenceContent').replaceChildren(emptyRefP);
     
     studentSelector.textContent = '';
     if (!classId) {
@@ -464,12 +468,27 @@ function handleStudentChange() {
     document.getElementById('class_id').value = classId;
     
     if (!studentId || !classId) {
-        refContainer.innerHTML = '<p class="text-muted" style="font-size:0.82rem; font-style:italic;">Vui lòng chọn học viên ở cột bên trái để hiển thị thông tin điểm và bài tập tham khảo.</p>';
+        const emptyRefP2 = document.createElement('p');
+        emptyRefP2.className = 'text-muted';
+        emptyRefP2.style.cssText = 'font-size:0.82rem; font-style:italic;';
+        emptyRefP2.textContent = 'Vui lòng chọn học viên ở cột bên trái để hiển thị thông tin điểm và bài tập tham khảo.';
+        refContainer.replaceChildren(emptyRefP2);
         document.getElementById('studentInfoBadges').classList.add('d-none');
         return;
     }
     
-    refContainer.innerHTML = '<div class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary" role="status"></div><p class="text-muted mt-2" style="font-size:0.8rem;">Đang tải dữ liệu học viên...</p></div>';
+    refContainer.replaceChildren();
+    const spinDiv = document.createElement('div');
+    spinDiv.className = 'text-center py-4';
+    const spinner = document.createElement('div');
+    spinner.className = 'spinner-border spinner-border-sm text-primary';
+    spinner.setAttribute('role', 'status');
+    const spinP = document.createElement('p');
+    spinP.className = 'text-muted mt-2';
+    spinP.style.fontSize = '0.8rem';
+    spinP.textContent = 'Đang tải dữ liệu học viên...';
+    spinDiv.append(spinner, spinP);
+    refContainer.appendChild(spinDiv);
     
     // Call AJAX to fetch student data
     fetch('<?= url("api/assessments/student-data?student_id=") ?>' + studentId + '&class_id=' + classId)
@@ -635,13 +654,22 @@ function handleStudentChange() {
             subHtml += '</div>';
             html += subHtml;
 
-            refContainer.innerHTML = html;
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            refContainer.replaceChildren(...doc.body.childNodes);
         } else {
-            refContainer.innerHTML = '<p class="text-danger" style="font-size:0.82rem;">Lỗi tải dữ liệu: ' + escapeHtml(data.message) + '</p>';
+            const errP = document.createElement('p');
+            errP.className = 'text-danger';
+            errP.style.fontSize = '0.82rem';
+            errP.textContent = 'Lỗi tải dữ liệu: ' + (data.message || '');
+            refContainer.replaceChildren(errP);
         }
     })
     .catch(err => {
-        refContainer.innerHTML = '<p class="text-danger" style="font-size:0.82rem;">Lỗi kết nối hệ thống.</p>';
+        const errP = document.createElement('p');
+        errP.className = 'text-danger';
+        errP.style.fontSize = '0.82rem';
+        errP.textContent = 'Lỗi kết nối hệ thống.';
+        refContainer.replaceChildren(errP);
         console.error(err);
     });
 }

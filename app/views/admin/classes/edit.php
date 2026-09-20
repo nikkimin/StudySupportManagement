@@ -193,66 +193,135 @@ document.addEventListener('DOMContentLoaded', function() {
         
         let activeDays = Object.keys(scheduleData).sort((a,b) => order[a] - order[b]);
         
-        dayConfigsContainer.innerHTML = '';
+        dayConfigsContainer.replaceChildren();
         if (activeDays.length === 0) {
-            dayConfigsContainer.innerHTML = '<div class="text-center text-muted py-3" style="font-size: .9rem;"><span class="material-symbols-outlined fs-2 mb-2 opacity-50">calendar_month</span><br>Hãy bấm vào các Thứ ở trên để cấu hình ca học.</div>';
-            schedulePreview.innerHTML = "<span class='text-muted fw-normal'>Chưa chọn ngày học</span>";
+            const emptyDiv = document.createElement('div');
+            emptyDiv.className = 'text-center text-muted py-3';
+            emptyDiv.style.fontSize = '.9rem';
+            const calIcon = document.createElement('span');
+            calIcon.className = 'material-symbols-outlined fs-2 mb-2 opacity-50';
+            calIcon.textContent = 'calendar_month';
+            emptyDiv.append(calIcon, document.createElement('br'), document.createTextNode('Hãy bấm vào các Thứ ở trên để cấu hình ca học.'));
+            dayConfigsContainer.appendChild(emptyDiv);
+
+            const previewSpan = document.createElement('span');
+            previewSpan.className = 'text-muted fw-normal';
+            previewSpan.textContent = 'Chưa chọn ngày học';
+            schedulePreview.replaceChildren(previewSpan);
             scheduleInput.value = "";
             return;
         }
-        
-        let displayStrings = [];
+
         let timeToDays = {};
-        
+        schedulePreview.replaceChildren();
+
         activeDays.forEach(day => {
             let slots = scheduleData[day];
-            
-            let slotsHtml = slots.map((slot, index) => {
+
+            const card = document.createElement('div');
+            card.className = 'day-config-card';
+
+            const header = document.createElement('div');
+            header.className = 'd-flex justify-content-between align-items-center mb-3';
+
+            const h6 = document.createElement('h6');
+            h6.className = 'fw-bolder mb-0 text-primary';
+            h6.textContent = day;
+
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'btn btn-sm rounded-pill fw-bold';
+            addBtn.style.cssText = 'background: var(--primary-container); color: var(--on-primary-container); font-size: .75rem;';
+            addBtn.textContent = '+ Thêm ca học';
+            addBtn.onclick = () => window.addSlot(day);
+
+            header.append(h6, addBtn);
+
+            const slotsWrap = document.createElement('div');
+            slots.forEach((slot, index) => {
                 let selectedShift = 'tối';
                 if (slot.start === '08:00' && slot.end === '11:00') selectedShift = 'sáng';
                 else if (slot.start === '14:00' && slot.end === '17:00') selectedShift = 'chiều';
                 else if (slot.start === '18:00' && slot.end === '21:00') selectedShift = 'tối';
-                
-                return `
-                <div class="time-slot-row d-flex align-items-center gap-3 mb-2">
-                    <div class="d-flex align-items-center gap-2 flex-grow-1">
-                        <span class="text-muted" style="font-size: .8rem;">Ca học</span>
-                        <select class="form-select form-select-sm border-0 bg-transparent fw-bold p-0" style="width: auto; cursor: pointer; padding-right: 24px !important;" onchange="updateShift('${day}', ${index}, this.value)">
-                            <option value="sáng" ${selectedShift === 'sáng' ? 'selected' : ''}>Sáng (8h-11h)</option>
-                            <option value="chiều" ${selectedShift === 'chiều' ? 'selected' : ''}>Chiều (14h-17h)</option>
-                            <option value="tối" ${selectedShift === 'tối' ? 'selected' : ''}>Tối (18h-21h)</option>
-                        </select>
-                    </div>
-                    <button type="button" class="btn btn-sm text-danger p-1" onclick="removeSlot('${day}', ${index})" title="Xóa ca này">
-                        <span class="material-symbols-outlined fs-5">close</span>
-                    </button>
-                </div>
-                `;
-            }).join('');
-            
-            let cardHtml = `
-            <div class="day-config-card">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="fw-bolder mb-0 text-primary">${day}</h6>
-                    <button type="button" class="btn btn-sm rounded-pill fw-bold" style="background: var(--primary-container); color: var(--on-primary-container); font-size: .75rem;" onclick="addSlot('${day}')">
-                        + Thêm ca học
-                    </button>
-                </div>
-                <div>${slotsHtml}</div>
-            </div>`;
-            dayConfigsContainer.insertAdjacentHTML('beforeend', cardHtml);
-            
+
+                const slotRow = document.createElement('div');
+                slotRow.className = 'time-slot-row d-flex align-items-center gap-3 mb-2';
+
+                const left = document.createElement('div');
+                left.className = 'd-flex align-items-center gap-2 flex-grow-1';
+
+                const spanLabel = document.createElement('span');
+                spanLabel.className = 'text-muted';
+                spanLabel.style.fontSize = '.8rem';
+                spanLabel.textContent = 'Ca học';
+
+                const select = document.createElement('select');
+                select.className = 'form-select form-select-sm border-0 bg-transparent fw-bold p-0';
+                select.style.cssText = 'width: auto; cursor: pointer; padding-right: 24px !important;';
+                select.onchange = function() { updateShift(day, index, this.value); };
+
+                [
+                    { value: 'sáng', text: 'Sáng (8h-11h)' },
+                    { value: 'chiều', text: 'Chiều (14h-17h)' },
+                    { value: 'tối', text: 'Tối (18h-21h)' }
+                ].forEach(opt => {
+                    const option = document.createElement('option');
+                    option.value = opt.value;
+                    option.textContent = opt.text;
+                    if (selectedShift === opt.value) option.selected = true;
+                    select.appendChild(option);
+                });
+
+                left.append(spanLabel, select);
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'btn btn-sm text-danger p-1';
+                removeBtn.title = 'Xóa ca này';
+                removeBtn.onclick = () => removeSlot(day, index);
+
+                const removeIcon = document.createElement('span');
+                removeIcon.className = 'material-symbols-outlined fs-5';
+                removeIcon.textContent = 'close';
+                removeBtn.appendChild(removeIcon);
+
+                slotRow.append(left, removeBtn);
+                slotsWrap.appendChild(slotRow);
+            });
+
+            card.append(header, slotsWrap);
+            dayConfigsContainer.appendChild(card);
+
             let timesArr = [...new Set(slots.map(s => `${s.start} - ${s.end}`))].sort();
-            let displayTimes = timesArr.map(t => `<span class="badge rounded-pill fw-bold" style="background: var(--surface-container-high); color: var(--on-surface); border: 1px solid var(--outline-variant); font-size: .8rem;">${t}</span>`).join(' <span class="opacity-50 mx-1">và</span> ');
-            displayStrings.push(`<div class="mb-2"><b style="display:inline-block; width: 65px;">${day}:</b> ${displayTimes}</div>`);
-            
+
+            const previewRow = document.createElement('div');
+            previewRow.className = 'mb-2';
+            const b = document.createElement('b');
+            b.style.cssText = 'display:inline-block; width: 65px;';
+            b.textContent = `${day}:`;
+            previewRow.appendChild(b);
+            previewRow.appendChild(document.createTextNode(' '));
+
+            timesArr.forEach((t, i) => {
+                if (i > 0) {
+                    const separator = document.createElement('span');
+                    separator.className = 'opacity-50 mx-1';
+                    separator.textContent = 'và';
+                    previewRow.append(document.createTextNode(' '), separator, document.createTextNode(' '));
+                }
+                const badge = document.createElement('span');
+                badge.className = 'badge rounded-pill fw-bold';
+                badge.style.cssText = 'background: var(--surface-container-high); color: var(--on-surface); border: 1px solid var(--outline-variant); font-size: .8rem;';
+                badge.textContent = t;
+                previewRow.appendChild(badge);
+            });
+            schedulePreview.appendChild(previewRow);
+
             timesArr.forEach(tStr => {
                 if(!timeToDays[tStr]) timeToDays[tStr] = [];
                 timeToDays[tStr].push(day);
             });
         });
-        
-        schedulePreview.innerHTML = displayStrings.join('');
         
         let finalSaveParts = [];
         for (const [timeStr, days] of Object.entries(timeToDays)) {

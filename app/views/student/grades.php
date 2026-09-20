@@ -534,7 +534,7 @@ function applyFilters() {
     const paginationContainer = document.getElementById('gradePaginationContainer');
     const paginationNav = document.getElementById('gradePaginationNav');
     if (paginationNav) {
-        paginationNav.innerHTML = '';
+        paginationNav.replaceChildren();
         if (totalPages <= 1) {
             if (paginationContainer) paginationContainer.style.display = totalFiltered > 0 ? 'flex' : 'none';
             return;

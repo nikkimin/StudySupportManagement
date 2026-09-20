@@ -242,7 +242,7 @@
         btn.disabled = true;
         spinner.classList.remove('d-none');
         msgBox.className = 'd-none alert mt-3 mb-0';
-        msgBox.innerHTML = '';
+        msgBox.replaceChildren();
 
         fetch('<?= url('auth/forgot-password-request') ?>', {
             method: 'POST',
