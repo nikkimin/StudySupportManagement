@@ -628,21 +628,6 @@ function sortTable(tableId, colIndex) {
     }
 }
 
-function validateGlobalReportDates() {
-    const start = document.getElementById('global_start_date');
-    const end = document.getElementById('global_end_date');
-    if (!start || !end) return;
-
-    if (start.value && start.value < '2020-01-01') {
-        alert('Năm bắt đầu tối thiểu là 2020.');
-        start.value = '2020-01-01';
-    }
-
-    if (start.value && end.value && start.value > end.value) {
-        end.value = start.value;
-    }
-}
-
 function exportTableToCSV(tableId, filename) {
     const table = document.getElementById(tableId);
     if (!table) return;
