@@ -106,6 +106,7 @@ $allCount   ??= $total;
                      style="display:block; transition:transform 0.3s ease;"
                      onmouseover="this.style.transform='scale(1.05)'"
                      onmouseout="this.style.transform='scale(1)'"
+                     onerror="this.onerror=null;this.src='<?= default_class_image() ?>';"
                      loading="lazy">
                 <div class="position-absolute top-0 start-0 end-0 bottom-0"
                      style="background: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.65) 100%); pointer-events:none;"></div>
@@ -115,6 +116,7 @@ $allCount   ??= $total;
                     <img src="<?= $courseThumb ?>" alt="<?= e($course['course_name']) ?>"
                          class="rounded-3 shadow-sm border border-2 border-white object-fit-cover"
                          style="width:38px; height:38px; background:#fff;"
+                         onerror="this.onerror=null;this.src='<?= default_course_image() ?>';"
                          title="Khóa học: <?= e($course['course_name']) ?>">
                     <span class="badge rounded-pill fw-bold text-white shadow-sm text-truncate"
                           style="background: rgba(0,0,0,0.55); font-size:0.72rem; padding:4px 10px; backdrop-filter: blur(4px); max-width: 160px;"

@@ -29,10 +29,11 @@ function url(string $path = ''): string
 
 function asset(string $path): string
 {
-    if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '//')) {
-        return $path;
+    $encodedPath = str_replace(' ', '%20', $path);
+    if (str_starts_with($encodedPath, 'http://') || str_starts_with($encodedPath, 'https://') || str_starts_with($encodedPath, '//')) {
+        return $encodedPath;
     }
-    return BASE_URL . '/' . ltrim($path, '/');
+    return BASE_URL . '/' . ltrim($encodedPath, '/');
 }
 
 function get_image(?string $path, string $default = 'default_images/default.jpg'): string
@@ -172,13 +173,15 @@ function renderAvatar(?string $avatar, string $fullName, int $size = 36, string 
 {
     $default = default_avatar($role);
     $src = get_image($avatar, $default);
+    $defaultSrc = asset($default);
     return sprintf(
-        '<img src="%s" alt="%s" class="rounded-circle object-fit-cover flex-shrink-0 %s" style="width:%dpx;height:%dpx;border:1px solid var(--outline-variant);" />',
+        '<img src="%s" alt="%s" class="rounded-circle object-fit-cover flex-shrink-0 %s" style="width:%dpx;height:%dpx;border:1px solid var(--outline-variant);" onerror="this.onerror=null;this.src=\'%s\';" />',
         e($src),
         e($fullName),
         e($extraClass),
         $size,
-        $size
+        $size,
+        e($defaultSrc)
     );
 }
 
@@ -197,19 +200,62 @@ function default_news_image(): string
     return asset('default_images/news-default.jpg');
 }
 
+function resolve_media_image(?string $path, string $default, array $subDirs = []): string
+{
+    if (empty($path) || strtolower(trim((string)$path)) === 'null') {
+        return asset($default);
+    }
+    $cleanPath = ltrim(urldecode(trim((string)$path)), '/\\');
+    if (preg_match('~^(https?://|data:)~i', $cleanPath)) {
+        if (str_contains($cleanPath, 'ui-avatars.com')) {
+            return asset($default);
+        }
+        return $cleanPath;
+    }
+    $base = defined('BASE_PATH') ? BASE_PATH : dirname(__DIR__);
+
+    // 1. Kiểm tra trực tiếp tại public/$cleanPath
+    $realPath = $base . '/public/' . $cleanPath;
+    if (file_exists($realPath) && !is_dir($realPath)) {
+        return asset($cleanPath);
+    }
+
+    // 2. Kiểm tra các thư mục con tiềm năng
+    foreach ($subDirs as $dir) {
+        $candidate = trim($dir, '/\\') . '/' . $cleanPath;
+        $candidatePath = $base . '/public/' . $candidate;
+        if (file_exists($candidatePath) && !is_dir($candidatePath)) {
+            return asset($candidate);
+        }
+    }
+
+    return asset($default);
+}
+
 function course_image(?string $path): string
 {
-    return get_image($path, 'default_images/course-default.jpg');
+    return resolve_media_image($path, 'default_images/course-default.jpg', [
+        'uploads/courses',
+        'library_images/courses'
+    ]);
 }
 
 function document_image(?string $path): string
 {
-    return get_image($path, 'default_images/document-default.jpg');
+    return resolve_media_image($path, 'default_images/document-default.jpg', [
+        'uploads/documents',
+        'uploads/documents/images',
+        'library_images/documents',
+        'library_images/work_sheet_image'
+    ]);
 }
 
 function news_image(?string $path): string
 {
-    return get_image($path, 'default_images/news-default.jpg');
+    return resolve_media_image($path, 'default_images/news-default.jpg', [
+        'uploads/news',
+        'library_images/news'
+    ]);
 }
 
 function default_class_image(): string
@@ -219,7 +265,10 @@ function default_class_image(): string
 
 function class_image(?string $path): string
 {
-    return get_image($path, 'default_images/class-default.jpg');
+    return resolve_media_image($path, 'default_images/class-default.jpg', [
+        'uploads/classes',
+        'library_images/class'
+    ]);
 }
 
 function default_quiz_image(?string $skill = null): string

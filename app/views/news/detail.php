@@ -241,13 +241,32 @@ $newsContent = preg_replace_callback(
                 <?php endif; ?>
             </div>
             
+            <?php 
+                $newsThumb = news_image($article['thumbnail'] ?? null);
+                $hasThumb = !empty($article['thumbnail']) && strtolower(trim((string)$article['thumbnail'])) !== 'null';
+            ?>
+            <?php if ($hasThumb): ?>
+                <div class="news-detail-featured-image mb-4 overflow-hidden rounded-4 shadow-sm" style="max-height: 420px; background: #f1f5f9;">
+                    <img src="<?= $newsThumb ?>" 
+                         alt="<?= htmlspecialchars($article['title']) ?>" 
+                         class="w-100 object-fit-cover" 
+                         style="max-height: 420px; width: 100%; display: block;"
+                         onerror="this.onerror=null;this.src='<?= default_news_image() ?>';">
+                </div>
+            <?php endif; ?>
+            
             <div class="news-detail-body">
                 <?php echo $newsContent; ?>
             </div>
             
-            <a href="<?php echo url('tin-tuc'); ?>" class="back-link">
-                <i class="fas fa-arrow-left-long"></i> Quay lại danh sách tin tức
-            </a>
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-4 pt-2 border-top border-light">
+                <a href="<?php echo url('tin-tuc'); ?>" class="back-link me-2">
+                    <i class="fas fa-arrow-left-long me-1"></i> Quay lại danh sách tin tức
+                </a>
+                <a href="<?php echo url(); ?>#section-news" class="btn btn-sm btn-outline-warning text-dark rounded-pill px-3 py-1.5 fw-semibold text-decoration-none">
+                    <i class="fas fa-house text-warning me-1.5"></i> Về mục Tin tức trang chủ
+                </a>
+            </div>
             
         </div>
     </div>

@@ -55,7 +55,7 @@
 
         <!-- 2. Lọc nâng cao xổ xuống (Advanced Filter Panel) -->
         <div class="collapse <?= $hasAdv ? 'show' : '' ?> mb-4" id="advancedTeacherFilter">
-            <div class="card card-body border-0 shadow-sm rounded-4 p-4" style="background: #f8fafc; border: 1px solid rgba(22,83,142,0.1) !important;">
+            <div class="card card-body border-0 shadow-sm rounded-4 p-4 teacher-filter-card">
                 <form action="<?= url('giao-vien') ?>" method="GET" class="row g-3 align-items-end">
                     <input type="hidden" name="spec" value="<?= htmlspecialchars($curSpec) ?>">
                     
@@ -147,7 +147,7 @@
                 <ul class="pagination pagination-sm mb-0 gap-1">
                     <li class="page-item <?= $curP <= 1 ? 'disabled' : '' ?>">
                         <a class="page-link rounded-pill px-3 py-1.5 <?= $curP <= 1 ? 'text-muted' : 'text-primary' ?>"
-                           href="<?= url('giao-vien?' . http_build_query(array_merge($_GET, ['page' => $curP - 1]))) ?>">
+                           href="<?= $curP <= 1 ? 'javascript:void(0)' : url('giao-vien?' . http_build_query(array_merge($_GET, ['page' => $curP - 1]))) ?>">
                             <i class="fas fa-chevron-left me-1"></i>Trước
                         </a>
                     </li>
@@ -177,7 +177,7 @@
 
                     <li class="page-item <?= $curP >= $totP ? 'disabled' : '' ?>">
                         <a class="page-link rounded-pill px-3 py-1.5 <?= $curP >= $totP ? 'text-muted' : 'text-primary' ?>"
-                           href="<?= url('giao-vien?' . http_build_query(array_merge($_GET, ['page' => $curP + 1]))) ?>">
+                           href="<?= $curP >= $totP ? 'javascript:void(0)' : url('giao-vien?' . http_build_query(array_merge($_GET, ['page' => $curP + 1]))) ?>">
                             Sau<i class="fas fa-chevron-right ms-1"></i>
                         </a>
                     </li>
@@ -189,7 +189,7 @@
 
     <div class="text-center mt-5">
         <p class="text-secondary mb-3">Muốn được giảng viên tư vấn lộ trình phù hợp với trình độ của bạn?</p>
-        <button type="button" class="btn btn-primary-custom lumina-gradient text-white btn-custom px-5 py-3 fw-bold border-0" data-bs-toggle="modal" data-bs-target="#registerModal">
+        <button type="button" class="btn btn-hero-primary px-5 py-3 fw-bold" data-bs-toggle="modal" data-bs-target="#registerModal">
             <i class="fas fa-pen-to-square me-2"></i>Đăng ký tư vấn miễn phí
         </button>
     </div>
@@ -203,6 +203,10 @@
     font-size: 0.8rem;
     padding: 8px 18px;
     border-radius: 50px;
+}
+.teacher-filter-card {
+    background: #f8fafc;
+    border: 1px solid rgba(22,83,142,0.1) !important;
 }
 .teacher-page-card {
     background: #fff;
@@ -222,6 +226,10 @@
     font-size: 0.75rem;
     padding: 6px 12px;
     border-radius: 50px;
+}
+[data-theme="dark"] .teacher-filter-card {
+    background: #161b27 !important;
+    border-color: rgba(255,255,255,0.08) !important;
 }
 [data-theme="dark"] .teacher-page-card { background: #161b27; border-color: rgba(255,255,255,0.08); }
 [data-theme="dark"] .teachers-page-badge { background: rgba(244,152,25,0.12); color: #F49819; }

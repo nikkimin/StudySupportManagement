@@ -74,7 +74,7 @@ function homeCourseBadge(string $name): array
 <!-- ============================================================ -->
 <!-- HERO -->
 <!-- ============================================================ -->
-<section class="hero-section rounded-4 mb-5 overflow-hidden position-relative">
+<section class="hero-section rounded-4 mb-4 overflow-hidden position-relative" id="home-hero">
     <div class="row g-0 align-items-center">
         <div class="col-lg-7 p-4 p-md-5">
             <div class="d-inline-flex align-items-center hero-badge mb-3">
@@ -163,9 +163,148 @@ function homeCourseBadge(string $name): array
 </section>
 
 <!-- ============================================================ -->
+<!-- VERTICAL MILESTONE TRACKER (LEFT RAIL) -->
+<!-- ============================================================ -->
+<aside class="home-milestone-rail" id="homeMilestoneNav" aria-label="Cột mốc nội dung Trang chủ">
+    <div class="milestone-track-container">
+        <!-- Connecting Spine Lines -->
+        <div class="milestone-spine-bg" aria-hidden="true"></div>
+        <div class="milestone-spine-progress" id="milestoneProgressLine" aria-hidden="true"></div>
+
+        <ul class="milestone-list list-unstyled mb-0">
+            <!-- 01: Hero / Trang chủ -->
+            <li class="milestone-item">
+                <a href="#home-hero" class="milestone-link active" data-target="home-hero" title="01. Trang chủ">
+                    <span class="milestone-node">
+                        <i class="fas fa-house"></i>
+                    </span>
+                    <span class="milestone-label">
+                        <span class="milestone-step">01</span>
+                        <span class="milestone-title">Trang chủ</span>
+                    </span>
+                </a>
+            </li>
+
+            <!-- 02: Về chúng tôi -->
+            <li class="milestone-item">
+                <a href="#section-about" class="milestone-link" data-target="section-about" title="02. Về chúng tôi">
+                    <span class="milestone-node">
+                        <i class="fas fa-building-columns"></i>
+                    </span>
+                    <span class="milestone-label">
+                        <span class="milestone-step">02</span>
+                        <span class="milestone-title">Về chúng tôi</span>
+                    </span>
+                </a>
+            </li>
+
+            <!-- 03: Lộ trình & Khóa học -->
+            <li class="milestone-item">
+                <a href="#section-roadmap" class="milestone-link" data-target="section-roadmap" title="03. Lộ trình & Khóa học">
+                    <span class="milestone-node">
+                        <i class="fas fa-graduation-cap"></i>
+                    </span>
+                    <span class="milestone-label">
+                        <span class="milestone-step">03</span>
+                        <span class="milestone-title">Lộ trình &amp; Khóa học</span>
+                    </span>
+                </a>
+            </li>
+
+            <!-- 04: Tin tức -->
+            <li class="milestone-item">
+                <a href="#section-news" class="milestone-link" data-target="section-news" title="04. Tin tức & Sự kiện">
+                    <span class="milestone-node">
+                        <i class="fas fa-newspaper"></i>
+                    </span>
+                    <span class="milestone-label">
+                        <span class="milestone-step">04</span>
+                        <span class="milestone-title">Tin tức &amp; Sự kiện</span>
+                    </span>
+                </a>
+            </li>
+
+            <!-- 05: Tài liệu -->
+            <li class="milestone-item">
+                <a href="#section-documents" class="milestone-link" data-target="section-documents" title="05. Tài liệu & Đề thi">
+                    <span class="milestone-node">
+                        <i class="fas fa-book-open"></i>
+                    </span>
+                    <span class="milestone-label">
+                        <span class="milestone-step">05</span>
+                        <span class="milestone-title">Tài liệu &amp; Đề thi</span>
+                    </span>
+                </a>
+            </li>
+
+            <!-- 06: Giảng viên -->
+            <li class="milestone-item">
+                <a href="#section-teachers" class="milestone-link" data-target="section-teachers" title="06. Đội ngũ giảng viên">
+                    <span class="milestone-node">
+                        <i class="fas fa-chalkboard-user"></i>
+                    </span>
+                    <span class="milestone-label">
+                        <span class="milestone-step">06</span>
+                        <span class="milestone-title">Giảng viên</span>
+                    </span>
+                </a>
+            </li>
+
+            <!-- 07: Thành tích -->
+            <li class="milestone-item">
+                <a href="#section-achievements" class="milestone-link" data-target="section-achievements" title="07. Thành tích & Cảm nhận">
+                    <span class="milestone-node">
+                        <i class="fas fa-trophy"></i>
+                    </span>
+                    <span class="milestone-label">
+                        <span class="milestone-step">07</span>
+                        <span class="milestone-title">Thành tích học viên</span>
+                    </span>
+                </a>
+            </li>
+
+            <!-- 08: Cơ sở -->
+            <li class="milestone-item">
+                <a href="#section-campuses" class="milestone-link" data-target="section-campuses" title="08. Cơ sở đào tạo">
+                    <span class="milestone-node">
+                        <i class="fas fa-location-dot"></i>
+                    </span>
+                    <span class="milestone-label">
+                        <span class="milestone-step">08</span>
+                        <span class="milestone-title">Cơ sở Hải Phòng</span>
+                    </span>
+                </a>
+            </li>
+
+            <!-- 09: Đăng ký tư vấn -->
+            <li class="milestone-item">
+                <a href="#" class="milestone-link milestone-link-cta" data-bs-toggle="modal" data-bs-target="#registerModal" title="09. Đăng ký học">
+                    <span class="milestone-node">
+                        <i class="fas fa-pen-to-square"></i>
+                    </span>
+                    <span class="milestone-label">
+                        <span class="milestone-step">09</span>
+                        <span class="milestone-title">Đăng ký tư vấn</span>
+                    </span>
+                </a>
+            </li>
+        </ul>
+    </div>
+</aside>
+
+<!-- Backdrop overlay for mobile drawer -->
+<div class="milestone-mobile-backdrop d-xl-none" id="milestoneMobileBackdrop"></div>
+
+<!-- Mobile Floating Trigger Button -->
+<button class="milestone-mobile-trigger d-xl-none" id="milestoneMobileTrigger" aria-label="Mục lục các phần trang chủ" title="Mục lục các phần">
+    <i class="fas fa-route"></i>
+    <span>Mục lục</span>
+</button>
+
+<!-- ============================================================ -->
 <!-- VỀ CHÚNG TÔI: LOGIN LANGUAGE - UNLOCK YOUR SUCCESS -->
 <!-- ============================================================ -->
-<section class="about-intro-section rounded-4 p-4 p-md-5 mb-5 position-relative">
+<section class="about-intro-section rounded-4 p-4 p-md-5 mb-5 position-relative" id="section-about">
     <div class="row align-items-center g-4">
         <div class="col-lg-7">
             <span class="badge about-intro-badge mb-3">
@@ -355,9 +494,9 @@ function homeCourseBadge(string $name): array
 </section>
 
 <!-- ============================================================ -->
-<!-- LỘ TRÌNH HỌC (TEASER) -->
+<!-- LỘ TRÌNH HỌC & KHÓA HỌC (TEASER) -->
 <!-- ============================================================ -->
-<section class="mb-5">
+<section class="mb-5" id="section-roadmap">
     <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
         <div>
             <h2 class="fw-bolder text-primary-custom mb-1" style="font-size:1.9rem; letter-spacing:-0.5px;">Lộ trình học IELTS</h2>
@@ -368,18 +507,42 @@ function homeCourseBadge(string $name): array
         </a>
     </div>
 
-    <div class="row g-3 justify-content-center">
+    <div class="row g-3 justify-content-center" id="section-courses">
         <?php foreach ($courses as $course): [$badgeText, $gradient] = homeCourseBadge($course['name']); ?>
-            <div class="col-6 col-sm-4 col-md-3 col-lg-auto d-flex">
-                <a href="<?= url('courses/' . $course['id']) ?>" class="card course-public-card text-decoration-none text-dark w-100 shadow-sm border-0 p-3 text-center">
-                    <div class="course-circle-badge mx-auto my-2 d-flex align-items-center justify-content-center text-white fw-bold shadow"
-                         style="background: <?= $gradient ?>; width: 96px; height: 96px; border-radius: 50%; white-space: pre-line; line-height: 1.2; font-size: 0.68rem;">
-                        <?= $badgeText ?>
+            <div class="col-6 col-sm-6 col-md-4 col-lg-3 d-flex">
+                <div class="card course-public-card text-dark w-100 shadow-sm border-0 overflow-hidden d-flex flex-column transition-all">
+                    <a href="<?= url('lo-trinh?course_id=' . (int)$course['id']) ?>" class="position-relative overflow-hidden d-block text-decoration-none" style="height: 135px; background: #e8eef8;">
+                        <img src="<?= course_image($course['thumbnail'] ?? null) ?>" 
+                             alt="<?= e($course['name']) ?>" 
+                             class="w-100 h-100 object-fit-cover transition-transform" 
+                             onerror="this.onerror=null;this.src='<?= default_course_image() ?>';">
+                        <span class="badge position-absolute top-0 start-0 m-2 shadow-sm fw-bold" 
+                              style="background: <?= $gradient ?>; color: #fff; font-size: 0.72rem; padding: 4px 8px; border-radius: 6px;">
+                            <?= e(explode("\n", $badgeText)[0]) ?>
+                        </span>
+                        <?php if (!empty($course['target_score'])): ?>
+                        <span class="badge position-absolute bottom-0 end-0 m-2 shadow-sm fw-bold" 
+                              style="background: rgba(0,0,0,0.68); color: #fff; font-size: 0.7rem; backdrop-filter: blur(4px);">
+                            Target: <?= e($course['target_score']) ?>
+                        </span>
+                        <?php endif; ?>
+                    </a>
+                    <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between text-center">
+                        <a href="<?= url('lo-trinh?course_id=' . (int)$course['id']) ?>" class="text-decoration-none">
+                            <h6 class="course-card-title fw-bold text-uppercase mb-2 text-dark" style="font-size: 0.88rem;">
+                                <?= e($course['name']) ?>
+                            </h6>
+                        </a>
+                        <div class="d-flex flex-column gap-1.5 pt-1">
+                            <a href="<?= url('lo-trinh?course_id=' . (int)$course['id']) ?>" class="btn btn-sm btn-primary-custom text-white fw-bold py-1.5 px-2 rounded-pill text-nowrap shadow-sm" style="font-size: 0.78rem;">
+                                <i class="fas fa-route me-1"></i>Xem lộ trình chi tiết
+                            </a>
+                            <a href="<?= url('courses/' . (int)$course['id']) ?>" class="text-muted small text-decoration-none pt-1" style="font-size: 0.75rem;">
+                                Thông tin khóa học <i class="fas fa-chevron-right ms-0.5" style="font-size: 0.65rem;"></i>
+                            </a>
+                        </div>
                     </div>
-                    <h6 class="course-card-title fw-bold text-uppercase mb-0 mt-1 text-dark" style="font-size: 0.78rem;">
-                        <?= e($course['name']) ?>
-                    </h6>
-                </a>
+                </div>
             </div>
         <?php endforeach; ?>
     </div>
@@ -389,7 +552,7 @@ function homeCourseBadge(string $name): array
 <!-- TIN TỨC MỚI NHẤT -->
 <!-- ============================================================ -->
 <?php if (!empty($newsList)): ?>
-<section class="mb-5">
+<section class="mb-5" id="section-news">
     <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
         <div>
             <h2 class="fw-bolder text-primary-custom mb-1" style="font-size:1.9rem; letter-spacing:-0.5px;">Tin tức &amp; sự kiện</h2>
@@ -400,22 +563,14 @@ function homeCourseBadge(string $name): array
         </a>
     </div>
     <div class="row g-4">
-        <?php foreach ($newsList as $news):
-            $thumb = !empty($news['thumbnail']) ? trim($news['thumbnail']) : '';
-            if ($thumb === '' || strtolower($thumb) === 'null') {
-                $thumb = default_news_image();
-            } elseif (preg_match('~^(https?://|data:)~i', $thumb)) {
-                // giữ nguyên
-            } elseif (preg_match('~^([\\/]?storage|[\\/]?uploads?)[\\/].+~i', $thumb)) {
-                $thumb = get_image(ltrim($thumb, '/'), 'default_images/news-default.jpg');
-            } else {
-                $thumb = get_image('uploads/news/' . ltrim($thumb, '/'), 'default_images/news-default.jpg');
-            }
-        ?>
+        <?php foreach ($newsList as $news): ?>
             <div class="col-md-4">
                 <a href="<?= url('news/' . $news['slug']) ?>" class="text-decoration-none">
                     <div class="home-news-card h-100">
-                        <img src="<?= $thumb ?>" class="home-news-thumb" alt="<?= e($news['title']) ?>">
+                        <img src="<?= news_image($news['thumbnail'] ?? null) ?>" 
+                             class="home-news-thumb" 
+                             alt="<?= e($news['title']) ?>"
+                             onerror="this.onerror=null;this.src='<?= default_news_image() ?>';">
                         <div class="p-4">
                             <span class="text-muted small"><i class="far fa-clock me-1"></i><?= formatDate($news['created_at']) ?></span>
                             <h6 class="fw-bold mt-2 mb-2 text-dark"><?= e($news['title']) ?></h6>
@@ -433,7 +588,7 @@ function homeCourseBadge(string $name): array
 <!-- KHO TÀI LIỆU MẪU -->
 <!-- ============================================================ -->
 <?php if (!empty($documents)): ?>
-<section class="mb-5">
+<section class="mb-5" id="section-documents">
     <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
         <div>
             <h2 class="fw-bolder text-primary-custom mb-1" style="font-size:1.9rem; letter-spacing:-0.5px;">Kho tài liệu học tập</h2>
@@ -464,7 +619,7 @@ function homeCourseBadge(string $name): array
 <!-- GIẢNG VIÊN (TEASER) -->
 <!-- ============================================================ -->
 <?php if (!empty($teachers)): ?>
-<section class="mb-5">
+<section class="mb-5" id="section-teachers">
     <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
         <div>
             <h2 class="fw-bolder text-primary-custom mb-1" style="font-size:1.9rem; letter-spacing:-0.5px;">Đội ngũ giảng viên</h2>
@@ -494,7 +649,7 @@ function homeCourseBadge(string $name): array
 <!-- ============================================================ -->
 <!-- BẢNG VÀNG THÀNH TÍCH & CẢM NHẬN HỌC VIÊN -->
 <!-- ============================================================ -->
-<section class="mb-5">
+<section class="mb-5" id="section-achievements">
     <div class="text-center mb-4">
         <span class="badge about-intro-badge mb-2"><i class="fas fa-trophy me-1"></i> Minh chứng chất lượng</span>
         <h2 class="fw-bolder text-primary-custom" style="font-size:1.9rem; letter-spacing:-0.5px;">Bảng vàng thành tích &amp; Cảm nhận học viên</h2>
@@ -711,7 +866,7 @@ function homeCourseBadge(string $name): array
 <!-- ============================================================ -->
 <!-- HỆ THỐNG 3 CƠ SỞ ĐÀO TẠO TẠI HẢI PHÒNG -->
 <!-- ============================================================ -->
-<section class="campus-section rounded-4 p-4 p-md-5 mb-5 text-white position-relative">
+<section class="campus-section rounded-4 p-4 p-md-5 mb-5 text-white position-relative" id="section-campuses">
     <div class="text-center mb-4">
         <span class="badge hero-badge mb-2"><i class="fas fa-location-dot me-1"></i> Cơ sở đào tạo</span>
         <h2 class="fw-bolder text-white" style="font-size:1.9rem; letter-spacing:-0.5px;">Hệ thống cơ sở đào tạo tại Hải Phòng</h2>
@@ -1429,4 +1584,430 @@ function homeCourseBadge(string $name): array
     opacity: 0.5;
     filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.4));
 }
+
+/* ============================================================ */
+/* VERTICAL MILESTONE TRACKER (LEFT RAIL) */
+/* ============================================================ */
+.home-milestone-rail {
+    position: fixed;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1025;
+    pointer-events: none;
+    transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.milestone-track-container {
+    position: relative;
+    pointer-events: auto;
+    padding: 10px 0;
+}
+
+/* Background spine line */
+.milestone-spine-bg {
+    position: absolute;
+    left: 18px;
+    top: 20px;
+    bottom: 20px;
+    width: 3px;
+    background: rgba(22, 83, 142, 0.12);
+    border-radius: 4px;
+    z-index: 1;
+}
+
+/* Filled progress line */
+.milestone-spine-progress {
+    position: absolute;
+    left: 18px;
+    top: 20px;
+    height: 0;
+    width: 3px;
+    background: linear-gradient(180deg, #F49819 0%, #e65c00 100%);
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(244, 152, 25, 0.5);
+    z-index: 1;
+    transition: height 0.25s ease;
+}
+
+.milestone-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    z-index: 2;
+}
+
+.milestone-item {
+    position: relative;
+}
+
+.milestone-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+}
+
+/* Circular node icon */
+.milestone-node {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid rgba(22, 83, 142, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.92rem;
+    color: #16538E;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    z-index: 3;
+    flex-shrink: 0;
+}
+
+/* Label Pill alongside (Chỉ hiện khi hover qua) */
+.milestone-label {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%) translateX(-8px);
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(22, 83, 142, 0.15);
+    border-radius: 50px;
+    padding: 6px 14px;
+    margin-left: 10px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+    z-index: 10;
+}
+
+.milestone-step {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #F49819;
+    letter-spacing: 0.5px;
+}
+
+.milestone-title {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: #0d1c38;
+}
+
+/* Hover effects: CHỈ HIỂN THỊ TÊN MỤC KHI HOVER QUA */
+.milestone-link:hover .milestone-node {
+    transform: scale(1.12);
+    border-color: #F49819;
+    color: #F49819;
+    box-shadow: 0 4px 16px rgba(244, 152, 25, 0.35);
+}
+
+.milestone-link:hover .milestone-label {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateY(-50%) translateX(0) !important;
+}
+
+/* Active State (Node sáng rực, label chỉ hiện khi hover) */
+.milestone-link.active .milestone-node {
+    background: #F49819 !important;
+    color: #ffffff !important;
+    border-color: #ffffff !important;
+    transform: scale(1.16);
+    box-shadow: 0 0 0 4px rgba(244, 152, 25, 0.25), 0 6px 20px rgba(244, 152, 25, 0.5) !important;
+}
+
+.milestone-link.active:hover .milestone-label {
+    background: #16538E !important;
+    border-color: #16538E !important;
+    box-shadow: 0 6px 20px rgba(22, 83, 142, 0.3) !important;
+}
+
+.milestone-link.active:hover .milestone-step {
+    color: #F49819;
+}
+
+.milestone-link.active:hover .milestone-title {
+    color: #ffffff !important;
+    font-weight: 700;
+}
+
+/* Call To Action milestone link */
+.milestone-link-cta .milestone-node {
+    border-color: #F49819;
+    color: #F49819;
+}
+
+/* Dark Mode */
+[data-theme="dark"] .milestone-spine-bg {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .milestone-node {
+    background: #121929;
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #cbd5e1;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .milestone-label {
+    background: rgba(18, 25, 41, 0.95);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .milestone-title {
+    color: #f1f5f9;
+}
+
+[data-theme="dark"] .milestone-link.active .milestone-node {
+    background: #F49819 !important;
+    color: #0c1524 !important;
+    border-color: #F49819 !important;
+    box-shadow: 0 0 0 4px rgba(244, 152, 25, 0.25), 0 0 24px rgba(244, 152, 25, 0.7) !important;
+}
+
+[data-theme="dark"] .milestone-link.active:hover .milestone-label {
+    background: #0f2444 !important;
+    border-color: #F49819 !important;
+}
+
+/* Responsive & Mobile Drawer */
+.milestone-mobile-trigger {
+    position: fixed;
+    bottom: 24px;
+    left: 20px;
+    z-index: 1030;
+    background: linear-gradient(135deg, #F49819 0%, #e65c00 100%);
+    color: #ffffff !important;
+    border: 2px solid #ffffff;
+    border-radius: 50px;
+    padding: 9px 18px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(244, 152, 25, 0.45);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.25s ease;
+}
+
+.milestone-mobile-trigger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(244, 152, 25, 0.6);
+}
+
+.milestone-mobile-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 1024;
+    transition: opacity 0.3s ease;
+}
+
+.milestone-mobile-backdrop.show {
+    display: block;
+}
+
+@media (max-width: 1199.98px) {
+    .home-milestone-rail {
+        left: -320px;
+        top: 0;
+        bottom: 0;
+        transform: none;
+        height: 100vh;
+        background: rgba(255, 255, 255, 0.98);
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+        padding: 80px 24px 30px;
+        overflow-y: auto;
+        pointer-events: auto;
+        border-right: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    [data-theme="dark"] .home-milestone-rail {
+        background: rgba(15, 23, 42, 0.98);
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .home-milestone-rail.open {
+        left: 0 !important;
+    }
+
+    .milestone-label {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: none !important;
+    }
+}
+
+/* Offset for sections when scrolled to */
+#home-hero,
+#section-about,
+#section-courses,
+#section-roadmap,
+#section-news,
+#section-documents,
+#section-teachers,
+#section-achievements,
+#section-campuses {
+    scroll-margin-top: 90px;
+}
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const milestoneLinks = document.querySelectorAll('.milestone-link[data-target]');
+    const progressLine = document.getElementById('milestoneProgressLine');
+    const mobileTrigger = document.getElementById('milestoneMobileTrigger');
+    const mobileBackdrop = document.getElementById('milestoneMobileBackdrop');
+    const milestoneRail = document.getElementById('homeMilestoneNav');
+
+    // Smooth scroll on milestone click
+    milestoneLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            const targetId = this.getAttribute('data-target');
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) {
+                e.preventDefault();
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                // Close mobile drawer if open
+                if (milestoneRail && milestoneRail.classList.contains('open')) {
+                    milestoneRail.classList.remove('open');
+                    if (mobileBackdrop) mobileBackdrop.classList.remove('show');
+                }
+            }
+        });
+    });
+
+    // Mobile drawer toggle
+    if (mobileTrigger && milestoneRail) {
+        mobileTrigger.addEventListener('click', function() {
+            milestoneRail.classList.toggle('open');
+            if (mobileBackdrop) mobileBackdrop.classList.toggle('show');
+        });
+    }
+
+    if (mobileBackdrop && milestoneRail) {
+        mobileBackdrop.addEventListener('click', function() {
+            milestoneRail.classList.remove('open');
+            mobileBackdrop.classList.remove('show');
+        });
+    }
+
+    // ScrollSpy & Progress Spine calculation
+    const targets = Array.from(milestoneLinks).map(link => {
+        const id = link.getAttribute('data-target');
+        return {
+            id: id,
+            link: link,
+            node: link.querySelector('.milestone-node'),
+            el: document.getElementById(id)
+        };
+    }).filter(item => item.el !== null);
+
+    function updateMilestone() {
+        const scrollPos = window.scrollY + 160;
+        let activeIdx = 0;
+
+        for (let i = 0; i < targets.length; i++) {
+            const top = targets[i].el.offsetTop;
+            if (scrollPos >= top) {
+                activeIdx = i;
+            }
+        }
+
+        targets.forEach((item, idx) => {
+            if (idx === activeIdx) {
+                item.link.classList.add('active');
+            } else {
+                item.link.classList.remove('active');
+            }
+        });
+
+        // Update progress spine height
+        if (progressLine && targets.length > 1 && targets[activeIdx].node) {
+            const firstNode = targets[0].node;
+            const activeNode = targets[activeIdx].node;
+            const firstTop = firstNode.offsetTop + firstNode.offsetHeight / 2;
+            const activeTop = activeNode.offsetTop + activeNode.offsetHeight / 2;
+            const height = Math.max(0, activeTop - firstTop);
+            progressLine.style.height = height + 'px';
+        }
+    }
+
+    let ticking = false;
+    window.addEventListener('scroll', function() {
+        if (!ticking) {
+            window.requestAnimationFrame(function() {
+                updateMilestone();
+                ticking = false;
+            });
+            ticking = true;
+        }
+    }, { passive: true });
+
+    window.addEventListener('resize', updateMilestone);
+    updateMilestone();
+
+    // 1. Ghi nhớ vị trí mốc khi người dùng nhấp vào xem chi tiết bài viết, khóa học, tài liệu...
+    document.addEventListener('click', function(e) {
+        const link = e.target.closest('a');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+
+        // Tìm section cha gần nhất có ID để lưu vết
+        const parentSection = link.closest('section[id], div[id^="section-"]');
+        if (parentSection && parentSection.id) {
+            sessionStorage.setItem('home_return_target', parentSection.id);
+        }
+    });
+
+    // 2. Tự động cuộn về đúng vị trí mốc khi quay lại trang chủ (qua Back button, Logo hoặc Hash)
+    function restoreScrollPosition() {
+        let targetId = null;
+
+        if (window.location.hash && window.location.hash.length > 1) {
+            targetId = window.location.hash.substring(1);
+        } else {
+            const savedId = sessionStorage.getItem('home_return_target');
+            if (savedId) {
+                targetId = savedId;
+                sessionStorage.removeItem('home_return_target');
+            }
+        }
+
+        if (targetId) {
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) {
+                setTimeout(function() {
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    updateMilestone();
+                }, 250);
+            }
+        }
+    }
+
+    restoreScrollPosition();
+});
+</script>

@@ -452,22 +452,17 @@
                         <div class="card doc-card p-3">
                             <div class="d-flex align-items-start gap-3">
                                 <?php 
-                                    $thumb = !empty($doc['thumbnail']) ? trim($doc['thumbnail']) : '';
-                                    if ($thumb === '' || strtolower($thumb) === 'null') {
-                                        $thumb = default_document_image();
-                                    } elseif (!preg_match('~^(https?://|data:)~i', $thumb)) {
-                                        $thumb = get_image($thumb, 'default_images/document-default.jpg');
-                                    }
+                                    $thumb = document_image($doc['thumbnail'] ?? null);
                                     $cat = $doc['category'] ?? 'tai-lieu';
                                     $isPracticeExam = in_array($cat, ['bo-de-r', 'bo-de-l', 'bo-de-w']);
                                     $aType = $doc['access_type'] ?? ($doc['is_internal'] ? 'internal' : 'public');
                                 ?>
-                                <img src="<?= $thumb ?>" class="doc-thumb" alt="<?= htmlspecialchars($doc['title']) ?>">
+                                <img src="<?= $thumb ?>" class="doc-thumb" alt="<?= htmlspecialchars($doc['title']) ?>" onerror="this.onerror=null;this.src='<?= default_document_image() ?>';">
                                 
                                 <div class="d-flex flex-column flex-grow-1 position-relative" style="min-height: 110px;">
                                     
                                     <div class="d-flex justify-content-between align-items-start mb-2" style="padding-right: 5px;">
-                                        <h5 class="fw-bold mb-0" style="max-width: 60%; font-size: 17px; line-height: 1.4;">
+                                        <h5 class="fw-bold mb-0 flex-grow-1 me-2" style="font-size: 17px; line-height: 1.4;">
                                             <a href="<?= url('tai-lieu/' . $doc['slug']) ?>" class="doc-title-link">
                                                 <?= htmlspecialchars($doc['title']) ?>
                                             </a>
@@ -588,43 +583,43 @@
                 <?php if ($totP > 1): ?>
                     <nav aria-label="Page navigation">
                         <ul class="pagination pagination-sm mb-0 gap-1">
-                            <li class="page-item <?= $curP <= 1 ? 'disabled' : '' ?>">
-                                <a class="page-link rounded-pill px-3 py-1.5 <?= $curP <= 1 ? 'text-muted' : 'text-primary' ?>"
-                                   href="<?= url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => $curP - 1]))) ?>">
-                                    <i class="fas fa-chevron-left me-1"></i>Trước
+                        <li class="page-item <?= $curP <= 1 ? 'disabled' : '' ?>">
+                            <a class="page-link rounded-pill px-3 py-1.5 <?= $curP <= 1 ? 'text-muted' : 'text-primary' ?>"
+                               href="<?= $curP <= 1 ? 'javascript:void(0)' : url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => $curP - 1]))) ?>">
+                                <i class="fas fa-chevron-left me-1"></i>Trước
+                            </a>
+                        </li>
+                        <?php 
+                            $startP = max(1, $curP - 2);
+                            $endP   = min($totP, $curP + 2);
+                            if ($startP > 1):
+                        ?>
+                            <li class="page-item"><a class="page-link rounded-circle text-center" style="width:34px;height:34px;line-height:20px;" href="<?= url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => 1]))) ?>">1</a></li>
+                            <?php if ($startP > 2): ?><li class="page-item disabled"><span class="page-link border-0">…</span></li><?php endif; ?>
+                        <?php endif; ?>
+
+                        <?php for ($p = $startP; $p <= $endP; $p++): ?>
+                            <li class="page-item <?= $p === $curP ? 'active' : '' ?>">
+                                <a class="page-link rounded-circle text-center fw-bold <?= $p === $curP ? 'bg-primary text-white border-primary shadow-sm' : 'text-dark' ?>"
+                                   style="width:34px;height:34px;line-height:20px;"
+                                   href="<?= url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => $p]))) ?>">
+                                    <?= $p ?>
                                 </a>
                             </li>
-                            <?php 
-                                $startP = max(1, $curP - 2);
-                                $endP   = min($totP, $curP + 2);
-                                if ($startP > 1):
-                            ?>
-                                <li class="page-item"><a class="page-link rounded-circle text-center" style="width:34px;height:34px;line-height:20px;" href="<?= url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => 1]))) ?>">1</a></li>
-                                <?php if ($startP > 2): ?><li class="page-item disabled"><span class="page-link border-0">…</span></li><?php endif; ?>
-                            <?php endif; ?>
+                        <?php endfor; ?>
 
-                            <?php for ($p = $startP; $p <= $endP; $p++): ?>
-                                <li class="page-item <?= $p === $curP ? 'active' : '' ?>">
-                                    <a class="page-link rounded-circle text-center fw-bold <?= $p === $curP ? 'bg-primary text-white border-primary shadow-sm' : 'text-dark' ?>"
-                                       style="width:34px;height:34px;line-height:20px;"
-                                       href="<?= url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => $p]))) ?>">
-                                        <?= $p ?>
-                                    </a>
-                                </li>
-                            <?php endfor; ?>
+                        <?php if ($endP < $totP): ?>
+                            <?php if ($endP < $totP - 1): ?><li class="page-item disabled"><span class="page-link border-0">…</span></li><?php endif; ?>
+                            <li class="page-item"><a class="page-link rounded-circle text-center" style="width:34px;height:34px;line-height:20px;" href="<?= url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => $totP]))) ?>"><?= $totP ?></a></li>
+                        <?php endif; ?>
 
-                            <?php if ($endP < $totP): ?>
-                                <?php if ($endP < $totP - 1): ?><li class="page-item disabled"><span class="page-link border-0">…</span></li><?php endif; ?>
-                                <li class="page-item"><a class="page-link rounded-circle text-center" style="width:34px;height:34px;line-height:20px;" href="<?= url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => $totP]))) ?>"><?= $totP ?></a></li>
-                            <?php endif; ?>
-
-                            <li class="page-item <?= $curP >= $totP ? 'disabled' : '' ?>">
-                                <a class="page-link rounded-pill px-3 py-1.5 <?= $curP >= $totP ? 'text-muted' : 'text-primary' ?>"
-                                   href="<?= url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => $curP + 1]))) ?>">
-                                    Sau<i class="fas fa-chevron-right ms-1"></i>
-                                </a>
-                            </li>
-                        </ul>
+                        <li class="page-item <?= $curP >= $totP ? 'disabled' : '' ?>">
+                            <a class="page-link rounded-pill px-3 py-1.5 <?= $curP >= $totP ? 'text-muted' : 'text-primary' ?>"
+                               href="<?= $curP >= $totP ? 'javascript:void(0)' : url('tai-lieu?' . http_build_query(array_merge($_GET, ['page' => $curP + 1]))) ?>">
+                                Sau<i class="fas fa-chevron-right ms-1"></i>
+                            </a>
+                        </li>
+                    </ul>
                     </nav>
                 <?php endif; ?>
             </div>

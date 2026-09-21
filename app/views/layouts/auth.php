@@ -9,7 +9,8 @@
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     <link href="<?= e(asset('css/dashboard.css')) ?>" rel="stylesheet">
@@ -32,6 +33,54 @@
             flex-direction: column;
         }
         
+        :root {
+            --surface-container-lowest: #ffffff;
+            --surface-container-low: #F0F3FC;
+            --surface-container: #EEF0FA;
+        }
+        [data-theme="dark"] {
+            --surface-container-lowest: #161b27;
+            --surface-container-low: #0c1629;
+            --surface-container: #1e2433;
+        }
+
+        /* Hero & CTA Buttons dùng chung */
+        .btn-hero-primary {
+            background: linear-gradient(135deg, #F49819 0%, #e65c00 100%);
+            color: #ffffff !important;
+            border: 1px solid #F49819;
+            border-radius: 50px;
+            box-shadow: 0 4px 16px rgba(244, 152, 25, 0.35);
+            transition: all 0.25s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+        .btn-hero-primary:hover {
+            background: linear-gradient(135deg, #d9840f 0%, #cf5200 100%);
+            color: #ffffff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(244, 152, 25, 0.45);
+        }
+        .btn-hero-outline {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50px;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-hero-outline:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff !important;
+            transform: translateY(-2px);
+        }
+        
         /* Chuyển đổi Color Scheme từ Tailwind sang Bootstrap CSS Custom */
         .text-primary-custom { color: #16538E !important; }
         .text-light-green { color: #F49819 !important; }
@@ -47,19 +96,12 @@
             backdrop-filter: blur(16px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.2);
             box-shadow: 0px 4px 20px rgba(244, 152, 25, 0.35);
-            padding: 12px 5%; 
+            padding: 10px 5% !important; 
             position: sticky;
             top: 0;
             z-index: 1030;
             transition: all 0.3s ease;
         }
-        
-        .nav-link-custom {
-            color: #ffffff;
-            font-weight: 600;
-            transition: color 0.3s;
-        }
-        .nav-link-custom:hover { color: #16538E; }
         
         /* Card Layout */
         .main-card {

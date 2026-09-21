@@ -12,10 +12,37 @@ $guestName  = !empty($guestName) ? $guestName : 'bạn';
 $courseName = !empty($courseName) ? $courseName : 'Khóa học tiếng Anh';
 ?>
 
+<style>
+    [data-theme="dark"] .thank-you-card {
+        background: #111c30 !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        color: #f1f5f9;
+    }
+    [data-theme="dark"] .thank-you-card .alert-light {
+        background: #182641 !important;
+        color: #cbd5e1;
+    }
+    [data-theme="dark"] .thank-you-card .bg-white {
+        background-color: #182641 !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+        color: #cbd5e1;
+    }
+    [data-theme="dark"] .thank-you-card .text-dark {
+        color: #f8fafc !important;
+    }
+    [data-theme="dark"] .thank-you-card .text-secondary {
+        color: #94a3b8 !important;
+    }
+    [data-theme="dark"] .thank-you-urgent-box {
+        background: #252417 !important;
+        border-color: #715518 !important;
+    }
+</style>
+
 <div class="py-5" style="background: radial-gradient(circle at top right, rgba(22,83,142,0.06), transparent 70%);">
     <div class="container" style="max-width: 760px;">
         <!-- Card Chính -->
-        <div class="card border-0 shadow-lg overflow-hidden" style="border-radius: 24px;">
+        <div class="card thank-you-card border-0 shadow-lg overflow-hidden" style="border-radius: 24px;">
             <!-- Header Banner -->
             <div class="p-4 p-md-5 text-center text-white lumina-gradient position-relative">
                 <div class="mb-3">
@@ -25,7 +52,7 @@ $courseName = !empty($courseName) ? $courseName : 'Khóa học tiếng Anh';
                 </div>
                 <h2 class="fw-bold fs-3 mb-2">Đăng Ký Tư Vấn Thành Công!</h2>
                 <p class="mb-0 text-white-50" style="font-size: 1.05rem;">
-                    Cảm ơn <strong><?= e($guestName) ?></strong> đã quan tâm đến chương trình đào tạo tại English Center.
+                    Cảm ơn <strong><?= e($guestName) ?></strong> đã quan tâm đến chương trình đào tạo tại <?= e(APP_NAME) ?>.
                 </p>
             </div>
 
@@ -94,7 +121,7 @@ $courseName = !empty($courseName) ? $courseName : 'Khóa học tiếng Anh';
                 </div>
 
                 <!-- Hỗ trợ trực tiếp từ Phòng Học Vụ -->
-                <div class="p-4 rounded-4 mb-4" style="background: #FFF8E1; border: 1px solid #FFE082;">
+                <div class="p-4 rounded-4 mb-4 thank-you-urgent-box" style="background: #FFF8E1; border: 1px solid #FFE082;">
                     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
                         <div>
                             <h6 class="fw-bold text-dark mb-1">
@@ -123,7 +150,7 @@ $courseName = !empty($courseName) ? $courseName : 'Khóa học tiếng Anh';
                     <a href="<?= url('tai-lieu') ?>" class="btn btn-outline-secondary px-4 py-2.5 rounded-pill fw-bold">
                         <i class="fas fa-pen-ruler me-2"></i>Làm bài thi thử miễn phí
                     </a>
-                    <a href="<?= url('home') ?>" class="btn btn-primary-custom px-4 py-2.5 rounded-pill fw-bold shadow">
+                    <a href="<?= url('home') ?>" class="btn btn-hero-primary px-4 py-2.5 rounded-pill fw-bold shadow">
                         <i class="fas fa-house me-2"></i>Về trang chủ
                     </a>
                 </div>

@@ -265,20 +265,11 @@
             <div class="col-md-4">
                 <div class="card h-100 news-card border-0 d-flex flex-column position-relative">
                     <?php 
-                        $thumb = !empty($news['thumbnail']) ? trim($news['thumbnail']) : '';
-                        if ($thumb === '' || strtolower($thumb) === 'null') {
-                            $thumb = default_news_image();
-                        } elseif (preg_match('~^(https?://|data:)~i', $thumb)) {
-                            // Giữ nguyên URL đầy đủ hoặc data URI
-                        } elseif (preg_match('~^([\\/]?storage|[\\/]?uploads?)[\\/].+~i', $thumb)) {
-                            $thumb = get_image(ltrim($thumb, '/'), 'default_images/news-default.jpg');
-                        } else {
-                            $thumb = get_image('uploads/news/' . ltrim($thumb, '/'), 'default_images/news-default.jpg');
-                        }
+                        $thumb = news_image($news['thumbnail'] ?? null);
                         $aType = $news['access_type'] ?? ($news['is_internal'] ? 'internal' : 'public');
                     ?>
                     <div class="position-relative">
-                        <img src="<?= $thumb ?>" class="card-img-top" alt="<?= htmlspecialchars($news['title']) ?>">
+                        <img src="<?= $thumb ?>" class="card-img-top" alt="<?= htmlspecialchars($news['title']) ?>" onerror="this.onerror=null;this.src='<?= default_news_image() ?>';">
                         <div class="position-absolute top-0 end-0 m-2">
                             <?php if ($aType === 'public'): ?>
                                 <span class="badge bg-success bg-opacity-90 shadow-sm px-2 py-1"><i class="fas fa-globe me-1"></i>Công khai</span>
@@ -324,7 +315,7 @@
                     <ul class="pagination pagination-sm mb-0 gap-1">
                         <li class="page-item <?= $curP <= 1 ? 'disabled' : '' ?>">
                             <a class="page-link rounded-pill px-3 py-1.5 <?= $curP <= 1 ? 'text-muted' : 'text-primary' ?>"
-                               href="<?= url('tin-tuc?' . http_build_query(array_merge($_GET, ['page' => $curP - 1]))) ?>">
+                               href="<?= $curP <= 1 ? 'javascript:void(0)' : url('tin-tuc?' . http_build_query(array_merge($_GET, ['page' => $curP - 1]))) ?>">
                                 <i class="fas fa-chevron-left me-1"></i>Trước
                             </a>
                         </li>
@@ -354,7 +345,7 @@
 
                         <li class="page-item <?= $curP >= $totP ? 'disabled' : '' ?>">
                             <a class="page-link rounded-pill px-3 py-1.5 <?= $curP >= $totP ? 'text-muted' : 'text-primary' ?>"
-                               href="<?= url('tin-tuc?' . http_build_query(array_merge($_GET, ['page' => $curP + 1]))) ?>">
+                               href="<?= $curP >= $totP ? 'javascript:void(0)' : url('tin-tuc?' . http_build_query(array_merge($_GET, ['page' => $curP + 1]))) ?>">
                                 Sau<i class="fas fa-chevron-right ms-1"></i>
                             </a>
                         </li>

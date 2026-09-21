@@ -1,8 +1,11 @@
 <div class="container py-5">
     <!-- Nút quay lại -->
-    <div class="mb-4">
+    <div class="mb-4 d-flex flex-wrap align-items-center gap-2">
         <a href="<?= url('courses') ?>" class="btn btn-outline-secondary rounded-pill px-4 btn-sm">
             <i class="fa-solid fa-arrow-left me-2"></i> Quay lại danh sách
+        </a>
+        <a href="<?= url() ?>#section-courses" class="btn btn-outline-warning text-dark rounded-pill px-3 btn-sm text-decoration-none fw-semibold">
+            <i class="fas fa-house text-warning me-1.5"></i> Về mục Khóa học trang chủ
         </a>
     </div>
 
@@ -11,7 +14,11 @@
         <div class="col-12 col-lg-8">
             <div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
                 <div class="mb-4 overflow-hidden rounded-4 shadow-sm" style="max-height: 280px;">
-                    <img src="<?= course_image($course['thumbnail'] ?? null) ?>" alt="<?= e($course['name']) ?>" class="w-100 object-fit-cover" style="height: 240px; display: block;">
+                    <img src="<?= course_image($course['thumbnail'] ?? null) ?>" 
+                         alt="<?= e($course['name']) ?>" 
+                         class="w-100 object-fit-cover" 
+                         style="height: 240px; display: block;"
+                         onerror="this.onerror=null;this.src='<?= default_course_image() ?>';">
                 </div>
 
                 <span class="badge bg-primary-custom text-white align-self-start px-3 py-2 rounded-pill mb-3 text-uppercase fw-bold" style="font-size:0.75rem;">
@@ -54,6 +61,11 @@
                         <?= number_format($course['price'] ?? 0) ?> VNĐ
                     </strong>
                 </div>
+
+                <!-- Nút xem lộ trình chi tiết -->
+                <a href="<?= url('lo-trinh?course_id=' . (int)$course['id']) ?>" class="btn btn-outline-secondary w-100 py-2.5 rounded-pill fw-bold text-uppercase d-inline-flex align-items-center justify-content-center gap-2 mb-2 shadow-sm" style="border-color: #16538E; color: #16538E;">
+                    <i class="fas fa-route text-warning"></i> Xem lộ trình 4 chặng chi tiết
+                </a>
 
                 <!-- Nút CTA đăng ký -->
                 <a href="<?= url('course-registration?course_id=' . (int)$course['id']) ?>" class="btn btn-hero-primary w-100 py-3 rounded-pill fw-bold text-uppercase shadow d-inline-flex align-items-center justify-content-center gap-2">

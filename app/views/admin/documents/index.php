@@ -345,6 +345,7 @@
                                 <img src="<?= document_image($doc['thumbnail'] ?? null) ?>" alt="Thumbnail"
                                      class="rounded-3 border object-fit-cover flex-shrink-0"
                                      style="width: 52px; height: 38px; background: var(--surface-container-high);"
+                                     onerror="this.onerror=null;this.src='<?= default_document_image() ?>';"
                                      loading="lazy">
                                 <div>
                                     <div class="fw-bolder text-on-surface"><?= e($doc['title']) ?></div>

@@ -387,6 +387,13 @@ if (!function_exists('getCourseRoadmapInfo')) {
         ];
     }
 }
+
+// Xác định khóa học được chọn ban đầu (hỗ trợ query param ?course_id=... hoặc mặc định khóa đầu tiên)
+$selectedCourseId = isset($_GET['course_id']) ? (int)$_GET['course_id'] : 0;
+$validCourseIds = array_map(fn($c) => (int)$c['id'], $roadmap);
+if ($selectedCourseId <= 0 || !in_array($selectedCourseId, $validCourseIds, true)) {
+    $selectedCourseId = !empty($validCourseIds) ? $validCourseIds[0] : 0;
+}
 ?>
 
 <div class="home-edu-container position-relative w-100 overflow-hidden">
@@ -632,7 +639,7 @@ if (!function_exists('getCourseRoadmapInfo')) {
                         $numEntry = is_numeric($rawEntry) ? (float)$rawEntry : 0.0;
                         $numTarget = (float)$rawTarget;
                         $badgeEntry = ($numEntry <= 0) ? '0.0' : $rawEntry;
-                        $isActive = ($index === 0);
+                        $isActive = ($cid === $selectedCourseId);
                     ?>
                     <button type="button" 
                             class="stepper-tab-btn <?= $isActive ? 'active' : '' ?>" 
@@ -644,9 +651,14 @@ if (!function_exists('getCourseRoadmapInfo')) {
                             id="tab-btn-<?= $cid ?>"
                             role="tab"
                             aria-selected="<?= $isActive ? 'true' : 'false' ?>">
-                        <div class="stepper-tab-header">
+                        <div class="stepper-tab-header align-items-center gap-2">
+                            <img src="<?= course_image($c['thumbnail'] ?? null) ?>" 
+                                 alt="" 
+                                 class="rounded-2 object-fit-cover flex-shrink-0" 
+                                 style="width: 28px; height: 28px; border: 1px solid rgba(0,0,0,0.08);"
+                                 onerror="this.onerror=null;this.src='<?= default_course_image() ?>';">
                             <span class="stepper-step-number"><?= e($info['badge_label']) ?></span>
-                            <i class="fas <?= $info['icon'] ?> stepper-step-icon" style="color: <?= $info['theme_color'] ?>;"></i>
+                            <i class="fas <?= $info['icon'] ?> stepper-step-icon ms-auto" style="color: <?= $info['theme_color'] ?>;"></i>
                         </div>
                         <div class="stepper-tab-title text-truncate"><?= e($c['name']) ?></div>
                         <div class="stepper-tab-score">
@@ -667,7 +679,7 @@ if (!function_exists('getCourseRoadmapInfo')) {
                     $numEntry = is_numeric($rawEntry) ? (float)$rawEntry : 0.0;
                     $entryDisplay = ($numEntry <= 0 || mb_strtolower($rawEntry) === 'mất gốc') ? 'Mất gốc (0.0)' : $rawEntry . ' Band';
                     $targetDisplay = $rawTarget . ' Band';
-                    $isActive = ($index === 0);
+                    $isActive = ($cid === $selectedCourseId);
                 ?>
                 <div class="course-showcase-panel <?= $isActive ? 'active' : '' ?>" 
                      id="course-panel-<?= $cid ?>" 
@@ -678,13 +690,22 @@ if (!function_exists('getCourseRoadmapInfo')) {
                         <div class="col-lg-5">
                             <div class="course-meta-box p-4 h-100 d-flex flex-column justify-content-between">
                                 <div>
-                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                                        <span class="badge course-tier-badge" style="background: <?= $info['gradient'] ?>; color: #fff;">
-                                            <i class="fas <?= $info['icon'] ?> me-1"></i> <?= e($info['badge_label']) ?>
-                                        </span>
-                                        <span class="course-band-pill">
-                                            Mục tiêu: <strong><?= e($rawTarget) ?> IELTS</strong>
-                                        </span>
+                                    <!-- Banner ảnh khóa học -->
+                                    <div class="course-showcase-thumb-wrap mb-3 overflow-hidden rounded-4 shadow-sm position-relative" style="height: 190px; background: #e8eef8;">
+                                        <img src="<?= course_image($c['thumbnail'] ?? null) ?>" 
+                                             alt="<?= e($c['name']) ?>" 
+                                             class="w-100 h-100 object-fit-cover" 
+                                             onerror="this.onerror=null;this.src='<?= default_course_image() ?>';">
+                                        <div class="position-absolute top-0 start-0 m-2.5">
+                                            <span class="badge course-tier-badge shadow" style="background: <?= $info['gradient'] ?>; color: #fff;">
+                                                <i class="fas <?= $info['icon'] ?> me-1"></i> <?= e($info['badge_label']) ?>
+                                            </span>
+                                        </div>
+                                        <div class="position-absolute bottom-0 end-0 m-2.5">
+                                            <span class="course-band-pill shadow-sm" style="background: rgba(0,0,0,0.68); color: #fff; backdrop-filter: blur(4px);">
+                                                Mục tiêu: <strong><?= e($rawTarget) ?> IELTS</strong>
+                                            </span>
+                                        </div>
                                     </div>
 
                                     <h3 class="fw-bolder text-primary-custom mb-1 fs-3">
@@ -847,17 +868,25 @@ if (!function_exists('getCourseRoadmapInfo')) {
                 <div class="col-sm-6 col-lg-3">
                     <div class="matrix-card p-3 h-100 d-flex flex-column justify-content-between" data-target-course="<?= $cid ?>">
                         <div>
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="matrix-level-tag" style="background: <?= $info['gradient'] ?>; color: #fff;">
+                            <!-- Ảnh khóa học trong ma trận -->
+                            <div class="matrix-thumb-box mb-2.5 overflow-hidden rounded-3 position-relative" style="height: 115px; background: #e8eef8;">
+                                <img src="<?= course_image($c['thumbnail'] ?? null) ?>" 
+                                     alt="<?= e($c['name']) ?>" 
+                                     class="w-100 h-100 object-fit-cover" 
+                                     onerror="this.onerror=null;this.src='<?= default_course_image() ?>';">
+                                <span class="matrix-level-tag position-absolute top-0 start-0 m-2 shadow-sm" style="background: <?= $info['gradient'] ?>; color: #fff;">
                                     <?= e($info['badge_label']) ?>
                                 </span>
-                                <span class="matrix-score-pill">
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold text-primary-custom mb-0 text-truncate" title="<?= e($c['name']) ?>" style="font-size: 0.95rem;">
+                                    <?= e($c['name']) ?>
+                                </h6>
+                                <span class="matrix-score-pill flex-shrink-0 ms-1">
                                     <?= e($badgeEntry) ?> &rarr; <?= e($rawTarget) ?>
                                 </span>
                             </div>
-                            <h6 class="fw-bold text-primary-custom mb-1 text-truncate" title="<?= e($c['name']) ?>">
-                                <?= e($c['name']) ?>
-                            </h6>
                             <p class="matrix-desc small mb-3">
                                 <?= e(truncate($info['summary'] ?? '', 85)) ?>
                             </p>
@@ -1810,18 +1839,48 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Matrix switch buttons (from the 8 cards overview grid)
+    // Matrix switch cards & buttons (from the 8 cards overview grid)
+    document.querySelectorAll('.matrix-card').forEach(card => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', function(e) {
+            const courseId = this.dataset.targetCourse;
+            if (courseId) {
+                switchActiveCourse(courseId);
+                const stepperSection = document.getElementById('courseStepperSection');
+                if (stepperSection) {
+                    stepperSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        });
+    });
+
     document.querySelectorAll('.btn-matrix-switch').forEach(btn => {
         btn.addEventListener('click', function(e) {
             e.preventDefault();
+            e.stopPropagation();
             const courseId = this.dataset.courseId;
-            switchActiveCourse(courseId);
+            if (courseId) {
+                switchActiveCourse(courseId);
+                const stepperSection = document.getElementById('courseStepperSection');
+                if (stepperSection) {
+                    stepperSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        });
+    });
+
+    // Auto-scroll to selected course when ?course_id=... is present in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramCourseId = urlParams.get('course_id');
+    if (paramCourseId) {
+        switchActiveCourse(paramCourseId);
+        setTimeout(() => {
             const stepperSection = document.getElementById('courseStepperSection');
             if (stepperSection) {
                 stepperSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
-        });
-    });
+        }, 150);
+    }
 
     // 2. Pre-select Course in Register Modal when clicking 'Đăng ký khóa này'
     document.querySelectorAll('.btn-register-course').forEach(btn => {
