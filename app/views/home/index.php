@@ -156,7 +156,7 @@ function homeCourseBadge(string $name): array
             <div class="hero-visual-card position-relative d-flex align-items-center justify-content-center">
                 <div class="hero-visual-ring"></div>
                 <div class="hero-visual-glow"></div>
-                <i class="fas fa-graduation-cap hero-visual-icon position-relative"></i>
+                <img src="<?= url('default_images/mascot.png') ?>" alt="Linh vật <?= e(APP_NAME) ?>" class="hero-visual-img position-relative" loading="lazy">
             </div>
         </div>
     </div>
@@ -1100,6 +1100,19 @@ function homeCourseBadge(string $name): array
     border-radius: 50%;
     background: radial-gradient(circle, rgba(22, 152, 220, 0.35) 0%, transparent 70%);
     filter: blur(25px);
+}
+.hero-visual-img {
+    width: 256px;
+    height: 256px;
+    border-radius: 50%;
+    object-fit: cover;
+    z-index: 2;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    border: 3px solid rgba(255, 255, 255, 0.4);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.hero-visual-card:hover .hero-visual-img {
+    transform: scale(1.04);
 }
 .hero-visual-icon {
     font-size: 6.5rem;
