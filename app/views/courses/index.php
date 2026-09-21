@@ -142,17 +142,44 @@
                     }
                 ?>
                 <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex">
-                    <a href="<?= url('courses/' . $course['id']) ?>" class="card course-public-card text-decoration-none text-dark w-100 shadow-sm border-0 p-3 text-center transition-all">
-                        <!-- Hình tròn mô phỏng giống ảnh mẫu -->
-                        <div class="course-circle-badge mx-auto my-3 d-flex align-items-center justify-content-center text-white fw-bold shadow" 
-                             style="background: <?= $gradient ?>; width: 140px; height: 140px; border-radius: 50%; white-space: pre-line; line-height: 1.2; font-size: 0.85rem;">
-                            <?= $badgeText ?>
+                    <a href="<?= url('courses/' . $course['id']) ?>" class="card course-public-card text-decoration-none text-dark w-100 shadow-sm border-0 overflow-hidden rounded-4 transition-all h-100 d-flex flex-column">
+                        <div class="position-relative overflow-hidden" style="height: 160px; background: <?= $gradient ?>;">
+                            <img src="<?= course_image($course['thumbnail'] ?? '') ?>" 
+                                 alt="<?= e($course['name']) ?>" 
+                                 class="w-100 h-100 object-fit-cover transition-all"
+                                 onerror="this.onerror=null;this.src='<?= default_course_image() ?>';"
+                                 style="object-position: center;">
+                            <div class="position-absolute top-0 start-0 m-2">
+                                <span class="badge text-white shadow-sm" style="background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); font-size: 0.72rem; letter-spacing: 0.5px;">
+                                    <?= explode("\n", $badgeText)[0] ?>
+                                </span>
+                            </div>
+                            <div class="position-absolute bottom-0 end-0 m-2">
+                                <span class="badge bg-primary text-white shadow-sm" style="font-size: 0.72rem;">
+                                    <?= explode("\n", $badgeText)[1] ?? 'IELTS' ?>
+                                </span>
+                            </div>
                         </div>
                         
-                        <div class="card-body px-0 pt-2 pb-0">
-                            <h5 class="course-card-title fw-bold text-uppercase mb-2 text-dark" style="font-size: 1rem;">
-                                <?= e($course['name']) ?>
-                            </h5>
+                        <div class="card-body p-3 d-flex flex-column justify-content-between flex-grow-1">
+                            <div>
+                                <h5 class="course-card-title fw-bold text-uppercase mb-2 text-dark" style="font-size: 0.95rem; line-height: 1.35;">
+                                    <?= e($course['name']) ?>
+                                </h5>
+                                <?php if (!empty($course['target_score'])): ?>
+                                    <div class="text-secondary small mb-2">
+                                        <i class="fas fa-bullseye text-warning me-1"></i>Mục tiêu: <strong class="text-dark"><?= e($course['target_score']) ?></strong>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                            <div class="pt-2 border-top d-flex align-items-center justify-content-between">
+                                <span class="text-primary fw-bold small">
+                                    <?= !empty($course['price']) ? number_format($course['price']) . ' đ' : 'Liên hệ' ?>
+                                </span>
+                                <span class="text-muted small">
+                                    Chi tiết <i class="fas fa-arrow-right ms-1 text-primary"></i>
+                                </span>
+                            </div>
                         </div>
                     </a>
                 </div>

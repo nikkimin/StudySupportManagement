@@ -62,6 +62,11 @@
                     </strong>
                 </div>
 
+                <!-- Nút xem lộ trình chi tiết -->
+                <a href="<?= url('lo-trinh?course_id=' . (int)$course['id']) ?>" class="btn btn-outline-secondary w-100 py-2.5 rounded-pill fw-bold text-uppercase d-inline-flex align-items-center justify-content-center gap-2 mb-2 shadow-sm" style="border-color: #16538E; color: #16538E;">
+                    <i class="fas fa-route text-warning"></i> Xem lộ trình 4 chặng chi tiết
+                </a>
+
                 <!-- Nút CTA đăng ký -->
                 <a href="<?= url('course-registration?course_id=' . (int)$course['id']) ?>" class="btn btn-hero-primary w-100 py-3 rounded-pill fw-bold text-uppercase shadow d-inline-flex align-items-center justify-content-center gap-2">
                     <i class="fas fa-pen-to-square"></i> Đăng ký tư vấn ngay

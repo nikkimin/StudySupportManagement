@@ -29,10 +29,11 @@ function url(string $path = ''): string
 
 function asset(string $path): string
 {
-    if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '//')) {
-        return $path;
+    $encodedPath = str_replace(' ', '%20', $path);
+    if (str_starts_with($encodedPath, 'http://') || str_starts_with($encodedPath, 'https://') || str_starts_with($encodedPath, '//')) {
+        return $encodedPath;
     }
-    return BASE_URL . '/' . ltrim($path, '/');
+    return BASE_URL . '/' . ltrim($encodedPath, '/');
 }
 
 function get_image(?string $path, string $default = 'default_images/default.jpg'): string
@@ -172,13 +173,15 @@ function renderAvatar(?string $avatar, string $fullName, int $size = 36, string 
 {
     $default = default_avatar($role);
     $src = get_image($avatar, $default);
+    $defaultSrc = asset($default);
     return sprintf(
-        '<img src="%s" alt="%s" class="rounded-circle object-fit-cover flex-shrink-0 %s" style="width:%dpx;height:%dpx;border:1px solid var(--outline-variant);" />',
+        '<img src="%s" alt="%s" class="rounded-circle object-fit-cover flex-shrink-0 %s" style="width:%dpx;height:%dpx;border:1px solid var(--outline-variant);" onerror="this.onerror=null;this.src=\'%s\';" />',
         e($src),
         e($fullName),
         e($extraClass),
         $size,
-        $size
+        $size,
+        e($defaultSrc)
     );
 }
 

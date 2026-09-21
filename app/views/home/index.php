@@ -509,16 +509,40 @@ function homeCourseBadge(string $name): array
 
     <div class="row g-3 justify-content-center" id="section-courses">
         <?php foreach ($courses as $course): [$badgeText, $gradient] = homeCourseBadge($course['name']); ?>
-            <div class="col-6 col-sm-4 col-md-3 col-lg-auto d-flex">
-                <a href="<?= url('courses/' . $course['id']) ?>" class="card course-public-card text-decoration-none text-dark w-100 shadow-sm border-0 p-3 text-center">
-                    <div class="course-circle-badge mx-auto my-2 d-flex align-items-center justify-content-center text-white fw-bold shadow"
-                         style="background: <?= $gradient ?>; width: 96px; height: 96px; border-radius: 50%; white-space: pre-line; line-height: 1.2; font-size: 0.68rem;">
-                        <?= $badgeText ?>
+            <div class="col-6 col-sm-6 col-md-4 col-lg-3 d-flex">
+                <div class="card course-public-card text-dark w-100 shadow-sm border-0 overflow-hidden d-flex flex-column transition-all">
+                    <a href="<?= url('lo-trinh?course_id=' . (int)$course['id']) ?>" class="position-relative overflow-hidden d-block text-decoration-none" style="height: 135px; background: #e8eef8;">
+                        <img src="<?= course_image($course['thumbnail'] ?? null) ?>" 
+                             alt="<?= e($course['name']) ?>" 
+                             class="w-100 h-100 object-fit-cover transition-transform" 
+                             onerror="this.onerror=null;this.src='<?= default_course_image() ?>';">
+                        <span class="badge position-absolute top-0 start-0 m-2 shadow-sm fw-bold" 
+                              style="background: <?= $gradient ?>; color: #fff; font-size: 0.72rem; padding: 4px 8px; border-radius: 6px;">
+                            <?= e(explode("\n", $badgeText)[0]) ?>
+                        </span>
+                        <?php if (!empty($course['target_score'])): ?>
+                        <span class="badge position-absolute bottom-0 end-0 m-2 shadow-sm fw-bold" 
+                              style="background: rgba(0,0,0,0.68); color: #fff; font-size: 0.7rem; backdrop-filter: blur(4px);">
+                            Target: <?= e($course['target_score']) ?>
+                        </span>
+                        <?php endif; ?>
+                    </a>
+                    <div class="p-3 d-flex flex-column flex-grow-1 justify-content-between text-center">
+                        <a href="<?= url('lo-trinh?course_id=' . (int)$course['id']) ?>" class="text-decoration-none">
+                            <h6 class="course-card-title fw-bold text-uppercase mb-2 text-dark" style="font-size: 0.88rem;">
+                                <?= e($course['name']) ?>
+                            </h6>
+                        </a>
+                        <div class="d-flex flex-column gap-1.5 pt-1">
+                            <a href="<?= url('lo-trinh?course_id=' . (int)$course['id']) ?>" class="btn btn-sm btn-primary-custom text-white fw-bold py-1.5 px-2 rounded-pill text-nowrap shadow-sm" style="font-size: 0.78rem;">
+                                <i class="fas fa-route me-1"></i>Xem lộ trình chi tiết
+                            </a>
+                            <a href="<?= url('courses/' . (int)$course['id']) ?>" class="text-muted small text-decoration-none pt-1" style="font-size: 0.75rem;">
+                                Thông tin khóa học <i class="fas fa-chevron-right ms-0.5" style="font-size: 0.65rem;"></i>
+                            </a>
+                        </div>
                     </div>
-                    <h6 class="course-card-title fw-bold text-uppercase mb-0 mt-1 text-dark" style="font-size: 0.78rem;">
-                        <?= e($course['name']) ?>
-                    </h6>
-                </a>
+                </div>
             </div>
         <?php endforeach; ?>
     </div>

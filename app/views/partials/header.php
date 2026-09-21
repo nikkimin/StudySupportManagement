@@ -8,7 +8,7 @@ $isGuestPublicNav = !Session::isLoggedIn();
             <div class="container-fluid px-0 d-flex align-items-center justify-content-between">
                 <!-- Logo thương hiệu (Click luôn quay về trang chủ) -->
                 <a class="navbar-brand p-0 d-inline-flex align-items-center" href="<?= url() ?>" title="Về trang chủ <?= APP_NAME ?>">
-                    <img src="<?= url('default_images/logo.svg?v=' . time()) ?>" alt="<?= APP_NAME ?>" style="max-height:48px;width:auto;" class="header-logo-img">
+                    <img src="<?= asset('default_images/logo.svg?v=' . APP_VERSION) ?>" alt="<?= APP_NAME ?>" style="max-height:48px;width:auto;" class="header-logo-img">
                 </a>
 
                 <?php
