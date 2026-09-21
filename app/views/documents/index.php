@@ -452,17 +452,12 @@
                         <div class="card doc-card p-3">
                             <div class="d-flex align-items-start gap-3">
                                 <?php 
-                                    $thumb = !empty($doc['thumbnail']) ? trim($doc['thumbnail']) : '';
-                                    if ($thumb === '' || strtolower($thumb) === 'null') {
-                                        $thumb = default_document_image();
-                                    } elseif (!preg_match('~^(https?://|data:)~i', $thumb)) {
-                                        $thumb = get_image($thumb, 'default_images/document-default.jpg');
-                                    }
+                                    $thumb = document_image($doc['thumbnail'] ?? null);
                                     $cat = $doc['category'] ?? 'tai-lieu';
                                     $isPracticeExam = in_array($cat, ['bo-de-r', 'bo-de-l', 'bo-de-w']);
                                     $aType = $doc['access_type'] ?? ($doc['is_internal'] ? 'internal' : 'public');
                                 ?>
-                                <img src="<?= $thumb ?>" class="doc-thumb" alt="<?= htmlspecialchars($doc['title']) ?>">
+                                <img src="<?= $thumb ?>" class="doc-thumb" alt="<?= htmlspecialchars($doc['title']) ?>" onerror="this.onerror=null;this.src='<?= default_document_image() ?>';">
                                 
                                 <div class="d-flex flex-column flex-grow-1 position-relative" style="min-height: 110px;">
                                     

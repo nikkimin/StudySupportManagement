@@ -27,31 +27,31 @@ $role = $currentUser['role'] ?? null;
 
 // Lối tắt động theo phân quyền người dùng
 if (!$footerIsLoggedIn) {
-    $footerQuickLinks = [
+    $footerLinks = [
         ['label' => 'Khóa học IELTS', 'url' => url('courses')],
         ['label' => 'Lộ trình đào tạo', 'url' => url('lo-trinh')],
-        ['label' => 'Kho tài liệu học tập', 'url' => url('tai-lieu')],
+        ['label' => 'Tài liệu & Đề thi thử', 'url' => url('tai-lieu')],
+        ['label' => 'Đội ngũ giảng viên', 'url' => url('giao-vien')],
         ['label' => 'Tin tức & Thông báo', 'url' => url('tin-tuc')],
-        ['label' => 'Đăng ký kiểm tra trình độ', 'url' => url('course-registration')],
     ];
 } elseif ($role === 'student') {
-    $footerQuickLinks = [
+    $footerLinks = [
         ['label' => 'Góc học tập cá nhân', 'url' => url('student/dashboard')],
         ['label' => 'Lịch học cá nhân', 'url' => url('student/schedule')],
         ['label' => 'Bảng điểm & Kết quả', 'url' => url('student/grades')],
-        ['label' => 'Luyện đề thi & Bài tập', 'url' => url('student/quizzes')],
-        ['label' => 'Kho tài liệu ôn luyện', 'url' => url('tai-lieu')],
+        ['label' => 'Luyện đề & Bài tập', 'url' => url('student/quizzes')],
+        ['label' => 'Kho tài liệu học tập', 'url' => url('tai-lieu')],
     ];
 } elseif ($role === 'teacher') {
-    $footerQuickLinks = [
+    $footerLinks = [
         ['label' => 'Bàn làm việc giảng viên', 'url' => url('teacher/dashboard')],
-        ['label' => 'Lịch giảng dạy hôm nay', 'url' => url('teacher/schedule')],
+        ['label' => 'Lịch giảng dạy', 'url' => url('teacher/schedule')],
         ['label' => 'Lớp học phụ trách', 'url' => url('teacher/classes')],
         ['label' => 'Bài viết chờ chấm', 'url' => url('teacher/quizzes/pending-writing')],
         ['label' => 'Ngân hàng đề thi', 'url' => url('teacher/quizzes')],
     ];
 } elseif ($role === 'manager') {
-    $footerQuickLinks = [
+    $footerLinks = [
         ['label' => 'Bàn làm việc Quản lý', 'url' => url('manager/dashboard')],
         ['label' => 'Quản lý học viên', 'url' => url('manager/students')],
         ['label' => 'Báo cáo & Thống kê', 'url' => url('manager/reports')],
@@ -59,9 +59,9 @@ if (!$footerIsLoggedIn) {
         ['label' => 'Yêu cầu hỗ trợ', 'url' => url('manager/support')],
     ];
 } else { // admin
-    $footerQuickLinks = [
+    $footerLinks = [
         ['label' => 'Bảng điều khiển Admin', 'url' => url('admin/dashboard')],
-        ['label' => 'Quản lý người dùng', 'url' => url('admin/users/students')],
+        ['label' => 'Quản lý học viên', 'url' => url('admin/users/students')],
         ['label' => 'Quản lý lớp học', 'url' => url('admin/classes')],
         ['label' => 'Báo cáo điều hành', 'url' => url('admin/reports')],
         ['label' => 'Nhật ký hệ thống', 'url' => url('admin/audit-logs')],
@@ -70,7 +70,7 @@ if (!$footerIsLoggedIn) {
 ?>
 
 <style>
-/* ── Unified Modern Footer ── */
+/* ── Clean & Minimalist Footer ── */
 .app-footer {
     background-color: var(--surface-container-low, #F0F3FC);
     border-top: 1px solid var(--outline-variant, rgba(0, 0, 0, 0.08));
@@ -79,36 +79,30 @@ if (!$footerIsLoggedIn) {
     font-size: 0.88rem;
 }
 
-.footer-brand-title {
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: var(--primary, #16538E);
-    letter-spacing: -0.2px;
-}
-
 .footer-desc {
     color: var(--outline, #6B7A99);
     line-height: 1.6;
     font-size: 0.85rem;
-    max-width: 360px;
+    max-width: 320px;
 }
 
 .footer-heading {
-    font-size: 0.82rem;
-    font-weight: 800;
+    font-size: 0.8rem;
+    font-weight: 700;
     letter-spacing: 0.8px;
     color: var(--primary, #16538E);
-    margin-bottom: 1.25rem;
+    margin-bottom: 1rem;
 }
 
 .footer-nav-list li {
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.55rem;
 }
 
 .footer-nav-link {
     color: var(--outline, #6B7A99);
     text-decoration: none;
     font-weight: 500;
+    font-size: 0.85rem;
     transition: all 0.2s ease;
     display: inline-block;
 }
@@ -122,7 +116,7 @@ if (!$footerIsLoggedIn) {
     color: var(--outline, #6B7A99);
     line-height: 1.6;
     font-size: 0.85rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.55rem;
 }
 
 .footer-contact-item strong {
@@ -143,18 +137,18 @@ if (!$footerIsLoggedIn) {
 
 /* Circular Social Buttons */
 .footer-social-btn {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     background: var(--surface-container-lowest, #ffffff);
-    border: 1.5px solid var(--outline-variant, rgba(0, 0, 0, 0.12));
+    border: 1px solid var(--outline-variant, rgba(0, 0, 0, 0.12));
     color: var(--primary, #16538E);
     text-decoration: none;
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    font-size: 0.95rem;
+    font-size: 0.88rem;
 }
 
 .footer-social-btn:hover {
@@ -162,32 +156,70 @@ if (!$footerIsLoggedIn) {
     border-color: var(--primary, #16538E);
     color: #ffffff;
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(22, 83, 142, 0.25);
+    box-shadow: 0 4px 12px rgba(22, 83, 142, 0.2);
 }
 
-.footer-substrip {
-    border-top: 1px solid var(--outline-variant, rgba(0, 0, 0, 0.08));
-    color: var(--outline, #6B7A99);
-    font-size: 0.78rem;
+/* ── Floating Contact & Back-to-Top Widget ── */
+.floating-action-bar {
+    position: fixed;
+    right: 20px;
+    bottom: 24px;
+    z-index: 1040;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
 }
 
-.footer-substrip a {
-    color: var(--outline, #6B7A99);
-    text-decoration: none;
-    transition: color 0.2s;
-}
-
-.footer-substrip a:hover {
-    color: var(--secondary, #F49819);
-}
-
-.status-dot-pulse {
-    width: 7px;
-    height: 7px;
-    background-color: #22c55e;
+.floating-btn {
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    display: inline-block;
-    box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+}
+
+.floating-btn:hover {
+    transform: scale(1.08) translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+.floating-btn-zalo {
+    background: #0068FF;
+    color: #ffffff !important;
+}
+
+.floating-btn-hotline {
+    background: linear-gradient(135deg, #F49819 0%, #e65c00 100%);
+    color: #ffffff !important;
+}
+
+.floating-btn-backtotop {
+    background: var(--surface-container-lowest, #ffffff);
+    color: var(--primary, #16538E) !important;
+    border: 1px solid var(--outline-variant, rgba(0, 0, 0, 0.12));
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+}
+
+.floating-btn-backtotop.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.floating-btn-backtotop:hover {
+    background: var(--primary, #16538E);
+    color: #ffffff !important;
+    border-color: var(--primary, #16538E);
 }
 
 /* Dark Mode Overrides */
@@ -196,16 +228,13 @@ if (!$footerIsLoggedIn) {
     border-color: var(--outline-variant, #243450) !important;
     color: var(--on-surface, #E2EAFF) !important;
 }
-[data-theme="dark"] .footer-brand-title,
 [data-theme="dark"] .footer-heading {
     color: var(--primary, #7BAEE8) !important;
 }
 [data-theme="dark"] .footer-desc,
 [data-theme="dark"] .footer-nav-link,
 [data-theme="dark"] .footer-contact-item,
-[data-theme="dark"] .footer-contact-item a,
-[data-theme="dark"] .footer-substrip,
-[data-theme="dark"] .footer-substrip a {
+[data-theme="dark"] .footer-contact-item a {
     color: var(--outline, #A4B8D8) !important;
 }
 [data-theme="dark"] .footer-contact-item strong {
@@ -224,45 +253,56 @@ if (!$footerIsLoggedIn) {
 [data-theme="dark"] .footer-nav-link:hover {
     color: var(--secondary, #F6A83E) !important;
 }
+[data-theme="dark"] .floating-btn-backtotop {
+    background: var(--surface-container, #101d34) !important;
+    border-color: var(--outline-variant, #243450) !important;
+    color: #7BAEE8 !important;
+}
+[data-theme="dark"] .floating-btn-backtotop:hover {
+    background: #7BAEE8 !important;
+    color: #0d1c38 !important;
+}
 </style>
 
-<footer class="app-footer pt-5 pb-3">
+<footer class="app-footer py-4">
     <div class="container">
-        <!-- 3 Cột Chính Chuẩn Theo Mẫu Tham Khảo -->
-        <div class="row g-4 justify-content-between mb-4">
+        <div class="row g-4 justify-content-between align-items-start">
             
             <!-- CỘT 1: THƯƠNG HIỆU & MẠNG XÃ HỘI -->
             <div class="col-12 col-md-5 col-lg-4">
-                <div class="mb-3">
+                <div class="mb-2">
                     <a href="<?= url() ?>" class="text-decoration-none d-inline-block">
-                        <img src="<?= url('default_images/logo.svg') ?>" alt="IELTS LOGIN" style="max-height: 48px; width: auto;">
+                        <img src="<?= url('default_images/logo.svg') ?>" alt="IELTS LOGIN" style="max-height: 42px; width: auto;">
                     </a>
                 </div>
                 <p class="footer-desc mb-3">
-                    Hệ thống quản lý và hỗ trợ học tập IELTS Login – Unlock your success
+                    Hệ thống quản lý và hỗ trợ học tập IELTS Login – Unlock your success.
                 </p>
-                <!-- Hàng nút icon tròn (Social Buttons) -->
-                <div class="d-flex align-items-center gap-2 pt-1">
-                    <a href="mailto:IELTSloginhaiphong@gmail.com" class="footer-social-btn" title="Gửi Email trực tiếp" aria-label="Email">
-                        <i class="fa-regular fa-envelope"></i>
-                    </a>
-                    <a href="https://www.facebook.com/ilv.education" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="Theo dõi Fanpage Facebook ILV Education" aria-label="Facebook">
+                <!-- Nút mạng xã hội tròn nhỏ gọn -->
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <a href="https://www.facebook.com/ilv.education" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="Fanpage Facebook ILV Education" aria-label="Facebook">
                         <i class="fa-brands fa-facebook-f"></i>
                     </a>
-                    <a href="https://zalo.me/0358648258" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="Nhắn tin Zalo tư vấn (0358 648 258)" aria-label="Zalo">
+                    <a href="https://zalo.me/0358648258" target="_blank" rel="noopener noreferrer" class="footer-social-btn" title="Nhắn tin Zalo (0358 648 258)" aria-label="Zalo">
                         <i class="fa-solid fa-comment-dots"></i>
                     </a>
-                    <a href="tel:0358648258" class="footer-social-btn" title="Gọi Hotline tư vấn" aria-label="Hotline">
+                    <a href="tel:0358648258" class="footer-social-btn" title="Hotline: 0358 648 258" aria-label="Hotline">
                         <i class="fa-solid fa-phone"></i>
                     </a>
+                    <a href="mailto:IELTSloginhaiphong@gmail.com" class="footer-social-btn" title="Email: IELTSloginhaiphong@gmail.com" aria-label="Email">
+                        <i class="fa-regular fa-envelope"></i>
+                    </a>
+                </div>
+                <div class="small text-muted" style="font-size: 0.78rem;">
+                    &copy; <?= date('Y') ?> <strong><?= e(APP_NAME) ?></strong>. Tất cả quyền được bảo lưu.
                 </div>
             </div>
 
-            <!-- CỘT 2: LỐI TẮT (ĐỘNG THEO PHÂN QUYỀN) -->
+            <!-- CỘT 2: KHÁM PHÁ / LỐI TẮT -->
             <div class="col-6 col-md-3 col-lg-3">
-                <h6 class="footer-heading text-uppercase">LỐI TẮT</h6>
-                <ul class="list-unstyled footer-nav-list">
-                    <?php foreach ($footerQuickLinks as $lnk): ?>
+                <h6 class="footer-heading text-uppercase"><?= $footerIsLoggedIn ? 'LỐI TẮT' : 'KHÁM PHÁ' ?></h6>
+                <ul class="list-unstyled footer-nav-list mb-0">
+                    <?php foreach ($footerLinks as $lnk): ?>
                         <li>
                             <a href="<?= $lnk['url'] ?>" class="footer-nav-link">
                                 <?= e($lnk['label']) ?>
@@ -279,11 +319,11 @@ if (!$footerIsLoggedIn) {
                 </ul>
             </div>
 
-            <!-- CỘT 3: LIÊN HỆ & CƠ SỞ -->
+            <!-- CỘT 3: LIÊN HỆ -->
             <div class="col-12 col-md-4 col-lg-4">
                 <h6 class="footer-heading text-uppercase">LIÊN HỆ</h6>
                 <div class="footer-contact-item">
-                    <strong>Trụ sở:</strong> 92 Nguyễn Đức Cảnh, P. An Biên, Q. Lê Chân, Hải Phòng, Việt Nam
+                    <strong>Trụ sở:</strong> 92 Nguyễn Đức Cảnh, P. An Biên, Q. Lê Chân, Hải Phòng
                 </div>
                 <div class="footer-contact-item">
                     <strong>Hotline:</strong> <a href="tel:0358648258">0358 648 258</a> &bull; <a href="tel:0934247374">0934 247 374</a>
@@ -292,31 +332,31 @@ if (!$footerIsLoggedIn) {
                     <strong>Email:</strong> <a href="mailto:IELTSloginhaiphong@gmail.com">IELTSloginhaiphong@gmail.com</a>
                 </div>
                 <div class="footer-contact-item small text-muted">
-                    <span>Thời gian làm việc: Thứ 2 – CN (08:00 – 21:30)</span>
+                    <span>Giờ làm việc: 08:00 – 21:30 (Thứ 2 – CN)</span>
                 </div>
             </div>
 
         </div>
-
-        <!-- DẢI CHÂN TRANG PHỤ (SUB-FOOTER STRIP) -->
-        <div class="footer-substrip pt-3 mt-4 d-flex flex-column flex-md-row align-items-center justify-content-between gap-2">
-            <div>
-                &copy; <?= date('Y') ?> <strong><?= e(APP_NAME) ?></strong>. Tất cả quyền được bảo lưu.
-            </div>
-            <div class="d-flex align-items-center gap-2">
-                <span class="status-dot-pulse"></span>
-                <span style="font-size: 0.75rem; font-weight: 500;">Hệ thống ổn định · v2.5</span>
-            </div>
-            <div class="d-flex align-items-center gap-3">
-                <a href="<?= url('gioi-thieu') ?>">Về chúng tôi</a>
-                <span>&bull;</span>
-                <a href="<?= url('tai-lieu') ?>">Tài liệu</a>
-                <span>&bull;</span>
-                <a href="<?= $footerIsLoggedIn ? url('support/requests') : url('course-registration') ?>">Hỗ trợ</a>
-            </div>
-        </div>
     </div>
 </footer>
+
+<!-- ============================================================ -->
+<!-- WIDGET NÚT NỔI LIÊN HỆ & CUỘN TRANG (FLOATING ACTION BUTTONS) -->
+<!-- ============================================================ -->
+<div class="floating-action-bar" id="footerFloatingBar">
+    <!-- Nút Cuộn Lên Đầu Trang -->
+    <button type="button" class="floating-btn floating-btn-backtotop" id="btnBackToTop" title="Cuộn lên đầu trang" aria-label="Lên đầu trang">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+    <!-- Nút Chat Zalo -->
+    <a href="https://zalo.me/0358648258" target="_blank" rel="noopener noreferrer" class="floating-btn floating-btn-zalo" title="Nhắn tin Zalo tư vấn" aria-label="Zalo">
+        <i class="fa-solid fa-comment-dots"></i>
+    </a>
+    <!-- Nút Gọi Hotline -->
+    <a href="tel:0358648258" class="floating-btn floating-btn-hotline" title="Gọi Hotline: 0358 648 258" aria-label="Hotline">
+        <i class="fa-solid fa-phone"></i>
+    </a>
+</div>
 
 <?php if (!$footerIsLoggedIn): ?>
 <!-- ============================================================ -->
@@ -493,10 +533,11 @@ if (!$footerIsLoggedIn) {
     </div>
   </div>
 </div>
+<?php endif; ?>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Toggle hiện/ẩn mật khẩu trong modal đăng nhập
+    // 1. Toggle hiện/ẩn mật khẩu trong modal đăng nhập
     var toggleBtn = document.getElementById('modalTogglePassword');
     var pwInput   = document.getElementById('modalLoginPassword');
     var eyeIcon   = document.getElementById('modalEyeIcon');
@@ -510,7 +551,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Nếu URL có ?course_id=xx (từ trang lộ trình / khóa học), mở sẵn modal đăng ký với khóa đã chọn
+    // 2. Tự động mở modal đăng ký nếu URL có query params
     var params = new URLSearchParams(window.location.search);
     var openRegister = params.get('open_register');
     var courseId = params.get('course_id');
@@ -524,6 +565,24 @@ document.addEventListener('DOMContentLoaded', function () {
             new bootstrap.Modal(modalEl).show();
         }
     }
+
+    // 3. Xử lý nút Cuộn lên đầu trang (Back to Top)
+    var btnBackToTop = document.getElementById('btnBackToTop');
+    if (btnBackToTop) {
+        window.addEventListener('scroll', function () {
+            if (window.scrollY > 280) {
+                btnBackToTop.classList.add('show');
+            } else {
+                btnBackToTop.classList.remove('show');
+            }
+        });
+
+        btnBackToTop.addEventListener('click', function () {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    }
 });
 </script>
-<?php endif; ?>

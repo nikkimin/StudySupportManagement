@@ -372,9 +372,14 @@
                 ?>
             </div>
                     
-            <a href="<?php echo url('tai-lieu'); ?>" class="back-link">
-                <i class="fas fa-chevron-left"></i> Quay lại danh sách tài liệu
-            </a>
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-4 pt-2 border-top border-light">
+                <a href="<?php echo url('tai-lieu'); ?>" class="back-link me-2">
+                    <i class="fas fa-chevron-left me-1"></i> Quay lại danh sách tài liệu
+                </a>
+                <a href="<?php echo url(); ?>#section-documents" class="btn btn-sm btn-outline-warning text-dark rounded-pill px-3 py-1.5 fw-semibold text-decoration-none">
+                    <i class="fas fa-house text-warning me-1.5"></i> Về mục Tài liệu trang chủ
+                </a>
+            </div>
         </div>
     </div>
 </div>

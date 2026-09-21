@@ -95,19 +95,12 @@
             backdrop-filter: blur(16px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.2);
             box-shadow: 0px 4px 20px rgba(244, 152, 25, 0.35);
-            padding: 12px 5%; 
+            padding: 10px 5% !important; 
             position: sticky;
             top: 0;
             z-index: 1030;
             transition: all 0.3s ease;
         }
-        
-        .nav-link-custom {
-            color: #ffffff;
-            font-weight: 600;
-            transition: color 0.3s;
-        }
-        .nav-link-custom:hover { color: #16538E; }
         
         /* Card Layout */
         .main-card {
