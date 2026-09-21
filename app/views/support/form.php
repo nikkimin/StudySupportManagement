@@ -57,6 +57,28 @@ $currentType = $request['request_type'] ?? '';
         background-color: var(--surface-container-low, #F5F7FF);
     }
     
+    /* Dark Mode */
+    [data-theme="dark"] .form-container-card {
+        background: #111c30 !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        color: #f1f5f9;
+    }
+    [data-theme="dark"] .file-upload-zone {
+        background-color: #162846 !important;
+        border-color: rgba(255, 255, 255, 0.15) !important;
+    }
+    [data-theme="dark"] .preview-item {
+        background-color: #162846 !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+        color: #f1f5f9;
+    }
+    [data-theme="dark"] .form-container-card .form-control,
+    [data-theme="dark"] .form-container-card .form-select {
+        background-color: #182641;
+        border-color: #2b3d5d;
+        color: #f1f5f9;
+    }
+    
     /* Fade-in transitions for form fields */
     .fade-in-field {
         animation: fadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;

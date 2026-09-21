@@ -8,8 +8,17 @@ $footerCsrfToken = $_SESSION[CSRF_TOKEN_NAME];
 $footerIsLoggedIn = Session::isLoggedIn();
 
 // Danh sách khóa học cho modal Đăng ký (chỉ cần khi hiển thị cho khách chưa đăng nhập)
-if (!$footerIsLoggedIn && !isset($footerCourses)) {
-    $footerCourses = (isset($courses) && is_array($courses)) ? $courses : [];
+if (!$footerIsLoggedIn && empty($footerCourses)) {
+    if (!empty($courses) && is_array($courses)) {
+        $footerCourses = $courses;
+    } else {
+        try {
+            require_once BASE_PATH . '/app/models/CourseModel.php';
+            $footerCourses = (new CourseModel())->getRoadmap();
+        } catch (\Throwable $e) {
+            $footerCourses = [];
+        }
+    }
 }
 ?>
 <?php
@@ -303,7 +312,7 @@ if (!$footerIsLoggedIn) {
                 <span>&bull;</span>
                 <a href="<?= url('tai-lieu') ?>">Tài liệu</a>
                 <span>&bull;</span>
-                <a href="<?= url('support/requests') ?>">Hỗ trợ</a>
+                <a href="<?= $footerIsLoggedIn ? url('support/requests') : url('course-registration') ?>">Hỗ trợ</a>
             </div>
         </div>
     </div>
@@ -412,7 +421,7 @@ if (!$footerIsLoggedIn) {
         </div>
 
         <div class="p-3 bg-light rounded-3 text-secondary small">
-            <i class="fas fa-envelope me-1 text-primary"></i>Email hỗ trợ kỹ thuật: <strong>support@englishcenter.edu.vn</strong>
+            <i class="fas fa-envelope me-1 text-primary"></i>Email hỗ trợ kỹ thuật: <strong>IELTSloginhaiphong@gmail.com</strong>
         </div>
       </div>
       <div class="modal-footer border-top-0 pt-0">

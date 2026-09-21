@@ -145,6 +145,14 @@ $writingGuide = trim($document['writing_guide'] ?? '');
         border-color: #334155;
         color: #e2e8f0;
     }
+    [data-theme="dark"] .result-container .card.bg-light {
+        background-color: #1e2433 !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        color: #f1f5f9 !important;
+    }
+    [data-theme="dark"] .result-container .card.bg-light h5 {
+        color: #f1f5f9 !important;
+    }
 </style>
 
 <div class="result-container">

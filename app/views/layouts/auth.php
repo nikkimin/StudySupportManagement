@@ -32,6 +32,54 @@
             flex-direction: column;
         }
         
+        :root {
+            --surface-container-lowest: #ffffff;
+            --surface-container-low: #F0F3FC;
+            --surface-container: #EEF0FA;
+        }
+        [data-theme="dark"] {
+            --surface-container-lowest: #161b27;
+            --surface-container-low: #0c1629;
+            --surface-container: #1e2433;
+        }
+
+        /* Hero & CTA Buttons dùng chung */
+        .btn-hero-primary {
+            background: linear-gradient(135deg, #F49819 0%, #e65c00 100%);
+            color: #ffffff !important;
+            border: 1px solid #F49819;
+            border-radius: 50px;
+            box-shadow: 0 4px 16px rgba(244, 152, 25, 0.35);
+            transition: all 0.25s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+        .btn-hero-primary:hover {
+            background: linear-gradient(135deg, #d9840f 0%, #cf5200 100%);
+            color: #ffffff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(244, 152, 25, 0.45);
+        }
+        .btn-hero-outline {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50px;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-hero-outline:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff !important;
+            transform: translateY(-2px);
+        }
+        
         /* Chuyển đổi Color Scheme từ Tailwind sang Bootstrap CSS Custom */
         .text-primary-custom { color: #16538E !important; }
         .text-light-green { color: #F49819 !important; }

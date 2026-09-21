@@ -45,13 +45,18 @@ $isGuestPublicNav = !Session::isLoggedIn();
                 <div class="collapse navbar-collapse order-lg-2" id="publicNavbar">
                     <ul class="navbar-nav mx-auto my-3 my-lg-0 nav-pills-custom header-nav-centered">
                         <li class="nav-item">
-                            <a class="nav-link nav-link-custom px-3 py-2 <?= active('', 'nav-link-active') ?>" href="<?= url() ?>">
+                            <a class="nav-link nav-link-custom px-3 py-2 <?= (active('', 'nav-link-active') . active('home', 'nav-link-active')) ?>" href="<?= url() ?>">
                                 <i class="fas fa-house me-1.5 nav-item-icon"></i>Trang chủ
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link nav-link-custom px-3 py-2 <?= activeGroup('courses', 'nav-link-active') ?>" href="<?= url('courses') ?>">
                                 <i class="fas fa-graduation-cap me-1.5 nav-item-icon"></i>Khóa học
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom px-3 py-2 <?= activeGroup('lo-trinh', 'nav-link-active') ?>" href="<?= url('lo-trinh') ?>">
+                                <i class="fas fa-route me-1.5 nav-item-icon"></i>Lộ trình
                             </a>
                         </li>
                         <li class="nav-item">

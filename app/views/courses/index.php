@@ -1,8 +1,8 @@
 <div class="container py-5">
     <div class="text-center mb-5">
-        <span class="badge courses-page-badge mb-3">
-            <i class="fas fa-graduation-cap me-1.5 text-warning"></i> Lộ trình đào tạo chuẩn quốc tế
-        </span>
+        <a href="<?= url('lo-trinh') ?>" class="badge courses-page-badge mb-3 text-decoration-none" title="Xem chi tiết Góc lộ trình">
+            <i class="fas fa-route me-1.5 text-warning"></i> Khám phá Lộ trình đào tạo chi tiết <i class="fas fa-arrow-right ms-1 small"></i>
+        </a>
         <h1 class="fw-bolder text-primary-custom mb-3" style="font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing: -1px;">
             CHƯƠNG TRÌNH ĐÀO TẠO IELTS
         </h1>
@@ -175,7 +175,7 @@
                     <ul class="pagination pagination-sm mb-0 gap-1">
                         <li class="page-item <?= $curP <= 1 ? 'disabled' : '' ?>">
                             <a class="page-link rounded-pill px-3 py-1.5 <?= $curP <= 1 ? 'text-muted' : 'text-primary' ?>"
-                               href="<?= url('courses?' . http_build_query(array_merge($_GET, ['page' => $curP - 1]))) ?>">
+                               href="<?= $curP <= 1 ? 'javascript:void(0)' : url('courses?' . http_build_query(array_merge($_GET, ['page' => $curP - 1]))) ?>">
                                 <i class="fas fa-chevron-left me-1"></i>Trước
                             </a>
                         </li>
@@ -205,7 +205,7 @@
 
                         <li class="page-item <?= $curP >= $totP ? 'disabled' : '' ?>">
                             <a class="page-link rounded-pill px-3 py-1.5 <?= $curP >= $totP ? 'text-muted' : 'text-primary' ?>"
-                               href="<?= url('courses?' . http_build_query(array_merge($_GET, ['page' => $curP + 1]))) ?>">
+                               href="<?= $curP >= $totP ? 'javascript:void(0)' : url('courses?' . http_build_query(array_merge($_GET, ['page' => $curP + 1]))) ?>">
                                 Sau<i class="fas fa-chevron-right ms-1"></i>
                             </a>
                         </li>

@@ -324,7 +324,7 @@
                     <ul class="pagination pagination-sm mb-0 gap-1">
                         <li class="page-item <?= $curP <= 1 ? 'disabled' : '' ?>">
                             <a class="page-link rounded-pill px-3 py-1.5 <?= $curP <= 1 ? 'text-muted' : 'text-primary' ?>"
-                               href="<?= url('tin-tuc?' . http_build_query(array_merge($_GET, ['page' => $curP - 1]))) ?>">
+                               href="<?= $curP <= 1 ? 'javascript:void(0)' : url('tin-tuc?' . http_build_query(array_merge($_GET, ['page' => $curP - 1]))) ?>">
                                 <i class="fas fa-chevron-left me-1"></i>Trước
                             </a>
                         </li>
@@ -354,7 +354,7 @@
 
                         <li class="page-item <?= $curP >= $totP ? 'disabled' : '' ?>">
                             <a class="page-link rounded-pill px-3 py-1.5 <?= $curP >= $totP ? 'text-muted' : 'text-primary' ?>"
-                               href="<?= url('tin-tuc?' . http_build_query(array_merge($_GET, ['page' => $curP + 1]))) ?>">
+                               href="<?= $curP >= $totP ? 'javascript:void(0)' : url('tin-tuc?' . http_build_query(array_merge($_GET, ['page' => $curP + 1]))) ?>">
                                 Sau<i class="fas fa-chevron-right ms-1"></i>
                             </a>
                         </li>
