@@ -85,12 +85,20 @@ class AdminController extends Controller
             12 => $this->reportModel->getEnrollmentTrend(12),
         ];
 
+        $allGradeDist = [
+            1  => $this->reportModel->getGradeDistributionByRange(1),
+            3  => $this->reportModel->getGradeDistributionByRange(3),
+            6  => $this->reportModel->getGradeDistributionByRange(6),
+            12 => $this->reportModel->getGradeDistributionByRange(12),
+        ];
+
         $this->view('admin/dashboard', [
             'title'                   => 'Bảng Điều Khiển Quản Trị Hệ Thống',
             'currentUser'             => $currentUser,
             'overview'                => $this->reportModel->getOverviewStats($startDate, $endDate),
             'trend'                   => $allTrends[$chartRange],
             'allTrends'               => $allTrends,
+            'allGradeDist'            => $allGradeDist,
             'chartRange'              => $chartRange,
             'managerData'             => $this->reportModel->getManagerDashboardData($startDate, $endDate),
             'approvalStats'           => $approvalStats,

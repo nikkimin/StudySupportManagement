@@ -13,21 +13,45 @@ class CourseController extends Controller
     public function index(): void
     {
         $studentId = (int)$this->session->get('user_id');
-        $status    = trim($_GET['status'] ?? 'all');
+        $status    = trim($_GET['status'] ?? 'active');
         $search    = trim($_GET['q'] ?? '');
         $page      = max(1, (int)($_GET['page'] ?? 1));
         $perPage   = 20;
 
         $allCourses = $this->enrollmentModel->getCoursesWithClass($studentId, 'all');
 
+        $activeCount = 0;
+        $completedCount = 0;
+        $cancelledCount = 0;
+
+        foreach ($allCourses as $c) {
+            $dur   = (int)($c['duration'] ?? 0);
+            $comp  = (int)($c['completed_count'] ?? 0);
+            $eStat = $c['enroll_status'] ?? 'active';
+            $isD   = ($dur > 0 && $comp >= $dur) || ($eStat === 'completed');
+            $isC   = in_array($eStat, ['cancelled', 'dropped']);
+
+            if ($isC) {
+                $cancelledCount++;
+            } elseif ($isD) {
+                $completedCount++;
+            } else {
+                $activeCount++;
+            }
+        }
+        $allCount = count($allCourses);
+
         // Filter by status and search keyword
         $filtered = array_filter($allCourses, function($course) use ($status, $search) {
-            $duration  = (int)($course['duration'] ?? 0);
-            $completed = (int)($course['completed_count'] ?? 0);
-            $isDone    = ($duration > 0 && $completed >= $duration) || ($course['enroll_status'] ?? '') === 'completed';
+            $duration     = (int)($course['duration'] ?? 0);
+            $completed    = (int)($course['completed_count'] ?? 0);
+            $enrollStatus = $course['enroll_status'] ?? 'active';
+            $isDone       = ($duration > 0 && $completed >= $duration) || ($enrollStatus === 'completed');
+            $isCancelled  = in_array($enrollStatus, ['cancelled', 'dropped']);
 
-            if ($status === 'active' && $isDone) return false;
-            if ($status === 'completed' && !$isDone) return false;
+            if ($status === 'active' && ($isDone || $isCancelled)) return false;
+            if ($status === 'completed' && (!$isDone || $isCancelled)) return false;
+            if ($status === 'cancelled' && !$isCancelled) return false;
 
             if ($search !== '') {
                 $term = mb_strtolower($search, 'UTF-8');
@@ -48,15 +72,18 @@ class CourseController extends Controller
         $myCourses = array_slice($filtered, $offset, $perPage);
 
         $this->view('student/courses/index', [
-            'title'        => 'Lớp học của tôi',
-            'currentUser'  => $this->session->currentUser(),
-            'myCourses'    => $myCourses,
-            'total'        => $total,
-            'page'         => $page,
-            'totalPages'   => $totalPages,
-            'status'       => $status,
-            'search'       => $search,
-            'allCount'     => count($allCourses),
+            'title'          => 'Lớp học của tôi',
+            'currentUser'    => $this->session->currentUser(),
+            'myCourses'      => $myCourses,
+            'total'          => $total,
+            'page'           => $page,
+            'totalPages'     => $totalPages,
+            'status'         => $status,
+            'search'         => $search,
+            'allCount'       => $allCount,
+            'activeCount'    => $activeCount,
+            'completedCount' => $completedCount,
+            'cancelledCount' => $cancelledCount,
         ], 'student');
     }
 

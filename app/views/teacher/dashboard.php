@@ -66,42 +66,85 @@ $avgAttRate = $totalAtt > 0 ? round(($presentAtt / $totalAtt) * 100) : 100;
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<!-- Quick Week Selector / Compact Header -->
-<div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-4">
-    <div>
-        <h1 class="fs-4 fw-bolder mb-1 text-on-surface">Bảng Giảng Dạy &amp; Quản Lý Học Vụ</h1>
-        <?php
-        $vietnameseDays = [
-            1 => 'Thứ Hai', 2 => 'Thứ Ba', 3 => 'Thứ Tư',
-            4 => 'Thứ Năm', 5 => 'Thứ Sáu', 6 => 'Thứ Bảy', 7 => 'Chủ Nhật'
-        ];
-        $dayOfWeek = $vietnameseDays[(int)date('N')] ?? 'Hôm nay';
-        ?>
-        <p class="text-outline mb-0 small">
-            Xin chào, <strong class="text-on-surface"><?= e($currentUser['full_name'] ?? 'Giảng viên') ?></strong> • <?= $dayOfWeek ?>, <?= date('d/m/Y') ?>
-        </p>
+<style>
+/* ─── Segmented Pill Filter Controls (Modern SaaS / Capsule UI) ─── */
+.dashboard-pill-filter {
+    display: inline-flex !important;
+    align-items: center !important;
+    background: #eef2f6 !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    border-radius: 50rem !important;
+    padding: 3px !important;
+    gap: 3px !important;
+}
+.dashboard-pill-filter .pill-filter-btn {
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    color: #475569 !important;
+    font-size: 0.76rem !important;
+    font-weight: 600 !important;
+    padding: 4px 12px !important;
+    border-radius: 50rem !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease-in-out !important;
+    line-height: 1.35 !important;
+    min-height: 26px !important;
+}
+.dashboard-pill-filter .pill-filter-btn:hover {
+    color: var(--primary, #16538E) !important;
+    background: rgba(22, 83, 142, 0.08) !important;
+}
+.dashboard-pill-filter .pill-filter-btn.active {
+    background: var(--primary, #16538E) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 6px rgba(22, 83, 142, 0.28) !important;
+}
+[data-theme="dark"] .dashboard-pill-filter {
+    background: #1e293b !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+[data-theme="dark"] .dashboard-pill-filter .pill-filter-btn {
+    color: #94a3b8 !important;
+}
+[data-theme="dark"] .dashboard-pill-filter .pill-filter-btn:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme="dark"] .dashboard-pill-filter .pill-filter-btn.active {
+    background: var(--primary, #16538E) !important;
+    color: #ffffff !important;
+}
+</style>
+
+<!-- Top Compact Action Toolbar -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 no-print">
+    <div class="d-flex align-items-center gap-2">
+        <h4 class="fw-bolder mb-0 text-on-surface">Tổng quan</h4>
     </div>
 
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-        <!-- Compact Week Selector -->
-        <form method="GET" action="<?= url('teacher/dashboard') ?>" class="d-flex align-items-center gap-1.5 m-0" id="teacherWeekSelectorForm">
-            <div class="input-group input-group-sm">
-                <span class="input-group-text bg-surface-container-high border-0 rounded-start-pill text-outline px-2.5">
-                    <span class="material-symbols-outlined fs-6 text-primary">date_range</span>
-                </span>
-                <select name="date_preset" id="teacherDatePresetSelect" class="form-select form-select-sm bg-surface-container-high border-0 fw-semibold rounded-end-pill px-2.5" style="max-width: 170px; font-size: 0.8rem;" onchange="this.form.submit()">
-                    <option value="" <?= empty($preset) ? 'selected' : '' ?>>Toàn khóa học</option>
-                    <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
-                    <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này (Hiện tại)</option>
-                    <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
-                </select>
+    <div class="d-flex align-items-center gap-2 flex-wrap ms-auto">
+        <!-- Bộ lọc khoảng thời gian -->
+        <div class="d-flex align-items-center gap-1.5 flex-wrap">
+            <div class="dashboard-pill-filter shadow-xs" role="group" aria-label="Bộ lọc khoảng thời gian">
+                <a href="<?= url('teacher/dashboard') ?>" class="pill-filter-btn <?= empty($preset) ? 'active' : '' ?>">Toàn khóa</a>
+                <a href="<?= url('teacher/dashboard?date_preset=today') ?>" class="pill-filter-btn <?= $preset === 'today' ? 'active' : '' ?>">Hôm nay</a>
+                <a href="<?= url('teacher/dashboard?date_preset=week') ?>" class="pill-filter-btn <?= $preset === 'week' ? 'active' : '' ?>">Tuần này</a>
+                <a href="<?= url('teacher/dashboard?date_preset=month') ?>" class="pill-filter-btn <?= $preset === 'month' ? 'active' : '' ?>">Tháng này</a>
+                <a href="<?= url('teacher/dashboard?date_preset=3months') ?>" class="pill-filter-btn <?= $preset === '3months' ? 'active' : '' ?>">3T</a>
             </div>
             <?php if (!empty($preset)): ?>
                 <a href="<?= url('teacher/dashboard') ?>" class="btn btn-outline-secondary btn-sm rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;" title="Xem toàn bộ">
                     <span class="material-symbols-outlined fs-6">close</span>
                 </a>
             <?php endif; ?>
-        </form>
+        </div>
 
         <a href="<?= url('teacher/schedule') ?>" class="btn btn-sm btn-primary rounded-pill px-3 py-1.5 fw-bold d-flex align-items-center gap-1 shadow-xs">
             <span class="material-symbols-outlined fs-6">calendar_month</span>
@@ -543,15 +586,15 @@ $cntMissAtt = count($missingAttendanceSessions ?? []);
             Kỳ: <?= match($preset ?? '') { 'today' => 'Hôm nay', 'week' => 'Tuần này', 'month' => 'Tháng này', '3months' => '3 tháng qua', '6months' => '6 tháng qua', default => 'Toàn khóa' } ?>
         </span>
     </div>
-    <!-- Quick Time Filter Strip cho Biểu đồ (Phong cách Manager) -->
+    <!-- Quick Time Filter Strip cho Biểu đồ dưới Bento -->
     <div class="d-flex align-items-center gap-2">
-        <span class="text-muted extra-small d-none d-sm-inline">Khoảng thời gian:</span>
-        <div class="btn-group btn-group-sm rounded-pill border overflow-hidden shadow-xs" role="group" aria-label="Khoảng thời gian biểu đồ">
-            <a href="<?= url('teacher/dashboard') ?>" class="btn btn-outline-primary <?= empty($preset) ? 'active' : '' ?>">Toàn khóa</a>
-            <a href="<?= url('teacher/dashboard?date_preset=week') ?>" class="btn btn-outline-primary <?= $preset === 'week' ? 'active' : '' ?>">Tuần</a>
-            <a href="<?= url('teacher/dashboard?date_preset=month') ?>" class="btn btn-outline-primary <?= $preset === 'month' ? 'active' : '' ?>">1T</a>
-            <a href="<?= url('teacher/dashboard?date_preset=3months') ?>" class="btn btn-outline-primary <?= $preset === '3months' ? 'active' : '' ?>">3T</a>
-            <a href="<?= url('teacher/dashboard?date_preset=6months') ?>" class="btn btn-outline-primary <?= $preset === '6months' ? 'active' : '' ?>">6T</a>
+        <span class="text-muted extra-small d-none d-sm-inline fw-semibold">Khoảng thời gian:</span>
+        <div class="dashboard-pill-filter shadow-xs" role="group" aria-label="Khoảng thời gian biểu đồ">
+            <a href="<?= url('teacher/dashboard') ?>" class="pill-filter-btn <?= empty($preset) ? 'active' : '' ?>">Toàn khóa</a>
+            <a href="<?= url('teacher/dashboard?date_preset=week') ?>" class="pill-filter-btn <?= $preset === 'week' ? 'active' : '' ?>">Tuần</a>
+            <a href="<?= url('teacher/dashboard?date_preset=month') ?>" class="pill-filter-btn <?= $preset === 'month' ? 'active' : '' ?>">1T</a>
+            <a href="<?= url('teacher/dashboard?date_preset=3months') ?>" class="pill-filter-btn <?= $preset === '3months' ? 'active' : '' ?>">3T</a>
+            <a href="<?= url('teacher/dashboard?date_preset=6months') ?>" class="pill-filter-btn <?= $preset === '6months' ? 'active' : '' ?>">6T</a>
         </div>
     </div>
 </div>
@@ -621,7 +664,7 @@ $cntMissAtt = count($missingAttendanceSessions ?? []);
         <div>
             <h2 class="fs-5 fw-bolder mb-1 text-on-surface d-flex align-items-center gap-2">
                 <span class="material-symbols-outlined text-primary fs-4">assignment</span>
-                Kho Bài tập &amp; Đề thi 3 Kỹ năng (W - R - L)
+                Kho Bài tập &amp; Đề thi 3 Kỹ năng
             </h2>
             <p class="text-outline small mb-0">Quản lý bài kiểm tra và luyện tập chuyên sâu theo 3 kỹ năng cốt lõi.</p>
         </div>
@@ -637,7 +680,7 @@ $cntMissAtt = count($missingAttendanceSessions ?? []);
         </div>
     </div>
 
-    <!-- 3 Thẻ Kỹ năng W - R - L Liệt kê rõ ràng -->
+    <!-- 3 Thẻ Kỹ năng Liệt kê rõ ràng -->
     <?php 
         $tListening = (int)($quizStats['skills']['listening'] ?? 0);
         $tReading   = (int)($quizStats['skills']['reading'] ?? 0);
@@ -648,7 +691,7 @@ $cntMissAtt = count($missingAttendanceSessions ?? []);
         $tWritPct = $tTotalSkill > 0 ? (100 - $tListPct - $tReadPct) : 0;
     ?>
     <div class="row g-3 mb-4">
-        <!-- Kỹ năng Viết (Writing - W) -->
+        <!-- Kỹ năng Viết -->
         <div class="col-12 col-md-4">
             <a href="<?= url('teacher/quizzes?skill_type=writing') ?>" class="text-decoration-none text-body d-block h-100">
                 <div class="p-3.5 rounded-4 border h-100 hover-elevate transition-all clickable-interactive" style="background: var(--surface-container-low); border-color: rgba(217, 119, 6, 0.25) !important;">
@@ -658,12 +701,12 @@ $cntMissAtt = count($missingAttendanceSessions ?? []);
                                 <span class="material-symbols-outlined fs-5">draw</span>
                             </span>
                             <div>
-                                <h6 class="fw-bold mb-0 text-dark">Kỹ năng Viết (W)</h6>
+                                <h6 class="fw-bold mb-0 text-dark">Kỹ năng Viết</h6>
                                 <span class="text-outline extra-small">IELTS Writing Task 1 &amp; 2</span>
                             </div>
                         </div>
                         <span class="badge rounded-pill fw-extrabold px-2.5 py-1" style="background: rgba(217, 119, 6, 0.15); color: #b45309; font-size: 0.75rem;">
-                            Skill W
+                            Writing
                         </span>
                     </div>
                     <div class="d-flex align-items-baseline justify-content-between mt-3">
@@ -679,7 +722,7 @@ $cntMissAtt = count($missingAttendanceSessions ?? []);
             </a>
         </div>
 
-        <!-- Kỹ năng Đọc (Reading - R) -->
+        <!-- Kỹ năng Đọc -->
         <div class="col-12 col-md-4">
             <a href="<?= url('teacher/quizzes?skill_type=reading') ?>" class="text-decoration-none text-body d-block h-100">
                 <div class="p-3.5 rounded-4 border h-100 hover-elevate transition-all clickable-interactive" style="background: var(--surface-container-low); border-color: rgba(5, 150, 105, 0.25) !important;">
@@ -689,12 +732,12 @@ $cntMissAtt = count($missingAttendanceSessions ?? []);
                                 <span class="material-symbols-outlined fs-5">menu_book</span>
                             </span>
                             <div>
-                                <h6 class="fw-bold mb-0 text-dark">Kỹ năng Đọc (R)</h6>
+                                <h6 class="fw-bold mb-0 text-dark">Kỹ năng Đọc</h6>
                                 <span class="text-outline extra-small">IELTS Reading Passages</span>
                             </div>
                         </div>
                         <span class="badge rounded-pill fw-extrabold px-2.5 py-1" style="background: rgba(5, 150, 105, 0.15); color: #047857; font-size: 0.75rem;">
-                            Skill R
+                            Reading
                         </span>
                     </div>
                     <div class="d-flex align-items-baseline justify-content-between mt-3">
@@ -710,7 +753,7 @@ $cntMissAtt = count($missingAttendanceSessions ?? []);
             </a>
         </div>
 
-        <!-- Kỹ năng Nghe (Listening - L) -->
+        <!-- Kỹ năng Nghe -->
         <div class="col-12 col-md-4">
             <a href="<?= url('teacher/quizzes?skill_type=listening') ?>" class="text-decoration-none text-body d-block h-100">
                 <div class="p-3.5 rounded-4 border h-100 hover-elevate transition-all clickable-interactive" style="background: var(--surface-container-low); border-color: rgba(22, 83, 142, 0.25) !important;">
@@ -720,12 +763,12 @@ $cntMissAtt = count($missingAttendanceSessions ?? []);
                                 <span class="material-symbols-outlined fs-5">headphones</span>
                             </span>
                             <div>
-                                <h6 class="fw-bold mb-0 text-dark">Kỹ năng Nghe (L)</h6>
+                                <h6 class="fw-bold mb-0 text-dark">Kỹ năng Nghe</h6>
                                 <span class="text-outline extra-small">IELTS Audio Sections</span>
                             </div>
                         </div>
                         <span class="badge rounded-pill fw-extrabold px-2.5 py-1" style="background: rgba(22, 83, 142, 0.15); color: #16538e; font-size: 0.75rem;">
-                            Skill L
+                            Listening
                         </span>
                     </div>
                     <div class="d-flex align-items-baseline justify-content-between mt-3">
@@ -753,9 +796,9 @@ $cntMissAtt = count($missingAttendanceSessions ?? []);
                 <span class="badge rounded-pill px-2.5 py-1 border border-info-subtle bg-info-subtle text-info-emphasis small">Tổng câu hỏi: <strong><?= number_format($quizStats['questions'] ?? 0) ?></strong></span>
             </div>
             <div class="d-flex align-items-center gap-3 small">
-                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-warning rounded-circle p-1"></span> Viết (W): <strong><?= $tWriting ?></strong> (<?= $tWritPct ?>%)</span>
-                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-success rounded-circle p-1"></span> Đọc (R): <strong><?= $tReading ?></strong> (<?= $tReadPct ?>%)</span>
-                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-primary rounded-circle p-1"></span> Nghe (L): <strong><?= $tListening ?></strong> (<?= $tListPct ?>%)</span>
+                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-warning rounded-circle p-1"></span> Viết: <strong><?= $tWriting ?></strong> • <?= $tWritPct ?>%</span>
+                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-success rounded-circle p-1"></span> Đọc: <strong><?= $tReading ?></strong> • <?= $tReadPct ?>%</span>
+                <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-primary rounded-circle p-1"></span> Nghe: <strong><?= $tListening ?></strong> • <?= $tListPct ?>%</span>
             </div>
         </div>
         <div class="progress" style="height: 8px; border-radius: 6px;">

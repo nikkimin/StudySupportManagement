@@ -9,13 +9,16 @@
  * @var string $search
  * @var int $allCount
  */
-$myCourses  ??= [];
-$total      ??= count($myCourses);
-$page       ??= 1;
-$totalPages ??= 1;
-$status     ??= 'all';
-$search     ??= '';
-$allCount   ??= $total;
+$myCourses      ??= [];
+$total          ??= count($myCourses);
+$page           ??= 1;
+$totalPages     ??= 1;
+$status         ??= 'active';
+$search         ??= '';
+$allCount       ??= $total;
+$activeCount    ??= 0;
+$completedCount ??= 0;
+$cancelledCount ??= 0;
 ?>
 
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
@@ -39,18 +42,24 @@ $allCount   ??= $total;
 <div class="card border-0 rounded-4 shadow-sm mb-4 p-0 overflow-hidden" style="background:var(--surface-container-lowest, #ffffff); border:1px solid rgba(195,201,176,.25)!important;">
     <!-- Quick Filter Pills -->
     <div class="px-4 pt-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center">
+        <a href="?<?= http_build_query(array_merge($_GET, ['status' => 'active', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $status === 'active' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
+            <i class="fas fa-play-circle me-1"></i>Đang học (<?= $activeCount ?>)
+        </a>
         <a href="?<?= http_build_query(array_merge($_GET, ['status' => 'all', 'page' => 1])) ?>"
            class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $status === 'all' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
             Tất cả (<?= $allCount ?>)
         </a>
-        <a href="?<?= http_build_query(array_merge($_GET, ['status' => 'active', 'page' => 1])) ?>"
-           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $status === 'active' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
-            <i class="fas fa-play-circle me-1"></i>Đang học
-        </a>
         <a href="?<?= http_build_query(array_merge($_GET, ['status' => 'completed', 'page' => 1])) ?>"
            class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $status === 'completed' ? 'btn-primary text-white shadow-sm' : 'btn-outline-secondary' ?>">
-            <i class="fas fa-check-circle me-1"></i>Đã hoàn thành
+            <i class="fas fa-check-circle me-1"></i>Đã hoàn thành (<?= $completedCount ?>)
         </a>
+        <?php if ($cancelledCount > 0): ?>
+        <a href="?<?= http_build_query(array_merge($_GET, ['status' => 'cancelled', 'page' => 1])) ?>"
+           class="btn btn-sm rounded-pill px-3 py-1 fw-semibold <?= $status === 'cancelled' ? 'btn-danger text-white shadow-sm' : 'btn-outline-danger' ?>">
+            <i class="fas fa-times-circle me-1"></i>Đã hủy (<?= $cancelledCount ?>)
+        </a>
+        <?php endif; ?>
     </div>
 
     <!-- Search input -->
@@ -85,17 +94,19 @@ $allCount   ??= $total;
 <?php else: ?>
 <div class="row g-4">
     <?php foreach ($myCourses as $course):
-        $duration   = (int)($course['duration'] ?? 0);
-        $completed  = (int)($course['completed_count'] ?? 0);
-        $progPct    = $duration > 0 ? min(100, round(($completed / $duration) * 100)) : 0;
-        $isDone     = ($duration > 0 && $completed >= $duration);
+        $duration     = (int)($course['duration'] ?? 0);
+        $completed    = (int)($course['completed_count'] ?? 0);
+        $progPct      = $duration > 0 ? min(100, round(($completed / $duration) * 100)) : 0;
+        $enrollStatus = $course['enroll_status'] ?? 'active';
+        $isDone       = ($duration > 0 && $completed >= $duration) || ($enrollStatus === 'completed');
+        $isCancelled  = in_array($enrollStatus, ['cancelled', 'dropped']);
         
         $classImg   = class_image($course['class_image'] ?? null);
         $courseThumb= course_image($course['course_thumbnail'] ?? null);
     ?>
     <div class="col-12 col-md-6 col-xl-4">
         <div class="card border-0 rounded-4 shadow-sm h-100 d-flex flex-column overflow-hidden"
-             style="background:var(--surface-container-lowest, #ffffff); border:1px solid rgba(195,201,176,.25)!important; transition:transform .2s ease, box-shadow .2s ease;"
+             style="background:var(--surface-container-lowest, #ffffff); border:1px solid rgba(195,201,176,.25)!important; transition:transform .2s ease, box-shadow .2s ease; <?= $isCancelled ? 'opacity: 0.88;' : '' ?>"
              onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 32px rgba(26,52,100,0.12)'"
              onmouseout="this.style.transform='';this.style.boxShadow=''">
 
@@ -103,7 +114,7 @@ $allCount   ??= $total;
             <div class="position-relative overflow-hidden" style="height: 160px; background: var(--surface-container-high, #e2e8f0);">
                 <img src="<?= $classImg ?>" alt="<?= e($course['class_name']) ?>"
                      class="w-100 h-100 object-fit-cover"
-                     style="display:block; transition:transform 0.3s ease;"
+                     style="display:block; transition:transform 0.3s ease; <?= $isCancelled ? 'filter: grayscale(35%);' : '' ?>"
                      onmouseover="this.style.transform='scale(1.05)'"
                      onmouseout="this.style.transform='scale(1)'"
                      onerror="this.onerror=null;this.src='<?= default_class_image() ?>';"
@@ -127,7 +138,12 @@ $allCount   ??= $total;
 
                 <!-- Badge trạng thái học tập góc trên phải -->
                 <div class="position-absolute top-0 end-0 m-3">
-                    <?php if ($isDone): ?>
+                    <?php if ($isCancelled): ?>
+                    <span class="badge rounded-pill fw-bold shadow-sm"
+                          style="background: #ffebee; color: #c62828; font-size:0.72rem; padding:5px 12px; backdrop-filter: blur(4px);">
+                        <span class="material-symbols-outlined align-middle me-1" style="font-size:0.85rem;">cancel</span>Đã hủy
+                    </span>
+                    <?php elseif ($isDone): ?>
                     <span class="badge rounded-pill fw-bold shadow-sm"
                           style="background: #e8f5e9; color: #2e7d32; font-size:0.72rem; padding:5px 12px; backdrop-filter: blur(4px);">
                         <span class="material-symbols-outlined align-middle me-1" style="font-size:0.85rem;">check_circle</span>Đã hoàn thành
@@ -199,12 +215,19 @@ $allCount   ??= $total;
 
                 <!-- Nút Vào lớp học -->
                 <div class="mt-3 pt-2">
+                    <?php if ($isCancelled): ?>
+                    <button type="button" class="btn btn-outline-secondary w-100 rounded-pill fw-bold py-2 d-flex align-items-center justify-content-center gap-2" disabled style="font-size:0.88rem; opacity:0.7; cursor:not-allowed;">
+                        <span class="material-symbols-outlined fs-6">block</span>
+                        <span>Đã hủy lớp</span>
+                    </button>
+                    <?php else: ?>
                     <a href="<?= url('student/courses/' . $course['class_id']) ?>"
                        class="btn btn-primary w-100 rounded-pill fw-bold py-2 d-flex align-items-center justify-content-center gap-2 text-white shadow-sm"
                        style="font-size:0.88rem;">
                         <span>Vào lớp học</span>
                         <span class="material-symbols-outlined fs-6">arrow_forward</span>
                     </a>
+                    <?php endif; ?>
                 </div>
 
             </div>

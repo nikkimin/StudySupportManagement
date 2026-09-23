@@ -102,6 +102,10 @@ class EnrollmentModel extends Model
         if (is_array($status) && !empty($status)) {
             $hasEmpty = in_array('empty', $status);
             $sList = array_filter($status, fn($s) => $s !== 'empty');
+            if (in_array('dropped', $sList, true) && !in_array('cancelled', $sList, true)) {
+                $sList[] = 'cancelled';
+            }
+            $sList = array_values(array_unique($sList));
             
             $statusConds = [];
             if (!empty($sList)) {
@@ -116,8 +120,12 @@ class EnrollmentModel extends Model
                 $sql .= " AND (" . implode(" OR ", $statusConds) . ")";
             }
         } elseif (is_string($status) && $status !== '') {
-            $sql .= " AND e.status = ?";
-            $params[] = $status;
+            if ($status === 'dropped') {
+                $sql .= " AND (e.status = 'dropped' OR e.status = 'cancelled')";
+            } else {
+                $sql .= " AND e.status = ?";
+                $params[] = $status;
+            }
         }
 
         if ($recentTime > 0 && $fromDate === '' && $toDate === '') {
@@ -182,10 +190,10 @@ class EnrollmentModel extends Model
     public function checkCourseConflict(int $studentId, int $courseId, int $excludeEnrollmentId = 0): bool
     {
         if ($courseId <= 0) return false;
-        // Mỗi học viên chỉ được phép tham gia tối đa 1 khóa học tại một thời điểm
+        // Kiểm tra nếu học viên đã có bản ghi đăng ký active khác trong CHÍNH khóa học này
         $row = $this->db->queryOne(
             "SELECT id FROM enrollments
-             WHERE student_id = ? AND course_id IS NOT NULL AND course_id != ? AND id != ? AND status = 'active'
+             WHERE student_id = ? AND course_id = ? AND id != ? AND status = 'active'
              LIMIT 1",
             [$studentId, $courseId, $excludeEnrollmentId]
         );
@@ -269,20 +277,6 @@ class EnrollmentModel extends Model
         );
         if (!$class || $class['status'] !== 'active') return 'Lớp học không hợp lệ hoặc chưa được mở.';
 
-        // Check if student has active enrollment in another course
-        $activeDiffCourse = $this->db->queryOne(
-            "SELECT e.id, c.name as course_name FROM enrollments e
-             JOIN courses c ON e.course_id = c.id
-             LEFT JOIN classes cl ON cl.id = e.class_id
-             WHERE e.student_id = ? AND e.course_id != ? AND e.status = 'active' AND e.id != ?
-               AND (e.class_id IS NULL OR cl.status <> 'completed')
-             LIMIT 1",
-            [$studentId, $courseId, $excludeEnrollmentId]
-        );
-        if ($activeDiffCourse) {
-            return "Học viên chỉ được phép tham gia 1 khóa học tại một thời điểm (Đang tham gia khóa: " . $activeDiffCourse['course_name'] . ").";
-        }
-
         // Check if student has active enrollment in another class of the same course
         $activeSameCourse = $this->db->queryOne(
             "SELECT e.id, cl.name as class_name FROM enrollments e
@@ -294,6 +288,22 @@ class EnrollmentModel extends Model
         );
         if ($activeSameCourse) {
             return "Học viên chỉ được phép học 1 lớp trong khóa học này (Đang tham gia lớp: " . $activeSameCourse['class_name'] . ").";
+        }
+
+        // Kiểm tra trùng lịch học với các lớp đang học khác
+        if (!empty($class['schedule'])) {
+            $activeClash = $this->db->queryOne(
+                "SELECT cl.id, cl.name as class_name, cl.schedule
+                 FROM enrollments e
+                 JOIN classes cl ON e.class_id = cl.id
+                 WHERE e.student_id = ? AND e.status = 'active' AND e.class_id != ?
+                   AND cl.schedule IS NOT NULL AND cl.schedule != '' AND cl.schedule = ?
+                 LIMIT 1",
+                [$studentId, $classId, $class['schedule']]
+            );
+            if ($activeClash) {
+                return "Lịch học của lớp này ({$class['schedule']}) bị trùng với lớp '{$activeClash['class_name']}' mà học viên đang theo học.";
+            }
         }
 
         $count = $this->db->queryOne(

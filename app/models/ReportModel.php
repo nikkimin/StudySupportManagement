@@ -201,6 +201,49 @@ class ReportModel extends Model
     }
 
     /**
+     * Get grade distribution categorized by score levels for a specified month range.
+     */
+    public function getGradeDistributionByRange(int $months = 6): array
+    {
+        $months = max(1, min($months, 24));
+        $start = (new DateTimeImmutable('first day of this month'))
+            ->sub(new DateInterval('P' . ($months - 1) . 'M'))
+            ->setTime(0, 0, 0)
+            ->format('Y-m-d H:i:s');
+
+        try {
+            $scoreRows = $this->db->query(
+                "SELECT score FROM (
+                    SELECT score FROM submissions WHERE score IS NOT NULL AND (graded_at >= ? OR (graded_at IS NULL AND submitted_at >= ?))
+                    UNION ALL
+                    SELECT score FROM quiz_attempts WHERE score IS NOT NULL AND submitted_at >= ?
+                ) as all_scores",
+                [$start, $start, $start]
+            );
+        } catch (\Throwable $e) {
+            // Fallback nếu cột không tồn tại hoặc lỗi cú pháp
+            $scoreRows = $this->db->query(
+                "SELECT score FROM (
+                    SELECT score FROM submissions WHERE score IS NOT NULL
+                    UNION ALL
+                    SELECT score FROM quiz_attempts WHERE score IS NOT NULL
+                ) as all_scores"
+            );
+        }
+
+        $gradeDistribution = ['excellent' => 0, 'good' => 0, 'average' => 0, 'weak' => 0, 'total' => count($scoreRows)];
+        foreach ($scoreRows as $r) {
+            $s = (float)$r['score'];
+            if ($s >= 8.0) $gradeDistribution['excellent']++;
+            elseif ($s >= 6.5) $gradeDistribution['good']++;
+            elseif ($s >= 5.0) $gradeDistribution['average']++;
+            else $gradeDistribution['weak']++;
+        }
+
+        return $gradeDistribution;
+    }
+
+    /**
      * Percentage of all graded quiz attempts and assignment submissions >= 5.0.
      */
     public function getCenterWidePassRate(?string $startDate = null, ?string $endDate = null): int

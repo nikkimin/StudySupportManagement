@@ -103,12 +103,15 @@ class ClassController extends Controller
         // Học viên đang trong lớp
         $students = $this->classModel->getStudents((int) $id);
 
-        // Học viên có thể thêm vào (chưa trong lớp, role = student)
-        $allStudents     = $this->userModel->getStudents();
-        $enrolledIds     = array_column($students, 'id');
+        // Học viên có thể thêm vào (chưa trong lớp hoặc từng bị hủy, role = student)
+        $allStudents       = $this->userModel->getStudents();
+        $activeEnrolledIds = array_column(
+            array_filter($students, fn($s) => ($s['enrollment_status'] ?? 'active') === 'active'),
+            'id'
+        );
         $availableStudents = array_filter(
             $allStudents,
-            fn($s) => !in_array($s['id'], $enrolledIds)
+            fn($s) => !in_array($s['id'], $activeEnrolledIds)
         );
 
         // Tài liệu
@@ -414,24 +417,30 @@ class ClassController extends Controller
             return;
         }
 
-        $added   = 0;
-        $skipped = 0;
-        $names   = [];
+        $added       = 0;
+        $skipped     = 0;
+        $names       = [];
+        $skipReasons = [];
         $enrollmentModel = new EnrollmentModel();
 
         foreach ($studentIds as $studentId) {
             $studentId = (int) $studentId;
             if (!$studentId) continue;
 
+            $student = $this->userModel->find($studentId);
+            $stName  = $student['full_name'] ?? "ID#{$studentId}";
+
             // Bỏ qua nếu đã trong lớp
             if ($this->classModel->isStudentEnrolled((int) $id, $studentId)) {
                 $skipped++;
+                $skipReasons[] = "{$stName} (đã có trong lớp)";
                 continue;
             }
 
             // Bỏ qua nếu hết chỗ
             if ($added >= $maxLeft) {
                 $skipped++;
+                $skipReasons[] = "{$stName} (lớp đã đủ sĩ số)";
                 continue;
             }
 
@@ -442,23 +451,23 @@ class ClassController extends Controller
             );
             if ($validationError) {
                 $skipped++;
+                $skipReasons[] = "{$stName}: {$validationError}";
                 continue;
             }
 
             $ok = $this->classModel->addStudent((int) $id, $studentId, (int) $class['course_id']);
             if ($ok) {
-                $student = $this->userModel->find($studentId);
-                $names[] = e($student['full_name'] ?? "ID#{$studentId}");
+                $names[] = e($stName);
                 $added++;
 
                 audit_log(
                     'CLASS_ADD_STUDENT',
                     'Class',
-                    "Thêm học viên {$student['full_name']} vào lớp {$class['name']}",
+                    "Thêm học viên {$stName} vào lớp {$class['name']}",
                     'Class',
                     (string)$id,
                     null,
-                    ['class_id' => $id, 'class_name' => $class['name'], 'student_id' => $studentId, 'student_name' => $student['full_name'] ?? null]
+                    ['class_id' => $id, 'class_name' => $class['name'], 'student_id' => $studentId, 'student_name' => $stName]
                 );
             }
         }
@@ -467,10 +476,11 @@ class ClassController extends Controller
             $nameList = implode(', ', array_slice($names, 0, 3));
             $more     = count($names) > 3 ? ' và ' . (count($names) - 3) . ' người khác' : '';
             $msg      = "Đã thêm {$added} học viên vào lớp: {$nameList}{$more}.";
-            if ($skipped > 0) $msg .= " ({$skipped} người bỏ qua do đã có trong lớp hoặc lớp đầy)";
+            if ($skipped > 0) $msg .= " (Bỏ qua {$skipped} học viên: " . implode('; ', $skipReasons) . ")";
             $this->session->flash('success', $msg);
         } else {
-            $this->session->flash('error', 'Không thể thêm học viên. Có thể họ đã có trong lớp hoặc lớp đã đầy.');
+            $reasonText = !empty($skipReasons) ? ': ' . implode('; ', $skipReasons) : '.';
+            $this->session->flash('error', 'Không thể thêm học viên' . $reasonText);
         }
 
         $this->redirect('admin/classes/' . $id);

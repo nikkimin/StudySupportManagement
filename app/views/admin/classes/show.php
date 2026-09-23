@@ -1075,13 +1075,25 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                         <span class="text-outline fw-medium" style="font-size:0.78rem;"><?= count($availableStudents) ?> học viên</span>
                     </div>
 
-                    <input type="text" id="studentSearch"
-                           class="form-control mb-2"
-                           placeholder="Tìm tên hoặc email..."
-                           style="border-radius:5px;border-color:var(--outline-variant);"
-                           oninput="filterStudents(this.value)">
+                    <div class="position-relative mb-2">
+                        <input type="text" id="studentSearch"
+                               class="form-control ps-4 pe-4"
+                               placeholder="Tìm theo tên hoặc email (có dấu hoặc không dấu)..."
+                               style="border-radius:6px;border-color:var(--outline-variant);font-size:0.875rem;"
+                               autocomplete="off"
+                               oninput="filterStudents(this.value)"
+                               onkeyup="filterStudents(this.value)"
+                               onkeydown="if(event.key==='Enter'){event.preventDefault();}">
+                        <button type="button" id="clearStudentSearch" class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-1 text-muted border-0 p-1" style="display:none;" onclick="clearStudentSearchInput()">
+                            <span class="material-symbols-outlined" style="font-size:1.1rem;">close</span>
+                        </button>
+                    </div>
 
                     <div id="studentList" style="max-height:300px;overflow-y:auto;border:1px solid var(--outline-variant);border-radius:6px;">
+                        <div id="noStudentFound" class="text-center py-4 text-muted" style="display:none;">
+                            <span class="material-symbols-outlined fs-2 text-outline-variant d-block mb-1">person_search</span>
+                            <p class="small fw-semibold mb-0">Không tìm thấy học viên nào phù hợp</p>
+                        </div>
                         <?php foreach ($availableStudents as $s): ?>
                         <?php
                         $colors = ['#4CAF50','#2196F3','#FF9800','#9C27B0','#F44336'];
@@ -1089,7 +1101,7 @@ $isDurationExceeded   = ($courseDuration > 0 && $activeSessionsCount >= $courseD
                         ?>
                         <label class="d-flex align-items-center gap-3 px-3 py-2 student-option"
                                 style="cursor:pointer;border-bottom:0.5px solid var(--outline-variant);transition:background .15s;"
-                                data-search="<?= strtolower(e($s['full_name']) . ' ' . e($s['email'])) ?>">
+                                data-search="<?= e(mb_strtolower(($s['full_name'] ?? '') . ' ' . ($s['email'] ?? ''), 'UTF-8')) ?>">
                             <input type="checkbox" name="student_ids[]" value="<?= $s['id'] ?>"
                                    class="form-check-input student-checkbox mt-0" style="accent-color:var(--primary);"
                                    onchange="updateCount()">
@@ -1446,13 +1458,60 @@ document.querySelectorAll('.form-remove-student').forEach(form => {
     });
 });
 
+// Hàm bỏ dấu tiếng Việt để tìm kiếm không dấu
+function removeVietnameseTones(str) {
+    return (str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[đĐ]/g, 'd')
+        .toLowerCase()
+        .trim();
+}
+
 // Tìm kiếm trong modal thêm học viên
 function filterStudents(q) {
-    q = q.toLowerCase();
+    const rawQ = (q || '').toLowerCase().trim();
+    const normQ = removeVietnameseTones(rawQ);
+    const clearBtn = document.getElementById('clearStudentSearch');
+    if (clearBtn) clearBtn.style.display = rawQ ? 'block' : 'none';
+
+    let visibleCount = 0;
     document.querySelectorAll('.student-option').forEach(el => {
-        el.style.display = el.dataset.search.includes(q) ? '' : 'none';
+        const rawSearch = (el.dataset.search || '').toLowerCase();
+        const normSearch = removeVietnameseTones(rawSearch);
+        const match = !rawQ || rawSearch.includes(rawQ) || normSearch.includes(normQ);
+        
+        if (match) {
+            el.classList.remove('d-none');
+            el.style.removeProperty('display');
+            visibleCount++;
+        } else {
+            el.classList.add('d-none');
+            el.style.setProperty('display', 'none', 'important');
+        }
     });
+
+    const noFound = document.getElementById('noStudentFound');
+    if (noFound) {
+        if (visibleCount === 0) {
+            noFound.classList.remove('d-none');
+            noFound.style.removeProperty('display');
+        } else {
+            noFound.classList.add('d-none');
+            noFound.style.setProperty('display', 'none', 'important');
+        }
+    }
+
     updateCount();
+}
+
+function clearStudentSearchInput() {
+    const input = document.getElementById('studentSearch');
+    if (input) {
+        input.value = '';
+        input.focus();
+    }
+    filterStudents('');
 }
 
 // Đếm học viên đã chọn
@@ -1463,23 +1522,48 @@ function updateCount() {
     const addBtn = document.getElementById('addBtn');
     if (addBtn) addBtn.disabled = checked === 0;
 
-    const total = document.querySelectorAll('.student-checkbox:not([style*="display: none"])').length;
+    const visibleOptions = Array.from(document.querySelectorAll('.student-option')).filter(el => !el.classList.contains('d-none') && el.style.display !== 'none');
+    const visibleCheckboxes = visibleOptions.map(el => el.querySelector('.student-checkbox')).filter(Boolean);
+    const checkedVisible = visibleCheckboxes.filter(cb => cb.checked).length;
+    const totalVisible = visibleCheckboxes.length;
+
     const sa = document.getElementById('selectAll');
     if (sa) {
-        sa.indeterminate = checked > 0 && checked < total;
-        sa.checked = checked > 0 && checked === total;
+        sa.indeterminate = checkedVisible > 0 && checkedVisible < totalVisible;
+        sa.checked = totalVisible > 0 && checkedVisible === totalVisible;
     }
 }
+
+// Gán hàm vào window để gọi an toàn từ mọi sự kiện inline
+window.filterStudents = filterStudents;
+window.clearStudentSearchInput = clearStudentSearchInput;
+window.updateCount = updateCount;
 
 // Chọn tất cả học viên trong modal
 document.getElementById('selectAll')?.addEventListener('change', function() {
     document.querySelectorAll('.student-option').forEach(opt => {
-        if (opt.style.display !== 'none') {
+        if (!opt.classList.contains('d-none') && opt.style.display !== 'none') {
             const cb = opt.querySelector('.student-checkbox');
             if (cb) cb.checked = this.checked;
         }
     });
     updateCount();
+});
+
+// Lắng nghe sự kiện gõ tìm kiếm
+document.getElementById('studentSearch')?.addEventListener('input', function() {
+    filterStudents(this.value);
+});
+document.getElementById('studentSearch')?.addEventListener('keyup', function() {
+    filterStudents(this.value);
+});
+
+// Tự động focus ô tìm kiếm khi mở modal
+document.getElementById('addStudentModal')?.addEventListener('shown.bs.modal', function() {
+    const searchInput = document.getElementById('studentSearch');
+    if (searchInput) {
+        searchInput.focus();
+    }
 });
 
 // Reset modal khi đóng

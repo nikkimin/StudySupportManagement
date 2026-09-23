@@ -38,7 +38,7 @@ if (empty($_SESSION[CSRF_TOKEN_NAME])) {
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-    <link href="<?= e(asset('css/dashboard.css')) ?>" rel="stylesheet">
+    <link href="<?= e(asset('css/dashboard.css')) ?>?v=<?= file_exists(PUBLIC_PATH . '/css/dashboard.css') ? filemtime(PUBLIC_PATH . '/css/dashboard.css') : '2.0' ?>" rel="stylesheet">
     
     <style>
         :root {
