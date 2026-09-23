@@ -13,9 +13,15 @@
     <title><?= e(!empty($title) ? ($title . ' - ' . APP_NAME) : APP_NAME) ?></title>
     <link rel="icon" type="image/svg+xml" href="<?= url('default_images/logo-small.svg') ?>">
 
+    <!-- Preload Fonts & Material Symbols (Khắc phục lỗi preload và FOUT flash ligature icons) -->
+    <link rel="preload" href="<?= e(asset('fonts/material-symbols-outlined.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<?= e(asset('css/material-symbols.css')) ?>?v=<?= file_exists(PUBLIC_PATH . '/css/material-symbols.css') ? filemtime(PUBLIC_PATH . '/css/material-symbols.css') : '1.0' ?>" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet">
 
     <style>
         :root {
