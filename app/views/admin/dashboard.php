@@ -873,7 +873,7 @@ $hasFilter    = !empty($parsedFilter['has_filter']);
                         <a href="<?= url('admin/support') ?>" class="btn btn-outline-secondary p-2.5 rounded-3 text-start d-flex align-items-center gap-2 w-100 h-100" style="background: var(--surface-container-low);">
                             <span class="material-symbols-outlined text-warning fs-5">support_agent</span>
                             <div class="overflow-hidden">
-                                <strong class="d-block text-dark extra-small text-truncate">Hỗ trợ &amp; Khiếu nại</strong>
+                                <strong class="d-block text-dark extra-small text-truncate">Hỗ trợ &amp; Yêu cầu học vụ</strong>
                                 <span class="text-muted extra-small">Giám sát xử lý</span>
                             </div>
                         </a>

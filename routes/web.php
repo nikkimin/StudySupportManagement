@@ -183,7 +183,7 @@ $router->get('manager/reports/compliance',      'Admin\ReportController', 'compl
 $router->get('manager/reports/revenue',         'Admin\ReportController', 'revenue');
 $router->get('manager/reports/students',        'Admin\ReportController', 'students');
 
-// Quản lý & Phê duyệt yêu cầu hỗ trợ / khiếu nại
+// Quản lý & Phê duyệt yêu cầu hỗ trợ / yêu cầu học vụ
 $router->get('manager/support',                 'Admin\SupportController', 'index');
 
 // Quản lý hợp đồng đào tạo & nhân sự
