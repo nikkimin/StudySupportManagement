@@ -478,13 +478,24 @@ $hasFilter    = !empty($parsedFilter['has_filter']);
         <div class="drawer-pane d-none" id="drawer-admin-requests">
             <?php if (!empty($myRequests)): ?>
                 <div class="row g-2">
-                    <?php foreach (array_slice($myRequests, 0, 6) as $req): ?>
+                    <?php foreach (array_slice($myRequests, 0, 6) as $req): 
+                        $entityLabel = match ($req['entity_type'] ?? '') {
+                            'course'       => 'Khóa học',
+                            'class'        => 'Lớp học',
+                            'contract'     => 'Hợp đồng',
+                            'enrollment'   => 'Ghi danh',
+                            'assessment'   => 'Đánh giá',
+                            'grade_appeal' => 'Phúc khảo',
+                            default        => !empty($req['table_display']) ? $req['table_display'] : (!empty($req['table_name']) ? $req['table_name'] : 'Đề xuất')
+                        };
+                        $crTitle = !empty($req['title']) ? $req['title'] : ($entityLabel . ' #' . ($req['target_id'] ?? $req['record_id'] ?? $req['id'] ?? 0));
+                    ?>
                     <div class="col-12 col-md-6 col-xl-4">
                         <div class="drawer-item d-flex align-items-center justify-content-between gap-2">
                             <div class="d-flex align-items-center gap-2 overflow-hidden">
                                 <span class="material-symbols-outlined text-warning fs-5 flex-shrink-0">pending_actions</span>
                                 <div class="overflow-hidden">
-                                    <p class="mb-0 fw-bold text-dark text-truncate small"><?= e($req['table_display'] ?? $req['table_name'] ?? 'Yêu cầu') ?> #<?= (int)($req['record_id'] ?? $req['id'] ?? 0) ?></p>
+                                    <p class="mb-0 fw-bold text-dark text-truncate small" title="<?= e($crTitle) ?>"><?= e($crTitle) ?></p>
                                     <p class="mb-0 text-muted extra-small text-truncate"><?= !empty($req['created_at']) ? date('d/m H:i', strtotime($req['created_at'])) : '' ?> · Trạng thái: <?= e($req['status'] ?? 'pending') ?></p>
                                 </div>
                             </div>

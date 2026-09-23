@@ -585,6 +585,8 @@ class ClassController extends Controller
             }
         }
 
+        $uploadedMaterials = $this->uploadMaterialFiles('pending');
+
         $currentUser = $this->session->currentUser();
         $payload = [
             'name'        => $data['name'],
@@ -603,8 +605,9 @@ class ClassController extends Controller
             $course = $this->courseModel->find($data['course_id']);
             $teacher = $data['teacher_id'] ? $this->userModel->find($data['teacher_id']) : null;
             $extra = [
-                'course_name'  => $course['name'] ?? null,
-                'teacher_name' => $teacher['full_name'] ?? null,
+                'course_name'   => $course['name'] ?? null,
+                'teacher_name'  => $teacher['full_name'] ?? null,
+                'new_materials' => $uploadedMaterials,
             ];
 
             $changeModel = new ChangeRequestModel();
@@ -627,7 +630,28 @@ class ClassController extends Controller
 
         $newId = $this->classModel->create($payload);
         $this->classModel->generateSessions((int) $newId);
-        $this->handleFileUploads((int) $newId);
+        
+        // Di chuyển các file từ pending sang thư mục của newId
+        if (!empty($uploadedMaterials)) {
+            $classDir = BASE_PATH . '/public/uploads/classes/' . $newId . '/';
+            if (!is_dir($classDir)) mkdir($classDir, 0755, true);
+            foreach ($uploadedMaterials as $mat) {
+                $oldPath = BASE_PATH . '/public/' . $mat['file_path'];
+                $fileName = basename($mat['file_path']);
+                $newRelPath = 'uploads/classes/' . $newId . '/' . $fileName;
+                $newFullPath = BASE_PATH . '/public/' . $newRelPath;
+                if (file_exists($oldPath)) {
+                    rename($oldPath, $newFullPath);
+                }
+                $this->classModel->addMaterial(
+                    (int)$newId,
+                    $mat['title'],
+                    $newRelPath,
+                    $mat['file_type'],
+                    $mat['file_size']
+                );
+            }
+        }
 
         audit_log(
             'CLASS_CREATE',
@@ -711,13 +735,36 @@ class ClassController extends Controller
         ];
 
 
+        // Xử lý upload tài liệu mới và danh sách tài liệu chọn xóa
+        $uploadedMaterials = $this->uploadMaterialFiles((string)$id);
+        $deleteIds = array_map('intval', $_POST['delete_material'] ?? []);
+
         $currentUser = $this->session->currentUser();
         if (($currentUser['role'] ?? '') === ROLE_ADMIN) {
             $course = $this->courseModel->find($updateData['course_id']);
             $teacher = $updateData['teacher_id'] ? $this->userModel->find($updateData['teacher_id']) : null;
+            
+            // Lấy thông tin các tài liệu chọn xóa để hiển thị trực quan khi Manager duyệt
+            $deletedMaterialsInfo = [];
+            if (!empty($deleteIds)) {
+                $existingMaterials = $this->classModel->getMaterials((int)$id);
+                foreach ($existingMaterials as $em) {
+                    if (in_array((int)$em['id'], $deleteIds)) {
+                        $deletedMaterialsInfo[] = [
+                            'id'        => (int)$em['id'],
+                            'title'     => $em['title'],
+                            'file_path' => $em['file_path'],
+                        ];
+                    }
+                }
+            }
+
             $extra = [
-                'course_name'  => $course['name'] ?? null,
-                'teacher_name' => $teacher['full_name'] ?? null,
+                'course_name'         => $course['name'] ?? null,
+                'teacher_name'        => $teacher['full_name'] ?? null,
+                'new_materials'       => $uploadedMaterials,
+                'delete_material_ids' => $deleteIds,
+                'deleted_materials'   => $deletedMaterialsInfo,
             ];
 
             $changeModel = new ChangeRequestModel();
@@ -742,10 +789,18 @@ class ClassController extends Controller
 
         $this->classModel->update((int) $id, $updateData);
 
-        $this->handleFileUploads((int) $id);
+        // Lưu tài liệu mới vào database (cho trường hợp Manager sửa trực tiếp)
+        foreach ($uploadedMaterials as $mat) {
+            $this->classModel->addMaterial(
+                (int)$id,
+                $mat['title'],
+                $mat['file_path'],
+                $mat['file_type'],
+                $mat['file_size']
+            );
+        }
         $this->classModel->generateSessions((int) $id);
 
-        $deleteIds = $_POST['delete_material'] ?? [];
         foreach ($deleteIds as $mid) {
             $filePath = $this->classModel->deleteMaterial((int) $mid);
             if ($filePath) {
@@ -885,21 +940,25 @@ class ClassController extends Controller
         return $class;
     }
 
-    private function handleFileUploads(int $classId): void
+    private function uploadMaterialFiles(string $subDir): array
     {
-        if (empty($_FILES['materials']['name'][0])) return;
+        if (empty($_FILES['materials']['name'][0])) return [];
 
-        $allowedTypes = ['application/pdf', 'application/msword',
+        $allowedTypes = [
+            'application/pdf', 'application/msword',
             'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
             'audio/mpeg', 'audio/mp3', 'audio/wav',
-            'video/mp4', 'image/jpeg', 'image/png'];
+            'video/mp4', 'image/jpeg', 'image/png'
+        ];
 
-        $uploadDir = BASE_PATH . '/public/uploads/classes/' . $classId . '/';
+        $cleanSubDir = trim(str_replace(['\\', '..'], '/', $subDir), '/');
+        $uploadDir   = BASE_PATH . '/public/uploads/classes/' . $cleanSubDir . '/';
         if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
 
-        $files = $_FILES['materials'];
-        $titles = $_POST['material_titles'] ?? [];
-        $count = count($files['name']);
+        $files    = $_FILES['materials'];
+        $titles   = $_POST['material_titles'] ?? [];
+        $count    = count($files['name']);
+        $uploaded = [];
 
         for ($i = 0; $i < $count; $i++) {
             if ($files['error'][$i] !== UPLOAD_ERR_OK) continue;
@@ -916,17 +975,32 @@ class ClassController extends Controller
             $fileName = uniqid() . '_' . preg_replace('/[^a-zA-Z0-9.\-_]/', '', $files['name'][$i]);
             $dest     = $uploadDir . $fileName;
             
-            $title = !empty($titles[$i]) ? $titles[$i] : $files['name'][$i];
+            $title = !empty($titles[$i]) ? trim($titles[$i]) : $files['name'][$i];
 
             if (move_uploaded_file($files['tmp_name'][$i], $dest)) {
-                $this->classModel->addMaterial(
-                    $classId,
-                    $title,
-                    'uploads/classes/' . $classId . '/' . $fileName,
-                    $files['type'][$i] ?: $mime,
-                    $files['size'][$i]
-                );
+                $uploaded[] = [
+                    'title'     => $title,
+                    'file_path' => 'uploads/classes/' . $cleanSubDir . '/' . $fileName,
+                    'file_type' => $files['type'][$i] ?: $mime,
+                    'file_size' => (int)$files['size'][$i]
+                ];
             }
+        }
+
+        return $uploaded;
+    }
+
+    private function handleFileUploads(int $classId): void
+    {
+        $uploaded = $this->uploadMaterialFiles((string)$classId);
+        foreach ($uploaded as $mat) {
+            $this->classModel->addMaterial(
+                $classId,
+                $mat['title'],
+                $mat['file_path'],
+                $mat['file_type'],
+                $mat['file_size']
+            );
         }
     }
 }
