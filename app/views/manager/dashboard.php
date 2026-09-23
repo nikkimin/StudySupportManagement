@@ -285,9 +285,15 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
                 </div>
             </div>
             <div class="bento-footer justify-content-start">
-                <button type="button" class="bento-action-pill <?= $changeRequestsCount > 0 ? 'pill-action-warning' : 'pill-action-success' ?> border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-approvals', this);" title="Xem nhanh danh sách đề xuất chờ duyệt">
-                    <span class="bento-status-dot"></span><?= $changeRequestsCount > 0 ? ($changeRequestsCount . ' chờ duyệt') : '0 tồn đọng' ?> <span class="action-arrow">&darr;</span>
-                </button>
+                <?php if ($changeRequestsCount > 0): ?>
+                    <button type="button" class="bento-action-pill pill-action-warning border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-approvals', this);" title="Xem nhanh danh sách đề xuất chờ duyệt">
+                        <span class="bento-status-dot"></span><?= $changeRequestsCount ?> chờ duyệt <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php else: ?>
+                    <a href="<?= url('manager/change-requests') ?>" class="bento-action-pill pill-action-primary border-0 text-decoration-none" onclick="event.stopPropagation();" title="Mở danh sách đề xuất thay đổi">
+                        <span class="bento-status-dot"></span>Quản lý phê duyệt <span class="action-arrow">&rarr;</span>
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -309,12 +315,21 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
                 </div>
             </div>
             <div class="bento-footer justify-content-between gap-1 flex-wrap">
-                <button type="button" class="bento-action-pill <?= $supportCount > 0 ? 'pill-action-danger' : 'pill-action-success' ?> border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-complaints', this);" title="Xổ danh sách khiếu nại học vụ">
-                    <span class="bento-status-dot"></span><?= $supportCount > 0 ? ($supportCount . ' khiếu nại') : '0 KN' ?> <span class="action-arrow">&darr;</span>
-                </button>
-                <button type="button" class="bento-action-pill <?= $contractsCount > 0 ? 'pill-action-primary' : 'pill-action-success' ?> border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-contracts', this);" title="Xổ danh sách hợp đồng đào tạo chờ ký">
-                    <span class="bento-status-dot"></span><?= $contractsCount > 0 ? ($contractsCount . ' HĐ') : '0 HĐ' ?> <span class="action-arrow">&darr;</span>
-                </button>
+                <?php if ($supportCount > 0): ?>
+                    <button type="button" class="bento-action-pill pill-action-danger border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-complaints', this);" title="Xổ danh sách khiếu nại học vụ">
+                        <span class="bento-status-dot"></span><?= $supportCount ?> khiếu nại <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php endif; ?>
+                <?php if ($contractsCount > 0): ?>
+                    <button type="button" class="bento-action-pill pill-action-primary border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-contracts', this);" title="Xổ danh sách hợp đồng đào tạo chờ ký">
+                        <span class="bento-status-dot"></span><?= $contractsCount ?> HĐ <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php endif; ?>
+                <?php if ($supportCount === 0 && $contractsCount === 0): ?>
+                    <a href="<?= url('manager/contracts') ?>" class="bento-action-pill pill-action-primary border-0 text-decoration-none" onclick="event.stopPropagation();" title="Mở danh sách hợp đồng">
+                        <span class="bento-status-dot"></span>Quản lý hợp đồng <span class="action-arrow">&rarr;</span>
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -336,9 +351,15 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
                 </div>
             </div>
             <div class="bento-footer justify-content-start">
-                <button type="button" class="bento-action-pill <?= $cntAttendanceViolations > 0 ? 'pill-action-danger' : 'pill-action-success' ?> border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-attendance', this);" title="Xổ danh sách ca vi phạm điểm danh">
-                    <span class="bento-status-dot"></span><?= $cntAttendanceViolations > 0 ? ($cntAttendanceViolations . ' ca trễ hạn') : 'Đúng chuẩn 100%' ?> <span class="action-arrow">&darr;</span>
-                </button>
+                <?php if ($cntAttendanceViolations > 0): ?>
+                    <button type="button" class="bento-action-pill pill-action-danger border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-attendance', this);" title="Xổ danh sách ca vi phạm điểm danh">
+                        <span class="bento-status-dot"></span><?= $cntAttendanceViolations ?> ca trễ hạn <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php else: ?>
+                    <a href="<?= url('manager/attendance') ?>" class="bento-action-pill pill-action-primary border-0 text-decoration-none" onclick="event.stopPropagation();" title="Kiểm tra ca dạy">
+                        <span class="bento-status-dot"></span>Kiểm tra ca dạy <span class="action-arrow">&rarr;</span>
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -356,25 +377,46 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
                     <span>Tăng trưởng</span>
                     <span class="fw-bold" style="color: var(--dashboard-primary);">+<?= number_format($newStudents) ?> HV mới</span>
                 </div>
-                <svg class="w-100" height="14" viewBox="0 0 100 14" preserveAspectRatio="none" style="overflow: visible;">
-                    <path d="M0,11 Q25,9 45,5 T80,6 T100,2" fill="none" stroke="var(--dashboard-primary)" stroke-width="1.75" stroke-linecap="round"/>
-                    <circle cx="100" cy="2" r="2" fill="var(--dashboard-primary)"/>
-                </svg>
+                <!-- Timeline 5 mốc chi tiết có điểm đánh dấu -->
+                <div class="px-1 py-1" style="background: rgba(22, 83, 142, 0.04); border-radius: 6px;">
+                    <svg class="w-100" height="22" viewBox="0 0 100 22" preserveAspectRatio="none" style="overflow: visible;">
+                        <line x1="10" y1="12" x2="90" y2="12" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 2" />
+                        <path d="M 10 16 Q 30 8, 50 12 T 90 6" fill="none" stroke="var(--dashboard-primary)" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="10" cy="16" r="3" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-4: Khởi đầu chu kỳ</title></circle>
+                        <circle cx="30" cy="9" r="3" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-3: Đang tăng trưởng</title></circle>
+                        <circle cx="50" cy="12" r="3" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-2: Ổn định</title></circle>
+                        <circle cx="70" cy="10" r="3" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-1: Bứt phá</title></circle>
+                        <circle cx="90" cy="6" r="3.5" fill="var(--dashboard-primary)" stroke="#ffffff" stroke-width="1.5"><title>Hiện tại: <?= number_format($totalStudents) ?> học viên</title></circle>
+                    </svg>
+                    <div class="d-flex justify-content-between text-muted" style="font-size: 0.62rem; margin-top: 1px;">
+                        <span>T-4</span>
+                        <span>T-3</span>
+                        <span>T-2</span>
+                        <span>T-1</span>
+                        <span class="fw-bold" style="color: var(--dashboard-primary);">Nay</span>
+                    </div>
+                </div>
             </div>
             <div class="bento-footer justify-content-start">
-                <button type="button" class="bento-action-pill <?= $atRiskCount > 0 ? 'pill-action-danger' : 'pill-action-success' ?> border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-at-risk', this);" title="Xổ danh sách học viên nguy cơ">
-                    <span class="bento-status-dot"></span><?= $atRiskCount > 0 ? ($atRiskCount . ' nguy cơ cần xử lý') : '0 nguy cơ' ?> <span class="action-arrow">&darr;</span>
-                </button>
+                <?php if ($atRiskCount > 0): ?>
+                    <button type="button" class="bento-action-pill pill-action-danger border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-at-risk', this);" title="Xổ danh sách học viên nguy cơ">
+                        <span class="bento-status-dot"></span><?= $atRiskCount ?> nguy cơ cần xử lý <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php else: ?>
+                    <a href="<?= url('manager/students') ?>" class="bento-action-pill pill-action-primary border-0 text-decoration-none" onclick="event.stopPropagation();" title="Xem danh sách học viên">
+                        <span class="bento-status-dot"></span>Theo dõi học viên <span class="action-arrow">&rarr;</span>
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
 
-    <!-- Bento 5 (Ưu tiên #5): Tiến độ giáo án -->
+    <!-- Bento 5 (Ưu tiên #5): Tiến độ bài học -->
     <div class="col-12 col-sm-6 col-xl-2" id="bento-manager-lessons">
         <div class="bento-stat-card clickable h-100" onclick="window.location.href='<?= url('manager/courses') ?>'" title="Bấm để mở Giám sát Chương trình & Khóa học">
             <div>
                 <div class="bento-header">
-                    <span class="bento-title">Tiến độ giáo án</span>
+                    <span class="bento-title">Tiến độ bài học</span>
                     <span class="bento-value mono-num"><?= $cntContentGaps ?></span>
                 </div>
                 <div class="d-flex justify-content-between bento-desc mb-2">
@@ -386,9 +428,15 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
                 </div>
             </div>
             <div class="bento-footer justify-content-start">
-                <button type="button" class="bento-action-pill <?= $cntContentGaps > 0 ? 'pill-action-warning' : 'pill-action-success' ?> border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-curriculum', this);" title="Xổ danh sách bài học thiếu giáo án">
-                    <span class="bento-status-dot"></span><?= $cntContentGaps > 0 ? ($cntContentGaps . ' bài chưa nộp') : 'Đầy đủ giáo án' ?> <span class="action-arrow">&darr;</span>
-                </button>
+                <?php if ($cntContentGaps > 0): ?>
+                    <button type="button" class="bento-action-pill pill-action-warning border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-curriculum', this);" title="Xổ danh sách bài học thiếu bài">
+                        <span class="bento-status-dot"></span><?= $cntContentGaps ?> bài chưa nộp <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php else: ?>
+                    <a href="<?= url('manager/courses') ?>" class="bento-action-pill pill-action-primary border-0 text-decoration-none" onclick="event.stopPropagation();" title="Giám sát khóa học & bài học">
+                        <span class="bento-status-dot"></span>Kiểm tra bài học <span class="action-arrow">&rarr;</span>
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -570,7 +618,7 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
             <?php endif; ?>
         </div>
 
-        <!-- Pane 6: Giáo án -->
+        <!-- Pane 6: Bài học -->
         <div class="drawer-pane d-none" id="drawer-manager-curriculum">
             <?php if (!empty($contentGaps)): ?>
                 <div class="row g-2">
@@ -592,7 +640,7 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
                     <?php endforeach; ?>
                 </div>
             <?php else: ?>
-                <p class="text-muted small mb-0 py-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Tất cả buổi học đã có giáo án.</p>
+                <p class="text-muted small mb-0 py-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Tất cả buổi học đã có bài học đầy đủ.</p>
             <?php endif; ?>
         </div>
 

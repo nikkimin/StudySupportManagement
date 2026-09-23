@@ -117,6 +117,9 @@ class ReportModel extends Model
 
         $quizScores = $this->getScoreStats('quiz_attempts', $startDate, $endDate);
         $submissionScores = $this->getScoreStats('submissions', $startDate, $endDate);
+        $skillWriting = $this->getSkillScoreStats('writing', $startDate, $endDate);
+        $skillReading = $this->getSkillScoreStats('reading', $startDate, $endDate);
+        $skillListening = $this->getSkillScoreStats('listening', $startDate, $endDate);
 
         return [
             'overview' => $this->getOverviewStats($startDate, $endDate),
@@ -129,6 +132,11 @@ class ReportModel extends Model
             'academic' => [
                 'quiz' => $quizScores,
                 'submission' => $submissionScores,
+                'skills' => [
+                    'writing'   => $skillWriting,
+                    'reading'   => $skillReading,
+                    'listening' => $skillListening,
+                ],
                 'attendance' => [
                     'present' => $attendance['present'],
                     'absent' => $attendance['absent'],
@@ -346,6 +354,32 @@ class ReportModel extends Model
         return [
             'graded' => $graded,
             'passed' => $passed,
+            'pass_rate' => $graded > 0 ? (int)round(($passed / $graded) * 100) : 0,
+        ];
+    }
+
+    public function getSkillScoreStats(string $skill, ?string $startDate = null, ?string $endDate = null): array
+    {
+        $cond = " WHERE a.score IS NOT NULL AND (q.skill_type = ? OR q.title LIKE ?) ";
+        $params = [$skill, '%' . ucfirst($skill) . '%'];
+        if ($startDate && $endDate) {
+            $cond .= " AND a.submitted_at BETWEEN ? AND ? ";
+            $params[] = $startDate;
+            $params[] = $endDate;
+        }
+
+        $row = $this->db->queryOne(
+            "SELECT COUNT(a.id) AS graded, COALESCE(SUM(a.score >= 5.0), 0) AS passed
+             FROM quiz_attempts a
+             JOIN quizzes q ON a.quiz_id = q.id" . $cond,
+            $params
+        ) ?: [];
+        $graded = (int)($row['graded'] ?? 0);
+        $passed = (int)($row['passed'] ?? 0);
+
+        return [
+            'graded'    => $graded,
+            'passed'    => $passed,
             'pass_rate' => $graded > 0 ? (int)round(($passed / $graded) * 100) : 0,
         ];
     }

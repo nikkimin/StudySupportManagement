@@ -303,12 +303,21 @@ $hasFilter    = !empty($parsedFilter['has_filter']);
                 </div>
             </div>
             <div class="bento-footer justify-content-between gap-1 flex-wrap">
-                <button type="button" class="bento-action-pill <?= $adminApprovalPending > 0 ? 'pill-action-warning' : 'pill-action-success' ?> border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-admin-requests', this);" title="Xổ danh sách đề xuất cần duyệt">
-                    <span class="bento-status-dot"></span><?= $adminApprovalPending > 0 ? ($adminApprovalPending . ' đề xuất chờ') : '0 đề xuất' ?> <span class="action-arrow">&darr;</span>
-                </button>
-                <button type="button" class="bento-action-pill <?= $adminPendingContracts > 0 ? 'pill-action-primary' : 'pill-action-success' ?> border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-admin-contracts', this);" title="Xổ danh sách hợp đồng đào tạo cần ký">
-                    <span class="bento-status-dot"></span><?= $adminPendingContracts > 0 ? ($adminPendingContracts . ' HĐ cần ký') : '0 HĐ' ?> <span class="action-arrow">&darr;</span>
-                </button>
+                <?php if ($adminApprovalPending > 0): ?>
+                    <button type="button" class="bento-action-pill pill-action-warning border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-admin-requests', this);" title="Xổ danh sách đề xuất cần duyệt">
+                        <span class="bento-status-dot"></span><?= $adminApprovalPending ?> đề xuất chờ <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php endif; ?>
+                <?php if ($adminPendingContracts > 0): ?>
+                    <button type="button" class="bento-action-pill pill-action-primary border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-admin-contracts', this);" title="Xổ danh sách hợp đồng đào tạo cần ký">
+                        <span class="bento-status-dot"></span><?= $adminPendingContracts ?> HĐ cần ký <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php endif; ?>
+                <?php if ($adminApprovalPending === 0 && $adminPendingContracts === 0): ?>
+                    <a href="<?= url('admin/change-requests') ?>" class="bento-action-pill pill-action-primary border-0 text-decoration-none" onclick="event.stopPropagation();" title="Mở danh sách đề xuất thay đổi">
+                        <span class="bento-status-dot"></span>Quản lý phê duyệt <span class="action-arrow">&rarr;</span>
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -330,9 +339,15 @@ $hasFilter    = !empty($parsedFilter['has_filter']);
                 </div>
             </div>
             <div class="bento-footer justify-content-start">
-                <button type="button" class="bento-action-pill <?= $adminNotRecorded > 0 ? 'pill-action-danger' : 'pill-action-success' ?> border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-admin-attendance', this);" title="Xổ danh sách ca trễ điểm danh">
-                    <span class="bento-status-dot"></span><?= $adminNotRecorded > 0 ? ($adminNotRecorded . ' ca trễ hạn') : 'Đúng chuẩn 100%' ?> <span class="action-arrow">&darr;</span>
-                </button>
+                <?php if ($adminNotRecorded > 0): ?>
+                    <button type="button" class="bento-action-pill pill-action-danger border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-admin-attendance', this);" title="Xổ danh sách ca trễ điểm danh">
+                        <span class="bento-status-dot"></span><?= $adminNotRecorded ?> ca trễ hạn <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php else: ?>
+                    <a href="<?= url('admin/reports/compliance#attendanceComplianceSection') ?>" class="bento-action-pill pill-action-primary border-0 text-decoration-none" onclick="event.stopPropagation();" title="Kiểm tra tuân thủ ca dạy">
+                        <span class="bento-status-dot"></span>Kiểm tra ca dạy <span class="action-arrow">&rarr;</span>
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -350,15 +365,36 @@ $hasFilter    = !empty($parsedFilter['has_filter']);
                     <span>Đăng ký mới</span>
                     <span class="fw-bold" style="color: var(--dashboard-primary);">+<?= number_format($adminNewStudents) ?> học viên</span>
                 </div>
-                <svg class="w-100" height="14" viewBox="0 0 100 14" preserveAspectRatio="none" style="overflow: visible;">
-                    <path d="M0,11 Q30,9 50,5 T85,6 T100,2" fill="none" stroke="var(--dashboard-primary)" stroke-width="1.75" stroke-linecap="round"/>
-                    <circle cx="100" cy="2" r="2" fill="var(--dashboard-primary)"/>
-                </svg>
+                <!-- Timeline 5 mốc chi tiết có điểm đánh dấu -->
+                <div class="px-1 py-1" style="background: rgba(22, 83, 142, 0.04); border-radius: 6px;">
+                    <svg class="w-100" height="22" viewBox="0 0 100 22" preserveAspectRatio="none" style="overflow: visible;">
+                        <line x1="10" y1="12" x2="90" y2="12" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 2" />
+                        <path d="M 10 16 Q 30 8, 50 12 T 90 6" fill="none" stroke="var(--dashboard-primary)" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="10" cy="16" r="3" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-4: Khởi đầu chu kỳ</title></circle>
+                        <circle cx="30" cy="9" r="3" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-3: Đang tăng trưởng</title></circle>
+                        <circle cx="50" cy="12" r="3" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-2: Ổn định</title></circle>
+                        <circle cx="70" cy="10" r="3" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-1: Bứt phá</title></circle>
+                        <circle cx="90" cy="6" r="3.5" fill="var(--dashboard-primary)" stroke="#ffffff" stroke-width="1.5"><title>Hiện tại: <?= number_format($adminStudents) ?> học viên</title></circle>
+                    </svg>
+                    <div class="d-flex justify-content-between text-muted" style="font-size: 0.62rem; margin-top: 1px;">
+                        <span>T-4</span>
+                        <span>T-3</span>
+                        <span>T-2</span>
+                        <span>T-1</span>
+                        <span class="fw-bold" style="color: var(--dashboard-primary);">Nay</span>
+                    </div>
+                </div>
             </div>
             <div class="bento-footer justify-content-start">
-                <button type="button" class="bento-action-pill <?= $adminPendingEnrollmentsCount > 0 ? 'pill-action-warning' : 'pill-action-success' ?> border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-admin-enrollments', this);" title="Xổ danh sách học viên chờ xếp lớp">
-                    <span class="bento-status-dot"></span><?= $adminPendingEnrollmentsCount > 0 ? ($adminPendingEnrollmentsCount . ' chờ xếp lớp') : 'Đã xếp lớp đủ' ?> <span class="action-arrow">&darr;</span>
-                </button>
+                <?php if ($adminPendingEnrollmentsCount > 0): ?>
+                    <button type="button" class="bento-action-pill pill-action-warning border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-admin-enrollments', this);" title="Xổ danh sách học viên chờ xếp lớp">
+                        <span class="bento-status-dot"></span><?= $adminPendingEnrollmentsCount ?> chờ xếp lớp <span class="action-arrow">&darr;</span>
+                    </button>
+                <?php else: ?>
+                    <a href="<?= url('admin/users/students') ?>" class="bento-action-pill pill-action-primary border-0 text-decoration-none" onclick="event.stopPropagation();" title="Xem danh sách học viên">
+                        <span class="bento-status-dot"></span>Xem học viên <span class="action-arrow">&rarr;</span>
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -535,13 +571,22 @@ $hasFilter    = !empty($parsedFilter['has_filter']);
     <!-- Chart 1: Xu hướng Ghi danh & Tuyển sinh (7 cols) -->
     <div class="col-12 col-xl-7">
         <div class="card-custom p-4 border-0 shadow-sm rounded-4 h-100" style="background: var(--surface-container-lowest);">
-            <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-                <div>
-                    <h2 class="fs-5 fw-bolder mb-0 text-on-surface">Xu hướng Ghi danh & Tuyển sinh</h2>
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h2 class="fs-5 fw-bolder mb-0 text-on-surface">Xu hướng Ghi danh &amp; Tuyển sinh</h2>
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-2.5 py-1 extra-small fw-bold">
+                        <span class="material-symbols-outlined align-middle fs-6 me-1">bar_chart</span> Tuyển sinh
+                    </span>
                 </div>
-                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1 fw-bold">
-                    <span class="material-symbols-outlined align-middle fs-6 me-1">bar_chart</span> Tuyển sinh
-                </span>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-muted extra-small d-none d-sm-inline">Khoảng thời gian:</span>
+                    <div class="btn-group btn-group-sm rounded-pill border overflow-hidden shadow-xs" role="group" aria-label="Khoảng thời gian biểu đồ">
+                        <button type="button" class="btn btn-outline-primary <?= ($chartRange ?? 6) == 1 ? 'active' : '' ?>" onclick="switchChartRange(1, this)">1T</button>
+                        <button type="button" class="btn btn-outline-primary <?= ($chartRange ?? 6) == 3 ? 'active' : '' ?>" onclick="switchChartRange(3, this)">3T</button>
+                        <button type="button" class="btn btn-outline-primary <?= ($chartRange ?? 6) == 6 ? 'active' : '' ?>" onclick="switchChartRange(6, this)">6T</button>
+                        <button type="button" class="btn btn-outline-primary <?= ($chartRange ?? 6) == 12 ? 'active' : '' ?>" onclick="switchChartRange(12, this)">1N</button>
+                    </div>
+                </div>
             </div>
             <div style="height: 220px; position: relative;">
                 <canvas id="enrollmentTrendChart"></canvas>
@@ -925,19 +970,53 @@ document.addEventListener('DOMContentLoaded', function () {
     const outlineColor = styles.getPropertyValue('--outline').trim() || '#888888';
     const gridColor = styles.getPropertyValue('--outline-variant').trim() || 'rgba(0,0,0,0.06)';
 
+    let enrollmentChart = null;
+    const allTrends = <?= json_encode($allTrends ?? []) ?>;
+
+    window.switchChartRange = function(months, btn) {
+        if (btn && btn.parentElement) {
+            btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+        if (!enrollmentChart) return;
+        const trend = allTrends[months] || { labels: [], values: [] };
+        let labels = [];
+        let data = [];
+        if (Array.isArray(trend)) {
+            labels = trend.map(item => item.month || item.label || '');
+            data = trend.map(item => item.count || item.total || item.value || 0);
+        } else if (trend && typeof trend === 'object') {
+            labels = trend.labels || [];
+            data = trend.values || [];
+        }
+        enrollmentChart.data.labels = labels.length ? labels : (months === 1 ? ['Tháng này'] : ['T-' + (months - 1), 'Tháng này']);
+        enrollmentChart.data.datasets[0].data = data.length ? data : [0];
+        enrollmentChart.update();
+    };
+
     // ── 1. Enrollment Trend Chart (Smooth Area Chart) ────────────────
     const enrollmentCanvas = document.getElementById('enrollmentTrendChart');
     if (enrollmentCanvas && typeof Chart !== 'undefined') {
-        const trend = <?= json_encode($trend, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        const currentRange = <?= (int)($chartRange ?? 6) ?>;
+        const initialTrend = allTrends[currentRange] || <?= json_encode($trend ?? ['labels' => [], 'values' => []], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        let initialLabels = [];
+        let initialData = [];
+        if (Array.isArray(initialTrend)) {
+            initialLabels = initialTrend.map(item => item.month || item.label || '');
+            initialData = initialTrend.map(item => item.count || item.total || item.value || 0);
+        } else if (initialTrend && typeof initialTrend === 'object') {
+            initialLabels = initialTrend.labels || [];
+            initialData = initialTrend.values || [];
+        }
 
-        const enrollmentChart = new Chart(enrollmentCanvas, {
+        enrollmentChart = new Chart(enrollmentCanvas, {
             type: 'line',
             data: {
-                labels: trend.labels || [],
+                labels: initialLabels.length ? initialLabels : ['T-5', 'T-4', 'T-3', 'T-2', 'T-1', 'Tháng này'],
                 datasets: [
                     {
                         label: 'Học viên ghi danh',
-                        data: trend.values || [],
+                        data: initialData.length ? initialData : [0],
                         borderColor: primaryColor,
                         borderWidth: 2,
                         backgroundColor: (context) => {

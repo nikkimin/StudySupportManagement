@@ -13,6 +13,10 @@ $statuses = $report['account_status_distribution'] ?? ['active' => 0, 'inactive'
 $academic = $report['academic'] ?? [];
 $quiz = $academic['quiz'] ?? ['graded' => 0, 'passed' => 0, 'pass_rate' => 0];
 $submission = $academic['submission'] ?? ['graded' => 0, 'passed' => 0, 'pass_rate' => 0];
+$academicSkills = $academic['skills'] ?? [];
+$skillWriting = $academicSkills['writing'] ?? ['graded' => 0, 'passed' => 0, 'pass_rate' => 0];
+$skillReading = $academicSkills['reading'] ?? ['graded' => 0, 'passed' => 0, 'pass_rate' => 0];
+$skillListening = $academicSkills['listening'] ?? ['graded' => 0, 'passed' => 0, 'pass_rate' => 0];
 $attendance = $academic['attendance'] ?? ['present' => 0, 'absent' => 0, 'late' => 0, 'total' => 0, 'rate' => 0];
 $courseAnalytics = $report['course_analytics'] ?? [];
 $contentAnalytics = $report['content_analytics'] ?? [];
@@ -115,28 +119,62 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                 </div>
                 <span class="material-symbols-outlined text-primary-custom">school</span>
             </div>
-            <div class="row g-4">
-                <div class="col-md-6 clickable-interactive p-2 rounded-3" onclick="window.location.href='<?= url('admin/quizzes') ?>'" title="Xem chi tiết danh sách đề thi trắc nghiệm">
-                    <p class="fw-bold mb-2">Bài trắc nghiệm</p>
+            <div class="row g-3">
+                <!-- Kỹ năng Viết (Writing - W) -->
+                <div class="col-12 col-md-4 clickable-interactive p-3 rounded-3 border" style="background: var(--surface-container-low); border-color: rgba(217, 119, 6, 0.2) !important;" onclick="window.location.href='<?= url('admin/quizzes?skill_type=writing') ?>'" title="Xem chi tiết đề thi kỹ năng Viết">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="d-flex align-items-center gap-1.5">
+                            <span class="material-symbols-outlined fs-5" style="color: #d97706;">draw</span>
+                            <span class="fw-bold text-dark">Kỹ năng Viết (W)</span>
+                        </div>
+                        <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill extra-small fw-bold">Skill W</span>
+                    </div>
                     <div class="d-flex justify-content-between small mb-1">
-                        <span class="text-outline"><?= (int)$quiz['passed'] ?>/<?= (int)$quiz['graded'] ?> bài đạt</span>
-                        <strong><?= (int)$quiz['pass_rate'] ?>%</strong>
+                        <span class="text-outline"><?= (int)$skillWriting['passed'] ?>/<?= (int)$skillWriting['graded'] ?> bài đạt</span>
+                        <strong style="color: #d97706;"><?= (int)$skillWriting['pass_rate'] ?>%</strong>
                     </div>
-                    <div class="progress mb-1" style="height:8px;background:var(--surface-container-high); border-radius: 4px;">
-                        <div class="progress-bar" style="width:<?= (int)$quiz['pass_rate'] ?>%;background:var(--primary); border-radius: 4px;"></div>
+                    <div class="progress mb-1" style="height:7px; background:var(--surface-container-high); border-radius: 4px;">
+                        <div class="progress-bar bg-warning" style="width:<?= (int)$skillWriting['pass_rate'] ?>%; border-radius: 4px;"></div>
                     </div>
-                    <small class="text-outline">Điểm từ 5.0 trở lên &rarr;</small>
+                    <small class="text-outline" style="font-size: 0.75rem;">Điểm đạt từ 5.0 trở lên &rarr;</small>
                 </div>
-                <div class="col-md-6 clickable-interactive p-2 rounded-3" onclick="window.location.href='<?= url('admin/quizzes') ?>'" title="Xem chi tiết danh sách bài tự luận">
-                    <p class="fw-bold mb-2">Bài tập tự luận</p>
+
+                <!-- Kỹ năng Đọc (Reading - R) -->
+                <div class="col-12 col-md-4 clickable-interactive p-3 rounded-3 border" style="background: var(--surface-container-low); border-color: rgba(5, 150, 105, 0.2) !important;" onclick="window.location.href='<?= url('admin/quizzes?skill_type=reading') ?>'" title="Xem chi tiết đề thi kỹ năng Đọc">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="d-flex align-items-center gap-1.5">
+                            <span class="material-symbols-outlined fs-5" style="color: #059669;">menu_book</span>
+                            <span class="fw-bold text-dark">Kỹ năng Đọc (R)</span>
+                        </div>
+                        <span class="badge bg-success-subtle text-success rounded-pill extra-small fw-bold">Skill R</span>
+                    </div>
                     <div class="d-flex justify-content-between small mb-1">
-                        <span class="text-outline"><?= (int)$submission['passed'] ?>/<?= (int)$submission['graded'] ?> bài đạt</span>
-                        <strong><?= (int)$submission['pass_rate'] ?>%</strong>
+                        <span class="text-outline"><?= (int)$skillReading['passed'] ?>/<?= (int)$skillReading['graded'] ?> bài đạt</span>
+                        <strong style="color: #059669;"><?= (int)$skillReading['pass_rate'] ?>%</strong>
                     </div>
-                    <div class="progress mb-1" style="height:8px;background:var(--surface-container-high); border-radius: 4px;">
-                        <div class="progress-bar" style="width:<?= (int)$submission['pass_rate'] ?>%;background:#7c3aed; border-radius: 4px;"></div>
+                    <div class="progress mb-1" style="height:7px; background:var(--surface-container-high); border-radius: 4px;">
+                        <div class="progress-bar bg-success" style="width:<?= (int)$skillReading['pass_rate'] ?>%; border-radius: 4px;"></div>
                     </div>
-                    <small class="text-outline">Điểm từ 5.0 trở lên &rarr;</small>
+                    <small class="text-outline" style="font-size: 0.75rem;">Điểm đạt từ 5.0 trở lên &rarr;</small>
+                </div>
+
+                <!-- Kỹ năng Nghe (Listening - L) -->
+                <div class="col-12 col-md-4 clickable-interactive p-3 rounded-3 border" style="background: var(--surface-container-low); border-color: rgba(22, 83, 142, 0.2) !important;" onclick="window.location.href='<?= url('admin/quizzes?skill_type=listening') ?>'" title="Xem chi tiết đề thi kỹ năng Nghe">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <div class="d-flex align-items-center gap-1.5">
+                            <span class="material-symbols-outlined fs-5" style="color: #16538e;">headphones</span>
+                            <span class="fw-bold text-dark">Kỹ năng Nghe (L)</span>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill extra-small fw-bold">Skill L</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-outline"><?= (int)$skillListening['passed'] ?>/<?= (int)$skillListening['graded'] ?> bài đạt</span>
+                        <strong style="color: #16538e;"><?= (int)$skillListening['pass_rate'] ?>%</strong>
+                    </div>
+                    <div class="progress mb-1" style="height:7px; background:var(--surface-container-high); border-radius: 4px;">
+                        <div class="progress-bar bg-primary" style="width:<?= (int)$skillListening['pass_rate'] ?>%; border-radius: 4px;"></div>
+                    </div>
+                    <small class="text-outline" style="font-size: 0.75rem;">Điểm đạt từ 5.0 trở lên &rarr;</small>
                 </div>
             </div>
             <div class="border-top mt-4 pt-4" style="border-color:var(--outline-variant)!important;">
@@ -250,24 +288,24 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
         </div>
     </div>
     <div class="p-4">
-        <div class="row g-3 mb-4">
-            <div class="col-12 col-md-4">
-                <div class="p-3 rounded-3" style="background: var(--surface-container-low);">
-                    <span class="text-outline small d-block">Tổng số lượt đánh giá</span>
-                    <h4 class="fw-extrabold mb-0 text-primary-custom"><?= number_format((int)($assessments['total_reports'] ?? 0)) ?> <small class="fs-6 text-outline fw-normal">lượt</small></h4>
-                </div>
+        <!-- Thanh chỉ số tóm tắt phẳng (Non-Bento Summary Strip) -->
+        <div class="d-flex flex-wrap align-items-center justify-content-start gap-3 mb-4 p-3 rounded-3 border" style="background: var(--surface-container-low); border-color: var(--outline-variant) !important;">
+            <div class="d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-primary fs-5">fact_check</span>
+                <span class="small text-outline">Tổng số lượt đánh giá:</span>
+                <strong class="text-primary-custom fs-6"><?= number_format((int)($assessments['total_reports'] ?? 0)) ?> lượt</strong>
             </div>
-            <div class="col-12 col-md-4">
-                <div class="p-3 rounded-3" style="background: var(--surface-container-low);">
-                    <span class="text-outline small d-block">Học viên được đánh giá</span>
-                    <h4 class="fw-extrabold mb-0 text-success"><?= number_format((int)($assessments['total_assessed_students'] ?? 0)) ?> <small class="fs-6 text-outline fw-normal">học viên</small></h4>
-                </div>
+            <span class="text-outline d-none d-md-inline" style="opacity: 0.4;">|</span>
+            <div class="d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-success fs-5">group</span>
+                <span class="small text-outline">Học viên được đánh giá:</span>
+                <strong class="text-success fs-6"><?= number_format((int)($assessments['total_assessed_students'] ?? 0)) ?> học viên</strong>
             </div>
-            <div class="col-12 col-md-4">
-                <div class="p-3 rounded-3" style="background: var(--surface-container-low);">
-                    <span class="text-outline small d-block">Lớp học có bài đánh giá</span>
-                    <h4 class="fw-extrabold mb-0" style="color: #7c3aed;"><?= number_format((int)($assessments['total_assessed_classes'] ?? 0)) ?> <small class="fs-6 text-outline fw-normal">lớp</small></h4>
-                </div>
+            <span class="text-outline d-none d-md-inline" style="opacity: 0.4;">|</span>
+            <div class="d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined fs-5" style="color: #7c3aed;">domain</span>
+                <span class="small text-outline">Lớp học có bài đánh giá:</span>
+                <strong class="fs-6" style="color: #7c3aed;"><?= number_format((int)($assessments['total_assessed_classes'] ?? 0)) ?> lớp</strong>
             </div>
         </div>
 
@@ -469,7 +507,7 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
             </div>
             <div>
                 <h5 class="fw-bold mb-1 text-on-surface">Giám sát & Đánh giá Tuân thủ Giảng dạy</h5>
-                <p class="text-outline small mb-0">Giám sát ca học trễ điểm danh, tỷ lệ vắng học và tiến độ giáo án.</p>
+                <p class="text-outline small mb-0">Giám sát ca học trễ điểm danh, tỷ lệ vắng học và tiến độ bài học.</p>
             </div>
         </div>
         <a href="<?= url('admin/reports/compliance') ?>" class="btn btn-primary rounded-pill px-4 py-2 fw-bold text-nowrap d-inline-flex align-items-center gap-2 shadow-xs">
