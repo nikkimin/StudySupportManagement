@@ -73,18 +73,50 @@ class TeacherController extends Controller
             $attParams
         );
 
-        // 3. Tỷ lệ hoàn thành bài tập của các lớp
+        // 3. Tỷ lệ hoàn thành bài tập của các lớp (có áp dụng bộ lọc thời gian)
+        $subDateCond = "";
+        $completionParams = [];
+        if ($startDate && $endDate) {
+            $subDateCond = " AND s.submitted_at BETWEEN ? AND ? ";
+            $completionParams = [$startDate, $endDate, $teacherId];
+        } else {
+            $completionParams = [$teacherId];
+        }
         $completionStats = $db->query(
             "SELECT c.id AS class_id, c.name AS class_name, 
                     COUNT(s.id) AS submitted_count,
                     (SELECT COUNT(*) FROM enrollments e WHERE e.class_id = c.id AND e.status = 'active') * (SELECT COUNT(*) FROM assignments a WHERE a.class_id = c.id) AS total_expected
              FROM classes c
              LEFT JOIN assignments a ON a.class_id = c.id
-             LEFT JOIN submissions s ON s.assignment_id = a.id AND s.submitted_at IS NOT NULL
+             LEFT JOIN submissions s ON s.assignment_id = a.id AND s.submitted_at IS NOT NULL" . $subDateCond . "
              WHERE c.teacher_id = ? AND c.status = 'active'
              GROUP BY c.id",
-            [$teacherId]
+            $completionParams
         );
+
+        // 4. Mốc chuyên cần 5 tuần gần nhất để vẽ biểu đồ đường line có các mốc chi tiết
+        $weeklyAttendanceTrend = [];
+        for ($w = 4; $w >= 0; $w--) {
+            $wStart = date('Y-m-d 00:00:00', strtotime("-{$w} weeks monday this week"));
+            $wEnd   = date('Y-m-d 23:59:59', strtotime("-{$w} weeks sunday this week"));
+            $wLabel = $w === 0 ? 'Hiện tại' : 'Tuần -' . $w;
+            
+            $wRow = $db->queryOne(
+                "SELECT COUNT(*) AS total, SUM(a.status = 'present') AS present
+                 FROM attendances a
+                 JOIN classes c ON a.class_id = c.id
+                 WHERE c.teacher_id = ? AND a.recorded_at BETWEEN ? AND ?",
+                [$teacherId, $wStart, $wEnd]
+            );
+            $wTotal = (int)($wRow['total'] ?? 0);
+            $wPres  = (int)($wRow['present'] ?? 0);
+            $wRate  = $wTotal > 0 ? (int)round(($wPres / $wTotal) * 100) : 100;
+            $weeklyAttendanceTrend[] = [
+                'week'  => $wLabel,
+                'rate'  => $wRate,
+                'total' => $wTotal
+            ];
+        }
 
         // Hiệu suất giảng dạy của giáo viên
         $perf = $this->reportModel->getTeacherPerformanceStats($teacherId, $startDate, $endDate);
@@ -286,6 +318,7 @@ class TeacherController extends Controller
             'totalAlertsCount'          => $totalAlertsCount,
             'totalActionItems'          => $totalAlertsCount,
             'quizStats'                 => $quizStats,
+            'weeklyAttendanceTrend'     => $weeklyAttendanceTrend,
             'parsedFilter'              => $dateFilter,
             'filters'                   => [
                 'date_preset'   => $preset,

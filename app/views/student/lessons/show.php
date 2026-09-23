@@ -99,7 +99,7 @@ $fileIcons = [
             </div>
         </div>
 
-        <!-- Nội dung giáo án -->
+        <!-- Nội dung bài học -->
         <?php if (!empty($lesson['content'])): ?>
         <div class="card-custom p-4 mb-4">
             <h6 class="fw-bolder text-outline text-uppercase mb-3" style="font-size:0.72rem;letter-spacing:1px;">

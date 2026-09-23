@@ -135,9 +135,9 @@ $sessionsByClass = $sessionsByClass ?? [];
                 <?php endif; ?>
             </div>
 
-            <!-- Nội dung giáo án -->
+            <!-- Nội dung bài học -->
             <div class="mb-0">
-                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Nội dung / Giáo án</label>
+                <label class="form-label fw-bold mb-2" style="font-size:0.9rem;">Nội dung / Bài học</label>
                 <textarea name="content" rows="6"
                           class="form-control form-control-custom shadow-sm"
                           placeholder="Mô tả nội dung buổi học, mục tiêu, hoạt động trong lớp..."><?= e($old['content'] ?? '') ?></textarea>

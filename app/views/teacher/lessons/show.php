@@ -112,7 +112,7 @@ if (!empty($lesson['video_url'])) {
         <div class="card-custom border-0 mb-4">
             <h6 class="fw-black text-uppercase mb-3" style="font-size:.7rem;letter-spacing:.1em;color:var(--outline);">
                 <span class="material-symbols-outlined align-middle me-1" style="font-size:.95rem;">subject</span>
-                Nội dung / Giáo án
+                Nội dung / Bài học
             </h6>
             <div class="lh-lg" style="font-size:.9rem;white-space:pre-wrap;"><?= e($lesson['content']) ?></div>
         </div>

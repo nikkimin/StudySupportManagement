@@ -85,7 +85,7 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
             <i class="fa-solid fa-hourglass-end me-1"></i>Điểm danh trễ (>24h): <?= count($lateRecorded) ?> ca
         </span>
         <span class="badge <?= count($contentGaps) > 0 ? 'bg-danger-subtle text-danger border border-danger-subtle' : 'bg-light text-secondary' ?> rounded-pill px-3 py-1.5 fw-bold">
-            <i class="fa-solid fa-file-circle-exclamation me-1"></i>Thiếu giáo án: <?= count($contentGaps) ?> buổi
+            <i class="fa-solid fa-file-circle-exclamation me-1"></i>Thiếu bài học: <?= count($contentGaps) ?> buổi
         </span>
     </div>
     <?php if ($worstAbsence): ?>
@@ -601,7 +601,7 @@ function filterTodaySessions(type, btn) {
                                 <?php if (!empty($row['teacher_id'])): ?>
                                     <li>
                                         <button type="button" class="dropdown-item d-flex align-items-center gap-2 small fw-semibold py-2 text-warning"
-                                                onclick="sendTeacherReminder(<?= (int)$row['teacher_id'] ?>, 'missing_materials', 'Nhắc nhở: Cập nhật giáo án lớp <?= htmlspecialchars(addslashes($row['class_name'] ?? '')) ?>', 'Buổi học <?= htmlspecialchars(addslashes($row['lesson_title'] ?? '')) ?> lớp <?= htmlspecialchars(addslashes($row['class_name'] ?? '')) ?> ngày <?= formatDate($row['lesson_date']) ?> chưa có học liệu.', '<?= url('teacher/lessons/' . $clsId) ?>', this)">
+                                                onclick="sendTeacherReminder(<?= (int)$row['teacher_id'] ?>, 'missing_materials', 'Nhắc nhở: Cập nhật bài học lớp <?= htmlspecialchars(addslashes($row['class_name'] ?? '')) ?>', 'Buổi học <?= htmlspecialchars(addslashes($row['lesson_title'] ?? '')) ?> lớp <?= htmlspecialchars(addslashes($row['class_name'] ?? '')) ?> ngày <?= formatDate($row['lesson_date']) ?> chưa có học liệu.', '<?= url('teacher/lessons/' . $clsId) ?>', this)">
                                             <span class="material-symbols-outlined fs-6 text-warning">edit_note</span>
                                             <span>Nhắc bổ sung bài</span>
                                         </button>
