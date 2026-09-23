@@ -601,41 +601,56 @@ textarea.dashboard-control,
 
 .bento-header {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 4px;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 6px;
+    gap: 2px;
 }
 
 .bento-title {
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     color: var(--dashboard-text-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 65%;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    max-width: 100%;
+    line-height: 1.35;
+    word-break: break-word;
+    min-height: 1.85em;
+    display: flex;
+    align-items: flex-end;
 }
 
 .bento-value {
-    font-size: 1.55rem;
+    font-size: 1.65rem;
     font-weight: 800;
-    line-height: 1.1;
+    line-height: 1.15;
     color: var(--dashboard-text);
     font-feature-settings: 'tnum';
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    text-align: right;
+    text-align: left;
 }
 
 .bento-desc {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--dashboard-text-secondary);
     font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.35;
+}
+
+.bento-desc.d-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px 4px;
 }
 
 .bento-progress-track {
