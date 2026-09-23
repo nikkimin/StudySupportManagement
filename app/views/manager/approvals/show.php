@@ -272,6 +272,78 @@ $aInfo = $actionBadges[$action] ?? ['label' => $action, 'class' => 'bg-secondary
             <?php endif; ?>
         </div>
     </div>
+
+    <?php
+    $newMaterials = $extra['new_materials'] ?? [];
+    $deletedMaterials = $extra['deleted_materials'] ?? [];
+    ?>
+    <?php if (!empty($newMaterials) || !empty($deletedMaterials)): ?>
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="material-symbols-outlined text-primary fs-5">folder</span>
+                    <h5 class="fw-bold mb-0 text-dark">Tài liệu học tập / Giảng dạy đề xuất thay đổi</h5>
+                </div>
+                <div class="d-flex gap-2">
+                    <?php if (!empty($newMaterials)): ?>
+                        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1.5 fw-bold">
+                            +<?= count($newMaterials) ?> tài liệu mới
+                        </span>
+                    <?php endif; ?>
+                    <?php if (!empty($deletedMaterials)): ?>
+                        <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1.5 fw-bold">
+                            -<?= count($deletedMaterials) ?> tài liệu đề xuất xóa
+                        </span>
+                    <?php endif; ?>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <?php if (!empty($newMaterials)): ?>
+                    <h6 class="fw-bold text-success mb-3 d-flex align-items-center gap-1.5">
+                        <span class="material-symbols-outlined fs-5">upload_file</span>
+                        Tài liệu mới tải lên (Sẽ được lưu vào lớp khi phê duyệt)
+                    </h6>
+                    <div class="d-flex flex-column gap-2 mb-4">
+                        <?php foreach ($newMaterials as $nMat): 
+                            $sizeKB = round(($nMat['file_size'] ?? 0) / 1024);
+                        ?>
+                            <div class="d-flex align-items-center justify-content-between p-3 rounded-3" style="background:#F0FDF4; border:1px solid #BBF7D0;">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="material-symbols-outlined text-success fs-3">description</span>
+                                    <div>
+                                        <div class="fw-bold text-dark"><?= htmlspecialchars($nMat['title'] ?? '') ?></div>
+                                        <div class="text-muted small"><?= $sizeKB ?> KB · <?= htmlspecialchars($nMat['file_type'] ?? '') ?></div>
+                                    </div>
+                                </div>
+                                <span class="badge bg-success text-white px-2.5 py-1 rounded-pill small">Thêm mới</span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if (!empty($deletedMaterials)): ?>
+                    <h6 class="fw-bold text-danger mb-3 d-flex align-items-center gap-1.5">
+                        <span class="material-symbols-outlined fs-5">delete</span>
+                        Tài liệu đề xuất xóa (Sẽ bị gỡ khỏi lớp khi phê duyệt)
+                    </h6>
+                    <div class="d-flex flex-column gap-2">
+                        <?php foreach ($deletedMaterials as $dMat): ?>
+                            <div class="d-flex align-items-center justify-content-between p-3 rounded-3" style="background:#FEF2F2; border:1px solid #FECACA;">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="material-symbols-outlined text-danger fs-3">delete_forever</span>
+                                    <div>
+                                        <div class="fw-bold text-danger text-decoration-line-through"><?= htmlspecialchars($dMat['title'] ?? '') ?></div>
+                                        <div class="text-muted small">Mã tài liệu: #<?= (int)($dMat['id'] ?? 0) ?></div>
+                                    </div>
+                                </div>
+                                <span class="badge bg-danger text-white px-2.5 py-1 rounded-pill small">Xóa bỏ</span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    <?php endif; ?>
 </div>
 
 <!-- Modal Phê duyệt -->

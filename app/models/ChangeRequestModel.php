@@ -376,6 +376,32 @@ class ChangeRequestModel extends Model
                     if ($actionType === self::ACTION_CREATE) {
                         $executedTargetId = (int) $classModel->create($afterData);
                         $classModel->generateSessions($executedTargetId);
+
+                        // Áp dụng tài liệu đính kèm khi tạo lớp mới
+                        $newMaterials = $extraData['new_materials'] ?? [];
+                        if (!empty($newMaterials)) {
+                            $classDir = BASE_PATH . '/public/uploads/classes/' . $executedTargetId . '/';
+                            if (!is_dir($classDir)) mkdir($classDir, 0755, true);
+
+                            foreach ($newMaterials as $mat) {
+                                $oldPath = BASE_PATH . '/public/' . $mat['file_path'];
+                                $fileName = basename($mat['file_path']);
+                                $newRelPath = 'uploads/classes/' . $executedTargetId . '/' . $fileName;
+                                $newFullPath = BASE_PATH . '/public/' . $newRelPath;
+
+                                if (file_exists($oldPath)) {
+                                    rename($oldPath, $newFullPath);
+                                }
+                                $classModel->addMaterial(
+                                    $executedTargetId,
+                                    $mat['title'],
+                                    $newRelPath,
+                                    $mat['file_type'] ?? 'application/octet-stream',
+                                    (int)($mat['file_size'] ?? 0)
+                                );
+                            }
+                        }
+
                         audit_log(
                             'CLASS_CREATE',
                             'Class',
@@ -388,6 +414,33 @@ class ChangeRequestModel extends Model
                     } elseif ($actionType === self::ACTION_UPDATE) {
                         $classModel->update($targetId, $afterData);
                         $classModel->generateSessions($targetId);
+
+                        // Thêm tài liệu mới được duyệt
+                        $newMaterials = $extraData['new_materials'] ?? [];
+                        if (!empty($newMaterials)) {
+                            foreach ($newMaterials as $mat) {
+                                $classModel->addMaterial(
+                                    $targetId,
+                                    $mat['title'],
+                                    $mat['file_path'],
+                                    $mat['file_type'] ?? 'application/octet-stream',
+                                    (int)($mat['file_size'] ?? 0)
+                                );
+                            }
+                        }
+
+                        // Xóa tài liệu theo yêu cầu
+                        $deleteMaterialIds = $extraData['delete_material_ids'] ?? [];
+                        if (!empty($deleteMaterialIds)) {
+                            foreach ($deleteMaterialIds as $mid) {
+                                $filePath = $classModel->deleteMaterial((int)$mid);
+                                if ($filePath) {
+                                    $fullPath = BASE_PATH . '/public/' . $filePath;
+                                    if (file_exists($fullPath)) @unlink($fullPath);
+                                }
+                            }
+                        }
+
                         audit_log(
                             'CLASS_UPDATE',
                             'Class',
@@ -677,6 +730,18 @@ class ChangeRequestModel extends Model
         ];
 
         $this->update($id, $updateData);
+
+        // Xóa các file tài liệu tạm nếu yêu cầu lớp học bị từ chối
+        if ($request['entity_type'] === self::ENTITY_CLASS) {
+            $extraData = $request['extra_data_array'] ?? [];
+            $newMaterials = $extraData['new_materials'] ?? [];
+            foreach ($newMaterials as $mat) {
+                if (!empty($mat['file_path'])) {
+                    $fullPath = BASE_PATH . '/public/' . $mat['file_path'];
+                    if (file_exists($fullPath)) @unlink($fullPath);
+                }
+            }
+        }
 
         // Đồng bộ cập nhật trạng thái rejected trong support_requests nếu là grade_appeal
         if ($request['entity_type'] === self::ENTITY_GRADE_APPEAL) {
