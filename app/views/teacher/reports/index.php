@@ -351,15 +351,15 @@ require BASE_PATH . '/app/views/partials/date_filter_bar.php';
                         <tr><td colspan="8" class="text-center text-outline py-4">Chưa có dữ liệu bài kiểm tra của lớp này.</td></tr>
                     <?php else: ?>
                         <?php foreach ($students as $idx => $st): 
-                            $overall = (float)($st['overall'] ?? $st['gpa'] ?? 0);
+                            $overall = (float)($st['avg_total_score'] ?? $st['overall'] ?? $st['gpa'] ?? 0);
                         ?>
                         <tr>
                             <td class="text-outline small"><?= $idx + 1 ?></td>
-                            <td><strong class="text-dark"><?= e($st['name'] ?? 'Học viên') ?></strong></td>
-                            <td class="text-center fw-semibold"><?= (float)($st['listening'] ?? 0) ?: '-' ?></td>
-                            <td class="text-center fw-semibold"><?= (float)($st['reading'] ?? 0) ?: '-' ?></td>
-                            <td class="text-center fw-semibold"><?= (float)($st['writing'] ?? 0) ?: '-' ?></td>
-                            <td class="text-center fw-semibold"><?= (float)($st['speaking'] ?? 0) ?: '-' ?></td>
+                            <td><strong class="text-dark"><?= e($st['full_name'] ?? $st['name'] ?? 'Học viên') ?></strong></td>
+                            <td class="text-center fw-semibold"><?= (float)($st['avg_listening'] ?? $st['listening'] ?? 0) ?: '-' ?></td>
+                            <td class="text-center fw-semibold"><?= (float)($st['avg_reading'] ?? $st['reading'] ?? 0) ?: '-' ?></td>
+                            <td class="text-center fw-semibold"><?= (float)($st['avg_writing'] ?? $st['writing'] ?? 0) ?: '-' ?></td>
+                            <td class="text-center fw-semibold"><?= (float)($st['avg_speaking'] ?? $st['speaking'] ?? 0) ?: '-' ?></td>
                             <td class="text-center fw-bold text-primary"><?= $overall > 0 ? number_format($overall, 1) : '-' ?></td>
                             <td class="text-center">
                                 <span class="badge rounded-pill px-2.5 py-1 <?= $overall >= 7.0 ? 'bg-success-subtle text-success' : ($overall >= 5.0 ? 'bg-primary-subtle text-primary' : 'bg-danger-subtle text-danger') ?>">

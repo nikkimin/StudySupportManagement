@@ -138,7 +138,7 @@ class GradeModel extends Model
 
         // 5. Dự phòng từ assessment_reports nếu có
         $arRows = $this->db->query(
-            "SELECT student_id, listening_ielts, reading_ielts, writing_ielts, listening_score, reading_score, writing_score
+            "SELECT student_id, listening_ielts, reading_ielts, writing_ielts, speaking_ielts, listening_score, reading_score, writing_score, speaking_score
              FROM assessment_reports
              WHERE class_id = ?",
             [$classId]
@@ -217,12 +217,19 @@ class GradeModel extends Model
                 if ($val !== null) $avgW = round((float)$val, 1);
             }
 
+            // S
+            $avgS = null;
+            if (isset($arMap[$sId])) {
+                $val = $arMap[$sId]['speaking_ielts'] ?: (is_numeric($arMap[$sId]['speaking_score']) ? $arMap[$sId]['speaking_score'] : null);
+                if ($val !== null) $avgS = round((float)$val, 1);
+            }
+
             // Tương thích ngược: avg_quiz_score, avg_assignment_score
             $avgQuiz = isset($quizMap[$sId]) ? round(array_sum($quizMap[$sId]) / count($quizMap[$sId]), 1) : null;
             $avgAss = isset($assMap[$sId]) ? round(array_sum($assMap[$sId]) / count($assMap[$sId]), 1) : null;
 
             // Tính điểm trung bình tổng hợp
-            $activeSkills = array_filter([$avgL, $avgR, $avgW], fn($v) => $v !== null);
+            $activeSkills = array_filter([$avgL, $avgR, $avgW, $avgS], fn($v) => $v !== null);
             if (!empty($activeSkills)) {
                 $avgTotal = round(array_sum($activeSkills) / count($activeSkills), 1);
             } elseif ($avgQuiz !== null && $avgAss !== null) {
@@ -238,6 +245,7 @@ class GradeModel extends Model
             $st['avg_listening']        = $avgL;
             $st['avg_reading']          = $avgR;
             $st['avg_writing']          = $avgW;
+            $st['avg_speaking']         = $avgS;
             $st['avg_quiz_score']       = $avgQuiz;
             $st['avg_assignment_score'] = $avgAss;
             $st['avg_total_score']      = $avgTotal;
