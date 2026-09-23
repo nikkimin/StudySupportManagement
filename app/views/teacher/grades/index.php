@@ -21,7 +21,7 @@ $students = $students ?? [];
     <div class="d-flex align-items-center gap-2">
         <a href="<?= url('teacher/grades/' . (int)$class['id'] . '/export') ?>" class="btn btn-sm btn-success rounded-pill fw-bold px-3 py-2 d-flex align-items-center gap-1 shadow-sm text-white" title="Tải bảng điểm Excel (CSV)">
             <span class="material-symbols-outlined fs-6">download</span>
-            <span>Xuất Excel (CSV)</span>
+            <span>Xuất Excel</span>
         </a>
     </div>
 </div>

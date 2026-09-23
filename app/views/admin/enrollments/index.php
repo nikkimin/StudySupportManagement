@@ -28,6 +28,7 @@
         $quickOpts = [
             'all'       => 'Tất cả ghi danh',
             'active'    => 'Đang theo học',
+            'pending'   => 'Chờ duyệt',
             'completed' => 'Đã hoàn thành',
             'dropped'   => 'Đã hủy',
         ];
@@ -239,7 +240,7 @@
                                         <option value="7days" <?= ($date_preset ?? '') === '7days' ? 'selected' : '' ?>>7 ngày qua</option>
                                         <option value="30days" <?= ($date_preset ?? '') === '30days' ? 'selected' : '' ?>>30 ngày qua</option>
                                         <option value="this_month" <?= ($date_preset ?? '') === 'this_month' ? 'selected' : '' ?>>Tháng này</option>
-                                        <option value="this_year" <?= ($date_preset ?? '') === 'this_year' ? 'selected' : '' ?>>Năm nay (2026)</option>
+                                        <option value="this_year" <?= ($date_preset ?? '') === 'this_year' ? 'selected' : '' ?>>Năm nay</option>
                                         <option value="custom" <?= ($date_preset ?? '') === 'custom' || (!empty($from_date) || !empty($to_date)) ? 'selected' : '' ?>>Tự chọn khoảng ngày</option>
                                     </select>
                                 </div>
@@ -319,8 +320,10 @@
                                 <span class="badge bg-success px-2 py-1 rounded-pill">Active</span>
                             <?php elseif ($en['status'] === 'completed'): ?>
                                 <span class="badge bg-primary px-2 py-1 rounded-pill">Completed</span>
+                            <?php elseif ($en['status'] === 'pending'): ?>
+                                <span class="badge bg-warning text-dark px-2 py-1 rounded-pill">Pending</span>
                             <?php else: ?>
-                                <span class="badge bg-secondary px-2 py-1 rounded-pill">Dropped</span>
+                                <span class="badge bg-secondary px-2 py-1 rounded-pill">Đã hủy</span>
                             <?php endif; ?>
                         </td>
                         <td class="column-extra px-4 py-3 text-outline" style="font-size:0.85rem;">
@@ -336,14 +339,14 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" style="min-width: 150px;">
                                     <li>
-                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= (int)$en['id'] ?>, <?= (int)$en['student_id'] ?>, <?= htmlspecialchars(json_encode($en['student_name'] ?? '')) ?>, <?= htmlspecialchars(json_encode($en['student_email'] ?? '')) ?>, <?= (int)($en['course_id'] ?? 0) ?>, <?= (int)($en['class_id'] ?? 0) ?>, true)">
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= (int)$en['id'] ?>, <?= (int)$en['student_id'] ?>, <?= htmlspecialchars(json_encode($en['student_name'] ?? '')) ?>, <?= htmlspecialchars(json_encode($en['student_email'] ?? '')) ?>, <?= (int)($en['course_id'] ?? 0) ?>, <?= (int)($en['class_id'] ?? 0) ?>, <?= htmlspecialchars(json_encode($en['status'] ?? 'active')) ?>, true)">
                                             <span class="material-symbols-outlined fs-6 text-info">visibility</span>
                                             <span style="font-size: 0.85rem;">Xem</span>
                                         </button>
                                     </li>
                                     <?php if (($currentUser['role'] ?? '') !== ROLE_MANAGER): ?>
                                     <li>
-                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= (int)$en['id'] ?>, <?= (int)$en['student_id'] ?>, <?= htmlspecialchars(json_encode($en['student_name'] ?? '')) ?>, <?= htmlspecialchars(json_encode($en['student_email'] ?? '')) ?>, <?= (int)($en['course_id'] ?? 0) ?>, <?= (int)($en['class_id'] ?? 0) ?>)">
+                                        <button type="button" class="dropdown-item d-flex align-items-center gap-2 py-2" onclick="openEditEnrollmentModal(<?= (int)$en['id'] ?>, <?= (int)$en['student_id'] ?>, <?= htmlspecialchars(json_encode($en['student_name'] ?? '')) ?>, <?= htmlspecialchars(json_encode($en['student_email'] ?? '')) ?>, <?= (int)($en['course_id'] ?? 0) ?>, <?= (int)($en['class_id'] ?? 0) ?>, <?= htmlspecialchars(json_encode($en['status'] ?? 'active')) ?>, false)">
                                             <span class="material-symbols-outlined fs-6 text-warning">edit</span>
                                             <span style="font-size: 0.85rem;">Sửa</span>
                                         </button>
@@ -450,12 +453,18 @@ const allClassesData = <?= json_encode($classes ?? [], JSON_UNESCAPED_UNICODE) ?
 let editModalInstance = null;
 let currentSelectedClassId = 0;
 
-function openEditEnrollmentModal(id, studentId, studentName, studentEmail, courseId, classId, isReadonly = false) {
+function openEditEnrollmentModal(id, studentId, studentName, studentEmail, courseId, classId, currentStatus = 'active', isReadonly = false) {
     document.getElementById('edit_enrollment_id').value = id;
     document.getElementById('edit_student_name_display').textContent = studentName;
     document.getElementById('edit_student_email_display').textContent = studentEmail;
     document.getElementById('edit_course_id').value = courseId || 0;
     currentSelectedClassId = classId || 0;
+
+    const statusSelect = document.getElementById('edit_status');
+    if (statusSelect) {
+        statusSelect.value = (currentStatus === 'dropped' ? 'cancelled' : (currentStatus || 'active'));
+        statusSelect.disabled = isReadonly;
+    }
 
     const alertEl = document.getElementById('editEnrollmentAlert');
     alertEl.classList.add('d-none');
@@ -523,6 +532,8 @@ function submitEditEnrollment(e) {
     const id = document.getElementById('edit_enrollment_id').value;
     const courseId = document.getElementById('edit_course_id').value;
     const classId = document.getElementById('edit_class_id').value;
+    const statusSelect = document.getElementById('edit_status');
+    const status = statusSelect ? statusSelect.value : 'active';
 
     const btn = document.getElementById('btnSaveEnrollment');
     const origNodes = Array.from(btn.childNodes);
@@ -538,6 +549,7 @@ function submitEditEnrollment(e) {
     const params = new URLSearchParams();
     params.append('course_id', courseId);
     params.append('class_id', classId);
+    params.append('status', status);
     params.append('<?= CSRF_TOKEN_NAME ?>', '<?= $_SESSION[CSRF_TOKEN_NAME] ?? '' ?>');
 
     fetch('<?= url("admin/enrollments/update") ?>/' + encodeURIComponent(id), {
@@ -621,6 +633,18 @@ function submitEditEnrollment(e) {
                         <div class="form-text text-outline small mt-1">
                             Danh sách lớp học được tự động tải theo Khóa học đã chọn.
                         </div>
+                    </div>
+
+                    <!-- Trạng thái -->
+                    <div class="mb-3">
+                        <label for="edit_status" class="form-label fw-bold text-on-surface" style="font-size:0.9rem;">
+                            Trạng thái đăng ký
+                        </label>
+                        <select class="form-select rounded-3 border-outline-variant" id="edit_status" name="status">
+                            <option value="active">Đang theo học</option>
+                            <option value="pending">Chờ duyệt</option>
+                            <option value="cancelled">Đã hủy</option>
+                        </select>
                     </div>
                 </div>
                 <div class="modal-footer bg-surface-container-low px-4 py-3 border-top">

@@ -175,11 +175,11 @@ $totalActionItems          = $changeRequestsCount + $contractsCount + $supportCo
                 Kỳ báo cáo: 
                 <strong>
                     <?= match($preset) {
-                        'today'  => 'Hôm nay (' . date('d/m/Y') . ')',
+                        'today'  => 'Hôm nay - ' . date('d/m/Y'),
                         'week'   => 'Tuần này',
-                        'month'  => 'Tháng này (' . date('m/Y') . ')',
+                        'month'  => 'Tháng ' . date('m/Y'),
                         'custom' => (!empty($filters['start_date']) && !empty($filters['end_date']) ? ('Từ ngày ' . date('d/m/Y', strtotime($filters['start_date'])) . ' đến ' . date('d/m/Y', strtotime($filters['end_date']))) : 'Tùy chỉnh ngày'),
-                        default  => 'Toàn thời gian (Lũy kế đến ngày ' . date('d/m/Y') . ')'
+                        default  => 'Toàn thời gian - Lũy kế đến ngày ' . date('d/m/Y')
                     } ?>
                 </strong>
             </p>
@@ -192,68 +192,102 @@ $totalActionItems          = $changeRequestsCount + $contractsCount + $supportCo
     </div>
 </div>
 
-<!-- ═══ EXECUTIVE HEADER AREA ═══ -->
-<div class="mb-4">
-    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
-        <div>
-            <h1 class="fs-4 fw-bolder mb-1 text-on-surface">Bảng Điều Hành Quản Trị &amp; Học Vụ</h1>
-            <?php
-            $vietnameseDays = [
-                1 => 'Thứ Hai', 2 => 'Thứ Ba', 3 => 'Thứ Tư',
-                4 => 'Thứ Năm', 5 => 'Thứ Sáu', 6 => 'Thứ Bảy', 7 => 'Chủ Nhật'
-            ];
-            $dayOfWeek = $vietnameseDays[(int)date('N')] ?? 'Hôm nay';
-            $todayFormatted = $dayOfWeek . ', ' . date('d/m/Y');
-            ?>
-            <p class="text-outline mb-0 small">
-                Xin chào, <strong class="text-on-surface"><?= e($currentUser['full_name'] ?? 'Quản lý') ?></strong> • <?= $todayFormatted ?>
-            </p>
+<style>
+/* ─── Segmented Pill Filter Controls (Modern SaaS / Capsule UI) ─── */
+.dashboard-pill-filter {
+    display: inline-flex !important;
+    align-items: center !important;
+    background: #eef2f6 !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    border-radius: 50rem !important;
+    padding: 3px !important;
+    gap: 3px !important;
+}
+.dashboard-pill-filter .pill-filter-btn {
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    color: #475569 !important;
+    font-size: 0.76rem !important;
+    font-weight: 600 !important;
+    padding: 4px 12px !important;
+    border-radius: 50rem !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease-in-out !important;
+    line-height: 1.35 !important;
+    min-height: 26px !important;
+}
+.dashboard-pill-filter .pill-filter-btn:hover {
+    color: var(--primary, #16538E) !important;
+    background: rgba(22, 83, 142, 0.08) !important;
+}
+.dashboard-pill-filter .pill-filter-btn.active {
+    background: var(--primary, #16538E) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 6px rgba(22, 83, 142, 0.28) !important;
+}
+[data-theme="dark"] .dashboard-pill-filter {
+    background: #1e293b !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+[data-theme="dark"] .dashboard-pill-filter .pill-filter-btn {
+    color: #94a3b8 !important;
+}
+[data-theme="dark"] .dashboard-pill-filter .pill-filter-btn:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+[data-theme="dark"] .dashboard-pill-filter .pill-filter-btn.active {
+    background: var(--primary, #16538E) !important;
+    color: #ffffff !important;
+}
+</style>
+
+<!-- ═══ TOP COMPACT ACTION TOOLBAR ═══ -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 no-print">
+    <div>
+        <h4 class="fw-bolder mb-0 text-on-surface">Tổng quan</h4>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap ms-auto">
+        <!-- Bộ lọc khoảng thời gian -->
+        <div class="d-flex align-items-center gap-1.5 flex-wrap">
+            <div class="dashboard-pill-filter shadow-xs" role="group" aria-label="Bộ lọc khoảng thời gian">
+                <a href="<?= url('manager/dashboard') ?>" class="pill-filter-btn <?= empty($preset) ? 'active' : '' ?>">Toàn thời gian</a>
+                <a href="<?= url('manager/dashboard?date_preset=today') ?>" class="pill-filter-btn <?= $preset === 'today' ? 'active' : '' ?>">Hôm nay</a>
+                <a href="<?= url('manager/dashboard?date_preset=week') ?>" class="pill-filter-btn <?= $preset === 'week' ? 'active' : '' ?>">Tuần</a>
+                <a href="<?= url('manager/dashboard?date_preset=month') ?>" class="pill-filter-btn <?= $preset === 'month' ? 'active' : '' ?>">Tháng này</a>
+                <a href="<?= url('manager/dashboard?date_preset=3months') ?>" class="pill-filter-btn <?= $preset === '3months' ? 'active' : '' ?>">3T</a>
+                <a href="<?= url('manager/dashboard?date_preset=year') ?>" class="pill-filter-btn <?= $preset === 'year' ? 'active' : '' ?>">Năm nay</a>
+            </div>
+
+            <?php if (!empty($preset)): ?>
+                <?php
+                $resetParams = $_GET;
+                unset($resetParams['date_preset'], $resetParams['specific_date'], $resetParams['start_date'], $resetParams['end_date']);
+                $resetUrl = explode('?', $_SERVER['REQUEST_URI'] ?? '')[0] . (!empty($resetParams) ? '?' . http_build_query($resetParams) : '');
+                ?>
+                <a href="<?= e($resetUrl) ?>" class="btn btn-outline-secondary btn-sm rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;" title="Xóa bộ lọc để xem toàn thời gian">
+                    <span class="material-symbols-outlined fs-6">close</span>
+                </a>
+            <?php endif; ?>
         </div>
 
-        <div class="d-flex align-items-center gap-2 flex-wrap w-100 w-lg-auto justify-content-lg-end no-print">
-            <!-- Compact Quick Date Filter Dropdown -->
-            <form method="GET" action="<?= url('manager/dashboard') ?>" class="d-flex align-items-center gap-1.5 m-0" id="managerHeaderDateFilterForm">
-                <?php foreach ($_GET as $key => $val): ?>
-                    <?php if (!in_array($key, ['date_preset', 'specific_date', 'start_date', 'end_date'])): ?>
-                        <input type="hidden" name="<?= e($key) ?>" value="<?= e((string)$val) ?>">
-                    <?php endif; ?>
-                <?php endforeach; ?>
-                
-                <div class="input-group input-group-sm">
-                    <span class="input-group-text bg-surface-container-high border-0 rounded-start-pill text-outline px-2.5">
-                        <span class="material-symbols-outlined fs-6 text-primary">calendar_month</span>
-                    </span>
-                    <select name="date_preset" id="managerHeaderDateSelect" class="form-select form-select-sm bg-surface-container-high border-0 fw-semibold rounded-end-pill px-2.5" style="max-width: 170px; font-size: 0.8rem;" onchange="this.form.submit()">
-                        <option value="" <?= empty($preset) ? 'selected' : '' ?>>Toàn bộ thời gian</option>
-                        <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
-                        <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
-                        <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
-                        <option value="3months" <?= $preset === '3months' ? 'selected' : '' ?>>3 tháng qua (Quý)</option>
-                        <option value="year" <?= $preset === 'year' ? 'selected' : '' ?>>Năm nay (<?= date('Y') ?>)</option>
-                    </select>
-                </div>
+        <div class="vr mx-1 d-none d-sm-block" style="height: 24px; opacity: 0.15;"></div>
 
-                <?php if (!empty($preset)): ?>
-                    <?php
-                    $resetParams = $_GET;
-                    unset($resetParams['date_preset'], $resetParams['specific_date'], $resetParams['start_date'], $resetParams['end_date']);
-                    $resetUrl = explode('?', $_SERVER['REQUEST_URI'] ?? '')[0] . (!empty($resetParams) ? '?' . http_build_query($resetParams) : '');
-                    ?>
-                    <a href="<?= e($resetUrl) ?>" class="btn btn-outline-secondary btn-sm rounded-circle p-1 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;" title="Xóa bộ lọc để xem toàn thời gian">
-                        <span class="material-symbols-outlined fs-6">close</span>
-                    </a>
-                <?php endif; ?>
-            </form>
-
-            <div class="vr mx-1 d-none d-sm-block" style="height: 24px; opacity: 0.15;"></div>
-
-            <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1.5 fw-bold d-flex align-items-center gap-1 shadow-xs" onclick="window.print()" title="In hoặc xuất PDF toàn bộ báo cáo">
-                <span class="material-symbols-outlined fs-6">print</span>
-                <span>In / Xuất PDF</span>
-            </button>
-        </div>
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill px-3 py-1.5 fw-bold d-flex align-items-center gap-1 shadow-xs" onclick="window.print()" title="In hoặc xuất PDF toàn bộ báo cáo">
+            <span class="material-symbols-outlined fs-6">print</span>
+            <span>In / Xuất PDF</span>
+        </button>
     </div>
 </div>
+
 
 <?php
 $periodLabel = match($preset ?? '') {
@@ -377,18 +411,18 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
                     <span>Tăng trưởng</span>
                     <span class="fw-bold" style="color: var(--dashboard-primary);">+<?= number_format($newStudents) ?> HV mới</span>
                 </div>
-                <!-- Timeline 5 mốc chi tiết có điểm đánh dấu -->
-                <div class="px-1 py-1" style="background: rgba(22, 83, 142, 0.04); border-radius: 6px;">
-                    <svg class="w-100" height="22" viewBox="0 0 100 22" preserveAspectRatio="none" style="overflow: visible;">
-                        <line x1="10" y1="12" x2="90" y2="12" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="2 2" />
-                        <path d="M 10 16 Q 30 8, 50 12 T 90 6" fill="none" stroke="var(--dashboard-primary)" stroke-width="2" stroke-linecap="round"/>
-                        <circle cx="10" cy="16" r="3" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-4: Khởi đầu chu kỳ</title></circle>
-                        <circle cx="30" cy="9" r="3" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-3: Đang tăng trưởng</title></circle>
-                        <circle cx="50" cy="12" r="3" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-2: Ổn định</title></circle>
-                        <circle cx="70" cy="10" r="3" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-1: Bứt phá</title></circle>
-                        <circle cx="90" cy="6" r="3.5" fill="var(--dashboard-primary)" stroke="#ffffff" stroke-width="1.5"><title>Hiện tại: <?= number_format($totalStudents) ?> học viên</title></circle>
+                <!-- Timeline 5 mốc chi tiết có điểm đánh dấu (Chuẩn tỷ lệ 1:1 không méo hình) -->
+                <div class="px-2 py-1" style="background: rgba(22, 83, 142, 0.04); border-radius: 8px;">
+                    <svg class="w-100" viewBox="0 0 240 24" style="height: 24px; overflow: visible;">
+                        <line x1="15" y1="13" x2="225" y2="13" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3 3" />
+                        <path d="M 15 17 C 45 15, 55 9, 68 9 C 85 9, 105 13, 120 13 C 145 13, 160 10, 172 10 C 190 10, 205 6, 225 6" fill="none" stroke="var(--dashboard-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="15" cy="17" r="3.2" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-4: Khởi đầu chu kỳ</title></circle>
+                        <circle cx="68" cy="9" r="3.2" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-3: Đang tăng trưởng</title></circle>
+                        <circle cx="120" cy="13" r="3.2" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-2: Ổn định</title></circle>
+                        <circle cx="172" cy="10" r="3.2" fill="#ffffff" stroke="var(--dashboard-primary)" stroke-width="2"><title>T-1: Bứt phá</title></circle>
+                        <circle cx="225" cy="6" r="4" fill="var(--dashboard-primary)" stroke="#ffffff" stroke-width="2"><title>Hiện tại: <?= number_format($totalStudents) ?> học viên</title></circle>
                     </svg>
-                    <div class="d-flex justify-content-between text-muted" style="font-size: 0.62rem; margin-top: 1px;">
+                    <div class="d-flex justify-content-between text-muted" style="font-size: 0.65rem; margin-top: 2px; padding: 0 4px;">
                         <span>T-4</span>
                         <span>T-3</span>
                         <span>T-2</span>
@@ -678,12 +712,12 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
                     </span>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <span class="text-muted extra-small d-none d-sm-inline">Khoảng thời gian:</span>
-                    <div class="btn-group btn-group-sm rounded-pill border overflow-hidden shadow-xs" role="group" aria-label="Khoảng thời gian biểu đồ">
-                        <button type="button" class="btn btn-outline-primary <?= ($chartRange ?? 6) == 1 ? 'active' : '' ?>" onclick="switchChartRange(1, this)">1T</button>
-                        <button type="button" class="btn btn-outline-primary <?= ($chartRange ?? 6) == 3 ? 'active' : '' ?>" onclick="switchChartRange(3, this)">3T</button>
-                        <button type="button" class="btn btn-outline-primary <?= ($chartRange ?? 6) == 6 ? 'active' : '' ?>" onclick="switchChartRange(6, this)">6T</button>
-                        <button type="button" class="btn btn-outline-primary <?= ($chartRange ?? 6) == 12 ? 'active' : '' ?>" onclick="switchChartRange(12, this)">1N</button>
+                    <span class="text-muted extra-small d-none d-sm-inline fw-semibold">Khoảng thời gian:</span>
+                    <div class="dashboard-pill-filter shadow-xs" role="group" aria-label="Khoảng thời gian biểu đồ">
+                        <button type="button" class="pill-filter-btn <?= ($chartRange ?? 6) == 1 ? 'active' : '' ?>" onclick="switchChartRange(1, this)">1T</button>
+                        <button type="button" class="pill-filter-btn <?= ($chartRange ?? 6) == 3 ? 'active' : '' ?>" onclick="switchChartRange(3, this)">3T</button>
+                        <button type="button" class="pill-filter-btn <?= ($chartRange ?? 6) == 6 ? 'active' : '' ?>" onclick="switchChartRange(6, this)">6T</button>
+                        <button type="button" class="pill-filter-btn <?= ($chartRange ?? 6) == 12 ? 'active' : '' ?>" onclick="switchChartRange(12, this)">1N</button>
                     </div>
                 </div>
             </div>
@@ -700,15 +734,18 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
                 <div>
                     <h5 class="fw-bolder mb-0">Phổ điểm Trung tâm</h5>
                 </div>
+                <span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1 extra-small fw-bold" id="mgrGradeDistTotalBadge">
+                    <?= (int)($gradeDist['total'] ?? 0) ?> bài nộp
+                </span>
             </div>
             <div style="position: relative; height: 220px;">
                 <canvas id="gradeDistChart"></canvas>
             </div>
             <div class="d-flex justify-content-around text-center pt-2 border-top mt-2" style="font-size:0.75rem;">
-                <div><span class="d-inline-block rounded-circle me-1" style="width:9px;height:9px;background-color:#10b981;"></span>Giỏi (8-10)</div>
-                <div><span class="d-inline-block rounded-circle me-1" style="width:9px;height:9px;background-color:#16538E;"></span>Khá (6.5-7.9)</div>
-                <div><span class="d-inline-block rounded-circle me-1" style="width:9px;height:9px;background-color:#f59e0b;"></span>TB (5-6.4)</div>
-                <div><span class="d-inline-block rounded-circle me-1" style="width:9px;height:9px;background-color:#ef4444;"></span>Yếu (&lt;5)</div>
+                <div><span class="d-inline-block rounded-circle me-1" style="width:9px;height:9px;background-color:#10b981;"></span>Giỏi: <strong id="mgrGradeDistExcellent"><?= (int)($gradeDist['excellent'] ?? 0) ?></strong></div>
+                <div><span class="d-inline-block rounded-circle me-1" style="width:9px;height:9px;background-color:#16538E;"></span>Khá: <strong id="mgrGradeDistGood"><?= (int)($gradeDist['good'] ?? 0) ?></strong></div>
+                <div><span class="d-inline-block rounded-circle me-1" style="width:9px;height:9px;background-color:#f59e0b;"></span>TB: <strong id="mgrGradeDistAverage"><?= (int)($gradeDist['average'] ?? 0) ?></strong></div>
+                <div><span class="d-inline-block rounded-circle me-1" style="width:9px;height:9px;background-color:#ef4444;"></span>Yếu: <strong id="mgrGradeDistWeak"><?= (int)($gradeDist['weak'] ?? 0) ?></strong></div>
             </div>
         </div>
     </div>
@@ -836,27 +873,54 @@ document.addEventListener('DOMContentLoaded', function () {
     // 1. Enrollment Trend Chart
     const trendCtx = document.getElementById('enrollmentTrendChart');
     let enrollmentChart = null;
+    let gradeDistChartInstance = null;
     const allTrends = <?= json_encode($allTrends ?? []) ?>;
+    const allGradeDist = <?= json_encode($allGradeDist ?? []) ?>;
 
     window.switchChartRange = function(months, btn) {
         if (btn && btn.parentElement) {
             btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
         }
-        if (!enrollmentChart) return;
-        const trend = allTrends[months] || { labels: [], values: [] };
-        let labels = [];
-        let data = [];
-        if (Array.isArray(trend)) {
-            labels = trend.map(item => item.month || item.label || '');
-            data = trend.map(item => item.count || item.total || item.value || 0);
-        } else if (trend && typeof trend === 'object') {
-            labels = trend.labels || [];
-            data = trend.values || [];
+        // 1. Cập nhật biểu đồ Tuyển sinh
+        if (enrollmentChart) {
+            const trend = allTrends[months] || { labels: [], values: [] };
+            let labels = [];
+            let data = [];
+            if (Array.isArray(trend)) {
+                labels = trend.map(item => item.month || item.label || '');
+                data = trend.map(item => item.count || item.total || item.value || 0);
+            } else if (trend && typeof trend === 'object') {
+                labels = trend.labels || [];
+                data = trend.values || [];
+            }
+            enrollmentChart.data.labels = labels.length ? labels : (months === 1 ? ['Tháng này'] : ['T-' + (months - 1), 'Tháng này']);
+            enrollmentChart.data.datasets[0].data = data.length ? data : [0];
+            enrollmentChart.update();
         }
-        enrollmentChart.data.labels = labels.length ? labels : (months === 1 ? ['Tháng này'] : ['T-' + (months - 1), 'Tháng này']);
-        enrollmentChart.data.datasets[0].data = data.length ? data : [0];
-        enrollmentChart.update();
+
+        // 2. Cập nhật biểu đồ Phổ điểm Trung tâm & số liệu thống kê
+        if (gradeDistChartInstance && allGradeDist && allGradeDist[months]) {
+            const gd = allGradeDist[months];
+            gradeDistChartInstance.data.datasets[0].data = [
+                gd.excellent || 0,
+                gd.good || 0,
+                gd.average || 0,
+                gd.weak || 0
+            ];
+            gradeDistChartInstance.update();
+
+            const elTotal = document.getElementById('mgrGradeDistTotalBadge');
+            if (elTotal) elTotal.textContent = (gd.total || 0) + ' bài nộp';
+            const elExc = document.getElementById('mgrGradeDistExcellent');
+            if (elExc) elExc.textContent = gd.excellent || 0;
+            const elGood = document.getElementById('mgrGradeDistGood');
+            if (elGood) elGood.textContent = gd.good || 0;
+            const elAvg = document.getElementById('mgrGradeDistAverage');
+            if (elAvg) elAvg.textContent = gd.average || 0;
+            const elWeak = document.getElementById('mgrGradeDistWeak');
+            if (elWeak) elWeak.textContent = gd.weak || 0;
+        }
     };
 
     if (trendCtx) {
@@ -925,7 +989,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const gradeCtx = document.getElementById('gradeDistChart');
     if (gradeCtx) {
         const gradeStats = <?= json_encode($managerData['grade_distribution'] ?? ['excellent' => 0, 'good' => 0, 'average' => 0, 'weak' => 0]) ?>;
-        new Chart(gradeCtx, {
+        gradeDistChartInstance = new Chart(gradeCtx, {
             type: 'doughnut',
             data: {
                 labels: ['Giỏi (8-10)', 'Khá (6.5-7.9)', 'Trung bình (5-6.4)', 'Yếu (<5)'],

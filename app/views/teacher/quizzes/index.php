@@ -402,9 +402,9 @@ $filterStatus   = $_GET['status'] ?? ($filters['status'] ?? '');
                     <label class="form-label fw-bold small text-outline">Kỹ năng</label>
                     <select name="skill_type" class="form-select form-control-custom" style="min-height: 38px; font-size:0.85rem;">
                         <option value="">Tất cả kỹ năng</option>
-                        <option value="listening" <?= ($_GET['skill_type'] ?? '') === 'listening' ? 'selected' : '' ?>>Nghe (Listening)</option>
-                        <option value="reading" <?= ($_GET['skill_type'] ?? '') === 'reading' ? 'selected' : '' ?>>Đọc (Reading)</option>
-                        <option value="writing" <?= ($_GET['skill_type'] ?? '') === 'writing' ? 'selected' : '' ?>>Viết (Writing)</option>
+                        <option value="listening" <?= ($_GET['skill_type'] ?? '') === 'listening' ? 'selected' : '' ?>>Nghe</option>
+                        <option value="reading" <?= ($_GET['skill_type'] ?? '') === 'reading' ? 'selected' : '' ?>>Đọc</option>
+                        <option value="writing" <?= ($_GET['skill_type'] ?? '') === 'writing' ? 'selected' : '' ?>>Viết</option>
                     </select>
                 </div>
                 

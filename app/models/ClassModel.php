@@ -164,7 +164,7 @@ class ClassModel extends Model
     {
         $row = $this->db->queryOne(
             "SELECT id FROM `enrollments`
-             WHERE class_id = ? AND student_id = ?
+             WHERE class_id = ? AND student_id = ? AND status = 'active'
              LIMIT 1",
             [$classId, $studentId]
         );
@@ -181,6 +181,19 @@ class ClassModel extends Model
 
         $current = $this->countStudents($classId);
         if ($current >= (int) $class['max_students']) return false;
+
+        // Nếu học viên có bản ghi placeholder chưa gán khóa học, tận dụng bản ghi đó
+        $emptyRow = $this->db->queryOne(
+            "SELECT id FROM `enrollments` WHERE student_id = ? AND course_id IS NULL LIMIT 1",
+            [$studentId]
+        );
+        if ($emptyRow) {
+            $this->db->execute(
+                "UPDATE `enrollments` SET course_id = ?, class_id = ?, status = 'active', enrolled_at = NOW() WHERE id = ?",
+                [$courseId, $classId, (int)$emptyRow['id']]
+            );
+            return true;
+        }
 
         $this->db->execute(
             "INSERT INTO `enrollments` (student_id, course_id, class_id, status, enrolled_at)

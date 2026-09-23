@@ -364,7 +364,7 @@ function markNotifRead(id) {
                 </div>
                 <div class="d-flex justify-content-between bento-desc mb-2">
                     <span>Đánh giá gần nhất</span>
-                    <span class="fw-semibold text-primary">Mục tiêu <?= number_format($targetScore, 1) ?> (<?= $targetPct ?>%)</span>
+                    <span class="fw-semibold text-primary">Mục tiêu <?= number_format($targetScore, 1) ?> • <?= $targetPct ?>%</span>
                 </div>
                 <div class="bento-progress-track">
                     <div class="bento-progress-fill" style="width: <?= $targetPct ?>%"></div>
@@ -801,7 +801,7 @@ document.addEventListener('DOMContentLoaded', function () {
             labels: labels,
             datasets: [
                 {
-                    label: 'Kỹ năng Nghe (Listening)',
+                    label: 'Kỹ năng Nghe',
                     data: listeningScores,
                     borderColor: '#1565C0',
                     backgroundColor: 'rgba(21, 101, 192, 0.08)',
@@ -813,7 +813,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     pointHoverRadius: 6,
                 },
                 {
-                    label: 'Kỹ năng Đọc (Reading)',
+                    label: 'Kỹ năng Đọc',
                     data: readingScores,
                     borderColor: '#2E7D32',
                     backgroundColor: 'rgba(46, 125, 50, 0.08)',
@@ -825,7 +825,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     pointHoverRadius: 6,
                 },
                 {
-                    label: 'Kỹ năng Viết (Writing)',
+                    label: 'Kỹ năng Viết',
                     data: writingScores,
                     borderColor: '#F49819',
                     backgroundColor: 'rgba(244, 152, 25, 0.08)',

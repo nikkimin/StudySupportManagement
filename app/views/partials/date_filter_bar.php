@@ -36,24 +36,24 @@ $hasFilter    = !empty($parsedFilter['has_filter']);
                 <option value="" <?= empty($preset) ? 'selected' : '' ?>>Toàn bộ thời gian</option>
                 <optgroup label="⏱️ Gần đây">
                     <option value="today" <?= $preset === 'today' ? 'selected' : '' ?>>Hôm nay</option>
-                    <option value="yesterday" <?= $preset === 'yesterday' ? 'selected' : '' ?>>Hôm qua (1 ngày trước)</option>
+                    <option value="yesterday" <?= $preset === 'yesterday' ? 'selected' : '' ?>>Hôm qua</option>
                     <option value="7days" <?= $preset === '7days' ? 'selected' : '' ?>>7 ngày qua</option>
                     <option value="week" <?= $preset === 'week' ? 'selected' : '' ?>>Tuần này</option>
-                    <option value="last_week" <?= $preset === 'last_week' ? 'selected' : '' ?>>Tuần trước (1 tuần trước)</option>
+                    <option value="last_week" <?= $preset === 'last_week' ? 'selected' : '' ?>>Tuần trước</option>
                 </optgroup>
                 <optgroup label="📅 Theo tháng / Quý">
                     <option value="month" <?= $preset === 'month' ? 'selected' : '' ?>>Tháng này</option>
-                    <option value="last_month" <?= $preset === 'last_month' ? 'selected' : '' ?>>Tháng trước (1 tháng trước)</option>
-                    <option value="3months" <?= $preset === '3months' ? 'selected' : '' ?>>3 tháng qua (1 quý)</option>
+                    <option value="last_month" <?= $preset === 'last_month' ? 'selected' : '' ?>>Tháng trước</option>
+                    <option value="3months" <?= $preset === '3months' ? 'selected' : '' ?>>3 tháng qua</option>
                     <option value="6months" <?= $preset === '6months' ? 'selected' : '' ?>>6 tháng qua</option>
                 </optgroup>
                 <optgroup label="📆 Theo năm">
-                    <option value="year" <?= $preset === 'year' ? 'selected' : '' ?>>Năm nay (<?= date('Y') ?>)</option>
-                    <option value="last_year" <?= $preset === 'last_year' ? 'selected' : '' ?>>Năm trước (<?= (int)date('Y') - 1 ?>)</option>
+                    <option value="year" <?= $preset === 'year' ? 'selected' : '' ?>>Năm nay</option>
+                    <option value="last_year" <?= $preset === 'last_year' ? 'selected' : '' ?>>Năm trước</option>
                 </optgroup>
                 <optgroup label="🎯 Tùy chọn linh hoạt">
-                    <option value="single_date" <?= $preset === 'single_date' ? 'selected' : '' ?>>Chọn 1 ngày cụ thể trong năm</option>
-                    <option value="custom" <?= $preset === 'custom' ? 'selected' : '' ?>>Khoảng ngày tùy chọn (Từ - Đến)</option>
+                    <option value="single_date" <?= $preset === 'single_date' ? 'selected' : '' ?>>Chọn 1 ngày cụ thể</option>
+                    <option value="custom" <?= $preset === 'custom' ? 'selected' : '' ?>>Khoảng ngày tùy chọn</option>
                 </optgroup>
             </select>
 

@@ -364,7 +364,7 @@ $taughtLessons = count(array_filter($lessons, fn($l) => ($l['status']??'')  === 
                                         <span class="material-symbols-outlined" style="font-size: 1rem;">
                                             <?= $lst === 'cancelled' ? 'cancel' : ($lst === 'taught' ? 'check_circle' : 'schedule') ?>
                                         </span>
-                                        <span><?= $lst === 'cancelled' ? 'Đã hủy bởi Admin' : ($lst === 'taught' ? 'Đã dạy (Hệ thống)' : 'Sắp dạy') ?></span>
+                                        <span><?= $lst === 'cancelled' ? 'Đã hủy' : ($lst === 'taught' ? 'Đã dạy' : 'Sắp dạy') ?></span>
                                     </div>
                                     <a href="<?= url('teacher/attendance/' . $class['id'] . '/report') ?>" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-bold d-flex align-items-center gap-1" style="font-size: 0.75rem; border-color: var(--outline-variant); color: var(--primary);">
                                         <span class="material-symbols-outlined" style="font-size: 0.9rem;">analytics</span>

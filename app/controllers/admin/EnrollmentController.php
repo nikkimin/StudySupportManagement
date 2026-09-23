@@ -110,12 +110,16 @@ class EnrollmentController extends Controller
         $classId  = (int) ($_POST['class_id'] ?? 0);
         $studentId = (int) $enrollment['student_id'];
 
+        $status = trim($_POST['status'] ?? '');
         $course = null;
         if ($courseId <= 0) {
             $newData = [
                 'course_id' => null,
                 'class_id'  => null,
             ];
+            if (in_array($status, ['active', 'pending', 'cancelled'], true)) {
+                $newData['status'] = $status;
+            }
         } else {
             $courseModel = new CourseModel();
             $course = $courseModel->find($courseId);
@@ -124,9 +128,9 @@ class EnrollmentController extends Controller
                 return;
             }
 
-            // Kiểm tra trùng khóa học: mỗi học viên chỉ được đăng ký 1 khóa học duy nhất
+            // Kiểm tra trùng khóa học: mỗi học viên chỉ được học 1 lớp trong mỗi khóa học
             if ($this->enrollmentModel->checkCourseConflict($studentId, $courseId, $id)) {
-                $this->sendResponse(false, 'Lỗi: Học viên đã đăng ký khóa học này rồi! Mỗi học viên chỉ được đăng ký một khóa học duy nhất.');
+                $this->sendResponse(false, 'Lỗi: Học viên đã có một đăng ký đang học ở khóa học này rồi! Trong mỗi khóa học chỉ được đăng ký một lớp.');
                 return;
             }
 
@@ -164,6 +168,12 @@ class EnrollmentController extends Controller
                 'course_id' => $courseId,
                 'class_id'  => ($classId > 0) ? $classId : null
             ];
+
+            if (in_array($status, ['active', 'pending', 'cancelled'], true)) {
+                $newData['status'] = $status;
+            } elseif ($classId > 0 || ($enrollment['status'] ?? '') !== 'active') {
+                $newData['status'] = 'active';
+            }
         }
 
         $currentUser = $this->session->currentUser();
@@ -181,6 +191,7 @@ class EnrollmentController extends Controller
                 'class_name'      => $newClass['name'] ?? 'Chưa xếp lớp',
                 'old_course_name' => $oldCourse['name'] ?? 'Chưa xếp khóa học',
                 'old_class_name'  => $oldClass['name'] ?? 'Chưa xếp lớp',
+                'status'          => $newData['status'] ?? ($enrollment['status'] ?? 'active'),
             ];
 
             $changeModel = new ChangeRequestModel();
