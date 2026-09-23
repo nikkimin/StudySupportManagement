@@ -332,12 +332,12 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
         </div>
     </div>
 
-    <!-- Bento 2 (Ưu tiên #2): Khiếu nại hợp đồng (2 Action Pills: Trái = Khiếu nại, Phải = Hợp đồng) -->
+    <!-- Bento 2 (Ưu tiên #2): Yêu cầu học vụ và hợp đồng (2 Action Pills: Trái = Học vụ, Phải = Hợp đồng) -->
     <div class="col-12 col-sm-6 col-xl-2" id="bento-manager-complaints">
-        <div class="bento-stat-card clickable h-100" onclick="window.location.href='<?= url('manager/support') ?>'" title="Bấm để mở trang Quản lý Khiếu nại & Yêu cầu hỗ trợ">
+        <div class="bento-stat-card clickable h-100" onclick="window.location.href='<?= url('manager/support') ?>'" title="Bấm để mở trang Quản lý Yêu cầu học vụ">
             <div>
                 <div class="bento-header">
-                    <span class="bento-title">Khiếu nại & Hợp đồng</span>
+                    <span class="bento-title">Chờ xử lý</span>
                     <span class="bento-value mono-num"><?= $supportCount + $contractsCount ?></span>
                 </div>
                 <div class="d-flex justify-content-between bento-desc mb-2">
@@ -350,8 +350,8 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
             </div>
             <div class="bento-footer justify-content-between gap-1 flex-wrap">
                 <?php if ($supportCount > 0): ?>
-                    <button type="button" class="bento-action-pill pill-action-danger border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-complaints', this);" title="Xổ danh sách khiếu nại học vụ">
-                        <span class="bento-status-dot"></span><?= $supportCount ?> khiếu nại <span class="action-arrow">&darr;</span>
+                    <button type="button" class="bento-action-pill pill-action-danger border-0" onclick="event.stopPropagation(); toggleBentoActionDrawer('drawer-manager-complaints', this);" title="Xổ danh sách yêu cầu hỗ trợ học vụ">
+                        <span class="bento-status-dot"></span><?= $supportCount ?> yêu cầu học vụ<span class="action-arrow">&darr;</span>
                     </button>
                 <?php endif; ?>
                 <?php if ($contractsCount > 0): ?>
@@ -557,7 +557,7 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
             <?php endif; ?>
         </div>
 
-        <!-- Pane 2: Khiếu nại học vụ -->
+        <!-- Pane 2: Yêu cầu học vụ -->
         <div class="drawer-pane d-none" id="drawer-manager-complaints">
             <?php if (!empty($pendingSupportList)): ?>
                 <div class="row g-2">
@@ -567,7 +567,7 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
                             <div class="d-flex align-items-center gap-2 overflow-hidden">
                                 <span class="material-symbols-outlined text-danger fs-5 flex-shrink-0">support_agent</span>
                                 <div class="overflow-hidden">
-                                    <p class="mb-0 fw-bold text-dark text-truncate small"><?= e($sr['title'] ?? 'Khiếu nại / Hỗ trợ') ?></p>
+                                    <p class="mb-0 fw-bold text-dark text-truncate small"><?= e($sr['title'] ?? 'Yêu cầu học vụ / Hỗ trợ') ?></p>
                                     <p class="mb-0 text-muted extra-small text-truncate"><?= e($sr['user_name'] ?? 'Học viên') ?> · <?= !empty($sr['created_at']) ? date('d/m H:i', strtotime($sr['created_at'])) : '' ?></p>
                                 </div>
                             </div>
@@ -579,7 +579,7 @@ $cntAttendanceViolations = $lateCount + $unrecordedCount;
                     <?php endforeach; ?>
                 </div>
             <?php else: ?>
-                <p class="text-muted small mb-0 py-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Không có khiếu nại học vụ nào đang tồn đọng.</p>
+                <p class="text-muted small mb-0 py-2"><i class="fa-solid fa-circle-check text-success me-1"></i> Không có yêu cầu học vụ nào đang tồn đọng.</p>
             <?php endif; ?>
         </div>
 
