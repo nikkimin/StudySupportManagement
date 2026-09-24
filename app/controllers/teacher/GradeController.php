@@ -10,9 +10,28 @@ class GradeController extends Controller
     public function __construct()
     {
         parent::__construct();
-        $this->requireRole(ROLE_TEACHER, ROLE_ADMIN);
+        $this->requireRole(ROLE_TEACHER, ROLE_ADMIN, ROLE_MANAGER);
         $this->gradeModel = new GradeModel();
         $this->classModel = new ClassModel();
+    }
+
+    private function isAdmin(): bool
+    {
+        $role = $this->session->currentUser()['role'] ?? '';
+        return $role === ROLE_ADMIN || $role === ROLE_MANAGER;
+    }
+
+    private function getLayout(): string
+    {
+        return $this->isAdmin() ? 'admin' : 'teacher';
+    }
+
+    private function getRolePrefix(): string
+    {
+        $role = $this->session->currentUser()['role'] ?? '';
+        if ($role === ROLE_ADMIN) return 'admin';
+        if ($role === ROLE_MANAGER) return 'manager';
+        return 'teacher';
     }
 
     // GET teacher/grades — Sổ điểm tổng quan (Danh sách các lớp)
@@ -20,13 +39,16 @@ class GradeController extends Controller
     {
         $teacherId = (int) $this->session->currentUser()['id'];
         
-        $classesOverview = $this->gradeModel->getTeacherClassesOverview($teacherId);
+        $classesOverview = $this->isAdmin()
+            ? $this->gradeModel->getTeacherClassesOverview(null)
+            : $this->gradeModel->getTeacherClassesOverview($teacherId);
 
         $this->view('teacher/grades/overview', [
             'title'       => 'Sổ điểm | Lớp học',
             'currentUser' => $this->session->currentUser(),
-            'classes'     => $classesOverview
-        ], 'teacher');
+            'classes'     => $classesOverview,
+            'rolePrefix'  => $this->getRolePrefix(),
+        ], $this->getLayout());
     }
 
     // GET teacher/grades/{classId} — Chi tiết sổ điểm của lớp
@@ -34,9 +56,12 @@ class GradeController extends Controller
     {
         $classId = (int)$classId;
         $class = $this->classModel->find($classId);
+        $role = $this->session->get('user_role');
+        $isAdminOrManager = in_array($role, [ROLE_ADMIN, ROLE_MANAGER], true);
         
-        if (!$class || (int)$class['teacher_id'] !== (int)$this->session->currentUser()['id']) {
-            $this->redirect('teacher/grades');
+        if (!$class || (!$isAdminOrManager && (int)$class['teacher_id'] !== (int)$this->session->currentUser()['id'])) {
+            $this->redirect(($this->isAdmin() ? $this->getRolePrefix() : 'teacher') . '/grades');
+            return;
         }
 
         $studentsData = $this->gradeModel->getClassGradesSummary($classId);
@@ -68,8 +93,9 @@ class GradeController extends Controller
             'gradedCount' => $gradedCount,
             'passRate'    => $passRate,
             'alarmCount'  => $alarmCount,
-            'alarmThreshold' => $alarmThreshold
-        ], 'teacher');
+            'alarmThreshold' => $alarmThreshold,
+            'rolePrefix'  => $this->getRolePrefix(),
+        ], $this->getLayout());
     }
 
     /**
@@ -84,7 +110,7 @@ class GradeController extends Controller
         $isTeacher = ($user['role'] ?? '') === ROLE_TEACHER;
         
         if (!$class || ($isTeacher && (int)$class['teacher_id'] !== (int)$user['id'])) {
-            $this->redirect('teacher/grades');
+            $this->redirect(($this->isAdmin() ? $this->getRolePrefix() : 'teacher') . '/grades');
             return;
         }
 

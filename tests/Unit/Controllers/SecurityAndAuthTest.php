@@ -56,4 +56,24 @@ class SecurityAndAuthTest extends TestCase
         $isBlocked = $_SESSION[$ipKey]['count'] >= $maxAttempts;
         $this->assertTrue($isBlocked);
     }
+
+    public function testAttendanceAndGradeRoleAccessForManager(): void
+    {
+        $this->resetSession();
+        $this->mockUser(99, ROLE_MANAGER, 'Manager Test');
+
+        // Test AttendanceController accepts ROLE_MANAGER without 403
+        http_response_code(200);
+        require_once APP_PATH . '/controllers/teacher/AttendanceController.php';
+        $attendanceController = new AttendanceController();
+        $this->assertEquals(200, http_response_code());
+        $this->assertNotNull($attendanceController);
+
+        // Test GradeController accepts ROLE_MANAGER without 403
+        http_response_code(200);
+        require_once APP_PATH . '/controllers/teacher/GradeController.php';
+        $gradeController = new GradeController();
+        $this->assertEquals(200, http_response_code());
+        $this->assertNotNull($gradeController);
+    }
 }
