@@ -15,7 +15,7 @@ class AttendanceController extends Controller
     public function __construct()
     {
         parent::__construct();
-        $this->requireRole(ROLE_TEACHER, ROLE_ADMIN);
+        $this->requireRole(ROLE_TEACHER, ROLE_ADMIN, ROLE_MANAGER);
         $this->attendanceModel = new AttendanceModel();
         $this->classModel      = new ClassModel();
         $this->lessonModel     = new LessonModel();
@@ -26,7 +26,9 @@ class AttendanceController extends Controller
     public function selectClass(): void //hiển thị danh sách lớp để giáo viên chọn lớp cần điểm danh
     {
         $teacherId = (int) $this->session->currentUser()['id'];
-        $classes   = $this->classModel->getByTeacher($teacherId);
+        $classes   = $this->isAdmin()
+            ? $this->classModel->getAllWithCourse()
+            : $this->classModel->getByTeacher($teacherId);
 
         $db = \Database::getInstance();
         foreach ($classes as &$c) {
@@ -41,7 +43,8 @@ class AttendanceController extends Controller
             'title'       => 'Điểm danh — Chọn lớp',
             'currentUser' => $this->session->currentUser(),
             'classes'     => $classes,
-        ], 'teacher');
+            'rolePrefix'  => $this->getRolePrefix(),
+        ], $this->getLayout());
     }
 
     // ── GET teacher/attendance/{classId} ──────────────────────────
@@ -53,6 +56,26 @@ class AttendanceController extends Controller
         $class     = $this->findClassOr404((int) $classId, $teacherId);
 
         $lessonId  = (int) ($_GET['lesson_id'] ?? 0);
+        $role      = $this->session->get('user_role');
+
+        if ($role === ROLE_MANAGER) {
+            $target = 'manager/classes/' . $classId;
+            if ($lessonId > 0) {
+                $target .= '?lesson_id=' . $lessonId;
+            }
+            $this->redirect($target);
+            return;
+        }
+
+        if ($role === ROLE_ADMIN) {
+            $target = 'admin/classes/' . $classId;
+            if ($lessonId > 0) {
+                $target .= '?tab=sessions&lesson_id=' . $lessonId;
+            }
+            $this->redirect($target);
+            return;
+        }
+
         if ($lessonId > 0) {
             $this->redirect('teacher/classes/' . $classId . '?tab=lessons&lesson_id=' . $lessonId);
         } else {
@@ -93,7 +116,8 @@ class AttendanceController extends Controller
             'matrix'        => $matrix,
             'recordedCount' => $recordedCount,
             'atRiskCount'   => $atRiskCount,
-        ], 'teacher');
+            'rolePrefix'    => $this->getRolePrefix(),
+        ], $this->getLayout());
     }
 
     // ── GET teacher/attendance/{classId}/export ───────────────────
@@ -454,11 +478,34 @@ class AttendanceController extends Controller
     {
         $class = $this->classModel->find($classId);
         $role = $this->session->get('user_role');
-        if (!$class || ($role !== ROLE_ADMIN && (int) $class['teacher_id'] !== $teacherId)) {
+        $isAdminOrManager = in_array($role, [ROLE_ADMIN, ROLE_MANAGER], true);
+        if (!$class || (!$isAdminOrManager && (int) $class['teacher_id'] !== $teacherId)) {
             $this->session->flash('error', 'Lớp học không tồn tại hoặc bạn không có quyền truy cập.');
-            $this->redirect('teacher/dashboard');
+            $redirectPath = $isAdminOrManager
+                ? ($role === ROLE_MANAGER ? 'manager/attendance' : 'admin/classes')
+                : 'teacher/dashboard';
+            $this->redirect($redirectPath);
             exit;
         }
         return $class;
+    }
+
+    private function isAdmin(): bool
+    {
+        $role = $this->session->currentUser()['role'] ?? '';
+        return $role === ROLE_ADMIN || $role === ROLE_MANAGER;
+    }
+
+    private function getLayout(): string
+    {
+        return $this->isAdmin() ? 'admin' : 'teacher';
+    }
+
+    private function getRolePrefix(): string
+    {
+        $role = $this->session->currentUser()['role'] ?? '';
+        if ($role === ROLE_ADMIN) return 'admin';
+        if ($role === ROLE_MANAGER) return 'manager';
+        return 'teacher';
     }
 }

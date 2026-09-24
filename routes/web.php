@@ -234,10 +234,21 @@ $router->post('manager/classes/{id}/sessions/add',                 'Admin\ClassC
 $router->post('manager/classes/{id}/sessions/{sessionId}/cancel',  'Admin\ClassController', 'cancelSession');
 $router->post('manager/classes/{id}/sessions/{sessionId}/restore', 'Admin\ClassController', 'restoreSession');
 $router->get('manager/attendance',                       'Teacher\AttendanceController', 'selectClass');
+$router->get('manager/attendance/{classId}/export',      'Teacher\AttendanceController', 'export');
 $router->get('manager/attendance/{classId}/report',      'Teacher\AttendanceController', 'report');
 $router->get('manager/attendance/{classId}',             'Teacher\AttendanceController', 'index');
-$router->get('manager/grades',                  'Teacher\GradeController', 'overview');
-$router->get('manager/grades/{classId}',        'Teacher\GradeController', 'index');
+$router->get('manager/grades',                           'Teacher\GradeController', 'overview');
+$router->get('manager/grades/{classId}/export',          'Teacher\GradeController', 'export');
+$router->get('manager/grades/{classId}',                 'Teacher\GradeController', 'index');
+
+// Quản lý ca học & điểm danh & sổ điểm (Admin alias)
+$router->get('admin/attendance',                         'Teacher\AttendanceController', 'selectClass');
+$router->get('admin/attendance/{classId}/export',        'Teacher\AttendanceController', 'export');
+$router->get('admin/attendance/{classId}/report',        'Teacher\AttendanceController', 'report');
+$router->get('admin/attendance/{classId}',               'Teacher\AttendanceController', 'index');
+$router->get('admin/grades',                             'Teacher\GradeController', 'overview');
+$router->get('admin/grades/{classId}/export',            'Teacher\GradeController', 'export');
+$router->get('admin/grades/{classId}',                   'Teacher\GradeController', 'index');
 
 
 // ==========================================

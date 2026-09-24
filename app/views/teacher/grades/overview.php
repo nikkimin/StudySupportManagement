@@ -31,13 +31,15 @@ $classes = $classes ?? [];
 <?php if (empty($classes)): ?>
 <div class="card-custom text-center py-5">
     <span class="material-symbols-outlined mb-3" style="font-size:3.5rem;color:var(--outline-variant);">school</span>
-    <p class="fw-bold mb-1">Bạn chưa phụ trách lớp nào</p>
+    <p class="fw-bold mb-1"><?= in_array($currentUser['role'] ?? '', [ROLE_ADMIN, ROLE_MANAGER], true) ? 'Chưa có lớp học nào trong hệ thống' : 'Bạn chưa phụ trách lớp nào' ?></p>
     <p class="text-outline mb-0">Danh sách các lớp học sẽ hiển thị tại đây.</p>
 </div>
 <?php else: ?>
 
 <div class="row g-4" id="gradeOvCardsContainer">
-    <?php foreach ($classes as $c): 
+    <?php 
+    $gradePrefix = ($currentUser['role'] ?? '') === ROLE_MANAGER ? 'manager' : (($currentUser['role'] ?? '') === ROLE_ADMIN ? 'admin' : 'teacher');
+    foreach ($classes as $c): 
         $passRate = $c['pass_rate'];
         $classAvg = $c['class_avg'];
         $gradedCount = $c['graded_count'];
@@ -49,7 +51,7 @@ $classes = $classes ?? [];
     <div class="col-12 col-md-6 col-lg-4 grade-ov-card-col" 
          data-warning="<?= $isWarning ? '1' : '0' ?>"
          data-search="<?= strtolower(e($c['class_name'] . ' ' . $c['course_name'])) ?>">
-        <a href="<?= url('teacher/grades/' . (int)$c['class_id']) ?>" class="text-decoration-none">
+        <a href="<?= url($gradePrefix . '/grades/' . (int)$c['class_id']) ?>" class="text-decoration-none">
             <div class="card h-100 border-0 shadow-xs rounded-4 transition-all hover-translate-y" style="border: 1px solid var(--outline-variant) !important;">
                 <div class="card-body p-4 d-flex flex-column justify-content-between">
                     <div>

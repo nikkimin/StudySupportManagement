@@ -6,18 +6,28 @@ class GradeModel extends Model
 {
     protected string $table = 'enrollments';
 
-    // ── Lấy tổng quan các lớp của giáo viên ─────────────────────────
-    public function getTeacherClassesOverview(int $teacherId): array
+    // ── Lấy tổng quan các lớp của giáo viên (hoặc tất cả các lớp nếu là Manager/Admin) ───
+    public function getTeacherClassesOverview(?int $teacherId = null): array
     {
-        // 1. Lấy danh sách lớp đang active của giáo viên
-        $classes = $this->db->query(
-            "SELECT cl.id, cl.name AS class_name, c.name AS course_name, cl.max_students
-             FROM classes cl
-             JOIN courses c ON cl.course_id = c.id
-             WHERE cl.teacher_id = ? AND cl.status = 'active'
-             ORDER BY cl.created_at DESC",
-            [$teacherId]
-        );
+        // 1. Lấy danh sách lớp đang active
+        if ($teacherId !== null && $teacherId > 0) {
+            $classes = $this->db->query(
+                "SELECT cl.id, cl.name AS class_name, c.name AS course_name, cl.max_students
+                 FROM classes cl
+                 JOIN courses c ON cl.course_id = c.id
+                 WHERE cl.teacher_id = ? AND cl.status = 'active'
+                 ORDER BY cl.created_at DESC",
+                [$teacherId]
+            );
+        } else {
+            $classes = $this->db->query(
+                "SELECT cl.id, cl.name AS class_name, c.name AS course_name, cl.max_students
+                 FROM classes cl
+                 JOIN courses c ON cl.course_id = c.id
+                 WHERE cl.status = 'active'
+                 ORDER BY cl.created_at DESC"
+            );
+        }
 
         $overview = [];
         foreach ($classes as $class) {
